@@ -63,7 +63,11 @@ try {
   // The hostile fixture: every value stays text.
   await fs.writeFile(filename, template.replace('__KAIROMONE_STATUS_JSON__', () => escape(hostile)));
   await page.goto(pathToFileURL(filename).href);
-  assert.equal(await page.locator('#name').innerText(), hostile.name.trim());
+  // Exactly the snapshot's name, as text. (innerText is what is rendered: the name ends with
+  // U+2028 and U+2029 between spaces, which a browser renders as spaces and trim() removes,
+  // so comparing the two stopped here before the checks below ever ran.)
+  assert.equal(await page.locator('#name').evaluate((node) => node.textContent), hostile.name);
+  assert.equal(await page.locator('#name').evaluate((node) => node.childElementCount), 0, 'the name made no element');
   assert.equal(await page.locator('#cycles script, #cycles img, #lineage img, #history script').count(), 0);
   assert.equal(await page.evaluate(() => globalThis.__KAIROMONE_XSS__), undefined);
   // A malformed snapshot shows the error and nothing else.

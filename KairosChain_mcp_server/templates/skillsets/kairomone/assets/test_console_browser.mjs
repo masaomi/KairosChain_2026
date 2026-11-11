@@ -1,7 +1,8 @@
 // Real-browser QA for the Kairomone console page (assets/console.html), driven
 // end to end: the real console entry runs against a temporary host with a
 // scripted fake `claude`, and headless Chromium opens the URL the console
-// prints, with no network beyond the 127.0.0.1 servers this file starts.
+// hands to its browser opener (--open; here a script that records the URL),
+// with no network beyond the 127.0.0.1 servers this file starts.
 // Gated so that it skips everywhere else:
 //
 //   KAIROMONE_BROWSER_QA=1 NODE_PATH=<node_modules holding playwright> \
@@ -46,6 +47,13 @@ const TMP = process.env.KAIROMONE_QA_TMP || '/tmp';
 assert.ok(fsSync.existsSync(path.join(CORE_LIB, 'kairos_mcp.rb')), `KairosChain core lib not found at ${CORE_LIB}; set KAIROS_CORE_LIB`);
 
 const URL_RE = /http:\/\/127\.0\.0\.1:(\d+)\/#([0-9a-f]{64})/g;
+// Stands in for the system's browser opener (KAIROMONE_CONSOLE_BROWSER, the
+// console's own test hook): the console prints its one-time URL only to a
+// terminal, and this harness is not one, so the console is started with
+// --open and hands each URL to this script, which records it for the test.
+const OPENER_SH = `#!/bin/sh
+printf '%s\\n' "$1" >> "$(dirname "$0")/../reports/urls.txt"
+`;
 const ASKING = '確認あり（default）';
 const UNKNOWN = 'モード: 不明';
 const QUICK = ['いまの状態を教えて', '最近覚えたことを見せて', '〈話題〉について 1 回学習して', 'バックアップを取って、検証して'];
@@ -407,14 +415,19 @@ async function makeHost({ init = true } = {}) {
   host.fake = path.join(host.bin, 'claude');
   await fs.writeFile(host.fake, `#!${RUBY_PATH}\n${FAKE_CLAUDE}`, { mode: 0o755 });
   await fs.writeFile(path.join(host.reports, 'payload.json'), JSON.stringify({ text: PAYLOAD }));
+  host.opener = path.join(host.bin, 'qa-open');
+  await fs.writeFile(host.opener, OPENER_SH, { mode: 0o755 });
   return host;
 }
 
 async function startConsole(host, args = []) {
   const entry = path.join(host.data, 'skillsets', 'kairomone', 'scripts', 'kairomone_console.rb');
-  const env = { ...process.env, HOME: host.home, PATH: `${host.bin}${path.delimiter}${process.env.PATH || ''}`, KAIROMONE_CONSOLE_CLAUDE: host.fake };
+  const env = { ...process.env, HOME: host.home, PATH: `${host.bin}${path.delimiter}${process.env.PATH || ''}`, KAIROMONE_CONSOLE_CLAUDE: host.fake,
+                KAIROMONE_CONSOLE_BROWSER: host.opener };
   delete env.KAIROS_DATA_DIR;
-  const child = spawn(RUBY, ['-I', CORE_LIB, entry, ...args], { cwd: host.project, env, stdio: ['pipe', 'pipe', 'pipe'] });
+  const handed = path.join(host.reports, 'urls.txt');
+  const before = fsSync.existsSync(handed) ? fsSync.readFileSync(handed, 'utf8').length : 0;
+  const child = spawn(RUBY, ['-I', CORE_LIB, entry, '--open', ...args], { cwd: host.project, env, stdio: ['pipe', 'pipe', 'pipe'] });
   const con = { child, host, text: '', exit: null };
   child.stdout.setEncoding('utf8');
   child.stderr.setEncoding('utf8');
@@ -422,14 +435,20 @@ async function startConsole(host, args = []) {
   child.stderr.on('data', (d) => { con.text += d; });
   child.stdin.on('error', () => {});
   con.exited = new Promise((resolve) => child.on('exit', (code, signal) => { con.exit = { code, signal }; resolve(con.exit); }));
-  con.urls = () => [...con.text.matchAll(URL_RE)].map((m) => ({ url: m[0], port: Number(m[1]), bootstrap: m[2] }));
+  // The URLs this console handed to the opener, in order; none is in its output.
+  con.urls = () => {
+    const text = fsSync.existsSync(handed) ? fsSync.readFileSync(handed, 'utf8').slice(before) : '';
+    return [...text.matchAll(URL_RE)].map((m) => ({ url: m[0], port: Number(m[1]), bootstrap: m[2] }));
+  };
   con.pressEnter = () => child.stdin.write('\n');
   con.alive = () => con.exit === null;
   host.consoles.push(con);
-  const first = await waitFor('the console to print its start URL', () => {
-    if (con.exit) throw new Fatal(`the console ended before printing a URL:\n${con.text}`);
+  const first = await waitFor('the console to hand its start URL to the opener', () => {
+    if (con.exit) throw new Fatal(`the console ended before handing over a URL:\n${con.text}`);
     return con.urls()[0];
   }, { timeout: 40000 });
+  assert.equal(URL_RE.test(con.text), false, 'with --open the console prints no URL');
+  URL_RE.lastIndex = 0;
   return Object.assign(con, first, { origin: `http://127.0.0.1:${first.port}` });
 }
 
@@ -566,9 +585,11 @@ test('the bootstrap leaves the address bar, is sent once, and the session surviv
     await page.reload();
     await waitBadge(page, ASKING);
     await waitFor('the replay after reload', async () => (await logTexts(page)).length === shown.length);
+    // The replay comes before the listing is read; the headers name the Kairomone once it is,
+    // and the box opens only after that.
+    await waitBoxOpen(page);
     assert.deepEqual(await logTexts(page), shown, 'a reload replays the same session events');
     assert.equal(await page.evaluate(() => document.getElementById('gate').hidden), true, 'no gate after reload');
-    await waitBoxOpen(page);
     await send(page, host, 'PLAIN after reload');
     assert.equal(new URL(page.url()).hash, '');
 
@@ -749,6 +770,59 @@ test('a double-click on Allow cannot answer a request that appears under the poi
   });
 });
 
+// Three columns from 1181 x 721 up, one column below (assets/console.html's media rules).
+const THREE_COLUMNS = [[1181, 721], [1280, 800], [1280, 900], [1366, 768], [1440, 900], [1512, 830], [1512, 860], [1512, 900], [1512, 982], [1728, 1117], [1920, 1080]];
+const ONE_COLUMN = [[1180, 900], [1512, 720], [1366, 650], [1024, 768], [900, 900], [768, 1024], [480, 800], [375, 667], [320, 568]];
+
+test('with a request waiting, its Allow and Deny are in the window and uncovered at every window size', { timeout: 180000 }, async () => {
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    // A request whose card is taller than the room the page can give it at most sizes.
+    const input = { command: 'ls -la ./build ./dist && du -sh ./build ./dist && wc -l ./build/*.log',
+                    description: 'List the build folders and their sizes before the next step of the task',
+                    nested: { list: Array.from({ length: 14 }, (_, i) => `item ${i}`) } };
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: input.description, input })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    // => what is wrong with each named control: outside the window, or something else is on top of it.
+    const blocked = (selectors) => page.evaluate((list) => list.map((selector) => {
+      const node = document.querySelector(selector);
+      const r = node.getBoundingClientRect();
+      const points = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 3, r.top + 3], [r.right - 3, r.bottom - 3]];
+      const inside = r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+      const onTop = points.every(([x, y]) => { const at = document.elementFromPoint(x, y); return at === node || node.contains(at); });
+      return inside && onTop ? null : `${selector} ${inside ? 'is covered' : 'is outside the window'} (${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)})`;
+    }).filter(Boolean), selectors);
+    const answers = ['#pending-list article.request button.allow', '#pending-list article.request button.deny'];
+    for (const [width, height] of THREE_COLUMNS) {
+      await page.setViewportSize({ width, height });
+      await sleep(150);
+      // Three columns: nothing scrolls the page, so the turn's controls are in the window too.
+      assert.deepEqual(await blocked([...answers, '#interrupt', '#stop']), [], `three columns at ${width}x${height}`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), true, `the page does not scroll at ${width}x${height}`);
+    }
+    for (const [width, height] of ONE_COLUMN) {
+      await page.setViewportSize({ width, height });
+      await sleep(150);
+      // One column: the page scrolls, and the request is held at the window's lower edge wherever the page is.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      assert.deepEqual(await blocked(answers), [], `one column at ${width}x${height}, page at its top`);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      assert.deepEqual(await blocked(answers), [], `one column at ${width}x${height}, page at its end`);
+      // The turn's controls can be brought clear of the held request.
+      await page.evaluate(() => document.getElementById('interrupt').scrollIntoView({ block: 'start' }));
+      assert.deepEqual(await blocked(['#interrupt', '#stop']), [], `one column at ${width}x${height}, the turn's controls scrolled into view`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}x${height}`);
+    }
+    // And the button under the pointer answers: Deny, at the last and smallest size.
+    await page.locator(answers[1]).click();
+    const no = await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    assert.equal(no.response.response.behavior, 'deny');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
 test('auto asks for confirmation and the badge moves only when the CLI reports the mode', { timeout: 120000 }, async () => {
   await withConsole({ prepare: (host) => setFlag(host, 'hold_mode_2') }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
@@ -877,9 +951,21 @@ test('markup, entities and bidirectional text from the stream and the CLI are sh
     assert.equal((await badge(page)).cls, 'mode-badge not-asking');
     assert.equal(await page.evaluate(() => document.getElementById('mode-detail').textContent.includes('</script>')), true);
 
-    const injected = await page.evaluate(() => Array.from(document.querySelectorAll('#log *, #pending-list *, .badges *, .mode-row *'))
-      .filter((n) => ['IMG', 'SCRIPT', 'IFRAME', 'SVG', 'svg', 'OBJECT', 'EMBED', 'A', 'B', 'I', 'FORM'].includes(n.tagName)).map((n) => n.outerHTML));
+    // The one image the page itself puts in the log is the drawing beside a reply: the first
+    // child of the reply's item, its source the checked data: drawing the left column shows.
+    // Any other element of these kinds, an image anywhere else included, came from stream text.
+    const injected = await page.evaluate(() => {
+      const drawing = document.getElementById('art').getAttribute('src');
+      const shape = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/;
+      const own = (n) => n.tagName === 'IMG' && n.className === 'avatar' && n.parentNode.matches('#log > li.msg.assistant') &&
+        n.parentNode.firstElementChild === n && Array.from(n.attributes).every((a) => ['class', 'alt', 'src', 'hidden'].includes(a.name)) &&
+        n.getAttribute('alt') === '' &&
+        (n.hasAttribute('src') ? shape.test(n.getAttribute('src')) && n.getAttribute('src') === drawing : n.hidden);
+      return Array.from(document.querySelectorAll('#log *, #pending-list *, .badges *, .mode-row *'))
+        .filter((n) => ['IMG', 'SCRIPT', 'IFRAME', 'SVG', 'svg', 'OBJECT', 'EMBED', 'A', 'B', 'I', 'FORM'].includes(n.tagName) && !own(n)).map((n) => n.outerHTML);
+    });
     assert.deepEqual(injected, [], 'no element was created from stream text');
+    assert.equal(await page.locator('#log img').count(), await page.locator('#log > li.msg.assistant').count(), 'one drawing per reply, and no other image');
     await sleep(500);
     await assertCleanPage(page, rec, con.origin);
   });
@@ -990,7 +1076,7 @@ test('a fresh URL opened in the tab that already shows the console is exchanged 
     const { page, rec } = await openPage(context, con.url);
     await waitBoxOpen(page);
     con.pressEnter();
-    const fresh = await waitFor('a fresh URL at the terminal', () => con.urls()[1]);
+    const fresh = await waitFor('a fresh URL handed to the opener', () => con.urls()[1]);
     // The owner opens the fresh URL where the console already is (only the fragment differs).
     await page.goto(fresh.url);
     await sleep(2000);
@@ -1014,7 +1100,7 @@ test('a revoked tab learns it is signed out, and a new tab replays the pending r
     await old.page.click('#auto-switch');
     await waitBadge(old.page, '確認なし（auto）');
     con.pressEnter();
-    const fresh = await waitFor('a fresh URL at the terminal', () => con.urls()[1]);
+    const fresh = await waitFor('a fresh URL handed to the opener', () => con.urls()[1]);
     await old.page.click('#status-refresh');
     await waitFor('the revoked tab to show the gate', () => old.page.evaluate(() => !document.getElementById('gate').hidden));
     assert.match(await old.page.locator('#gate').textContent(), /無効/);
@@ -1073,11 +1159,13 @@ test('the learn, lean and skills controls only place text, and the history is re
     await page.fill('#learn-cycles', '4');
     await page.click('#learn-start');
     assert.equal(await page.inputValue('#message'), `${WHO}、4回学習して`);
-    await page.click('#learn-stop');
-    assert.equal(await page.inputValue('#message'), `${WHO}の学習を止めて`);
+    // No run is live on this host, so there is nothing to stop: the stop control is off
+    // (placing its text with a run live is driven in test_console_logic.mjs).
+    assert.equal(await page.locator('#st-growth').textContent(), '動いている run はありません');
+    assert.equal(await page.locator('#learn-stop').isDisabled(), true, 'no live run to stop');
     await page.fill('#learn-cycles', '0');
     await page.click('#learn-start');
-    assert.equal(await page.inputValue('#message'), `${WHO}の学習を止めて`, 'an invalid count is not placed');
+    assert.equal(await page.inputValue('#message'), `${WHO}、4回学習して`, 'an invalid count is not placed');
     assert.match(await page.locator('#learn-msg').textContent(), /1 から 999/);
     const histories = () => rec.requests.filter((r) => new URL(r.url).pathname === '/art-history').length;
     assert.equal(histories(), 1, 'the history is read once on load');
