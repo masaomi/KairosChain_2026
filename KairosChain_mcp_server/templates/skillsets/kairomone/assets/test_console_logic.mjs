@@ -470,3 +470,38 @@ async function opened(answerWith) {
   assert.equal(pipReply.children[0].src, PIP_ART, 'and arrives once it is read');
   console.log('PASS: skills, skill proposals and replies with the drawing of the one they answer as');
 }
+
+// A reload replays the session before the listing is read: a header names
+// the ID until the listing arrives, and the name from then on.
+{
+  const p = page();
+  await sleep(20);
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nおはよう' }, { kind: 'assistant_text', text: 'おはよう！' },
+               { kind: 'owner_message', text: '[Kairomone: (none shown)]\nだれか' }, { kind: 'assistant_text', text: 'はい' });
+  const shown = () => p.$('log').children.filter((li) => li.className.startsWith('msg')).map((li) => li.textContent.replace(/\d{1,2}:\d{2}:\d{2}/g, ''));
+  assert.deepEqual(shown(), ['あなた宛先: momo（momo）おはよう', 'momo（Claude Code）おはよう！', 'あなた宛先: 表示している Kairomone なしだれか', '相棒（Claude Code）はい'],
+    'before the listing is read, a header names the ID');
+  statusRequests(p)[0].resolve(fixture('momo', 'Momo', '1'.repeat(64)));
+  await sleep(20);
+  assert.deepEqual(shown(), ['あなた宛先: Momo（momo）おはよう', 'Momo（Claude Code）おはよう！', 'あなた宛先: 表示している Kairomone なしだれか', '相棒（Claude Code）はい'],
+    'once it is read, the same headers name the Kairomone');
+  console.log('PASS: headers written before the listing is read name the Kairomone once it is');
+}
+
+// A waiting request marks the page, so the layout gives it room, and its
+// Allow and Deny are the last row of its card: the row the page keeps in view.
+{
+  const p = await opened();
+  assert.equal(p.$('app').className, 'app');
+  await p.emit({ kind: 'permission_request', request_id: 'r1', tool_name: 'Bash', tool_use_id: 't1', input: { command: 'date' }, exact: true });
+  assert.equal(p.$('app').className, 'app asking');
+  assert.equal(p.$('pending').hidden, false);
+  const [card] = p.$('pending-list').children;
+  const last = card.children[card.children.length - 1];
+  assert.equal(last.className, 'actions');
+  assert.deepEqual(last.children.map((b) => b.textContent), ['許可する', '拒否する']);
+  await p.emit({ kind: 'permission_answered', request_id: 'r1', decision: 'deny', by: 'owner' });
+  assert.equal(p.$('app').className, 'app');
+  assert.equal(p.$('pending').hidden, true);
+  console.log('PASS: a waiting request marks the page and ends its card with Allow and Deny');
+}

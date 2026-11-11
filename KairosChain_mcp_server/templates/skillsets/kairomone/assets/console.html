@@ -50,7 +50,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .msg{max-width:88%;padding:10px 15px 12px;border-radius:18px;border:1px solid var(--line)}
 .msg.owner{margin-left:auto;background:var(--pale);border-color:#d3dcc6}
 .msg.assistant{display:flex;align-items:flex-start;gap:10px;max-width:92%;padding:0;border:0;background:none}
-.avatar{flex:0 0 auto;width:46px;height:auto;margin-top:2px;padding:2px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.avatar{flex:0 0 auto;width:46px;height:auto;max-height:64px;object-fit:contain;margin-top:2px;padding:2px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .bubble{flex:1 1 auto;min-width:0;padding:10px 15px 12px;border-radius:18px;border:1px solid var(--line);background:#fffefa}
 .who{display:flex;justify-content:space-between;gap:12px;margin:0 0 3px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--moss)}
 .to{margin:0 0 4px;font-size:11px;color:var(--muted);font-family:var(--mono);overflow-wrap:anywhere}
@@ -87,15 +87,20 @@ summary{cursor:pointer;padding:2px 0;font-size:12px;font-weight:650;color:var(--
 .alert-title{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:13px;font-weight:750}
 .alert .caption{color:#7f3e36}
 .caption{margin:4px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.pending{flex:0 0 auto;max-height:40vh;overflow-y:auto;padding:12px 18px;border-top:2px solid var(--ochre);background:#f6efd9}
+.pending{flex:0 1 auto;min-height:200px;max-height:40vh;overflow-y:auto;padding:12px 18px 0;border-top:2px solid var(--ochre);border-bottom:10px solid #f6efd9;background:#f6efd9}
 .pending-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 8px}
 .pending h2{margin:0;font-size:15px;color:#5d4519}
 .pending-help{margin:0;font-size:12px;color:#725624}
-.request{margin:0 0 10px;padding:13px 15px;background:var(--card);border:1px solid #d9c38c;border-radius:16px}
+.request{margin:0;padding:13px 15px;background:var(--card);border:1px solid #d9c38c;border-radius:16px;overflow:clip}
+.request+.request{margin-top:10px}
 .request-desc{margin:6px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .claim-note,.inexact-note{margin:8px 0 0;padding:8px 11px;border-radius:10px;background:#f3e9ce;color:#5d4519;font-size:13px}
 .actions,.buttons{display:flex;flex-wrap:wrap;gap:8px}
-.actions{margin-top:10px}
+/* A request's Allow and Deny are the last thing in its card and stay in view while any part of the card is:
+   when the card is taller than the box, the row rests 14px above the box's lower edge (the card's lower
+   padding and border, 13px + 1px) — the place it has when the card ends there, so the buttons of one
+   request and of the next are at the same place. The shadow closes the card under the row. */
+.actions{position:sticky;bottom:14px;margin:0 -15px;padding:10px 15px 0;background:var(--card);box-shadow:0 13px 0 var(--card),0 14px 0 #d9c38c}
 .allow,.deny,.send,.ghost,.danger{min-height:44px;padding:8px 20px;border-radius:99px;font-size:14px;font-weight:700}
 .allow{background:var(--moss);color:#fffcf5;border:1px solid var(--moss)}
 .deny,.danger{background:var(--card);color:var(--rose);border:1px solid var(--rose)}
@@ -119,7 +124,7 @@ textarea:disabled{background:#efede4;color:var(--muted)}
 .card>h2{margin:0 0 4px;font-size:16px}
 .eyebrow{margin:0 0 4px;font-size:10px;font-weight:750;letter-spacing:.13em;color:var(--moss)}
 .hero{text-align:center}
-.creature{display:block;width:100%;max-width:210px;height:auto;margin:0 auto 12px}
+.creature{display:block;width:100%;max-width:210px;height:auto;max-height:260px;object-fit:contain;margin:0 auto 12px}
 .hero h2{margin:0;font-size:21px;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
 .form{margin:2px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .warn-box{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f5e4db;color:#7f3e36;font-size:13px;overflow-wrap:anywhere;text-align:left}
@@ -163,7 +168,7 @@ textarea:disabled{background:#efede4;color:var(--muted)}
 .history{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
 .history li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
 .history li.note{grid-column:1 / -1;align-items:flex-start;font-size:13px;text-align:left}
-.history img{width:72px;height:auto;padding:3px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.history img{width:72px;height:auto;max-height:96px;object-fit:contain;padding:3px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .history .gone{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1px dashed #e0b9ab;border-radius:12px;background:#fbf1ec;color:#7f3e36;font-size:11px}
 .history .when{color:var(--ink);font-weight:650}
 .notes h2{margin:0 0 6px;font-size:16px}
@@ -177,7 +182,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
 .switcher select{font:inherit;font-size:12px;margin-left:4px;max-width:14em}
 .wait-list,.tool-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .wait-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px}
-.wait-list img{width:48px;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.wait-list img{width:48px;height:auto;max-height:64px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:#fff}
 .tool-list li{font-size:12px}
 .hash{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .panel fieldset{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:6px 10px}
@@ -186,13 +191,19 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
 .panel label.wide{display:flex;flex-direction:column;align-items:stretch;margin:6px 0}
 .panel textarea,.panel input[type=text],.panel select{font:inherit;font-size:13px}
 .panel select{min-height:40px;max-width:100%}
-@media (max-width:1180px),(max-height:640px){.app{height:auto;min-height:100vh}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{max-height:none}.left,.side{overflow:visible}.creature{max-width:160px}}
+/* Three columns, a request waiting: the box is closed until it is answered, so the quick requests, the line
+   naming who a message goes to and the mode's explanation give their room to the request, and the log may
+   shrink further. The column then holds the request's buttons from 721px of height up; a shorter window
+   takes the one-column layout. */
+@media (min-width:1181px) and (min-height:721px){.asking .log{min-height:48px}.asking .quick,.asking .send-to,.asking .mode-help{display:none}}
+/* One column: the page scrolls, so waiting requests are held at the window's lower edge, over the page. */
+@media (max-width:1180px),(max-height:720px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:0 -6px 18px rgba(37,62,49,.2)}.left,.side{overflow:visible}.creature{max-width:160px}}
 @media (max-width:480px){.top{padding:12px}.gate{margin:0 12px 12px}.msg{max-width:100%}.card{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
     <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C4 26 3 15 8 9c4 0 8 3 8 9 0-9 5-14 12-14 3 11-3 21-12 23Z" fill="#526943"/><path d="M15 27c1-8 4-13 10-19" fill="none" stroke="#f3f0e7" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -258,7 +269,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
         <div class="status-foot"><span id="st-at" role="status">まだ読み込んでいません</span><button type="button" id="status-refresh" disabled>更新</button></div>
       </section>
     </aside>
-    <section class="convo" aria-label="会話">
+    <section class="convo" role="main" aria-label="会話">
       <div class="mode-row">
         <label class="switch"><input type="checkbox" id="auto-switch" role="switch" disabled><span>確認なし（auto）</span></label>
         <p class="mode-help">確認あり（default）では、Claude Code が「読むだけ」と判断した命令を除き、道具を使う前にここで問われます。auto では Claude Code の分類器が決め、あなたには何も問われません。</p>
@@ -696,6 +707,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     append(li);
   }
   function nameOf(id) { return has(state.names, id) ? state.names[id] : id; }
+  // A header that names a Kairomone is written with what the page knows then:
+  // a reload replays the session before the listing is read, so the header
+  // names the ID until the listing arrives, and is written again with the name.
+  var headers = [];
+  function nameHeader(node, id, write) {
+    headers.push({ node: node, id: id, write: write });
+    node.textContent = write(nameOf(id));
+  }
+  function renameHeaders() { headers.forEach(function (h) { h.node.textContent = h.write(nameOf(h.id)); }); }
   // An owner message: its first line, when it is the page's ID line, says
   // whom it was sent to and is shown apart; the replies that follow are that
   // individual's, with its drawing beside them.
@@ -706,7 +726,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     li.appendChild(head);
     if (line) {
       state.turnOf = line[1] === NONE_SHOWN ? null : line[1];
-      li.appendChild(el('p', 'to', state.turnOf ? '宛先: ' + nameOf(state.turnOf) + '（' + state.turnOf + '）' : '宛先: 表示している Kairomone なし'));
+      var to = li.appendChild(el('p', 'to', '宛先: 表示している Kairomone なし')), sentTo = state.turnOf;
+      if (sentTo) nameHeader(to, sentTo, function (name) { return '宛先: ' + name + '（' + sentTo + '）'; });
       body = body.slice(line[0].length);
     } else {
       state.turnOf = null;
@@ -723,7 +744,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       avatars.get(id).push(img);
       if (has(state.drawings, id)) setImage(img, state.drawings[id]);
     }
-    head.appendChild(el('span', '', (id ? nameOf(id) : '相棒') + '（Claude Code）'));
+    var from = head.appendChild(el('span', '', '相棒（Claude Code）'));
+    if (id) nameHeader(from, id, function (name) { return name + '（Claude Code）'; });
     head.appendChild(stamp(ev.at));
     bubble.appendChild(head);
     bubble.appendChild(el('p', 'body', show(ev.text)));
@@ -877,11 +899,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     box.deny.addEventListener('click', function (event) { press(event, id, 'deny', box); });
     actions.appendChild(box.allow);
     actions.appendChild(box.deny);
-    root.appendChild(actions);
     box.msg.setAttribute('role', 'status');
     box.msg.hidden = true;
     root.appendChild(box.msg);
     root.appendChild(el('p', 'request-id', '依頼 ID: ' + id));
+    // Last in the card: the row the page keeps in view (see .actions).
+    root.appendChild(actions);
     setTimeout(function () { enableBox(box); }, ARM_MS + 20);
     return box;
   }
@@ -1039,6 +1062,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     $('reason').hidden = !reason;
     pending.forEach(function (entry) { enableBox(entry.box); });
     $('pending').hidden = pending.size === 0;
+    $('app').className = pending.size ? 'app asking' : 'app';
     text('pending-count', pending.size ? '（' + pending.size + ' 件）' : '');
     document.title = (pending.size ? '（確認待ち ' + pending.size + '）' : '') + state.name + ' · Kairomone コンソール';
   }
@@ -1256,6 +1280,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var key = listed.map(function (k) { return k.listing_id + '\u0000' + str(k.name); }).join('\u0001');
     state.names = {};
     listed.forEach(function (k) { state.names[k.listing_id] = str(k.name, k.listing_id); });
+    renameHeaders();
     if (key !== state.listed) {
       state.listed = key;
       var select = $('kairomone-select');

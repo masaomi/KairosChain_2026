@@ -1,0 +1,168 @@
+# frozen_string_literal: true
+
+# Kairomone 0.9, the console page's rule for a waiting request (finding F1 of
+# the owner's test, 2026-11-03): with a request waiting, its Allow and Deny
+# are never hidden or covered. The page keeps that by four things its style
+# sheet and script say, and this file reads them there:
+#
+#   - Allow and Deny are the last row of a request's card, and that row stays
+#     in view while any part of the card is (position: sticky), resting where
+#     it rests when the card ends at the box's lower edge;
+#   - the box of waiting requests has no padding under its cards and may
+#     shrink, with a floor;
+#   - while a request waits the page is marked, and in three columns what
+#     the closed message box does not need gives its room away;
+#   - below the three-column sizes the box is held at the window's lower edge.
+#
+# This is a reading of the rules, not of a rendered page: whether a browser
+# lays the page out so is checked in assets/test_console_browser.mjs
+# ("with a request waiting, ..."), which needs Chromium. The page's script is
+# driven in assets/test_console_logic.mjs, which test_kairomone_08_console.rb runs.
+require 'minitest/autorun'
+
+class Kairomone09OwnerLayoutTest < Minitest::Test
+  ASSETS = File.expand_path('templates/skillsets/kairomone/assets', __dir__)
+  PAGE = File.join(ASSETS, 'console.html')
+
+  def html = @html ||= File.read(PAGE)
+  def css = @css ||= html[%r{<style>(.*?)</style>}m, 1].gsub(%r{/\*.*?\*/}m, '')
+  def script = @script ||= html[%r{<script>(.*)</script>}m, 1]
+
+  # The style sheet outside every @media block, and the body of each block by its condition.
+  def split_css
+    @split_css ||= begin
+      top = +''
+      media = {}
+      rest = css.dup
+      until rest.empty?
+        at = rest.index('@media')
+        if at.nil?
+          top << rest
+          break
+        end
+        top << rest[0...at]
+        open = rest.index('{', at)
+        depth = 0
+        close = (open...rest.length).find do |i|
+          depth += 1 if rest[i] == '{'
+          depth -= 1 if rest[i] == '}'
+          depth.zero?
+        end
+        media[rest[at + 6...open].strip] = rest[open + 1...close]
+        rest = rest[close + 1..]
+      end
+      [top, media]
+    end
+  end
+
+  # The declarations of the rules whose selector list names +selector+, later ones winning.
+  def declarations(sheet, selector)
+    found = {}
+    sheet.scan(/([^{}]+)\{([^{}]*)\}/) do |selectors, body|
+      next unless selectors.split(',').map(&:strip).include?(selector)
+
+      body.split(';').each do |pair|
+        name, value = pair.split(':', 2)
+        found[name.strip] = value.strip if value
+      end
+    end
+    found
+  end
+
+  def px(value) = Integer(value[/\A(-?\d+)px\z/, 1] || flunk("not a pixel length: #{value.inspect}"))
+
+  def test_allow_and_deny_are_the_last_row_of_a_card_and_stay_in_view
+    top, = split_css
+    request = declarations(top, '.request')
+    actions = declarations(top, '.actions')
+    pad_top, pad_side, pad_bottom = request.fetch('padding').split.then { |p| [p[0], p[1], p[2] || p[0]] }.map { |v| px(v) }
+    border = px(request.fetch('border').split.first)
+    assert_equal 'sticky', actions['position']
+    assert_equal pad_bottom + border, px(actions.fetch('bottom')),
+                 'the row rests above the box edge by the card\'s lower padding and border: where it is when the card ends there'
+    assert_equal "0 -#{pad_side}px", actions['margin'], 'the row spans the card between its side borders'
+    assert_match(/\A\d+px #{pad_side}px 0\z/, actions.fetch('padding'))
+    assert actions['background'], 'the row is opaque: the card scrolls under it'
+    assert_match(/\A0 #{pad_bottom}px 0 [^,]+,0 #{pad_bottom + border}px 0 /, actions.fetch('box-shadow'),
+                 'the shadow closes the card under the row: its padding, then its border')
+    assert_equal 'clip', request['overflow'], 'the shadow stays inside the card\'s corners'
+    assert_equal '0', request['margin'], 'no margin under a card: nothing of the box lies below the last card\'s row but the card itself'
+    assert_operator pad_top, :>, 0
+
+    card = script[/function requestCard\(ev, id\) \{.*?\n  \}\n/m] or flunk 'no requestCard'
+    appended = card.scan(/root\.appendChild\((.*?)\);\n/).flatten
+    assert_equal 'actions', appended.last, 'Allow and Deny are appended last'
+    assert_operator appended.index("el('p', 'request-id', '依頼 ID: ' + id)"), :<, appended.index('actions')
+  end
+
+  def test_the_box_of_waiting_requests_can_shrink_and_has_nothing_under_its_cards
+    top, = split_css
+    pending = declarations(top, '.pending')
+    assert_equal '0 1 auto', pending['flex'], 'the box gives way when the column is short'
+    assert_equal 'auto', pending['overflow-y']
+    assert_equal '0', pending.fetch('padding').split[2], 'no padding under the cards'
+    assert_operator px(pending.fetch('min-height')), :>=, 160, 'the floor still holds a card\'s head and its row of buttons'
+    assert pending['max-height']
+    log = declarations(top, '.log')
+    assert_equal '1 1 auto', log['flex'], 'the log gives way first'
+  end
+
+  def test_a_waiting_request_marks_the_page_and_the_two_layouts_meet_without_a_gap
+    _, media = split_css
+    three = media.keys.find { |k| k.include?('min-width') } or flunk 'no three-column rule'
+    one = media.keys.find { |k| k.include?('max-width') && k.include?('max-height') } or flunk 'no one-column rule'
+    assert_equal px(three[/min-width:(\d+px)/, 1]), px(one[/max-width:(\d+px)/, 1]) + 1
+    assert_equal px(three[/min-height:(\d+px)/, 1]), px(one[/max-height:(\d+px)/, 1]) + 1
+    assert_match(/\band\b/, three, 'three columns need both the width and the height')
+    assert_includes one, ',', 'one column takes either a narrow or a short window'
+
+    %w[.quick .send-to .mode-help].each do |selector|
+      assert_equal 'none', declarations(media[three], ".asking #{selector}")['display'], selector
+    end
+    assert_operator px(declarations(media[three], '.asking .log').fetch('min-height')), :<, 120
+
+    held = declarations(media[one], '.pending')
+    assert_equal %w[fixed 0 0 0], held.values_at('position', 'left', 'right', 'bottom'), 'one column: held at the window\'s lower edge'
+    assert held['z-index']
+    assert_equal held['max-height'], declarations(media[one], '.app.asking')['padding-bottom'],
+                 'the page can scroll its end clear of the held box'
+    assert_empty media[one].scan(/\.asking \.(?:quick|send-to|mode-help)/), 'one column hides nothing'
+
+    assert_includes script, "$('app').className = pending.size ? 'app asking' : 'app';"
+    assert_includes html, '<div class="app" id="app">'
+    # What the three-column rule hides is closed while a request waits: the quick requests are
+    # disabled with the box, and the two lines only explain.
+    assert_includes script, "document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });"
+  end
+
+  def test_a_drawing_cannot_grow_past_its_place
+    top, = split_css
+    %w[.creature .avatar].each do |selector|
+      rule = declarations(top, selector)
+      assert rule['max-height'], "#{selector} has a height limit"
+      assert_equal 'contain', rule['object-fit'], selector
+    end
+    ['.history img', '.wait-list img'].each do |selector|
+      rule = declarations(top, selector)
+      assert rule['max-height'], "#{selector} has a height limit"
+      assert_equal 'contain', rule['object-fit'], selector
+    end
+  end
+
+  def test_the_conversation_is_the_main_landmark
+    assert_includes html, '<section class="convo" role="main" aria-label="会話">'
+    assert_equal 1, html.scan(/role="main"|<main\b/).length
+  end
+
+  # The browser harness takes the console's URL through --open and the test
+  # opener, never from its output (finding F3): the console prints its URL
+  # only to a terminal, and a test harness is not one.
+  def test_the_browser_harness_starts_the_console_with_open_and_a_recording_opener
+    harness = File.read(File.join(ASSETS, 'test_console_browser.mjs'))
+    assert_includes harness, "spawn(RUBY, ['-I', CORE_LIB, entry, '--open', ...args]"
+    assert_includes harness, 'KAIROMONE_CONSOLE_BROWSER: host.opener'
+    refute_match(/con\.text\.matchAll\(URL_RE\)/, harness, 'no URL is read from the console\'s output')
+    console = File.read(File.expand_path('templates/skillsets/kairomone/scripts/kairomone_console.rb', __dir__))
+    assert_includes console, 'unless options[:open] || $stdout.tty?', 'the console\'s own refusal stands'
+  end
+end
