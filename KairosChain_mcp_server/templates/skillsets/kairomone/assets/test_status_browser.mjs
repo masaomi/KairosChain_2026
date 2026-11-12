@@ -26,7 +26,11 @@ const escape = value => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, c =>
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'kairomone-status-'));
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  // CHROMIUM_PATH when given; else the system Chromium where there is one; else Playwright's own
+  // (macOS has no /usr/bin/chromium, and naming a missing file fails before anything is tested).
+  const system = '/usr/bin/chromium';
+  const executablePath = process.env.CHROMIUM_PATH || (await fs.access(system).then(() => system, () => null));
+  browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage();
   const errors = [], requests = [], violations = [];
   page.on('pageerror', error => errors.push(error.message));
