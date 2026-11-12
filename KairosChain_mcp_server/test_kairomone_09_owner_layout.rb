@@ -2,17 +2,21 @@
 
 # Kairomone 0.9, the console page's rule for a waiting request (finding F1 of
 # the owner's test, 2026-11-03): with a request waiting, its Allow and Deny
-# are never hidden or covered. The page keeps that by four things its style
+# are never hidden or covered. The page keeps that by five things its style
 # sheet and script say, and this file reads them there:
 #
 #   - Allow and Deny are the last row of a request's card, and that row stays
 #     in view while any part of the card is (position: sticky), resting where
 #     it rests when the card ends at the box's lower edge;
+#   - what became of an answer is said in that row, above the buttons;
 #   - the box of waiting requests has no padding under its cards and may
 #     shrink, with a floor;
-#   - while a request waits the page is marked, and in three columns what
-#     the closed message box does not need gives its room away;
-#   - below the three-column sizes the box is held at the window's lower edge.
+#   - while a request waits the page is marked, and in three columns the
+#     quick requests give their room away and the line naming who a message
+#     goes to leaves sight, kept for assistive technology;
+#   - every window size takes exactly one of the two layouts: one column is
+#     written as the negation of three columns, and there the box is held at
+#     the window's lower edge.
 #
 # This is a reading of the rules, not of a rendered page: whether a browser
 # lays the page out so is checked in assets/test_console_browser.mjs
@@ -93,6 +97,11 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
     appended = card.scan(/root\.appendChild\((.*?)\);\n/).flatten
     assert_equal 'actions', appended.last, 'Allow and Deny are appended last'
     assert_operator appended.index("el('p', 'request-id', '依頼 ID: ' + id)"), :<, appended.index('actions')
+    # What became of an answer is said in that row, on a line of its own above the buttons, so it is in
+    # view whenever they are.
+    assert_equal %w[box.msg box.allow box.deny], card.scan(/actions\.appendChild\((.*?)\);\n/).flatten
+    assert_equal '1 1 100%', declarations(top, '.request-msg')['flex']
+    assert_equal 'wrap', actions['flex-wrap']
   end
 
   def test_the_box_of_waiting_requests_can_shrink_and_has_nothing_under_its_cards
@@ -107,19 +116,25 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
     assert_equal '1 1 auto', log['flex'], 'the log gives way first'
   end
 
-  def test_a_waiting_request_marks_the_page_and_the_two_layouts_meet_without_a_gap
-    _, media = split_css
-    three = media.keys.find { |k| k.include?('min-width') } or flunk 'no three-column rule'
-    one = media.keys.find { |k| k.include?('max-width') && k.include?('max-height') } or flunk 'no one-column rule'
-    assert_equal px(three[/min-width:(\d+px)/, 1]), px(one[/max-width:(\d+px)/, 1]) + 1
-    assert_equal px(three[/min-height:(\d+px)/, 1]), px(one[/max-height:(\d+px)/, 1]) + 1
-    assert_match(/\band\b/, three, 'three columns need both the width and the height')
-    assert_includes one, ',', 'one column takes either a narrow or a short window'
+  def test_a_waiting_request_marks_the_page_and_every_window_size_takes_exactly_one_layout
+    top, media = split_css
+    three = media.keys.find { |k| k.match?(/\A\(min-width:\d+px\) and \(min-height:\d+px\)\z/) } or flunk 'no three-column rule'
+    one = media.keys.find { |k| k.start_with?('not all and ') } or flunk 'no one-column rule'
+    assert_equal "not all and #{three}", one,
+                 'one column is the negation of three columns: no size, whole or fractional, takes both or neither'
+    # Measured in Chromium (2026-11-11, 2026-11-12): under 1280 px of width a long data path and name push
+    # Send, Interrupt and Stop below the column's fold, and under 721 px of height the column cannot hold a
+    # request's buttons. Lowering either floor needs that measurement again.
+    assert_operator px(three[/min-width:(\d+px)/, 1]), :>=, 1280
+    assert_operator px(three[/min-height:(\d+px)/, 1]), :>=, 721
 
-    %w[.quick .send-to .mode-help].each do |selector|
-      assert_equal 'none', declarations(media[three], ".asking #{selector}")['display'], selector
-    end
-    assert_operator px(declarations(media[three], '.asking .log').fetch('min-height')), :<, 120
+    asking = media[three]
+    assert_equal 'none', declarations(asking, '.asking .quick')['display'], 'the quick requests are closed with the box'
+    assert_equal 1, asking.scan('display:none').length, 'nothing but the quick requests is removed from the page'
+    assert_equal declarations(top, '.sr'), declarations(asking, '.asking .send-to'),
+                 'the line naming who a message goes to leaves sight the way .sr does: it stays for assistive technology'
+    assert_empty asking.scan(/\.asking \.mode-help/), 'the mode\'s explanation stays in view'
+    assert_operator px(declarations(asking, '.asking .log').fetch('min-height')), :<, 120
 
     held = declarations(media[one], '.pending')
     assert_equal %w[fixed 0 0 0], held.values_at('position', 'left', 'right', 'bottom'), 'one column: held at the window\'s lower edge'
@@ -130,8 +145,8 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
 
     assert_includes script, "$('app').className = pending.size ? 'app asking' : 'app';"
     assert_includes html, '<div class="app" id="app">'
-    # What the three-column rule hides is closed while a request waits: the quick requests are
-    # disabled with the box, and the two lines only explain.
+    # What the three-column rule takes away is closed while a request waits: the quick requests are
+    # disabled with the box.
     assert_includes script, "document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });"
   end
 

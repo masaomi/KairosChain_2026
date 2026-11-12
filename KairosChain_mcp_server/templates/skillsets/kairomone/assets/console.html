@@ -106,7 +106,7 @@ summary{cursor:pointer;padding:2px 0;font-size:12px;font-weight:650;color:var(--
 .deny,.danger{background:var(--card);color:var(--rose);border:1px solid var(--rose)}
 .send{background:var(--ink);color:var(--card);border:1px solid var(--ink)}
 .ghost{background:var(--card);color:var(--ink);border:1px solid #c5d0b6}
-.request-msg{margin:6px 0 0;font-size:12px;color:#725624}
+.request-msg{flex:1 1 100%;margin:0;font-size:12px;color:#725624}
 .request-id{margin:4px 0 0;font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
 .composer{flex:0 0 auto;padding:12px 18px 14px;border-top:1px solid var(--line);background:#fbf9f2}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
@@ -191,13 +191,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
 .panel label.wide{display:flex;flex-direction:column;align-items:stretch;margin:6px 0}
 .panel textarea,.panel input[type=text],.panel select{font:inherit;font-size:13px}
 .panel select{min-height:40px;max-width:100%}
-/* Three columns, a request waiting: the box is closed until it is answered, so the quick requests, the line
-   naming who a message goes to and the mode's explanation give their room to the request, and the log may
-   shrink further. The column then holds the request's buttons from 721px of height up; a shorter window
-   takes the one-column layout. */
-@media (min-width:1181px) and (min-height:721px){.asking .log{min-height:48px}.asking .quick,.asking .send-to,.asking .mode-help{display:none}}
-/* One column: the page scrolls, so waiting requests are held at the window's lower edge, over the page. */
-@media (max-width:1180px),(max-height:720px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:0 -6px 18px rgba(37,62,49,.2)}.left,.side{overflow:visible}.creature{max-width:160px}}
+/* Three columns, from 1280 x 721 up. A request waiting: the box is closed until it is answered, so the quick
+   requests give their room to the request and the line naming who a message goes to leaves sight the way .sr
+   does (it stays for assistive technology); the mode's explanation stays, and the log may shrink further. */
+@media (min-width:1280px) and (min-height:721px){.asking .log{min-height:48px}.asking .quick{display:none}.asking .send-to{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}}
+/* Every other size, written as the negation of the rule above so that each size takes exactly one of the two:
+   one column. The page scrolls, so waiting requests are held at the window's lower edge, over the page. */
+@media not all and (min-width:1280px) and (min-height:721px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:0 -6px 18px rgba(37,62,49,.2)}.left,.side{overflow:visible}.creature{max-width:160px}}
 @media (max-width:480px){.top{padding:12px}.gate{margin:0 12px 12px}.msg{max-width:100%}.card{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -710,12 +710,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   // A header that names a Kairomone is written with what the page knows then:
   // a reload replays the session before the listing is read, so the header
   // names the ID until the listing arrives, and is written again with the name.
+  // Only with a name: a listing that no longer holds the ID leaves the header
+  // as it was last written, so a named header never goes back to an ID.
   var headers = [];
   function nameHeader(node, id, write) {
     headers.push({ node: node, id: id, write: write });
     node.textContent = write(nameOf(id));
   }
-  function renameHeaders() { headers.forEach(function (h) { h.node.textContent = h.write(nameOf(h.id)); }); }
+  function renameHeaders() { headers.forEach(function (h) { if (has(state.names, h.id)) h.node.textContent = h.write(state.names[h.id]); }); }
   // An owner message: its first line, when it is the page's ID line, says
   // whom it was sent to and is shown apart; the replies that follow are that
   // individual's, with its drawing beside them.
@@ -897,11 +899,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     box.deny.setAttribute('aria-label', '拒否する: ' + name);
     box.allow.addEventListener('click', function (event) { press(event, id, 'allow', box); });
     box.deny.addEventListener('click', function (event) { press(event, id, 'deny', box); });
-    actions.appendChild(box.allow);
-    actions.appendChild(box.deny);
     box.msg.setAttribute('role', 'status');
     box.msg.hidden = true;
-    root.appendChild(box.msg);
+    // What became of an answer is said in the row itself, above the buttons, so it is in view when they are.
+    actions.appendChild(box.msg);
+    actions.appendChild(box.allow);
+    actions.appendChild(box.deny);
     root.appendChild(el('p', 'request-id', '依頼 ID: ' + id));
     // Last in the card: the row the page keeps in view (see .actions).
     root.appendChild(actions);

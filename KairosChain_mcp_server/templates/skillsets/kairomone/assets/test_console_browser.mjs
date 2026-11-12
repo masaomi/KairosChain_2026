@@ -13,7 +13,8 @@
 // headless shell), KAIROMONE_QA_TMP (default /tmp), KAIROMONE_QA_KEEP=1 keeps
 // the temporary hosts. The fake calls no model and no network. Every process
 // started here has its temporary root in its command line; teardown stops the
-// console and then kills only those.
+// console and then kills only those. KAIROMONE_QA_NO_SWEEP=1 skips that last
+// step where `ps` is not permitted (see sweep).
 import assert from 'node:assert/strict';
 import { test, before, after } from 'node:test';
 import { spawn, execFileSync } from 'node:child_process';
@@ -391,7 +392,19 @@ function processesUnder(root) {
     .map(([, pid]) => Number(pid));
 }
 
+// KAIROMONE_QA_NO_SWEEP=1 is for a host that does not permit listing processes: there `ps` fails, and with it
+// every teardown, which hides what the test itself found. The sweep is then skipped and says so once. The
+// consoles this file started are still stopped (stopConsole); a process that outlived its console is what
+// the sweep would have found, and on such a host nothing looks for it.
+const NO_SWEEP = process.env.KAIROMONE_QA_NO_SWEEP === '1';
+let sweepSkipSaid = false;
+
 async function sweep(root) {
+  if (NO_SWEEP) {
+    if (!sweepSkipSaid) console.log('NOTE: KAIROMONE_QA_NO_SWEEP=1: the process sweep after each test is skipped; a process that outlives its console is not looked for or killed.');
+    sweepSkipSaid = true;
+    return;
+  }
   const deadline = Date.now() + 8000; // the watchdog's 5 s grace, and some
   while (processesUnder(root).length && Date.now() < deadline) await sleep(100);
   for (const pid of processesUnder(root)) {
@@ -770,53 +783,102 @@ test('a double-click on Allow cannot answer a request that appears under the poi
   });
 });
 
-// Three columns from 1181 x 721 up, one column below (assets/console.html's media rules).
-const THREE_COLUMNS = [[1181, 721], [1280, 800], [1280, 900], [1366, 768], [1440, 900], [1512, 830], [1512, 860], [1512, 900], [1512, 982], [1728, 1117], [1920, 1080]];
-const ONE_COLUMN = [[1180, 900], [1512, 720], [1366, 650], [1024, 768], [900, 900], [768, 1024], [480, 800], [375, 667], [320, 568]];
+// Three columns from 1280 x 721 up, one column at every other size (assets/console.html's two media rules,
+// the second the negation of the first). The one-column list begins with the sizes just under each floor.
+const THREE_COLUMNS = [[1280, 721], [1280, 800], [1280, 900], [1366, 768], [1440, 900], [1512, 830], [1512, 860], [1512, 900], [1512, 982], [1728, 1117], [1920, 1080]];
+const ONE_COLUMN = [[1279, 900], [1512, 720], [1240, 800], [1181, 721], [1180, 900], [1366, 650], [1024, 768], [900, 900], [768, 1024], [480, 800], [375, 667], [320, 568]];
+const ANSWERS = ['#pending-list article.request button.allow', '#pending-list article.request button.deny'];
+// A request whose card is taller than the room the page can give it at most sizes.
+const TALL = { command: 'ls -la ./build ./dist && du -sh ./build ./dist && wc -l ./build/*.log',
+               description: 'List the build folders and their sizes before the next step of the task',
+               nested: { list: Array.from({ length: 14 }, (_, i) => `item ${i}`) } };
+
+// The page has been laid out and painted as it now is: two animation frames, not a guessed wait.
+const painted = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+// The window takes a size and the page is laid out at it. => how many columns the layout then has.
+async function sized(page, width, height) {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(([w, h]) => innerWidth === w && innerHeight === h, [width, height]);
+  await painted(page);
+  return page.evaluate(() => getComputedStyle(document.querySelector('.layout')).gridTemplateColumns.split(' ').length);
+}
+// => what is wrong with each named control: outside the window, or something else is on top of it.
+// The points tested lie inside a pill-shaped button: its centre, the middle of its upper and lower edges and
+// the centres of its two round ends (the corners of its box are outside the shape, and a hit test there
+// finds what is behind it). A control may reach past the window's edge by less than one pixel: a scrolled
+// page rests on whole device pixels, not on the control's own edge.
+const blocked = (page, selectors) => page.evaluate((list) => list.map((selector) => {
+  const node = document.querySelector(selector);
+  if (!node) return `${selector} is not on the page`;
+  const r = node.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, end = Math.min(r.width, r.height) / 2;
+  const points = [[cx, cy], [cx, r.top + 2], [cx, r.bottom - 2], [r.left + end, cy], [r.right - end, cy]];
+  const inside = r.width > 0 && r.height > 0 && r.left > -1 && r.top > -1 && r.right < innerWidth + 1 && r.bottom < innerHeight + 1;
+  const onTop = points.every(([x, y]) => { const at = document.elementFromPoint(x, y); return at === node || node.contains(at); });
+  return inside && onTop ? null : `${selector} ${inside ? 'is covered' : 'is outside the window'} (${r.left.toFixed(1)},${r.top.toFixed(1)} ${r.width.toFixed(1)}x${r.height.toFixed(1)})`;
+}).filter(Boolean), selectors);
 
 test('with a request waiting, its Allow and Deny are in the window and uncovered at every window size', { timeout: 180000 }, async () => {
   await withConsole({}, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
     await waitBoxOpen(page);
-    // A request whose card is taller than the room the page can give it at most sizes.
-    const input = { command: 'ls -la ./build ./dist && du -sh ./build ./dist && wc -l ./build/*.log',
-                    description: 'List the build folders and their sizes before the next step of the task',
-                    nested: { list: Array.from({ length: 14 }, (_, i) => `item ${i}`) } };
-    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: input.description, input })}`);
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
     const asked = await nextRequest(host, 0);
     await cardFor(page, asked.request_id).waitFor();
-    // => what is wrong with each named control: outside the window, or something else is on top of it.
-    const blocked = (selectors) => page.evaluate((list) => list.map((selector) => {
-      const node = document.querySelector(selector);
-      const r = node.getBoundingClientRect();
-      const points = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 3, r.top + 3], [r.right - 3, r.bottom - 3]];
-      const inside = r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
-      const onTop = points.every(([x, y]) => { const at = document.elementFromPoint(x, y); return at === node || node.contains(at); });
-      return inside && onTop ? null : `${selector} ${inside ? 'is covered' : 'is outside the window'} (${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)})`;
-    }).filter(Boolean), selectors);
-    const answers = ['#pending-list article.request button.allow', '#pending-list article.request button.deny'];
     for (const [width, height] of THREE_COLUMNS) {
-      await page.setViewportSize({ width, height });
-      await sleep(150);
+      assert.equal(await sized(page, width, height), 3, `three columns at ${width}x${height}`);
       // Three columns: nothing scrolls the page, so the turn's controls are in the window too.
-      assert.deepEqual(await blocked([...answers, '#interrupt', '#stop']), [], `three columns at ${width}x${height}`);
+      assert.deepEqual(await blocked(page, [...ANSWERS, '#interrupt', '#stop']), [], `three columns at ${width}x${height}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), true, `the page does not scroll at ${width}x${height}`);
     }
     for (const [width, height] of ONE_COLUMN) {
-      await page.setViewportSize({ width, height });
-      await sleep(150);
+      assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
       // One column: the page scrolls, and the request is held at the window's lower edge wherever the page is.
       await page.evaluate(() => window.scrollTo(0, 0));
-      assert.deepEqual(await blocked(answers), [], `one column at ${width}x${height}, page at its top`);
+      await painted(page);
+      assert.deepEqual(await blocked(page, ANSWERS), [], `one column at ${width}x${height}, page at its top`);
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      assert.deepEqual(await blocked(answers), [], `one column at ${width}x${height}, page at its end`);
+      await painted(page);
+      assert.deepEqual(await blocked(page, ANSWERS), [], `one column at ${width}x${height}, page at its end`);
       // The turn's controls can be brought clear of the held request.
       await page.evaluate(() => document.getElementById('interrupt').scrollIntoView({ block: 'start' }));
-      assert.deepEqual(await blocked(['#interrupt', '#stop']), [], `one column at ${width}x${height}, the turn's controls scrolled into view`);
+      await painted(page);
+      assert.deepEqual(await blocked(page, ['#interrupt', '#stop']), [], `one column at ${width}x${height}, the turn's controls scrolled into view`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}x${height}`);
     }
     // And the button under the pointer answers: Deny, at the last and smallest size.
-    await page.locator(answers[1]).click();
+    await page.locator(ANSWERS[1]).click();
+    const no = await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    assert.equal(no.response.response.behavior, 'deny');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('an answer the console could not take is said beside the buttons, in view, and the request can be answered again', { timeout: 180000 }, async () => {
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
+    const asked = await nextRequest(host, 0);
+    const card = cardFor(page, asked.request_id);
+    await card.waitFor();
+    // The console's answer to this one POST is replaced by a failure: nothing reaches the console or the child.
+    const failing = `${con.origin}/permission/${encodeURIComponent(asked.request_id)}`;
+    await page.route(failing, (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"stand-in failure"}' }));
+    await card.locator('button.allow').click();
+    const said = '#pending-list article.request .request-msg';
+    await waitFor('the failure to be said on the card', async () => (await page.locator(said).textContent()) === '送れませんでした（500）。もう一度試せます。');
+    assert.deepEqual(await answersFor(host, asked.request_id), [], 'fixture: the failed answer reached nobody');
+    for (const [width, height] of THREE_COLUMNS) {
+      assert.equal(await sized(page, width, height), 3, `three columns at ${width}x${height}`);
+      assert.deepEqual(await blocked(page, [said, ...ANSWERS]), [], `what became of the answer, and the buttons, at ${width}x${height}`);
+    }
+    for (const [width, height] of ONE_COLUMN) {
+      assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+      assert.deepEqual(await blocked(page, [said, ...ANSWERS]), [], `what became of the answer, and the buttons, at ${width}x${height}`);
+    }
+    await page.unroute(failing);
+    await page.locator(ANSWERS[1]).click();
     const no = await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
     assert.equal(no.response.response.behavior, 'deny');
     await assertCleanPage(page, rec, con.origin);

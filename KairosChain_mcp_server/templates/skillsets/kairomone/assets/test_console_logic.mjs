@@ -485,11 +485,20 @@ async function opened(answerWith) {
   await sleep(20);
   assert.deepEqual(shown(), ['あなた宛先: Momo（momo）おはよう', 'Momo（Claude Code）おはよう！', 'あなた宛先: 表示している Kairomone なしだれか', '相棒（Claude Code）はい'],
     'once it is read, the same headers name the Kairomone');
-  console.log('PASS: headers written before the listing is read name the Kairomone once it is');
+  // A later status that brings no listing does not write a named header back to the ID.
+  const named = shown();
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  const { kairomones: _listing, ...unlisted } = fixture('momo', 'Momo', '1'.repeat(64));
+  statusRequests(p)[1].resolve(unlisted);
+  await sleep(20);
+  assert.deepEqual(shown(), named, 'a status without the listing leaves the named headers as they are');
+  console.log('PASS: headers written before the listing is read name the Kairomone once it is, and keep the name');
 }
 
-// A waiting request marks the page, so the layout gives it room, and its
-// Allow and Deny are the last row of its card: the row the page keeps in view.
+// A waiting request marks the page, so the layout gives it room, and the
+// last row of its card is the one the page keeps in view: what became of an
+// answer, then Allow and Deny.
 {
   const p = await opened();
   assert.equal(p.$('app').className, 'app');
@@ -499,9 +508,22 @@ async function opened(answerWith) {
   const [card] = p.$('pending-list').children;
   const last = card.children[card.children.length - 1];
   assert.equal(last.className, 'actions');
-  assert.deepEqual(last.children.map((b) => b.textContent), ['許可する', '拒否する']);
+  assert.deepEqual(last.children.map((n) => n.className), ['request-msg', 'allow', 'deny']);
+  const [said, allow, deny] = last.children;
+  assert.deepEqual([allow.textContent, deny.textContent], ['許可する', '拒否する']);
+  assert.equal(said.hidden, true, 'nothing is said before an answer');
+  // An answer the console could not take is said in that row, and the request can be answered again.
+  await sleep(450); // a card takes no click for its first 400 ms
+  allow.fire('click');
+  await sleep(20);
+  const post = p.requests.find((r) => r.url === '/permission/r1');
+  assert.deepEqual([post.method, post.body], ['POST', { decision: 'allow' }]);
+  post.fail();
+  await sleep(20);
+  assert.deepEqual([said.hidden, said.textContent], [false, '送れませんでした（500）。もう一度試せます。']);
+  assert.deepEqual([allow.disabled, deny.disabled], [false, false], 'the request can be answered again');
   await p.emit({ kind: 'permission_answered', request_id: 'r1', decision: 'deny', by: 'owner' });
   assert.equal(p.$('app').className, 'app');
   assert.equal(p.$('pending').hidden, true);
-  console.log('PASS: a waiting request marks the page and ends its card with Allow and Deny');
+  console.log('PASS: a waiting request marks the page, ends its card with the row of its answer, and a failed answer is said there');
 }
