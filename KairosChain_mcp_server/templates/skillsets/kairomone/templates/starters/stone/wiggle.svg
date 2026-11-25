@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#9990a8">
+    <path d="M99 68 L83 57 L79 43 L92 46 L104 61 Z" fill="#c5bed2"/>
+    <path d="M99 68 L94 50 L104 29 L114 42 L109 62 Z" fill="#d9d2e4"/>
+    <path d="M99 68 L104 47 L104 29 M104 47 L114 42" fill="none" stroke="#b2a7c2"/>
+  </g>
+  <path d="M104 68 L112 52 L126 45 L125 57 L114 68 Z" fill="#bdcdca" stroke="#93a9a7"/>
+  <path d="M92 69 Q98 66 104 69 Q110 66 116 69" fill="none" stroke="#a8a1b0"/>
+</g>
+</svg>

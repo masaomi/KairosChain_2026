@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel body</title>
+<defs>
+  <linearGradient id="angel_body_angelBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f8edcf"/>
+    <stop offset="1" stop-color="#e2cdab"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#baa789" fill="#dcc9a9">
+    <ellipse cx="80" cy="158" rx="12" ry="7"/><ellipse cx="120" cy="158" rx="12" ry="7"/>
+  </g>
+  <path d="M50 116 C50 91 67 69 89 65 Q93 57 103 58 Q101 62 103 64 Q112 56 119 62 L116 67 C136 73 149 91 150 114 C153 144 133 158 101 158 C70 158 48 145 50 116 Z" fill="url(#angel_body_angelBody)" stroke="#baa789"/>
+  <path d="M65 96 Q68 86 78 80" fill="none" stroke="#fff8e6" stroke-width="4"/>
+  <path d="M57 137 Q61 148 68 144 M143 137 Q139 148 132 144" fill="none" stroke="#c5af90"/>
+  <path d="M86 151 Q92 151 95 146 Q99 152 104 151 Q110 151 113 146" fill="none" stroke="#cbb797"/>
+  <g transform="rotate(-13 96 43)">
+    <path d="M69 43 C69 37 81 34 96 34 C111 34 123 37 123 43 C123 49 111 52 96 52 C81 52 69 49 69 43 Z M75 43 C78 46 87 47 96 47 C105 47 114 46 117 43 C114 41 106 39 96 39 C86 39 78 41 75 43 Z" fill="#e7cc91" fill-rule="evenodd" stroke="#b79b69"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

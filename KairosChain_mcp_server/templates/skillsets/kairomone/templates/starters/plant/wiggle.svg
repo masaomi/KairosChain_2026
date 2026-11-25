@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M99 66 Q102 52 98 43" fill="none" stroke="#849573"/>
+  <path d="M99 49 C84 51 74 41 74 32 C88 30 99 37 99 49 Z" fill="#aabb8d" stroke="#849573"/>
+  <path d="M100 52 C100 37 111 28 128 28 C127 43 117 52 100 52 Z" fill="#c3cf9c" stroke="#849573"/>
+  <path d="M81 65 Q79 58 86 55 Q91 47 98 53 Q106 46 111 54 Q120 52 122 61 Q130 63 126 69 Q121 73 115 69 Q110 77 103 70 Q96 75 91 69 Q83 73 79 69 Q77 66 81 65 Z" fill="#8fa47c" stroke="#758c69"/>
+  <path d="M87 60 Q89 56 93 57 M106 56 Q109 55 111 59" fill="none" stroke="#bdcba1"/>
+</g>
+</svg>

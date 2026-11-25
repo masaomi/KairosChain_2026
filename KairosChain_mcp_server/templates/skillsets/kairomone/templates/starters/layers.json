@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "legend": true,
+  "kinds": {
+    "animal": {
+      "wiggle": {
+        "z": "back"
+      },
+      "young": "wiggle",
+      "adult": "front",
+      "wear": [
+        "head-flower",
+        "head-star",
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "plant": {
+      "wiggle": {
+        "z": "front"
+      },
+      "young": "wiggle",
+      "adult": "wiggle",
+      "wear": [
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "insect": {
+      "wiggle": {
+        "z": "back"
+      },
+      "young": "back",
+      "adult": "wiggle",
+      "wear": [
+        "head-flower",
+        "head-star",
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "human": {
+      "wiggle": {
+        "z": "front"
+      },
+      "young": "wiggle",
+      "adult": "front",
+      "wear": [
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "imaginary": {
+      "wiggle": {
+        "z": "front"
+      },
+      "young": "back",
+      "adult": "back",
+      "wear": [
+        "head-flower",
+        "head-star",
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "stone": {
+      "wiggle": {
+        "z": "front"
+      },
+      "young": "wiggle",
+      "adult": "front",
+      "wear": [
+        "head-flower",
+        "head-star",
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "angel": {
+      "wiggle": {
+        "z": "back"
+      },
+      "young": "wiggle",
+      "adult": "wiggle",
+      "wear": [
+        "head-flower",
+        "head-star",
+        "neck-bow",
+        "neck-bell"
+      ]
+    },
+    "monster": {
+      "wiggle": {
+        "z": "back"
+      },
+      "young": "back",
+      "adult": "back",
+      "wear": [
+        "neck-bow",
+        "neck-bell"
+      ]
+    }
+  }
+}

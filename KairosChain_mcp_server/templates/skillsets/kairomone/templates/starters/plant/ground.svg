@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant ground</title>
+<defs>
+  <radialGradient id="plant_ground_plantHalo">
+    <stop offset="0" stop-color="#dee7c9"/>
+    <stop offset="0.72" stop-color="#eaf0db" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#eaf0db" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#plant_ground_plantHalo)"/>
+<ellipse cx="100" cy="165" rx="51" ry="6" fill="#e0e2d3"/>
+</svg>

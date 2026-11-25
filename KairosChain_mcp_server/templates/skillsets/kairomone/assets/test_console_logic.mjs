@@ -58,7 +58,84 @@ function matches(n, sel) {
   throw new Error(`selector not supported here: ${sel}`);
 }
 
-function page() {
+// The garden page's markup (design log/kairomone_garden_20261123/garden_page_design_20261125.md §3.2, §6):
+// the stand-in takes the parts the new script finds by id or class straight from console.html, so the
+// test follows the markup as it is written rather than a guess of it. A small parser: tags, attributes,
+// text; void elements close themselves.
+const markupOf = (html) => html.replace(/<script>[\s\S]*<\/script>/, '').replace(/<style>[\s\S]*?<\/style>/, '');
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
+const decode = (s) => s.replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e) => ENTITIES[e]);
+function parseMarkup(html) {
+  const root = { tag: '#root', attrs: {}, children: [] };
+  const stack = [root];
+  const VOID = new Set(['img', 'input', 'br', 'hr', 'meta', 'link', 'source', 'wbr', 'path', 'circle', 'ellipse', 'rect', 'line', 'polygon', 'polyline']);
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[0].startsWith('<!--')) continue;
+    if (m[5] !== undefined) { stack[stack.length - 1].children.push({ text: decode(m[5]) }); continue; }
+    const [, close, name, raw, selfClose] = m;
+    const tag = name.toLowerCase();
+    if (close) {
+      for (let i = stack.length - 1; i > 0; i -= 1) if (stack[i].tag === tag) { stack.length = i; break; }
+      continue;
+    }
+    const attrs = {};
+    for (const a of raw.matchAll(/([^\s=>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) attrs[a[1].toLowerCase()] = decode(a[2] ?? a[3] ?? a[4] ?? '');
+    const node = { tag, attrs, children: [] };
+    stack[stack.length - 1].children.push(node);
+    if (!VOID.has(tag) && !selfClose) stack.push(node);
+  }
+  return root;
+}
+const MARKUP = parseMarkup(markupOf(fs.readFileSync(path.join(root, 'console.html'), 'utf8')));
+const walkMarkup = (n) => (n.children || []).flatMap((c) => (c.tag ? [c, ...walkMarkup(c)] : []));
+// The new elements the script finds: by id, and the jump buttons by class.
+const GRAFTED_IDS = ['figure', 'st-stages', 'st-now', 'wait-note', 'wardrobe'];
+function graftMarkup(doc, body) {
+  const all = walkMarkup(MARKUP);
+  const make = (src) => {
+    const n = new Node(doc, src.tag);
+    for (const [k, v] of Object.entries(src.attrs)) {
+      if (k === 'id') n.id = v;
+      else if (k === 'class') n.className = v;
+      else if (k === 'hidden') n.hidden = true;
+      else if (k === 'disabled') n.disabled = true;
+      else if (k === 'checked') n.checked = true;
+      else if (k === 'type') n.type = v;
+      else if (k === 'name') n.name = v;
+      else if (k === 'value') n.value = v;
+      n.setAttribute(k, v);
+    }
+    if (n.id) doc.byId[n.id] = n;
+    for (const c of src.children) {
+      if (c.tag) n.appendChild(make(c));
+      else if (c.text.trim()) n.appendChild(new Node(doc, '#text', c.text));
+    }
+    return n;
+  };
+  const taken = new Set();
+  const mark = (src) => { taken.add(src); walkMarkup(src).forEach((c) => taken.add(c)); };
+  for (const id of GRAFTED_IDS) {
+    const src = all.find((n) => n.attrs.id === id);
+    if (src) { mark(src); body.appendChild(make(src)); }
+  }
+  for (const src of all.filter((n) => n.tag === 'button' && (n.attrs.class || '').split(/\s+/).includes('jump') && !taken.has(n))) {
+    mark(src);
+    body.appendChild(make(src));
+  }
+}
+// The tab's storage: a stub that keeps nothing, or (options.storage) one that keeps what it is given and logs each call.
+function storageFor(seed) {
+  if (!seed) return { getItem: () => null, setItem() {}, removeItem() {} };
+  const kept = new Map(Object.entries(seed));
+  const calls = [];
+  return { kept, calls, getItem: (k) => (kept.has(k) ? kept.get(k) : null),
+           setItem: (k, v) => { calls.push(['set', k, String(v)]); kept.set(k, String(v)); },
+           removeItem: (k) => { calls.push(['remove', k]); kept.delete(k); } };
+}
+
+function page(options = {}) {
   const doc = { byId: {}, title: '', activeElement: null };
   const body = new Node(doc, 'body');
   const tags = { message: 'textarea', 'kairomone-select': 'select', 'create-id': 'input', 'create-free': 'textarea', 'learn-cycles': 'input',
@@ -67,6 +144,7 @@ function page() {
   doc.createElement = (tag) => new Node(doc, tag);
   doc.createTextNode = (text) => new Node(doc, '#text', text);
   doc.querySelectorAll = (sel) => body.querySelectorAll(sel);
+  graftMarkup(doc, body);
   // The markup the script finds by class or inside fieldsets.
   for (const key of ['status', 'recent', 'learn', 'backup']) {
     const b = body.appendChild(new Node(doc, 'button'));
@@ -95,16 +173,17 @@ function page() {
     poll(events.map((e) => ({ seq: ++seq, at: '2026-11-02T10:00:00Z', ...e })));
     await sleep(10);
   };
+  const storage = storageFor(options.storage);
   const context = {
     document: doc, fetch, setTimeout, clearTimeout, TextEncoder, AbortController, console, performance,
     location: { hash: `#${TOKEN}`, pathname: '/', search: '', reload() {} },
     history: { replaceState() {} },
-    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    sessionStorage: storage,
     window: { addEventListener() {}, confirm: () => false }
   };
   vm.createContext(context);
   vm.runInContext(script, context, { filename: 'console.js' });
-  return { doc, requests, emit, $: (id) => doc.getElementById(id) };
+  return { doc, requests, emit, storage, $: (id) => doc.getElementById(id) };
 }
 
 const own = (id, title, hex) => ({ entry_id: id, sha256: hex.repeat(64), title });
@@ -135,8 +214,8 @@ const drawings = (shown) => ({ shown, digest: '1'.repeat(64), drawings: [
   { sha256: '3'.repeat(64), stage: 'young', form: 'A fern spirit', present: false, valid: false, missing: true, level: 30, milestone: 30 }
 ] });
 
-async function booted(answerWith = fixture('momo', 'Momo', '1'.repeat(64))) {
-  const p = page();
+async function booted(answerWith = fixture('momo', 'Momo', '1'.repeat(64)), options = {}) {
+  const p = page(options);
   await sleep(20);
   const first = statusRequests(p)[0];
   assert.equal(first.url, '/status', 'the first status names nobody: the server shows the first listed');
@@ -145,8 +224,8 @@ async function booted(answerWith = fixture('momo', 'Momo', '1'.repeat(64))) {
   return p;
 }
 // The box opens on the CLI's asking echo, as the console reports it.
-async function opened(answerWith) {
-  const p = await booted(answerWith);
+async function opened(answerWith, options = {}) {
+  const p = await booted(answerWith, options);
   await p.emit({ kind: 'mode', word: 'default', asking: true, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
   assert.equal(p.$('message').disabled, false, 'the box is open');
   return p;
@@ -585,4 +664,584 @@ async function opened(answerWith) {
   await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: pip]\nこんにちは' });
   assert.deepEqual([p.$('thinking').hidden, p.$('art').className], [false, 'creature']);
   console.log('PASS: tool cards sit in one group per stretch of work whose line says what became of each, and a strip says a reply is being made');
+}
+
+// ---------------------------------------------------------------------------
+// The garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §5.6, §6, §7, §8,
+// §9.3). Written from the design memo, not from the page. The plain-Japanese table is read from the page
+// and judged against fixtures/plain_samples.json, whose messages were written from the package's source.
+
+const SAMPLES = JSON.parse(fs.readFileSync(path.join(root, 'fixtures', 'plain_samples.json'), 'utf8')).samples;
+const KC = 'mcp__kairos-chain__';
+const svgUri = (title) => 'data:image/svg+xml;base64,' +
+  Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><title>${title}</title></svg>`).toString('base64');
+const DATA_URI = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/;
+const TAGS = { refusal: ['断られました', 'refusal'], fault: ['エラー', 'fault'], written_pending: ['記録を確かめてください', 'pending'], other: ['お知らせ', 'other'] };
+const SUBJECT_CHANNELS = { tool_error: ['text', 'tool'], refused: ['refused'], failed: [], notice: ['text'], status_field: ['text'], reason: ['reason'], turn: ['turn'], exit: ['exit'] };
+const LAST = { tool_error: 'Z9', refused: 'D0', failed: 'Z8', notice: 'N0' };
+const WORDS = { S: { absent: '見つかりません', corrupt: '壊れています', unreadable: '読めません', empty: '空です' },
+                W: { month: '月ごとに', lifetime: '通算で' },
+                L: { unchanged: '変わっていません', changed: '変わっています', unavailable: '確かめられません' } };
+const occurrences = (hay, needle) => hay.split(needle).length - 1;
+const bubble = (node, type) => {
+  for (let n = node; n; n = n.parentNode) (n.listeners[type] || []).forEach((fn) => fn({ preventDefault() {}, target: node, currentTarget: n, detail: 1 }));
+};
+
+// The JSON value after "var <name> =", read by bracket depth outside strings.
+function jsonAfter(text, name) {
+  const m = new RegExp(`\\bvar ${name}\\s*=\\s*`).exec(text);
+  assert.ok(m, `the page has var ${name}`);
+  const start = m.index + m[0].length;
+  assert.ok('[{'.includes(text[start]), `var ${name} is a JSON array or object`);
+  let depth = 0;
+  let quoted = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i += 1) {
+    const c = text[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '[' || c === '{') depth += 1;
+    else if (c === ']' || c === '}') {
+      depth -= 1;
+      if (depth === 0) return JSON.parse(text.slice(start, i + 1));
+    }
+  }
+  throw new Error(`var ${name} does not close`);
+}
+let plainTable = null;
+function table() {
+  if (plainTable) return plainTable;
+  const found = script.match(/\/\/ plain-table:begin([\s\S]*?)\/\/ plain-table:end/);
+  assert.ok(found, 'the page has the plain table between its markers');
+  plainTable = { rows: jsonAfter(found[1], 'PLAIN'), fallback: jsonAfter(found[1], 'PLAIN_FALLBACK') };
+  return plainTable;
+}
+const render = (japanese, m) => japanese.replace(/\{([SWL]?)(\d)\}/g, (_, kind, n) => {
+  const v = m && m[Number(n)] !== undefined ? m[Number(n)] : '';
+  return kind && Object.hasOwn(WORDS[kind], v) ? WORDS[kind][v] : v;
+});
+// The design's one rule (§8 Matching): the subject's rows in the table's order, the first whose pattern
+// RegExp finds anywhere in the whole subject; nothing over 4,096 characters is matched; for a tool error
+// the body's pending flags decide the class before any text. => { id, cls, japanese, jump } or null
+// (shown exactly as today).
+function outcome(subject, text, body = {}) {
+  const { rows, fallback } = table();
+  let row = null;
+  let m = null;
+  if (text.length <= 4096) {
+    for (const r of rows) {
+      if (!SUBJECT_CHANNELS[subject].includes(r[1])) continue;
+      let re;
+      try { re = new RegExp(r[2]); } catch { continue; }
+      const got = re.exec(text);
+      if (got) { row = r; m = got; break; }
+    }
+  }
+  const line = (id) => { const [cls, japanese, jump] = fallback[id]; return { id, cls, japanese, jump: jump || null }; };
+  const pending = subject === 'tool_error' && (body.pending === true || (body.data_written === true && body.recorded_on_chain === false));
+  if (pending) return row && /^P\d+$/.test(row[0]) ? { id: row[0], cls: 'written_pending', japanese: render(row[4], m), jump: row[5] || null } : line('P0');
+  if (row) return { id: row[0], cls: row[3], japanese: render(row[4], m), jump: row[5] || null };
+  return LAST[subject] ? line(LAST[subject]) : null;
+}
+const plainBlocks = (node) => node.querySelectorAll('div.plain');
+function shownBlock(node, what) {
+  const all = plainBlocks(node);
+  assert.equal(all.length, 1, `${what}: one plain block`);
+  const inside = all[0].all();
+  assert.ok(!inside.some((n) => n.tagName === 'DETAILS' || n.tagName === 'PRE'), `${what}: the block adds no details and no pre`);
+  assert.ok(!inside.some((n) => ['B', 'I', 'A'].includes(n.tagName)), `${what}: the block holds no b, i or a`);
+  const sentence = inside.find((n) => n.tagName === 'P');
+  return { tag: all[0].querySelectorAll('span.plain-tag')[0], sentence: sentence ? sentence.textContent : null, jumps: all[0].querySelectorAll('button.jump') };
+}
+// A translated subject in the log: its tag, its sentence and its jump, then the original, once, after it.
+function assertTranslated(node, want, original, what) {
+  assert.ok(want, `${what}: the design translates it`);
+  const got = shownBlock(node, what);
+  assert.ok(got.tag, `${what}: a tag`);
+  assert.equal(got.tag.textContent, TAGS[want.cls][0], `${what}: the tag says ${want.cls}`);
+  assert.ok(got.tag.className.split(/\s+/).includes(TAGS[want.cls][1]), `${what}: the tag's class names ${want.cls}`);
+  assert.equal(got.sentence, want.japanese, `${what}: the sentence of ${want.id}`);
+  assert.deepEqual(got.jumps.map((b) => b.getAttribute('data-jump')), want.jump ? [want.jump] : [], `${what}: the jump of ${want.id}`);
+  const text = node.textContent;
+  assert.equal(occurrences(text, original), 1, `${what}: the original is in view, once`);
+  assert.ok(text.indexOf(want.japanese) < text.indexOf(original), `${what}: the sentence comes before the original`);
+}
+// A translated subject outside the log: the sentence, then the original, once, and no tag.
+function assertSaid(node, want, original, what, lead = '') {
+  assert.ok(want, `${what}: the design translates it`);
+  const text = node.textContent;
+  assert.ok(text.includes(want.japanese), `${what}: the sentence of ${want.id} (${text})`);
+  assert.equal(occurrences(text, original), 1, `${what}: the original is in view, once (${text})`);
+  assert.ok(text.indexOf(want.japanese) < text.lastIndexOf(original), `${what}: the sentence comes before the original`);
+  if (lead) assert.ok(text.indexOf(lead) >= 0 && text.indexOf(lead) < text.indexOf(want.japanese), `${what}: the page's own lead stays first`);
+  assert.equal(node.querySelectorAll('span.plain-tag').length, 0, `${what}: no tag outside the log`);
+}
+
+// Every real message is matched first by its own row; every placeholder names a group; P rows come first.
+{
+  const { rows, fallback } = table();
+  for (const s of SAMPLES) {
+    const got = outcome(s.subject, s.text, s.body);
+    assert.equal(got ? got.id : null, s.row, `${s.subject} ${JSON.stringify(s.text).slice(0, 100)} is ${s.row}`);
+    if (got) assert.doesNotMatch(got.japanese, /[{}]/, `${s.row}: no placeholder survives rendering`);
+  }
+  const winners = new Set(SAMPLES.map((s) => outcome(s.subject, s.text, s.body)).filter(Boolean).map((o) => o.id));
+  for (const r of rows) assert.ok(winners.has(r[0]), `${r[0]} wins for at least one real message: no row shadows it`);
+  for (const r of rows) {
+    const groups = new RegExp(r[2] + '|').exec('').length - 1;
+    for (const [, , n] of r[4].matchAll(/\{([SWL]?)(\d)\}/g)) assert.ok(Number(n) >= 1 && Number(n) <= groups, `${r[0]}: {${n}} names a group of its pattern (${groups})`);
+    assert.doesNotMatch(r[4].replace(/\{[SWL]?\d\}/g, ''), /[{}]/, `${r[0]}: no other brace`);
+  }
+  for (const [id, line] of Object.entries(fallback)) assert.doesNotMatch(line[1], /[{}]/, `${id}: a fallback line has no placeholder`);
+  for (const s of SAMPLES.filter((x) => ['G23', 'L6'].includes(x.row))) {
+    assert.doesNotMatch(outcome(s.subject, s.text).japanese, /month|lifetime|unchanged|changed|unavailable/, `${s.row}: the mapped word is Japanese`);
+  }
+  const row = (id) => rows.find((r) => r[0] === id);
+  const both = 'Content may be present, but its canonical ledger record could not be verified. Run run_20261125T100000Z_0a1b2c3d has ended.';
+  assert.ok(new RegExp(row('P4')[2]).test(both) && new RegExp(row('G15')[2]).test(both), 'fixture: the text matches P4 and the generic G15');
+  assert.equal(outcome('tool_error', both).id, 'P4', 'P rows come first');
+  const notice = (n) => 'Claude Code: ' + 'x'.repeat(n - 'Claude Code: '.length);
+  assert.deepEqual([outcome('notice', notice(4096)).id, outcome('notice', notice(4097)).id], ['N24', 'N0'], 'over 4,096 characters a subject is not matched');
+  console.log('PASS: every real message is matched first by its own row by the one rule of the design, and every placeholder names a group');
+}
+
+// A Kairomone tool's success:false body: the sentence of its row (or P0, Z9) before the original, its tag,
+// its jump; the pending flags decide the class first; captured parts are inserted as text.
+{
+  const p = await opened();
+  const errors = SAMPLES.filter((s) => s.subject === 'tool_error');
+  errors.push({ row: 'K2', subject: 'tool_error', text: 'No Kairomone is listed as <b>bold</b><script>x</script> on this host' });
+  const bodyOf = (s) => JSON.stringify({ success: false, ...(s.body || {}), error: s.text }, null, 2);
+  await p.emit(...errors.flatMap((s, i) => [
+    { kind: 'tool_use', tool_use_id: `e${i}`, name: KC + 'kairomone_growth', input: { sample: i } },
+    { kind: 'tool_result', tool_use_id: `e${i}`, decision: 'allow', decision_source: 'user_temporary', decided_by_page: true,
+      content: [{ type: 'text', text: bodyOf(s) }] }
+  ]));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, errors.length);
+  errors.forEach((s, i) => {
+    const want = outcome('tool_error', s.text, s.body);
+    assert.equal(want.id, s.row, s.text);
+    assertTranslated(cards[i], want, bodyOf(s), `tool error ${s.row} «${s.text.slice(0, 50)}»`);
+    assert.deepEqual(cards[i].querySelectorAll('span.badge').map((n) => n.textContent), ['要確認'], `${s.row}: the card's badge is unchanged`);
+  });
+  const marked = cards[cards.length - 1];
+  assert.match(shownBlock(marked, 'markup').sentence, /<b>bold<\/b><script>x<\/script>/, 'a capture is inserted verbatim');
+  assert.ok(!marked.all().some((n) => ['B', 'SCRIPT'].includes(n.tagName)), 'and stays text');
+  console.log('PASS: a Kairomone tool\'s success:false body shows its row\'s sentence before the original, and the pending flags decide the class first');
+}
+
+// Inv 10: only text Kairomone or the console wrote, or a refusal, can reach a sentence about what ran.
+{
+  const p = await opened();
+  const shaped = JSON.stringify({ success: false, error: 'Unknown growth command' });
+  const cases = [
+    ['a failed Bash whose output holds the D1 sentence', 'Bash', { is_error: true, decision: 'allow', decision_source: 'config' }, 'The owner denied this in the Kairomone console.'],
+    ['a successful Bash that prints a Kairomone-shaped body', 'Bash', {}, shaped],
+    ['a success:false card whose tool the page does not know', 'mcp__kc__kairomone_nosuch', {}, shaped],
+    ['a tool name without the server part', 'kairomone_status', {}, shaped],
+    ['a server name the gate does not admit', 'mcp__k c__kairomone_status', {}, shaped],
+    ['success as the word false', 'mcp__kc__kairomone_status', {}, JSON.stringify({ success: 'false', error: 'Unknown growth command' })],
+    ['an error that is no text, with no pending flag', 'mcp__kc__kairomone_status', {}, JSON.stringify({ success: false, error: 42 })],
+    ['a body that is more than one JSON object', 'mcp__kc__kairomone_status', {}, `${shaped}\nmore`],
+    ['a refused card whose body is a Kairomone message', 'Read', { is_error: true, decision: 'deny', decision_source: 'hook' }, JSON.stringify({ success: false, error: 'Run kairomone_init first' })],
+    ['a Kairomone tool on another server name, for contrast', 'mcp__kc__kairomone_status', {}, shaped]
+  ];
+  await p.emit(...cases.flatMap(([, name, result, content], i) => [
+    { kind: 'tool_use', tool_use_id: `c${i}`, name, input: { counter: i } },
+    { kind: 'tool_result', tool_use_id: `c${i}`, decision: 'allow', decision_source: 'user_temporary', content, ...result }
+  ]));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  const [failed, bash, unknown, bare, server, word, numeric, two, refused, contrast] = cards;
+  assertTranslated(failed, outcome('failed', cases[0][3]), cases[0][3], cases[0][0]);
+  assert.equal(outcome('failed', cases[0][3]).id, 'Z8');
+  assert.doesNotMatch(failed.textContent, /断られました|何も実行されていません/, 'a failed body says neither that it was refused nor that nothing ran');
+  [[bash, 1], [unknown, 2], [bare, 3], [server, 4], [word, 5], [numeric, 6], [two, 7]].forEach(([card, i]) => {
+    assert.equal(plainBlocks(card).length, 0, `${cases[i][0]}: no plain block`);
+  });
+  assertTranslated(refused, outcome('refused', cases[8][3]), cases[8][3], cases[8][0]);
+  assert.equal(outcome('refused', cases[8][3]).id, 'D0', 'a refused body consults the refusal rows only');
+  assertTranslated(contrast, outcome('tool_error', 'Unknown growth command'), shaped, cases[9][0]);
+  assert.equal(outcome('tool_error', 'Unknown growth command').id, 'Z1');
+  console.log('PASS: Bash output and unknown tools reach no sentence about what ran; a failed body is Z8 and a refused body consults only the refusal rows');
+}
+
+// Notices, refused bodies and failed bodies: the row's sentence or the fallback line; Claude's own words
+// inside a console notice stay Claude's.
+{
+  const p = await opened();
+  const notices = SAMPLES.filter((s) => s.subject === 'notice');
+  const long = (n) => 'Claude Code: ' + 'x'.repeat(n - 'Claude Code: '.length);
+  await p.emit(...notices.map((s) => ({ kind: 'notice', text: s.text })), { kind: 'notice', text: long(4096) }, { kind: 'notice', text: long(4097) });
+  const items = p.$('log').querySelectorAll('li.notice');
+  assert.equal(items.length, notices.length + 2);
+  notices.forEach((s, i) => {
+    const want = outcome('notice', s.text);
+    assert.equal(want.id, s.row, s.text);
+    assertTranslated(items[i], want, s.text, `notice ${s.row} «${s.text.slice(0, 50)}»`);
+  });
+  assertTranslated(items[notices.length], outcome('notice', long(4096)), long(4096), 'a notice of 4,096 characters');
+  assertTranslated(items[notices.length + 1], outcome('notice', long(4097)), long(4097), 'a notice of 4,097 characters');
+  assert.equal(shownBlock(items[notices.length + 1], 'long').sentence, table().fallback.N0[1], 'goes to N0');
+  const bodies = SAMPLES.filter((s) => s.subject === 'refused' || s.subject === 'failed');
+  await p.emit(...bodies.flatMap((s, i) => [
+    { kind: 'tool_use', tool_use_id: `b${i}`, name: 'Bash', input: { body: i } },
+    { kind: 'tool_result', tool_use_id: `b${i}`, is_error: true, content: s.text,
+      ...(s.subject === 'refused' ? { decision: 'deny', decision_source: 'hook' } : { decision: 'allow', decision_source: 'config' }) }
+  ]));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  bodies.forEach((s, i) => {
+    const want = outcome(s.subject, s.text);
+    assert.equal(want.id, s.row, s.text);
+    assertTranslated(cards[i], want, s.text, `${s.subject} body ${s.row} «${s.text.slice(0, 50)}»`);
+  });
+  console.log('PASS: notices, refused and failed bodies show their row\'s sentence or fallback line before the original, and a notice over 4,096 characters is N0');
+}
+
+// Status fields, console refusal words, turn ends and exit statuses: a matched one says its sentence and
+// then its original, with no tag; an unmatched one is shown exactly as today.
+{
+  const fields = SAMPLES.filter((s) => s.subject === 'status_field');
+  const details = fields.filter((s) => !['F5', 'K3a', 'K3'].includes(s.row));
+  const plainDetail = 'L2 observations are counted, not chained.';
+  const longDetail = 'L1/ledger correspondence is incomplete' + 'x'.repeat(4097 - 'L1/ledger correspondence is incomplete'.length);
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  const withStatus = (status, extra = {}) => ({ ...base, status: { ...base.status, ...status }, ...extra });
+  const p = await opened(withStatus({ integrity: { ...base.status.integrity, details: [...details.map((s) => s.text), plainDetail, longDetail] } }));
+  const listed = p.$('st-details').children;
+  for (const s of details) {
+    const li = listed.find((n) => n.textContent.includes(s.text));
+    assert.ok(li, `the detail ${s.row} is listed`);
+    assert.equal(outcome('status_field', s.text).id, s.row);
+    assertSaid(li, outcome('status_field', s.text), s.text, `detail ${s.row}`);
+  }
+  assert.ok(listed.some((n) => n.textContent === plainDetail), 'an unmatched detail is shown exactly as today');
+  assert.ok(listed.some((n) => n.textContent === longDetail), 'a detail over 4,096 characters is shown exactly as today');
+  const refreshWith = async (payload) => {
+    const before = statusRequests(p).length;
+    p.$('status-refresh').fire('click');
+    await sleep(20);
+    statusRequests(p)[before].resolve(payload);
+    await sleep(20);
+  };
+  for (const s of fields.filter((x) => x.row === 'F5')) {
+    await refreshWith({ ...base, error: s.text });
+    assertSaid(p.$('st-warn'), outcome('status_field', s.text), s.text, `the payload error ${s.row}`, '状態を読み取れませんでした: ');
+  }
+  for (const s of fields.filter((x) => x.row === 'K3a' || x.row === 'K3')) {
+    await refreshWith({ ...base, notice: s.text });
+    assertSaid(p.$('st-warn'), outcome('status_field', s.text), s.text, `the payload notice ${s.row}`);
+  }
+
+  // Refusal words: through the mode switch (any status but 403), a send's 409, and an interrupt.
+  const modeTo = async (status, data) => {
+    const before = p.requests.filter((r) => r.url === '/mode').length;
+    p.$('auto-switch').fire('change');
+    await sleep(10);
+    const posts = p.requests.filter((r) => r.url === '/mode');
+    assert.equal(posts.length, before + 1, 'the switch posts a mode');
+    posts[before].resolve(data, status);
+    await sleep(10);
+    return p.$('mode-note');
+  };
+  for (const s of SAMPLES.filter((x) => x.subject === 'reason' && x.via !== 'send')) {
+    const status = s.status || 409;
+    const note = await modeTo(status, status === 409 ? { reason: s.text } : { error: s.text });
+    assert.equal(outcome('reason', s.text).id, s.row);
+    assertSaid(note, outcome('reason', s.text), s.text, `the refusal word ${s.text}`);
+  }
+  for (const word of ['refused', 'forbidden', 'Mixed-Case-9']) {
+    assert.equal(outcome('reason', word), null);
+    assert.equal((await modeTo(409, { reason: word })).textContent, `切り替えられませんでした（${word}）。`, `${word} is shown exactly as today`);
+  }
+  const sendRefused = async (reason) => {
+    p.$('message').value = 'こんにちは';
+    p.$('send').fire('click');
+    await sleep(10);
+    messages(p).slice(-1)[0].resolve({ reason }, 409);
+    await sleep(10);
+    return p.$('send-msg');
+  };
+  const c1 = SAMPLES.find((x) => x.subject === 'reason' && x.via === 'send');
+  assertSaid(await sendRefused(c1.text), outcome('reason', c1.text), c1.text, 'a send refused with invalid_text');
+  assert.equal((await sendRefused('Mixed-Case-9')).textContent, '送れませんでした: 会話を受け付けていません（Mixed-Case-9）。', 'an unmatched send refusal exactly as today');
+  p.$('interrupt').fire('click');
+  await sleep(10);
+  p.requests.filter((r) => r.url === '/interrupt').slice(-1)[0].resolve({ error: 'internal' }, 500);
+  await sleep(10);
+  assertSaid(p.$('send-msg'), outcome('reason', 'internal'), 'internal', 'an interrupt the console could not take');
+
+  // Turn ends.
+  const turns = SAMPLES.filter((s) => s.subject === 'turn');
+  await p.emit(...turns.map((s) => ({ kind: 'turn_end', subtype: s.text, is_error: true })), { kind: 'turn_end', subtype: 'interrupted', is_error: false });
+  const ends = p.$('log').querySelectorAll('li.turn-end');
+  turns.forEach((s, i) => {
+    assert.equal(outcome('turn', s.text).id, s.row);
+    assertSaid(ends[i], outcome('turn', s.text), s.text, `the turn end ${s.text}`);
+  });
+  assert.equal(ends[turns.length].textContent.replace(/\d{1,2}:\d{2}:\d{2}/g, ''), '応答の終わり（interrupted）', 'an unmatched subtype is shown exactly as today');
+
+  // Exit statuses: a signal, and a plain status.
+  const q = await opened();
+  await q.emit({ kind: 'child_exited', status: 'signal 15' });
+  assert.equal(outcome('exit', 'signal 15').id, 'X1');
+  assertSaid(q.$('log').querySelectorAll('li.alert')[0], outcome('exit', 'signal 15'), 'signal 15', 'an exit by signal');
+  const r = await opened();
+  await r.emit({ kind: 'child_exited', status: 1 });
+  assert.equal(r.$('log').querySelectorAll('li.alert')[0].querySelectorAll('p.caption')[0].textContent, '終了の状態: 1', 'an exit status no row names is shown exactly as today');
+  console.log('PASS: status fields, refusal words, turn ends and exit statuses say their sentence and then the original, and an unmatched one is shown as today');
+}
+
+// The layered starter and its wardrobe (§5.6, §6).
+const LAYER_URIS = Object.fromEntries(['ground', 'legend', 'wiggle', 'young', 'body', 'adult', 'flower', 'star', 'bow', 'bell'].map((n) => [n, svgUri(n)]));
+const LAYER_NAMES = new Map(Object.entries(LAYER_URIS).map(([k, v]) => [v, k]));
+const item = (role, group) => ({ role, group, data_uri: LAYER_URIS[role] });
+const FULL_STACK = [item('ground', 'still'), item('legend', 'still'), item('wiggle', 'wiggle'), item('young', 'wiggle'), item('body', 'sway'), item('adult', 'sway')];
+const ALL_WEAR = { head: { flower: LAYER_URIS.flower, star: LAYER_URIS.star }, neck: { bow: LAYER_URIS.bow, bell: LAYER_URIS.bell } };
+const layered = (layers, art = {}, extra = {}) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+  waiting: { art: { shown: 'starter', data_uri: MOMO_ART, stage: 'hatchling', waiting: [], layers, egg_reason: null, ...art }, proposals: [] }, ...extra
+});
+const STARTER = { kind: 'animal', stack: [item('ground', 'still'), item('wiggle', 'wiggle'), item('body', 'sway')], wear: ALL_WEAR };
+const elements = (node) => node.children.filter((n) => n.tagName !== '#TEXT');
+const wearShown = (p) => p.$('figure').querySelectorAll('img.wear').filter((i) => !i.hidden).map((i) => LAYER_NAMES.get(i.src)).sort();
+const tinted = (p, tint) => p.$('figure').querySelectorAll('img.wear').filter((i) => !i.hidden).every((i) => i.className.split(/\s+/).includes(`tint-${tint}`));
+const untinted = (p) => p.$('figure').querySelectorAll('img.wear').every((i) => !/\btint-(peach|sky)\b/.test(i.className));
+const WEAR_KEY = 'kairomone-wear:momo';
+function choose(p, group, value) {
+  const radios = p.$(group).querySelectorAll('input[type=radio]');
+  const target = radios.find((r) => r.value === value || r.value.endsWith(`-${value}`));
+  assert.ok(target, `${group} offers ${value}`);
+  radios.forEach((r) => { r.checked = r === target; });
+  for (const type of ['click', 'input', 'change']) bubble(target, type);
+}
+const storedLook = (p) => (p.storage.kept.has(WEAR_KEY) ? JSON.parse(p.storage.kept.get(WEAR_KEY)) : null);
+async function refreshTo(p, payload) {
+  const before = statusRequests(p).length;
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  statusRequests(p)[before].resolve(payload);
+  await sleep(20);
+}
+
+// A stored look is read strictly; a choice is kept in this tab's storage only; the reset and an accepted
+// drawing remove it; nothing is sent or placed.
+{
+  const good = { v: 1, head: 'flower', neck: 'bow', tint: 'peach' };
+  const shown = await booted(layered(STARTER), { storage: { [WEAR_KEY]: JSON.stringify(good) } });
+  assert.deepEqual(wearShown(shown), ['bow', 'flower'], 'a valid stored look is put on');
+  assert.ok(tinted(shown, 'peach'), 'in its colour');
+  const bad = [
+    JSON.stringify({ ...good, extra: 1 }), JSON.stringify({ v: 1, head: 'flower', neck: 'bow' }), JSON.stringify({ ...good, v: 2 }),
+    JSON.stringify({ ...good, head: 'hat' }), JSON.stringify({ ...good, tint: 'red' }), JSON.stringify([good]), 'not json', ''
+  ];
+  for (const value of bad) {
+    const p = await booted(layered(STARTER), { storage: { [WEAR_KEY]: value } });
+    assert.deepEqual(wearShown(p), [], `${value}: falls back to none`);
+    assert.ok(untinted(p), `${value}: and moss`);
+  }
+  const neckOnly = await booted(layered({ ...STARTER, wear: { neck: ALL_WEAR.neck } }), { storage: { [WEAR_KEY]: JSON.stringify(good) } });
+  assert.deepEqual(wearShown(neckOnly), [], 'an item not offered now makes the whole look fall back');
+
+  const p = await opened(layered(STARTER), { storage: {} });
+  assert.equal(p.$('wardrobe').hidden, false, 'the wardrobe comes with the layered starter');
+  assert.deepEqual(wearShown(p), [], 'nothing is worn at first');
+  choose(p, 'wear-head', 'flower');
+  assert.deepEqual(wearShown(p), ['flower']);
+  assert.deepEqual(storedLook(p), { v: 1, head: 'flower', neck: 'none', tint: 'moss' }, 'kept in sessionStorage under the listing ID');
+  choose(p, 'wear-head', 'none');
+  assert.deepEqual(wearShown(p), [], 'none hides the head item again');
+  assert.deepEqual(storedLook(p), { v: 1, head: 'none', neck: 'none', tint: 'moss' });
+  const tints = p.$('wear-tint').querySelectorAll('input[type=radio]');
+  assert.ok(p.$('wear-tint').disabled === true || tints.every((t) => t.disabled), 'the colour group is off while both slots are none');
+  choose(p, 'wear-neck', 'bell');
+  assert.ok(!(p.$('wear-tint').disabled === true || tints.every((t) => t.disabled)), 'and on once an item is worn');
+  choose(p, 'wear-tint', 'sky');
+  assert.deepEqual(wearShown(p), ['bell']);
+  assert.ok(tinted(p, 'sky'), 'the colour is on the wear item');
+  assert.ok(p.$('figure').all().concat([p.$('figure')]).every((n) => !/\btint-/.test(n.className) || n.className.split(/\s+/).includes('wear')),
+            'the colour is never on the body: only wear items carry it');
+  assert.deepEqual(storedLook(p), { v: 1, head: 'none', neck: 'bell', tint: 'sky' });
+  assert.deepEqual(p.requests.filter((r) => r.method === 'POST'), [], 'nothing is sent');
+  assert.equal(p.$('message').value, '', 'nothing is placed');
+  bubble(p.$('wear-reset'), 'click');
+  assert.equal(p.storage.kept.has(WEAR_KEY), false, 'the reset removes the key');
+  assert.deepEqual(wearShown(p), []);
+  choose(p, 'wear-head', 'star');
+  assert.equal(storedLook(p).head, 'star');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { shown: 'drawing', data_uri: PIP_ART, stage: 'hatchling', waiting: [], layers: null, egg_reason: null }, proposals: [] }
+  }));
+  assert.equal(p.storage.kept.has(WEAR_KEY), false, 'an accepted drawing removes the key');
+  assert.deepEqual([p.$('figure').hidden, p.$('figure').querySelectorAll('img.layer').length, p.$('wardrobe').hidden], [true, 0, true], 'and the figure and the wardrobe');
+  assert.deepEqual([p.$('art').hidden, p.$('art').src], [false, PIP_ART], 'the drawing is shown as one image');
+  assert.ok(p.storage.calls.every(([, key]) => key === WEAR_KEY || key === 'kairomone-console-session'), 'nothing else is stored');
+  console.log('PASS: the wardrobe reads a stored look strictly, keeps a choice in this tab\'s storage only, and the reset and an accepted drawing remove it');
+}
+
+// A valid layers block builds the figure in its groups once per change; an invalid one, or any other
+// image shown, leaves the flat image.
+{
+  const full = { kind: 'animal', stack: FULL_STACK, wear: ALL_WEAR };
+  const p = await opened(layered(full, { stage: 'legend' }));
+  const fig = p.$('figure');
+  assert.equal(fig.hidden, false, 'the figure is shown');
+  assert.ok(['figure', 'k-animal'].every((c) => fig.className.split(/\s+/).includes(c)), `the kind class is on the figure (${fig.className})`);
+  assert.deepEqual([p.$('art').hidden, p.$('art').src], [true, MOMO_ART], '#art holds the flat image, hidden');
+  assert.equal(fig.getAttribute('aria-label'), p.$('art').alt, 'the figure is named as #art is');
+  const kids = elements(fig);
+  assert.deepEqual(kids.filter((n) => n.tagName === 'IMG').map((n) => LAYER_NAMES.get(n.src)), ['ground', 'legend'], 'still parts sit in the figure itself');
+  const sways = kids.filter((n) => n.tagName === 'DIV' && n.className.split(/\s+/).includes('sway'));
+  assert.equal(sways.length, 1, 'one sway group');
+  assert.ok(kids.indexOf(sways[0]) > kids.findIndex((n) => LAYER_NAMES.get(n.src) === 'legend'), 'above the still parts');
+  const inSway = elements(sways[0]);
+  const wiggles = inSway.filter((n) => n.tagName === 'DIV' && n.className.split(/\s+/).includes('wiggle'));
+  assert.equal(wiggles.length, 1, 'one run of wiggle parts, one wiggle group, inside the sway group');
+  assert.deepEqual(elements(wiggles[0]).map((n) => LAYER_NAMES.get(n.src)), ['wiggle', 'young'], 'the moving part, then young placed on it');
+  const order = inSway.map((n) => (n === wiggles[0] ? 'WIGGLE' : LAYER_NAMES.get(n.src)));
+  const WEAR_NAMES = ['bow', 'bell', 'flower', 'star'];
+  assert.deepEqual(order.filter((x) => !WEAR_NAMES.includes(x)), ['WIGGLE', 'body', 'adult'], `the moving part behind the body (z back), then the front part (${order})`);
+  assert.deepEqual(order.slice(-4).sort(), [...WEAR_NAMES].sort(), 'every wear item offered is in the sway group, after everything else');
+  assert.deepEqual(order.slice(-4).map((n) => (['bow', 'bell'].includes(n) ? 'neck' : 'head')), ['neck', 'neck', 'head', 'head'], 'neck items, then head items');
+  assert.ok(!wiggles[0].querySelectorAll('img.wear').length && !kids.some((n) => n.className.split(/\s+/).includes('wear')), 'wear rides the body, never the wiggle part');
+  fig.querySelectorAll('img.layer').forEach((img) => {
+    assert.match(img.src, DATA_URI, 'every layer image has a checked data: source');
+    assert.ok(img.alt === '' || img.getAttribute('alt') === '', 'and no text of its own');
+  });
+  const first = fig.querySelectorAll('img.layer')[0];
+  await refreshTo(p, layered(full, { stage: 'legend' }));
+  assert.equal(fig.querySelectorAll('img.layer')[0], first, 'the same block does not rebuild the figure: the motion does not restart');
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' });
+  assert.ok(fig.className.split(/\s+/).includes('busy'), 'a turn as the one shown makes the figure bob');
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.ok(!fig.className.split(/\s+/).includes('busy'), 'and stops with it');
+  await refreshTo(p, layered(STARTER));
+  assert.notEqual(fig.querySelectorAll('img.layer')[0], first, 'a changed block rebuilds it');
+  assert.equal(fig.querySelectorAll('img.layer').length, 3);
+  const broken = {
+    'a source that is not data:': { ...STARTER, stack: [item('ground', 'still'), { role: 'wiggle', group: 'wiggle', data_uri: 'https://example.org/x.svg' }, item('body', 'sway')] },
+    'a kind with a capital': { ...STARTER, kind: 'Animal' },
+    'two items': { ...STARTER, stack: STARTER.stack.slice(0, 2) },
+    'nine items': { ...STARTER, stack: [...FULL_STACK, item('body', 'sway'), item('body', 'sway'), item('body', 'sway')] },
+    'an unknown role': { ...STARTER, stack: [item('ground', 'still'), { ...item('wiggle', 'wiggle'), role: 'tail' }, item('body', 'sway')] },
+    'an unknown group': { ...STARTER, stack: [item('ground', 'still'), item('wiggle', 'float'), item('body', 'sway')] },
+    'no block': null
+  };
+  for (const [what, block] of Object.entries(broken)) {
+    await refreshTo(p, layered(STARTER));
+    assert.equal(fig.hidden, false, `fixture: the figure is built before ${what}`);
+    await refreshTo(p, layered(block));
+    assert.equal(fig.hidden, true, `${what}: no figure`);
+    assert.ok(fig.all().every((n) => n.tagName !== 'IMG' || DATA_URI.test(n.src)), `${what}: no other source reaches an image`);
+    assert.deepEqual([p.$('art').hidden, p.$('art').src, p.$('wardrobe').hidden], [false, MOMO_ART, true], `${what}: the flat image, and no wardrobe`);
+  }
+  await refreshTo(p, layered(STARTER));
+  await refreshTo(p, layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' }));
+  assert.deepEqual([fig.hidden, p.$('art').hidden], [true, false], 'a block beside any image but the starter is not used');
+  console.log('PASS: a valid layers block builds the figure in its groups once per change, and an invalid one, or any image but the starter, leaves the flat image');
+}
+
+// The hero: why the egg is shown, what waits, whether a run is live, and the stage.
+const answerButtons = (p) => p.doc.querySelectorAll('button.jump').filter((b) => b.getAttribute('data-jump') === 'wait' && b.id !== 'wait-note');
+const answerText = (p) => {
+  const found = answerButtons(p);
+  assert.equal(found.length, 1, 'one 案 jump button');
+  return found[0].textContent.replace(/\s+/g, ' ').trim();
+};
+const marked = (p, cls) => p.$('st-stages').all().filter((n) => n.tagName === 'LI' && n.className.split(/\s+/).includes(cls)).map((n) => n.textContent.replace(/つぎ/g, '').trim());
+const WAITS = {
+  art: { shown: 'egg', data_uri: MOMO_ART, stage: 'hatchling', egg_reason: null, layers: null,
+         waiting: [{ proposal: '7'.repeat(64), sha256: '8'.repeat(64), stage: 'hatchling', data_uri: PIP_ART }] },
+  proposals: [{ proposal: 'a'.repeat(64), kind: 'profile', name: 'Momo II', sha256: 'b'.repeat(64) },
+              { proposal: 'c'.repeat(64), kind: 'profession', name: 'Moss Keeper', sha256: 'd'.repeat(64) },
+              { proposal: 'e'.repeat(64), kind: 'skill', name: 'Count', sha256: 'f'.repeat(64) },
+              { proposal: '5'.repeat(64), kind: 'skill', name: 'Trace', sha256: '6'.repeat(64) }],
+  offer: { offer: '9'.repeat(64), candidates: [{ name: 'Gardener' }, { name: 'Herbalist' }, { name: 'Forager' }] }
+};
+{
+  const egg = (reason) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { shown: 'egg', data_uri: MOMO_ART, stage: reason === 'egg_stage' ? 'egg' : 'hatchling', waiting: [], layers: null, egg_reason: reason }, proposals: [] }
+  });
+  const p = await opened(egg('egg_stage'));
+  const SAYS = {
+    egg_stage: 'まだ卵です',
+    kind_unknown: '種類がまだ決まっていないので、卵の絵で表しています。プロフィールで種類を決めると、その種類の最初の姿が出ます。',
+    kind_without_starter: 'この種類には表示できる最初の姿がないので、受け入れた絵ができるまで卵の絵で表しています。',
+    no_profile: 'プロフィールを読めないので、卵の絵で表しています。',
+    drawing_refused: '受け入れた絵を表示できないので、代わりに卵の絵を出しています。'
+  };
+  for (const [reason, words] of Object.entries(SAYS)) {
+    await refreshTo(p, egg(reason));
+    assert.deepEqual([p.$('st-form').textContent, p.$('st-form').hidden], [words, false], `${reason} is said as the real reason`);
+  }
+  await refreshTo(p, egg(null));
+  assert.equal(p.$('st-form').textContent, 'まだ卵の姿です', 'an older server, with no reason: today\'s words');
+
+  assert.deepEqual([p.$('wait-note').hidden, answerText(p)], [true, '案'], 'nothing waits: no note, no number');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', { waiting: WAITS }));
+  assert.equal(p.$('wait-note').hidden, false);
+  assert.equal(p.$('wait-note').textContent.trim(), '返事を待っている案があります：絵 1・プロフィール 1・職業 1・スキル 2・職業の選択 1',
+               'one per item the wait card lists, the offer once');
+  assert.match(answerText(p), /^案\s?6$/, 'the 案 button carries the same total');
+  const { waiting: _w, ...unread } = fixture('momo', 'Momo', '1'.repeat(64));
+  await refreshTo(p, { ...unread, waiting: null });
+  assert.deepEqual([p.$('wait-note').hidden, p.$('wait-note').textContent.trim()], [false, '待っている案を確かめられませんでした'], 'unknown is said, never none');
+  assert.equal(answerText(p), '案', 'and no number');
+
+  const live = (value) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    status: { ...fixture('momo').status, autonomy: value === undefined ? { used_cycles: 0, policy: { declared: false } } : { live: value, used_cycles: 0, policy: { declared: false } } }
+  });
+  await refreshTo(p, live(true));
+  assert.deepEqual([p.$('st-now').textContent, p.$('st-now').hidden], ['いま学んでいます', false]);
+  await refreshTo(p, live(false));
+  assert.deepEqual([p.$('st-now').textContent, p.$('st-now').hidden], ['いまは学習していません', false]);
+  await refreshTo(p, live(undefined));
+  assert.equal(p.$('st-now').hidden, true, 'not known: not said');
+
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64)));
+  assert.deepEqual([marked(p, 'now'), marked(p, 'past'), marked(p, 'next')], [['幼体'], ['卵'], ['若者']], 'the stage stepper follows the stage');
+  const next = p.$('st-stages').all().find((n) => n.tagName === 'LI' && n.className.split(/\s+/).includes('next'));
+  assert.match(next.textContent, /つぎ/, 'the next stage carries 「つぎ」');
+  assert.equal(occurrences(p.$('st-stages').textContent, 'つぎ'), 1);
+  console.log('PASS: the hero says the real reason for the egg, counts what waits once per decision, says whether a run is live, and marks the stage');
+}
+
+// Switching clears every new element that describes the one left (Inv 5), and a failed read keeps them so.
+{
+  const p = await opened(fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { shown: 'egg', data_uri: MOMO_ART, stage: 'hatchling', waiting: [], layers: null, egg_reason: 'kind_unknown' }, proposals: [] }
+  }), { storage: {} });
+  assert.match(p.$('st-form').textContent, /種類がまだ決まっていない/, 'fixture: momo\'s egg reason is shown');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { shown: 'starter', data_uri: MOMO_ART, stage: 'hatchling', waiting: WAITS.art.waiting, layers: STARTER, egg_reason: null }, proposals: [WAITS.proposals[0]] }
+  }));
+  choose(p, 'wear-head', 'flower');
+  assert.deepEqual([p.$('figure').hidden, wearShown(p), p.$('wardrobe').hidden, p.$('wait-note').hidden, p.$('st-now').hidden],
+                   [false, ['flower'], false, false, false], 'fixture: momo\'s figure, look, waiting note and run line are shown');
+  assert.match(answerText(p), /^案\s?2$/, 'fixture: a drawing and a profile wait');
+  assert.deepEqual(marked(p, 'now'), ['幼体'], 'fixture: the stage is marked');
+  assert.ok(p.$('st-form').textContent.length > 0, 'fixture: the form line says something');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  const cleared = () => {
+    const fig = p.$('figure');
+    assert.deepEqual([fig.hidden, elements(fig).length, fig.className], [true, 0, 'figure'], 'the figure is empty, hidden and plain');
+    assert.equal(p.$('wardrobe').hidden, true, 'the wardrobe is hidden');
+    assert.deepEqual([p.$('st-now').hidden, p.$('wait-note').hidden], [true, true], 'the run line and the waiting note are hidden');
+    assert.deepEqual(['now', 'past', 'next'].flatMap((c) => marked(p, c)), [], 'no stage is marked');
+    assert.doesNotMatch(p.$('st-stages').textContent, /つぎ/, 'and no 「つぎ」');
+    assert.equal(answerText(p), '案', 'the 案 button has no number');
+    assert.equal(p.$('st-form').textContent, '', 'the form line is empty, so momo\'s reason cannot come back');
+  };
+  cleared();
+  await sleep(20);
+  const asked = statusRequests(p).slice(-1)[0];
+  assert.equal(asked.url, '/status?kairomone=pip');
+  asked.fail();
+  await sleep(20);
+  cleared();
+  assert.deepEqual(storedLook(p), { v: 1, head: 'flower', neck: 'none', tint: 'moss' }, 'a switch does not reset the look: each listing ID keeps its own key');
+  console.log('PASS: a switch clears the figure, the wardrobe, the stages, the run line, the waiting note, the 案 number and the form line, and a failed read keeps them cleared');
 }

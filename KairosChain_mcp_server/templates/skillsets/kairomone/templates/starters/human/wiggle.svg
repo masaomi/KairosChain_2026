@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-9 96 68)" stroke="#a18862">
+    <path d="M59 70 Q66 53 77 48 Q89 40 94 34 Q101 29 109 37 Q118 45 128 49 Q136 54 139 68 Q100 59 59 74 Z" fill="#cab080"/>
+    <path d="M59 68 Q92 55 137 62 Q142 64 140 71 Q98 65 60 78 Q55 77 56 73 Z" fill="#ddc397"/>
+  </g>
+</g>
+</svg>

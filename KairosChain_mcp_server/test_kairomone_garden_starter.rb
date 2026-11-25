@@ -19,8 +19,12 @@ class KairomoneGardenStarterTest < Minitest::Test
 
   def shipped_kinds = Kairomone::Vocabulary.characters.map { |k| k['kind'] }
 
+  # Changed for the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §5.3, §9.1):
+  # the folder now also holds the per-kind layer folders, shared/ and layers.json (tested in
+  # test_kairomone_garden_layers.rb), so only its *.svg files are the flat starters. The property kept: every
+  # shipped kind has exactly one flat starter, and every flat starter is a shipped kind's, passing the check.
   def test_every_shipped_kind_has_a_starter_that_passes_the_art_check
-    assert_equal shipped_kinds.sort, Dir.children(STARTERS).map { |f| File.basename(f, '.svg') }.sort
+    assert_equal shipped_kinds.sort, Dir.children(STARTERS).select { |f| f.end_with?('.svg') }.map { |f| File.basename(f, '.svg') }.sort
     shipped_kinds.each do |kind|
       text = File.read(File.join(STARTERS, "#{kind}.svg"), encoding: 'UTF-8')
       assert_equal text, Kairomone::Art.check!(text), kind

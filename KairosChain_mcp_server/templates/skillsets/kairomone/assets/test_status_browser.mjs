@@ -64,6 +64,14 @@ try {
       await page.screenshot({ path: path.join(process.env.KAIROMONE_SCREENSHOT_DIR, `status-${width}.png`), fullPage: true });
     }
   }
+  // The garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §9.3, Inv 8): the phone
+  // widths the console is checked at, no sideways scroll on the snapshot either.
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(pathToFileURL(filename).href);
+    assert.equal(await page.locator('#name').innerText(), payload.name);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `No horizontal overflow at ${width}px`);
+  }
+  console.log('PASS: Chromium 360/390/430px, no horizontal overflow.');
   // The hostile fixture: every value stays text.
   await fs.writeFile(filename, template.replace('__KAIROMONE_STATUS_JSON__', () => escape(hostile)));
   await page.goto(pathToFileURL(filename).href);

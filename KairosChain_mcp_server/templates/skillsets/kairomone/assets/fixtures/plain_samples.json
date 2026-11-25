@@ -1,0 +1,1165 @@
+{
+  "schema_version": 1,
+  "about": [
+    "Samples and guard for the page's plain-Japanese table (PLAIN, PLAIN_FALLBACK in assets/console.html; design log/kairomone_garden_20261123/garden_page_design_20261125.md section 8).",
+    "Each sample is a message as its author writes it, tail included, with each interpolation filled by a sample value; source names where it is written. row is the row or fallback line whose sentence the page must show for it.",
+    "subject is the piece of text the page shows it as: tool_error (the error of a Kairomone tool's success:false body; body holds the body's other fields), refused (the body of a refused card), failed (the body of a failed card), notice, status_field, reason (a console refusal word; status is the HTTP status it comes with, via is the request it answers), turn (a turn-end subtype), exit (a child exit status).",
+    "synthetic: true marks a sample no current site writes as is (the reason is in source).",
+    "guard: for every row whose sentence claims something about writes (the P rows, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
+  ],
+  "samples": [
+    {
+      "row": "P1",
+      "subject": "tool_error",
+      "text": "The ledger record could not be confirmed; nothing that depends on it was done",
+      "source": "lib/kairomone/ledger.rb:87"
+    },
+    {
+      "row": "P2",
+      "subject": "tool_error",
+      "text": "The end of L1 body history may or may not be on the Kairomone's ledger; nothing else was written: Cannot record: the ledger is corrupt",
+      "source": "lib/kairomone/instance.rb:85"
+    },
+    {
+      "row": "P3",
+      "subject": "tool_error",
+      "text": "Canonical L1 write/ledger verification failed; inspect pending state",
+      "source": "lib/kairomone/autonomy.rb:287"
+    },
+    {
+      "row": "P4",
+      "subject": "tool_error",
+      "text": "Content may be present, but its canonical ledger record could not be verified; inspect status before retrying",
+      "source": "lib/kairomone/instance.rb:550",
+      "body": {
+        "success": false,
+        "id": "growth_moss",
+        "layer": "L1",
+        "canonical": true,
+        "data_written": true,
+        "recorded_on_chain": false,
+        "pending": true
+      }
+    },
+    {
+      "row": "P5",
+      "subject": "tool_error",
+      "text": "Existing content has no matching verified ledger record",
+      "source": "lib/kairomone/instance.rb:333",
+      "body": {
+        "success": false,
+        "pending": true
+      }
+    },
+    {
+      "row": "P6",
+      "subject": "tool_error",
+      "text": "Pending: growth_moss is written to the host L1 but the host chain does not show its record, so nothing is recorded on this Kairomone.",
+      "source": "lib/kairomone/transplant.rb:99-100",
+      "body": {
+        "success": false,
+        "pending": true,
+        "entry": "growth_moss",
+        "host_name": "growth_moss"
+      }
+    },
+    {
+      "row": "P7",
+      "subject": "tool_error",
+      "text": "The host refused the entry: Knowledge 'growth_moss' already exists; the transplant stays pending",
+      "source": "lib/kairomone/transplant.rb:90"
+    },
+    {
+      "row": "P8",
+      "subject": "tool_error",
+      "text": "Cannot complete the knowledge record: the ledger is corrupt",
+      "source": "lib/kairomone/autonomy.rb:859"
+    },
+    {
+      "row": "P9",
+      "subject": "tool_error",
+      "text": "This KairosChain core cannot complete an existing entry's record; inspect status before retrying",
+      "source": "lib/kairomone/instance.rb:10"
+    },
+    {
+      "row": "P10",
+      "subject": "tool_error",
+      "text": "The ruling could not be verified on the dedicated ledger; inspect status before retrying",
+      "source": "lib/kairomone/baseline.rb:134"
+    },
+    {
+      "row": "P11",
+      "subject": "tool_error",
+      "text": "Observation write could not be verified",
+      "source": "lib/kairomone/instance.rb:533"
+    },
+    {
+      "row": "P12",
+      "subject": "tool_error",
+      "text": "Canonical chat summary write failed",
+      "source": "lib/kairomone/companion.rb:122"
+    },
+    {
+      "row": "P12",
+      "subject": "tool_error",
+      "text": "Chat summary readback mismatch",
+      "source": "lib/kairomone/companion.rb"
+    },
+    {
+      "row": "P13",
+      "subject": "status_field",
+      "text": "L1/ledger correspondence is incomplete: content is missing or has no matching current canonical ledger hash.",
+      "source": "lib/kairomone/instance.rb:405"
+    },
+    {
+      "row": "N1",
+      "subject": "notice",
+      "text": "The console could not process a line from Claude Code (NoMethodError); it changed nothing.",
+      "source": "lib/kairomone/console/session.rb:82"
+    },
+    {
+      "row": "N2",
+      "subject": "notice",
+      "text": "Claude Code wrote a line that is not JSON; it changed nothing.",
+      "source": "lib/kairomone/console/session.rb:240"
+    },
+    {
+      "row": "N2",
+      "subject": "notice",
+      "text": "Claude Code wrote a line nested deeper than the console reads (128 levels); it was not read and changed nothing.",
+      "source": "lib/kairomone/console/session.rb:237"
+    },
+    {
+      "row": "N3",
+      "subject": "notice",
+      "text": "Claude Code sent a control request without an id; it was not answered.",
+      "source": "lib/kairomone/console/session.rb:250"
+    },
+    {
+      "row": "N3",
+      "subject": "notice",
+      "text": "Claude Code sent a control request whose id is not valid UTF-8, so no answer can name it; it was not answered.",
+      "source": "lib/kairomone/console/session.rb:258"
+    },
+    {
+      "row": "N4",
+      "subject": "notice",
+      "text": "Claude Code repeated permission request 6f1c2d3e-aaaa-bbbb-cccc-123456789abc; the first one is still waiting for an answer.",
+      "source": "lib/kairomone/console/session.rb:267"
+    },
+    {
+      "row": "N5",
+      "subject": "notice",
+      "text": "Claude Code repeated permission request 6f1c2d3e-aaaa-bbbb-cccc-123456789abc after it was answered; the repeat was denied.",
+      "source": "lib/kairomone/console/session.rb:271"
+    },
+    {
+      "row": "N6",
+      "subject": "notice",
+      "text": "The console denied Bash because it belongs to a turn the console did not start.",
+      "source": "lib/kairomone/console/session.rb:297,309"
+    },
+    {
+      "row": "N7",
+      "subject": "notice",
+      "text": "The console denied Bash because the console takes no answer from the page under that request's id.",
+      "source": "lib/kairomone/console/session.rb:299,309"
+    },
+    {
+      "row": "N8",
+      "subject": "notice",
+      "text": "The console denied mcp__kairos-chain__kairomone_growth because Claude Code withdrew the request.",
+      "source": "lib/kairomone/console/session.rb:329,309"
+    },
+    {
+      "row": "N9",
+      "subject": "notice",
+      "text": "The console denied Read because the console was stopping.",
+      "source": "lib/kairomone/console/session.rb:309 (template; no current site passes this reason)",
+      "synthetic": true
+    },
+    {
+      "row": "N10",
+      "subject": "notice",
+      "text": "Claude Code could not interrupt the turn.",
+      "source": "lib/kairomone/console/session.rb:344"
+    },
+    {
+      "row": "N12",
+      "subject": "notice",
+      "text": "Claude Code did not confirm the mode change; choose the mode again.",
+      "source": "lib/kairomone/console/session.rb:366"
+    },
+    {
+      "row": "N13",
+      "subject": "notice",
+      "text": "Claude Code reported mode acceptEdits after the console asked for default; messages wait until a mode is confirmed.",
+      "source": "lib/kairomone/console/session.rb:373"
+    },
+    {
+      "row": "N16",
+      "subject": "notice",
+      "text": "An earlier message was not echoed back by Claude Code; it was probably cancelled by the interrupt.",
+      "source": "lib/kairomone/console/session.rb:507"
+    },
+    {
+      "row": "N17",
+      "subject": "notice",
+      "text": "Claude Code ended a turn without echoing the message back; the console counts that message as answered.",
+      "source": "lib/kairomone/console/session.rb:542"
+    },
+    {
+      "row": "N18",
+      "subject": "notice",
+      "text": "The console reached its memory limit for this session: new messages are refused and the turn in progress is interrupted. Events that still arrive are recorded. Stop the console and start it again to continue.",
+      "source": "lib/kairomone/console/session.rb:604-605"
+    },
+    {
+      "row": "N19",
+      "subject": "notice",
+      "text": "The console log could not be written; the session continues unrecorded there.",
+      "source": "lib/kairomone/console/session.rb:617"
+    },
+    {
+      "row": "N20",
+      "subject": "notice",
+      "text": "The console could not write to Claude Code; the child may have ended.",
+      "source": "lib/kairomone/console/session.rb:208"
+    },
+    {
+      "row": "N20",
+      "subject": "notice",
+      "text": "The console could not write one message to Claude Code (Errno::EPIPE); it was dropped.",
+      "source": "scripts/kairomone_console.rb:284"
+    },
+    {
+      "row": "N22",
+      "subject": "notice",
+      "text": "Organization-managed Claude Code settings are present (/Library/Application Support/ClaudeCode/managed-settings.json). They bind this session whatever the console passes, may let tools run without asking, and are outside the console's reach.",
+      "source": "scripts/kairomone_console.rb:305-306"
+    },
+    {
+      "row": "N23",
+      "subject": "notice",
+      "text": "Claude Code (stderr): Warning: the plugin cache is stale",
+      "source": "scripts/kairomone_console.rb:293"
+    },
+    {
+      "row": "N24",
+      "subject": "notice",
+      "text": "Claude Code: Compacting the conversation",
+      "source": "lib/kairomone/console/session.rb:432"
+    },
+    {
+      "row": "D1",
+      "subject": "refused",
+      "text": "The owner denied this in the Kairomone console.",
+      "source": "lib/kairomone/console/session.rb:19"
+    },
+    {
+      "row": "D2",
+      "subject": "refused",
+      "text": "The Kairomone console stopped before this was answered; it was not allowed.",
+      "source": "lib/kairomone/console/session.rb:20"
+    },
+    {
+      "row": "D3",
+      "subject": "refused",
+      "text": "The Kairomone console denied this request without asking the owner.",
+      "source": "lib/kairomone/console/session.rb:21"
+    },
+    {
+      "row": "G1",
+      "subject": "refused",
+      "text": "Kairomone console: tool WebFetch is not available in this console",
+      "source": "lib/kairomone/console/gate.rb:40"
+    },
+    {
+      "row": "G2",
+      "subject": "refused",
+      "text": "Kairomone console: Bash in the background is not available in this console",
+      "source": "lib/kairomone/console/gate.rb:33"
+    },
+    {
+      "row": "G3",
+      "subject": "refused",
+      "text": "Kairomone console: only backup create and verify run here; restore from a terminal session",
+      "source": "lib/kairomone/console/gate.rb:38"
+    },
+    {
+      "row": "G4",
+      "subject": "refused",
+      "text": "Kairomone console: the hook input is not a JSON object",
+      "source": "lib/kairomone/console/gate.rb:25"
+    },
+    {
+      "row": "G4",
+      "subject": "refused",
+      "text": "Kairomone console: the input for Bash is not an object",
+      "source": "lib/kairomone/console/gate.rb:30"
+    },
+    {
+      "row": "G4",
+      "subject": "refused",
+      "text": "Kairomone console: the gate could not load the json library",
+      "source": "lib/kairomone/console/gate.rb:71"
+    },
+    {
+      "row": "C1",
+      "subject": "reason",
+      "text": "invalid_text",
+      "source": "lib/kairomone/console/session.rb:92",
+      "via": "send"
+    },
+    {
+      "row": "C2",
+      "subject": "reason",
+      "text": "invalid_mode",
+      "source": "lib/kairomone/console/session.rb:119"
+    },
+    {
+      "row": "C3",
+      "subject": "reason",
+      "text": "not_started",
+      "source": "lib/kairomone/console/session.rb:121"
+    },
+    {
+      "row": "C4",
+      "subject": "reason",
+      "text": "mode_change_pending",
+      "source": "lib/kairomone/console/session.rb:122"
+    },
+    {
+      "row": "C5",
+      "subject": "reason",
+      "text": "bad_request",
+      "source": "lib/kairomone/console/server.rb:224",
+      "status": 400
+    },
+    {
+      "row": "C6",
+      "subject": "reason",
+      "text": "internal",
+      "source": "lib/kairomone/console/server.rb:226",
+      "status": 500
+    },
+    {
+      "row": "C7",
+      "subject": "reason",
+      "text": "too_large",
+      "source": "lib/kairomone/console/server.rb:222",
+      "status": 413
+    },
+    {
+      "row": "C8",
+      "subject": "reason",
+      "text": "not_found",
+      "source": "lib/kairomone/console/server.rb:232",
+      "status": 404
+    },
+    {
+      "row": "C8",
+      "subject": "reason",
+      "text": "method_not_allowed",
+      "source": "lib/kairomone/console/server.rb:233",
+      "status": 405
+    },
+    {
+      "row": "T1",
+      "subject": "turn",
+      "text": "error_max_turns",
+      "source": "Claude Code result subtype"
+    },
+    {
+      "row": "T2",
+      "subject": "turn",
+      "text": "error_during_execution",
+      "source": "Claude Code result subtype"
+    },
+    {
+      "row": "T3",
+      "subject": "turn",
+      "text": "error_max_budget_usd",
+      "source": "Claude Code result subtype"
+    },
+    {
+      "row": "T4",
+      "subject": "turn",
+      "text": "error_max_structured_output_retries",
+      "source": "Claude Code result subtype"
+    },
+    {
+      "row": "X1",
+      "subject": "exit",
+      "text": "signal 15",
+      "source": "lib/kairomone/console/session.rb:638-642"
+    },
+    {
+      "row": "K1",
+      "subject": "tool_error",
+      "text": "2 Kairomones live on this host; name one with kairomone: momo, pip",
+      "source": "lib/kairomone/host.rb:10"
+    },
+    {
+      "row": "K2",
+      "subject": "tool_error",
+      "text": "No Kairomone is listed as nobody on this host",
+      "source": "lib/kairomone/host.rb:92"
+    },
+    {
+      "row": "K3a",
+      "subject": "status_field",
+      "text": "nobody is not listed on this host; showing none",
+      "source": "lib/kairomone/console/view.rb:37"
+    },
+    {
+      "row": "K3",
+      "subject": "status_field",
+      "text": "nobody is not listed on this host; showing momo",
+      "source": "lib/kairomone/console/view.rb:37"
+    },
+    {
+      "row": "K10",
+      "subject": "tool_error",
+      "text": "Run kairomone_init first",
+      "source": "lib/kairomone/instance.rb:147"
+    },
+    {
+      "row": "K16",
+      "subject": "tool_error",
+      "text": "Restored targets are read-only",
+      "source": "lib/kairomone/backup.rb:120"
+    },
+    {
+      "row": "K16",
+      "subject": "tool_error",
+      "text": "Restored inspection targets cannot activate another instance",
+      "source": "lib/kairomone/backup.rb:206"
+    },
+    {
+      "row": "L3",
+      "subject": "tool_error",
+      "text": "Host L0 differs from the baseline run run_20261125T100000Z_0a1b2c3d started under; the run has ended",
+      "source": "lib/kairomone/autonomy.rb:567"
+    },
+    {
+      "row": "L4",
+      "subject": "tool_error",
+      "text": "Host L0 differs from this Kairomone's baseline in force (or no host L0 is present); a run starts only after the owner re-baselines it in their own terminal",
+      "source": "lib/kairomone/autonomy.rb:58-59"
+    },
+    {
+      "row": "L4",
+      "subject": "status_field",
+      "text": "Growth is refused until the owner accepts the current host L0 in their own terminal, in the project folder: ruby .kairos/skillsets/kairomone/scripts/kairomone.rb l0 rebaseline --kairomone momo --reason \"WHY\". An assistant never runs it.",
+      "source": "lib/kairomone/instance.rb:421-422"
+    },
+    {
+      "row": "L5",
+      "subject": "tool_error",
+      "text": "L0 baseline unavailable: dedicated ledger is corrupt",
+      "source": "lib/kairomone/baseline.rb:37"
+    },
+    {
+      "row": "L6",
+      "subject": "status_field",
+      "text": "Host L0 fingerprint comparison: unchanged. Scope: skills/kairos.rb and skills/kairos.md only; no L0 contents are copied or modified.",
+      "source": "lib/kairomone/instance.rb:419"
+    },
+    {
+      "row": "L6",
+      "subject": "status_field",
+      "text": "Host L0 fingerprint comparison: changed. Scope: skills/kairos.rb and skills/kairos.md only; no L0 contents are copied or modified.",
+      "source": "lib/kairomone/instance.rb:419"
+    },
+    {
+      "row": "L6",
+      "subject": "status_field",
+      "text": "Host L0 fingerprint comparison: unavailable. Scope: skills/kairos.rb and skills/kairos.md only; no L0 contents are copied or modified.",
+      "source": "lib/kairomone/instance.rb:419"
+    },
+    {
+      "row": "F1",
+      "subject": "tool_error",
+      "text": "Cannot record: the ledger is corrupt",
+      "source": "lib/kairomone/ledger.rb:71"
+    },
+    {
+      "row": "F1",
+      "subject": "tool_error",
+      "text": "Cannot record: dedicated ledger is unreadable",
+      "source": "lib/kairomone/baseline.rb:118"
+    },
+    {
+      "row": "F1",
+      "subject": "tool_error",
+      "text": "Cannot write knowledge: dedicated ledger is empty",
+      "source": "lib/kairomone/instance.rb:338"
+    },
+    {
+      "row": "F1",
+      "subject": "tool_error",
+      "text": "Growth refused: the ledger is absent",
+      "source": "lib/kairomone/autonomy.rb:508"
+    },
+    {
+      "row": "F3",
+      "subject": "tool_error",
+      "text": "Could not record on the ledger; nothing that depends on it was done: No space left on device",
+      "source": "lib/kairomone/ledger.rb:84"
+    },
+    {
+      "row": "F3",
+      "subject": "tool_error",
+      "text": "Could not record the end of L1 body history on the Kairomone's ledger; nothing was written: No space left on device",
+      "source": "lib/kairomone/instance.rb:87"
+    },
+    {
+      "row": "F4",
+      "subject": "status_field",
+      "text": "Status could not be fully verified: Cannot record: the ledger is unreadable",
+      "source": "lib/kairomone/instance.rb:444"
+    },
+    {
+      "row": "F5",
+      "subject": "status_field",
+      "text": "What waits for the owner could not be read: a damaged proposal",
+      "source": "lib/kairomone/console/view.rb:51"
+    },
+    {
+      "row": "F5",
+      "subject": "status_field",
+      "text": "The lean, skills and drawing history could not be read: a damaged lean",
+      "source": "lib/kairomone/console/view.rb:57"
+    },
+    {
+      "row": "B3",
+      "subject": "tool_error",
+      "text": "Backup refused: accepted pieces are absent (art 0123456789ab). If they are lost, record them at a terminal: ruby .kairos/skillsets/kairomone/scripts/kairomone.rb backup missing ...",
+      "source": "lib/kairomone/backup.rb:126-127"
+    },
+    {
+      "row": "B6",
+      "subject": "tool_error",
+      "text": "Resolve pending chat summary before backup or restore",
+      "source": "lib/kairomone/backup.rb:357"
+    },
+    {
+      "row": "B7",
+      "subject": "tool_error",
+      "text": "Cannot back up or restore an unverified instance: Cannot record: the ledger is corrupt",
+      "source": "lib/kairomone/backup.rb:359"
+    },
+    {
+      "row": "B7",
+      "subject": "tool_error",
+      "text": "Cannot back up or restore: corrupt, unreadable or unrecorded canonical data",
+      "source": "lib/kairomone/backup.rb:362"
+    },
+    {
+      "row": "E5",
+      "subject": "tool_error",
+      "text": "No such preview (it expired or was used); preview again",
+      "source": "lib/kairomone/exchange.rb:141"
+    },
+    {
+      "row": "E5",
+      "subject": "tool_error",
+      "text": "This preview expired; preview again",
+      "source": "lib/kairomone/exchange.rb:142"
+    },
+    {
+      "row": "E5",
+      "subject": "tool_error",
+      "text": "This preview was made by an earlier version; preview again",
+      "source": "lib/kairomone/exchange.rb:361"
+    },
+    {
+      "row": "E5",
+      "subject": "tool_error",
+      "text": "This preview page does not match its sha256; preview again",
+      "source": "lib/kairomone/exchange.rb:367"
+    },
+    {
+      "row": "E5",
+      "subject": "tool_error",
+      "text": "The file no longer rebuilds as previewed; preview again",
+      "source": "lib/kairomone/exchange.rb:153"
+    },
+    {
+      "row": "E5",
+      "subject": "tool_error",
+      "text": "What the preview showed no longer matches what export would write; preview again",
+      "source": "lib/kairomone/exchange.rb:157"
+    },
+    {
+      "row": "E7",
+      "subject": "tool_error",
+      "text": "This Kairomone changed since the preview (a live run, a write); stop the run or preview again",
+      "source": "lib/kairomone/exchange.rb:149"
+    },
+    {
+      "row": "Q1",
+      "subject": "tool_error",
+      "text": "No such proposal",
+      "source": "lib/kairomone/art.rb:304"
+    },
+    {
+      "row": "Q3",
+      "subject": "tool_error",
+      "text": "The proposed drawing does not match its hash",
+      "source": "lib/kairomone/art.rb:309"
+    },
+    {
+      "row": "Q3",
+      "subject": "tool_error",
+      "text": "The proposed profile no longer reads as a profile",
+      "source": "lib/kairomone/profile.rb:220"
+    },
+    {
+      "row": "A2",
+      "subject": "tool_error",
+      "text": "This drawing does not pass the art check now and is not given out (A drawing has no script element)",
+      "source": "lib/kairomone/art.rb:347"
+    },
+    {
+      "row": "A4",
+      "subject": "tool_error",
+      "text": "A drawing has no script element",
+      "source": "lib/kairomone/art.rb:99"
+    },
+    {
+      "row": "A4",
+      "subject": "tool_error",
+      "text": "The fill attribute calls no var()",
+      "source": "lib/kairomone/art.rb:112"
+    },
+    {
+      "row": "A4",
+      "subject": "tool_error",
+      "text": "An id is used once",
+      "source": "lib/kairomone/art.rb:139"
+    },
+    {
+      "row": "A4",
+      "subject": "tool_error",
+      "text": "url(#shade) names no id inside the drawing",
+      "source": "lib/kairomone/art.rb:140"
+    },
+    {
+      "row": "A4",
+      "subject": "tool_error",
+      "text": "form says what the character is now, in at most 80 bytes",
+      "source": "lib/kairomone/art.rb:268"
+    },
+    {
+      "row": "G10",
+      "subject": "tool_error",
+      "text": "Run run_20261125T100000Z_0a1b2c3d of this Kairomone is live; stop it (run_stop) or let it end first",
+      "source": "lib/kairomone/autonomy.rb:51"
+    },
+    {
+      "row": "G12",
+      "subject": "tool_error",
+      "text": "No run of this Kairomone is live",
+      "source": "lib/kairomone/autonomy.rb:84"
+    },
+    {
+      "row": "G12",
+      "subject": "tool_error",
+      "text": "This run is not live",
+      "source": "lib/kairomone/autonomy.rb:309"
+    },
+    {
+      "row": "G13",
+      "subject": "tool_error",
+      "text": "Run run_20261125T100000Z_0a1b2c3d is not live; nothing revives an ended run",
+      "source": "lib/kairomone/autonomy.rb:557"
+    },
+    {
+      "row": "G14",
+      "subject": "tool_error",
+      "text": "Run run_20261125T100000Z_0a1b2c3d reached its end time and has ended",
+      "source": "lib/kairomone/autonomy.rb:563"
+    },
+    {
+      "row": "G17",
+      "subject": "tool_error",
+      "text": "No further cycle can be admitted in this run",
+      "source": "lib/kairomone/autonomy.rb:150"
+    },
+    {
+      "row": "G18",
+      "subject": "tool_error",
+      "text": "No room for this cycle: an individual holds at most 1,000 L1 and 1,000 L2 entries",
+      "source": "lib/kairomone/autonomy.rb:151"
+    },
+    {
+      "row": "G23",
+      "subject": "tool_error",
+      "text": "The operator policy admits 40 claims per month on this host; 40 are used",
+      "source": "lib/kairomone/policy.rb:42-43"
+    },
+    {
+      "row": "G23",
+      "subject": "tool_error",
+      "text": "The operator policy admits 300 claims per lifetime on this host; 300 are used",
+      "source": "lib/kairomone/policy.rb:42-43"
+    },
+    {
+      "row": "G24",
+      "subject": "tool_error",
+      "text": "The operator policy file is present but not readable as {max_claims, window: month|lifetime}; every claim is refused",
+      "source": "lib/kairomone/policy.rb:84"
+    },
+    {
+      "row": "G24",
+      "subject": "tool_error",
+      "text": "The operator policy file is present but unreadable (unexpected token at '{'); every claim is refused",
+      "source": "lib/kairomone/policy.rb:90"
+    },
+    {
+      "row": "G15",
+      "subject": "tool_error",
+      "text": "The operator policy admits 40 claims per month on this host; 40 are used. Run run_20261125T100000Z_0a1b2c3d has ended.",
+      "source": "lib/kairomone/autonomy.rb:208 (with policy.rb:42-43)"
+    },
+    {
+      "row": "N30",
+      "subject": "tool_error",
+      "text": "A growth cycle of this Kairomone is being carried out; a lean is changed only in conversation, after its claim commits, fails or expires (clearing it, subjects [], is accepted at once)",
+      "source": "lib/kairomone/lean.rb:35-36"
+    },
+    {
+      "row": "M3",
+      "subject": "tool_error",
+      "text": "Memory consent is off or stale",
+      "source": "lib/kairomone/companion.rb:96"
+    },
+    {
+      "row": "M5",
+      "subject": "tool_error",
+      "text": "Chat memory limit reached",
+      "source": "lib/kairomone/companion.rb:104"
+    },
+    {
+      "row": "M5",
+      "subject": "tool_error",
+      "text": "Companion state exceeds 1 MiB; no changes saved",
+      "source": "lib/kairomone/companion.rb:325"
+    },
+    {
+      "row": "M5",
+      "subject": "tool_error",
+      "text": "Observation limit reached; v0 does not delete existing observations",
+      "source": "lib/kairomone/instance.rb:308"
+    },
+    {
+      "row": "M5",
+      "subject": "tool_error",
+      "text": "A Kairomone holds at most 1000 L1 entries",
+      "source": "lib/kairomone/fusion.rb:265"
+    },
+    {
+      "row": "M7",
+      "subject": "tool_error",
+      "text": "Potential credential detected; remove it before saving",
+      "source": "lib/kairomone/companion.rb:252"
+    },
+    {
+      "row": "O1",
+      "subject": "tool_error",
+      "text": "Backups are unencrypted and may contain private user-authored text. The archived L0 baseline is kept; host L0 is not installed or modified.",
+      "source": "lib/kairomone/backup.rb:426 (a warning in a successful result; offered here as a tool error to reach the row)",
+      "synthetic": true
+    },
+    {
+      "row": "O2",
+      "subject": "status_field",
+      "text": "L1 and L2 are read through dedicated canonical providers. Host knowledge_get does not search this instance.",
+      "source": "lib/kairomone/instance.rb:403"
+    },
+    {
+      "row": "O2",
+      "subject": "status_field",
+      "text": "The chain check is local consistency, not independent authenticity. L2 observations are not chain-recorded.",
+      "source": "lib/kairomone/instance.rb:404"
+    },
+    {
+      "row": "Z1",
+      "subject": "tool_error",
+      "text": "Unknown growth command",
+      "source": "tools/kairomone_tools.rb:369"
+    },
+    {
+      "row": "Z1",
+      "subject": "tool_error",
+      "text": "Arguments must be an object",
+      "source": "tools/kairomone_tools.rb:323"
+    },
+    {
+      "row": "Z1",
+      "subject": "tool_error",
+      "text": "Expected fields: claim_token, run_id, token",
+      "source": "lib/kairomone/autonomy.rb:730"
+    },
+    {
+      "row": "Z1",
+      "subject": "tool_error",
+      "text": "Expected get, material, propose, proposals, accept or history",
+      "source": "tools/kairomone_tools.rb:121"
+    },
+    {
+      "row": "Z2",
+      "subject": "tool_error",
+      "text": "subject \"volcanology\" is not in the subject vocabulary (kairomone_profession subjects)",
+      "source": "lib/kairomone/lean.rb:106"
+    },
+    {
+      "row": "Z2",
+      "subject": "tool_error",
+      "text": "methods_applied repeats a method",
+      "source": "lib/kairomone/autonomy.rb:779"
+    },
+    {
+      "row": "Z3",
+      "subject": "tool_error",
+      "text": "page is a positive integer",
+      "source": "lib/kairomone/fusion.rb:32"
+    },
+    {
+      "row": "Z3",
+      "subject": "tool_error",
+      "text": "habits.sources must be one of primary, secondary, mixed",
+      "source": "lib/kairomone/profession.rb:45"
+    },
+    {
+      "row": "P0",
+      "subject": "tool_error",
+      "text": "Knowledge 'growth_moss' already exists",
+      "source": "lib/kairomone/instance.rb:546-550 with the core error at lib/kairos_mcp/knowledge_provider.rb:193",
+      "body": {
+        "success": false,
+        "id": "growth_moss",
+        "layer": "L1",
+        "canonical": true,
+        "data_written": true,
+        "recorded_on_chain": false,
+        "pending": true
+      }
+    },
+    {
+      "row": "P0",
+      "subject": "tool_error",
+      "text": "No such proposal",
+      "source": "flags first: a P-less row (Q1) under the pending flag",
+      "body": {
+        "success": false,
+        "pending": true
+      }
+    },
+    {
+      "row": "Z9",
+      "subject": "tool_error",
+      "text": "Expected a regular, singly linked file",
+      "source": "lib/kairomone/paths.rb:39"
+    },
+    {
+      "row": "Z8",
+      "subject": "failed",
+      "text": "Exit code 1\nls: ./build: No such file or directory",
+      "source": "a failed Bash result (Claude Code)"
+    },
+    {
+      "row": "Z8",
+      "subject": "failed",
+      "text": "The owner denied this in the Kairomone console.",
+      "source": "Inv 10 counter-case: a failed body that prints the D1 sentence"
+    },
+    {
+      "row": "D0",
+      "subject": "refused",
+      "text": "Permission to use WebFetch has been denied.",
+      "source": "a deny Claude Code wrote itself (not Kairomone text)"
+    },
+    {
+      "row": "N0",
+      "subject": "notice",
+      "text": "Claude Code sent assistant content of type image, which the console does not show.",
+      "source": "lib/kairomone/console/session.rb:450"
+    },
+    {
+      "row": "N0",
+      "subject": "notice",
+      "text": "Claude Code sent a control response the console did not ask for; it changed nothing.",
+      "source": "lib/kairomone/console/session.rb:346"
+    },
+    {
+      "row": "N24",
+      "subject": "notice",
+      "text": "Claude Code: The console denied Bash because it belongs to a turn the console did not start.",
+      "source": "Inv 10 counter-case: Claude-authored text inside a console notice never reaches N6"
+    }
+  ],
+  "guard": [
+    {
+      "row": "P1",
+      "anchor": "The ledger record could not be confirmed; nothing that depends on it was done",
+      "count": 1
+    },
+    {
+      "row": "P2",
+      "anchor": "The end of L1 body history may or may not be on the Kairomone's ledger; nothing else was written",
+      "count": 1
+    },
+    {
+      "row": "P3",
+      "anchor": "Canonical L1 write/ledger verification failed; inspect pending state",
+      "count": 1
+    },
+    {
+      "row": "P3",
+      "anchor": "A retry with the same evidence while the run",
+      "ground": true,
+      "note": "the ground for P3's repeat: the comment above Autonomy#commit says a retry while the run is live completes the writes",
+      "count": 1
+    },
+    {
+      "row": "P4",
+      "anchor": "Content may be present, but its canonical ledger record could not be verified",
+      "count": 1
+    },
+    {
+      "row": "P5",
+      "anchor": "Existing content has no matching verified ledger record",
+      "count": 1
+    },
+    {
+      "row": "P6",
+      "anchor": "is written to the host L1 but the host chain does not show its record",
+      "count": 1
+    },
+    {
+      "row": "P6",
+      "anchor": "The same transplant asked again completes it",
+      "ground": true,
+      "note": "the ground for P6's repeat: the pending transplant's own note",
+      "count": 1
+    },
+    {
+      "row": "P7",
+      "anchor": "The host refused the entry: ",
+      "count": 1
+    },
+    {
+      "row": "P7",
+      "anchor": "; the transplant stays pending",
+      "count": 1
+    },
+    {
+      "row": "P8",
+      "anchor": "Cannot complete the knowledge record: the ledger is ",
+      "count": 1
+    },
+    {
+      "row": "P9",
+      "anchor": "This KairosChain core cannot complete an existing entry's record",
+      "count": 1
+    },
+    {
+      "row": "P10",
+      "anchor": "The ruling could not be verified on the dedicated ledger",
+      "count": 1
+    },
+    {
+      "row": "P11",
+      "anchor": "Observation write could not be verified",
+      "count": 1
+    },
+    {
+      "row": "P12",
+      "anchor": "Canonical chat summary write failed",
+      "count": 1
+    },
+    {
+      "row": "P12",
+      "anchor": "Chat summary readback mismatch",
+      "count": 1
+    },
+    {
+      "row": "P13",
+      "anchor": "L1/ledger correspondence is incomplete",
+      "count": 1
+    },
+    {
+      "row": "N1",
+      "anchor": "The console could not process a line from Claude Code (",
+      "count": 1
+    },
+    {
+      "row": "N1",
+      "anchor": "); it changed nothing.",
+      "count": 1
+    },
+    {
+      "row": "N2",
+      "anchor": "Claude Code wrote a line ",
+      "count": 4
+    },
+    {
+      "row": "N3",
+      "anchor": "Claude Code sent a control request ",
+      "count": 2
+    },
+    {
+      "row": "N3",
+      "anchor": "it was not answered.",
+      "count": 2
+    },
+    {
+      "row": "N5",
+      "anchor": "after it was answered; the repeat was denied.",
+      "count": 1
+    },
+    {
+      "row": "N6",
+      "anchor": "it belongs to a turn the console did not start",
+      "count": 1
+    },
+    {
+      "row": "N9",
+      "anchor": "The console denied #{",
+      "count": 1
+    },
+    {
+      "row": "N9",
+      "anchor": "resolve(id, 'deny', by: 'console', why:",
+      "count": 3
+    },
+    {
+      "row": "D1",
+      "anchor": "The owner denied this in the Kairomone console.",
+      "count": 1
+    },
+    {
+      "row": "D2",
+      "anchor": "The Kairomone console stopped before this was answered; it was not allowed.",
+      "count": 1
+    },
+    {
+      "row": "D3",
+      "anchor": "The Kairomone console denied this request without asking the owner.",
+      "count": 1
+    },
+    {
+      "row": "G1",
+      "anchor": "Kairomone console: tool #{shown} is not available in this console",
+      "count": 1
+    },
+    {
+      "row": "G2",
+      "anchor": "Kairomone console: Bash in the background is not available in this console",
+      "count": 1
+    },
+    {
+      "row": "G4",
+      "anchor": "Kairomone console: the hook input ",
+      "count": 4
+    },
+    {
+      "row": "G4",
+      "anchor": "Kairomone console: the input for ",
+      "count": 1
+    },
+    {
+      "row": "G4",
+      "anchor": "Kairomone console: the gate could not load ",
+      "count": 1
+    },
+    {
+      "row": "C5",
+      "anchor": "'bad_request'",
+      "count": 1
+    },
+    {
+      "row": "K1",
+      "anchor": " Kairomones live on this host; name one with kairomone: ",
+      "count": 1
+    },
+    {
+      "row": "K2",
+      "anchor": "No Kairomone is listed as ",
+      "count": 2
+    },
+    {
+      "row": "E5",
+      "anchor": "No such preview (it expired or was used); preview again",
+      "count": 2
+    },
+    {
+      "row": "E5",
+      "anchor": "This preview expired; preview again",
+      "count": 2
+    },
+    {
+      "row": "E5",
+      "anchor": "This preview was made by an earlier version; preview again",
+      "count": 1
+    },
+    {
+      "row": "E5",
+      "anchor": "This preview page does not match its sha256; preview again",
+      "count": 1
+    },
+    {
+      "row": "E5",
+      "anchor": "The file no longer rebuilds as previewed; preview again",
+      "count": 1
+    },
+    {
+      "row": "E5",
+      "anchor": "What the preview showed no longer matches what export would write; preview again",
+      "count": 1
+    },
+    {
+      "row": "E7",
+      "anchor": "This Kairomone changed since the preview",
+      "count": 1
+    },
+    {
+      "row": "F1",
+      "anchor": "Cannot record: the ledger is ",
+      "count": 1
+    },
+    {
+      "row": "F1",
+      "anchor": "Cannot record: dedicated ledger is ",
+      "count": 1
+    },
+    {
+      "row": "F1",
+      "anchor": "Cannot write knowledge: dedicated ledger is ",
+      "count": 2
+    },
+    {
+      "row": "F1",
+      "anchor": "Growth refused: the ledger is ",
+      "count": 1
+    },
+    {
+      "row": "F3",
+      "anchor": "Could not record on the ledger; nothing that depends on it was done",
+      "count": 1
+    },
+    {
+      "row": "F3",
+      "anchor": "Could not record the end of L1 body history",
+      "count": 1
+    },
+    {
+      "row": "L6",
+      "anchor": "no L0 contents are copied or modified",
+      "count": 1
+    }
+  ]
+}

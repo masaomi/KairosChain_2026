@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g id="shared_legend_sparkles" fill="#dfc785" opacity="0.82">
+    <path transform="translate(100 19)" d="M0 -4.2 Q0.5 -0.7 3.2 0 Q0.5 0.7 0 4.2 Q-0.5 0.7 -3.2 0 Q-0.5 -0.7 0 -4.2 Z"/>
+    <path transform="translate(159 44) rotate(12)" d="M0 -3.2 Q0.5 -0.5 2.6 0 Q0.5 0.5 0 3.2 Q-0.5 0.5 -2.6 0 Q-0.5 -0.5 0 -3.2 Z"/>
+    <path transform="translate(181 119)" d="M0 -4 Q0.6 -0.6 3 0 Q0.6 0.6 0 4 Q-0.6 0.6 -3 0 Q-0.6 -0.6 0 -4 Z"/>
+    <path transform="translate(149 168) rotate(-8)" d="M0 -3 Q0.4 -0.5 2.4 0 Q0.4 0.5 0 3 Q-0.4 0.5 -2.4 0 Q-0.4 -0.5 0 -3 Z"/>
+    <path transform="translate(82 182)" d="M0 -3.6 Q0.5 -0.6 2.8 0 Q0.5 0.6 0 3.6 Q-0.5 0.6 -2.8 0 Q-0.5 -0.6 0 -3.6 Z"/>
+    <path transform="translate(29 144) rotate(8)" d="M0 -3 Q0.4 -0.5 2.4 0 Q0.4 0.5 0 3 Q-0.4 0.5 -2.4 0 Q-0.4 -0.5 0 -3 Z"/>
+    <path transform="translate(23 71) rotate(-10)" d="M0 -4 Q0.5 -0.6 3 0 Q0.5 0.6 0 4 Q-0.5 0.6 -3 0 Q-0.5 -0.6 0 -4 Z"/>
+    <path transform="translate(60 29)" d="M0 -2.8 Q0.4 -0.5 2.2 0 Q0.4 0.5 0 2.8 Q-0.4 0.5 -2.2 0 Q-0.4 -0.5 0 -2.8 Z"/>
+  </g>
+  <g id="shared_legend_motes" fill="#dfc990" opacity="0.72">
+    <circle cx="124" cy="22" r="1.5"/>
+    <circle cx="143" cy="31" r="1"/>
+    <circle cx="175" cy="66" r="1.7"/>
+    <circle cx="183" cy="92" r="1.1"/>
+    <circle cx="169" cy="147" r="1.5"/>
+    <circle cx="126" cy="180" r="1.2"/>
+    <circle cx="108" cy="183" r="1.6"/>
+    <circle cx="59" cy="173" r="1"/>
+    <circle cx="43" cy="161" r="1.6"/>
+    <circle cx="19" cy="120" r="1.1"/>
+    <circle cx="17" cy="98" r="1.7"/>
+    <circle cx="39" cy="45" r="1.4"/>
+    <circle cx="80" cy="21" r="1.2"/>
+  </g>
+</svg>

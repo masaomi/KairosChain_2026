@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#a68c69">
+    <path d="M163 116 Q162 107 166 105 Q172 103 172 115" fill="none"/>
+    <path d="M159 118 H176 L174 134 Q168 139 162 134 Z" fill="#efd6a3"/>
+    <path d="M158 118 Q160 113 167 113 Q173 113 177 118 Z M162 134 H174 Q173 139 168 139 Q163 139 162 134 Z" fill="#c6ac82"/>
+    <path d="M165 122 V130" fill="none" stroke="#fff0c9"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect adult</title>
+<defs>
+  <radialGradient id="insect_adult_glow">
+    <stop offset="0" stop-color="#fff2dd" stop-opacity="0"/>
+    <stop offset="0.38" stop-color="#fff2dd" stop-opacity="0"/>
+    <stop offset="0.55" stop-color="#f4dfae" stop-opacity="0.76"/>
+    <stop offset="1" stop-color="#f4dfae" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_adult_left_tip">
+    <circle cx="63" cy="46" r="9.4" fill="url(#insect_adult_glow)"/>
+    <path d="M61.3 45.9 Q61.5 44.3 63.1 44.2" fill="none" stroke="#fff2dd" stroke-width="2.6"/>
+  </g>
+  <g id="insect_adult_right_tip">
+    <circle cx="136" cy="42" r="9.4" fill="url(#insect_adult_glow)"/>
+    <path d="M134.3 41.9 Q134.5 40.3 136.1 40.2" fill="none" stroke="#fff2dd" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

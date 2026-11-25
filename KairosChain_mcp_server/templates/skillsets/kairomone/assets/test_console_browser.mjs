@@ -74,7 +74,7 @@ const PAYLOAD = [
 ].join(' | ');
 
 const SETUP_RB = String.raw`
-core, pkg, data, init = ARGV
+core, pkg, data, init, steps = ARGV
 $LOAD_PATH.unshift(core)
 $LOAD_PATH.unshift(File.join(pkg, 'lib'))
 require 'kairomone'
@@ -83,6 +83,36 @@ KairosMcp.data_dir = data
 result = KairosMcp::SkillSetManager.new(skillsets_dir: File.join(data, 'skillsets')).install(pkg)
 abort("install failed: #{result.inspect}") unless result[:success]
 Kairomone::Instance.new(host_root: data, bind: false).init(kairomone_id: 'console_dot', display_name: 'Console fixture') if init == 'init'
+# Optional fixture steps for the garden page's cases (a JSON object): a kind named by an accepted
+# profile, a level reached by distinct L1 entries, a drawing proposed and left waiting (its proposal
+# ID goes to reports/proposal.txt for a later acceptance).
+if init == 'init' && steps && !steps.empty?
+  require 'json'
+  plan = JSON.parse(steps)
+  store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+  if plan['kind']
+    fields = { 'name' => 'Console fixture', 'kind' => plan['kind'], 'kind_label' => 'Fox', 'appearance' => 'A small round fox',
+               'personality' => %w[curious], 'voice' => 'Soft', 'interests' => %w[stories] }
+    store.accept_profile(proposal: store.propose_profile(fields: fields)[:proposal])
+  end
+  n = 0
+  n += 1 while plan['level'] && store.progression_status[:level] < plan['level'] &&
+               store.create_knowledge(id: "seed_#{n}", title: "Seed #{n}", content: "Distinct seed #{n}")
+  abort("fixture: level #{plan['level']} not reached") if plan['level'] && store.progression_status[:level] < plan['level']
+  if plan['propose_art']
+    drawn = store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'A first drawing'), form: 'A small round fox')
+    File.write(File.expand_path('../../reports/proposal.txt', data), drawn[:proposal])
+  end
+end
+`;
+// Accepts the waiting drawing, as the owner would through Claude Code, while the console runs.
+const ACCEPT_RB = String.raw`
+core, pkg, data, proposal = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+Kairomone::Instance.new(host_root: data, kairomone: 'console_dot').accept_art(proposal: proposal)
 `;
 
 // Speaks the stream-json measured on 2026-10-21 (log/kairomone_console_probes_20261021/).
@@ -214,11 +244,25 @@ class Fake
     text = text.sub(/\A\[Kairomone: [^\]\n]*\]\n/, '')
     @n += 1
     @in_turn = true
-    emit(init_line)
-    emit('type' => 'user', 'message' => message['message'], 'session_id' => @session, 'parent_tool_use_id' => nil,
-         'uuid' => SecureRandom.uuid, 'timestamp' => Time.now.utc.iso8601(3), 'isReplay' => true)
     command, argument = text.split(' ', 2)
+    emit(init_line)
+    # NOECHO: a turn that never echoes the message it answers (the console then says so in a notice).
+    unless command == 'NOECHO'
+      emit('type' => 'user', 'message' => message['message'], 'session_id' => @session, 'parent_tool_use_id' => nil,
+           'uuid' => SecureRandom.uuid, 'timestamp' => Time.now.utc.iso8601(3), 'isReplay' => true)
+    end
     case command
+    when 'NOECHO'
+      say('a reply to a message that was not echoed')
+      finish
+    when 'RESULT'
+      # A tool use and its result, with no permission asked (as a tool the settings allow): {"tool","input","text"}.
+      spec = JSON.parse(argument)
+      id = "toolu_fake_result_#{@n}"
+      emit(assistant([{ 'type' => 'tool_use', 'id' => id, 'name' => spec['tool'], 'input' => spec['input'] || {} }]))
+      emit(tool_result(id, [{ 'type' => 'text', 'text' => spec['text'] }], 'accept', 'config', false))
+      say('after the result')
+      finish
     when 'PLAIN'
       say("ASSISTANT-REPLY: #{argument}")
       finish
@@ -414,7 +458,7 @@ async function sweep(root) {
 
 // --- hosts and consoles ------------------------------------------------------
 
-async function makeHost({ init = true } = {}) {
+async function makeHost({ init = true, steps = null } = {}) {
   const root = await fs.realpath(await fs.mkdtemp(path.join(TMP, 'kairomone-console-qa-')));
   const host = { root, project: path.join(root, 'project'), home: path.join(root, 'home'), bin: path.join(root, 'bin'),
                  reports: path.join(root, 'reports'), consoles: [] };
@@ -422,7 +466,7 @@ async function makeHost({ init = true } = {}) {
   for (const dir of [host.data, host.home, host.bin, host.reports]) await fs.mkdir(dir, { recursive: true });
   const setup = path.join(root, 'setup.rb');
   await fs.writeFile(setup, SETUP_RB);
-  await run(RUBY, [setup, CORE_LIB, PACKAGE, host.data, init ? 'init' : '']);
+  await run(RUBY, [setup, CORE_LIB, PACKAGE, host.data, init ? 'init' : '', ...(steps ? [JSON.stringify(steps)] : [])]);
   await fs.writeFile(path.join(host.project, '.mcp.json'),
     JSON.stringify({ mcpServers: { 'kairos-chain': { command: 'kairos-chain', args: ['--data-dir', host.data] } } }));
   host.fake = path.join(host.bin, 'claude');
@@ -1254,17 +1298,27 @@ test('three columns on a wide window, one on a narrow one', { timeout: 120000 },
     }));
     const [left, convo, side] = await boxes();
     assert.ok(left.x < convo.x && convo.x < side.x && left.y === convo.y && convo.y === side.y, `side by side: ${JSON.stringify([left, convo, side])}`);
-    // One column: the drawing first, then the conversation, then the left column's other cards, then the right
-    // column (the left column itself takes no box there; its cards are placed one by one).
+    // Changed for the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §3.1, §9.1):
+    // one column takes the garden order (the drawing, the conversation, what waits, learning, the album, then the
+    // lean, the skills and the record, the notes last), and neither column takes a box of its own there: each card
+    // is placed one by one. The property kept: three columns side by side on a wide window; one column on a narrow
+    // one, in a fixed order, every card on one left edge.
     await page.setViewportSize({ width: 900, height: 900 });
     await sleep(200);
-    const stacked = await page.evaluate(() => ['.hero', '.convo', '.left > .card:not(.hero)', '.side'].map((sel) => {
-      const r = document.querySelector(sel).getBoundingClientRect();
-      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) };
-    }));
-    const [hero, c2, rest, s2] = stacked;
-    assert.ok(hero.y < c2.y && c2.y < rest.y && rest.y < s2.y && hero.x === c2.x && c2.x === rest.x && rest.x === s2.x,
-              `stacked: ${JSON.stringify(stacked)}`);
+    const ORDER = ['.hero', 'section.convo', '#sec-wait', '#sec-learn', '#sec-album', '#sec-lean', '#sec-skills', '#sec-record', '#sec-notes'];
+    const stacked = await page.evaluate((list) => list.map((sel) => {
+      const node = document.querySelector(sel);
+      if (!node) return { sel, missing: true };
+      const box = node.matches('section.convo') ? node : (node.closest('.card') || node);
+      const r = box.getBoundingClientRect();
+      return { sel, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) };
+    }), ORDER);
+    assert.deepEqual(stacked.filter((b) => b.missing).map((b) => b.sel), [], 'every card of the garden order is on the page');
+    for (let i = 1; i < stacked.length; i += 1) {
+      assert.ok(stacked[i - 1].y < stacked[i].y && stacked[i - 1].x === stacked[i].x, `stacked in the garden order: ${JSON.stringify(stacked)}`);
+    }
+    assert.deepEqual(await page.evaluate(() => ['.left', '.side'].map((sel) => getComputedStyle(document.querySelector(sel)).display)), ['contents', 'contents'],
+                     'neither column is a box of its own in one column');
     await assertCleanPage(page, rec, con.origin);
   });
 });
@@ -1318,4 +1372,256 @@ document.getElementById('post').submit();
     if (attacker) attacker.server.close();
     await cleanupHost(host);
   }
+});
+
+// --- the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §3, §5.6, §6, §8, §9.3) ---
+// Written from the design memo, not from the page.
+
+const PHONES = [[360, 640], [390, 844], [430, 932]];
+const STARTERS = path.join(PACKAGE, 'templates', 'starters');
+const dataUri = (file) => `data:image/svg+xml;base64,${fsSync.readFileSync(file).toString('base64')}`;
+const DATA_SVG = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/;
+// A row's sentence from the page's own table (the logic suite judges the table; this suite, where it lands).
+function plainSentence(id) {
+  const section = fsSync.readFileSync(path.join(ASSETS, 'console.html'), 'utf8').match(/\/\/ plain-table:begin([\s\S]*?)\/\/ plain-table:end/);
+  assert.ok(section, 'the page has its plain table');
+  const at = section[1].search(/\bvar PLAIN\s*=\s*\[/);
+  let depth = 0;
+  let quoted = false;
+  let escaped = false;
+  const start = section[1].indexOf('[', at);
+  for (let i = start; i < section[1].length; i += 1) {
+    const c = section[1][i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '[' || c === '{') depth += 1;
+    else if (c === ']' || c === '}') {
+      depth -= 1;
+      if (depth === 0) return JSON.parse(section[1].slice(start, i + 1)).find((row) => row[0] === id)[4];
+    }
+  }
+  throw new Error('the plain table does not close');
+}
+const jumpButton = (page, target) => page.locator(`header button.jump[data-jump="${target}"]`);
+// #message is wholly inside the window, and above the held box when one is shown.
+const messageReached = (page) => page.evaluate(() => {
+  const box = document.getElementById('message').getBoundingClientRect();
+  const held = document.getElementById('pending');
+  const inside = box.top >= -0.5 && box.bottom <= innerHeight + 0.5;
+  const clear = held.hidden || box.bottom <= held.getBoundingClientRect().top + 0.5;
+  return inside && clear ? true : null;
+});
+const noSideways = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const figureShown = (page) => waitFor('the layered figure', () => page.evaluate(() => {
+  const fig = document.getElementById('figure');
+  return fig && !fig.hidden && fig.querySelectorAll('img.layer').length >= 3;
+}));
+async function acceptDrawing(host) {
+  const script = path.join(host.root, 'accept.rb');
+  await fs.writeFile(script, ACCEPT_RB);
+  const proposal = (await fs.readFile(path.join(host.reports, 'proposal.txt'), 'utf8')).trim();
+  await run(RUBY, [script, CORE_LIB, PACKAGE, host.data, proposal]);
+}
+
+test('on a phone: no sideways scroll, the jump row is one row, 会話 brings the box above a held request, and what waits is in the first screen', { timeout: 240000 }, async () => {
+  await withConsole({ steps: { propose_art: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await waitFor('the waiting note', () => page.evaluate(() => !document.getElementById('wait-note').hidden));
+    for (const [width, height] of PHONES) {
+      assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await painted(page);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+      const row = await page.evaluate(() => Array.from(document.querySelectorAll('header button.jump')).map((b) => {
+        const r = b.getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, height: r.height, visible: r.width > 0 && r.height > 0 };
+      }));
+      assert.equal(row.length, 4, 'four jump buttons');
+      assert.ok(row.every((b) => b.visible && b.height >= 44), `each is shown and at least 44 px high at ${width}x${height}`);
+      assert.ok(Math.max(...row.map((b) => b.top)) - Math.min(...row.map((b) => b.top)) < 1, `the four sit on one row at ${width}x${height}`);
+      assert.ok(Math.max(...row.map((b) => b.bottom)) - Math.min(...row.map((b) => b.top)) < 88, `the jump row is under 88 px high at ${width}x${height}`);
+      if (width === 360) {
+        const note = await page.evaluate(() => { const r = document.getElementById('wait-note').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+        assert.ok(note.top >= 0 && note.bottom <= height, `what waits is said in the first screen at 360x640 (${JSON.stringify(note)})`);
+      }
+      await jumpButton(page, 'convo').click();
+      await waitFor(`the box in view after 会話 at ${width}x${height}`, () => messageReached(page), { timeout: 5000 });
+      assert.notEqual(await page.evaluate(() => document.activeElement && document.activeElement.id), 'message', 'focus does not go into the box (no phone keyboard)');
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    for (const [width, height] of PHONES) {
+      assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await painted(page);
+      assert.deepEqual(await blocked(page, ANSWERS), [], `Allow and Deny at the page top at ${width}x${height}`);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await painted(page);
+      assert.deepEqual(await blocked(page, ANSWERS), [], `Allow and Deny at the page end at ${width}x${height}`);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await painted(page);
+      await jumpButton(page, 'convo').click();
+      await waitFor(`the box above the held request after 会話 at ${width}x${height}`, () => messageReached(page), { timeout: 5000 });
+      assert.equal(await noSideways(page), true, `no sideways scroll with a request at ${width}x${height}`);
+    }
+    await page.locator(ANSWERS[1]).click();
+    await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// A 1366 x 768 laptop screen leaves the browser a window under 721 px high: 1366 x 650 inside, the size the
+// one-column list above already holds. A 1366 x 768 window itself is in the three-column list.
+test('a 1366 x 768 laptop\'s window (1366 x 650) takes one column, every card at most 760 px wide, and the held box spans the window', { timeout: 120000 }, async () => {
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 1366, height: 650 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    assert.equal(await sized(page, 1366, 650), 1, 'a window under 721 px high is one column');
+    const wide = await page.evaluate(() => Array.from(document.querySelectorAll('.card')).map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10));
+    assert.ok(wide.length > 0 && wide.every((w) => w <= 760.5), `every card is at most 760 px wide: ${JSON.stringify(wide)}`);
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: 'Show the date', input: { command: 'date', description: 'Show the date' } })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    const held = await page.evaluate(() => {
+      const r = document.getElementById('pending').getBoundingClientRect();
+      return { left: r.left, right: r.right, width: document.documentElement.clientWidth };
+    });
+    assert.ok(held.left <= 0.5 && held.right >= held.width - 0.5, `the held box spans the window: ${JSON.stringify(held)}`);
+    assert.deepEqual(await blocked(page, ANSWERS), [], 'and its Allow and Deny are clear');
+    await page.locator(ANSWERS[1]).click();
+    await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('a hatchling with no drawing shows its layered starter, and #art keeps the flat starter the replies carry', { timeout: 120000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5 } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    const shown = await page.evaluate(() => {
+      const fig = document.getElementById('figure');
+      const art = document.getElementById('art');
+      return { layers: Array.from(fig.querySelectorAll('img.layer')).map((i) => i.getAttribute('src')), size: fig.getBoundingClientRect().width,
+               artHidden: art.hidden, artSrc: art.getAttribute('src'), kind: fig.className };
+    });
+    assert.ok(shown.layers.filter((src) => DATA_SVG.test(src)).length >= 3, `at least three data: SVG layers (${shown.layers.length})`);
+    assert.ok(shown.layers.every((src) => DATA_SVG.test(src)), 'and only data: SVG images');
+    assert.ok(shown.size > 0, 'the figure is laid out');
+    assert.match(shown.kind, /\bk-animal\b/, 'the kind class gives the moving part its pivot');
+    assert.equal(shown.artHidden, true, '#art is hidden while the figure shows');
+    assert.equal(shown.artSrc, dataUri(path.join(STARTERS, 'animal.svg')), '#art holds the flat starter');
+    await send(page, host, 'PLAIN こんにちは');
+    await waitFor('the reply', async () => (await page.locator('#log li.msg.assistant').count()) === 1);
+    assert.equal(await page.locator('#log li.msg.assistant img.avatar').getAttribute('src'), shown.artSrc, 'the reply carries the flat image #art holds');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('the wardrobe: an item shows, なし hides it, a reload keeps the look, nothing is sent or stored for good, and an accepted drawing ends it', { timeout: 180000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5, propose_art: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    const flower = dataUri(path.join(STARTERS, 'shared', 'wear', 'head-flower.svg'));
+    const radio = (group, value) => page.locator(`#${group} input[type=radio][value="${value}"], #${group} input[type=radio][value="${group.replace('wear-', '')}-${value}"]`).first();
+    const flowerDisplay = () => page.evaluate((uri) => {
+      const img = Array.from(document.querySelectorAll('#figure img.wear')).find((i) => i.getAttribute('src') === uri);
+      return img ? getComputedStyle(img).display : 'absent';
+    }, flower);
+    await page.locator('#wardrobe > summary').click();
+    assert.equal(await flowerDisplay(), 'none', 'nothing is worn at first');
+    await radio('wear-head', 'flower').evaluate((el) => el.click());
+    await waitFor('the flower to show', async () => (await flowerDisplay()) !== 'none' && (await flowerDisplay()) !== 'absent');
+    assert.deepEqual(JSON.parse(await page.evaluate(() => sessionStorage.getItem('kairomone-wear:console_dot'))), { v: 1, head: 'flower', neck: 'none', tint: 'moss' },
+                     'the look is kept in this tab, under the listing ID');
+    await radio('wear-head', 'none').evaluate((el) => el.click());
+    await waitFor('なし to hide the flower', async () => (await flowerDisplay()) === 'none');
+    await radio('wear-head', 'flower').evaluate((el) => el.click());
+    await waitFor('the flower again', async () => (await flowerDisplay()) !== 'none');
+    await page.reload();
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await waitFor('the look after a reload', async () => (await flowerDisplay()) !== 'none' && (await flowerDisplay()) !== 'absent');
+    assert.equal(await radio('wear-head', 'flower').isChecked(), true, 'and its choice is checked');
+    assert.deepEqual(rec.requests.filter((r) => r.method === 'POST' && !r.url.endsWith('/session')).map((r) => r.url), [], 'the wardrobe sends nothing');
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, document.cookie]), [0, ''], 'nothing is stored beyond the tab');
+    await acceptDrawing(host);
+    await page.click('#status-refresh');
+    await waitFor('the drawing to replace the figure', () => page.evaluate(() => document.getElementById('figure').hidden));
+    const after = await page.evaluate(() => ({
+      wardrobe: document.getElementById('wardrobe').hidden, key: sessionStorage.getItem('kairomone-wear:console_dot'),
+      art: document.getElementById('art').hidden, layers: document.querySelectorAll('#figure img').length
+    }));
+    assert.deepEqual(after, { wardrobe: true, key: null, art: false, layers: 0 }, 'an accepted drawing ends the figure, the wardrobe and the stored look');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('under reduced motion nothing in the figure animates', { timeout: 120000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5 } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    const names = () => page.evaluate(() => ['#figure .sway', '#figure .wiggle', '#art'].map((sel) => {
+      const node = document.querySelector(sel);
+      return node ? getComputedStyle(node).animationName : 'absent';
+    }));
+    const [sway, wiggle] = await names();
+    assert.deepEqual([sway, wiggle], ['sway', 'wag'], 'fixture: with motion allowed the body sways and the animal\'s tail wags');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await painted(page);
+    assert.deepEqual(await names(), ['none', 'none', 'none'], 'the owner\'s setting stops every animation');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('a console notice and a Kairomone tool\'s answer are said in plain Japanese before the original, which stays in view', { timeout: 120000 }, async () => {
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await send(page, host, 'NOECHO');
+    const notice = page.locator('#log li.notice', { hasText: 'without echoing the message back' });
+    await notice.waitFor();
+    const said = await notice.evaluate((li) => {
+      const block = li.querySelector('div.plain');
+      const original = li.querySelector('.text');
+      return { tag: block && block.querySelector('.plain-tag').textContent, sentence: block && block.querySelector('p').textContent,
+               before: !!(block && original && (block.compareDocumentPosition(original) & Node.DOCUMENT_POSITION_FOLLOWING)),
+               original: original && original.textContent, shown: !!(original && original.getClientRects().length), details: li.querySelectorAll('details').length };
+    });
+    assert.deepEqual(said, { tag: 'お知らせ', sentence: plainSentence('N17'), before: true,
+                             original: 'Claude Code ended a turn without echoing the message back; the console counts that message as answered.', shown: true, details: 0 },
+                     'the console\'s notice: お知らせ, the sentence, then the original in view, nothing folded');
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    await waitBoxOpen(page);
+    const error = 'The ledger record could not be confirmed; nothing that depends on it was done';
+    const body = JSON.stringify({ success: false, error });
+    await send(page, host, `RESULT ${JSON.stringify({ tool: 'mcp__kairos-chain__kairomone_growth', input: { command: 'commit' }, text: body })}`);
+    const card = page.locator('#log li.tool', { hasText: error });
+    await card.waitFor({ state: 'attached' });
+    // Tool cards sit in the turn's work box, closed by default as before; the owner opens it to read them.
+    await page.locator('#log li.work', { has: page.locator('li.tool', { hasText: error }) }).locator('details.work-box > summary').click();
+    await card.waitFor();
+    const shown = await card.evaluate((li) => {
+      const block = li.querySelector('div.plain');
+      const pre = li.querySelector('.tool-result pre');
+      return { tag: block && block.querySelector('.plain-tag').textContent, badges: Array.from(li.querySelectorAll('.badge')).map((b) => b.textContent),
+               before: !!(block && pre && (block.compareDocumentPosition(pre) & Node.DOCUMENT_POSITION_FOLLOWING)),
+               original: pre && pre.textContent, pres: li.querySelectorAll('.tool-result pre').length };
+    });
+    assert.deepEqual(shown, { tag: '記録を確かめてください', badges: ['要確認'], before: true, original: body, pres: 1 },
+                     'a written-pending answer: its tag, the card\'s badges as before, then the original');
+    await assertCleanPage(page, rec, con.origin);
+  });
 });

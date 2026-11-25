@@ -83,7 +83,9 @@ class Kairomone08ConsoleTest < Minitest::Test
   def test_the_page_logic_on_a_stand_in_dom
     out, status = Open3.capture2e('node', File.expand_path('templates/skillsets/kairomone/assets/test_console_logic.mjs', __dir__))
     assert status.success?, out
-    assert_equal 14, out.scan(/^PASS: /).length, out
+    # 14 cases, and 9 for the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §9.1):
+    # the property kept is that the logic suite runs completely, every case to its end.
+    assert_equal 23, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end

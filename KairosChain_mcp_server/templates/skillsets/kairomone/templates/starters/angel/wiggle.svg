@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#a6a8a0" fill="#f3eddd">
+    <path d="M65 118 L24 87 L32 119 L44 121 L45 131 L63 139 Z"/>
+    <path d="M135 118 L177 83 L169 116 L156 121 L155 131 L137 139 Z"/>
+    <path d="M24 87 L44 121 L61 131 Z M177 83 L156 121 L139 131 Z" fill="#d3dedb"/>
+  </g>
+</g>
+</svg>

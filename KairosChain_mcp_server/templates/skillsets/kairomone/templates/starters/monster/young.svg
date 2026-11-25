@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster young</title>
+<defs>
+  <clipPath id="monster_young_crown">
+    <path d="M61 30 H141 L138 44 Q136 54 124 62 Q119 56 110 58 L103 48 L84 54 Q78 57 78 63 Q68 58 63 47 Z"/>
+  </clipPath>
+</defs>
+<g clip-path="url(#monster_young_crown)" fill="#e0c9a3" stroke="#b49c80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74 68 Q75 62 72 56 C70 51 73 49 76 50 C81 51 83 57 84 64 Z"/>
+  <path d="M126 66 Q125 60 128 54 C130 49 127 47 124 48 C119 49 117 55 116 62 Z"/>
+</g>
+</svg>
