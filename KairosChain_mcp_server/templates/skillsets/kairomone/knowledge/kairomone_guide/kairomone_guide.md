@@ -22,9 +22,9 @@ intelligence or proven skill. Actual research requires the host assistant.
 
 ## Start and use
 
-1. Make a Kairomone with `kairomone_create(kairomone:, profile:, profession:)`
-   from the profile and first profession the owner accepted (creation is their
-   acceptance; see Profiles and professions below), or with the one-individual
+1. Make a Kairomone with `kairomone_create(kairomone:, profile:, material_kind:)`
+   from the profile the owner accepted (creation is their acceptance; it takes
+   no profession: see Profiles and professions below), or with the one-individual
    shorthand `kairomone_init(kairomone_id: "momo", display_name: "Momo")`, which
    gives the host's first Kairomone just a name and is refused while others live
    here. `kairomone_list` shows the Kairomones the host holds; every tool that acts on
@@ -136,7 +136,7 @@ Stages follow the level: egg (1–4), hatchling (5–19), young (20–99), adult
 
 ## Drawings and transplants
 
-A Kairomone is shown with the built-in egg until the owner accepts a drawing.
+A Kairomone is shown with the built-in egg while it is in the egg stage. Past the egg stage, and until the owner accepts a drawing, it is shown with the starter figure of its kind where the package ships one (the egg otherwise, and for a Kairomone that has had a drawing accepted when none of its accepted drawings can be shown).
 At every tenth level (10, 20, 30 …) a drawing is due: the assistant draws the
 character from `kairomone_art material` — its profile in force, its level,
 profession, skills, learned subjects and the previous drawing, so that each one
@@ -300,7 +300,8 @@ backup, outside every Kairomone and never in a backup). It carries exactly the
 files of one path set that exist: profiles and profile versions, professions,
 drawings, proposals, growth state, companion state and chat summaries, owned L1
 and L2 documents and the complete dedicated ledger. A backup is refused while a
-piece the ledger records as accepted is absent; the owner can record a lost
+piece the ledger records as accepted is absent (no file of its name, or a file
+whose bytes are not the piece's); the owner can record a lost
 piece at a terminal (`scripts/kairomone.rb backup missing --kind K --sha256 S`).
 
 It does not collect external account/token stores, host KC knowledge, context
@@ -330,7 +331,8 @@ An older archive restores with what it holds; what it lacks is listed, never
 invented.
 
 Backups are refused when L1/ledger consistency cannot be established. Limits:
-each file 1 MiB (the ledger 16 MiB), raw total 64 MiB, encoded archive 96 MiB.
+each file 1 MiB (the ledger 16 MiB), raw total 64 MiB, encoded archive 96 MiB,
+8,000 files (a Kairomone that holds more is refused before anything is written).
 Symlinks, hardlinked files, special files, traversal, unexpected paths and
 duplicate entries are rejected. Locks coordinate this SkillSet's writers; it does
 not promise safe concurrent editing by other processes that ignore these locks.

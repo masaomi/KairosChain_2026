@@ -31,10 +31,12 @@ module Kairomone
     # Functions an attribute value may call: colours, transforms and url(#id).
     FUNCTIONS = %w[url rgb rgba hsl hsla matrix translate scale rotate skewx skewy].freeze
     ID = /\A[A-Za-z_][A-Za-z0-9_.-]{0,63}\z/
+    STARTER_KIND = /\A[a-z]{1,32}\z/
     DECLARATION = /\A<\?xml\s+version\s*=\s*["']1\.[0-9]["'](?:\s+encoding\s*=\s*["']utf-8["'])?(?:\s+standalone\s*=\s*["'](?:yes|no)["'])?\s*\?>/i
 
-    # The built-in egg: shown until a drawing is accepted, and in place of one
-    # that fails the check. It passes the check itself.
+    # The built-in egg: shown in the egg stage, after it where no starter
+    # figure is (see starter), and in place of an accepted drawing that
+    # cannot be shown. It passes the check itself.
     EGG = <<~SVG.strip.freeze
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><title>Kairomone egg</title><ellipse cx="60" cy="130" rx="34" ry="6" fill="#d9d3c3"/><path d="M60 8C32 8 16 52 16 82c0 27 19 44 44 44s44-17 44-44C104 52 88 8 60 8Z" fill="#f6f0df" stroke="#8a7f68" stroke-width="3"/><path d="M28 66l10-8 11 8 11-8 11 8 11-8 10 8" fill="none" stroke="#9cad7e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="46" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><ellipse cx="74" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><path d="M54 98q6 5 12 0" fill="none" stroke="#3d3a33" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="38" cy="98" rx="6" ry="3" fill="#f0b9a8"/><ellipse cx="82" cy="98" rx="6" ry="3" fill="#f0b9a8"/></svg>
     SVG
@@ -138,6 +140,24 @@ module Kairomone
     end
 
     def data_uri(text) = "data:image/svg+xml;base64,#{Base64.strict_encode64(text.b)}"
+
+    # The starter figure of a shipped kind (templates/starters/<kind>.svg):
+    # what a hatched Kairomone shows until its owner accepts a drawing of its
+    # own. It is package content, drawn once for the kind. Like any drawing it
+    # is read and checked each time it is given out, so what leaves passed the
+    # check then. nil for a kind that ships none and for a file that is
+    # absent, too large, unreadable or fails the check; the egg is shown then.
+    def starter(kind, dir: File.join(Vocabulary::DIR, 'starters'))
+      return nil unless kind.is_a?(String) && STARTER_KIND.match?(kind)
+
+      path = File.join(dir, "#{kind}.svg")
+      return nil unless File.file?(path) && File.size(path) <= MAX_BYTES
+
+      text = File.read(path, encoding: 'UTF-8')
+      valid?(text) ? text : nil
+    rescue SystemCallError, IOError
+      nil
+    end
   end
 
   class Instance
@@ -259,9 +279,11 @@ module Kairomone
         skills: skills_in_force(ledger, growth).map { |s| skill_view(nil, s[:piece]).except('source', 'present') },
         learned_subjects: learned_subjects(growth),
         previous: view[:shown] == 'drawing' ? { sha256: view[:sha256], svg: text, form: view[:form] } : nil,
+        starter: view[:shown] == 'starter' ? { svg: text } : nil,
         note: 'Draw what this character is now — any living, imagined or inanimate thing, anthropomorphised and cute — continuing ' \
-              'from the previous drawing, as static SVG; propose it with svg and form (what it is now, at most 80 bytes). It takes ' \
-              'effect only when the owner accepts it.' }
+              'from the previous drawing (or, before the first one, from the starter figure shown now: keep its proportions, face ' \
+              'and palette), as static SVG; propose it with svg and form (what it is now, at most 80 bytes). It takes effect ' \
+              'only when the owner accepts it.' }
     end
 
     # Every accepted drawing, in the order it was accepted: its sha256, form,
@@ -295,9 +317,12 @@ module Kairomone
     private
 
     # [view, the text shown, the milestone the shown drawing answers (-1 for
-    # the egg)]: the text is the one that passed the check. An accepted
-    # drawing that is absent or fails the check answers nothing, so a drawing
-    # is due unless the one shown answers the current milestone.
+    # the egg and for a starter figure)]: the text is the one that passed the
+    # check. An accepted drawing that is absent or fails the check answers
+    # nothing, so a drawing is due unless the one shown answers the current
+    # milestone. An individual past the egg stage that has never had a drawing
+    # accepted shows the starter figure of its kind where the package ships
+    # one (shown: 'starter'): no record names it and it answers no milestone.
     def art_shown(ledger, level = nil)
       level ||= progression_status(ledger)[:level]
       stage = Vocabulary.stage(level)['id']
@@ -315,7 +340,19 @@ module Kairomone
         answered = art_record_milestone(record)
         return [view.merge(shown: 'drawing', sha256: record['sha256'], due: due && answered < milestone, form: art_form(record)), text, answered]
       end
+      # Only an individual with no accepted drawing at all: one whose drawing
+      # is absent or fails the check shows the egg, as it always did.
+      starter = stage == 'egg' || !Records.of_type(ledger, 'kairomone_art').empty? ? nil : Art.starter(starter_kind(ledger))
+      return [view.merge(shown: 'starter'), starter, -1] if starter
+
       [view, Art::EGG, -1]
+    end
+
+    # The kind the profile in force names, for the starter figure; nil when
+    # no profile version is readable (the egg is shown).
+    def starter_kind(ledger)
+      found = current_profile_piece(ledger)
+      found && found[:piece]['kind']
     end
 
     # The milestone an acceptance record answers: the one it holds, or for a

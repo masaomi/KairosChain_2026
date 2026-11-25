@@ -1254,10 +1254,17 @@ test('three columns on a wide window, one on a narrow one', { timeout: 120000 },
     }));
     const [left, convo, side] = await boxes();
     assert.ok(left.x < convo.x && convo.x < side.x && left.y === convo.y && convo.y === side.y, `side by side: ${JSON.stringify([left, convo, side])}`);
+    // One column: the drawing first, then the conversation, then the left column's other cards, then the right
+    // column (the left column itself takes no box there; its cards are placed one by one).
     await page.setViewportSize({ width: 900, height: 900 });
     await sleep(200);
-    const [l2, c2, s2] = await boxes();
-    assert.ok(l2.y < c2.y && c2.y < s2.y && l2.x === c2.x, `stacked: ${JSON.stringify([l2, c2, s2])}`);
+    const stacked = await page.evaluate(() => ['.hero', '.convo', '.left > .card:not(.hero)', '.side'].map((sel) => {
+      const r = document.querySelector(sel).getBoundingClientRect();
+      return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width) };
+    }));
+    const [hero, c2, rest, s2] = stacked;
+    assert.ok(hero.y < c2.y && c2.y < rest.y && rest.y < s2.y && hero.x === c2.x && c2.x === rest.x && rest.x === s2.x,
+              `stacked: ${JSON.stringify(stacked)}`);
     await assertCleanPage(page, rec, con.origin);
   });
 });

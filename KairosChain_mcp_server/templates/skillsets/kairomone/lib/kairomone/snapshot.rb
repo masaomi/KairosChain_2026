@@ -124,7 +124,11 @@ module Kairomone
         { 'data_uri' => uri, 'missing' => uri.nil?, 'form' => form, 'stage' => Snapshot.stage_names(d['stage']),
           'level' => d['level'], 'milestone' => d['milestone'] }.compact
       end
-      shown_uri, shown_form = view[:shown] == 'drawing' ? drawing.call(view[:sha256], text, view[:form]) : [Art.data_uri(text), nil]
+      shown_uri, shown_form = case view[:shown]
+                              when 'drawing' then drawing.call(view[:sha256], text, view[:form])
+                              when 'starter' then [drawing.call('starter', text, nil).first, nil] # package content, checked like a drawing
+                              else [Art.data_uri(text), nil]
+                              end
       status = profession_status
       growth = own_growth(ledger)
       entries = knowledge_entries(ledger).to_h { |e| [e['id'], e] }

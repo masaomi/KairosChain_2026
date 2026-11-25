@@ -36,6 +36,7 @@ class Node {
   }
   get options() { return this.children.filter((c) => c.tagName === 'OPTION'); }
   get firstChild() { return this.children[0] || null; }
+  get lastElementChild() { return this.children.filter((c) => c.tagName !== '#TEXT').slice(-1)[0] || null; }
   appendChild(c) { c.parentNode = this; this.children.push(c); return c; }
   removeChild(c) { this.children = this.children.filter((x) => x !== c); if (this.tagName === 'SELECT') this.selectedIndex = 0; return c; }
   get textContent() { return this.own + this.children.map((c) => c.textContent).join(''); }
@@ -526,4 +527,62 @@ async function opened(answerWith) {
   assert.equal(p.$('app').className, 'app');
   assert.equal(p.$('pending').hidden, true);
   console.log('PASS: a waiting request marks the page, ends its card with the row of its answer, and a failed answer is said there');
+}
+
+// The tool cards of one stretch of work sit under one closed line that says
+// how many calls, which tools, how many wait for the owner, and how many did
+// not end as a plain result (a refusal, an error, a Kairomone tool answering
+// success: false, a call left without a result) without saying which. A strip
+// says a reply is being made while one is. No card is left out of the page.
+{
+  const p = await opened();
+  const works = () => p.$('log').children.filter((n) => n.className === 'work');
+  const part = (group, cls) => group.querySelectorAll('span.' + cls)[0].textContent;
+  const flags = (group) => group.querySelectorAll('span.work-flag').map((n) => n.textContent);
+  const K = 'mcp__kairos-chain__';
+  assert.equal(p.$('thinking').hidden, true, 'no strip while no reply is being made');
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' },
+               { kind: 'owner_message', text: '[Kairomone: momo]\nいまの状態を教えて' });
+  assert.deepEqual([p.$('thinking').hidden, p.$('thinking-text').textContent, p.$('art').className], [false, '考えています', 'creature busy']);
+  await p.emit({ kind: 'tool_use', tool_use_id: 'a1', name: K + 'kairomone_status', input: { kairomone: 'momo' } },
+               { kind: 'tool_use', tool_use_id: 'a2', name: 'Bash', input: { command: 'date' } });
+  assert.equal(works().length, 1, 'tool uses in a row share one group');
+  assert.equal(p.$('log').children.filter((n) => n.className === 'tool').length, 0, 'no card stands in the log on its own');
+  assert.equal(works()[0].querySelectorAll('li.tool').length, 2, 'both cards are in the group');
+  assert.equal(part(works()[0], 'work-label'), '道具を使っています（呼び出し 2 回）');
+  assert.equal(p.$('thinking-text').textContent, '道具を使っています');
+  // A mode switch in the middle of the turn changes why a new message is refused, not that a reply is being made.
+  await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+  assert.equal(p.$('thinking').hidden, false, 'the strip stays through a mode switch');
+  await p.emit({ kind: 'tool_result', tool_use_id: 'a1', decision: 'allow', decision_source: 'user_temporary', decided_by_page: true, content: 'ok' },
+               { kind: 'tool_result', tool_use_id: 'a2', decision: 'allow', decision_source: 'config', is_error: true, content: 'no' },
+               { kind: 'assistant_text', text: 'こんにちは' },
+               { kind: 'tool_use', tool_use_id: 'a3', name: 'Read', input: { file_path: '/x' } });
+  assert.equal(works().length, 2, 'a reply between tool uses starts a new group');
+  await p.emit({ kind: 'permission_request', request_id: 'r9', tool_name: 'Read', tool_use_id: 'a3', input: { file_path: '/x' }, exact: true });
+  assert.equal(p.$('thinking-text').textContent, 'あなたの確認を待っています（下の「確認待ち」）');
+  assert.deepEqual(flags(works()[1]), ['確認待ち 1']);
+  const plain = p.$('pending-list').children[0].querySelectorAll('p.request-plain')[0];
+  assert.equal(plain.textContent, '相棒が、道具「Read」を使おうとしています。');
+  // A refusal with no result after it, a Kairomone tool that says no in its own text, and a call left without a result.
+  await p.emit({ kind: 'permission_answered', request_id: 'r9', decision: 'deny', by: 'owner' });
+  assert.deepEqual(flags(works()[1]), ['要確認 1'], 'the refusal shows before, and without, a result');
+  // A result that says nothing of the decision does not undo the owner's refusal.
+  await p.emit({ kind: 'tool_result', tool_use_id: 'a3', is_error: true, content: 'cancelled' });
+  assert.equal(works()[1].querySelectorAll('span.badge')[0].textContent, '拒否');
+  await p.emit({ kind: 'tool_use', tool_use_id: 'a4', name: K + 'kairomone_growth', input: { command: 'commit' } },
+               { kind: 'tool_result', tool_use_id: 'a4', decision: 'allow', decision_source: 'user_temporary', decided_by_page: true,
+                 content: [{ type: 'text', text: JSON.stringify({ success: false, error: 'The evidence was refused' }, null, 2) }] },
+               { kind: 'tool_use', tool_use_id: 'a5', name: K + 'kairomone_backup', input: { command: 'create' } },
+               { kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.deepEqual([part(works()[0], 'work-label'), part(works()[0], 'work-more'), flags(works()[0])],
+                   ['道具の呼び出し（2 回）', '状態・コマンド ／ くわしく', ['要確認 1']]);
+  assert.deepEqual([part(works()[1], 'work-label'), flags(works()[1])],
+                   ['道具の呼び出し（3 回）', ['要確認 3']]);
+  assert.deepEqual(works()[1].querySelectorAll('span.badge').map((n) => n.textContent), ['拒否', '要確認', '提案']);
+  assert.deepEqual([p.$('thinking').hidden, p.$('art').className, p.$('app').className], [true, 'creature', 'app']);
+  // A reply made as another Kairomone than the one shown does not move the drawing shown.
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: pip]\nこんにちは' });
+  assert.deepEqual([p.$('thinking').hidden, p.$('art').className], [false, 'creature']);
+  console.log('PASS: tool cards sit in one group per stretch of work whose line says what became of each, and a strip says a reply is being made');
 }

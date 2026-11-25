@@ -201,13 +201,16 @@ when declared, limits claims for the whole host. The full procedure is
 - Stages follow the level: egg 卵 (1–4), hatchling 幼体 (5–19), young 若者 (20–99), adult 成体 (100–499),
   legend 伝説 (500–999).
 - At every tenth level a drawing is due (`art.due` in `kairomone_status`). Read `kairomone_art material` (the
-  profile in force, level, profession, skills, learned subjects and the previous drawing) and draw what the
+  profile in force, level, profession, skills, learned subjects and the previous drawing, or before the first
+  drawing the starter figure shown for its kind) and draw what the
   Kairomone is now — continuing from the previous drawing so its growth shows — as an anthropomorphised, cute
   character, as static SVG with a viewBox, using only the elements and attributes `kairomone_art` names (no
   style, href, event handler, text outside title and desc, or reference outside the drawing); `propose` it with
   `form`, a short display text saying what it is now. The owner sees a waiting drawing as an image on the
   console page (the snapshot never shows one); `accept` only after they accept it in the conversation. A drawing that fails
-  the check is shown as the egg. `kairomone_art history` lists every accepted drawing in order.
+  the check is shown as the egg. Until a first drawing is accepted, a Kairomone past the egg stage is shown with the starter
+  figure of its kind where the package ships one; it is not a drawing of this Kairomone and is no record.
+  `kairomone_art history` lists every accepted drawing in order.
 - Exchange, only when the owner asks: `kairomone_exchange preview` with what the owner chose to include, show
   every page in full (later pages: `preview` with its `file_sha256` and `page`), then `export` with that
   `file_sha256`. For `import`, the owner places the file in

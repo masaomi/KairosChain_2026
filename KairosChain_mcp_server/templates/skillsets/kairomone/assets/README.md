@@ -63,7 +63,7 @@ Schema `kairomone-snapshot-1` fields consumed:
 - `schema` (any other value, or no object, shows the read error and nothing
   else), `version`, `generated_at`
 - `name`, `level` (1–999), `stage: { id, en, ja }`
-- `drawing: { shown: "egg" | "drawing", data_uri?, form? }`; `shown: "drawing"`
+- `drawing: { shown: "egg" | "starter" | "drawing", data_uri?, form? }`; `shown: "drawing"`
   without `data_uri` is a drawing left out by the check
 - `drawings: [{ data_uri?, missing, form?, stage?: { id, en, ja }, level?,
   milestone? }]`, at most the newest 30, oldest first
@@ -244,7 +244,9 @@ body is `{"error":"<reason>"}`, never a page naming the machine or the server
 software. A request whose `Host` is not exactly `127.0.0.1:<port>`, a POST whose
 `Origin` is not exactly `http://127.0.0.1:<port>`, a request carrying any other
 `Origin`, and anything but `GET /` and `POST /session` without a valid session
-secret get 403; `OPTIONS *` is no exception. A body over 64 KiB gets 413;
+secret get 403; `OPTIONS *` is no exception. A POST acts only if its session is
+still valid once its whole body has arrived: one whose session was revoked while
+the body was on the way gets 403 and changes nothing. A body over 64 KiB gets 413;
 malformed JSON gets 400. Routes are matched on the path as it was sent, before
 any decoding: `<request_id>` below is one path segment, written as
 `encodeURIComponent` writes it and decoded once.
@@ -284,9 +286,13 @@ Values the page should expect:
 - `permission_answered.by`: `owner` (the page), `console_stop` (denied because
   the console stopped) or `console` (denied by a console rule without asking:
   the request came in a turn the console did not start, its id repeats an
-  answered one, or Claude Code withdrew it). A `notice` event says which. A
-  request whose turn ended stays pending until the owner answers it or the
-  console stops.
+  answered one, Claude Code withdrew it, or the console takes no answer under
+  its id on `POST /permission/<request_id>`: `.` or `..`, more than 1,024
+  bytes as `encodeURIComponent` writes it, or a path that climbs above the root
+  once decoded). A `notice` event says which. A request whose turn ended stays
+  pending until the owner answers it or the console stops. A control request
+  whose id is not valid UTF-8 is never shown or pending: no answer can name it,
+  and a `notice` says it was not answered.
 - `permission_request.exact` is false when the tool name or input holds a value
   JSON cannot carry back unchanged (text that is not UTF-8, a number outside the
   double range, an integer beyond ±(2^53 − 1), which the page's JSON parse
@@ -300,3 +306,26 @@ Values the page should expect:
 The status panel follows the display rules of `status.html` above: unknown is
 never shown as zero, and an integrity pass needs `state: "readable"` and
 `valid: true`.
+
+## Starter figures (templates/starters/)
+
+One SVG per shipped kind (`templates/characters.json`), shown from the hatchling stage until the owner accepts a
+drawing of the individual's own; an individual in the egg stage, one of a kind that ships no file (`unknown`,
+`other`), and one whose accepted drawing is absent or fails the check show the egg. A starter is package content:
+no record names it, it answers no milestone, and it is read and passed through `Kairomone::Art.check!`, the same
+check as any drawing, each time it is given out; a file that is absent, unreadable or fails shows the egg. `kairomone_art material` hands it to the composer as `starter`, so the first drawing
+continues from it.
+
+The eight files were drawn on 2026-11-23 by the Codex CLI (0.171.0, model gpt-6.2-astra, read-only sandbox) from one
+prompt giving each kind's starter appearance and the art check's rules, and were taken in after passing the check
+with one edit: each `<title>` now names the kind's figure only (the drawn titles carried names of their own). The owner page moves the drawing with CSS on the image element; the files themselves are static.
+
+## Folded tool cards on the owner page
+
+The cards of one stretch of work sit in one closed group whose line says four things and no more: how many calls,
+which tools, how many wait for the owner now (確認待ち), and how many did not end as a plain result (要確認: a
+refusal, an error, a Kairomone tool answering `success: false`, a call left without a result). The line does not
+say which of those it was; the card inside does. Every card is in the group unchanged. While a reply is being made a strip under the
+log says so. A request waiting for the owner is not folded: its box shows the exact input, open, under one plain
+sentence naming the tool.
+

@@ -29,8 +29,28 @@ module Kairomone
     attr_reader :host_root
 
     def initialize(host_root: KairosMcp.data_dir)
-      expanded = File.expand_path(host_root)
-      @host_root = File.exist?(expanded) ? File.realpath(expanded) : expanded
+      @host_root = Host.real_root(host_root)
+    end
+
+    # The real path of a data directory, whether or not it exists yet. The
+    # owner names the data directory and may reach it through a linked folder
+    # (/tmp on macOS, a folder that is itself a link); every path below it is
+    # then derived from this real path and checked to hold no link
+    # (Paths.checked). For a directory still to be made, that is the real path
+    # of the nearest folder that exists followed by the part to be made, which
+    # is where with_registry_lock makes it. So a host is read and written
+    # under one path before and after its first write.
+    def self.real_root(path)
+      existing = File.expand_path(path)
+      to_make = []
+      until File.exist?(existing)
+        parent = File.dirname(existing)
+        break if parent == existing
+
+        to_make.unshift(File.basename(existing))
+        existing = parent
+      end
+      File.join(File.realpath(existing), *to_make)
     end
 
     # [{ listing_id:, root:, legacy: }], sorted by listing ID. Directories that

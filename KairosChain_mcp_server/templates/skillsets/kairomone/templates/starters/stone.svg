@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>Kairomone starter figure: pebble</title>
+<desc>A smooth lilac-grey pebble raises its stubby arms beneath a sprout of pale crystal.</desc>
+<defs>
+  <radialGradient id="stoneHalo">
+    <stop offset="0" stop-color="#e0dce7"/>
+    <stop offset="0.72" stop-color="#eae7ed" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#eae7ed" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="stoneBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d8d4dc"/>
+    <stop offset="1" stop-color="#b4aebd"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#stoneHalo)"/>
+<ellipse cx="100" cy="165" rx="53" ry="6" fill="#dfdde1"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#bbb6c0" stroke="#958f9c">
+    <ellipse cx="80" cy="158" rx="12" ry="7"/><ellipse cx="120" cy="158" rx="12" ry="7"/>
+    <path d="M57 135 Q45 139 38 132 Q30 122 36 118 Q42 113 54 122 Z"/>
+    <path d="M144 125 Q154 113 161 116 Q168 121 162 130 Q158 137 145 137 Z"/>
+  </g>
+  <path d="M45 122 C44 102 62 79 77 70 C91 61 117 59 132 72 C144 83 148 101 153 117 C162 144 141 156 111 158 C75 161 45 152 45 122 Z" fill="url(#stoneBody)" stroke="#98929f"/>
+  <path d="M62 96 Q67 86 77 81" fill="none" stroke="#eeebee" stroke-width="4"/>
+  <g stroke="#9990a8">
+    <path d="M99 68 L83 57 L79 43 L92 46 L104 61 Z" fill="#c5bed2"/>
+    <path d="M99 68 L94 50 L104 29 L114 42 L109 62 Z" fill="#d9d2e4"/>
+    <path d="M99 68 L104 47 L104 29 M104 47 L114 42" fill="none" stroke="#b2a7c2"/>
+  </g>
+  <path d="M104 68 L112 52 L126 45 L125 57 L114 68 Z" fill="#bdcdca" stroke="#93a9a7"/>
+  <path d="M92 69 Q98 66 104 69 Q110 66 116 69" fill="none" stroke="#a8a1b0"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

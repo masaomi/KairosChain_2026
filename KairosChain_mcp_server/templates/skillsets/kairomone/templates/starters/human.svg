@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>Kairomone starter figure: apprentice</title>
+<desc>A small apprentice in round spectacles peeks over an oversized dusty-blue scarf.</desc>
+<defs>
+  <radialGradient id="humanHalo">
+    <stop offset="0" stop-color="#edded1"/>
+    <stop offset="0.72" stop-color="#f1e5d8" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f1e5d8" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="humanBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3d6b2"/>
+    <stop offset="1" stop-color="#dfb294"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#humanHalo)"/>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#e3ddd4"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#877669" fill="#a58e79">
+    <ellipse cx="80" cy="158" rx="12" ry="7"/><ellipse cx="120" cy="158" rx="12" ry="7"/>
+  </g>
+  <path d="M57 132 Q47 132 43 139 Q41 144 48 148 Q56 151 62 143 M143 132 Q153 132 157 139 Q159 146 151 148 Q143 149 139 142" fill="#c4a677" stroke="#a58a65"/>
+  <path d="M100 59 C128 59 147 81 147 109 C154 106 158 114 153 120 Q151 124 146 124 C144 145 126 158 101 158 C73 158 57 145 54 125 Q43 125 44 116 Q44 109 52 110 C52 80 71 59 100 59 Z" fill="url(#humanBody)" stroke="#bd967e"/>
+  <path d="M52 108 Q48 86 60 73 C76 55 112 51 133 70 Q150 85 147 108 Q136 105 133 87 Q123 94 110 94 Q117 88 117 81 Q104 93 86 96 Q90 90 91 85 Q76 99 62 98 Q60 107 54 111 Z" fill="#9e8270" stroke="#816c60"/>
+  <path d="M67 106 Q70 102 75 101" fill="none" stroke="#fae5c8" stroke-width="4"/>
+  <g transform="rotate(-9 96 68)" stroke="#a18862">
+    <path d="M59 70 Q66 53 77 48 Q89 40 94 34 Q101 29 109 37 Q118 45 128 49 Q136 54 139 68 Q100 59 59 74 Z" fill="#cab080"/>
+    <path d="M59 68 Q92 55 137 62 Q142 64 140 71 Q98 65 60 78 Q55 77 56 73 Z" fill="#ddc397"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="none" stroke="#827665" stroke-width="2.6" stroke-linecap="round">
+  <path d="M55 113 L65 116 M92 117 Q100 111 108 117 M135 116 L145 113"/>
+  <circle cx="79" cy="117.5" r="13.5"/><circle cx="121" cy="117.5" r="13.5"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+<g stroke="#768f95" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M123 145 Q140 143 150 151 L156 160 L150 159 L150 164 L144 161 L142 165 Q134 156 121 154 Z" fill="#99b1b5"/>
+  <path d="M53 131 Q75 141 103 139 Q129 138 145 131 Q151 131 150 139 Q150 151 136 155 Q101 166 65 155 Q51 152 49 141 Q47 134 53 131 Z" fill="#adc2c3"/>
+  <path d="M61 143 Q72 148 86 149 M110 152 Q125 151 135 146" fill="none" stroke="#8da6ab"/>
+</g>
+</svg>

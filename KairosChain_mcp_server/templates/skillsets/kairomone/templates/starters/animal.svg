@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>Kairomone starter figure: fox</title>
+<desc>A little russet fox tucks a moss-green field notebook under one paw.</desc>
+<defs>
+  <radialGradient id="animalHalo">
+    <stop offset="0" stop-color="#f3dcc5"/>
+    <stop offset="0.72" stop-color="#f6e5d3" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f6e5d3" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="animalBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#edbc91"/>
+    <stop offset="1" stop-color="#cf8d6e"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#animalHalo)"/>
+<ellipse cx="101" cy="165" rx="53" ry="6" fill="#e8ded1"/>
+<g stroke="#ab755e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M131 143 C151 146 159 136 158 120 Q158 115 162 119 C181 142 161 168 135 157 Z" fill="#d79a79"/>
+  <path d="M155 137 Q160 129 158 120 Q158 115 162 119 Q170 129 168 139 L164 136 L162 141 Z" fill="#f7e8ce"/>
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#c88a70"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#c88a70"/>
+  <path d="M54 91 Q44 61 53 39 Q57 32 82 66 Q100 60 118 66 Q140 33 146 38 Q154 54 146 91 C155 104 152 116 157 122 Q153 126 148 126 L152 131 C144 150 125 158 101 158 C75 158 57 150 48 135 L51 130 L44 127 Q51 121 49 113 Q48 100 54 91 Z" fill="url(#animalBody)"/>
+  <path d="M56 78 Q51 62 56 49 Q65 55 73 68 Z M129 68 Q137 54 143 48 Q147 64 142 78 Z" fill="#cb9388" stroke="none"/>
+  <path d="M51 115 C63 106 80 107 96 120 Q100 124 104 120 C119 108 137 106 149 114 Q147 122 151 124 L144 127 L147 131 C137 148 119 154 101 154 C78 154 62 147 52 135 L57 130 L50 126 Q54 121 51 115 Z" fill="#faead3" stroke="none"/>
+  <path d="M65 88 Q70 79 80 76" fill="none" stroke="#f9d9b6" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-13 65 146)" stroke="#78836a">
+    <path d="M51 131 H76 Q79 131 79 134 V159 H54 Q50 159 50 155 V134 Q50 132 51 131 Z" fill="#a5ae8c"/>
+    <path d="M54 153 H79 V159 H54 Q48 156 54 153 Z" fill="#f4e6c9"/>
+    <path d="M56 132 V149" fill="none"/>
+    <path d="M62 138 H72" stroke="#e9e6c9"/>
+  </g>
+  <path d="M49 133 C54 130 65 135 65 140 C64 147 54 147 48 141 Q44 137 49 133 Z" fill="#dfaa84" stroke="#ab755e"/>
+  <path d="M139 136 Q139 144 132 146" fill="none" stroke="#ba836c"/>
+</g>
+</svg>

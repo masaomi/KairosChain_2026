@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>Kairomone starter figure: little monster</title>
+<desc>A fluffy one-toothed monster holds the strap of a well-packed green backpack.</desc>
+<defs>
+  <radialGradient id="monsterHalo">
+    <stop offset="0" stop-color="#e5dbe3"/>
+    <stop offset="0.72" stop-color="#eee5eb" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#eee5eb" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="monsterBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d8c5d1"/>
+    <stop offset="1" stop-color="#b49bad"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#monsterHalo)"/>
+<ellipse cx="100" cy="165" rx="53" ry="6" fill="#e2dbe0"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#818b73">
+    <path d="M41 110 Q38 99 46 98 Q53 98 54 108" fill="none"/>
+    <path d="M34 115 Q34 106 44 105 L60 104 Q67 106 68 116 L69 142 Q69 151 61 154 L42 154 Q34 154 34 146 Z" fill="#a8b296"/>
+    <path d="M34 116 Q34 107 43 106 L60 105 L61 116 Q53 123 35 123 Z" fill="#c1c8a9"/>
+    <path d="M33 133 Q40 130 47 132 L47 145 Q42 149 34 146 Z" fill="#bac2a2"/>
+  </g>
+  <g fill="#b39aaa" stroke="#968292">
+    <ellipse cx="80" cy="158" rx="12" ry="7"/><ellipse cx="120" cy="158" rx="12" ry="7"/>
+  </g>
+  <g fill="#e0c9a3" stroke="#b49c80">
+    <path d="M62 81 Q52 65 58 47 Q60 42 62 48 Q66 60 78 65 Z"/>
+    <path d="M124 66 Q137 56 139 44 Q140 39 143 44 Q151 64 138 81 Z"/>
+  </g>
+  <path d="M54 93 Q51 83 63 77 Q64 66 79 66 Q78 60 84 56 Q88 62 94 62 Q94 55 103 51 Q103 58 110 60 Q119 57 124 64 Q137 64 140 76 Q154 82 149 94 Q157 101 151 113 Q157 118 157 123 L151 124 Q156 132 153 136 L147 135 Q145 149 131 150 Q124 160 114 156 Q104 163 96 157 Q84 162 76 155 Q61 156 57 145 Q45 142 49 133 L43 134 Q42 127 49 120 Q42 112 50 104 Q47 98 54 93 Z" fill="url(#monsterBody)" stroke="#998494"/>
+  <path d="M65 89 Q68 81 77 78" fill="none" stroke="#efdee6" stroke-width="4"/>
+  <path d="M91 77 Q95 80 99 74 Q103 79 108 74" fill="none" stroke="#bda6b7"/>
+  <path d="M54 97 Q49 100 47 110 Q45 125 53 139 L60 138 Q51 119 56 106 L60 100 Z" fill="#a9b59a" stroke="#818b73"/>
+  <path d="M51 132 C52 127 62 128 65 134 C69 141 60 146 54 142 Q48 139 51 132 Z" fill="#ccb6c5" stroke="#998494"/>
+  <path d="M142 136 Q141 144 134 145" fill="none" stroke="#998494"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M99 129 Q100 135 102 135 Q104 134 105 127 Z" fill="#fff1da" stroke="#9d8a84" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

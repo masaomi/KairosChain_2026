@@ -53,6 +53,9 @@ module Kairomone
     LEDGER_LIMIT = 16 * 1024 * 1024
     TOTAL_LIMIT = 64 * 1024 * 1024
     ARCHIVE_LIMIT = 96 * 1024 * 1024
+    # The files one archive holds at most. The reader admits no more, so the
+    # writer refuses an individual that holds more before it writes anything.
+    ARCHIVE_FILES_MAX = MAX_ENTRIES * 4 + 4_000
     LEDGER_PATH = 'storage/blockchain.json'
     # One path set serves backup and restore (M15). Lock files, temporary
     # files, backups/, exports/ and l1_history/ are outside it: never carried,
@@ -106,7 +109,10 @@ module Kairomone
 
     # Creates a version-3 backup in this individual's backups/ and verifies
     # the file just written. Refused, listing them, when a piece the ledger
-    # records as accepted is absent and not recorded missing.
+    # records as accepted is absent and not recorded missing. Refused before
+    # anything is written when the path set holds more files than an archive
+    # may. A file that does not verify is removed, so a backup that is not
+    # made leaves nothing in backups/.
     def create_backup
       written = autonomy.synchronize do
         with_lock do
@@ -120,8 +126,13 @@ module Kairomone
             raise Error, "Backup refused: accepted pieces are absent (#{absent.map { |p| "#{p['kind']} #{p['sha256'][0, 12]}" }.join(', ')}). " \
                          'If they are lost, record them at a terminal: ruby .kairos/skillsets/kairomone/scripts/kairomone.rb backup missing ...'
           end
+          paths = backup_paths
+          if paths.length > ARCHIVE_FILES_MAX
+            raise Error, "Backup refused: this Kairomone holds #{paths.length} files in the backup path set, and an archive holds at most " \
+                         "#{ARCHIVE_FILES_MAX}. Nothing was written."
+          end
           total = 0
-          files = backup_paths.map do |relative|
+          files = paths.map do |relative|
             bytes = Paths.read(root, relative, limit: relative == LEDGER_PATH ? LEDGER_LIMIT : FILE_LIMIT)
             total += bytes.bytesize
             raise Error, 'Owned backup exceeds the 64 MiB total limit' if total > TOTAL_LIMIT
@@ -144,7 +155,15 @@ module Kairomone
       name, path = written
       # Verify the bytes just delivered, not only the in-memory source. The
       # registry lock this takes is never taken while an individual lock is held.
-      verify_backup(file: name).merge(success: true, file: name, path: path, scope: BACKUP_SCOPE, excluded: BACKUP_EXCLUDED, kairomone: address)
+      verified = nil
+      begin
+        verified = verify_backup(file: name)
+      ensure
+        # Whatever stopped the verification, the file it did not pass is not
+        # a backup. Its name is this call's own, so nothing else is removed.
+        File.delete(path) if verified.nil? && File.file?(path)
+      end
+      verified.merge(success: true, file: name, path: path, scope: BACKUP_SCOPE, excluded: BACKUP_EXCLUDED, kairomone: address)
     end
 
     # Offline check of one of this individual's backups in a staging area.
@@ -206,12 +225,15 @@ module Kairomone
     def self.load_archive(bytes)
       archive = JSON.parse(bytes)
       raise Error, 'Unsupported backup format' unless archive.is_a?(Hash) && archive['format'] == ARCHIVE_FORMAT
+      # The version picks the rules below and is recorded by a restore, so it
+      # is one of the integers a writer wrote: 2.0 equals 2 and is not one.
+      raise Error, 'Invalid backup: the archive version is not an integer' unless archive['version'].is_a?(Integer)
       unless [1, 2, ARCHIVE_VERSION].include?(archive['version'])
         raise Error, "This backup is archive version #{archive['version'].to_s[0, 16]}; Kairomone #{Kairomone::VERSION} reads versions 1–#{ARCHIVE_VERSION} " \
                      '(a newer Kairomone wrote it: restore it there)'
       end
       files = archive['files']
-      raise Error, 'Invalid backup file count' unless files.is_a?(Array) && files.length.between?(1, MAX_ENTRIES * 4 + 4_000)
+      raise Error, 'Invalid backup file count' unless files.is_a?(Array) && files.length.between?(1, ARCHIVE_FILES_MAX)
       seen = {}
       total = 0
       decoded = files.map do |entry|
@@ -299,8 +321,8 @@ module Kairomone
 
     # Accepted pieces (profile versions, professions, drawings and the
     # proposals holding their forms, skills — retired ones too, since
-    # versions stay readable) whose files are absent and that no
-    # kairomone_missing or kairomone_restored record excuses.
+    # versions stay readable) that the files do not hold (piece_held?) and
+    # that no kairomone_missing or kairomone_restored record excuses.
     # kinds: the piece kinds to look at (an older archive's own set).
     def absent_accepted_pieces(ledger, kinds: PIECE_KINDS)
       accepted = []
@@ -317,9 +339,17 @@ module Kairomone
           Array(record[key]).each { |p| excused << { 'kind' => p['kind'], 'sha256' => p['sha256'] } if p.is_a?(Hash) }
         end
       end
-      accepted.uniq.reject do |p|
-        excused.include?(p) || File.file?(Paths.checked(root, "#{p['kind']}/#{p['sha256']}#{PIECE_DIRS[p['kind']]}"))
-      end
+      accepted.uniq.reject { |p| excused.include?(p) || piece_held?(p['kind'], p['sha256']) }
+    end
+
+    # Whether the files hold this piece. A piece is content-addressed: its
+    # file is named by the sha256 of its bytes (write_piece, accept_art), so
+    # a file of that name with other bytes is not the piece, and the piece is
+    # absent as if no file were there. Only the hash is asked, never today's
+    # shape rules: nothing stored is judged by rules newer than its data.
+    def piece_held?(kind, sha)
+      relative = "#{kind}/#{sha}#{PIECE_DIRS[kind]}"
+      File.file?(Paths.checked(root, relative)) && Digest::SHA256.hexdigest(Paths.read(root, relative, limit: FILE_LIMIT)) == sha
     end
 
     def backup_ready!(snapshot)

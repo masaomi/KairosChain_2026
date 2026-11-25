@@ -829,9 +829,15 @@ module Kairomone
     end
 
     # Writes the entry with these exact bytes unless it is present with them.
+    # A directory an interrupted write left, this entry's own from an earlier
+    # attempt included, is removed first (clear_interrupted_writes!), so the
+    # retry of a commit writes what that attempt could not. The commit's
+    # intent accounts for this entry's directory only because
+    # growth_record_intent! read both stores before it recorded the intent.
     def growth_write!(layer, id, raw)
       with_lock do
         ensure_writable!(layer)
+        clear_interrupted_writes!(ENTRY_STORES.key(layer))
         no_room = 'No room for this cycle: an individual holds at most 1,000 L1 and 1,000 L2 entries'
         if layer == 'L2'
           relative = "context/#{L2_SESSION}/#{id}/#{id}.md"

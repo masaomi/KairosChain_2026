@@ -45,7 +45,10 @@ module Kairomone
       path = checked(root, relative)
       regular_file!(path, limit: limit)
       File.open(path, 'rb') do |io|
-        data = io.read(limit + 1)
+        # A file of no bytes reads as an empty string, so every caller meets
+        # it as it meets any other content (IO#read with a length answers
+        # nil at the end of a file).
+        data = io.read(limit + 1) || String.new
         raise Error, 'File grew beyond its size limit' if data.bytesize > limit
         data
       end

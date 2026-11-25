@@ -78,8 +78,33 @@ module Kairomone
       ROUTES = { '/events' => 'GET', '/status' => 'GET', '/art-history' => 'GET', '/message' => 'POST', '/mode' => 'POST',
                  '/interrupt' => 'POST', '/stop' => 'POST', '/' => 'GET', '/session' => 'POST' }.freeze
       PERMISSION_PREFIX = '/permission/'
+      # The longest request id, counted as the page writes it into the path
+      # (encodeURIComponent: three bytes for every byte it escapes), that the
+      # answer route takes. WEBrick reads a request line of 2,083 bytes, so
+      # the path of such an answer always fits.
+      ID_PATH_LIMIT = 1024
       class BodyTooLarge < StandardError; end
       class BadRequest < StandardError; end
+      class Revoked < StandardError; end
+
+      # Whether a click on the page can answer the request with this id. The
+      # page sends POST /permission/<encodeURIComponent(id)>, and that path
+      # arrives as sent only for an id that is text the page can hold (UTF-8),
+      # is not "." or ".." (a browser folds a path segment that is one of
+      # them before it sends anything), fits the request line, and does not
+      # climb above the root once WEBrick has decoded it (WEBrick answers
+      # that path with a 400 of its own; its check is the one run here). The
+      # Session denies a request whose id this refuses, so that none waits
+      # where no click reaches it.
+      def self.carries?(id)
+        return false unless id.is_a?(String) && !id.empty? && id.valid_encoding? && (id.encoding == Encoding::UTF_8 || id.ascii_only?)
+        return false if ['.', '..'].include?(id)
+        return false if id.bytesize + (2 * id.b.count("^A-Za-z0-9\\-_.!~*'()")) > ID_PATH_LIMIT
+        ::WEBrick::HTTPUtils.normalize_path("#{PERMISSION_PREFIX}#{id}".b) if defined?(::WEBrick::HTTPUtils)
+        true
+      rescue StandardError
+        false
+      end
 
       if defined?(::WEBrick::HTTPServer)
         # WEBrick answers some requests without asking the console: ones it
@@ -191,6 +216,8 @@ module Kairomone
         return bootstrap(req, res) if method == 'POST' && path == '/session'
         return reply(res, 403, 'error' => 'forbidden') unless @secret.valid_session?(req['x-kairomone-session'])
         route(method, path, req, res)
+      rescue Revoked
+        reply(res, 403, 'error' => 'forbidden')
       rescue BodyTooLarge
         reply(res, 413, 'error' => 'too_large')
       rescue BadRequest
@@ -211,8 +238,8 @@ module Kairomone
         when '/art-history' then art_history(req, res)
         when '/message' then message(json_body(req), res)
         when '/mode' then mode(json_body(req), res)
-        when '/interrupt' then read_body(req) && interrupt(res)
-        when '/stop' then read_body(req) && stop(res)
+        when '/interrupt' then session_body(req) && interrupt(res)
+        when '/stop' then session_body(req) && stop(res)
         else reply(res, 404, 'error' => 'not_found')
         end
       end
@@ -258,7 +285,11 @@ module Kairomone
           bytes += json.bytesize
           last = event['seq']
         end
-        last ||= @session.last_seq
+        # With nothing to return, that number is the one asked after (or the
+        # Session's latest, when the question ran ahead of it). The latest
+        # alone, read after the events were, may already count an event that
+        # this answer does not carry.
+        last ||= [after, @session.last_seq].min
         res.status = 200
         res['Content-Type'] = 'application/json; charset=utf-8'
         res.body = "{\"events\":[#{parts.join(',')}],\"last\":#{Integer(last)}}"
@@ -343,11 +374,23 @@ module Kairomone
       end
 
       def json_body(req)
-        data = JSON.parse(read_body(req))
+        data = JSON.parse(session_body(req))
         raise BadRequest unless data.is_a?(Hash)
         data
       rescue JSON::ParserError
         raise BadRequest
+      end
+
+      # The body of a request that acts for a session. When the body arrives
+      # is the client's to choose (WEBrick waits for every read, and a chunked
+      # body is as many reads as the client likes), so the session is checked
+      # again once the body is whole: a request acts only if all of it
+      # arrived while its session was still valid, and one whose session was
+      # revoked on the way (Enter at the console's terminal) is refused.
+      def session_body(req)
+        body = read_body(req)
+        raise Revoked unless @secret.valid_session?(req['x-kairomone-session'])
+        body
       end
 
       def read_body(req)

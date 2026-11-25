@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YcCb85uh6VZnlHr7xQkK/yL3QlGvtF7VBMURRPHN6EU='; style-src 'sha256-9JN6g/bCk+p0gJWMxuUcyUymMWjF2aXWXoGfhPTNnbw='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m3Vxlm0vEaKflYHr3NGYZO6XzI493xB1K8SfKRxMWi4='; style-src 'sha256-9JN6g/bCk+p0gJWMxuUcyUymMWjF2aXWXoGfhPTNnbw='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title>Kairomone · スナップショット</title>
@@ -100,9 +100,9 @@
       pageTitle: 'スナップショット', brandSub: 'SNAPSHOT · 写し', eyebrow: '記録の庭 · 観察のための写し',
       measure: 'レベルは、この個体が保存した記録の量をはかります。能力や気持ちをはかるものではありません。',
       snapshotTag: 'ひとつの時点の写し · 同期されません', generated: '書き出し：', level: 'レベル', stageUnknown: '段階は不明',
-      drawingAlt: '承認された絵', eggAlt: 'まだ絵のない卵', eggCaption: 'まだ絵はなく、卵の姿です', drawingWithheld: 'この絵は公開の点検で除かれました', noImage: '絵を表示できません',
+      drawingAlt: '承認された絵', eggAlt: 'まだ絵のない卵', eggCaption: 'まだ絵はなく、卵の姿です', starterAlt: 'この種類の最初の姿', starterCaption: 'この種類の最初の姿です（まだ受け入れた絵はありません）', drawingWithheld: 'この絵は公開の点検で除かれました', noImage: '絵を表示できません',
       historyTitle: '絵の移り変わり', historyCaption: '持ち主が承認した絵を、承認した順に並べています。最後がいちばん新しい絵です（新しいものから30枚まで）。',
-      historyEmpty: 'まだ絵はありません。いまは卵の姿です。', missing: '見つからない', whenUnknown: '時期の記録なし',
+      historyEmpty: 'まだ絵はありません。いまは卵の姿です。', historyEmptyStarter: 'まだ受け入れた絵はありません。いまは、この種類の最初の姿です。', missing: '見つからない', whenUnknown: '時期の記録なし',
       statsTitle: '数で見る', lifetimeLabel: 'これまでの学習', cyclesUnit: '回', lifetimeNote: '学んだ知識がいまも残っている回だけを数えます', lifetimeUnknown: 'この時点では数えられませんでした',
       sourcesLabel: '学んだ出どころ', sourcesUnit: '件', sourcesNote: '重なりを除いた、公開のアドレスの数',
       l1Label: '自分で学んだ知識（L1）', l2Label: '自分の観察（L2）', entriesUnit: '件', ownNote: '自分の学習が書き、いまも記録と一致するもの',
@@ -130,9 +130,9 @@
       pageTitle: 'snapshot', brandSub: 'SNAPSHOT', eyebrow: 'A garden of records · for looking',
       measure: 'Its level measures the records it has stored — not ability, and not feeling.',
       snapshotTag: 'A snapshot of one moment · not synced', generated: 'Written:', level: 'Level', stageUnknown: 'Stage unknown',
-      drawingAlt: 'An accepted drawing', eggAlt: 'An egg, not yet drawn', eggCaption: 'Not drawn yet; shown as an egg', drawingWithheld: 'This drawing was left out by the public check', noImage: 'The drawing cannot be shown',
+      drawingAlt: 'An accepted drawing', eggAlt: 'An egg, not yet drawn', eggCaption: 'Not drawn yet; shown as an egg', starterAlt: 'The starter figure of its kind', starterCaption: 'The starter figure of its kind; no drawing accepted yet', drawingWithheld: 'This drawing was left out by the public check', noImage: 'The drawing cannot be shown',
       historyTitle: 'How it has grown', historyCaption: 'Every drawing the owner accepted, in the order accepted; the last is the newest (up to the newest thirty).',
-      historyEmpty: 'No drawing yet; it is shown as an egg.', missing: 'Missing', whenUnknown: 'Time not recorded',
+      historyEmpty: 'No drawing yet; it is shown as an egg.', historyEmptyStarter: 'No drawing accepted yet; it is shown as the starter figure of its kind.', missing: 'Missing', whenUnknown: 'Time not recorded',
       statsTitle: 'In numbers', lifetimeLabel: 'Learning cycles so far', cyclesUnit: 'cycles', lifetimeNote: 'Counts only cycles whose knowledge is still here', lifetimeUnknown: 'Could not be counted at this moment',
       sourcesLabel: 'Sources learned from', sourcesUnit: 'sources', sourcesNote: 'Distinct public addresses',
       l1Label: 'Knowledge it learned (L1)', l2Label: 'Its own observations (L2)', entriesUnit: 'entries', ownNote: 'Written by its own cycles and still matching the record',
@@ -183,16 +183,16 @@
   function when(value) { return string(value).replace('T', ' ').replace(/\.\d+/, '').replace(/Z$/, ' UTC') || '—'; }
   function renderHero(data, w) {
     var name = string(data.name) || 'Kairomone', lv = level(data.level), drawing = object(data.drawing);
-    var uri = picture(drawing.data_uri), drawn = drawing.shown === 'drawing', image = node('hero-image');
+    var uri = picture(drawing.data_uri), drawn = drawing.shown === 'drawing', starter = drawing.shown === 'starter', image = node('hero-image');
     document.title = name + ' · Kairomone ' + w.pageTitle;
     text('name', name);
     text('hero-stage', named(data.stage) || w.stageUnknown);
     text('hero-level', w.level + ' ' + (lv ? String(lv) : '—'));
     // Art is shown only as an image from a data: URI the snapshot holds (Inv 6).
-    if (uri) { image.setAttribute('src', uri); image.setAttribute('alt', drawn ? string(drawing.form) || w.drawingAlt : w.eggAlt); }
+    if (uri) { image.setAttribute('src', uri); image.setAttribute('alt', drawn ? string(drawing.form) || w.drawingAlt : (starter ? w.starterAlt : w.eggAlt)); }
     image.hidden = !uri;
     show('hero-placeholder', !uri);
-    text('hero-caption', drawn ? (uri ? string(drawing.form) || w.drawingAlt : w.drawingWithheld) : (uri ? w.eggCaption : w.noImage));
+    text('hero-caption', drawn ? (uri ? string(drawing.form) || w.drawingAlt : w.drawingWithheld) : (uri ? (starter ? w.starterCaption : w.eggCaption) : w.noImage));
     text('generated-at', when(data.generated_at));
     node('generated-at').setAttribute('datetime', string(data.generated_at));
   }
@@ -217,6 +217,7 @@
       parent.appendChild(li);
     });
     show('history-empty', !items.length);
+    if (!items.length) text('history-empty', object(data.drawing).shown === 'starter' ? w.historyEmptyStarter : w.historyEmpty);
   }
   function renderCounts(data, w) {
     var counts = object(data.counts);
