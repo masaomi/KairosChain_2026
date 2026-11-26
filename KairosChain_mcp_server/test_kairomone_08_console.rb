@@ -84,10 +84,10 @@ class Kairomone08ConsoleTest < Minitest::Test
     out, status = Open3.capture2e('node', File.expand_path('templates/skillsets/kairomone/assets/test_console_logic.mjs', __dir__))
     assert status.success?, out
     # 14 cases, 9 for the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §9.1), 14
-    # for its implementation review round 1 (the memo's R1-R10 sections: 10 for R1-R9, 4 for R10) and 7 for its
-    # implementation review round 2 (the memo's last section, R11): the property kept is that the logic suite runs
-    # completely, every case to its end.
-    assert_equal 44, out.scan(/^PASS: /).length, out
+    # for its implementation review round 1 (the memo's R1-R10 sections: 10 for R1-R9, 4 for R10), 7 for its
+    # implementation review round 2 (R11) and 6 for its implementation review round 3 (the memo's last section, R12):
+    # the property kept is that the logic suite runs completely, every case to its end.
+    assert_equal 50, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end

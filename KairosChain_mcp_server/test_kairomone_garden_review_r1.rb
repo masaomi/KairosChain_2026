@@ -25,6 +25,18 @@
 #     unreadable claim counter as for an unreadable policy file, the shapes
 #     the page's policy line reads (Policy#status, policy.rb:55-64).
 #
+# Implementation review round 3 (the memo's last section, R12, in force over
+# the earlier rules where they disagree):
+#
+#   - a mode word is one to 64 visible characters: an empty, blank or padded
+#     word, a longer one, or one that is not text is no report of a mode on
+#     any path (N12 on an answer, the mismatch path on init, nothing on
+#     status), while a word of 1 and of 64 visible characters reports;
+#   - a mode answer that fails emits mode_unconfirmed {target} together with
+#     N12, and an answer that is a success with a mode word emits neither;
+#   - the session says stopped for its own stop and for a child that exited,
+#     and on an exit emits child_exited first (the order the page reads).
+#
 # Written from the design memo, not from the code it judges. The page's side
 # of both rules is driven in templates/skillsets/kairomone/assets/
 # test_console_logic.mjs. All data is synthetic and confined to temporary
@@ -205,11 +217,13 @@ class KairomoneGardenReviewR2ModeWordTest < Minitest::Test
     assert_equal 'mode_unconfirmed', @session.accept_reason
     assert_equal :sent, @session.request_mode('ask'), 'N12 asks the owner to choose again, so the request it answers is closed'
     # The path an answer that is not a success takes, and no other: so for any value that is not a non-empty string.
+    # R12, in force over R11 here: the session emits mode_unconfirmed {target} together with N12 (in either order).
     build
     refused = effects do
       feed('type' => 'control_response', 'response' => { 'subtype' => 'error', 'request_id' => mode_requests.first['request_id'], 'error' => 'refused' })
     end
-    assert_equal [[{ 'kind' => 'notice', 'text' => N12 }], []], refused, 'fixture: a refused answer gives N12 alone'
+    assert_equal [[{ 'kind' => 'mode_unconfirmed', 'target' => 'default' }, { 'kind' => 'notice', 'text' => N12 }], []],
+                 [refused[0].sort_by(&:inspect), refused[1]], 'fixture: a refused answer gives N12 and mode_unconfirmed for the asking mode'
     ['', nil, 42, [], {}].each do |word|
       build
       assert_equal refused, effects { feed(answer(mode_requests.first['request_id'], word)) }, "#{word.inspect} in a success answer: the refused answer's path"
@@ -309,5 +323,214 @@ class KairomoneGardenReviewR2PolicyTest < Minitest::Test
     none = policy
     assert_equal [false, false], none.values_at('declared', 'readable'), 'no policy and an unreadable counter: no policy is declared'
     assert_match(/\AThe host claim counter is unreadable\b/, none['error'])
+  end
+end
+
+# Implementation review round 3 (the memo's last section, "Implementation review round 3 (2026-11-26): R12, the rules
+# added"; where R12 and an earlier rule disagree, R12 is in force). A mode word is one to 64 visible characters
+# (/\A[[:graph:]]{1,64}\z/); an empty, blank or padded word is no report of a mode, on each path R11 set (N12 on an
+# answer, the mismatch path on init, nothing on status). A mode request the console could not confirm is over: the
+# session emits mode_unconfirmed {target} with N12. The session says stopped for its own stop and for a child that
+# exited, and on an exit it emits child_exited first. Lines follow the shapes of KairomoneGardenReviewR2ModeWordTest.
+class KairomoneGardenReviewR3SessionTest < Minitest::Test
+  KC = Kairomone::Console
+  FIXTURE = File.expand_path('templates/skillsets/kairomone/assets/fixtures/plain_samples.json', __dir__)
+  N12 = JSON.parse(File.read(FIXTURE)).fetch('samples').find { |s| s['row'] == 'N12' }.fetch('text')
+  # R12 as amended (adjusted by the fixer, 2026-11-26, because a pinned browser case reports a long mode word with
+  # spaces): an empty or blank word is no report of a mode.
+  NOT_WORDS = {
+    'empty' => '', 'one space' => ' ', 'blank' => '   ', 'a tab' => "\t", 'an ideographic space' => "\u3000", 'spaces and a tab' => " \t "
+  }.freeze
+  # Any word with a visible character is the CLI's own word and reports as it is, padded, spaced or long alike.
+  WORDS = { '1 character' => 'x', '64 characters' => 'k' * 64, '64 wide characters' => 'あ' * 64, 'padded before' => '  default',
+            'padded after' => 'default ', 'padded on both sides' => ' default ', 'a newline after' => "default\n",
+            'an ideographic space before' => "\u3000default", 'a space inside' => 'de fault', '65 characters' => 'x' * 65,
+            '65 wide characters' => 'あ' * 65 }.freeze
+
+  def build
+    @writes = []
+    @session = KC::Session.new(writer: ->(message) { @writes << JSON.parse(JSON.generate(message)) })
+    @session.start!
+  end
+
+  # Started and confirmed in the asking mode: the console's first mode request answered with default.
+  def confirmed
+    build
+    feed(answer(mode_requests.first.fetch('request_id'), 'default'))
+    assert @session.accepting?, 'fixture: confirmed in the asking mode'
+  end
+
+  # Confirmed in auto: the owner's switch answered with auto and the status agreeing.
+  def in_auto
+    confirmed
+    assert_equal :sent, @session.request_mode('auto')
+    feed(answer(mode_requests.last['request_id'], 'auto'))
+    feed(status('auto'))
+    assert @session.accepting?, 'fixture: confirmed in auto'
+  end
+
+  def feed(line) = @session.handle_line("#{line.is_a?(String) ? line : JSON.generate(line)}\n")
+  def events = JSON.parse(JSON.generate(@session.events_after(0)))
+  def requests(subtype) = @writes.select { |w| w['type'] == 'control_request' && w.dig('request', 'subtype') == subtype }
+  def mode_requests = requests('set_permission_mode')
+  def answer(id, word) = { 'type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => id, 'response' => { 'mode' => word } } }
+  def refusal(id) = { 'type' => 'control_response', 'response' => { 'subtype' => 'error', 'request_id' => id, 'error' => 'refused' } }
+  def init(fields) = { 'type' => 'system', 'subtype' => 'init', 'session_id' => 'r12-session' }.merge(fields)
+  def status(word) = { 'type' => 'system', 'subtype' => 'status', 'status' => nil, 'permissionMode' => word }
+
+  # What one step adds: its events without their number and time, and what the console writes to Claude Code, a request
+  # ID without its random part.
+  def effects
+    events_before, writes_before = events.length, @writes.length
+    yield
+    [events.drop(events_before).map { |e| e.except('seq', 'at') },
+     @writes.drop(writes_before).map { |w| w.key?('request_id') ? w.merge('request_id' => w['request_id'].sub(/-\h{8}\z/, '')) : w }]
+  end
+
+  # N12 and mode_unconfirmed for +target+, in either order, and nothing written.
+  def unconfirmed(target) = [[{ 'kind' => 'mode_unconfirmed', 'target' => target }, { 'kind' => 'notice', 'text' => N12 }], []]
+  def sorted((added, written)) = [added.sort_by(&:inspect), written]
+  def kinds(added) = added.map { |e| e['kind'] }
+
+  def test_a_blank_word_in_an_answer_is_no_report_and_ends_the_request
+    NOT_WORDS.each do |what, word|
+      # The console's own first request, for the asking mode.
+      build
+      got = effects { feed(answer(mode_requests.first['request_id'], word)) }
+      assert_equal unconfirmed('default'), sorted(got), "#{what} (#{word.inspect}) answering the first request: N12 and mode_unconfirmed, no mode"
+      assert_nil @session.mode_word, "#{what}: no mode is reported"
+      refute @session.accepting?, "#{what}: nothing is accepted"
+      # The owner's switch to auto: the request it answers is over, so the owner can choose again.
+      confirmed
+      assert_equal :sent, @session.request_mode('auto')
+      got = effects { feed(answer(mode_requests.last['request_id'], word)) }
+      assert_equal unconfirmed('auto'), sorted(got), "#{what} answering the owner's switch to auto"
+      assert_equal 'default', @session.mode_word, "#{what}: the last word reported stays"
+      assert_equal :sent, @session.request_mode('auto'), "#{what}: the request is over, so the owner can choose again"
+    end
+  end
+
+  def test_a_blank_word_on_the_init_line_takes_the_mismatch_path
+    confirmed
+    without = effects { feed(init({})) }
+    mismatch = without[0].find { |e| e['kind'] == 'mode_mismatch' } or flunk 'fixture: an init line with no word takes the mismatch path'
+    assert_nil mismatch['reported'], 'fixture: and reports no word'
+    NOT_WORDS.each do |what, word|
+      confirmed
+      got = effects { feed(init('permissionMode' => word)) }
+      assert_equal without, got, "#{what} (#{word.inspect}) on init: the path of an init line with no word"
+      assert_empty kinds(got[0]) & ['mode'], "#{what} on init: no mode event"
+      assert_equal 'default', @session.mode_word, "#{what} on init: the last word reported stays"
+      refute @session.accepting?, "#{what} on init: nothing is accepted until a mode is confirmed"
+    end
+  end
+
+  def test_a_blank_word_on_a_status_line_is_ignored
+    NOT_WORDS.each do |what, word|
+      confirmed
+      assert_equal [[], []], effects { feed(status(word)) }, "#{what} (#{word.inspect}) on status: no event and nothing written"
+      assert @session.accepting?, "#{what} on status: the box stays open"
+      assert_equal 'default', @session.mode_word, "#{what} on status"
+    end
+    # While a switch back to asking waits for the status to agree, such a word neither confirms nor mismatches.
+    NOT_WORDS.each do |what, word|
+      in_auto
+      assert_equal :sent, @session.request_mode('ask')
+      feed(answer(mode_requests.last['request_id'], 'default'))
+      refute @session.accepting?, 'fixture: the switch back waits for the status'
+      assert_equal [[], []], effects { feed(status(word)) }, "#{what} on status while the switch back waits"
+      feed(status('default'))
+      assert @session.accepting?, "#{what}: the real status still confirms the switch"
+    end
+  end
+
+  def test_a_word_with_a_visible_character_reports_as_it_is_from_each_source
+    WORDS.each do |what, word|
+      build
+      added, = effects { feed(answer(mode_requests.first['request_id'], word)) }
+      assert_equal [[word, 'echo']], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }, "#{what} in an answer"
+      assert_empty kinds(added) & ['mode_unconfirmed'], "#{what} in an answer: the request is not unconfirmed"
+      refute_includes added.map { |e| e['text'] }, N12, "#{what} in an answer: and it is not N12"
+      { 'init' => ->(w) { init('permissionMode' => w) }, 'status' => ->(w) { status(w) } }.each do |source, line|
+        confirmed
+        added, = effects { feed(line.call(word)) }
+        assert_equal [[word, source]], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }, "#{what} on the #{source} line"
+        assert_equal word, added.find { |e| e['kind'] == 'mode_mismatch' }&.dig('reported'), "#{what} on the #{source} line is reported as it is"
+      end
+    end
+  end
+
+  def test_a_failed_mode_answer_emits_mode_unconfirmed_with_n12_and_a_successful_one_does_not
+    build
+    assert_equal unconfirmed('default'), sorted(effects { feed(refusal(mode_requests.first['request_id'])) }), 'the console\'s first request, refused'
+    confirmed
+    assert_equal :sent, @session.request_mode('auto')
+    assert_equal unconfirmed('auto'), sorted(effects { feed(refusal(mode_requests.last['request_id'])) }), 'the owner\'s switch to auto, refused'
+    confirmed
+    assert_equal :sent, @session.request_mode('auto')
+    bare = { 'type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => mode_requests.last['request_id'] } }
+    assert_equal unconfirmed('auto'), sorted(effects { feed(bare) }), 'the owner\'s switch to auto, a success with no mode word'
+    in_auto
+    assert_equal :sent, @session.request_mode('ask')
+    assert_equal unconfirmed('default'), sorted(effects { feed(refusal(mode_requests.last['request_id'])) }), 'the owner\'s switch to asking, refused'
+    # A success with a mode word is no failure: neither mode_unconfirmed nor N12, whether it is the word asked for or not.
+    { 'the word asked for' => 'auto', 'another word' => 'plan' }.each do |what, word|
+      confirmed
+      assert_equal :sent, @session.request_mode('auto')
+      added, = effects { feed(answer(mode_requests.last['request_id'], word)) }
+      assert_empty kinds(added) & ['mode_unconfirmed'], "answered with #{what}: no mode_unconfirmed"
+      refute_includes added.map { |e| e['text'] }, N12, "answered with #{what}: no N12"
+      assert_equal [[word, 'echo']], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }, "answered with #{what}: its echo"
+    end
+  end
+
+  def test_the_session_says_stopped_for_its_own_stop_and_for_an_exit_and_on_an_exit_emits_child_exited_first
+    # The child exits: child_exited, then stopped.
+    confirmed
+    added, = effects { @session.child_exited(0) }
+    assert_equal ['child_exited', 'accepting'], kinds(added), 'an exit: child_exited first, then accepting'
+    assert_equal({ 'kind' => 'accepting', 'value' => false, 'reason' => 'stopped' }, added.last, 'an exit says stopped')
+    # Its own stop while the child runs: stopped, with no child_exited.
+    confirmed
+    added, = effects { @session.stop!(by: 'page') }
+    assert_includes added, { 'kind' => 'accepting', 'value' => false, 'reason' => 'stopped' }, 'its own stop says stopped'
+    refute_includes kinds(added), 'child_exited', 'while the child still runs'
+    # The child it stopped exits afterwards: child_exited, and stopped is not said again.
+    added, = effects { @session.child_exited(0) }
+    assert_equal ['child_exited'], kinds(added), 'the stopped child\'s exit adds child_exited alone'
+    # After an exit, its own stop adds no accepting event: the page sees no new stopped.
+    confirmed
+    @session.child_exited(0)
+    added, = effects { @session.stop!(by: 'term') }
+    assert_empty kinds(added) & ['accepting'], 'a stop after an exit says nothing new about accepting'
+  end
+
+  # A word that is not text at all (bytes that are not valid UTF-8, which Claude Code's JSON can carry as a lone
+  # surrogate escape) is not one to 64 visible characters either, so it is no report on each path as any other.
+  BROKEN = '"\udc00"' # JSON text: Ruby's parser turns it into bytes that are not valid UTF-8
+
+  def raw(line, word) = JSON.generate(line.call('WORD-PLACEHOLDER')).sub('"WORD-PLACEHOLDER"', word)
+
+  # Written by the fixer, not the test author (2026-11-26): R12 as amended. A word that is not valid UTF-8 keeps the
+  # behaviour test_kairomone_audit_console_unshowable_name.rb pins (reported as a mode that does not ask, then a
+  # mismatch); what R12 adds is that no path raises on it, so the line is never dropped.
+  def test_a_word_that_is_not_valid_utf8_is_reported_as_before_and_no_path_drops_the_line
+    dropped = ->(evs) { evs.any? { |e| e['kind'] == 'notice' && e['text'].to_s.start_with?('The console could not process a line') } }
+    build
+    feed(raw(->(w) { answer(mode_requests.first['request_id'], w) }, BROKEN))
+    refute dropped.call(@session.events_after(0)), 'in an answer: the line is read, not dropped'
+    assert_equal false, @session.events_after(0).select { |e| e['kind'] == 'mode' }.last['asking'], 'in an answer: shown as a mode that does not ask'
+    refute @session.accepting?, 'in an answer: nothing is accepted until a mode is confirmed'
+    confirmed
+    before = @session.last_seq
+    feed(raw(->(w) { init('permissionMode' => w) }, BROKEN))
+    after = @session.events_after(before)
+    refute dropped.call(after), 'on init: the line is read, not dropped'
+    assert(after.any? { |e| e['kind'] == 'mode_mismatch' }, 'on init: a mismatch, as the audit test pins')
+    refute @session.accepting?, 'on init: nothing is accepted until a mode is confirmed'
+    confirmed
+    before = @session.last_seq
+    feed(raw(->(w) { status(w) }, BROKEN))
+    refute dropped.call(@session.events_after(before)), 'on status: the line is read, not dropped'
   end
 end

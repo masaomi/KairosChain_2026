@@ -28,6 +28,10 @@
 # Implementation review round 2 (R11, in force over the earlier rules where
 # they disagree): the sentences of N12, G13, G17, P10 and P11, the L0 hint and
 # the wardrobe caption, and the grounds of G13 and G17 pinned by the guard.
+# Implementation review round 3 (R12, in force over the earlier rules where
+# they disagree): the sentences of P3, P6 and G24 and the policy line, the
+# wait card's first words, and the grounds of P3, P6 and G24 pinned by the
+# guard.
 #
 # Written from the design memo, not from the page it judges. How the page
 # applies the table is driven in assets/test_console_logic.mjs, and how it
@@ -492,6 +496,35 @@ class KairomoneGardenPageTest < Minitest::Test
     guard = fixture.fetch('guard')
     assert_empty R11_SENTENCES.keys - guard.map { |e| e['row'] }, 'every row R11 rewords has the source it rests on pinned'
     %w[G13 G17].each { |id| assert guard.any? { |e| e['row'] == id && e['note'].to_s.include?('R11') }, "#{id}'s ground under R11 is pinned" }
+  end
+
+  # R12 (the memo's last section, "Implementation review round 3 (2026-11-26): R12, the rules added", in force where it
+  # and an earlier rule disagree). A repeat tries; it does not promise: P3 and P6 end with R12's sentences (P3 opens with
+  # R2's sentences and §8's check, P6 with §8's sentences up to its check). A claim is refused, a request may be taken: G24
+  # and the policy line say R12's words where §8 and R11 said 「学習の依頼はすべて断られます」, which nothing says now.
+  # Nothing read is unknown, not none: the wait card's markup says 「未確認」. The sources each reworded row rests on (the
+  # commit needs the run and the cycle's claim; a transplant that still finds no host record stays pending; the request
+  # path queues without reading the policy, which the claim reads) are pinned by the guard.
+  R12_WORDS = '学習の依頼を受け付けても、取りかかる段階ですべて断られます'
+  R12_SENTENCES = {
+    'P3' => '学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。' \
+            '先に、保留中の記録を確かめるよう Claude に頼んでください。そのあと同じ学習の確定をもう一度頼むと、記録を仕上げ直そうとします（学習とその回がまだ続いている場合に限ります）。',
+    'P6' => '知識「{1}」はホストの知識に書かれましたが、ホストの記録帳にはまだ載っていません。この子の側には何も記録していません。' \
+            '先に、保留中の移植を確かめるよう Claude に頼んでください。そのあと同じ移植をもう一度頼むと、仕上げ直そうとします（ホストの記録帳に載らなければ、保留のまま残ります）。',
+    'G24' => "このホストの運用上限の設定ファイルが読めないので、#{R12_WORDS}。設定した人に直してもらってください。"
+  }.freeze
+
+  def test_review_round_three_r12_a_repeat_tries_a_request_may_be_taken_and_nothing_read_is_unknown
+    R12_SENTENCES.each { |id, japanese| assert_equal japanese, sentence(id), "#{id} as R12 gives it" }
+    %w[P3 P6].each { |id| refute_match(/仕上がります/, sentence(id), "#{id} promises nothing") }
+    lead = "このホストの運用上限の設定か、使った回数の記録を読めないため、#{R12_WORDS}"
+    assert_equal 1, script.scan(lead).length, 'the policy line says R12\'s words after R11\'s opening'
+    refute_includes html, '学習の依頼はすべて断られます', 'nothing says that every request is refused'
+    list = markup[%r{<ul\b[^>]*\bid="wait-list"[^>]*>(.*?)</ul>}m, 1] or flunk 'no #wait-list'
+    assert_equal ['未確認'], list.scan(%r{<li\b[^>]*>(.*?)</li>}m).flatten.map { |t| t.gsub(/<[^>]+>/, '').strip },
+                 'the wait card\'s markup says 「未確認」 until the first status answer'
+    guard = fixture.fetch('guard')
+    %w[P3 P6 G24].each { |id| assert guard.any? { |e| e['row'] == id && e['note'].to_s.include?('R12') }, "#{id}'s ground under R12 is pinned" }
   end
 
   # --- the fixture and the stale-table guard -----------------------------------------

@@ -5,7 +5,7 @@
     "Each sample is a message as its author writes it, tail included, with each interpolation filled by a sample value; source names where it is written. row is the row or fallback line whose sentence the page must show for it.",
     "subject is the piece of text the page shows it as: tool_error (the error of a Kairomone tool's success:false body; body holds the body's other fields), refused (the body of a refused card; body holds what the page saw of the refusal (design R1): answered, the permission_answered it received for the card ({decision, by}), absent when it received none, and decided_by_page, the tool_result's flag), failed (the body of a failed card), notice, status_field, reason (a console refusal word; status is the HTTP status it comes with, via is the request it answers), turn (a turn-end subtype), exit (a child exit status).",
     "synthetic: true marks a sample no current site writes as is (the reason is in source).",
-    "guard: for every row whose sentence claims something about writes (the written_pending rows, which are the P rows and F3, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat and of F3's and P3's uncertainty), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. Entries with a note also pin a source the rules of implementation review round 1 rest on (N12, G12, K3, G15, and G24 under R10), or round 2 (G13 and G17 under R11). A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
+    "guard: for every row whose sentence claims something about writes (the written_pending rows, which are the P rows and F3, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat and of F3's and P3's uncertainty), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. Entries with a note also pin a source the rules of implementation review round 1 rest on (N12, G12, K3, G15, and G24 under R10), or round 2 (G13 and G17 under R11), or round 3 (P3, P6 and G24 under R12). A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
   ],
   "samples": [
     {
@@ -1267,6 +1267,39 @@
       "anchor": "(cycles.nil? || live['claims'] < cycles) && (ends.nil? || now < Time.iso8601(ends))",
       "ground": true,
       "note": "the ground for G17 naming no cause (design R11): admissible? is false when the run's cycles are used or its end time has passed, and the run may still be live",
+      "count": 1
+    },
+    {
+      "row": "P3",
+      "anchor": "live = step!(state, run_id, token)\n        claim = live_claim!(state, claim_token)",
+      "ground": true,
+      "note": "design R12: the ground for P3's repeat trying, not promising: Autonomy#commit needs the live run and then the cycle's live claim (autonomy.rb:254-255), so asking again completes the record only while both remain",
+      "count": 1
+    },
+    {
+      "row": "P3",
+      "anchor": "raise Error, 'Missing, stale or invalid claim'",
+      "ground": true,
+      "note": "design R12: the claim the commit needs is refused once it is missing, stale or invalid (autonomy.rb:638)",
+      "count": 1
+    },
+    {
+      "row": "P6",
+      "anchor": "next { success: false, pending: true, entry: id, host_name: host_name",
+      "ground": true,
+      "note": "design R12: the ground for P6's repeat trying, not promising: a transplant asked again that still finds no host record returns pending again (transplant.rb:97-98)",
+      "count": 1
+    },
+    {
+      "row": "G24",
+      "anchor": "state['queue'] = proposal.merge('run_id' => run_id)",
+      "note": "design R12: the request path queues a learning request without reading the operator policy (autonomy.rb:168), so the policy line and G24 say a request may be taken",
+      "count": 1
+    },
+    {
+      "row": "G24",
+      "anchor": ".admit!",
+      "note": "design R12: the operator policy is admitted only where a claim is taken (autonomy.rb:205), and there every claim is refused; a new site that admits it, in the request path or elsewhere, changes the count",
       "count": 1
     }
   ]

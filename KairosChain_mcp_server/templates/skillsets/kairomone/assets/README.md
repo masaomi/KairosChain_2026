@@ -274,7 +274,7 @@ reason}`, `owner_message {text}`, `assistant_text {text}`, `tool_use
 tool_name, display_name, description, input, exact}`, `permission_answered {request_id,
 decision, by}`, `tool_result {tool_use_id, is_error, content, decision,
 decision_source, decided_by_page}`, `foreign_turn {text, origin}`, `turn_end
-{subtype, is_error}`, `mode_mismatch {expected, reported}`, `child_exited
+{subtype, is_error}`, `mode_mismatch {expected, reported}`, `mode_unconfirmed {target}` (Claude Code's answer to a mode change was not a success or carried no mode word; the page forgets the request), `child_exited
 {status}`, `notice {text}`.
 
 Values the page should expect:

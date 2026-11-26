@@ -504,7 +504,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       <section class="card panel" id="sec-wait" aria-labelledby="wait-title">
         <h2 id="wait-title" tabindex="-1">待っている案</h2>
         <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。ボタンは、その案を見せてと頼む文を入力欄に置くだけです。案を受け入れるかどうかは、あなたが自分の言葉で打ちます。</p>
-        <ul id="wait-list" class="wait-list"><li>待っている案はありません</li></ul>
+        <ul id="wait-list" class="wait-list"><li>未確認</li></ul>
       </section>
       <section class="card" id="sec-learn" aria-labelledby="learn-title">
         <h2 id="learn-title" tabindex="-1">学習</h2>
@@ -728,10 +728,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   var PLAIN = [
     ["P1","text","^The ledger record could not be confirmed; nothing that depends on it was done$","written_pending","記録帳に書いたはずの記録を、読み直して確かめられませんでした。そのあとの作業はしていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
     ["P2","text","^The end of L1 body history may or may not be on the Kairomone's ledger","written_pending","記録帳への書き込みが届いたかどうか分かりません。ほかには何も書いていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
-    ["P3","text","^Canonical L1 write\\/ledger verification failed; inspect pending state$","written_pending","学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。先に、保留中の記録を確かめるよう Claude に頼んでください。学習が続いている間なら、そのあと同じ学習の確定をもう一度頼むと記録が仕上がります。"],
+    ["P3","text","^Canonical L1 write\\/ledger verification failed; inspect pending state$","written_pending","学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。先に、保留中の記録を確かめるよう Claude に頼んでください。そのあと同じ学習の確定をもう一度頼むと、記録を仕上げ直そうとします（学習とその回がまだ続いている場合に限ります）。"],
     ["P4","text","^Content may be present, but its canonical ledger record could not be verified","written_pending","中身は書かれたかもしれませんが、記録帳の記録を確かめられませんでした。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
     ["P5","text","^Existing content has no matching verified ledger record$","written_pending","同じ中身はもうありますが、記録帳にそれと合う記録がありません。「保留中の記録」を見てください。"],
-    ["P6","text","^Pending: (\\S+) is written to the host L1 but the host chain does not show its record","written_pending","知識「{1}」はホストの知識に書かれましたが、ホストの記録帳にはまだ載っていません。この子の側には何も記録していません。先に、保留中の移植を確かめるよう Claude に頼んでください。そのあと同じ移植をもう一度頼むと仕上がります。"],
+    ["P6","text","^Pending: (\\S+) is written to the host L1 but the host chain does not show its record","written_pending","知識「{1}」はホストの知識に書かれましたが、ホストの記録帳にはまだ載っていません。この子の側には何も記録していません。先に、保留中の移植を確かめるよう Claude に頼んでください。そのあと同じ移植をもう一度頼むと、仕上げ直そうとします（ホストの記録帳に載らなければ、保留のまま残ります）。"],
     ["P7","text","^The host refused the entry: (.+); the transplant stays pending$","written_pending","ホストが知識の受け取りを断りました。移植は「保留」のまま残っています。理由は原文を見てください。もう一度頼む前に、保留中の移植がどうなっているか確かめるよう Claude に頼んでください。"],
     ["P8","text","^Cannot complete the knowledge record: the ledger is (\\w+)$","written_pending","知識のファイルは書かれていますが、記録帳が{S1}ので記録を仕上げられません。「記録の状態」を見てください。","record"],
     ["P9","text","^This KairosChain core cannot complete an existing entry's record","written_pending","書かれた知識の記録を仕上げる機能が、このホストの KairosChain にありません。知識は記録なしで残っています。「記録の状態」を見てください。","record"],
@@ -808,7 +808,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     ["G17","text","^No further cycle can be admitted in this run$","refusal","この学習では、これ以上の回を始められません。"],
     ["G18","text","^No room for this cycle","refusal","知識か観察のどちらかが上限の 1,000 件に達したので、これ以上は学習できません。"],
     ["G23","text","^The operator policy admits (\\S+) claims per (\\S+) on this host; (\\S+) are used$","refusal","このホストの運用上限（{W2}{1} 回まで）に達しています（使った回数 {3}）。学習は始まりません。"],
-    ["G24","text","^The operator policy file is present but .*; every claim is refused$","fault","このホストの運用上限の設定ファイルが読めないので、学習の依頼はすべて断られます。設定した人に直してもらってください。"],
+    ["G24","text","^The operator policy file is present but .*; every claim is refused$","fault","このホストの運用上限の設定ファイルが読めないので、学習の依頼を受け付けても、取りかかる段階ですべて断られます。設定した人に直してもらってください。"],
     ["G15","text","^((The operator policy|The host claim counter) .+)\\. Run (\\S+) has ended\\.$","other","決まりにより、学習 {3} は終わりました。理由は原文を見てください。"],
     ["N30","text","^A growth cycle of this Kairomone is being carried out; a lean is changed only","refusal","いま学習を 1 回実行中なので、傾きは変えられません（消すことだけはすぐできます）。終わってから頼み直してください。"],
     ["M3","text","^Memory consent is off or stale$","refusal","会話の記憶がオフか、記憶してよいという同意が古くなっています。保存していません。"],
@@ -848,7 +848,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   });
 
   var state = {
-    session: null, lost: false, ended: false, stopping: false, stopAcked: false, polling: false, after: 0,
+    session: null, lost: false, ended: false, stopping: false, stopAcked: false, consoleStopping: false, polling: false, after: 0,
     accepting: false, acceptReason: 'connecting', childExited: false, sending: false, turnOpen: false, reachable: true,
     modeKnown: false, modeWord: null, modeSource: null, modeAt: null, modeRequest: null, modeBusy: false,
     sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null,
@@ -1066,7 +1066,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       }).catch(function () {
         if (timer) clearTimeout(timer);
         if (state.lost) { state.polling = false; return; }
-        if ((state.stopping && state.stopAcked) || state.acceptReason === 'stopped') { state.polling = false; finishStopped(); return; }
+        if ((state.stopping && state.stopAcked) || state.consoleStopping) { state.polling = false; finishStopped(); return; }
         setConn('retry');
         // Nothing is known of the reply while the console cannot be reached: the strip does not claim one.
         state.reachable = false;
@@ -1108,6 +1108,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     ['foreign_turn', handleForeignTurn],
     ['turn_end', handleTurnEnd],
     ['mode_mismatch', handleModeMismatch],
+    ['mode_unconfirmed', handleModeUnconfirmed],
     ['child_exited', handleChildExited],
     ['notice', addNotice]
   ]);
@@ -1332,6 +1333,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var was = state.accepting;
     state.accepting = ev.value === true;
     state.acceptReason = state.accepting ? null : (typeof ev.reason === 'string' && ev.reason ? ev.reason : show(ev.reason));
+    // The session says 'stopped' for its own stop and for a child that exited (it emits child_exited first then).
+    // Only a 'stopped' that arrives while the child still runs says the console is stopping.
+    if (state.acceptReason === 'stopped' && !state.childExited) state.consoleStopping = true;
     if (state.accepting || state.acceptReason === 'stopped' || state.acceptReason === 'child_exited') state.turnOpen = false;
     else if (state.acceptReason === 'turn_in_progress') state.turnOpen = true;
     if (state.accepting && !was) setSendMsg('');
@@ -1584,6 +1588,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     addAlert('このコンソール以外から届いた会話です。コンソールは応答を中断しました。', show(ev.text),
       ev.origin === undefined || ev.origin === null ? '出所の記載はありません。' : '出所: ' + show(ev.origin), ev.at);
   }
+  // The console could not confirm the switch it asked for (N12 says so): the request is over, and the switch
+  // shows the last reported mode again, so the next press asks for the mode the owner chose.
+  function handleModeUnconfirmed() {
+    state.modeRequest = null;
+    setModeNote('');
+    renderMode();
+    refreshControls();
+  }
   function handleModeMismatch(ev) {
     addAlert('モードが食い違ったため、コンソールは応答を中断しました。',
       'コンソールが確認したモード: ' + show(ev.expected) + '\nClaude Code が報告したモード: ' + show(ev.reported), null, ev.at);
@@ -1704,12 +1716,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     setSendMsg('停止を送っています…');
     refreshControls();
     api('POST', '/stop', {}).then(function (res) {
+      // An answer that comes after the page ended changes nothing it shows.
+      if (state.ended) return;
       if (res.status === 202) { state.stopAcked = true; setSendMsg('停止を送りました。コンソールが終わるのを待っています…'); return; }
       if (res.status === 403) return;
       state.stopping = false;
       setSendMsg(refusal('停止できませんでした', '停止の頼みがどうなったか分かりません', res));
       refreshControls();
     }, function () {
+      if (state.ended) return;
       // No answer: the console may or may not have taken the stop, so the page does not end here; it says so,
       // and Stop stays available. The page ends when the console says it stops, or after it answered 202.
       state.stopping = false;
@@ -2542,7 +2557,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (policy.declared !== true) return;
     if (policy.readable === false) {
       var why = str(policy.error), hit = why ? plainHit(why, ['text']) : null;
-      node.textContent = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼はすべて断られます' +
+      node.textContent = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼を受け付けても、取りかかる段階ですべて断られます' +
         (hit ? '。' + hit.text + '（' + why + '）' : (why ? '（' + why + '）' : '') + '。');
     } else if (Number.isSafeInteger(policy.max_claims)) {
       node.textContent = 'このホストの運用上限: ' + (has(WINDOW_WORDS, policy.window) ? WINDOW_WORDS[policy.window] : show(policy.window) + ' ') +

@@ -369,6 +369,7 @@ module Kairomone
           @confirmed = nil
           record('mode_refused', 'target' => request['target'])
           notice('Claude Code did not confirm the mode change; choose the mode again.')
+          emit('mode_unconfirmed', 'target' => request['target'])
           return
         end
         report_mode(word, 'echo')
@@ -385,8 +386,17 @@ module Kairomone
         end
       end
 
-      # A mode word is a non-empty string; anything else is no report of a mode.
-      def mode_word?(word) = word.is_a?(String) && !word.empty?
+      # A mode word has at least one visible character: an empty or blank string (spaces, tabs, an ideographic
+      # space) is no report of a mode. Any other word is the CLI's own word and is reported as it is, as before; one
+      # that is not the asking word is shown as not asking and taken as a mismatch (the markup case of
+      # test_console_browser.mjs pins a long word with spaces). A string that is not valid UTF-8 is reported as
+      # before too (test_kairomone_audit_console_unshowable_name.rb pins it) and is never matched, which would raise.
+      def mode_word?(word)
+        return false unless word.is_a?(String)
+        return true unless word.valid_encoding?
+
+        word.match?(/[[:graph:]]/)
+      end
 
       def report_mode(word, source)
         emit('mode', 'word' => word, 'asking' => word == ASKING_WORD, 'source' => source)

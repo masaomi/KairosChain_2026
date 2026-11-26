@@ -2062,3 +2062,201 @@ test('an empty mode word in Claude Code\'s first answer reports no mode, N12 nam
     await assertCleanPage(page, rec, con.origin);
   });
 });
+
+// --- implementation review round 3 (design memo, last section "Implementation review round 3 (2026-11-26): R12, the
+// rules added", read with Inv 8) ---
+// Written from those rules, not from the page.
+
+// Inv 8 with R12's question: a display name of 256 bytes together with an accepted drawing whose form is 80 bytes of
+// wide characters (art.rb:15 caps a form at 80 bytes, and #st-form has no line cap), one drawing waiting. The form is
+// the longest an 80-byte form of wide characters can be: 24 of three bytes and 2 of four, 26 characters.
+const FORM80 = '苔むす庭で春の灯りを守る小さな狐の姿になりました𠮷𩸽';
+// Makes the host's one Kairomone under the display name held in a file, proposes a drawing with the form held in a
+// second file and accepts it, then leaves one more drawing waiting. A drawing waits only when it answers a later
+// milestone than the one shown, so the level is raised to 10 (by distinct L1 entries, as SETUP_RB does) first.
+const ACCEPTED_FORM_RB = String.raw`
+core, pkg, data, name_file, form_file = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+name = File.read(name_file, encoding: 'UTF-8')
+form = File.read(form_file, encoding: 'UTF-8')
+Kairomone::Instance.new(host_root: data, bind: false).init(kairomone_id: 'console_dot', display_name: name)
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+abort("fixture: the name kept is #{store.name.bytesize} bytes, not the #{name.bytesize} given") unless store.name == name
+drawn = store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'The accepted drawing'), form: form)
+abort("fixture: the form kept is #{drawn[:form].bytesize} bytes, not the #{form.bytesize} given") unless drawn[:form] == form
+store.accept_art(proposal: drawn[:proposal])
+n = 0
+n += 1 while store.progression_status[:level] < 10 && store.create_knowledge(id: "seed_#{n}", title: "Seed #{n}", content: "Distinct seed #{n}")
+abort("fixture: level 10 not reached") if store.progression_status[:level] < 10
+store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'A waiting drawing'), form: 'A small round fox')
+`;
+
+test('R12, Inv 8: a display name of 256 bytes and an accepted drawing whose form is 80 bytes of wide characters, one drawing waiting: what waits is said inside the first screen at every phone size', { timeout: 300000 }, async () => {
+  assert.equal(Buffer.byteLength(FORM80, 'utf8'), 80, 'fixture: the form is exactly 80 bytes');
+  assert.equal([...FORM80].length, 26, 'fixture: of 26 characters');
+  assert.ok([...FORM80].every((c) => /[぀-ヿ一-鿿\u{20000}-\u{2fa1f}]/u.test(c)), 'fixture: every one of them wide (kana and CJK ideographs)');
+  const measured = [];
+  for (const [label, name] of LONG_NAMES) {
+    const prepare = async (host) => {
+      const nameFile = path.join(host.root, 'name.txt');
+      const formFile = path.join(host.root, 'form.txt');
+      await fs.writeFile(nameFile, name);
+      await fs.writeFile(formFile, FORM80);
+      await rubyStep(host, 'accepted_form.rb', ACCEPTED_FORM_RB, [nameFile, formFile]);
+    };
+    await withConsole({ init: false, prepare }, async ({ con, context }) => {
+      const { page, rec } = await openPage(context, null);
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto(con.url);
+      await waitBoxOpen(page);
+      await waitFor('the status', async () => (await page.locator('#kairomone-id').textContent()) === 'console_dot');
+      await waitFor('the waiting note', () => page.evaluate(() => !document.getElementById('wait-note').hidden));
+      await waitFor('the accepted drawing\'s form', async () => (await page.locator('#st-form').textContent()) === `いまの姿: ${FORM80}`);
+      for (const [width, height] of PHONES) {
+        assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await painted(page);
+        const at = await page.evaluate(() => {
+          const box = (id) => {
+            const r = document.getElementById(id).getBoundingClientRect();
+            return { top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, height: Math.round(r.height * 10) / 10 };
+          };
+          const note = document.getElementById('wait-note');
+          return { note: box('wait-note'), noteShown: !note.hidden, said: note.textContent, form: box('st-form'), name: box('st-name'), screen: innerHeight };
+        });
+        measured.push({ label, size: `${width}x${height}`, ...at });
+        assert.equal(await noSideways(page), true, `no sideways scroll with the ${label} name and the long form at ${width}x${height}`);
+      }
+      await assertCleanPage(page, rec, con.origin);
+    });
+  }
+  for (const m of measured) {
+    assert.ok(m.noteShown && m.note.height > 0 && m.note.top >= 0 && m.note.bottom <= m.screen,
+      `what waits is said in the first screen with the ${m.label} name and the 80-byte form at ${m.size}: ${JSON.stringify(m)}`);
+    assert.equal(m.said, '返事を待っている案があります：絵 1', `the note counts the one drawing waiting at ${m.size}`);
+  }
+});
+
+// R12: nothing read is unknown, not none. The wait card's markup says 「未確認」 until the first status answer: while
+// that answer is held back, and on a page whose session exchange fails (a spent bootstrap, an exchange cut off), which
+// never reads a status.
+test('R12: the wait card says 「未確認」 before the first status answer, and on a page whose session exchange fails', { timeout: 150000 }, async () => {
+  const items = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#wait-list > li')).map((li) => li.textContent));
+  const statusReads = (rec) => rec.requests.filter((r) => new URL(r.url).pathname === '/status');
+  await withConsole({}, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    const held = [];
+    let holding = true;
+    await page.route((url) => url.pathname === '/status', (route) => (holding ? held.push(route) : route.continue()));
+    await page.goto(con.url);
+    await waitFor('the first status request', () => held.length > 0);
+    assert.ok(rec.requests.some((r) => r.method === 'POST' && new URL(r.url).pathname === '/session'), 'fixture: the bootstrap was exchanged');
+    assert.deepEqual(await items(page), ['未確認'], 'before the first status answer the wait card says 「未確認」, and only that');
+    holding = false;
+    for (const route of held) await route.continue();
+    await waitFor('the first status answer', async () => !(await items(page)).includes('未確認'));
+    const others = [];
+    try {
+      // The same address again: its bootstrap is spent, so the console refuses the exchange.
+      const second = await newContext([con.origin]);
+      others.push(second);
+      const spent = await openPage(second, con.url);
+      await waitFor('the gate for a spent address', () => spent.page.locator('#gate').isVisible());
+      assert.match(await spent.page.locator('#gate').textContent(), /もう使えません/, 'fixture: the exchange was refused');
+      await sleep(500);
+      assert.deepEqual(statusReads(spent.rec), [], 'fixture: no status is read');
+      assert.deepEqual(await items(spent.page), ['未確認'], 'a refused exchange: the wait card says 「未確認」');
+      // An exchange that never reaches the console.
+      const third = await newContext([con.origin]);
+      others.push(third);
+      const cut = await openPage(third, null);
+      await cut.page.route((url) => url.pathname === '/session', (route) => route.abort('failed'));
+      await cut.page.goto(con.url);
+      await waitFor('the gate for an unreachable console', () => cut.page.locator('#gate').isVisible());
+      assert.match(await cut.page.locator('#gate').textContent(), /接続できません/, 'fixture: the exchange got no answer');
+      await sleep(500);
+      assert.deepEqual(statusReads(cut.rec), [], 'fixture: no status is read');
+      assert.deepEqual(await items(cut.page), ['未確認'], 'an exchange cut off: the wait card says 「未確認」');
+    } finally {
+      for (const other of others) await other.close().catch(() => {});
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R12: a mode request the console could not confirm is over for the page too. The fake refuses its second mode answer
+// (the owner's switch to auto): the console says N12 and mode_unconfirmed, the switch shows the last reported mode, the
+// mode note is cleared, and the next press asks for auto again.
+test('R12: a switch Claude Code does not confirm is over for the page: the switch shows the last reported mode, the note is cleared, and the next press asks for the same mode', { timeout: 150000 }, async () => {
+  const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
+  await withConsole({ prepare: (host) => setFlag(host, 'echo_error_2') }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBadge(page, ASKING);
+    await waitBoxOpen(page);
+    rec.answers.push('accept');
+    await page.click('#auto-switch');
+    await page.locator('#log li.notice', { hasText: N12 }).waitFor({ state: 'attached', timeout: 20000 });
+    const switchShown = () => page.evaluate(() => {
+      const box = document.getElementById('auto-switch');
+      const note = document.getElementById('mode-note');
+      return { checked: box.checked, disabled: box.disabled, note: note.textContent, noteHidden: note.hidden };
+    });
+    await waitFor('the switch to show the last reported mode', async () => (await switchShown()).checked === false, { timeout: 5000 }).catch(() => null);
+    assert.deepEqual(await switchShown(), { checked: false, disabled: false, note: '', noteHidden: true },
+                     'the switch shows the asking mode last reported, can be pressed, and the note is cleared');
+    assert.equal((await badge(page)).text, ASKING, 'the badge still shows the last reported mode');
+    assert.deepEqual(await modeRequests(host), ['manual', 'auto'], 'fixture: the console asked for the asking mode, then for auto');
+    rec.answers.push('accept');
+    await page.click('#auto-switch');
+    await waitFor('the next mode request', async () => (await modeRequests(host)).length === 3);
+    assert.deepEqual(await modeRequests(host), ['manual', 'auto', 'auto'], 'the next press asks for auto again');
+    await waitBadge(page, '確認なし（auto）');
+    assert.deepEqual((await logTexts(page)).filter((t) => t.includes('知らない種類の出来事')), [], 'mode_unconfirmed is an event the page knows');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R12: only the console's own stop ends the page. When Claude Code exits, the session emits child_exited and then says
+// stopped; the console runs on. A console then stopped from its terminal sends no new accepting event, so the page says
+// it is reconnecting and Stop stays available; the page's own stop, answered with 202, still ends the page.
+test('R12: after Claude Code exits, a console stopped from its terminal leaves the page reconnecting with Stop available, and the page\'s own stop answered 202 still ends it', { timeout: 240000 }, async () => {
+  const RETRY = 'コンソールに再接続しています…';
+  const ENDED = 'コンソールは停止しました';
+  const exitChild = async (page, host) => {
+    const started = (await fs.readdir(host.reports)).filter((f) => /^started-\d+\.json$/.test(f));
+    assert.equal(started.length, 1, 'fixture: one fake child runs');
+    const { pid } = JSON.parse(await fs.readFile(path.join(host.reports, started[0]), 'utf8'));
+    process.kill(pid, 'SIGTERM'); // the fake ends cleanly on TERM, as Claude Code would exit on its own
+    await waitFor('the page to show the exit', async () => (await logTexts(page)).some((t) => t.includes('Claude Code が終了しました（終了の状態: 0）。')), { timeout: 20000 });
+    await waitFor('the reason line', async () => (await page.locator('#reason').textContent()) === 'Claude Code は終了しています。');
+    assert.notEqual(await page.locator('#conn').textContent(), ENDED, 'the exit itself does not end the page');
+  };
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await exitChild(page, host);
+    assert.equal(con.alive(), true, 'fixture: the console runs on after the exit');
+    await stopConsole(con);
+    assert.equal(con.alive(), false, 'fixture: the console was stopped from its terminal');
+    await waitFor('the page to lose the console', async () => (await page.locator('#conn').textContent()) === RETRY, { timeout: 20000 });
+    await sleep(2500); // time for a wrong ending to show
+    assert.equal(await page.locator('#conn').textContent(), RETRY, 'a lost connection, not an end');
+    assert.equal(await page.locator('#gate').isVisible(), false, 'the gate does not say that the console stopped');
+    assert.equal(await page.locator('#stop').isDisabled(), false, 'Stop stays available');
+    await assertCleanPage(page, rec, con.origin);
+  });
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await exitChild(page, host);
+    rec.answers.push('accept');
+    await page.click('#stop');
+    await waitFor('the console to end', () => !con.alive(), { timeout: 30000 });
+    await waitFor('the page to report the end', async () => (await page.locator('#conn').textContent()) === ENDED, { timeout: 20000 });
+    assert.equal(await page.locator('#gate').isVisible(), true, 'and the gate says so');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});

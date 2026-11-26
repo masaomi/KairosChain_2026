@@ -93,7 +93,8 @@ const walkMarkup = (n) => (n.children || []).flatMap((c) => (c.tag ? [c, ...walk
 // The new elements the script finds: by id, and the jump buttons by class. The L0 hint's words are the markup's
 // (R11), so the stand-in takes that element from the markup too.
 const GRAFTED_IDS = ['figure', 'st-stages', 'st-now', 'wait-note', 'wardrobe', 'st-l0-hint'];
-function graftMarkup(doc, body) {
+// extra: more ids a case takes from the markup (R12: the wait card's first words are the markup's).
+function graftMarkup(doc, body, extra = []) {
   const all = walkMarkup(MARKUP);
   const make = (src) => {
     const n = new Node(doc, src.tag);
@@ -117,7 +118,7 @@ function graftMarkup(doc, body) {
   };
   const taken = new Set();
   const mark = (src) => { taken.add(src); walkMarkup(src).forEach((c) => taken.add(c)); };
-  for (const id of GRAFTED_IDS) {
+  for (const id of [...GRAFTED_IDS, ...extra]) {
     const src = all.find((n) => n.attrs.id === id);
     if (src) { mark(src); body.appendChild(make(src)); }
   }
@@ -139,8 +140,9 @@ function storageFor(seed) {
 }
 
 // options.reload: the tab is reloaded, so the address has no bootstrap and the tab's storage holds the session the
-// page kept; options.bootstrap 'spent': the console refuses the address's bootstrap; options.confirm: the answer
-// window.confirm gives.
+// page kept; options.bootstrap 'spent': the console refuses the address's bootstrap, 'unreachable': the exchange gets
+// no answer (its fetch rejects), 'none': the address carries no bootstrap; options.confirm: the answer window.confirm
+// gives; options.graft: more ids the stand-in takes from the markup.
 function page(options = {}) {
   const doc = { byId: {}, title: '', activeElement: null };
   const body = new Node(doc, 'body');
@@ -150,7 +152,7 @@ function page(options = {}) {
   doc.createElement = (tag) => new Node(doc, tag);
   doc.createTextNode = (text) => new Node(doc, '#text', text);
   doc.querySelectorAll = (sel) => body.querySelectorAll(sel);
-  graftMarkup(doc, body);
+  graftMarkup(doc, body, options.graft || []);
   // The markup the script finds by class or inside fieldsets.
   for (const key of ['status', 'recent', 'learn', 'backup']) {
     const b = body.appendChild(new Node(doc, 'button'));
@@ -165,6 +167,7 @@ function page(options = {}) {
   const polls = [];
   const answer = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data), json: async () => data });
   const fetch = (url, init = {}) => {
+    if (url === '/session' && options.bootstrap === 'unreachable') return Promise.reject(new TypeError('Failed to fetch'));
     if (url === '/session') return Promise.resolve(options.bootstrap === 'spent' ? answer(403, { error: 'forbidden' }) : answer(200, { session: SESSION }));
     // A poll is answered with events (emit) or fails (failPoll): its fetch rejects, as a browser's does when the
     // console is gone (R11).
@@ -197,7 +200,7 @@ function page(options = {}) {
   const storage = storageFor(options.reload ? { 'kairomone-console-session': SESSION, ...(options.storage || {}) } : options.storage);
   const context = {
     document: doc, fetch, setTimeout, clearTimeout, TextEncoder, AbortController, console, performance,
-    location: { hash: options.reload ? '' : `#${TOKEN}`, pathname: '/', search: '', reload() {} },
+    location: { hash: options.reload || options.bootstrap === 'none' ? '' : `#${TOKEN}`, pathname: '/', search: '', reload() {} },
     history: { replaceState() {} },
     sessionStorage: storage,
     window: { addEventListener() {}, confirm: () => options.confirm === true }
@@ -1385,14 +1388,15 @@ const WAITS = {
 // block) is written_pending and keeps its record jump; a tool error whose flags show a pending write still takes only
 // a P row's sentence, so F3's text with them gets P0; P3 and P11 say only what their source knows. R7: the
 // written_pending tag's class is check, never pending (the held permission box's class). P11's sentence is R11's, which
-// is in force over R2's (it no longer says the observation was written).
+// is in force over R2's (it no longer says the observation was written). P3's last sentence is R12's, which is in force
+// over the repeat R2 kept unchanged from §8 (a repeat tries; it does not promise); R2's opening and check stay.
 {
   const p = await opened(undefined, { server: 'kairos-chain' });
   const sample = (row, part = '') => SAMPLES.find((s) => s.subject === 'tool_error' && s.row === row && s.text.includes(part)).text;
   const SAYS = {
     F3: '記録帳への書き込みがうまくいきませんでした。記録が残ったかどうかは分かりません。それに続く作業はしていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。',
     P3: '学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。' +
-        '先に、保留中の記録を確かめるよう Claude に頼んでください。学習が続いている間なら、そのあと同じ学習の確定をもう一度頼むと記録が仕上がります。',
+        '先に、保留中の記録を確かめるよう Claude に頼んでください。そのあと同じ学習の確定をもう一度頼むと、記録を仕上げ直そうとします（学習とその回がまだ続いている場合に限ります）。',
     P11: '観察の書き込みを、読み直して確かめられませんでした。「保存された観察」を見てください。',
     P0: '書き込みはされたかもしれませんが、記録帳で確かめられていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。'
   };
@@ -1737,10 +1741,11 @@ const WAITS = {
 // R10: G24 is anchored at its end, so it is said for the operator policy file's own two refusals (policy.rb:84, with no
 // error in parentheses, and :90, with one) and not for their claim-time form, which adds ". Run <id> has ended."
 // (autonomy.rb:205-208) and reaches G15, which says the run ended and names it. The status says the plain refusal as
-// the policy's error (autonomy.rb:812), and G24 is said there too.
+// the policy's error (autonomy.rb:812), and G24 is said there too. G24's sentence is R12's, which is in force over
+// §8's (a request may be taken; every claim is refused).
 {
   const RUN = 'run_20261125T100000Z_0a1b2c3d';
-  const G24 = 'このホストの運用上限の設定ファイルが読めないので、学習の依頼はすべて断られます。設定した人に直してもらってください。';
+  const G24 = 'このホストの運用上限の設定ファイルが読めないので、学習の依頼を受け付けても、取りかかる段階ですべて断られます。設定した人に直してもらってください。';
   const G15 = `決まりにより、学習 ${RUN} は終わりました。理由は原文を見てください。`;
   const refusals = ['The operator policy file is present but not readable as {max_claims, window: month|lifetime}; every claim is refused',
                     'The operator policy file is present but unreadable (unexpected token at \'{\'); every claim is refused'];
@@ -2079,7 +2084,8 @@ const stopPosts = (p) => p.requests.filter((r) => r.url === '/stop');
   await refreshTo(p, l0('unchanged'));
   assert.deepEqual([p.$('st-l0').textContent, hint.hidden], ['変化なし', true], 'unchanged: no hint');
 
-  const LEAD = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼はすべて断られます';
+  // The opening is R11's; what follows it is R12's, which is in force over R11's 「学習の依頼はすべて断られます」.
+  const LEAD = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼を受け付けても、取りかかる段階ですべて断られます';
   const withPolicy = (policy) => ({ ...base, status: { ...base.status, autonomy: { ...base.status.autonomy, policy } } });
   const settings = SAMPLES.filter((s) => s.row === 'G24').map((s) => s.text);
   assert.equal(settings.length, 2, 'fixture: the policy file\'s two refusals');
@@ -2120,4 +2126,236 @@ const stopPosts = (p) => p.requests.filter((r) => r.url === '/stop');
   assert.ok(caption.includes('絵の案を受け入れると'), `the caption says 「絵の案を受け入れると」 (${caption})`);
   assert.ok(!caption.includes('自分の絵を受け入れると'), 'not 「自分の絵を受け入れると」, which leaves a received drawing out');
   console.log('PASS: R11: the interrupt with no answer says to look at the conversation, and the wardrobe caption says 「絵の案を受け入れると」');
+}
+
+// ---------------------------------------------------------------------------
+// Implementation review round 3 (the memo's last section, "Implementation review round 3 (2026-11-26): R12, the rules
+// added"; where R12 and an earlier rule disagree, R12 is in force): the stop, the mode word, and what the page has not
+// read. Each case is written from the memo's R12 bullets. Where R12 quotes only the part of a sentence it changes, the
+// rest is the earlier rule's: P3 opens with R2's sentences and §8's check, P6 with §8's sentences up to its check, G24
+// is §8's with R12's words in place of 「学習の依頼はすべて断られます」, and the policy line keeps R11's opening.
+
+const STOPPED = { kind: 'accepting', value: false, reason: 'stopped' };
+const EXITED = { kind: 'child_exited', status: 0 };
+
+// R12: only the console's own stop ends the page. A stopped that arrives while the child still runs (no child_exited
+// seen yet) is the console stopping; only that, or the page's own stop answered with 202, lets a failed poll end the
+// page. On an exit the session emits child_exited first and then stopped: after a child exit a failed poll is a lost
+// connection, and Stop stays available.
+{
+  // The console stops while the child runs: stopped with no child_exited seen, then a failing poll.
+  const a = await opened();
+  await a.emit(STOPPED);
+  notEnded(a, 'stopped with no child_exited seen, before any poll fails');
+  await a.failPoll();
+  hasEnded(a, 'stopped with no child_exited seen, then a failing poll');
+
+  // The console's usual stop: stopped while the child runs, then the child it ended exits, then a failing poll.
+  const b = await opened();
+  await b.emit(STOPPED);
+  await b.emit(EXITED);
+  await b.failPoll();
+  hasEnded(b, 'stopped while the child ran, then child_exited, then a failing poll');
+
+  // The child exits: child_exited, then stopped, as the session emits them, in one answer or two; then a failing poll.
+  for (const [what, batches] of [['in one answer', [[EXITED, STOPPED]]], ['in two answers', [[EXITED], [STOPPED]]]]) {
+    const c = await opened(undefined, { confirm: true });
+    for (const batch of batches) await c.emit(...batch);
+    await c.failPoll();
+    notEnded(c, `child_exited, then stopped ${what}, then a failing poll`);
+    lostConnection(c, `child_exited, then stopped ${what}, then a failing poll`);
+    assert.equal(c.$('stop').disabled, false, `child_exited, then stopped ${what}: Stop stays available`);
+    await sleep(1100); // the page polls again a second after a failed poll
+    await c.emit({ kind: 'notice', text: 'Claude Code: still listening after the exit' });
+    assert.ok(c.$('log').querySelectorAll('li.notice').some((li) => li.textContent.includes('still listening after the exit')),
+              `child_exited, then stopped ${what}: the page goes on polling and takes the next events`);
+    // After the exit, the page's own stop answered with 202 still ends the page, once a poll fails.
+    c.$('stop').fire('click');
+    await sleep(10);
+    assert.equal(stopPosts(c).length, 1, `${what}: Stop posts its request after the child exit`);
+    stopPosts(c)[0].resolve({ accepted: true }, 202);
+    await sleep(10);
+    notEnded(c, `${what}: the page's own stop answered with 202 after the child exit, before any poll fails`);
+    await c.failPoll();
+    hasEnded(c, `${what}: the page's own stop answered with 202 after the child exit, then a failing poll`);
+  }
+
+  // The page's own stop answered with 202 while the child runs, then a failing poll.
+  const d = await opened(undefined, { confirm: true });
+  d.$('stop').fire('click');
+  await sleep(10);
+  stopPosts(d)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  notEnded(d, 'the page\'s own stop answered with 202, before any poll fails');
+  await d.failPoll();
+  hasEnded(d, 'the page\'s own stop answered with 202, then a failing poll');
+  console.log('PASS: R12: only the console\'s own stop ends the page: stopped with no child_exited seen, or the page\'s own stop answered 202, then a failing poll; after child_exited then stopped a failing poll is a lost connection, Stop stays available, and the page\'s own stop answered 202 still ends it');
+}
+
+// R12: an answer to /stop that arrives after the page ended changes nothing it shows: neither 「停止を送りました」 nor
+// the no-answer sentence appears beside 「コンソールは停止しました」, and the same holds for any other answer.
+{
+  const view = (p) => ({ conn: [p.$('conn').textContent, p.$('conn').className], gate: [p.$('gate').textContent, p.$('gate').hidden],
+                         said: [p.$('send-msg').textContent, p.$('send-msg').hidden], stop: p.$('stop').disabled, reason: p.$('reason').textContent });
+  const LATE = [['a late 202', (r) => r.resolve({ accepted: true }, 202)], ['a late rejection', (r) => r.reject()],
+                ['a late 409', (r) => r.resolve({ error: 'refused' }, 409)], ['a late 500', (r) => r.resolve({ error: 'internal' }, 500)]];
+  for (const [what, answerIt] of LATE) {
+    const p = await opened(undefined, { confirm: true });
+    p.$('stop').fire('click');
+    await sleep(10);
+    const inFlight = stopPosts(p)[0];
+    assert.ok(inFlight, `${what}: fixture: the page's stop is in flight`);
+    // The console stops while the page's stop is in flight: it says so, and a poll then fails.
+    await p.emit(STOPPED);
+    await p.failPoll();
+    hasEnded(p, `${what}: the console stopped while the page's stop was in flight`);
+    const ended = view(p);
+    answerIt(inFlight);
+    await sleep(20);
+    assert.deepEqual(view(p), ended, `${what} after the page ended changes nothing it shows`);
+    for (const words of ['停止を送りました', STOP_UNANSWERED, '停止できませんでした', '停止の頼みがどうなったか分かりません']) {
+      assert.ok(!saysInView(p, words), `${what}: nothing in view says 「${words}」 beside 「${ENDED}」`);
+    }
+  }
+  console.log('PASS: R12: an answer to /stop that arrives after the page ended, a 202, a rejection or a refusal, changes nothing it shows and adds neither 「停止を送りました」 nor the no-answer sentence');
+}
+
+// R12: a mode request the console could not confirm is over for the page too. The session emits mode_unconfirmed
+// {target} with N12; the page forgets the request, so the switch shows the last reported mode, the mode note is cleared,
+// and the next press asks for the mode the owner chose. A press here is a browser's click on the checkbox: it flips the
+// box, then change fires.
+{
+  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
+  const press = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
+  const modePosts = (p) => p.requests.filter((r) => r.url === '/mode');
+  const unknownKind = (p) => p.$('log').all().filter((n) => n.textContent.includes('知らない種類の出来事'));
+  for (const [what, reported, chose, target] of [['the owner asked for auto from the asking mode', 'default', 'auto', 'auto'],
+                                                  ['the owner asked for the asking mode from auto', 'auto', 'ask', 'default']]) {
+    const p = await opened(undefined, { confirm: true });
+    if (reported !== 'default') await p.emit({ kind: 'mode', word: reported, asking: false, source: 'status' });
+    const shows = reported !== 'default'; // the switch is on for a mode that does not ask
+    assert.equal(p.$('auto-switch').checked, shows, `${what}: fixture: the switch shows the reported mode ${reported}`);
+    const badge = p.$('mode-badge').textContent;
+    press(p);
+    await sleep(10);
+    assert.deepEqual(modePosts(p).map((r) => r.body), [{ mode: chose }], `${what}: fixture: the switch posts ${chose}`);
+    modePosts(p)[0].resolve({ accepted: true }, 202);
+    await sleep(10);
+    assert.equal(p.$('mode-note').hidden, false, `${what}: fixture: the note says the switch was sent`);
+    // As the session emits them: refused while the request waits, then N12 and mode_unconfirmed when the answer fails.
+    await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    await p.emit({ kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target });
+    assert.equal(p.$('auto-switch').checked, shows, `${what}: the switch shows the last reported mode, ${reported}, again`);
+    assert.deepEqual([p.$('mode-note').textContent, p.$('mode-note').hidden], ['', true], `${what}: the mode note is cleared`);
+    assert.equal(p.$('mode-badge').textContent, badge, `${what}: the badge still shows the last reported mode`);
+    assert.equal(p.$('auto-switch').disabled, false, `${what}: a mode is known, so the switch can be pressed`);
+    assert.deepEqual(unknownKind(p), [], `${what}: mode_unconfirmed is an event the page knows`);
+    assert.ok(p.$('log').querySelectorAll('li.notice').some((li) => li.textContent.includes(N12)), `${what}: N12 is in the log`);
+    press(p);
+    await sleep(10);
+    assert.deepEqual(modePosts(p).map((r) => r.body), [{ mode: chose }, { mode: chose }], `${what}: the next press asks for ${chose} again`);
+  }
+  // The console's own first request fails: N12 and mode_unconfirmed come with no request of the page's; nothing breaks.
+  const first = await booted();
+  await first.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' },
+                   { kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target: 'default' });
+  assert.deepEqual(unknownKind(first), [], 'the first answer failed: mode_unconfirmed is an event the page knows');
+  assert.deepEqual([first.$('mode-badge').textContent, first.$('auto-switch').disabled], ['モード: 不明', true], 'no mode is known, and the switch stays off');
+  console.log('PASS: R12: after mode_unconfirmed the switch shows the last reported mode, the mode note is cleared, and the next press asks again for the mode the owner chose');
+}
+
+// R12: nothing read is unknown, not none: the wait card says 「未確認」 until the first status answer, and so when the
+// session exchange fails (refused or unanswered) or there is no bootstrap to exchange, and no status is ever read.
+{
+  const UNREAD = '未確認';
+  const p = page({ graft: ['wait-list'] });
+  await sleep(20);
+  assert.equal(statusRequests(p).length, 1, 'fixture: the first status request is in flight');
+  assert.deepEqual(p.$('wait-list').children.map((n) => n.textContent), [UNREAD], 'before the first status answer the wait card says 「未確認」, and only that');
+  statusRequests(p)[0].resolve(fixture('momo', 'Momo', '1'.repeat(64)));
+  await sleep(20);
+  assert.ok(!p.$('wait-list').textContent.includes(UNREAD), `the first status answer replaces it (${p.$('wait-list').textContent})`);
+  for (const [bootstrap, gate] of [['spent', /もう使えません/], ['unreachable', /接続できません/], ['none', /URL を開いてください/]]) {
+    const q = page({ graft: ['wait-list'], bootstrap });
+    await sleep(30);
+    assert.match(q.$('gate').textContent, gate, `fixture (${bootstrap}): the page has no session and says so`);
+    assert.equal(statusRequests(q).length, 0, `fixture (${bootstrap}): no status is read`);
+    assert.deepEqual(q.$('wait-list').children.map((n) => n.textContent), [UNREAD], `${bootstrap}: the wait card says 「未確認」`);
+  }
+  console.log('PASS: R12: the wait card says 「未確認」 until the first status answer, also when the session exchange fails or there is none');
+}
+
+// R12: a claim is refused, a request may be taken (the request path queues without reading the policy; the claim reads
+// it). The policy line and G24 say 「学習の依頼を受け付けても、取りかかる段階ですべて断られます」, for each shape
+// Policy#status gives (policy.rb:55-71): declared and not readable for the policy file's two refusals and the claim
+// counter's two, where the line is shown; an unreadable counter with no policy, no policy, and a readable policy, where
+// no line says that requests are refused.
+{
+  const SAYS = '学習の依頼を受け付けても、取りかかる段階ですべて断られます';
+  const BEFORE = '学習の依頼はすべて断られます';
+  const LEAD = `このホストの運用上限の設定か、使った回数の記録を読めないため、${SAYS}`;
+  const G24 = `このホストの運用上限の設定ファイルが読めないので、${SAYS}。設定した人に直してもらってください。`;
+  const settings = SAMPLES.filter((s) => s.row === 'G24').map((s) => s.text);
+  assert.equal(settings.length, 2, 'fixture: the policy file\'s two refusals');
+  const counter = ['The host claim counter is unreadable; claims are refused until the operator repairs it',
+                   'The host claim counter is unreadable (unexpected token at \'x\'); claims are refused until the operator repairs it'];
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  await p.emit(...settings.flatMap((error, i) => toolErrorEvents(`q${i}`, error)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, settings.length);
+  settings.forEach((error, i) => {
+    const what = `G24 in a tool error «${error.slice(40, 90)}»`;
+    assertTranslated(cards[i], outcome('tool_error', error), errorBody(error), what);
+    assert.equal(shownBlock(cards[i], what).sentence, G24, `${what}: the sentence R12 gives`);
+  });
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  const withPolicy = (policy) => ({ ...base, status: { ...base.status, autonomy: { ...base.status.autonomy, policy } } });
+  const SHAPES = [
+    ...settings.map((error) => [`the policy file unreadable «${error.slice(40, 70)}»`, { declared: true, readable: false, error }, 'settings']),
+    ...counter.map((error) => [`the counter unreadable under a policy «${error.slice(31, 60)}»`, { declared: true, readable: false, error }, 'counter']),
+    ['the counter unreadable and no policy', { declared: false, readable: false, error: counter[0] }, 'none'],
+    ['no policy', { declared: false, limit: null, note: 'No operator policy: Kairomone_Core sets no limit on growth cycles.', claims_counted: 4 }, 'none'],
+    ['a readable policy', { declared: true, readable: true, max_claims: 40, window: 'month', used: 3, remaining: 37 }, 'limit']
+  ];
+  for (const [what, policy, kind] of SHAPES) {
+    await refreshTo(p, withPolicy(policy));
+    const line = p.$('st-policy');
+    if (kind === 'none') { assert.equal(line.hidden, true, `${what}: no policy line`); continue; }
+    assert.equal(line.hidden, false, `${what}: the policy line is in view`);
+    const text = line.textContent;
+    assert.ok(!text.includes(BEFORE), `${what}: the line never says that every request is refused (${text})`);
+    if (kind === 'limit') { assert.doesNotMatch(text, /断られます/, `${what}: the limit line says nothing is refused (${text})`); continue; }
+    assert.ok(text.startsWith(LEAD), `${what}: the line says the R12 words after its opening (${text})`);
+    assert.equal(occurrences(text, policy.error), 1, `${what}: the original is in view, once`);
+    if (kind === 'settings') assert.ok(text.includes(G24), `${what}: and G24's R12 sentence (${text})`);
+    else assert.doesNotMatch(text, /設定ファイルが読めない/, `${what}: nothing says the settings file is unreadable`);
+  }
+  console.log('PASS: R12: the policy line and G24 say a request may be taken and every claim is refused, for each shape Policy#status gives, and no line says every request is refused');
+}
+
+// R12: a repeat tries; it does not promise. P3 and P6 say the R12 sentences (the commit needs the run and the cycle's
+// claim; a transplant that still finds no host record stays pending), rendered through matching, P6 also with the pending
+// flag its real body carries.
+{
+  const P3 = '学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。' +
+             '先に、保留中の記録を確かめるよう Claude に頼んでください。そのあと同じ学習の確定をもう一度頼むと、記録を仕上げ直そうとします（学習とその回がまだ続いている場合に限ります）。';
+  const P6 = (entry) => `知識「${entry}」はホストの知識に書かれましたが、ホストの記録帳にはまだ載っていません。この子の側には何も記録していません。` +
+                        '先に、保留中の移植を確かめるよう Claude に頼んでください。そのあと同じ移植をもう一度頼むと、仕上げ直そうとします（ホストの記録帳に載らなければ、保留のまま残ります）。';
+  const sample = (row) => SAMPLES.find((s) => s.subject === 'tool_error' && s.row === row);
+  const p6 = sample('P6');
+  const entry = /^Pending: (\S+) is written/.exec(p6.text)[1];
+  const { error: _drop, ...p6Flags } = p6.body || {};
+  assert.equal(p6Flags.pending, true, 'fixture: P6\'s real body carries the pending flag');
+  const cases = [['P3', sample('P3').text, {}, P3], ['P6', p6.text, {}, P6(entry)], ['P6 with its pending flag', p6.text, p6Flags, P6(entry)]];
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  await p.emit(...cases.flatMap(([, error, extra], i) => toolErrorEvents(`r${i}`, error, extra)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, cases.length);
+  cases.forEach(([what, error, extra, says], i) => {
+    assertTranslated(cards[i], outcome('tool_error', error, extra), errorBody(error, extra), what);
+    const said = shownBlock(cards[i], what).sentence;
+    assert.equal(said, says, `${what}: the sentence R12 gives`);
+    assert.doesNotMatch(said, /仕上がります/, `${what}: it promises nothing`);
+  });
+  console.log('PASS: R12: P3 and P6 say that a repeat tries to complete the record, under the condition each names, and promise nothing');
 }
