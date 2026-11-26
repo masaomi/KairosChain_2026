@@ -96,7 +96,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .wordmark{display:block;font-family:var(--font-serif);font-size:22px;font-weight:var(--weight-display);line-height:1.1;letter-spacing:-.01em}
 .brand small{display:block;color:var(--muted);font-size:var(--text-eyebrow);letter-spacing:var(--tracking-eyebrow);line-height:1.2;margin-top:3px}
 .identity{flex:1 1 300px;min-width:0}
-.identity h1{margin:0;font-family:var(--font-serif);font-size:var(--text-lg);font-weight:var(--weight-display);line-height:1.3;overflow-wrap:anywhere}
+.identity h1{margin:0;font-family:var(--font-serif);font-size:var(--text-lg);font-weight:var(--weight-display);line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .where{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:2px 0 0;font-size:12px;color:var(--muted)}
 .where b{font-family:var(--font-mono);font-weight:500;color:var(--ink);overflow-wrap:anywhere}
 .badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -155,7 +155,7 @@ summary{cursor:pointer;padding:2px 0;font-size:12px;font-weight:650;color:var(--
 .plain{flex:1 1 100%;min-width:0;margin:8px 0 2px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);text-align:left}
 .plain-tag{display:inline-flex;padding:1px 9px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;white-space:nowrap}
 .plain-tag.refusal,.plain-tag.fault{background:var(--warn-pale);color:var(--warn-ink)}
-.plain-tag.pending{background:var(--warn-pale);color:var(--warn-ink);border-left:3px solid var(--warn-ink);border-radius:0 var(--radius-pill) var(--radius-pill) 0}
+.plain-tag.check{background:var(--warn-pale);color:var(--warn-ink);border-left:3px solid var(--warn-ink);border-radius:0 var(--radius-pill) var(--radius-pill) 0}
 .plain-tag.other{background:var(--sage);color:var(--green-ink)}
 .plain-text{margin:4px 0 0;font-size:13px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
 .plain-jump{display:inline-block;margin-top:6px}
@@ -250,9 +250,9 @@ textarea:disabled{background:var(--surface-sunk);color:var(--muted)}
 .k-stone .wiggle{transform-origin:52% 34%;animation:flutter var(--motion-part) var(--ease) infinite}
 .k-angel .wiggle{transform-origin:50% 62.5%;animation:flap var(--motion-part) var(--ease) infinite}
 .k-monster .wiggle{transform-origin:50% 36%;animation:flutter var(--motion-part) var(--ease) infinite}
-.wear.tint-peach{filter:hue-rotate(-68deg)}
+.wear.tint-peach{filter:sepia(1) hue-rotate(-54deg) saturate(2.2) brightness(.95)}
 .wear.tint-sky{filter:hue-rotate(115deg)}
-.hero h2{margin:0;font-family:var(--font-serif);font-size:var(--text-xl);font-weight:var(--weight-display);line-height:1.3;overflow-wrap:anywhere}
+.hero h2{margin:0;font-family:var(--font-serif);font-size:var(--text-xl);font-weight:var(--weight-display);line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .form{margin:2px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .stages{display:flex;justify-content:center;gap:4px;list-style:none;margin:10px 0 0;padding:0}
 .stage{display:flex;flex:0 1 52px;flex-direction:column;align-items:center;min-width:0;padding:3px 2px;border:1px solid var(--soft-line);border-radius:var(--radius-sm);background:var(--surface-quiet);color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
@@ -425,7 +425,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
           <fieldset id="wear-tint" class="wear-group"><legend>色</legend></fieldset>
           <p id="wear-tint-note" class="caption">色は飾りにだけつきます</p>
           <button type="button" id="wear-reset" class="wear-reset">飾りをはずす</button>
-          <p class="caption">着せ替えはこの画面の中だけの飾りです。記録にはならず、Claude にも送られません。このタブの中だけに残り、再読み込みしても残ります。タブを閉じるか、コンソールを起動し直すと元に戻ります。自分の絵を受け入れると、最初の姿と着せ替えは表示されなくなり、元には戻りません。</p>
+          <p class="caption">着せ替えはこの画面の中だけの飾りです。記録にはならず、Claude にも送られません。このタブの中だけに残り、再読み込みしても残ります。タブを閉じたときと、コンソールの新しいアドレスを開いたとき（コンソールを起動し直したときを含みます）は、元に戻ります。自分の絵を受け入れると、最初の姿と着せ替えは表示されなくなり、元には戻りません。</p>
         </details>
       </section>
       <section class="card" id="sec-lean" aria-labelledby="lean-title">
@@ -705,7 +705,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     no_profile: 'プロフィールを読めないので、卵の絵で表しています。',
     drawing_refused: '受け入れた絵を表示できないので、代わりに卵の絵を出しています。'
   };
-  var ACCEPT_NOTE = 'この絵を受け入れると、いまの最初の姿と着せ替えは表示されなくなり、元には戻りません。絵は飾りのないもとの姿から描かれています。';
+  // What accepting a drawing ends, said only of what is on the page now: the wardrobe is named only while it is
+  // shown. Where a drawing came from is not said: drawings received from another individual wait in the same list.
+  var ACCEPT_NOTE = 'この絵を受け入れると、いまの最初の姿と着せ替えは表示されなくなり、元には戻りません。';
+  var ACCEPT_NOTE_FLAT = 'この絵を受け入れると、いまの最初の姿は表示されなくなり、元には戻りません。';
   // The layered starter: every role and group the server may name, the shared wear, and the colourings.
   var LAYER_KIND = /^[a-z]{1,32}$/;
   var LAYER_ROLES = { ground: true, legend: true, body: true, wiggle: true, young: true, adult: true };
@@ -725,7 +728,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   var PLAIN = [
     ["P1","text","^The ledger record could not be confirmed; nothing that depends on it was done$","written_pending","記録帳に書いたはずの記録を、読み直して確かめられませんでした。そのあとの作業はしていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
     ["P2","text","^The end of L1 body history may or may not be on the Kairomone's ledger","written_pending","記録帳への書き込みが届いたかどうか分かりません。ほかには何も書いていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
-    ["P3","text","^Canonical L1 write\\/ledger verification failed; inspect pending state$","written_pending","学習の結果を知識として書きましたが、記録帳で確かめられませんでした。記録が残ったかどうかは分かりません。先に、保留中の記録を確かめるよう Claude に頼んでください。学習が続いている間なら、そのあと同じ学習の確定をもう一度頼むと記録が仕上がります。"],
+    ["P3","text","^Canonical L1 write\\/ledger verification failed; inspect pending state$","written_pending","学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。先に、保留中の記録を確かめるよう Claude に頼んでください。学習が続いている間なら、そのあと同じ学習の確定をもう一度頼むと記録が仕上がります。"],
     ["P4","text","^Content may be present, but its canonical ledger record could not be verified","written_pending","中身は書かれたかもしれませんが、記録帳の記録を確かめられませんでした。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
     ["P5","text","^Existing content has no matching verified ledger record$","written_pending","同じ中身はもうありますが、記録帳にそれと合う記録がありません。「保留中の記録」を見てください。"],
     ["P6","text","^Pending: (\\S+) is written to the host L1 but the host chain does not show its record","written_pending","知識「{1}」はホストの知識に書かれましたが、ホストの記録帳にはまだ載っていません。この子の側には何も記録していません。先に、保留中の移植を確かめるよう Claude に頼んでください。そのあと同じ移植をもう一度頼むと仕上がります。"],
@@ -733,29 +736,29 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     ["P8","text","^Cannot complete the knowledge record: the ledger is (\\w+)$","written_pending","知識のファイルは書かれていますが、記録帳が{S1}ので記録を仕上げられません。「記録の状態」を見てください。","record"],
     ["P9","text","^This KairosChain core cannot complete an existing entry's record","written_pending","書かれた知識の記録を仕上げる機能が、このホストの KairosChain にありません。知識は記録なしで残っています。「記録の状態」を見てください。","record"],
     ["P10","text","^The ruling could not be verified on the dedicated ledger","written_pending","あなたの判断を記録帳に書きましたが、確かめられませんでした。記録が残ったかどうかは分かりません。もう一度する前に、さっきの判断が記録に残ったか確かめるよう Claude に頼んでください。"],
-    ["P11","text","^Observation write could not be verified$","written_pending","観察を書きましたが、読み直すと中身が合いませんでした。「保存された観察」を見てください。"],
+    ["P11","text","^Observation write could not be verified$","written_pending","観察を書きましたが、書いた中身を読み直して確かめられませんでした。「保存された観察」を見てください。"],
     ["P12","text","^(Canonical chat summary write failed|Chat summary readback mismatch)$","written_pending","会話の要約の保存を予約しましたが、書き込みを確かめられませんでした。要約は「保留」のままです。もう一度頼む前に、保留中の要約がどうなっているか確かめるよう Claude に頼んでください。"],
     ["P13","text","^L1\\/ledger correspondence is incomplete","written_pending","保存された知識の一部が、記録帳の記録と合っていません（記録が仕上がっていない知識があります）。"],
-    ["N1","text","^The console could not process a line from Claude Code \\((\\S+)\\); it changed nothing\\.$","fault","Claude Code から届いた 1 行を、コンソールが処理できませんでした。この行では何も変わっていません。続くようなら、コンソールを止めて起動し直してください。"],
-    ["N2","text","^Claude Code wrote a line .*changed nothing\\.$","fault","Claude Code から読めない形の 1 行が届いたので、読み飛ばしました。何も変わっていません。"],
-    ["N3","text","^Claude Code sent a control request (without an id|whose id is not valid UTF-8)","refusal","Claude Code から、名札の読めない確認の依頼が届きました。答えずにおきました。許可はしていません。"],
-    ["N4","text","^Claude Code repeated permission request (\\S+); the first one is still waiting","other","同じ確認の依頼（依頼 ID: {1}）がもう一度届きました。最初の依頼が「確認待ち」に残っています。そちらに答えてください。"],
-    ["N5","text","^Claude Code repeated permission request (\\S+) after it was answered; the repeat was denied\\.$","refusal","答え済みの確認の依頼（依頼 ID: {1}）がもう一度届いたので、コンソールが拒否しました。あなたがすることはありません。"],
-    ["N6","text","^The console denied (.+?) because it belongs to a turn the console did not start\\.$","refusal","この画面から送っていない会話の中で「{1}」が使われようとしたので、コンソールが拒否しました。何も実行されていません。"],
-    ["N7","text","^The console denied (.+?) because the console takes no answer from the page under that request's id\\.$","refusal","「{1}」の確認の依頼は、この画面からは答えられない形の ID でした。コンソールが拒否しました。必要なら Claude にもう一度頼んでください。"],
-    ["N8","text","^The console denied (.+?) because Claude Code withdrew the request\\.$","other","Claude Code が「{1}」の確認の依頼を取り下げたので、その依頼は拒否として閉じました。"],
-    ["N9","text","^The console denied (.+?) because (.+)\\.$","refusal","コンソールが「{1}」を拒否しました。何も実行されていません。理由は原文を見てください。"],
-    ["N10","text","^Claude Code could not interrupt the turn\\.$","fault","中断できませんでした。応答が続いているなら、もう一度「中断」を押すか「停止」を使ってください。"],
-    ["N12","text","^Claude Code did not confirm the mode change; choose the mode again\\.$","other","確認あり／確認なしの切り替えを、Claude Code が受け付けませんでした。スイッチでもう一度選んでください。それまで会話は送れません。"],
-    ["N13","text","^Claude Code reported mode (\\S+) after the console asked for (\\S+); messages wait","fault","コンソールは「{2}」を頼みましたが、Claude Code は「{1}」と答えました。モードが確かめられるまで会話は送れません。スイッチでもう一度選んでください。"],
-    ["N16","text","^An earlier message was not echoed back by Claude Code; it was probably cancelled","other","前に送った会話は、中断で取り消されたようです（コンソールの見立てで、確かではありません）。送り直す前に、その会話への作業が上の記録に出ていないか確かめてください。"],
-    ["N17","text","^Claude Code ended a turn without echoing the message back","other","Claude Code が、送った会話を受け取ったと示さないまま応答を終えました。コンソールはその会話を答え済みとして扱います。届いたかどうかは分かりません。送り直す前に、その会話への作業が上の記録に出ていないか確かめてください。"],
-    ["N18","text","^The console reached its memory limit for this session","other","コンソールがこのセッションで使えるメモリの上限に達したので、新しい会話は受け付けず、応答中のものは中断しました。続けるには、コンソールを止めて起動し直してください。"],
-    ["N19","text","^The console log could not be written; the session continues unrecorded there\\.$","fault","コンソールの会話ログのファイルに書けなくなりました。会話は続けられますが、ここから先は会話ログに残りません。"],
-    ["N20","text","^The console could not write (one message )?to Claude Code","fault","コンソールが Claude Code へ書き込めませんでした（Claude Code が終わっているかもしれません）。送った会話や答えが届いたかどうかは、この画面からは分かりません。送り直す前に、接続の表示と上の記録で確かめてください。"],
-    ["N22","text","^Organization-managed Claude Code settings are present \\((.+?)\\)\\.","other","組織が管理する Claude Code の設定があります（{1}）。この設定はコンソールより強く、確認なしで道具が動くことがあります。コンソールからは変えられません。"],
-    ["N23","text","^Claude Code \\(stderr\\): ","other","Claude Code が出したメッセージです（英語の原文のまま下に示します）。"],
-    ["N24","text","^Claude Code: ","other","Claude Code からのお知らせです（英語の原文のまま下に示します）。"],
+    ["N1","notice","^The console could not process a line from Claude Code \\((\\S+)\\); it changed nothing\\.$","fault","Claude Code から届いた 1 行を、コンソールが処理できませんでした。この行では何も変わっていません。続くようなら、コンソールを止めて起動し直してください。"],
+    ["N2","notice","^Claude Code wrote a line .*changed nothing\\.$","fault","Claude Code から読めない形の 1 行が届いたので、読み飛ばしました。何も変わっていません。"],
+    ["N3","notice","^Claude Code sent a control request (without an id|whose id is not valid UTF-8)","refusal","Claude Code から、名札の読めない確認の依頼が届きました。答えずにおきました。許可はしていません。"],
+    ["N4","notice","^Claude Code repeated permission request (\\S+); the first one is still waiting","other","同じ確認の依頼（依頼 ID: {1}）がもう一度届きました。最初の依頼が「確認待ち」に残っています。そちらに答えてください。"],
+    ["N5","notice","^Claude Code repeated permission request (\\S+) after it was answered; the repeat was denied\\.$","refusal","答え済みの確認の依頼（依頼 ID: {1}）がもう一度届いたので、コンソールが拒否しました。あなたがすることはありません。"],
+    ["N6","notice","^The console denied (.+?) because it belongs to a turn the console did not start\\.$","refusal","この画面から送っていない会話の中で「{1}」が使われようとしたので、コンソールが拒否しました。何も実行されていません。"],
+    ["N7","notice","^The console denied (.+?) because the console takes no answer from the page under that request's id\\.$","refusal","「{1}」の確認の依頼は、この画面からは答えられない形の ID でした。コンソールが拒否しました。必要なら Claude にもう一度頼んでください。"],
+    ["N8","notice","^The console denied (.+?) because Claude Code withdrew the request\\.$","other","Claude Code が「{1}」の確認の依頼を取り下げたので、その依頼は拒否として閉じました。"],
+    ["N9","notice","^The console denied (.+?) because (.+)\\.$","refusal","コンソールが「{1}」を拒否しました。何も実行されていません。理由は原文を見てください。"],
+    ["N10","notice","^Claude Code could not interrupt the turn\\.$","fault","中断できませんでした。応答が続いているなら、もう一度「中断」を押すか「停止」を使ってください。"],
+    ["N12","notice","^Claude Code did not confirm the mode change; choose the mode again\\.$","other","確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。スイッチでもう一度選んでください。それまで会話は送れません。"],
+    ["N13","notice","^Claude Code reported mode (\\S+) after the console asked for (\\S+); messages wait","fault","コンソールは「{2}」を頼みましたが、Claude Code は「{1}」と答えました。モードが確かめられるまで会話は送れません。スイッチでもう一度選んでください。"],
+    ["N16","notice","^An earlier message was not echoed back by Claude Code; it was probably cancelled","other","前に送った会話は、中断で取り消されたようです（コンソールの見立てで、確かではありません）。送り直す前に、その会話への作業が上の記録に出ていないか確かめてください。"],
+    ["N17","notice","^Claude Code ended a turn without echoing the message back","other","Claude Code が、送った会話を受け取ったと示さないまま応答を終えました。コンソールはその会話を答え済みとして扱います。届いたかどうかは分かりません。送り直す前に、その会話への作業が上の記録に出ていないか確かめてください。"],
+    ["N18","notice","^The console reached its memory limit for this session","other","コンソールがこのセッションで使えるメモリの上限に達したので、新しい会話は受け付けず、応答中のものは中断しました。続けるには、コンソールを止めて起動し直してください。"],
+    ["N19","notice","^The console log could not be written; the session continues unrecorded there\\.$","fault","コンソールの会話ログのファイルに書けなくなりました。会話は続けられますが、ここから先は会話ログに残りません。"],
+    ["N20","notice","^The console could not write (one message )?to Claude Code","fault","コンソールが Claude Code へ書き込めませんでした（Claude Code が終わっているかもしれません）。送った会話や答えが届いたかどうかは、この画面からは分かりません。送り直す前に、接続の表示と上の記録で確かめてください。"],
+    ["N22","notice","^Organization-managed Claude Code settings are present \\((.+?)\\)\\.","other","組織が管理する Claude Code の設定があります（{1}）。この設定はコンソールより強く、確認なしで道具が動くことがあります。コンソールからは変えられません。"],
+    ["N23","notice","^Claude Code \\(stderr\\): ","other","Claude Code が出したメッセージです（原文のまま下に示します）。"],
+    ["N24","notice","^Claude Code: ","other","Claude Code からのお知らせです（原文のまま下に示します）。"],
     ["D1","refused","The owner denied this in the Kairomone console\\.","refusal","あなたがこの画面で拒否しました。何も実行されていません。"],
     ["D2","refused","The Kairomone console stopped before this was answered; it was not allowed\\.","refusal","答える前にコンソールが止まったので、許可されませんでした。何も実行されていません。"],
     ["D3","refused","The Kairomone console denied this request without asking the owner\\.","refusal","コンソールが、あなたに問わずに拒否しました（理由は近くのお知らせにあります）。何も実行されていません。"],
@@ -778,16 +781,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     ["X1","exit","^signal (\\d+)$","fault","信号 {1} で終わりました。何が信号を送ったのか（外から止められたのか、Claude Code 自身の異常か）は、この画面には分かりません。続けるには、コンソールを起動し直してください。"],
     ["K1","text","^(\\S+) Kairomones live on this host; name one with kairomone: (.+)$","refusal","このホストには Kairomone が {1} 体いるので、どの子のことか識別子が要ります。何も変わっていません。表示している子を選んで頼み直してください（いる子: {2}）。"],
     ["K2","text","^No Kairomone is listed as (\\S+) on this host$","refusal","識別子「{1}」の Kairomone は、このホストにいません。何も変わっていません。"],
-    ["K3a","text","^(\\S+) is not listed on this host; showing none$","other","「{1}」はこのホストにいません。表示できる子はいません。"],
-    ["K3","text","^(\\S+) is not listed on this host; showing (\\S+)$","other","「{1}」はこのホストにいないので、代わりに「{2}」を表示しています。"],
+    ["K3","text","^(\\S+) is not listed on this host; showing (?!none$)(\\S+)$","other","「{1}」はこのホストにいないので、代わりに「{2}」を表示しています。"],
     ["K10","text","^Run kairomone_init first$","refusal","この子はまだ作られていません。先に作る必要があります。"],
     ["K16","text","^Restored (inspection )?targets (are read-only|cannot activate another instance)","refusal","これはバックアップの中身を見るためだけに戻した控えなので、書き込めません。"],
     ["L3","text","^Host L0 differs from the baseline run (\\S+) started under; the run has ended$","other","ホストの土台の設定（L0）が変わったので、学習 {1} は終わりました。続けるかどうかは、あなたが端末で判断します（「この画面について」の「端末でだけ行うこと」）。"],
     ["L4","text","^Host L0 differs from this Kairomone's baseline|^Growth is refused until the owner accepts the current host L0","refusal","ホストの土台の設定（L0）が、この子が受け入れたものから変わっているので、学習はできません。受け入れるかどうかは、あなたが端末で判断します（「この画面について」の「端末でだけ行うこと」）。"],
-    ["L5","text","^L0 baseline unavailable: (.+)$","fault","ホストの土台の設定（L0）の基準を、記録帳から読めません。学習は止まっています。理由は原文を見てください。"],
+    ["L5","text","^L0 baseline unavailable: (.+)$","fault","ホストの土台の設定（L0）の基準を、記録帳から読めません。理由は原文を見てください。"],
     ["L6","text","^Host L0 fingerprint comparison: (\\w+)\\.","other","ホストの土台の設定（L0）を比べた結果: {L1}。中身は写さず、変えてもいません。"],
     ["F1","text","^(Cannot record: (the|dedicated) ledger is|Cannot write knowledge: dedicated ledger is|Growth refused: the ledger is) (\\w+)$","fault","記録帳が{S3}ので、Kairomone は書き込みを断りました。「記録の状態」を見てください。","record"],
-    ["F3","text","^Could not record (on the ledger|the end of L1 body history)","fault","記録帳に書き込めませんでした。そのあとの作業はしていません。「記録の状態」を見てください。","record"],
+    ["F3","text","^Could not record (on the ledger|the end of L1 body history)","written_pending","記録帳への書き込みがうまくいきませんでした。記録が残ったかどうかは分かりません。それに続く作業はしていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。","record"],
     ["F4","text","^Status could not be fully verified: (.+)$","fault","状態を最後まで確かめられませんでした。表示の一部は正しくないかもしれません。理由は原文を見てください。"],
     ["F5","text","^(What waits for the owner|The lean, skills and drawing history) could not be read: (.+)$","fault","この子の情報の一部（待っている案、または傾き・スキル・絵の履歴）を読めませんでした。その欄は「確かめられませんでした」と出ます。"],
     ["B3","text","^Backup refused: accepted pieces are absent \\((.+)\\)\\.","fault","受け入れた絵やプロフィールなどのファイル（{1}）が見つからないので、バックアップを取りませんでした。失われたのなら、端末でその旨を記録できます。"],
@@ -800,14 +802,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     ["A2","text","^This drawing does not pass the art check now and is not given out","fault","受け入れ済みの絵が、いまの安全の決まりでは表示できないので、出しません。"],
     ["A4","text","^(A drawing |The \\S+ attribute |An id is |url\\(#|form says what the character is now)","refusal","描いた絵（または姿の説明）が、安全に表示するための決まりに合わなかったので、案として受け取りませんでした。Claude が描き直せます。合わなかった点は原文にあります。"],
     ["G10","text","^Run (\\S+) of this Kairomone is live; stop it","refusal","この子はもう学習中です（{1}）。新しく始めるには、先に止めるか、終わるのを待ってください。"],
-    ["G12","text","^(No run of this Kairomone is live|This run is not live)$","refusal","いま動いている学習はありません。"],
-    ["G13","text","^Run (\\S+) is not live; nothing revives an ended run$","refusal","学習 {1} は終わっています。終わった学習は再開しません。続けるなら新しく始めてください。"],
+    ["G12","text","^No run of this Kairomone is live$","refusal","いま動いている学習はありません。"],
+    ["G13","text","^Run (\\S+) is not live; nothing revives an ended run$","refusal","学習 {1} は終わっています。終わった学習は再開しません。"],
     ["G14","text","^Run (\\S+) reached its end time and has ended$","other","学習 {1} は、決めた終わりの時刻になったので終わりました。"],
     ["G17","text","^No further cycle can be admitted in this run$","refusal","この学習で決めた回数を使い切りました。続けるなら新しく始めてください。"],
     ["G18","text","^No room for this cycle","refusal","知識か観察のどちらかが上限の 1,000 件に達したので、これ以上は学習できません。"],
     ["G23","text","^The operator policy admits (\\S+) claims per (\\S+) on this host; (\\S+) are used$","refusal","このホストの運用上限（{W2}{1} 回まで）に達しています（使った回数 {3}）。学習は始まりません。"],
-    ["G24","text","^The operator policy file is present but ","fault","このホストの運用上限の設定ファイルが読めないので、学習の依頼はすべて断られます。設定した人に直してもらってください。"],
-    ["G15","text","^(.+)\\. Run (\\S+) has ended\\.$","other","決まりにより、学習 {2} は終わりました。理由は原文を見てください。"],
+    ["G24","text","^The operator policy file is present but .*; every claim is refused$","fault","このホストの運用上限の設定ファイルが読めないので、学習の依頼はすべて断られます。設定した人に直してもらってください。"],
+    ["G15","text","^((The operator policy|The host claim counter) .+)\\. Run (\\S+) has ended\\.$","other","決まりにより、学習 {3} は終わりました。理由は原文を見てください。"],
     ["N30","text","^A growth cycle of this Kairomone is being carried out; a lean is changed only","refusal","いま学習を 1 回実行中なので、傾きは変えられません（消すことだけはすぐできます）。終わってから頼み直してください。"],
     ["M3","text","^Memory consent is off or stale$","refusal","会話の記憶がオフか、記憶してよいという同意が古くなっています。保存していません。"],
     ["M5","text","^(Chat memory limit reached|Companion settings history is full|Companion state exceeds 1 MiB; no changes saved|Observation limit reached|Knowledge limit reached|Entry count exceeds basic limit|An individual holds at most (\\S+) L1 entries|A Kairomone holds at most (\\S+) L1 entries)","refusal","上限に達したので、これ以上は保存できません。"],
@@ -823,16 +825,24 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     "Z9": ["other","Kairomone の道具が「うまくいかなかった」と答えました。何かが書かれたかどうかは、この文だけでは分かりません。「記録の状態」を見てください。","record"],
     "Z8": ["fault","この道具はうまくいきませんでした。Claude はこの結果を受け取っています。"],
     "D0": ["refusal","この呼び出しは許可されませんでした（理由は原文のまま下にあります）。"],
-    "N0": ["other","コンソールからのお知らせです（原文は英語のまま下にあります）。"]
+    "N0": ["other","コンソールからのお知らせです（原文のまま下にあります）。"]
   };
   // plain-table:end
   var PLAIN_LIMIT = 4096;
   var PLAIN_TAGS = { refusal: '断られました', fault: 'エラー', written_pending: '記録を確かめてください', other: 'お知らせ' };
-  var PLAIN_TAG_CLASS = { refusal: 'refusal', fault: 'fault', written_pending: 'pending', other: 'other' };
+  // Never "pending": that class is the held permission box's (.pending), and a tag must not take its place or size.
+  var PLAIN_TAG_CLASS = { refusal: 'refusal', fault: 'fault', written_pending: 'check', other: 'other' };
   var STATE_WORDS = { absent: '見つかりません', corrupt: '壊れています', unreadable: '読めません', empty: '空です' };
   var L0_WORDS = { unchanged: '変わっていません', changed: '変わっています', unavailable: '確かめられません' };
-  // The gate's shape for a Kairomone tool (console/gate.rb): mcp__<server>__kairomone_*.
-  var TOOL_NAME = /^mcp__[A-Za-z0-9_-]{1,64}__(kairomone_[a-z_]+)$/;
+  // The gate's shape for a Kairomone tool (console/gate.rb): mcp__<server>__kairomone_*, read only for the one
+  // server this console runs (state.mcpServer, from child_started).
+  var TOOL_NAME = /^mcp__([A-Za-z0-9_-]{1,64})__(kairomone_[a-z_]+)$/;
+  var SERVER_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+  // Who the page saw deny a request (permission_answered's by), as each refusal row names it; a row that names
+  // someone the page did not see deny is not said (D0 instead).
+  var DENIED_BY = { D1: 'owner', D2: 'console_stop', D3: 'console' };
+  // The statuses at which the console refused before acting: only there is "could not" known.
+  var REFUSED_BEFORE = [400, 404, 405, 409, 413];
   var PLAIN_RX = PLAIN.map(function (row) {
     try { return Array.isArray(row) && typeof row[2] === 'string' ? new RegExp(row[2]) : null; } catch (_) { return null; }
   });
@@ -841,7 +851,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     session: null, lost: false, ended: false, stopping: false, polling: false, after: 0,
     accepting: false, acceptReason: 'connecting', childExited: false, sending: false, turnOpen: false, reachable: true,
     modeKnown: false, modeWord: null, modeSource: null, modeAt: null, modeRequest: null, modeBusy: false,
-    sessionId: null, resumed: false, name: 'Kairomone',
+    sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null,
     statusTimer: null, statusBusy: false, statusAgain: false, statusSeen: false,
     shown: null, listed: '', names: {}, placed: '', prefix: '', vocab: false, factsOf: null, factsAt: '不明',
     leanOn: false, runLive: null, own: {}, turnOf: null, drawings: {},
@@ -948,13 +958,16 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
   // What the console said when it refused (its reason, else its error; never for 403), after the page's
   // own words: its own reason word in its own words, else the plain sentence with the word after it,
-  // else the word as it came.
-  function refusal(lead, res) {
+  // else the word as it came. The lead says "could not" only at a status the console answers before it
+  // acts; at any other (500 and the rest) the request may have taken effect, so the lead says the outcome
+  // is not known.
+  function refusal(lead, unsure, res) {
+    var head = REFUSED_BEFORE.indexOf(res.status) >= 0 ? lead : unsure;
     var data = obj(res.data), why = typeof data.reason === 'string' ? data.reason : data.error;
-    if (typeof why !== 'string' || !why) return lead + '（' + res.status + '）。';
-    if (has(REASONS, why)) return lead + '（' + REASONS[why] + '）。';
+    if (typeof why !== 'string' || !why) return head + '（' + res.status + '）。';
+    if (has(REASONS, why)) return head + '（' + REASONS[why] + '）。';
     var hit = plainHit(why, ['reason']);
-    return hit ? lead + '。' + hit.text + '（' + why + '）' : lead + '（' + why + '）。';
+    return hit ? head + '。' + hit.text + '（' + why + '）' : head + '（' + why + '）。';
   }
 
   function api(method, path, body, signal) {
@@ -1006,6 +1019,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (got.session) {
         state.session = got.session;
         try { sessionStorage.setItem(STORE_KEY, got.session); } catch (_) { /* this tab keeps it in memory */ }
+        forgetLooks();
       } else if (typeof stored === 'string' && TOKEN.test(stored)) {
         state.session = stored;
       }
@@ -1115,10 +1129,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     append(li);
     return li;
   }
-  // A notice from the console or Claude Code: the plain sentence, then the notice as it came.
+  // A notice from the console or Claude Code: the plain sentence, then the notice as it came. A notice consults
+  // only the rows of the console's own notices, so words of Claude Code it quotes never reach another row.
   function addNotice(ev) {
     var value = show(ev.text), li = el('li', 'notice');
-    li.appendChild(plainBlock(plainHit(value, ['text']) || plainFallback('N0')));
+    li.appendChild(plainBlock(plainHit(value, ['notice']) || plainFallback('N0')));
     li.appendChild(el('span', 'text', value));
     li.appendChild(stamp(ev.at));
     append(li);
@@ -1268,6 +1283,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     state.modeRequest = null; setModeNote('');
     state.sessionId = str(ev.session_id) || null;
     state.resumed = ev.resumed === true;
+    // The one MCP server the child runs (.mcp.json); a Kairomone tool of any other name is never read.
+    state.mcpServer = typeof ev.mcp_server === 'string' && SERVER_NAME.test(ev.mcp_server) ? ev.mcp_server : null;
     var node = $('session-info');
     node.hidden = false;
     node.className = 'pill' + (state.resumed ? ' resumed' : '');
@@ -1327,7 +1344,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var li = el('li', 'tool'), head = el('div', 'tool-head');
     card = { li: li, name: name, badge: el('span', 'badge proposed', '提案'), title: el('span', 'tool-name', toolTitle(name)),
              note: el('p', 'tool-note'), input: el('div', 'tool-input'), result: el('div', 'tool-result'),
-             resolved: false, awaiting: false, answer: '', noResult: false, refused: false, failed: false, declined: false };
+             resolved: false, awaiting: false, answer: '', noResult: false, refused: false, failed: false, declined: false,
+             deniedBy: null, byPage: false };
     head.appendChild(card.badge);
     head.appendChild(card.title);
     head.appendChild(stamp(at));
@@ -1467,7 +1485,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       enableBox(box);
     }, function () {
       box.busy = false;
-      boxMessage(box, 'コンソールに届きませんでした。もう一度試せます。');
+      boxMessage(box, 'コンソールから返事がありませんでした。答えが届いたかどうかは分かりません。届いていれば、この依頼はまもなく閉じます。閉じなければ、もう一度押せます。');
       enableBox(box);
     });
   }
@@ -1480,8 +1498,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (entry.box.root.parentNode) entry.box.root.parentNode.removeChild(entry.box.root);
     entry.card.awaiting = false;
     entry.card.answer = what;
-    // A refusal is the card's outcome whether or not Claude Code sends a result after it.
-    if (ev.decision === 'deny') entry.card.refused = true;
+    // A refusal is the card's outcome whether or not Claude Code sends a result after it; who denied it is
+    // kept for the card's plain sentence (toolPlain).
+    if (ev.decision === 'deny') { entry.card.refused = true; entry.card.deniedBy = str(ev.by) || null; }
     if (!entry.card.resolved) setBadge(entry.card, 'proposed', '提案');
     renderNote(entry.card);
   }
@@ -1496,16 +1515,22 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   function saysNo(body) {
     try { return obj(JSON.parse(body)).success === false; } catch (_) { return false; }
   }
-  // The plain sentence a tool card gets, if any. A refusal reads only the refusal rows; a failure
-  // gets one fixed line whatever its output says; a Kairomone tool's own success: false is read
-  // only for a tool the gate admits by that name and a body that is one JSON object. Its flags
-  // decide a write that may not be on the ledger before its text does.
+  // The plain sentence a tool card gets, if any. A refusal reads only the refusal rows, and a row that
+  // names who denied it is said only when the page saw that one deny this card and the result says the
+  // page's answer decided it; a failure gets one fixed line whatever its output says; a Kairomone tool's
+  // own success: false is read only for a tool of the one server this console runs, by a name the gate
+  // admits, and a body that is one JSON object. Its flags decide a write that may not be on the ledger
+  // before its text does.
   function toolPlain(card, body) {
-    if (card.refused) return plainHit(body, ['refused']) || plainFallback('D0');
+    if (card.refused) {
+      var refused = plainHit(body, ['refused']);
+      if (refused && has(DENIED_BY, refused.id) && !(card.byPage && card.deniedBy === DENIED_BY[refused.id])) refused = null;
+      return refused || plainFallback('D0');
+    }
     if (card.failed) return plainFallback('Z8');
     if (!card.declined) return null;
     var named = TOOL_NAME.exec(card.name);
-    if (!named || !has(TOOL_LABELS, named[1])) return null;
+    if (!named || state.mcpServer === null || named[1] !== state.mcpServer || !has(TOOL_LABELS, named[2])) return null;
     var said;
     try { said = JSON.parse(body); } catch (_) { return null; }
     if (!said || typeof said !== 'object' || Array.isArray(said) || said.success !== false) return null;
@@ -1521,6 +1546,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var decision = ev.decision, source = ev.decision_source, failed = ev.is_error === true;
     var body = resultText(ev.content);
     card.resolved = true;
+    card.byPage = ev.decided_by_page === true;
     // A refusal already answered on the page stays one, whatever the result says of the decision.
     card.refused = card.refused || decision === 'reject' || decision === 'deny';
     card.failed = !card.refused && failed;
@@ -1650,11 +1676,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (res.status === 202) { if (box.value === value) box.value = ''; }
       else if (res.status === 409) setSendMsg('送れませんでした: ' + sendRefusal(obj(res.data).reason));
       else if (res.status === 413) setSendMsg('大きすぎて送れません。');
-      else if (res.status !== 403) setSendMsg('送れませんでした（' + res.status + '）。');
+      // A status the console answers before it acts is a refusal; at any other the message may have been taken.
+      else if (res.status !== 403) setSendMsg(REFUSED_BEFORE.indexOf(res.status) >= 0 ? '送れませんでした（' + res.status + '）。' :
+        '会話が届いたかどうか分かりません（' + res.status + '）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
       refreshControls();
     }, function () {
       state.sending = false;
-      setSendMsg('コンソールに届きませんでした。もう一度試せます。');
+      setSendMsg('コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
       refreshControls();
     });
   }
@@ -1667,8 +1695,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (!live()) return;
     api('POST', '/interrupt', {}).then(function (res) {
       if (res.status === 202) setSendMsg('中断を送りました。');
-      else if (res.status !== 403) setSendMsg(refusal('中断できませんでした', res));
-    }, function () { setSendMsg('コンソールに届きませんでした。'); });
+      else if (res.status !== 403) setSendMsg(refusal('中断できませんでした', '中断の頼みがどうなったか分かりません', res));
+    }, function () { setSendMsg('コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。'); });
   }
   function stop() {
     if (!live() || !window.confirm(STOP_CONFIRM)) return;
@@ -1679,7 +1707,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (res.status === 202) { setSendMsg('停止を送りました。コンソールが終わるのを待っています…'); return; }
       if (res.status === 403) return;
       state.stopping = false;
-      setSendMsg(refusal('停止できませんでした', res));
+      setSendMsg(refusal('停止できませんでした', '停止の頼みがどうなったか分かりません', res));
       refreshControls();
     }, function () { finishStopped(); });
   }
@@ -1716,14 +1744,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
         if (state.modeRequest === mode) setModeNote('切り替えを送りました。表示は Claude Code の報告で変わります。');
       } else {
         state.modeRequest = null;
-        setModeNote(res.status === 403 ? '' : refusal('切り替えられませんでした', res));
+        setModeNote(res.status === 403 ? '' : refusal('切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', res));
       }
       renderMode();
       refreshControls();
     }, function () {
       state.modeBusy = false;
       state.modeRequest = null;
-      setModeNote('コンソールに届きませんでした。');
+      setModeNote('コンソールから返事がありませんでした。切り替えが届いたかどうかは分かりません。モードの表示が変わるか確かめてください。');
       renderMode();
       refreshControls();
     });
@@ -1817,9 +1845,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     button.addEventListener('click', function () { jump(key); });
     return button;
   }
-  // The 案 button carries the number of decisions waiting, when it is known and above zero.
-  function setWaitCount(n) {
-    countButtons.forEach(function (button) { button.textContent = n > 0 ? '案 ' + n : '案'; });
+  // The 案 button carries the number of decisions waiting, when it is known and above zero; "以上" when the
+  // server sent only the newest drawings and said more wait.
+  function setWaitCount(n, more) {
+    countButtons.forEach(function (button) { button.textContent = n > 0 ? '案 ' + n + (more ? ' 以上' : '') : '案'; });
   }
   function hideWaitNote() {
     var note = $('wait-note');
@@ -1978,6 +2007,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   function forgetLook(id) {
     if (!id) return;
     try { sessionStorage.removeItem(WEAR_KEY + id); } catch (_) { /* nothing kept */ }
+  }
+  // A session this tab gets from a fresh address (a console started again, even on the same --port) starts
+  // with no look: every look this tab kept is removed before the first status is read.
+  function forgetLooks() {
+    try {
+      var keys = [];
+      for (var i = 0; i < sessionStorage.length; i += 1) {
+        var key = sessionStorage.key(i);
+        if (typeof key === 'string' && key.indexOf(WEAR_KEY) === 0) keys.push(key);
+      }
+      keys.forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (_) { /* nothing kept */ }
   }
   function wearRow(slot, values) {
     var row = wardrobe.rows[slot];
@@ -2166,7 +2207,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     }
     // An accepted drawing ends the starter and its wardrobe for this individual.
     if (art.shown === 'drawing') forgetLook(state.shown);
-    renderFigure(art, label);
+    var worn = renderFigure(art, label) && Object.keys(fig.wear).length > 0;
     var form = $('st-form');
     if (art.shown === 'egg') form.textContent = has(EGG_REASONS, art.egg_reason) ? EGG_REASONS[art.egg_reason] : 'まだ卵の姿です';
     else form.textContent = str(art.form) ? 'いまの姿: ' + art.form : art.shown === 'starter' ? 'この種類の最初の姿です（まだ受け入れた絵はありません）' : '';
@@ -2178,13 +2219,19 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       [compareCell(art.data_uri, 'いまの姿', 'いま'), compareCell(d.data_uri, '絵の案', '案')].forEach(function (cell) { if (cell) pair.appendChild(cell); });
       if (pair.firstChild) li.appendChild(pair);
       li.appendChild(el('span', '', '絵の案（' + drawnAt(d) + (str(d.form) ? '・' + d.form : '') + '）'));
-      if (art.shown === 'starter') li.appendChild(el('p', 'accept-note', ACCEPT_NOTE));
+      if (art.shown === 'starter') li.appendChild(el('p', 'accept-note', worn ? ACCEPT_NOTE : ACCEPT_NOTE_FLAT));
       li.appendChild(hashNote('案 ' + short(d.proposal) + ' · 絵 ' + short(d.sha256)));
       li.appendChild(waitButton('見せてと頼む文を置く', function () { placeKey('drawing', { proposal: short(d.proposal), hash: short(d.sha256) }); }));
       list.appendChild(li);
       items += 1;
       tally.art += 1;
     });
+    // The server sends the newest drawings only (art_page's limit) and says when more wait: the count is then
+    // a floor, and the list says that it is not all of them.
+    var more = art.waiting_more === true && tally.art > 0;
+    if (more) {
+      list.appendChild(el('li', 'more', 'ほかにも待っている絵の案があります（ここには新しいものから ' + tally.art + ' 枚だけを出しています）。'));
+    }
     (Array.isArray(w.proposals) ? w.proposals : []).forEach(function (p) {
       if (!p || !has(PIECE_WORDS, p.kind)) return;
       var li = el('li');
@@ -2211,10 +2258,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     // A Kairomone shown without its waiting list was not read for it: unknown, not none.
     var known = waiting && typeof waiting === 'object' || !state.shown;
     if (!items) list.appendChild(el('li', '', known ? '待っている案はありません' : '待っている案を確かめられませんでした'));
-    renderWaitNote(tally, known);
+    renderWaitNote(tally, known, more);
   }
-  // The hero's line: one decision per item the wait card lists, in its words and order.
-  function renderWaitNote(tally, known) {
+  // The hero's line: one decision per item the wait card lists, in its words and order. Unknown is said
+  // as unknown, never as nothing; more: the drawings counted are the newest only.
+  function renderWaitNote(tally, known, more) {
     var note = $('wait-note');
     if (!known) {
       note.textContent = '待っている案を確かめられませんでした';
@@ -2226,12 +2274,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     [['art', '絵'], ['profile', 'プロフィール'], ['profession', '職業'], ['skill', 'スキル'], ['offer', '職業の選択']].forEach(function (kind) {
       var n = tally[kind[0]];
       if (!n) return;
-      parts.push(kind[1] + ' ' + n);
+      parts.push(kind[1] + ' ' + n + (kind[0] === 'art' && more ? ' 以上' : ''));
       total += n;
     });
     note.textContent = total ? '返事を待っている案があります：' + parts.join('・') : '';
     note.hidden = !total;
-    setWaitCount(total);
+    setWaitCount(total, more);
   }
   // The lean in force: its subjects, and the owner's words the latest change
   // quoted. Not read (null) is unknown; no individual shown is nothing to show.
@@ -2409,11 +2457,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     text('st-at', '取得: ' + state.factsAt);
     refreshControls();
   }
-  // What waits for one that was not read is unknown, never "nothing".
+  // What waits for one that was not read is unknown, never "nothing": the card and the hero's line say so alike.
   function unknownWaiting() {
     clear($('wait-list'));
     $('wait-list').appendChild(el('li', '', '待っている案を確かめられませんでした'));
-    hideWaitNote();
+    renderWaitNote(null, false, false);
   }
   // 識別子 is the listing ID: the one the tools take and the placed text
   // names. A twin restored from a backup keeps its original's identity, so

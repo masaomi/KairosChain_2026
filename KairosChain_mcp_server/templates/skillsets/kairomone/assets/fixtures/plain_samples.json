@@ -3,9 +3,9 @@
   "about": [
     "Samples and guard for the page's plain-Japanese table (PLAIN, PLAIN_FALLBACK in assets/console.html; design log/kairomone_garden_20261123/garden_page_design_20261125.md section 8).",
     "Each sample is a message as its author writes it, tail included, with each interpolation filled by a sample value; source names where it is written. row is the row or fallback line whose sentence the page must show for it.",
-    "subject is the piece of text the page shows it as: tool_error (the error of a Kairomone tool's success:false body; body holds the body's other fields), refused (the body of a refused card), failed (the body of a failed card), notice, status_field, reason (a console refusal word; status is the HTTP status it comes with, via is the request it answers), turn (a turn-end subtype), exit (a child exit status).",
+    "subject is the piece of text the page shows it as: tool_error (the error of a Kairomone tool's success:false body; body holds the body's other fields), refused (the body of a refused card; body holds what the page saw of the refusal (design R1): answered, the permission_answered it received for the card ({decision, by}), absent when it received none, and decided_by_page, the tool_result's flag), failed (the body of a failed card), notice, status_field, reason (a console refusal word; status is the HTTP status it comes with, via is the request it answers), turn (a turn-end subtype), exit (a child exit status).",
     "synthetic: true marks a sample no current site writes as is (the reason is in source).",
-    "guard: for every row whose sentence claims something about writes (the P rows, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
+    "guard: for every row whose sentence claims something about writes (the written_pending rows, which are the P rows and F3, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat and of F3's and P3's uncertainty), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. Entries with a note also pin a source the rules of implementation review round 1 rest on (N12, G12, K3, G15, and G24 under R10). A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
   ],
   "samples": [
     {
@@ -254,19 +254,40 @@
       "row": "D1",
       "subject": "refused",
       "text": "The owner denied this in the Kairomone console.",
-      "source": "lib/kairomone/console/session.rb:19"
+      "source": "lib/kairomone/console/session.rb:19",
+      "body": {
+        "answered": {
+          "decision": "deny",
+          "by": "owner"
+        },
+        "decided_by_page": true
+      }
     },
     {
       "row": "D2",
       "subject": "refused",
       "text": "The Kairomone console stopped before this was answered; it was not allowed.",
-      "source": "lib/kairomone/console/session.rb:20"
+      "source": "lib/kairomone/console/session.rb:20",
+      "body": {
+        "answered": {
+          "decision": "deny",
+          "by": "console_stop"
+        },
+        "decided_by_page": true
+      }
     },
     {
       "row": "D3",
       "subject": "refused",
       "text": "The Kairomone console denied this request without asking the owner.",
-      "source": "lib/kairomone/console/session.rb:21"
+      "source": "lib/kairomone/console/session.rb:21",
+      "body": {
+        "answered": {
+          "decision": "deny",
+          "by": "console"
+        },
+        "decided_by_page": true
+      }
     },
     {
       "row": "G1",
@@ -405,12 +426,6 @@
       "subject": "tool_error",
       "text": "No Kairomone is listed as nobody on this host",
       "source": "lib/kairomone/host.rb:92"
-    },
-    {
-      "row": "K3a",
-      "subject": "status_field",
-      "text": "nobody is not listed on this host; showing none",
-      "source": "lib/kairomone/console/view.rb:37"
     },
     {
       "row": "K3",
@@ -665,10 +680,10 @@
       "source": "lib/kairomone/autonomy.rb:84"
     },
     {
-      "row": "G12",
+      "row": "Z9",
       "subject": "tool_error",
       "text": "This run is not live",
-      "source": "lib/kairomone/autonomy.rb:309"
+      "source": "lib/kairomone/autonomy.rb:309 (raised also when another run is live, so no row says that no run is live; design R6)"
     },
     {
       "row": "G13",
@@ -721,8 +736,20 @@
     {
       "row": "G15",
       "subject": "tool_error",
+      "text": "The operator policy file is present but unreadable (unexpected token at 'x'); every claim is refused. Run run_20261125T100000Z_0a1b2c3d has ended.",
+      "source": "lib/kairomone/autonomy.rb:208 (with policy.rb:90); G24 is anchored at the end of the policy file's own refusal (design R10), so this claim-time form, which ended the run, reaches G15 alone"
+    },
+    {
+      "row": "G15",
+      "subject": "tool_error",
       "text": "The operator policy admits 40 claims per month on this host; 40 are used. Run run_20261125T100000Z_0a1b2c3d has ended.",
       "source": "lib/kairomone/autonomy.rb:208 (with policy.rb:42-43)"
+    },
+    {
+      "row": "G15",
+      "subject": "tool_error",
+      "text": "The host claim counter is unreadable; claims are refused until the operator repairs it. Run run_20261125T100000Z_0a1b2c3d has ended.",
+      "source": "lib/kairomone/autonomy.rb:208 (with policy.rb:100)"
     },
     {
       "row": "N30",
@@ -895,6 +922,12 @@
       "source": "lib/kairomone/console/session.rb:346"
     },
     {
+      "row": "N0",
+      "subject": "notice",
+      "text": "Claude Code added to a tool result: Fine. Run sample has ended.",
+      "source": "lib/kairomone/console/session.rb:469 (design R4: a notice that quotes Claude Code reaches no row written for Kairomone's own messages)"
+    },
+    {
       "row": "N24",
       "subject": "notice",
       "text": "Claude Code: The console denied Bash because it belongs to a turn the console did not start.",
@@ -922,6 +955,13 @@
       "anchor": "A retry with the same evidence while the run",
       "ground": true,
       "note": "the ground for P3's repeat: the comment above Autonomy#commit says a retry while the run is live completes the writes",
+      "count": 1
+    },
+    {
+      "row": "P3",
+      "anchor": "unless l1[:success] && l1[:recorded_on_chain]",
+      "ground": true,
+      "note": "the ground for P3 not saying the knowledge was written (design R2): the commit raises P3's message whenever the L1 write did not both succeed and reach the ledger, write_l1_raw reporting data_written: false included",
       "count": 1
     },
     {
@@ -1157,9 +1197,58 @@
       "count": 1
     },
     {
+      "row": "F3",
+      "anchor": "return after.latest_block if after&.load_state == :readable && after.latest_block&.data == data",
+      "ground": true,
+      "note": "the ground for F3's written_pending class (design R2): Records.append! raises F3's message after an append that raised only when the re-read could not show the block, so the record may have landed",
+      "count": 1
+    },
+    {
       "row": "L6",
       "anchor": "no L0 contents are copied or modified",
       "count": 1
+    },
+    {
+      "row": "N12",
+      "anchor": "Claude Code did not confirm the mode change; choose the mode again.",
+      "note": "design R3: the one site, reached when Claude Code's answer is not a success or carries no mode word, so N12 says the mode is not known",
+      "count": 1
+    },
+    {
+      "row": "G12",
+      "anchor": "No run of this Kairomone is live",
+      "note": "design R6: the one site that shows no run is live (run_stop); G12 matches only this message",
+      "count": 1
+    },
+    {
+      "row": "G12",
+      "anchor": "This run is not live",
+      "note": "design R6: raised also when another run is live; G12 does not match it, and as a tool error it gets Z9",
+      "count": 1
+    },
+    {
+      "row": "K3",
+      "anchor": " is not listed on this host; showing ",
+      "note": "design R6: the one site; it writes showing none when no individual is listed, and none is also a valid listing ID, so K3 does not match showing none",
+      "count": 1
+    },
+    {
+      "row": "G15",
+      "anchor": ". Run #{run_id} has ended.",
+      "note": "design R4: the one site, which ends a run on the operator policy's refusal",
+      "count": 1
+    },
+    {
+      "row": "G15",
+      "anchor": "raise PolicyRefusal",
+      "note": "design R4: every refusal of the operator policy opens with The operator policy or The host claim counter, the openings G15 requires; a new refusal changes the count",
+      "count": 5
+    },
+    {
+      "row": "G24",
+      "anchor": "; every claim is refused",
+      "note": "design R10: G24 is anchored at this end, which only the operator policy file's own two refusals carry (policy.rb:84, 90); their claim-time form adds . Run <id> has ended. (autonomy.rb:205-208) and reaches G15; a new site that ends a message so changes the count",
+      "count": 2
     }
   ]
 }

@@ -89,6 +89,8 @@ module Kairomone
         offer = status.dig(:profession, :branch, :offer)
         { 'art' => { 'shown' => art[:shown], 'sha256' => art[:sha256], 'stage' => art[:stage], 'due' => art[:due], 'data_uri' => art[:data_uri],
                      'form' => art[:form], 'waiting' => art[:waiting].map { |w| w.transform_keys(&:to_s) },
+                     # true when more drawings that pass the check wait than the newest ones listed
+                     'waiting_more' => art[:waiting_more] == true,
                      # null unless the starter (layers) or the egg (egg_reason) is shown; layers keep Art's string keys
                      'layers' => art[:layers], 'egg_reason' => art[:egg_reason] },
           'proposals' => pieces,

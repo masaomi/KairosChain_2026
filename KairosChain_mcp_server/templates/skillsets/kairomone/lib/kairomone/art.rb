@@ -477,11 +477,13 @@ module Kairomone
     end
 
     # What a page shows: the drawing as a data: image, and the newest
-    # drawings waiting for the owner that pass the check now. Only while the
-    # starter is shown, its layers (Art.starter_layers, nil when they cannot
-    # be given out; the flat image stays the fallback); only while the egg
-    # is shown, the reason it is (art_egg_reason). The snapshot never reads
-    # this.
+    # drawings waiting for the owner that pass the check now, with
+    # waiting_more saying whether another one that passes waits beyond the
+    # limit (so a count of the list is never read as the total). Only while
+    # the starter is shown, its layers (Art.starter_layers, nil when they
+    # cannot be given out; the flat image stays the fallback); only while the
+    # egg is shown, the reason it is (art_egg_reason). The snapshot never
+    # reads this.
     def art_page(ledger, level, limit: 3)
       view, text, shown_milestone = art_shown(ledger, level)
       answered = Set.new(Records.of_type(ledger, 'kairomone_art').filter_map { |r| r['proposal_sha256'] })
@@ -491,14 +493,15 @@ module Kairomone
         doc = read_proposal(sha)
         [sha, doc] if doc && doc['kind'] == 'art' && !art_superseded?(doc, shown_milestone)
       end
-      shown = waiting.sort_by { |sha, doc| [doc['proposed_at'].to_s, sha] }.reverse.lazy
-                     .select { |_sha, doc| Art.valid?(doc['svg']) }.first(limit)
+      passing = waiting.sort_by { |sha, doc| [doc['proposed_at'].to_s, sha] }.reverse.lazy
+                       .select { |_sha, doc| Art.valid?(doc['svg']) }.first(limit + 1)
+      shown = passing.first(limit)
                      .map do |sha, doc|
                        { proposal: sha, sha256: doc['sha256'], stage: doc['stage'], data_uri: Art.data_uri(doc['svg']) }
                          .merge(doc['level'].is_a?(Integer) ? { level: doc['level'], milestone: Vocabulary.milestone(doc['level']) } : {})
                          .merge(doc['form'].is_a?(String) ? { form: doc['form'] } : {})
                      end
-      page = view.merge(data_uri: Art.data_uri(text), waiting: shown)
+      page = view.merge(data_uri: Art.data_uri(text), waiting: shown, waiting_more: passing.length > limit)
       case view[:shown]
       when 'starter' then page[:layers] = Art.starter_layers(starter_kind(ledger), view[:stage])
       when 'egg' then page[:egg_reason] = art_egg_reason(ledger, view[:stage])

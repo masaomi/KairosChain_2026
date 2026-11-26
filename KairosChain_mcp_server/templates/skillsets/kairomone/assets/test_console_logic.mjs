@@ -125,16 +125,21 @@ function graftMarkup(doc, body) {
     body.appendChild(make(src));
   }
 }
-// The tab's storage: a stub that keeps nothing, or (options.storage) one that keeps what it is given and logs each call.
+// The tab's storage: a stub that keeps nothing, or (options.storage) one that keeps what it is given and logs each
+// call. Both can be walked as a browser's can (length, key), so the page can find every key it kept (design R7).
 function storageFor(seed) {
-  if (!seed) return { getItem: () => null, setItem() {}, removeItem() {} };
+  if (!seed) return { length: 0, key: () => null, getItem: () => null, setItem() {}, removeItem() {} };
   const kept = new Map(Object.entries(seed));
   const calls = [];
-  return { kept, calls, getItem: (k) => (kept.has(k) ? kept.get(k) : null),
+  return { kept, calls, get length() { return kept.size; }, key: (i) => (Number.isInteger(i) && i >= 0 && i < kept.size ? [...kept.keys()][i] : null),
+           getItem: (k) => (kept.has(k) ? kept.get(k) : null),
            setItem: (k, v) => { calls.push(['set', k, String(v)]); kept.set(k, String(v)); },
            removeItem: (k) => { calls.push(['remove', k]); kept.delete(k); } };
 }
 
+// options.reload: the tab is reloaded, so the address has no bootstrap and the tab's storage holds the session the
+// page kept; options.bootstrap 'spent': the console refuses the address's bootstrap; options.confirm: the answer
+// window.confirm gives.
 function page(options = {}) {
   const doc = { byId: {}, title: '', activeElement: null };
   const body = new Node(doc, 'body');
@@ -159,11 +164,13 @@ function page(options = {}) {
   const polls = [];
   const answer = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data), json: async () => data });
   const fetch = (url, init = {}) => {
-    if (url === '/session') return Promise.resolve(answer(200, { session: SESSION }));
+    if (url === '/session') return Promise.resolve(options.bootstrap === 'spent' ? answer(403, { error: 'forbidden' }) : answer(200, { session: SESSION }));
     if (url.startsWith('/events')) return new Promise((resolve) => polls.push((events) => resolve(answer(200, { events, last: 0 }))));
-    return new Promise((resolve) => requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null,
-                                                     resolve: (data, status = 200) => resolve(answer(status, data)),
-                                                     fail: () => resolve(answer(500, { error: 'stand-in failure' })) }));
+    // reject: no answer at all, the fetch itself rejects, as a browser's does when the console's reply never arrives (R10).
+    return new Promise((resolve, reject) => requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null,
+                                                             resolve: (data, status = 200) => resolve(answer(status, data)),
+                                                             fail: () => resolve(answer(500, { error: 'stand-in failure' })),
+                                                             reject: () => reject(new TypeError('Failed to fetch')) }));
   };
   let seq = 0;
   const emit = async (...events) => {
@@ -173,13 +180,13 @@ function page(options = {}) {
     poll(events.map((e) => ({ seq: ++seq, at: '2026-11-02T10:00:00Z', ...e })));
     await sleep(10);
   };
-  const storage = storageFor(options.storage);
+  const storage = storageFor(options.reload ? { 'kairomone-console-session': SESSION, ...(options.storage || {}) } : options.storage);
   const context = {
     document: doc, fetch, setTimeout, clearTimeout, TextEncoder, AbortController, console, performance,
-    location: { hash: `#${TOKEN}`, pathname: '/', search: '', reload() {} },
+    location: { hash: options.reload ? '' : `#${TOKEN}`, pathname: '/', search: '', reload() {} },
     history: { replaceState() {} },
     sessionStorage: storage,
-    window: { addEventListener() {}, confirm: () => false }
+    window: { addEventListener() {}, confirm: () => options.confirm === true }
   };
   vm.createContext(context);
   vm.runInContext(script, context, { filename: 'console.js' });
@@ -223,10 +230,14 @@ async function booted(answerWith = fixture('momo', 'Momo', '1'.repeat(64)), opti
   await sleep(20);
   return p;
 }
-// The box opens on the CLI's asking echo, as the console reports it.
+// The box opens on the CLI's asking echo, as the console reports it. options.server: child_started comes first,
+// naming that MCP server (null: naming none), and the status read it asks for is answered as the first was.
 async function opened(answerWith, options = {}) {
   const p = await booted(answerWith, options);
-  await p.emit({ kind: 'mode', word: 'default', asking: true, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
+  const started = options.server === undefined ? [] :
+    [{ kind: 'child_started', session_id: 'session-fixture', resumed: false, ...(options.server === null ? {} : { mcp_server: options.server }) }];
+  await p.emit(...started, { kind: 'mode', word: 'default', asking: true, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
+  if (started.length) await refreshTo(p, answerWith || fixture('momo', 'Momo', '1'.repeat(64)));
   assert.equal(p.$('message').disabled, false, 'the box is open');
   return p;
 }
@@ -668,17 +679,23 @@ async function opened(answerWith, options = {}) {
 
 // ---------------------------------------------------------------------------
 // The garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §5.6, §6, §7, §8,
-// §9.3). Written from the design memo, not from the page. The plain-Japanese table is read from the page
-// and judged against fixtures/plain_samples.json, whose messages were written from the package's source.
+// §9.3, and its last section, "Implementation review round 1 (2026-11-26): the rules now in force", R1-R9,
+// which overrides the earlier sections where they disagree). Written from the design memo, not from the page.
+// The plain-Japanese table is read from the page and judged against fixtures/plain_samples.json, whose
+// messages were written from the package's source.
 
 const SAMPLES = JSON.parse(fs.readFileSync(path.join(root, 'fixtures', 'plain_samples.json'), 'utf8')).samples;
 const KC = 'mcp__kairos-chain__';
 const svgUri = (title) => 'data:image/svg+xml;base64,' +
   Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><title>${title}</title></svg>`).toString('base64');
 const DATA_URI = /^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+={0,2}$/;
-const TAGS = { refusal: ['断られました', 'refusal'], fault: ['エラー', 'fault'], written_pending: ['記録を確かめてください', 'pending'], other: ['お知らせ', 'other'] };
-const SUBJECT_CHANNELS = { tool_error: ['text', 'tool'], refused: ['refused'], failed: [], notice: ['text'], status_field: ['text'], reason: ['reason'], turn: ['turn'], exit: ['exit'] };
+// R7: the written_pending tag's class is check, never pending (the held permission box's class).
+const TAGS = { refusal: ['断られました', 'refusal'], fault: ['エラー', 'fault'], written_pending: ['記録を確かめてください', 'check'], other: ['お知らせ', 'other'] };
+// R4: the console's own notices (N1-N24) are the notice channel, and only the notice subject consults it.
+const SUBJECT_CHANNELS = { tool_error: ['text', 'tool'], refused: ['refused'], failed: [], notice: ['notice'], status_field: ['text'], reason: ['reason'], turn: ['turn'], exit: ['exit'] };
 const LAST = { tool_error: 'Z9', refused: 'D0', failed: 'Z8', notice: 'N0' };
+// R1: the refusal rows that name who denied the call, and the permission_answered by each names.
+const DENIERS = { D1: 'owner', D2: 'console_stop', D3: 'console' };
 const WORDS = { S: { absent: '見つかりません', corrupt: '壊れています', unreadable: '読めません', empty: '空です' },
                 W: { month: '月ごとに', lifetime: '通算で' },
                 L: { unchanged: '変わっていません', changed: '変わっています', unavailable: '確かめられません' } };
@@ -725,8 +742,11 @@ const render = (japanese, m) => japanese.replace(/\{([SWL]?)(\d)\}/g, (_, kind, 
 });
 // The design's one rule (§8 Matching): the subject's rows in the table's order, the first whose pattern
 // RegExp finds anywhere in the whole subject; nothing over 4,096 characters is matched; for a tool error
-// the body's pending flags decide the class before any text. => { id, cls, japanese, jump } or null
-// (shown exactly as today).
+// the body's pending flags decide the class before any text, and only a P row's sentence is taken then.
+// For a refused body (R1), body is what the page saw of the refusal: body.answered is the permission_answered
+// it received for the card ({ decision, by }, absent when it received none) and body.decided_by_page the
+// tool_result's flag; a row that names a denier is taken only when that one denied and the page's answer
+// decided it, and D0 otherwise. => { id, cls, japanese, jump } or null (shown exactly as today).
 function outcome(subject, text, body = {}) {
   const { rows, fallback } = table();
   let row = null;
@@ -743,8 +763,32 @@ function outcome(subject, text, body = {}) {
   const line = (id) => { const [cls, japanese, jump] = fallback[id]; return { id, cls, japanese, jump: jump || null }; };
   const pending = subject === 'tool_error' && (body.pending === true || (body.data_written === true && body.recorded_on_chain === false));
   if (pending) return row && /^P\d+$/.test(row[0]) ? { id: row[0], cls: 'written_pending', japanese: render(row[4], m), jump: row[5] || null } : line('P0');
+  if (subject === 'refused' && row && Object.hasOwn(DENIERS, row[0])) {
+    const answered = body.answered || {};
+    if (!(answered.decision === 'deny' && answered.by === DENIERS[row[0]] && body.decided_by_page === true)) return line('D0');
+  }
   if (row) return { id: row[0], cls: row[3], japanese: render(row[4], m), jump: row[5] || null };
   return LAST[subject] ? line(LAST[subject]) : null;
+}
+// A refused card as the console reports it: the tool use, the page's request and answer when there was one
+// (body.answered), then the result with the decided_by_page flag (body as outcome() takes it for a refused body).
+function refusedEvents(id, text, body = {}, name = 'Bash') {
+  const events = [{ kind: 'tool_use', tool_use_id: id, name, input: { card: id } }];
+  if (body.answered) {
+    events.push({ kind: 'permission_request', request_id: `r-${id}`, tool_use_id: id, tool_name: name, input: { card: id }, exact: true },
+                { kind: 'permission_answered', request_id: `r-${id}`, ...body.answered });
+  }
+  events.push({ kind: 'tool_result', tool_use_id: id, is_error: true, decision: 'deny',
+                decision_source: body.decision_source || (body.decided_by_page === true ? 'user_reject' : 'hook'),
+                decided_by_page: body.decided_by_page === true, content: text });
+  return events;
+}
+// A Kairomone tool's success:false body, as Claude Code returns it after the owner allowed the call.
+const errorBody = (error, extra = {}) => JSON.stringify({ success: false, ...extra, error }, null, 2);
+function toolErrorEvents(id, error, extra = {}, name = KC + 'kairomone_growth') {
+  return [{ kind: 'tool_use', tool_use_id: id, name, input: { card: id } },
+          { kind: 'tool_result', tool_use_id: id, decision: 'allow', decision_source: 'user_temporary', decided_by_page: true,
+            content: [{ type: 'text', text: errorBody(error, extra) }] }];
 }
 const plainBlocks = (node) => node.querySelectorAll('div.plain');
 function shownBlock(node, what) {
@@ -799,19 +843,37 @@ function assertSaid(node, want, original, what, lead = '') {
   for (const s of SAMPLES.filter((x) => ['G23', 'L6'].includes(x.row))) {
     assert.doesNotMatch(outcome(s.subject, s.text).japanese, /month|lifetime|unchanged|changed|unavailable/, `${s.row}: the mapped word is Japanese`);
   }
+  // P rows come first in the one order. R4 left no generic row that a P row's text also matches (G15 now needs the
+  // operator policy's own openings), so the order is pinned twice: every P row precedes every other row, and where one
+  // real message matches two rows of its subject, the earlier is its row. R10 anchored G24 at its end, so a policy
+  // refusal that ended a run is no longer such a message: it matches G15 alone, and the policy file's plain refusal
+  // (as the status says it, with no run ended) G24 alone.
   const row = (id) => rows.find((r) => r[0] === id);
-  const both = 'Content may be present, but its canonical ledger record could not be verified. Run run_20261125T100000Z_0a1b2c3d has ended.';
-  assert.ok(new RegExp(row('P4')[2]).test(both) && new RegExp(row('G15')[2]).test(both), 'fixture: the text matches P4 and the generic G15');
-  assert.equal(outcome('tool_error', both).id, 'P4', 'P rows come first');
+  const isP = (id) => /^P\d+$/.test(id);
+  const ids = rows.map((r) => r[0]);
+  assert.ok(ids.findIndex((id) => !isP(id)) > ids.findLastIndex(isP), 'every P row comes before every other row');
+  const overlaps = SAMPLES.filter((s) => ids.includes(s.row))
+    .map((s) => ({ s, hits: rows.filter((r) => SUBJECT_CHANNELS[s.subject].includes(r[1]) && new RegExp(r[2]).test(s.text)).map((r) => r[0]) }))
+    .filter(({ hits }) => hits.length > 1);
+  assert.ok(overlaps.length > 0, 'fixture: some real message matches two rows of its subject');
+  for (const { s, hits } of overlaps) assert.equal(hits[0], s.row, `${JSON.stringify(s.text).slice(0, 60)}: of ${hits.join(', ')}, the earlier row wins`);
+  const policy = SAMPLES.filter((s) => s.subject === 'tool_error' && s.text.startsWith('The operator policy file is present but '));
+  const ended = policy.filter((s) => / Run \S+ has ended\.$/.test(s.text));
+  assert.ok(ended.length >= 1 && policy.length - ended.length >= 2, 'fixture: the policy file\'s two plain refusals, and one that ended a run');
+  for (const s of policy) {
+    assert.deepEqual(['G24', 'G15'].filter((id) => new RegExp(row(id)[2]).test(s.text)), ended.includes(s) ? ['G15'] : ['G24'],
+                     `${JSON.stringify(s.text).slice(0, 90)}: matched by ${ended.includes(s) ? 'G15' : 'G24'} alone (R10)`);
+  }
   const notice = (n) => 'Claude Code: ' + 'x'.repeat(n - 'Claude Code: '.length);
   assert.deepEqual([outcome('notice', notice(4096)).id, outcome('notice', notice(4097)).id], ['N24', 'N0'], 'over 4,096 characters a subject is not matched');
   console.log('PASS: every real message is matched first by its own row by the one rule of the design, and every placeholder names a group');
 }
 
 // A Kairomone tool's success:false body: the sentence of its row (or P0, Z9) before the original, its tag,
-// its jump; the pending flags decide the class first; captured parts are inserted as text.
+// its jump; the pending flags decide the class first; captured parts are inserted as text. The tools are of the
+// one server child_started names (R8).
 {
-  const p = await opened();
+  const p = await opened(undefined, { server: 'kairos-chain' });
   const errors = SAMPLES.filter((s) => s.subject === 'tool_error');
   errors.push({ row: 'K2', subject: 'tool_error', text: 'No Kairomone is listed as <b>bold</b><script>x</script> on this host' });
   const bodyOf = (s) => JSON.stringify({ success: false, ...(s.body || {}), error: s.text }, null, 2);
@@ -834,9 +896,10 @@ function assertSaid(node, want, original, what, lead = '') {
   console.log('PASS: a Kairomone tool\'s success:false body shows its row\'s sentence before the original, and the pending flags decide the class first');
 }
 
-// Inv 10: only text Kairomone or the console wrote, or a refusal, can reach a sentence about what ran.
+// Inv 10: only text Kairomone or the console wrote, or a refusal, can reach a sentence about what ran. The console
+// runs the server kc here (R8), so each counter-case fails only on what it names.
 {
-  const p = await opened();
+  const p = await opened(undefined, { server: 'kc' });
   const shaped = JSON.stringify({ success: false, error: 'Unknown growth command' });
   const cases = [
     ['a failed Bash whose output holds the D1 sentence', 'Bash', { is_error: true, decision: 'allow', decision_source: 'config' }, 'The owner denied this in the Kairomone console.'],
@@ -886,15 +949,16 @@ function assertSaid(node, want, original, what, lead = '') {
   assertTranslated(items[notices.length], outcome('notice', long(4096)), long(4096), 'a notice of 4,096 characters');
   assertTranslated(items[notices.length + 1], outcome('notice', long(4097)), long(4097), 'a notice of 4,097 characters');
   assert.equal(shownBlock(items[notices.length + 1], 'long').sentence, table().fallback.N0[1], 'goes to N0');
+  // A refused body comes as its sample says the page saw the refusal (R1): the page's answer and who gave it, then
+  // the result's decided_by_page.
   const bodies = SAMPLES.filter((s) => s.subject === 'refused' || s.subject === 'failed');
-  await p.emit(...bodies.flatMap((s, i) => [
+  await p.emit(...bodies.flatMap((s, i) => (s.subject === 'refused' ? refusedEvents(`b${i}`, s.text, s.body) : [
     { kind: 'tool_use', tool_use_id: `b${i}`, name: 'Bash', input: { body: i } },
-    { kind: 'tool_result', tool_use_id: `b${i}`, is_error: true, content: s.text,
-      ...(s.subject === 'refused' ? { decision: 'deny', decision_source: 'hook' } : { decision: 'allow', decision_source: 'config' }) }
-  ]));
+    { kind: 'tool_result', tool_use_id: `b${i}`, is_error: true, content: s.text, decision: 'allow', decision_source: 'config' }
+  ])));
   const cards = p.$('log').querySelectorAll('li.tool');
   bodies.forEach((s, i) => {
-    const want = outcome(s.subject, s.text);
+    const want = outcome(s.subject, s.text, s.body);
     assert.equal(want.id, s.row, s.text);
     assertTranslated(cards[i], want, s.text, `${s.subject} body ${s.row} «${s.text.slice(0, 50)}»`);
   });
@@ -905,7 +969,7 @@ function assertSaid(node, want, original, what, lead = '') {
 // then its original, with no tag; an unmatched one is shown exactly as today.
 {
   const fields = SAMPLES.filter((s) => s.subject === 'status_field');
-  const details = fields.filter((s) => !['F5', 'K3a', 'K3'].includes(s.row));
+  const details = fields.filter((s) => !['F5', 'K3'].includes(s.row));
   const plainDetail = 'L2 observations are counted, not chained.';
   const longDetail = 'L1/ledger correspondence is incomplete' + 'x'.repeat(4097 - 'L1/ledger correspondence is incomplete'.length);
   const base = fixture('momo', 'Momo', '1'.repeat(64));
@@ -931,7 +995,7 @@ function assertSaid(node, want, original, what, lead = '') {
     await refreshWith({ ...base, error: s.text });
     assertSaid(p.$('st-warn'), outcome('status_field', s.text), s.text, `the payload error ${s.row}`, '状態を読み取れませんでした: ');
   }
-  for (const s of fields.filter((x) => x.row === 'K3a' || x.row === 'K3')) {
+  for (const s of fields.filter((x) => x.row === 'K3')) {
     await refreshWith({ ...base, notice: s.text });
     assertSaid(p.$('st-warn'), outcome('status_field', s.text), s.text, `the payload notice ${s.row}`);
   }
@@ -1027,10 +1091,11 @@ async function refreshTo(p, payload) {
 }
 
 // A stored look is read strictly; a choice is kept in this tab's storage only; the reset and an accepted
-// drawing remove it; nothing is sent or placed.
+// drawing remove it; nothing is sent or placed. A stored look is read by a reload of the tab, which reuses the
+// kept session: a fresh bootstrap removes every look first (R7, its own case below).
 {
   const good = { v: 1, head: 'flower', neck: 'bow', tint: 'peach' };
-  const shown = await booted(layered(STARTER), { storage: { [WEAR_KEY]: JSON.stringify(good) } });
+  const shown = await booted(layered(STARTER), { reload: true, storage: { [WEAR_KEY]: JSON.stringify(good) } });
   assert.deepEqual(wearShown(shown), ['bow', 'flower'], 'a valid stored look is put on');
   assert.ok(tinted(shown, 'peach'), 'in its colour');
   const bad = [
@@ -1038,11 +1103,11 @@ async function refreshTo(p, payload) {
     JSON.stringify({ ...good, head: 'hat' }), JSON.stringify({ ...good, tint: 'red' }), JSON.stringify([good]), 'not json', ''
   ];
   for (const value of bad) {
-    const p = await booted(layered(STARTER), { storage: { [WEAR_KEY]: value } });
+    const p = await booted(layered(STARTER), { reload: true, storage: { [WEAR_KEY]: value } });
     assert.deepEqual(wearShown(p), [], `${value}: falls back to none`);
     assert.ok(untinted(p), `${value}: and moss`);
   }
-  const neckOnly = await booted(layered({ ...STARTER, wear: { neck: ALL_WEAR.neck } }), { storage: { [WEAR_KEY]: JSON.stringify(good) } });
+  const neckOnly = await booted(layered({ ...STARTER, wear: { neck: ALL_WEAR.neck } }), { reload: true, storage: { [WEAR_KEY]: JSON.stringify(good) } });
   assert.deepEqual(wearShown(neckOnly), [], 'an item not offered now makes the whole look fall back');
 
   const p = await opened(layered(STARTER), { storage: {} });
@@ -1225,23 +1290,565 @@ const WAITS = {
   assert.ok(p.$('st-form').textContent.length > 0, 'fixture: the form line says something');
   p.$('kairomone-select').value = 'pip';
   p.$('kairomone-select').fire('change');
-  const cleared = () => {
+  // After the failed read the waiting line says that what waits for pip is unknown (R9), which says nothing of momo.
+  const cleared = (afterFailedRead) => {
     const fig = p.$('figure');
     assert.deepEqual([fig.hidden, elements(fig).length, fig.className], [true, 0, 'figure'], 'the figure is empty, hidden and plain');
     assert.equal(p.$('wardrobe').hidden, true, 'the wardrobe is hidden');
-    assert.deepEqual([p.$('st-now').hidden, p.$('wait-note').hidden], [true, true], 'the run line and the waiting note are hidden');
+    assert.equal(p.$('st-now').hidden, true, 'the run line is hidden');
+    if (afterFailedRead) {
+      assert.deepEqual([p.$('wait-note').hidden, p.$('wait-note').textContent.trim()], [false, '待っている案を確かめられませんでした'],
+                       'the waiting line says only that what waits is unknown');
+    } else {
+      assert.equal(p.$('wait-note').hidden, true, 'the waiting note is hidden');
+    }
     assert.deepEqual(['now', 'past', 'next'].flatMap((c) => marked(p, c)), [], 'no stage is marked');
     assert.doesNotMatch(p.$('st-stages').textContent, /つぎ/, 'and no 「つぎ」');
     assert.equal(answerText(p), '案', 'the 案 button has no number');
     assert.equal(p.$('st-form').textContent, '', 'the form line is empty, so momo\'s reason cannot come back');
   };
-  cleared();
+  cleared(false);
   await sleep(20);
   const asked = statusRequests(p).slice(-1)[0];
   assert.equal(asked.url, '/status?kairomone=pip');
   asked.fail();
   await sleep(20);
-  cleared();
+  cleared(true);
   assert.deepEqual(storedLook(p), { v: 1, head: 'flower', neck: 'none', tint: 'moss' }, 'a switch does not reset the look: each listing ID keeps its own key');
-  console.log('PASS: a switch clears the figure, the wardrobe, the stages, the run line, the waiting note, the 案 number and the form line, and a failed read keeps them cleared');
+  console.log('PASS: a switch clears the figure, the wardrobe, the stages, the run line, the waiting note, the 案 number and the form line, and a failed read keeps them cleared, its waiting line saying only that what waits is unknown');
+}
+
+// ---------------------------------------------------------------------------
+// Implementation review round 1: the rules now in force (design memo, last section, R1-R9). Each sentence a rule
+// gives is written here from the memo, so a page whose table says otherwise fails here even where the model above,
+// which reads the page's table, agrees with the page.
+
+// R1: a refusal row that names who denied the call (D1 the owner, D2 the console's stop, D3 the console without
+// asking) is said only when the page received permission_answered for this card with decision deny and by equal to
+// that row's denier, and the result carries decided_by_page true; otherwise the refused body gets D0. The body text
+// alone never names a denier. The gate's rows (G1-G4) name nobody and are unchanged.
+{
+  const p = await opened();
+  const said = (id) => SAMPLES.find((s) => s.subject === 'refused' && s.row === id).text;
+  const SAYS = {
+    D1: 'あなたがこの画面で拒否しました。何も実行されていません。',
+    D2: '答える前にコンソールが止まったので、許可されませんでした。何も実行されていません。',
+    D3: 'コンソールが、あなたに問わずに拒否しました（理由は近くのお知らせにあります）。何も実行されていません。',
+    D0: 'この呼び出しは許可されませんでした（理由は原文のまま下にあります）。',
+    G1: '道具「WebFetch」は、この画面では使えない決まりです。何も実行されていません。'
+  };
+  const cases = [];
+  for (const id of ['D1', 'D2', 'D3']) {
+    for (const by of ['owner', 'console_stop', 'console', null]) {
+      for (const byPage of [true, false]) {
+        cases.push({ what: `the ${id} sentence, ${by ? `denied by ${by}` : 'no answer from the page'}, decided_by_page ${byPage}`, text: said(id),
+                     body: { ...(by ? { answered: { decision: 'deny', by } } : {}), decided_by_page: byPage }, want: by === DENIERS[id] && byPage ? id : 'D0' });
+      }
+    }
+  }
+  cases.push(
+    { what: 'the D1 sentence after the gate denied (decision_source hook) and no owner answer', text: said('D1'), body: { decision_source: 'hook' }, want: 'D0' },
+    { what: 'the D1 sentence after the owner allowed, decided by the page', text: said('D1'), body: { answered: { decision: 'allow', by: 'owner' }, decided_by_page: true }, want: 'D0' },
+    { what: 'the D1 sentence after the owner allowed, not decided by the page', text: said('D1'), body: { answered: { decision: 'allow', by: 'owner' } }, want: 'D0' },
+    { what: 'the D1 sentence after a deny by someone no row names', text: said('D1'), body: { answered: { decision: 'deny', by: 'someone' }, decided_by_page: true }, want: 'D0' },
+    { what: 'the gate\'s refusal with no answer from the page', text: said('G1'), body: { decision_source: 'hook' }, want: 'G1' },
+    { what: 'the gate\'s refusal after the owner denied', text: said('G1'), body: { answered: { decision: 'deny', by: 'owner' }, decided_by_page: true }, want: 'G1' }
+  );
+  await p.emit(...cases.flatMap((c, i) => refusedEvents(`d${i}`, c.text, c.body)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, cases.length);
+  cases.forEach((c, i) => {
+    const want = outcome('refused', c.text, c.body);
+    assert.equal(want.id, c.want, `the model: ${c.what}`);
+    assertTranslated(cards[i], want, c.text, c.what);
+    assert.equal(shownBlock(cards[i], c.what).sentence, SAYS[c.want], `${c.what}: the sentence of ${c.want}`);
+    assert.deepEqual(cards[i].querySelectorAll('span.badge').map((n) => n.textContent), ['拒否'], `${c.what}: the card is a refusal`);
+  });
+  console.log('PASS: R1: a refusal row that names who denied the call is said only when the page saw that one deny the card and the page\'s answer decided it, and D0 otherwise');
+}
+
+// R2: a write that may have happened. F3 (raised also when the append raised and the re-read could not show the
+// block) is written_pending and keeps its record jump; a tool error whose flags show a pending write still takes only
+// a P row's sentence, so F3's text with them gets P0; P3 and P11 say only what their source knows. R7: the
+// written_pending tag's class is check, never pending (the held permission box's class).
+{
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  const sample = (row, part = '') => SAMPLES.find((s) => s.subject === 'tool_error' && s.row === row && s.text.includes(part)).text;
+  const SAYS = {
+    F3: '記録帳への書き込みがうまくいきませんでした。記録が残ったかどうかは分かりません。それに続く作業はしていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。',
+    P3: '学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。' +
+        '先に、保留中の記録を確かめるよう Claude に頼んでください。学習が続いている間なら、そのあと同じ学習の確定をもう一度頼むと記録が仕上がります。',
+    P11: '観察を書きましたが、書いた中身を読み直して確かめられませんでした。「保存された観察」を見てください。',
+    P0: '書き込みはされたかもしれませんが、記録帳で確かめられていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。'
+  };
+  const cases = [
+    ['F3, the ledger append', sample('F3', 'on the ledger'), {}, 'F3', 'record'],
+    ['F3, the end of L1 body history', sample('F3', 'end of L1 body history'), {}, 'F3', 'record'],
+    ['F3\'s text with the pending flag', sample('F3', 'on the ledger'), { pending: true }, 'P0', null],
+    ['F3\'s text with data written and not on the ledger', sample('F3', 'on the ledger'), { data_written: true, recorded_on_chain: false }, 'P0', null],
+    ['P3', sample('P3'), {}, 'P3', null],
+    ['P11', sample('P11'), {}, 'P11', null]
+  ];
+  await p.emit(...cases.flatMap(([, error, extra], i) => toolErrorEvents(`w${i}`, error, extra)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, cases.length);
+  cases.forEach(([what, error, extra, id, jump], i) => {
+    const want = outcome('tool_error', error, extra);
+    assert.deepEqual([want.id, want.cls], [id, 'written_pending'], `the model: ${what}`);
+    assertTranslated(cards[i], want, errorBody(error, extra), what);
+    const got = shownBlock(cards[i], what);
+    assert.equal(got.sentence, SAYS[id], `${what}: the sentence R2 gives`);
+    assert.equal(got.tag.textContent, '記録を確かめてください', `${what}: tagged as a write to check`);
+    const classes = got.tag.className.split(/\s+/);
+    assert.ok(classes.includes('plain-tag') && classes.includes('check') && !classes.includes('pending'), `${what}: the tag's class is check, never pending (${got.tag.className})`);
+    assert.deepEqual(got.jumps.map((b) => b.getAttribute('data-jump')), jump ? [jump] : [], `${what}: the jump`);
+  });
+  assert.ok(p.$('log').all().every((n) => !n.className.split(/\s+/).includes('pending')), 'nothing in the log takes the held box\'s class');
+  console.log('PASS: R2 and R7: F3 is a write to check with its record jump and gives way to P0 under the pending flags, P3 and P11 say only what their source knows, and the tag\'s class is check');
+}
+
+// R3: a control request whose outcome the page cannot know. Mode, interrupt and stop say the failure lead only at a
+// status the console answers before it acts (400, 404, 405, 409, 413); at any other, 500 included, the unsure lead,
+// followed as before by the reason row's sentence or the status. N12 says the mode is not known.
+{
+  const p = await opened(undefined, { confirm: true });
+  const C4 = '前の切り替えの返事を待っています。返事が来てから、もう一度切り替えてください。';
+  const C6 = 'コンソールの中で問題が起きました。頼み（中断・停止・モードの切り替え）が届いたかどうかは、この画面からは分かりません。' +
+             'モードの表示と会話の欄で確かめてから、必要ならもう一度してください。続くなら、コンソールを起動し直してください。';
+  const CONTROLS = {
+    mode: { url: '/mode', fire: () => p.$('auto-switch').fire('change'), note: 'mode-note', could: '切り替えられませんでした', unsure: '切り替えの頼みがどうなったか分かりません' },
+    interrupt: { url: '/interrupt', fire: () => p.$('interrupt').fire('click'), note: 'send-msg', could: '中断できませんでした', unsure: '中断の頼みがどうなったか分かりません' },
+    stop: { url: '/stop', fire: () => p.$('stop').fire('click'), note: 'send-msg', could: '停止できませんでした', unsure: '停止の頼みがどうなったか分かりません' }
+  };
+  const reply = async (control, status, data) => {
+    const c = CONTROLS[control];
+    const before = p.requests.filter((r) => r.url === c.url).length;
+    c.fire();
+    await sleep(10);
+    const posts = p.requests.filter((r) => r.url === c.url);
+    assert.equal(posts.length, before + 1, `${control} posts its request`);
+    posts[before].resolve(data, status);
+    await sleep(10);
+    return p.$(c.note).textContent;
+  };
+  for (const [control, c] of Object.entries(CONTROLS)) {
+    const at409 = control === 'mode' ? [{ error: 'refused', reason: 'mode_change_pending' }, `${c.could}。${C4}（mode_change_pending）`] : [{ error: 'refused' }, `${c.could}（refused）。`];
+    assert.equal(await reply(control, 409, at409[0]), at409[1], `${control} at 409: refused before the console acted`);
+    assert.equal(await reply(control, 409, undefined), `${c.could}（409）。`, `${control} at 409 with no body`);
+    assert.equal(await reply(control, 500, { error: 'internal' }), `${c.unsure}。${C6}（internal）`, `${control} at 500 with error internal: the outcome is not known`);
+    assert.equal(await reply(control, 502, undefined), `${c.unsure}（502）。`, `${control} at 502 with no body: the outcome is not known`);
+  }
+  for (const status of [400, 404, 405, 409, 413]) {
+    assert.ok((await reply('mode', status, {})).startsWith(`${CONTROLS.mode.could}（${status}）`), `${status} is answered before the console acts`);
+  }
+  for (const status of [500, 501, 502, 503, 504]) {
+    assert.ok((await reply('mode', status, {})).startsWith(`${CONTROLS.mode.unsure}（${status}）`), `${status} leaves the outcome unknown`);
+  }
+  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
+  await p.emit({ kind: 'notice', text: N12 });
+  const notice = p.$('log').querySelectorAll('li.notice').slice(-1)[0];
+  assertTranslated(notice, outcome('notice', N12), N12, 'N12');
+  assert.equal(shownBlock(notice, 'N12').sentence,
+               '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。スイッチでもう一度選んでください。それまで会話は送れません。',
+               'N12 says the mode is not known');
+  console.log('PASS: R3: mode, interrupt and stop say they could not only where the console refused before acting, say the outcome is unknown at any other status, and N12 says the mode is not known');
+}
+
+// R4: a notice consults only the console's own notice rows, so a notice that quotes Claude Code reaches no row
+// written for Kairomone's messages and falls to N0; no other subject consults the notice rows; G15 needs the opening
+// of the operator policy's own refusals; N0, N23 and N24 no longer say the original is English.
+{
+  const RUN = 'run_20261125T100000Z_0a1b2c3d';
+  const quoted = SAMPLES.find((s) => s.row === 'N0' && s.text.startsWith('Claude Code added to a tool result: ')).text;
+  assert.equal(quoted, 'Claude Code added to a tool result: Fine. Run sample has ended.', 'fixture: the quote the rule names');
+  const consoleWords = ['Claude Code could not interrupt the turn.', 'The console denied Bash because it belongs to a turn the console did not start.',
+                        'Claude Code: Compacting the conversation', 'Fine. Run sample has ended.'];
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  const p = await opened({ ...base, status: { ...base.status, integrity: { ...base.status.integrity, details: consoleWords } } }, { server: 'kairos-chain' });
+  assert.deepEqual(p.$('st-details').children.map((n) => n.textContent), consoleWords, 'as status fields they reach no notice row and no G15: shown exactly as today');
+  consoleWords.forEach((t) => assert.equal(outcome('status_field', t), null, t));
+  const SAYS = {
+    N0: 'コンソールからのお知らせです（原文のまま下にあります）。',
+    N23: 'Claude Code が出したメッセージです（原文のまま下に示します）。',
+    N24: 'Claude Code からのお知らせです（原文のまま下に示します）。'
+  };
+  // The last two carry Kairomone's own words whole: every text row is anchored at the start of a Kairomone message, so
+  // only such a notice tells a notice that reads the notice rows alone from one that reads the text rows too.
+  const notices = [[quoted, 'N0'], ['Claude Code (stderr): Warning: the plugin cache is stale', 'N23'], ['Claude Code: Compacting the conversation', 'N24'],
+                   ['Claude Code sent assistant content of type image, which the console does not show.', 'N0'],
+                   ['No run of this Kairomone is live', 'N0'], ['The ledger record could not be confirmed; nothing that depends on it was done', 'N0']];
+  await p.emit(...notices.map(([text]) => ({ kind: 'notice', text })));
+  const items = p.$('log').querySelectorAll('li.notice');
+  notices.forEach(([text, id], i) => {
+    const want = outcome('notice', text);
+    assert.equal(want.id, id, text);
+    assertTranslated(items[i], want, text, `notice ${id} «${text.slice(0, 40)}»`);
+    assert.equal(shownBlock(items[i], text).sentence, SAYS[id], `${id}: the sentence R4 gives`);
+  });
+  assert.doesNotMatch(shownBlock(items[0], 'the quote').sentence, /学習|決まり/, 'a quote of Claude Code says nothing about a run');
+  const G15 = `決まりにより、学習 ${RUN} は終わりました。理由は原文を見てください。`;
+  const errors = [
+    [`The operator policy admits 40 claims per month on this host; 40 are used. Run ${RUN} has ended.`, 'G15'],
+    [`The host claim counter is unreadable; claims are refused until the operator repairs it. Run ${RUN} has ended.`, 'G15'],
+    ['Fine. Run sample has ended.', 'Z9'],
+    [`The run stopped for a reason of its own. Run ${RUN} has ended.`, 'Z9'],
+    ...consoleWords.slice(0, 3).map((t) => [t, 'Z9'])
+  ];
+  await p.emit(...errors.flatMap(([error], i) => toolErrorEvents(`n${i}`, error)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, errors.length);
+  errors.forEach(([error, id], i) => {
+    const want = outcome('tool_error', error);
+    assert.equal(want.id, id, error);
+    assertTranslated(cards[i], want, errorBody(error), `tool error ${id} «${error.slice(0, 40)}»`);
+    if (id === 'G15') assert.equal(shownBlock(cards[i], error).sentence, G15, 'G15 names the run');
+  });
+  console.log('PASS: R4: a notice reads only the console\'s notice rows and a quote of Claude Code falls to N0, no other subject reaches them, G15 reads only the policy\'s own refusals, and N0, N23 and N24 say nothing of the language');
+}
+
+// R5: the accept note says nothing about where a drawing came from, and names the wardrobe only while it is shown.
+{
+  const WITH = 'この絵を受け入れると、いまの最初の姿と着せ替えは表示されなくなり、元には戻りません。';
+  const FLAT = 'この絵を受け入れると、いまの最初の姿は表示されなくなり、元には戻りません。';
+  const two = [WAITS.art.waiting[0], { proposal: '4'.repeat(64), sha256: '3'.repeat(64), stage: 'hatchling', data_uri: PIP_ART }];
+  const shownAs = (art) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { data_uri: MOMO_ART, stage: 'hatchling', egg_reason: null, layers: null, waiting: two, ...art }, proposals: [] }
+  });
+  const notes = (p) => p.$('wait-list').querySelectorAll('p.accept-note').map((n) => n.textContent);
+  const p = await opened(shownAs({ shown: 'starter', layers: STARTER }), { storage: {} });
+  assert.deepEqual([p.$('figure').hidden, p.$('wardrobe').hidden], [false, false], 'fixture: the layered starter, with its wardrobe');
+  assert.deepEqual(notes(p), [WITH, WITH], 'layered with wear: each waiting drawing names the wardrobe');
+  await refreshTo(p, shownAs({ shown: 'starter', layers: null }));
+  assert.deepEqual([p.$('figure').hidden, p.$('wardrobe').hidden, p.$('art').hidden], [true, true, false], 'fixture: the starter shown flat');
+  assert.deepEqual(notes(p), [FLAT, FLAT], 'a flat starter: no wardrobe is named');
+  for (const [what, layers] of [['wear of none', { ...STARTER, wear: {} }], ['no wear', { kind: STARTER.kind, stack: STARTER.stack }]]) {
+    await refreshTo(p, shownAs({ shown: 'starter', layers }));
+    assert.deepEqual([p.$('figure').hidden, p.$('wardrobe').hidden], [false, true], `fixture: layered, with ${what}`);
+    assert.deepEqual(notes(p), [FLAT, FLAT], `layered with ${what}: no wardrobe is named`);
+  }
+  await refreshTo(p, shownAs({ shown: 'egg', egg_reason: 'egg_stage' }));
+  assert.deepEqual(notes(p), [], 'no note while the egg is shown');
+  await refreshTo(p, shownAs({ shown: 'drawing' }));
+  assert.deepEqual(notes(p), [], 'nor while a drawing is shown');
+  console.log('PASS: R5: the accept note names the wardrobe only while it is shown, the same note without it for a starter shown flat or without wear, and nothing of where a drawing came from');
+}
+
+// R6: G12 and K3 claim no more than their source. "This run is not live" (raised also while another run is live)
+// matches no row, so as a tool error it gets Z9. K3 does not match "showing none" (none is a valid listing ID), which
+// is then shown exactly as today, and still translates a real ID.
+{
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  const Z9 = 'Kairomone の道具が「うまくいかなかった」と答えました。何かが書かれたかどうかは、この文だけでは分かりません。「記録の状態」を見てください。';
+  const runs = [['No run of this Kairomone is live', 'G12', 'いま動いている学習はありません。', null], ['This run is not live', 'Z9', Z9, 'record']];
+  await p.emit(...runs.flatMap(([error], i) => toolErrorEvents(`r${i}`, error)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  runs.forEach(([error, id, says, jump], i) => {
+    const want = outcome('tool_error', error);
+    assert.equal(want.id, id, error);
+    assertTranslated(cards[i], want, errorBody(error), error);
+    const got = shownBlock(cards[i], error);
+    assert.equal(got.sentence, says, `${error}: the sentence of ${id}`);
+    assert.deepEqual(got.jumps.map((b) => b.getAttribute('data-jump')), jump ? [jump] : [], `${error}: the jump`);
+  });
+  assert.doesNotMatch(cards[1].textContent, /動いている学習はありません/, 'another run may be live: nothing says that none is');
+  const none = 'nobody is not listed on this host; showing none';
+  await refreshTo(p, fixture('none', 'None', '1'.repeat(64), 'none', { kairomones: [{ listing_id: 'none', name: 'None' }, { listing_id: 'momo', name: 'Momo' }], notice: none }));
+  assert.equal(p.$('kairomone-id').textContent, 'none', 'fixture: the individual listed as none is shown');
+  assert.equal(outcome('status_field', none), null, 'no row matches "showing none"');
+  assert.equal(p.$('st-warn').textContent, none, '"showing none" is shown exactly as today');
+  assert.match(p.$('send-to').textContent, /「\[Kairomone: none\]」/, 'and nothing there contradicts the ID line, which names none');
+  for (const [shown, says] of [['momo', '「nobody」はこのホストにいないので、代わりに「momo」を表示しています。'],
+                               ['nonesuch', '「nobody」はこのホストにいないので、代わりに「nonesuch」を表示しています。']]) {
+    const notice = `nobody is not listed on this host; showing ${shown}`;
+    await refreshTo(p, { ...fixture('momo', 'Momo', '1'.repeat(64)), notice });
+    assert.equal(outcome('status_field', notice).id, 'K3', notice);
+    assertSaid(p.$('st-warn'), outcome('status_field', notice), notice, notice);
+    assert.ok(p.$('st-warn').textContent.includes(says), `${notice}: the sentence of K3`);
+  }
+  console.log('PASS: R6: G12 is said only for no run at all and "This run is not live" gets Z9, "showing none" is shown as today, and K3 still names a real ID');
+}
+
+// R7: the server lists the newest three waiting drawings and sends waiting_more when another that passes the check
+// waits; the page then says the drawing count as a floor in the hero line and the 案 button, with one line in the wait
+// card. With waiting_more absent or false nothing changes.
+{
+  const three = ['7', '8', '9'].map((n, i) => ({ proposal: n.repeat(64), sha256: String(i + 1).repeat(64), stage: 'hatchling', data_uri: PIP_ART }));
+  const MORE = 'ほかにも待っている絵の案があります（ここには新しいものから 3 枚だけを出しています）。';
+  const withMore = (more) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { shown: 'egg', data_uri: MOMO_ART, stage: 'hatchling', egg_reason: null, layers: null, waiting: three, ...(more === undefined ? {} : { waiting_more: more }) },
+               proposals: [WAITS.proposals[0]] }
+  });
+  const seen = (p) => ({ note: p.$('wait-note').textContent.trim(), hidden: p.$('wait-note').hidden, button: answerText(p), card: p.$('wait-list').textContent,
+                         more: p.$('wait-list').children.filter((li) => li.textContent === MORE).length });
+  const p = await opened(withMore(undefined));
+  const plain = seen(p);
+  assert.deepEqual([plain.note, plain.hidden, plain.button, plain.more], ['返事を待っている案があります：絵 3・プロフィール 1', false, '案 4', 0], 'waiting_more absent: the count as listed');
+  await refreshTo(p, withMore(false));
+  assert.deepEqual(seen(p), plain, 'waiting_more false changes nothing');
+  await refreshTo(p, withMore(true));
+  const floor = seen(p);
+  assert.equal(floor.note, '返事を待っている案があります：絵 3 以上・プロフィール 1', 'the hero line says the drawings as a floor');
+  assert.equal(floor.button, '案 4 以上', 'and so does the 案 button');
+  assert.equal(floor.more, 1, 'one line in the wait card says that more wait');
+  assert.equal(p.$('wait-list').querySelectorAll('li.drawing').length, 3, 'the three drawings are still listed');
+  await refreshTo(p, withMore(undefined));
+  assert.deepEqual(seen(p), plain, 'and the floor goes when waiting_more does');
+  console.log('PASS: R7: with waiting_more the hero line and the 案 button say the drawings as a floor and the wait card says more wait; without it nothing changes');
+}
+
+// R7: a session this tab gets through a fresh bootstrap starts with no look: every kairomone-wear: key in the tab's
+// storage is removed before the first status is read. A reload that reuses the kept session keeps the looks, as does
+// an address whose bootstrap the console refuses, where the page also falls back to the kept session.
+{
+  const look = JSON.stringify({ v: 1, head: 'flower', neck: 'bow', tint: 'sky' });
+  const kept = { 'kairomone-wear:momo': look, 'kairomone-wear:pip': look, 'kairomone-wear:': look, 'kairomone-wearing': 'kept', 'other-key': 'kept' };
+  const wearKeys = (p) => [...p.storage.kept.keys()].filter((k) => k.startsWith('kairomone-wear:')).sort();
+  const fresh = page({ storage: kept });
+  await sleep(20);
+  const first = statusRequests(fresh)[0];
+  assert.ok(first, 'fixture: the first status is asked for');
+  assert.deepEqual(wearKeys(fresh), [], 'a fresh bootstrap removes every look before the first status is read');
+  assert.deepEqual(['kairomone-wearing', 'other-key', 'kairomone-console-session'].map((k) => fresh.storage.kept.get(k)), ['kept', 'kept', SESSION], 'and nothing else');
+  first.resolve(layered(STARTER));
+  await sleep(20);
+  assert.equal(fresh.$('wardrobe').hidden, false, 'fixture: the wardrobe is offered');
+  assert.deepEqual(wearShown(fresh), [], 'the figure wears nothing');
+  const reloaded = await booted(layered(STARTER), { reload: true, storage: kept });
+  assert.deepEqual(wearKeys(reloaded), ['kairomone-wear:', 'kairomone-wear:momo', 'kairomone-wear:pip'], 'a reload keeps every look');
+  assert.deepEqual(wearShown(reloaded), ['bow', 'flower'], 'and puts on the one of the individual shown');
+  assert.ok(tinted(reloaded, 'sky'), 'in its colour');
+  const spent = await booted(layered(STARTER), { bootstrap: 'spent', storage: { ...kept, 'kairomone-console-session': SESSION } });
+  assert.deepEqual(wearKeys(spent), ['kairomone-wear:', 'kairomone-wear:momo', 'kairomone-wear:pip'], 'a refused bootstrap falls back to the kept session and keeps the looks');
+  assert.deepEqual(wearShown(spent), ['bow', 'flower']);
+  console.log('PASS: R7: a fresh bootstrap removes every look before the first status is read, and a reload that reuses the kept session keeps them');
+}
+
+// R8: a Kairomone tool's success:false body is read only when the name's server part is the one MCP server this
+// console runs, as child_started names it. Before child_started names a server, or with a name that fails the
+// server-name rule, no tool error is translated (shown exactly as today: the card is still marked for a look).
+{
+  const body = JSON.stringify({ success: false, error: 'Unknown growth command' });
+  // A name that fails the rule as text never equals a tool's server part, which the gate's shape bounds alike; only a
+  // value that is no text, written out, could: 42 against mcp__42__, a list against the console's own server.
+  const NAMES = { own: 'mcp__kairos-chain__kairomone_growth', other: 'mcp__other__kairomone_growth', digits: 'mcp__42__kairomone_growth' };
+  for (const [what, server, read] of [
+    ['before child_started names a server', undefined, []],
+    ['child_started naming no server', null, []],
+    ['a server name with a space', 'kairos chain', []],
+    ['an empty server name', '', []],
+    ['a server name of 65 characters', 'k'.repeat(65), []],
+    ['a server name with a trailing newline', 'kairos-chain\n', []],
+    ['a server name that is a number', 42, []],
+    ['a server name that is a list', ['kairos-chain'], []],
+    ['the console\'s server kairos-chain', 'kairos-chain', ['own']],
+    ['the console\'s server other', 'other', ['other']],
+    ['the console\'s server 42, as text', '42', ['digits']]
+  ]) {
+    const p = await opened(undefined, server === undefined ? {} : { server });
+    await p.emit(...Object.entries(NAMES).flatMap(([id, name]) => [
+      { kind: 'tool_use', tool_use_id: id, name, input: {} },
+      { kind: 'tool_result', tool_use_id: id, decision: 'allow', decision_source: 'user_temporary', decided_by_page: true, content: body }
+    ]));
+    const cards = p.$('log').querySelectorAll('li.tool');
+    Object.keys(NAMES).forEach((id, i) => {
+      assert.deepEqual(cards[i].querySelectorAll('span.badge').map((n) => n.textContent), ['要確認'], `${what}: ${NAMES[id]} is marked for a look`);
+      if (read.includes(id)) assertTranslated(cards[i], outcome('tool_error', 'Unknown growth command'), body, `${what}: ${NAMES[id]}`);
+      else assert.equal(plainBlocks(cards[i]).length, 0, `${what}: ${NAMES[id]} gets no plain block`);
+    });
+  }
+  console.log('PASS: R8: a Kairomone tool\'s success:false body is read only for the server child_started names, and not before it names a valid one');
+}
+
+// R9: unknownWaiting() says in the hero line what the wait card says, that what waits could not be checked, instead
+// of hiding the line.
+{
+  const p = await opened(fixture('momo', 'Momo', '1'.repeat(64), 'momo', { waiting: WAITS }));
+  assert.equal(p.$('wait-note').hidden, false, 'fixture: something waits for momo');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  await sleep(20);
+  statusRequests(p).slice(-1)[0].fail();
+  await sleep(20);
+  assert.equal(p.$('wait-list').textContent, '待っている案を確かめられませんでした', 'fixture: the wait card says it is unknown');
+  assert.deepEqual([p.$('wait-note').hidden, p.$('wait-note').textContent.trim()], [false, '待っている案を確かめられませんでした'], 'and the hero line says so too');
+  assert.equal(answerText(p), '案', 'with no number');
+  const q = page();
+  await sleep(20);
+  statusRequests(q)[0].fail();
+  await sleep(20);
+  assert.deepEqual([q.$('wait-note').hidden, q.$('wait-note').textContent.trim()], [false, '待っている案を確かめられませんでした'], 'a first read that fails says so as well');
+  console.log('PASS: R9: when what waits could not be read, the hero line says so as the wait card does, instead of hiding');
+}
+
+// ---------------------------------------------------------------------------
+// R10 (the memo's last section): neighbouring cases closed in the same change, by removing a claim, not by adding
+// rows. A sentence R10 changes is written here as §8 gives it with the claim R10 removes taken out; a line R10 quotes
+// only in part is held to what the memo says of it.
+
+// R10: L5 says only that the baseline cannot be read from the ledger and points to the original. The status lists
+// "L0 baseline unavailable: …" among its details whenever the effective baseline cannot be read, while a live run goes
+// on against its own stored baseline, so nothing there may say that learning has stopped. G13's source is raised also
+// while another run is live, when a new run is refused (G10), so G13 says nothing about starting a new run.
+{
+  const RUN = 'run_20261125T100000Z_0a1b2c3d';
+  const L5 = 'ホストの土台の設定（L0）の基準を、記録帳から読めません。理由は原文を見てください。';
+  const G13 = `学習 ${RUN} は終わっています。終わった学習は再開しません。`;
+  const baseline = SAMPLES.find((s) => s.row === 'L5').text;
+  assert.match(baseline, /^L0 baseline unavailable: ./, 'fixture: L5\'s message');
+  const ended = `Run ${RUN} is not live; nothing revives an ended run`;
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  const p = await opened({ ...base, status: { ...base.status, integrity: { ...base.status.integrity, details: [baseline] } } }, { server: 'kairos-chain' });
+  assert.equal(base.status.autonomy.live, true, 'fixture: a run is live');
+  const detail = p.$('st-details').children.find((n) => n.textContent.includes(baseline));
+  assert.ok(detail, 'the status detail is listed');
+  assert.equal(outcome('status_field', baseline).id, 'L5', 'the detail is L5\'s');
+  assertSaid(detail, outcome('status_field', baseline), baseline, 'the status detail L5');
+  assert.equal(outcome('status_field', baseline).japanese, L5, 'L5 as R10 gives it');
+  assert.doesNotMatch(detail.textContent, /止ま/, 'nothing in the detail says learning has stopped while the run goes on');
+  await p.emit(...toolErrorEvents('l5', baseline), ...toolErrorEvents('g13', ended));
+  const [l5Card, g13Card] = p.$('log').querySelectorAll('li.tool');
+  assert.deepEqual([outcome('tool_error', baseline).id, outcome('tool_error', ended).id], ['L5', 'G13']);
+  assertTranslated(l5Card, outcome('tool_error', baseline), errorBody(baseline), 'the tool error L5');
+  assert.equal(shownBlock(l5Card, 'L5').sentence, L5, 'the tool error says L5 as R10 gives it');
+  assertTranslated(g13Card, outcome('tool_error', ended), errorBody(ended), 'the tool error G13');
+  assert.equal(shownBlock(g13Card, 'G13').sentence, G13, 'G13 as R10 gives it, naming the run');
+  assert.doesNotMatch(g13Card.textContent, /新しく|始めて/, 'nothing advises starting a new run');
+  console.log('PASS: R10: L5 says only that the baseline cannot be read from the ledger, nothing of learning having stopped, and G13 says nothing of starting a new run');
+}
+
+// R10: G24 is anchored at its end, so it is said for the operator policy file's own two refusals (policy.rb:84, with no
+// error in parentheses, and :90, with one) and not for their claim-time form, which adds ". Run <id> has ended."
+// (autonomy.rb:205-208) and reaches G15, which says the run ended and names it. The status says the plain refusal as
+// the policy's error (autonomy.rb:812), and G24 is said there too.
+{
+  const RUN = 'run_20261125T100000Z_0a1b2c3d';
+  const G24 = 'このホストの運用上限の設定ファイルが読めないので、学習の依頼はすべて断られます。設定した人に直してもらってください。';
+  const G15 = `決まりにより、学習 ${RUN} は終わりました。理由は原文を見てください。`;
+  const refusals = ['The operator policy file is present but not readable as {max_claims, window: month|lifetime}; every claim is refused',
+                    'The operator policy file is present but unreadable (unexpected token at \'{\'); every claim is refused'];
+  const cases = [...refusals.map((t) => [t, 'G24', G24]), ...refusals.map((t) => [`${t}. Run ${RUN} has ended.`, 'G15', G15])];
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  await p.emit(...cases.flatMap(([error], i) => toolErrorEvents(`p${i}`, error)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, cases.length);
+  cases.forEach(([error, id, says], i) => {
+    const what = `tool error «${error.slice(40, 100)}»`;
+    assert.equal(outcome('tool_error', error).id, id, `${what} is ${id}`);
+    assertTranslated(cards[i], outcome('tool_error', error), errorBody(error), what);
+    assert.equal(shownBlock(cards[i], what).sentence, says, `${what}: the sentence of ${id}`);
+  });
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  for (const refusal of refusals) {
+    const what = `the status's policy error «${refusal.slice(40, 100)}»`;
+    await refreshTo(p, { ...base, status: { ...base.status, autonomy: { ...base.status.autonomy, policy: { declared: true, readable: false, error: refusal } } } });
+    assert.equal(p.$('st-policy').hidden, false, `${what}: the policy line is shown`);
+    assert.equal(outcome('status_field', refusal).id, 'G24', `${what} is G24`);
+    assertSaid(p.$('st-policy'), outcome('status_field', refusal), refusal, what);
+    assert.ok(p.$('st-policy').textContent.includes(G24), `${what}: the sentence of G24`);
+  }
+  console.log('PASS: R10: G24 is said for the policy file\'s own two refusals, with or without an error in parentheses, in a tool error and in the status, and their claim-time form gets G15, which names the run');
+}
+
+// R10: a request whose fetch got no answer may still have reached the console, which acts before it replies. The four
+// lines said then (the permission answer, the send, the interrupt and the mode switch) say that no answer came and that
+// delivery is unknown, name the check before any repeat, and none says 「届きませんでした」. The permission answer
+// leaves the request open for another press (a repeated answer is refused with 409, so it cannot answer twice), the
+// send keeps the typed text in the box, and the mode switch leaves the badge to Claude Code's next report.
+{
+  const NO_ANSWER = /返事が(?:ありませんでした|来ませんでした)/; // 返事 is the memo's word for the console's answer (C4)
+  const UNKNOWN = /届いたかどうか[^。]*分かりません/;
+  const REPEAT = /もう一度(?!届)|頼み直|送り直|打ち直|押し直/g;
+  const saysR10 = (node, what, tail = null) => {
+    const text = node.textContent;
+    assert.equal(node.hidden, false, `${what}: the line is in view`);
+    assert.doesNotMatch(text, /届きませんでした/, `${what}: never 「届きませんでした」 (${text})`);
+    assert.match(text, NO_ANSWER, `${what}: says that no answer came (${text})`);
+    assert.match(text, UNKNOWN, `${what}: says that delivery is unknown (${text})`);
+    if (tail) assert.ok(text.endsWith(tail), `${what}: ends with 「${tail}」 (${text})`);
+    else for (const m of text.matchAll(REPEAT)) assert.ok(text.slice(0, m.index).includes('確かめ'), `${what}: a repeat only after a check (${text})`);
+    return text;
+  };
+  const p = await opened(undefined, { confirm: true });
+
+  // The permission answer.
+  await p.emit({ kind: 'permission_request', request_id: 'r1', tool_name: 'Bash', tool_use_id: 't1', input: { command: 'date' }, exact: true });
+  const [card] = p.$('pending-list').children;
+  const [said, allow, deny] = card.children[card.children.length - 1].children;
+  assert.equal(said.className, 'request-msg', 'fixture: the row of the answer');
+  await sleep(450); // a card takes no click for its first 400 ms
+  allow.fire('click');
+  await sleep(20);
+  const answers = () => p.requests.filter((r) => r.url === '/permission/r1');
+  assert.equal(answers().length, 1, 'fixture: the answer is posted');
+  answers()[0].reject();
+  await sleep(20);
+  saysR10(said, 'the permission answer', '届いていれば、この依頼はまもなく閉じます。閉じなければ、もう一度押せます。');
+  assert.deepEqual([p.$('pending').hidden, p.$('pending-list').children.includes(card), allow.disabled, deny.disabled], [false, true, false, false],
+                   'the request stays open, and both buttons can be pressed');
+  allow.fire('click');
+  await sleep(20);
+  assert.deepEqual(answers().map((r) => r.body), [{ decision: 'allow' }, { decision: 'allow' }], 'another press sends the answer again');
+  await p.emit({ kind: 'permission_answered', request_id: 'r1', decision: 'allow', by: 'owner' });
+  assert.deepEqual([p.$('pending').hidden, p.$('pending-list').children.length], [true, 0], 'the request closes once the console says it was answered');
+
+  // The send.
+  p.$('message').value = 'こんにちは';
+  p.$('send').fire('click');
+  await sleep(10);
+  assert.equal(messages(p).length, 1, 'fixture: the message is posted');
+  messages(p)[0].reject();
+  await sleep(10);
+  const sent = saysR10(p.$('send-msg'), 'the send', '送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
+  assert.equal(p.$('message').value, 'こんにちは', 'the typed text stays in the box');
+
+  // The interrupt. Its line is said where the send's was, so it must be a line of its own, about the interrupt (中断).
+  p.$('interrupt').fire('click');
+  await sleep(10);
+  const interrupts = p.requests.filter((r) => r.url === '/interrupt');
+  assert.equal(interrupts.length, 1, 'fixture: the interrupt is posted');
+  interrupts[0].reject();
+  await sleep(10);
+  const interrupted = saysR10(p.$('send-msg'), 'the interrupt');
+  assert.notEqual(interrupted, sent, 'the interrupt says a line of its own, not the send\'s');
+  assert.match(interrupted, /中断/, 'about the interrupt');
+
+  // The mode switch.
+  const badge = () => [p.$('mode-badge').textContent, p.$('mode-badge').className];
+  const before = badge();
+  p.$('auto-switch').checked = true;
+  p.$('auto-switch').fire('change');
+  await sleep(10);
+  const modes = p.requests.filter((r) => r.url === '/mode');
+  assert.deepEqual(modes.map((r) => r.body), [{ mode: 'auto' }], 'fixture: the switch to auto is posted');
+  modes[0].reject();
+  await sleep(10);
+  saysR10(p.$('mode-note'), 'the mode switch', 'モードの表示が変わるか確かめてください。');
+  assert.deepEqual(badge(), before, 'the badge is left as it was');
+  await p.emit({ kind: 'mode', word: 'auto', asking: false, source: 'echo' });
+  assert.notDeepEqual(badge(), before, 'Claude Code\'s next report moves it');
+  assert.match(p.$('mode-badge').textContent, /auto/, 'to the mode reported');
+  console.log('PASS: R10: after a fetch that got no answer, the permission answer, the send, the interrupt and the mode switch say that no answer came and delivery is unknown, never 「届きませんでした」; the request stays open for another press, the typed text stays, and the badge waits for the next report');
+}
+
+// R10: the send's own status line follows R3's rule too: 「送れませんでした（N）。」 only at a status the console answers
+// before it acts (400, 404, 405, 409, 413), and at any other 「会話が届いたかどうか分かりません（N）。送り直す前に、上の会話の欄
+// にいまの会話が出ているか確かめてください。」 (403, the session lost, and 202, the message taken, are not refusals).
+{
+  const p = await opened();
+  const sendAt = async (status) => {
+    p.$('message').value = 'こんにちは';
+    p.$('send').fire('click');
+    await sleep(10);
+    messages(p).slice(-1)[0].resolve({}, status);
+    await sleep(10);
+    assert.equal(p.$('message').value, 'こんにちは', `${status}: the typed text stays in the box`);
+    return p.$('send-msg').textContent;
+  };
+  for (const status of [400, 404, 405]) assert.equal(await sendAt(status), `送れませんでした（${status}）。`, `${status} is answered before the console acts`);
+  for (const status of [409, 413]) assert.doesNotMatch(await sendAt(status), /届いたかどうか/, `${status} is answered before the console acts: delivery is not unknown`);
+  for (const status of [410, 429, 500, 502, 503, 504]) {
+    assert.equal(await sendAt(status), `会話が届いたかどうか分かりません（${status}）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。`,
+                 `${status} leaves delivery unknown`);
+  }
+  console.log('PASS: R10: the send\'s own status line says it could not send only where the console refused before acting, and that delivery is unknown at any other status');
 }

@@ -30,9 +30,14 @@ module Kairomone
       # It stays finite because scrub, exact? and the JSON writer recurse on
       # what was read.
       NESTING_LIMIT = 128
+      # The .mcp.json server name rule (Project::SERVER_NAME).
+      SERVER_NAME = /\A[A-Za-z0-9_-]{1,64}\z/
 
-      def initialize(writer:, clock: -> { Time.now.utc }, memory_cap_bytes: 64 * 1024 * 1024, log: ->(_h) {})
+      # server: the one MCP server the child runs, named to the page on
+      # child_started so it reads Kairomone tool results of that server only.
+      def initialize(writer:, clock: -> { Time.now.utc }, memory_cap_bytes: 64 * 1024 * 1024, log: ->(_h) {}, server: nil)
         @writer = writer
+        @server = server.is_a?(String) && SERVER_NAME.match?(server) ? server : nil
         @clock = clock
         @cap = memory_cap_bytes
         @log = log
@@ -64,7 +69,7 @@ module Kairomone
           raise Error, 'The session was already started' if @started
           @started = true
           @session_id = session_id
-          emit('child_started', 'session_id' => session_id, 'resumed' => resumed ? true : false)
+          emit('child_started', { 'session_id' => session_id, 'resumed' => resumed ? true : false }.merge(@server ? { 'mcp_server' => @server } : {}))
           record('child_started', 'resumed' => resumed ? true : false, 'session_id' => token(session_id))
           refresh_accepting(force: true)
           request_mode_change(ASKING_WORD, by: 'console')

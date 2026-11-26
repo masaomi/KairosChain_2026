@@ -1625,3 +1625,386 @@ test('a console notice and a Kairomone tool\'s answer are said in plain Japanese
     await assertCleanPage(page, rec, con.origin);
   });
 });
+
+// --- implementation review round 1 (design memo, last section "Implementation review round 1 (2026-11-26): the rules
+// now in force", R7-R9, read with Inv 8 and §6) ---
+// Written from those rules, not from the page.
+
+// Makes the host's one Kairomone under the display name held in a file (kairomone_init takes at most 256 bytes) and
+// leaves one drawing waiting.
+const NAMED_RB = String.raw`
+core, pkg, data, name_file = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+name = File.read(name_file, encoding: 'UTF-8')
+Kairomone::Instance.new(host_root: data, bind: false).init(kairomone_id: 'console_dot', display_name: name)
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+abort("fixture: the name kept is #{store.name.bytesize} bytes, not the #{name.bytesize} given") unless store.name == name
+store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'A first drawing'), form: 'A small round fox')
+`;
+// Leaves COUNT more drawings waiting, each its own file (titled "Drawing <n>", n from START).
+const PROPOSE_RB = String.raw`
+core, pkg, data, count, start = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+Integer(count).times do |n|
+  store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', "Drawing #{Integer(start) + n}"), form: 'A small round fox')
+end
+`;
+async function rubyStep(host, name, source, args) {
+  const script = path.join(host.root, name);
+  await fs.writeFile(script, source);
+  return run(RUBY, [script, CORE_LIB, PACKAGE, host.data, ...args]);
+}
+// A port nothing listens on now, for a console started twice on the same --port.
+const freePort = () => new Promise((resolve, reject) => {
+  const server = http.createServer();
+  server.on('error', reject);
+  server.listen(0, '127.0.0.1', () => { const { port } = server.address(); server.close(() => resolve(port)); });
+});
+// Chooses in the wardrobe by the word §6 gives the choice (なし, 花, 星, リボン, 鈴, こけ, もも, そら).
+async function pickWear(page, group, word) {
+  await page.locator(`#${group} label`, { hasText: word }).locator('input[type=radio]').evaluate((input) => input.click());
+  await painted(page);
+}
+// => the computed display of the worn flower's image, or 'absent' when the figure has none.
+const flowerDisplay = (page) => page.evaluate((uri) => {
+  const img = Array.from(document.querySelectorAll('#figure img.wear')).find((i) => i.getAttribute('src') === uri);
+  return img ? getComputedStyle(img).display : 'absent';
+}, dataUri(path.join(STARTERS, 'shared', 'wear', 'head-flower.svg')));
+const flowerShown = async (page) => !['none', 'absent'].includes(await flowerDisplay(page));
+// => every look this tab keeps, as [key, value] pairs.
+const keptLooks = (page) => page.evaluate(() => {
+  const found = [];
+  for (let i = 0; i < sessionStorage.length; i += 1) {
+    const key = sessionStorage.key(i);
+    if (key.startsWith('kairomone-wear:')) found.push([key, JSON.parse(sessionStorage.getItem(key))]);
+  }
+  return found.sort();
+});
+
+// R7: the two name headings show at most two lines, so a display name of 256 bytes cannot push what waits for the
+// owner out of the first screen (Inv 8); the full name stays in #send-to, the switcher's option and the reply headers.
+const LONG_NAMES = [
+  ['ASCII without spaces', 'MossLanternFox_'.repeat(18).slice(0, 256)],
+  ['Japanese', `${'苔の庭で静かに学ぶ小さな狐と春を待つ灯りの番人'.repeat(4).slice(0, 85)}2`],
+];
+// => how many lines tall a heading is: its content box over its line height.
+const linesTall = (page, id) => page.evaluate((nodeId) => {
+  const node = document.getElementById(nodeId);
+  const style = getComputedStyle(node);
+  const box = node.getBoundingClientRect();
+  let line = parseFloat(style.lineHeight);
+  if (!Number.isFinite(line)) line = parseFloat(style.fontSize) * 1.2;
+  const inner = box.height - ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, key) => sum + parseFloat(style[key]), 0);
+  return { lines: Math.round((inner / line) * 100) / 100, height: Math.round(box.height * 10) / 10, line, shown: box.width > 0 && box.height > 0 };
+}, id);
+
+test('a display name of 256 bytes, ASCII without spaces and Japanese: each name heading is at most two lines, what waits is in the first screen at every phone size, nothing scrolls sideways, and the full name stays in the page', { timeout: 300000 }, async () => {
+  for (const [label, name] of LONG_NAMES) {
+    assert.equal(Buffer.byteLength(name, 'utf8'), 256, `fixture: the ${label} name is exactly 256 bytes`);
+    assert.doesNotMatch(name, /\s/, `fixture: the ${label} name has no space`);
+    const prepare = async (host) => {
+      const file = path.join(host.root, 'name.txt');
+      await fs.writeFile(file, name);
+      await rubyStep(host, 'named.rb', NAMED_RB, [file]);
+    };
+    await withConsole({ init: false, prepare }, async ({ host, con, context }) => {
+      const { page, rec } = await openPage(context, null);
+      await page.setViewportSize({ width: 360, height: 640 });
+      await page.goto(con.url);
+      await waitBoxOpen(page);
+      await waitFor('the status', async () => (await page.locator('#kairomone-id').textContent()) === 'console_dot');
+      await waitFor('the waiting note', () => page.evaluate(() => !document.getElementById('wait-note').hidden));
+      for (const [width, height] of PHONES) {
+        assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await painted(page);
+        for (const id of ['kairomone-name', 'st-name']) {
+          const tall = await linesTall(page, id);
+          assert.ok(tall.shown && Math.round(tall.lines) >= 1 && Math.round(tall.lines) <= 2,
+            `#${id} is at most two lines tall with the ${label} name at ${width}x${height}: ${JSON.stringify(tall)}`);
+        }
+        const note = await page.evaluate(() => {
+          const node = document.getElementById('wait-note');
+          const r = node.getBoundingClientRect();
+          return { hidden: node.hidden, top: Math.round(r.top * 10) / 10, bottom: Math.round(r.bottom * 10) / 10, height: Math.round(r.height), screen: innerHeight };
+        });
+        assert.ok(!note.hidden && note.height > 0 && note.top >= 0 && note.bottom <= note.screen,
+          `what waits is said in the first screen with the ${label} name at ${width}x${height}: ${JSON.stringify(note)}`);
+        assert.equal(await noSideways(page), true, `no sideways scroll with the ${label} name at ${width}x${height}`);
+      }
+      assert.ok((await page.locator('#send-to').textContent()).includes(`${name}（console_dot）`), `the full ${label} name stays in the line naming whom a message is for`);
+      assert.ok((await page.locator('#kairomone-select option').allTextContents()).some((text) => text.includes(name)), `the full ${label} name stays in the switcher's option`);
+      await send(page, host, 'PLAIN こんにちは');
+      await waitFor('the owner message', async () => (await page.locator('#log li.msg.owner .to').count()) === 1);
+      assert.equal(await page.locator('#log li.msg.owner .to').textContent(), `宛先: ${name}（console_dot）`, `the full ${label} name stays in the reply header`);
+      await assertCleanPage(page, rec, con.origin);
+    });
+  }
+});
+
+// R7: the written_pending tag's class is check, never pending, which is the held permission box's (200 px tall on wide
+// windows, fixed to the window's bottom in one column).
+test('a written-pending tag takes the class check, never the held box\'s pending: on a wide window and on a phone it is small, in the flow and inside its card', { timeout: 120000 }, async () => {
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    // Written-pending by structure (§8): the flags decide it, whatever the text says.
+    const marker = 'stopped before its record was read back';
+    const body = JSON.stringify({ success: false, error: `The growth step ${marker}`, pending: true });
+    await send(page, host, `RESULT ${JSON.stringify({ tool: 'mcp__kairos-chain__kairomone_growth', input: { command: 'commit' }, text: body })}`);
+    const card = page.locator('#log li.tool', { hasText: marker });
+    await card.waitFor({ state: 'attached' });
+    await page.locator('#log li.work', { has: page.locator('li.tool', { hasText: marker }) }).locator('details.work-box > summary').click();
+    await card.waitFor();
+    const tag = await card.evaluate((li) => {
+      const node = li.querySelector('div.plain span.plain-tag');
+      return node && { text: node.textContent, classes: node.className.split(/\s+/).filter(Boolean) };
+    });
+    assert.ok(tag, 'the written-pending answer has its plain block and tag');
+    assert.equal(tag.text, '記録を確かめてください');
+    assert.ok(tag.classes.includes('check'), `the tag has the class check: "${tag.classes.join(' ')}"`);
+    assert.ok(!tag.classes.includes('pending'), `the tag never has the held box's class pending: "${tag.classes.join(' ')}"`);
+    for (const [width, height, columns] of [[1440, 900, 3], [360, 640, 1]]) {
+      assert.equal(await sized(page, width, height), columns, `${columns} column(s) at ${width}x${height}`);
+      await card.scrollIntoViewIfNeeded();
+      await painted(page);
+      const geo = await card.evaluate((li) => {
+        const node = li.querySelector('div.plain span.plain-tag');
+        const t = node.getBoundingClientRect();
+        const c = li.getBoundingClientRect();
+        const round = (r) => [r.left, r.top, r.width, r.height].map((v) => Math.round(v * 10) / 10);
+        return { position: getComputedStyle(node).position, height: t.height, tag: round(t), card: round(c),
+                 inside: t.left >= c.left - 0.5 && t.right <= c.right + 0.5 && t.top >= c.top - 0.5 && t.bottom <= c.bottom + 0.5 };
+      });
+      assert.notEqual(geo.position, 'fixed', `the tag is not fixed to the window at ${width}x${height}`);
+      assert.ok(geo.height > 0 && geo.height < 40, `the tag is under 40 px tall at ${width}x${height}: ${JSON.stringify(geo)}`);
+      assert.ok(geo.inside, `the tag lies inside its card at ${width}x${height}: ${JSON.stringify(geo)}`);
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R9: もも is sepia(1) hue-rotate(-54deg) saturate(2.2) brightness(.95) on the wear images (outline #b26168 and fill
+// #f2c3cb, as measured in Chromium); §6: a colour is on the wear images only, never on the body; §5.5 rule 5: wear is
+// drawn in moss tones, fill #b8cb9d and outline #54714d.
+const MOSS_FILL = [0xb8, 0xcb, 0x9d];
+const MOSS_LINE = [0x54, 0x71, 0x4d];
+const PEACH_FILTER = ['sepia', 1, 'hue-rotate', -54, 'saturate', 2.2, 'brightness', 0.95];
+const filterParts = (value) => [...String(value).matchAll(/([a-z-]+)\(\s*(-?[\d.]+)/g)].flatMap((m) => [m[1], Number(m[2])]);
+const { inflateSync } = createRequire(import.meta.url)('node:zlib');
+// A PNG as Playwright takes it (8-bit RGB or RGBA, not interlaced) => its size and the [r, g, b] at a pixel.
+function decodePng(png) {
+  assert.equal(png.toString('latin1', 1, 4), 'PNG', 'a PNG picture');
+  let at = 8, width = 0, height = 0, depth = 0, type = 0, interlace = 0;
+  const parts = [];
+  while (at < png.length) {
+    const length = png.readUInt32BE(at);
+    const kind = png.toString('latin1', at + 4, at + 8);
+    const data = png.subarray(at + 8, at + 8 + length);
+    if (kind === 'IHDR') { width = data.readUInt32BE(0); height = data.readUInt32BE(4); depth = data[8]; type = data[9]; interlace = data[12]; }
+    else if (kind === 'IDAT') parts.push(data);
+    else if (kind === 'IEND') break;
+    at += 12 + length;
+  }
+  assert.ok(depth === 8 && (type === 2 || type === 6) && interlace === 0, `a picture this reader takes (depth ${depth}, colour type ${type}, interlace ${interlace})`);
+  const bpp = type === 6 ? 4 : 3, stride = width * bpp, raw = inflateSync(Buffer.concat(parts)), out = Buffer.alloc(stride * height);
+  for (let y = 0; y < height; y += 1) {
+    const filter = raw[y * (stride + 1)], from = y * (stride + 1) + 1, row = y * stride;
+    for (let x = 0; x < stride; x += 1) {
+      const left = x >= bpp ? out[row + x - bpp] : 0, up = y ? out[row - stride + x] : 0, corner = x >= bpp && y ? out[row - stride + x - bpp] : 0;
+      let add = 0;
+      if (filter === 1) add = left;
+      else if (filter === 2) add = up;
+      else if (filter === 3) add = (left + up) >> 1;
+      else if (filter === 4) {
+        const p = left + up - corner, pa = Math.abs(p - left), pb = Math.abs(p - up), pc = Math.abs(p - corner);
+        add = pa <= pb && pa <= pc ? left : pb <= pc ? up : corner;
+      } else if (filter !== 0) throw new Error(`PNG row filter ${filter}`);
+      out[row + x] = (raw[from + x] + add) & 255;
+    }
+  }
+  return { width, height, pixel: (x, y) => { const i = y * stride + x * bpp; return [out[i], out[i + 1], out[i + 2]]; } };
+}
+
+test('もも colours the worn items pink: the wear images take R9\'s filter and the body none, and their fill and outline on the screen are pink, not brown', { timeout: 150000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5 }, context: { deviceScaleFactor: 2 } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    // The figure stands still (the owner's reduced motion), so three pictures of it line up pixel for pixel.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('#wardrobe > summary').click();
+    const picture = async () => {
+      await painted(page);
+      return decodePng(await page.locator('#figure').screenshot({ animations: 'disabled' }));
+    };
+    const bare = await picture();
+    await pickWear(page, 'wear-head', '花');
+    await pickWear(page, 'wear-neck', 'リボン');
+    const moss = await picture();
+    await pickWear(page, 'wear-tint', 'もも');
+    const images = await page.evaluate(() => Array.from(document.querySelectorAll('#figure img')).map((img) => ({
+      wear: img.classList.contains('wear'), shown: !img.hidden && getComputedStyle(img).display !== 'none', filter: getComputedStyle(img).filter,
+    })));
+    const worn = images.filter((i) => i.wear && i.shown);
+    assert.equal(worn.length, 2, `fixture: the flower and the ribbon are worn (${JSON.stringify(images)})`);
+    for (const image of worn) assert.deepEqual(filterParts(image.filter), PEACH_FILTER, `a worn item in もも takes R9's filter, not "${image.filter}"`);
+    assert.deepEqual(images.filter((i) => !i.wear).map((i) => i.filter).filter((f) => f !== 'none'), [], 'the body\'s layers take no filter');
+    const peach = await picture();
+    assert.deepEqual([moss.width, moss.height, peach.width, peach.height], [bare.width, bare.height, bare.width, bare.height], 'fixture: three pictures of one size');
+    // A worn item's pixels are those that wearing it changed; in moss its fill and outline are the drawing's own colours.
+    const near = (p, q, tolerance) => p.every((v, i) => Math.abs(v - q[i]) <= tolerance);
+    const fill = [];
+    const line = [];
+    for (let y = 0; y < bare.height; y += 1) {
+      for (let x = 0; x < bare.width; x += 1) {
+        const under = bare.pixel(x, y);
+        const mossy = moss.pixel(x, y);
+        if (near(under, mossy, 8)) continue;
+        if (near(mossy, MOSS_FILL, 6)) fill.push(peach.pixel(x, y));
+        else if (near(mossy, MOSS_LINE, 6)) line.push(peach.pixel(x, y));
+      }
+    }
+    assert.ok(fill.length >= 20 && line.length >= 20, `fixture: the worn items' fill and outline are found on the screen (${fill.length} fill, ${line.length} outline pixels)`);
+    const median = (list) => [0, 1, 2].map((c) => list.map((p) => p[c]).sort((a, b) => a - b)[Math.floor(list.length / 2)]);
+    for (const [part, list] of [['fill', fill], ['outline', line]]) {
+      const [r, g, b] = median(list);
+      assert.ok(r > g && r > b, `the ${part} in もも is pinkish, red above green and blue: rgb(${r}, ${g}, ${b}) from ${list.length} pixels`);
+      // R9's measured もも, fill #f2c3cb and outline #b26168, both have blue above green; a brown has green above blue.
+      assert.ok(b >= g, `the ${part} in もも leans to rose, not to brown (blue at least green): rgb(${r}, ${g}, ${b})`);
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R7 and §6: a reload that reuses the kept session keeps the looks; a session this tab gets through a fresh bootstrap
+// starts with no look, every kairomone-wear: key removed before the first status is read.
+test('a look survives a reload in the same tab, and a fresh address of the same console opened in that tab starts with no look', { timeout: 150000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5 } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await page.locator('#wardrobe > summary').click();
+    await pickWear(page, 'wear-head', '花');
+    await waitFor('the flower to show', () => flowerShown(page));
+    await page.reload();
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await waitFor('the look after a reload', () => flowerShown(page));
+    assert.deepEqual(await keptLooks(page), [['kairomone-wear:console_dot', { v: 1, head: 'flower', neck: 'none', tint: 'moss' }]], 'a reload in the same tab keeps the look');
+    // A look kept for another individual in this tab, as one the owner switched to would leave.
+    await page.evaluate(() => sessionStorage.setItem('kairomone-wear:another_one', JSON.stringify({ v: 1, head: 'star', neck: 'none', tint: 'sky' })));
+    con.pressEnter();
+    const fresh = await waitFor('a fresh URL handed to the opener', () => con.urls()[1]);
+    await page.goto(fresh.url);
+    await waitFor('the fresh bootstrap to be exchanged', () => rec.requests.some((r) => r.bootstrap === fresh.bootstrap));
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await waitFor('the fresh session to show no look', async () => (await flowerDisplay(page)) === 'none');
+    assert.deepEqual(await keptLooks(page), [], 'a fresh session in this tab keeps no look, for any individual');
+    assert.equal(await page.locator('#wear-head label', { hasText: 'なし' }).locator('input[type=radio]').isChecked(), true, 'the head choice is back at なし');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R7: "The caption is unchanged and now true on an explicit --port": the restart Codex named (medium 4).
+test('a console started again on the same --port: its fresh address opened in the same tab starts with no look', { timeout: 180000 }, async () => {
+  const port = await freePort();
+  await withConsole({ steps: { kind: 'animal', level: 5 }, args: ['--port', String(port)] }, async ({ host, con, context }) => {
+    assert.equal(con.port, port, 'fixture: the console listens on the port it was given');
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await page.locator('#wardrobe > summary').click();
+    await pickWear(page, 'wear-head', '花');
+    await waitFor('the flower to show', () => flowerShown(page));
+    assert.deepEqual(await keptLooks(page), [['kairomone-wear:console_dot', { v: 1, head: 'flower', neck: 'none', tint: 'moss' }]], 'fixture: the look is kept');
+    await stopConsole(con);
+    const again = await startConsole(host, ['--port', String(port)]);
+    assert.equal(again.origin, con.origin, 'fixture: the console started again has the same origin');
+    await page.goto(again.url);
+    await waitFor('the new console\'s bootstrap to be exchanged', () => rec.requests.some((r) => r.bootstrap === again.bootstrap));
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await waitFor('no look for the new console\'s session', async () => (await flowerDisplay(page)) === 'none');
+    assert.deepEqual(await keptLooks(page), [], 'the look of the console that ended is gone');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R7: art_page sends waiting_more when a drawing that passes the check waits beyond the newest three; the page then
+// says the drawing count as a floor (the hero line 「絵 3 以上」, the 案 button 「案 N 以上」) and the wait card says
+// that only the newest three are listed. With waiting_more false nothing changes.
+test('more drawings waiting than the newest three: the hero line and the 案 button say 以上, and the wait card says only the newest are listed', { timeout: 150000 }, async () => {
+  await withConsole({ prepare: (host) => rubyStep(host, 'propose.rb', PROPOSE_RB, ['3', '1']) }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await waitFor('the waiting note', () => page.evaluate(() => !document.getElementById('wait-note').hidden));
+    const said = () => page.evaluate(() => {
+      const items = Array.from(document.querySelectorAll('#wait-list > li'));
+      return { note: document.getElementById('wait-note').textContent, button: document.querySelector('header button.jump[data-jump="wait"]').textContent,
+               drawings: items.filter((li) => li.querySelector('img')).length, more: items.map((li) => li.textContent).filter((t) => t.startsWith('ほかにも')) };
+    });
+    assert.deepEqual(await said(), { note: '返事を待っている案があります：絵 3', button: '案 3', drawings: 3, more: [] },
+                     'exactly three waiting: the count is the total, with no floor');
+    await rubyStep(host, 'propose.rb', PROPOSE_RB, ['1', '4']);
+    await page.click('#status-refresh');
+    await waitFor('the status after the fourth drawing', async () => (await said()).note !== '返事を待っている案があります：絵 3', { timeout: 10000 }).catch(() => null);
+    assert.deepEqual(await said(), { note: '返事を待っている案があります：絵 3 以上', button: '案 3 以上', drawings: 3,
+                                     more: ['ほかにも待っている絵の案があります（ここには新しいものから 3 枚だけを出しています）。'] },
+                     'four waiting, three listed: the hero line and the 案 button say 以上, and the card says only the newest three are listed');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R8: child_started names the one MCP server the child runs (.mcp.json), and the page reads a Kairomone tool's
+// success:false body only when the name's server part equals it. Here .mcp.json names a server other than the
+// harness's usual kairos-chain, so a page bound to a fixed name would fail one way or the other.
+test('a Kairomone tool\'s answer is read only when its server is the console\'s own, the one child_started names', { timeout: 150000 }, async () => {
+  const own = 'kc-own_2';
+  const prepare = (host) => fs.writeFile(path.join(host.project, '.mcp.json'),
+    JSON.stringify({ mcpServers: { [own]: { command: 'kairos-chain', args: ['--data-dir', host.data] } } }));
+  await withConsole({ prepare }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    const started = [];
+    page.on('response', async (res) => {
+      if (new URL(res.url()).pathname !== '/events') return;
+      try { started.push(...((await res.json()).events || []).filter((e) => e.kind === 'child_started')); } catch { /* a poll cut short */ }
+    });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    const named = await waitFor('the child start event', () => started[0]);
+    assert.equal(named.mcp_server, own, 'child_started names the server .mcp.json runs');
+    const error = 'The ledger record could not be confirmed; nothing that depends on it was done';
+    const bodies = {};
+    for (const [index, server] of ['kairos-chain', own].entries()) {
+      bodies[server] = JSON.stringify({ success: false, error, server });
+      await waitBoxOpen(page);
+      await send(page, host, `RESULT ${JSON.stringify({ tool: `mcp__${server}__kairomone_growth`, input: { command: 'commit' }, text: bodies[server] })}`);
+      await page.locator('#log li.tool', { hasText: bodies[server] }).waitFor({ state: 'attached' });
+      await waitFor('the turn to end', async () => (await turnEnds(page)) === index + 1);
+    }
+    const read = (body) => page.locator('#log li.tool', { hasText: body }).evaluate((li) => {
+      const block = li.querySelector('div.plain');
+      return { blocks: li.querySelectorAll('div.plain').length, tag: block && block.querySelector('.plain-tag').textContent,
+               sentence: block && block.querySelector('p').textContent, badges: Array.from(li.querySelectorAll('.badge')).map((b) => b.textContent),
+               original: (li.querySelector('.tool-result pre') || {}).textContent };
+    });
+    assert.deepEqual(await read(bodies['kairos-chain']), { blocks: 0, tag: null, sentence: null, badges: ['要確認'], original: bodies['kairos-chain'] },
+                     'a Kairomone tool of another server: its answer is not read, and the card is as it was before translation');
+    assert.deepEqual(await read(bodies[own]), { blocks: 1, tag: '記録を確かめてください', sentence: plainSentence('P1'), badges: ['要確認'], original: bodies[own] },
+                     'a Kairomone tool of the console\'s own server: its answer is said in plain Japanese');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});

@@ -17,6 +17,15 @@
 #     the stale-table guard of the fixture still finds every anchor in the
 #     package as many times as it says.
 #
+# Brought to the rules of implementation review round 1 (the memo's last
+# section, R1-R9, which overrides the earlier sections where they disagree):
+# 93 rows (K3a removed), the console's own notices in a channel of their own,
+# F3 a write to check, the guard pinning the sources every changed row rests
+# on, and the parts of R7 and R9 only the style sheet shows (the tag's class,
+# the two-line name headings, the もも colouring). R10, which closes
+# neighbouring cases by removing a claim: the sentences of L5 and G13, G24
+# anchored at its end (that end pinned by the guard), and the wardrobe caption.
+#
 # Written from the design memo, not from the page it judges. How the page
 # applies the table is driven in assets/test_console_logic.mjs, and how it
 # lays out in Chromium in assets/test_console_browser.mjs.
@@ -35,26 +44,28 @@ class KairomoneGardenPageTest < Minitest::Test
     'imaginary' => [167, 104, 'wag'], 'stone' => [104, 68, 'flutter'], 'angel' => [100, 125, 'flap'], 'monster' => [100, 72, 'flutter']
   }.freeze
   JUMP_TARGETS = %w[convo wait learn record top].freeze
-  CHANNELS = %w[text refused reason turn exit tool].freeze
+  # R4: the console's own notices have a channel of their own.
+  CHANNELS = %w[text notice refused reason turn exit tool].freeze
   CLASSES = %w[refusal fault written_pending other].freeze
-  # §8, the rows in table order (the order matching takes): id => [channel, class, jump].
+  # §8, the rows in table order (the order matching takes): id => [channel, class, jump]. R4 moves N1-N24 to the
+  # notice channel, R2 makes F3 written_pending (its record jump kept), R6 removes K3a: 93 rows.
   ROWS = {
     'P1' => %w[text written_pending], 'P2' => %w[text written_pending], 'P3' => %w[text written_pending], 'P4' => %w[text written_pending],
     'P5' => %w[text written_pending], 'P6' => %w[text written_pending], 'P7' => %w[text written_pending],
     'P8' => %w[text written_pending record], 'P9' => %w[text written_pending record], 'P10' => %w[text written_pending],
     'P11' => %w[text written_pending], 'P12' => %w[text written_pending], 'P13' => %w[text written_pending],
-    'N1' => %w[text fault], 'N2' => %w[text fault], 'N3' => %w[text refusal], 'N4' => %w[text other], 'N5' => %w[text refusal],
-    'N6' => %w[text refusal], 'N7' => %w[text refusal], 'N8' => %w[text other], 'N9' => %w[text refusal], 'N10' => %w[text fault],
-    'N12' => %w[text other], 'N13' => %w[text fault], 'N16' => %w[text other], 'N17' => %w[text other], 'N18' => %w[text other],
-    'N19' => %w[text fault], 'N20' => %w[text fault], 'N22' => %w[text other], 'N23' => %w[text other], 'N24' => %w[text other],
+    'N1' => %w[notice fault], 'N2' => %w[notice fault], 'N3' => %w[notice refusal], 'N4' => %w[notice other], 'N5' => %w[notice refusal],
+    'N6' => %w[notice refusal], 'N7' => %w[notice refusal], 'N8' => %w[notice other], 'N9' => %w[notice refusal], 'N10' => %w[notice fault],
+    'N12' => %w[notice other], 'N13' => %w[notice fault], 'N16' => %w[notice other], 'N17' => %w[notice other], 'N18' => %w[notice other],
+    'N19' => %w[notice fault], 'N20' => %w[notice fault], 'N22' => %w[notice other], 'N23' => %w[notice other], 'N24' => %w[notice other],
     'D1' => %w[refused refusal], 'D2' => %w[refused refusal], 'D3' => %w[refused refusal],
     'G1' => %w[refused refusal], 'G2' => %w[refused refusal], 'G3' => %w[refused refusal], 'G4' => %w[refused refusal],
     'C1' => %w[reason refusal], 'C2' => %w[reason refusal], 'C3' => %w[reason refusal], 'C4' => %w[reason refusal],
     'C5' => %w[reason refusal], 'C6' => %w[reason fault], 'C7' => %w[reason refusal], 'C8' => %w[reason refusal],
     'T1' => %w[turn other], 'T2' => %w[turn fault], 'T3' => %w[turn other], 'T4' => %w[turn fault], 'X1' => %w[exit fault],
-    'K1' => %w[text refusal], 'K2' => %w[text refusal], 'K3a' => %w[text other], 'K3' => %w[text other], 'K10' => %w[text refusal],
+    'K1' => %w[text refusal], 'K2' => %w[text refusal], 'K3' => %w[text other], 'K10' => %w[text refusal],
     'K16' => %w[text refusal], 'L3' => %w[text other], 'L4' => %w[text refusal], 'L5' => %w[text fault], 'L6' => %w[text other],
-    'F1' => %w[text fault record], 'F3' => %w[text fault record], 'F4' => %w[text fault], 'F5' => %w[text fault],
+    'F1' => %w[text fault record], 'F3' => %w[text written_pending record], 'F4' => %w[text fault], 'F5' => %w[text fault],
     'B3' => %w[text fault], 'B6' => %w[text refusal], 'B7' => %w[text fault record], 'E5' => %w[text refusal], 'E7' => %w[text refusal],
     'Q1' => %w[text refusal wait], 'Q3' => %w[text fault], 'A2' => %w[text fault], 'A4' => %w[text refusal],
     'G10' => %w[text refusal], 'G12' => %w[text refusal], 'G13' => %w[text refusal], 'G14' => %w[text other], 'G17' => %w[text refusal],
@@ -68,8 +79,12 @@ class KairomoneGardenPageTest < Minitest::Test
   NOTHING = /何も(?:実行されていません|変わっていません|書き出していません)/
   MAY_SAY_NOTHING = %w[N1 N2 N3 N5 N6 N9 D1 D2 D3 G1 G2 G4 C5 K1 K2 E5 E7].freeze
   REPEAT = /もう一度(?!届)|頼み直|送り直|打ち直/ # 「もう一度届きました」 reports a repeat, it does not suggest one
-  CHECK_FIRST = %w[N16 N17 N20 C6 T2].freeze
+  # R2: F3's record may have landed, so it asks for a check before naming a repeat.
+  CHECK_FIRST = %w[F3 N16 N17 N20 C6 T2].freeze
   REPEAT_WITHOUT_CHECK = %w[K1 N7 N10 N12 N13 C1 C3 C4 N30].freeze
+  # The rows whose sentence or matching review round 1 changed (R2, R3, R4, R6): the guard pins the source of each.
+  # N0, N23 and N24 changed too, only to stop saying the original is English; they claim nothing a source could break.
+  CHANGED_IN_R1 = %w[F3 P3 P11 N12 G12 K3 G15].freeze
 
   def html = @html ||= File.read(PAGE)
   def css = @css ||= html[%r{<style>(.*?)</style>}m, 1].gsub(%r{/\*.*?\*/}m, '')
@@ -322,8 +337,14 @@ class KairomoneGardenPageTest < Minitest::Test
   end
 
   def test_the_rows_and_fallback_lines_are_the_designs_in_its_order
-    assert_equal ROWS.keys, plain.map(&:first), 'the 94 rows, in the order matching takes them'
+    assert_equal 93, ROWS.length, 'the design keeps 93 rows (R6 removed K3a)'
+    assert_equal ROWS.keys, plain.map(&:first), 'the 93 rows, in the order matching takes them'
     plain.each { |id, channel, _pattern, klass, _japanese, jump| assert_equal ROWS[id], [channel, klass, jump].compact, id }
+    assert_equal({ 'text' => 50, 'notice' => 20, 'refused' => 7, 'reason' => 8, 'turn' => 4, 'exit' => 1, 'tool' => 3 },
+                 plain.map { |r| r[1] }.tally, 'the channel counts R4 gives')
+    assert_equal ROWS.keys.grep(/\AN\d+\z/) - ['N30'], plain.select { |r| r[1] == 'notice' }.map(&:first),
+                 'the notice channel is the console\'s own notices, N1-N24 (N30 is a Kairomone message)'
+    refute_includes plain.map(&:first), 'K3a', 'none is a valid listing ID: no row says nobody is shown'
     assert_equal FALLBACKS.keys.sort, fallback.keys.sort
     fallback.each { |id, (klass, _japanese, jump)| assert_equal FALLBACKS[id], [klass, jump].compact, id }
     refute_includes plain.map(&:first), 'C11', 'a refusal word no row names is shown as today'
@@ -373,8 +394,65 @@ class KairomoneGardenPageTest < Minitest::Test
     refute_match(/もう一度頼むと|仕上がり/, sentence('P7'), 'P7 does not say that asking again completes it')
   end
 
-  def test_the_written_pending_class_is_the_p_rows_own
-    plain.each { |id, _, _, klass| assert_equal id.match?(/\AP\d+\z/), klass == 'written_pending', id }
+  # R2: the written_pending class is held by the P rows and F3.
+  def test_the_written_pending_class_is_held_by_the_p_rows_and_f3
+    plain.each { |id, _, _, klass| assert_equal id.match?(/\AP\d+\z/) || id == 'F3', klass == 'written_pending', id }
+    assert_equal 'record', plain.find { |r| r[0] == 'F3' }[5], 'F3 keeps its record jump'
+  end
+
+  # R7 and R9, as only the style sheet shows them.
+  def test_the_tag_name_headings_and_peach_follow_review_round_one
+    top, = split_css
+    # R7: the written_pending tag is .plain-tag.check, never .pending, the held permission box's class.
+    refute_empty declarations(top, '.plain-tag.check'), 'the written_pending tag has its own rule'
+    all_rules.each do |selectors, _body|
+      selectors.split(',').map(&:strip).each { |s| refute_match(/\.plain-tag\.pending\b|\.pending\.plain-tag\b/, s, 'a tag never takes the held box\'s class') }
+    end
+    refute_match(/written_pending:\s*'pending'/, script, 'and the script never gives it that class')
+    # R7: the two name headings show at most two lines; the full name stays in the page.
+    { '.identity h1' => 'kairomone-name', '.hero h2' => 'st-name' }.each do |selector, id|
+      assert_match(/<#{selector.split.last}\b[^>]*\bid="#{id}"/, markup, "##{id} is the #{selector}")
+      rule = declarations(top, selector)
+      assert_equal ['-webkit-box', 'vertical', '2', 'hidden'], rule.values_at('display', '-webkit-box-orient', '-webkit-line-clamp', 'overflow'),
+                   "#{selector} shows at most two lines"
+      all_rules.each do |selectors, body|
+        next unless selectors.split(',').map(&:strip).include?(selector)
+
+        refute body.key?('-webkit-line-clamp') && body['-webkit-line-clamp'] != '2', "#{selector}: no rule lifts the clamp"
+        refute body.key?('display') && body['display'] != '-webkit-box', "#{selector}: no rule takes the clamp's display away"
+      end
+    end
+    # R9: もも is a filter on the wear images only; こけ is no filter and そら is unchanged.
+    assert_equal 'sepia(1) hue-rotate(-54deg) saturate(2.2) brightness(.95)', declarations(top, '.wear.tint-peach')['filter'], 'もも'
+    assert_equal 'hue-rotate(115deg)', declarations(top, '.wear.tint-sky')['filter'], 'そら'
+    refute_match(/tint-moss/, css, 'こけ takes no filter')
+  end
+
+  # R10: L5 and G13 are closed by removing a claim, each sentence §8's with that claim taken out. L5 says only that the
+  # baseline cannot be read from the ledger and points to the original (a live run goes on against its own stored
+  # baseline); G13 no longer advises a new run (its source is raised also while another run is live). G24 is anchored
+  # at the end of the policy file's own refusals, so their claim-time form reaches G15; the guard pins that end.
+  def test_review_round_one_r10_takes_the_claims_out_of_l5_and_g13_and_anchors_g24_at_its_end
+    assert_equal 'ホストの土台の設定（L0）の基準を、記録帳から読めません。理由は原文を見てください。', sentence('L5'),
+                 'L5 without 「学習は止まっています」'
+    assert_equal '学習 {1} は終わっています。終わった学習は再開しません。', sentence('G13'), 'G13 without the advice to start a new run'
+    g24 = plain.find { |r| r[0] == 'G24' }[2]
+    assert g24.start_with?('^The operator policy file is present but '), "G24 still opens with the policy file's refusal: #{g24}"
+    assert g24.end_with?('; every claim is refused$'), "G24 is anchored at the end of the policy file's own refusals: #{g24}"
+    ends = fixture.fetch('guard').select { |e| e['row'] == 'G24' && e['anchor'] == '; every claim is refused' }
+    assert_equal 1, ends.length, 'the guard pins the end G24 is anchored at (its count is checked with every anchor below)'
+  end
+
+  # R10: the wardrobe caption names every case that resets the look, closing the tab and a fresh console address (a
+  # restart included), and still says that a reload keeps it.
+  def test_the_wardrobe_caption_names_every_case_that_resets_the_look
+    fold = markup[%r{<details\b[^>]*\bid="wardrobe"[^>]*>.*?</details>}m] or flunk 'no #wardrobe fold'
+    captions = fold.scan(%r{<p\b[^>]*\bclass="[^"]*\bcaption\b[^"]*"[^>]*>(.*?)</p>}m).flatten.map { |t| t.gsub(/<[^>]+>/, '') }
+    caption = captions.find { |t| t.start_with?('着せ替えはこの画面の中だけの飾りです') } or flunk "no wardrobe caption among #{captions.inspect}"
+    assert_includes caption, 'タブを閉じたときと、コンソールの新しいアドレスを開いたとき（コンソールを起動し直したときを含みます）は、元に戻ります。',
+                    'the cases that reset the look'
+    assert_includes caption, '再読み込みしても残ります', 'a reload keeps the look'
+    refute_includes caption, 'タブを閉じるか、コンソールを起動し直すと元に戻ります', 'the earlier list, which left a fresh address out, is gone'
   end
 
   # --- the fixture and the stale-table guard -----------------------------------------
@@ -406,8 +484,12 @@ class KairomoneGardenPageTest < Minitest::Test
                    'site writes it: read the row again before changing the count'
     end
     covered = guard.map { |e| e['row'] }
-    claims = plain.map(&:first).grep(/\AP\d+\z/) + MAY_SAY_NOTHING
-    assert_empty claims - covered, 'every row that claims something about writes has an anchor'
+    claims = ROWS.select { |_, (_, klass)| klass == 'written_pending' }.keys + MAY_SAY_NOTHING
+    assert_empty claims - covered, 'every row that claims something about writes (the written_pending rows: the P rows and F3) has an anchor'
+    assert_empty CHANGED_IN_R1 - covered, 'every row review round 1 changed has the source it rests on pinned'
     %w[P3 P6].each { |id| assert guard.any? { |e| e['row'] == id && e['ground'] == true }, "#{id}'s repeat has its ground pinned" }
+    %w[F3 P3].each do |id|
+      assert guard.count { |e| e['row'] == id && e['ground'] == true && e['note'].to_s.include?('R2') } == 1, "#{id}'s uncertainty (R2) has its ground pinned"
+    end
   end
 end
