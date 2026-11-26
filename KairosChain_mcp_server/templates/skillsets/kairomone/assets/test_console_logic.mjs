@@ -90,8 +90,9 @@ function parseMarkup(html) {
 }
 const MARKUP = parseMarkup(markupOf(fs.readFileSync(path.join(root, 'console.html'), 'utf8')));
 const walkMarkup = (n) => (n.children || []).flatMap((c) => (c.tag ? [c, ...walkMarkup(c)] : []));
-// The new elements the script finds: by id, and the jump buttons by class.
-const GRAFTED_IDS = ['figure', 'st-stages', 'st-now', 'wait-note', 'wardrobe'];
+// The new elements the script finds: by id, and the jump buttons by class. The L0 hint's words are the markup's
+// (R11), so the stand-in takes that element from the markup too.
+const GRAFTED_IDS = ['figure', 'st-stages', 'st-now', 'wait-note', 'wardrobe', 'st-l0-hint'];
 function graftMarkup(doc, body) {
   const all = walkMarkup(MARKUP);
   const make = (src) => {
@@ -165,7 +166,12 @@ function page(options = {}) {
   const answer = (status, data) => ({ ok: status < 400, status, text: async () => JSON.stringify(data), json: async () => data });
   const fetch = (url, init = {}) => {
     if (url === '/session') return Promise.resolve(options.bootstrap === 'spent' ? answer(403, { error: 'forbidden' }) : answer(200, { session: SESSION }));
-    if (url.startsWith('/events')) return new Promise((resolve) => polls.push((events) => resolve(answer(200, { events, last: 0 }))));
+    // A poll is answered with events (emit) or fails (failPoll): its fetch rejects, as a browser's does when the
+    // console is gone (R11).
+    if (url.startsWith('/events')) {
+      return new Promise((resolve, reject) => polls.push(Object.assign((events) => resolve(answer(200, { events, last: 0 })),
+                                                                     { reject: () => reject(new TypeError('Failed to fetch')) })));
+    }
     // reject: no answer at all, the fetch itself rejects, as a browser's does when the console's reply never arrives (R10).
     return new Promise((resolve, reject) => requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null,
                                                              resolve: (data, status = 200) => resolve(answer(status, data)),
@@ -180,6 +186,14 @@ function page(options = {}) {
     poll(events.map((e) => ({ seq: ++seq, at: '2026-11-02T10:00:00Z', ...e })));
     await sleep(10);
   };
+  // The poll the page is waiting on fails. A page that has not ended polls again a second later.
+  const failPoll = async () => {
+    for (let i = 0; i < 50 && !polls.length; i += 1) await sleep(5);
+    const poll = polls.shift();
+    assert.ok(poll, 'the page is polling for events');
+    poll.reject();
+    await sleep(10);
+  };
   const storage = storageFor(options.reload ? { 'kairomone-console-session': SESSION, ...(options.storage || {}) } : options.storage);
   const context = {
     document: doc, fetch, setTimeout, clearTimeout, TextEncoder, AbortController, console, performance,
@@ -190,7 +204,7 @@ function page(options = {}) {
   };
   vm.createContext(context);
   vm.runInContext(script, context, { filename: 'console.js' });
-  return { doc, requests, emit, storage, $: (id) => doc.getElementById(id) };
+  return { doc, requests, emit, failPoll, storage, $: (id) => doc.getElementById(id) };
 }
 
 const own = (id, title, hex) => ({ entry_id: id, sha256: hex.repeat(64), title });
@@ -1370,7 +1384,8 @@ const WAITS = {
 // R2: a write that may have happened. F3 (raised also when the append raised and the re-read could not show the
 // block) is written_pending and keeps its record jump; a tool error whose flags show a pending write still takes only
 // a P row's sentence, so F3's text with them gets P0; P3 and P11 say only what their source knows. R7: the
-// written_pending tag's class is check, never pending (the held permission box's class).
+// written_pending tag's class is check, never pending (the held permission box's class). P11's sentence is R11's, which
+// is in force over R2's (it no longer says the observation was written).
 {
   const p = await opened(undefined, { server: 'kairos-chain' });
   const sample = (row, part = '') => SAMPLES.find((s) => s.subject === 'tool_error' && s.row === row && s.text.includes(part)).text;
@@ -1378,7 +1393,7 @@ const WAITS = {
     F3: '記録帳への書き込みがうまくいきませんでした。記録が残ったかどうかは分かりません。それに続く作業はしていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。',
     P3: '学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。' +
         '先に、保留中の記録を確かめるよう Claude に頼んでください。学習が続いている間なら、そのあと同じ学習の確定をもう一度頼むと記録が仕上がります。',
-    P11: '観察を書きましたが、書いた中身を読み直して確かめられませんでした。「保存された観察」を見てください。',
+    P11: '観察の書き込みを、読み直して確かめられませんでした。「保存された観察」を見てください。',
     P0: '書き込みはされたかもしれませんが、記録帳で確かめられていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。'
   };
   const cases = [
@@ -1409,7 +1424,8 @@ const WAITS = {
 
 // R3: a control request whose outcome the page cannot know. Mode, interrupt and stop say the failure lead only at a
 // status the console answers before it acts (400, 404, 405, 409, 413); at any other, 500 included, the unsure lead,
-// followed as before by the reason row's sentence or the status. N12 says the mode is not known.
+// followed as before by the reason row's sentence or the status. N12 says the mode is not known (its sentence is R11's,
+// which keeps R3's opening and replaces the advice that followed it).
 {
   const p = await opened(undefined, { confirm: true });
   const C4 = '前の切り替えの返事を待っています。返事が来てから、もう一度切り替えてください。';
@@ -1449,7 +1465,8 @@ const WAITS = {
   const notice = p.$('log').querySelectorAll('li.notice').slice(-1)[0];
   assertTranslated(notice, outcome('notice', N12), N12, 'N12');
   assert.equal(shownBlock(notice, 'N12').sentence,
-               '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。スイッチでもう一度選んでください。それまで会話は送れません。',
+               '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' +
+               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。',
                'N12 says the mode is not known');
   console.log('PASS: R3: mode, interrupt and stop say they could not only where the console refused before acting, say the outcome is unknown at any other status, and N12 says the mode is not known');
 }
@@ -1688,11 +1705,12 @@ const WAITS = {
 // R10: L5 says only that the baseline cannot be read from the ledger and points to the original. The status lists
 // "L0 baseline unavailable: …" among its details whenever the effective baseline cannot be read, while a live run goes
 // on against its own stored baseline, so nothing there may say that learning has stopped. G13's source is raised also
-// while another run is live, when a new run is refused (G10), so G13 says nothing about starting a new run.
+// while another run is live, when a new run is refused (G10), so G13 says nothing about starting a new run. G13's
+// sentence is R11's, which is in force over R10's (it no longer says the run has ended).
 {
   const RUN = 'run_20261125T100000Z_0a1b2c3d';
   const L5 = 'ホストの土台の設定（L0）の基準を、記録帳から読めません。理由は原文を見てください。';
-  const G13 = `学習 ${RUN} は終わっています。終わった学習は再開しません。`;
+  const G13 = `学習 ${RUN} は、いま動いている学習ではありません。終わった学習は再開しません。`;
   const baseline = SAMPLES.find((s) => s.row === 'L5').text;
   assert.match(baseline, /^L0 baseline unavailable: ./, 'fixture: L5\'s message');
   const ended = `Run ${RUN} is not live; nothing revives an ended run`;
@@ -1851,4 +1869,255 @@ const WAITS = {
                  `${status} leaves delivery unknown`);
   }
   console.log('PASS: R10: the send\'s own status line says it could not send only where the console refused before acting, and that delivery is unknown at any other status');
+}
+
+// ---------------------------------------------------------------------------
+// Implementation review round 2 (the memo's last section, "Implementation review round 2 (2026-11-26): R11, the rules
+// added"; where R11 and an earlier rule disagree, R11 is in force): what the page says when it cannot know. Each sentence
+// is written here from the memo. Where the memo quotes a sentence only in part ("…"), the part it leaves out is the earlier
+// rule's when one quotes it (N12's opening from R3, P10's ending from §8); a part no rule quotes is held only to what R11
+// says of it.
+
+const ENDED = 'コンソールは停止しました';
+const STOP_UNANSWERED = '停止の頼みに返事がありませんでした。コンソールが止まったかどうかは分かりません。上の接続の表示を確かめてください。';
+// Whether an element in view says these words: the innermost element holding them, neither it nor an ancestor hidden.
+function saysInView(p, words) {
+  let top = p.$('conn');
+  while (top.parentNode) top = top.parentNode;
+  const visible = (n) => { for (let m = n; m; m = m.parentNode) if (m.hidden) return false; return true; };
+  return top.all().filter((n) => n.textContent.includes(words) && !n.children.some((c) => c.textContent.includes(words))).some(visible);
+}
+// The page has not ended: neither the connection line nor the gate says that the console stopped.
+function notEnded(p, what) {
+  assert.ok(!p.$('conn').textContent.includes(ENDED), `${what}: the connection line does not say the console stopped (${p.$('conn').textContent})`);
+  assert.ok(!p.$('gate').textContent.includes(ENDED), `${what}: nor does the gate (${p.$('gate').textContent})`);
+}
+// The page has ended: it says 「コンソールは停止しました」 on the connection line and in the gate, which is in view.
+function hasEnded(p, what) {
+  assert.equal(p.$('conn').textContent, ENDED, `${what}: the connection line says the console stopped`);
+  assert.ok(p.$('gate').textContent.includes(ENDED) && !p.$('gate').hidden, `${what}: and so does the gate, in view (${p.$('gate').textContent})`);
+}
+const lostConnection = (p, what) => assert.match(p.$('conn').textContent, /再接続しています/, `${what}: a lost connection, said as 「再接続しています」`);
+const stopPosts = (p) => p.requests.filter((r) => r.url === '/stop');
+
+// R11: a stop with no answer is not a stop. A rejected /stop fetch does not end the page: it says the R11 sentence and
+// leaves Stop available; the page goes on as before, and a poll that fails after it is a lost connection.
+{
+  const p = await opened(undefined, { confirm: true });
+  p.$('stop').fire('click');
+  await sleep(10);
+  assert.equal(stopPosts(p).length, 1, 'fixture: the stop is posted');
+  stopPosts(p)[0].reject();
+  await sleep(20);
+  notEnded(p, 'a stop that got no answer');
+  assert.ok(saysInView(p, STOP_UNANSWERED), 'the page says, in view, that the stop got no answer and that whether the console stopped is unknown');
+  assert.equal(p.$('stop').disabled, false, 'Stop stays available');
+  assert.equal(p.$('message').disabled, false, 'the page stays live: the box is open');
+  await p.emit({ kind: 'notice', text: 'Claude Code: still running' });
+  assert.ok(p.$('log').querySelectorAll('li.notice').some((li) => li.textContent.includes('Claude Code: still running')), 'and it still takes events');
+  await p.failPoll();
+  notEnded(p, 'a poll that fails after a stop that got no answer');
+  lostConnection(p, 'a poll that fails after a stop that got no answer');
+  assert.equal(p.$('stop').disabled, false, 'Stop is still available');
+  await sleep(1100); // the page polls again a second after a failed poll
+  p.$('stop').fire('click');
+  await sleep(10);
+  assert.equal(stopPosts(p).length, 2, 'a second press posts the stop again');
+  console.log('PASS: R11: a stop whose fetch got no answer does not end the page: it says so, Stop stays available, the page still takes events, and a poll that fails after it is a lost connection');
+}
+
+// R11: the page ends only when the console said it stops (accepting with reason stopped) or answered the stop with 202,
+// and an event poll then fails; before that poll fails it has not ended. A poll that fails while the stop is still in
+// flight is a lost connection; so is one that fails after the console refused the stop, since it said neither.
+{
+  // 202, then a failing poll.
+  const a = await opened(undefined, { confirm: true });
+  a.$('stop').fire('click');
+  await sleep(10);
+  stopPosts(a)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  notEnded(a, 'a stop answered with 202, before any poll fails');
+  await a.failPoll();
+  hasEnded(a, 'a stop answered with 202, then a failing poll');
+
+  // accepting with reason stopped, then a failing poll; no stop was pressed on this page.
+  const b = await opened();
+  await b.emit({ kind: 'accepting', value: false, reason: 'stopped' });
+  notEnded(b, 'the console said it stops, before any poll fails');
+  await b.failPoll();
+  hasEnded(b, 'the console said it stops, then a failing poll');
+
+  // A poll that fails while the stop is in flight; the stop is answered with 202 afterwards.
+  const c = await opened(undefined, { confirm: true });
+  c.$('stop').fire('click');
+  await sleep(10);
+  const inFlight = stopPosts(c)[0];
+  await c.failPoll();
+  notEnded(c, 'a poll that fails while the stop is in flight');
+  lostConnection(c, 'a poll that fails while the stop is in flight');
+  inFlight.resolve({ accepted: true }, 202);
+  await sleep(1100); // the page polls again a second after a failed poll
+  await c.failPoll();
+  hasEnded(c, 'the stop answered with 202 after that, then a failing poll');
+
+  // A stop the console refused, then a failing poll.
+  const d = await opened(undefined, { confirm: true });
+  d.$('stop').fire('click');
+  await sleep(10);
+  stopPosts(d)[0].resolve({ error: 'refused' }, 409);
+  await sleep(10);
+  await d.failPoll();
+  notEnded(d, 'a refused stop, then a failing poll');
+  lostConnection(d, 'a refused stop, then a failing poll');
+  console.log('PASS: R11: the page ends only after the console answered the stop with 202 or said it stops, and a poll then fails; a poll that fails while the stop is in flight, or after a refused stop, is a lost connection');
+}
+
+// R11: N12 offers a recovery the owner can take. The switch is disabled until a mode is known, which is when the first
+// mode answer fails, so N12 then names the restart; with a mode known the switch can be pressed to choose again.
+{
+  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
+  const SAYS = '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' +
+               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。';
+  // The first mode answer fails: the child starts, the console says N12, and no mode event comes.
+  const p = await booted();
+  await p.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' },
+               { kind: 'notice', text: N12 });
+  assert.equal(p.$('mode-badge').textContent, 'モード: 不明', 'fixture: no mode is known');
+  const notice = p.$('log').querySelectorAll('li.notice').slice(-1)[0];
+  assertTranslated(notice, outcome('notice', N12), N12, 'N12 after the first mode answer failed');
+  const said = shownBlock(notice, 'N12').sentence;
+  assert.equal(said, SAYS, 'N12 as R11 gives it');
+  assert.equal(p.$('auto-switch').disabled, true, 'no mode is known, so the switch cannot be pressed');
+  assert.ok(said.includes('押せないときは、コンソールを止めて起動し直してください。'), 'and N12 names the restart');
+  assert.equal(p.$('message').disabled, true, 'nothing can be sent until then');
+  // A later mode answer that fails while a mode is known: the switch can be pressed.
+  const q = await opened(undefined, { confirm: true });
+  q.$('auto-switch').checked = true;
+  q.$('auto-switch').fire('change');
+  await sleep(10);
+  q.requests.filter((r) => r.url === '/mode')[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  await q.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' }, { kind: 'notice', text: N12 });
+  assert.equal(shownBlock(q.$('log').querySelectorAll('li.notice').slice(-1)[0], 'N12 with a mode known').sentence, SAYS, 'the same sentence');
+  assert.equal(q.$('auto-switch').disabled, false, 'a mode is known, so the switch can be pressed to choose again');
+  console.log('PASS: R11: N12 says to choose again where the switch can be pressed and to restart where it cannot, and after a failed first mode answer no mode is known and the switch is disabled');
+}
+
+// R11: a failed read that shows nobody is unknown, not nothing. When the status names no individual and carries an error,
+// the wait card and the hero line say 「待っている案を確かめられませんでした」; 「待っている案はありません」 needs either a waiting
+// list or a host read without an error.
+{
+  const UNKNOWN = '待っている案を確かめられませんでした';
+  const NONE = '待っている案はありません';
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  for (const [what, payload] of [
+    ['individuals listed', { data_dir: '/fixture', kairomones: base.kairomones, shown: null, status: null, error: 'momo: unreadable' }],
+    ['none listed', { data_dir: '/fixture', kairomones: [], shown: null, status: null, error: 'the listing could not be read' }]
+  ]) {
+    const p = await booted(payload);
+    assert.equal(p.$('wait-list').textContent, UNKNOWN, `an error, nobody shown, ${what}: the wait card says what waits is unknown`);
+    assert.deepEqual([p.$('wait-note').hidden, p.$('wait-note').textContent.trim()], [false, UNKNOWN], `${what}: and so does the hero line`);
+    assert.equal(answerText(p), '案', `${what}: with no number`);
+  }
+  const empty = await booted({ data_dir: '/fixture', kairomones: [], shown: null, status: { schema_version: 1, initialized: false }, kinds: base.kinds });
+  assert.equal(empty.$('wait-list').textContent, NONE, 'no individual and no error: nothing waits');
+  assert.equal(empty.$('wait-note').hidden, true, 'and the hero line says nothing');
+  const listed = await booted({ ...base, waiting: { art: { ...base.waiting.art, waiting: [] }, proposals: [] }, error: 'a part of the read failed' });
+  assert.equal(listed.$('wait-list').textContent, NONE, 'a waiting list that came, empty, beside an error: nothing waits');
+  console.log('PASS: R11: a failed read that shows nobody says in the wait card and the hero line that what waits is unknown, and 「待っている案はありません」 needs a waiting list or a host read without an error');
+}
+
+// R11: G13 says what its source says (step! raises it for any ID that is not the live run's, one never issued
+// included); G17 names no cause and gives no advice (admissible? is false when the cycles are used or the end time has
+// passed, and the run may still be live); P10 and P11 no longer say the write happened. Rendered through matching.
+{
+  const RUN = 'run_20261125T100000Z_0a1b2c3d';
+  const NEVER = 'run_19990101T000000Z_ffffffff';
+  const G13 = (run) => `学習 ${run} は、いま動いている学習ではありません。終わった学習は再開しません。`;
+  const SAYS = {
+    G17: 'この学習では、これ以上の回を始められません。',
+    P10: 'あなたの判断の記録を、記録帳で確かめられませんでした。記録が残ったかどうかは分かりません。もう一度する前に、さっきの判断が記録に残ったか確かめるよう Claude に頼んでください。',
+    P11: '観察の書き込みを、読み直して確かめられませんでした。「保存された観察」を見てください。'
+  };
+  const sample = (row) => SAMPLES.find((s) => s.subject === 'tool_error' && s.row === row).text;
+  const cases = [
+    ['G13, a run that ended', `Run ${RUN} is not live; nothing revives an ended run`, 'G13', G13(RUN)],
+    ['G13, an ID never issued', `Run ${NEVER} is not live; nothing revives an ended run`, 'G13', G13(NEVER)],
+    ['G17', sample('G17'), 'G17', SAYS.G17],
+    ['P10', sample('P10'), 'P10', SAYS.P10],
+    ['P11', sample('P11'), 'P11', SAYS.P11]
+  ];
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  await p.emit(...cases.flatMap(([, error], i) => toolErrorEvents(`s${i}`, error)));
+  const cards = p.$('log').querySelectorAll('li.tool');
+  assert.equal(cards.length, cases.length);
+  cases.forEach(([what, error, id, says], i) => {
+    assert.equal(outcome('tool_error', error).id, id, `the model: ${what} is ${id}`);
+    assertTranslated(cards[i], outcome('tool_error', error), errorBody(error), what);
+    assert.equal(shownBlock(cards[i], what).sentence, says, `${what}: the sentence R11 gives`);
+  });
+  const sentence = (i) => shownBlock(cards[i], cases[i][0]).sentence;
+  for (const i of [0, 1]) assert.doesNotMatch(sentence(i), /は終わっています/, `${cases[i][0]}: it does not say the run has ended`);
+  assert.doesNotMatch(sentence(2), /使い切|時刻|ください/, 'G17 names no cause and gives no advice');
+  for (const i of [3, 4]) assert.doesNotMatch(sentence(i), /書きましたが/, `${cases[i][0]}: it does not say the write happened`);
+  console.log('PASS: R11: G13 says only that the run is not the live one, for an ended run and an ID never issued alike, G17 names no cause and gives no advice, and P10 and P11 do not say the write happened');
+}
+
+// R11: the L0 badge says what follows from the change, not that it has happened, and its hint says it of a new run and a
+// live one (a live run ends at its next checked step). The policy line names both causes, for the settings file and for
+// the claim counter, which Policy#status reports alike as declared and not readable (policy.rb:55-64).
+{
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  const l0 = (state) => ({ ...base, status: { ...base.status, integrity: { ...base.status.integrity, host_l0: { state } } } });
+  const p = await opened(l0('changed'));
+  const hint = p.$('st-l0-hint');
+  assert.equal(p.$('st-l0').textContent, '変化あり（学習は先へ進めません）', 'the badge as R11 gives it');
+  assert.equal(hint.hidden, false, 'the hint is in view while L0 has changed');
+  assert.ok(hint.textContent.startsWith('新しい学習は始められず、動いている学習も次の段階で止まります。'), `the hint as R11 gives it (${hint.textContent})`);
+  assert.doesNotMatch(p.$('st-l0').textContent + hint.textContent, /止まっています/, 'neither says that learning has stopped');
+  assert.match(hint.textContent, /端末で/, 'the hint still says where the owner acts (§6: actionable when changed)');
+  await refreshTo(p, l0('unchanged'));
+  assert.deepEqual([p.$('st-l0').textContent, hint.hidden], ['変化なし', true], 'unchanged: no hint');
+
+  const LEAD = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼はすべて断られます';
+  const withPolicy = (policy) => ({ ...base, status: { ...base.status, autonomy: { ...base.status.autonomy, policy } } });
+  const settings = SAMPLES.filter((s) => s.row === 'G24').map((s) => s.text);
+  assert.equal(settings.length, 2, 'fixture: the policy file\'s two refusals');
+  const counter = ['The host claim counter is unreadable; claims are refused until the operator repairs it',
+                   'The host claim counter is unreadable (unexpected token at \'x\'); claims are refused until the operator repairs it'];
+  for (const [what, error] of [...settings.map((e) => ['a settings refusal', e]), ...counter.map((e) => ['a counter refusal', e])]) {
+    await refreshTo(p, withPolicy({ declared: true, readable: false, error }));
+    const line = p.$('st-policy');
+    assert.equal(line.hidden, false, `${what}: the policy line is in view`);
+    assert.ok(line.textContent.startsWith(LEAD), `${what}: the line names both causes (${line.textContent})`);
+    assert.equal(occurrences(line.textContent, error), 1, `${what}: the original is in view, once`);
+    if (counter.includes(error)) assert.doesNotMatch(line.textContent, /設定ファイルが読めない/, `${what}: nothing says the settings file is unreadable`);
+  }
+  // Policy#status's other refusal shape: no policy declared and the counter unreadable, when no claim is refused
+  // (policy.rb:28-37), so no line says that every request is.
+  await refreshTo(p, withPolicy({ declared: false, readable: false, error: counter[0] }));
+  assert.equal(p.$('st-policy').hidden, true, 'no policy declared: no policy line');
+  console.log('PASS: R11: the L0 badge and its hint say what follows from the change, not that learning has stopped, and the policy line names both causes for a settings refusal and a counter refusal alike');
+}
+
+// R11: the interrupt with no answer names what to look at; the wardrobe caption says 「絵の案を受け入れると」, since a
+// received drawing ends the starter the same way.
+{
+  const p = await opened(layered(STARTER), { storage: {} });
+  p.$('interrupt').fire('click');
+  await sleep(10);
+  const posted = p.requests.filter((r) => r.url === '/interrupt');
+  assert.equal(posted.length, 1, 'fixture: the interrupt is posted');
+  posted[0].reject();
+  await sleep(10);
+  const line = p.$('send-msg').textContent;
+  assert.equal(p.$('send-msg').hidden, false, 'the line is in view');
+  assert.ok(line.endsWith('中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'), `the interrupt line as R11 gives it (${line})`);
+  assert.match(line, /返事が(?:ありませんでした|来ませんでした)/, 'it still says that no answer came (R10)');
+  assert.equal(p.$('wardrobe').hidden, false, 'fixture: the wardrobe is offered');
+  const caption = p.$('wardrobe').querySelectorAll('p.caption').map((n) => n.textContent).find((t) => t.startsWith('着せ替えはこの画面の中だけの飾りです'));
+  assert.ok(caption, 'fixture: the wardrobe caption');
+  assert.ok(caption.includes('絵の案を受け入れると'), `the caption says 「絵の案を受け入れると」 (${caption})`);
+  assert.ok(!caption.includes('自分の絵を受け入れると'), 'not 「自分の絵を受け入れると」, which leaves a received drawing out');
+  console.log('PASS: R11: the interrupt with no answer says to look at the conversation, and the wardrobe caption says 「絵の案を受け入れると」');
 }

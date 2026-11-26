@@ -25,6 +25,9 @@
 # the two-line name headings, the もも colouring). R10, which closes
 # neighbouring cases by removing a claim: the sentences of L5 and G13, G24
 # anchored at its end (that end pinned by the guard), and the wardrobe caption.
+# Implementation review round 2 (R11, in force over the earlier rules where
+# they disagree): the sentences of N12, G13, G17, P10 and P11, the L0 hint and
+# the wardrobe caption, and the grounds of G13 and G17 pinned by the guard.
 #
 # Written from the design memo, not from the page it judges. How the page
 # applies the table is driven in assets/test_console_logic.mjs, and how it
@@ -431,11 +434,12 @@ class KairomoneGardenPageTest < Minitest::Test
   # R10: L5 and G13 are closed by removing a claim, each sentence §8's with that claim taken out. L5 says only that the
   # baseline cannot be read from the ledger and points to the original (a live run goes on against its own stored
   # baseline); G13 no longer advises a new run (its source is raised also while another run is live). G24 is anchored
-  # at the end of the policy file's own refusals, so their claim-time form reaches G15; the guard pins that end.
+  # at the end of the policy file's own refusals, so their claim-time form reaches G15; the guard pins that end. G13's
+  # sentence is R11's, which is in force over R10's (it no longer says the run has ended).
   def test_review_round_one_r10_takes_the_claims_out_of_l5_and_g13_and_anchors_g24_at_its_end
     assert_equal 'ホストの土台の設定（L0）の基準を、記録帳から読めません。理由は原文を見てください。', sentence('L5'),
                  'L5 without 「学習は止まっています」'
-    assert_equal '学習 {1} は終わっています。終わった学習は再開しません。', sentence('G13'), 'G13 without the advice to start a new run'
+    assert_equal '学習 {1} は、いま動いている学習ではありません。終わった学習は再開しません。', sentence('G13'), 'G13 without the advice to start a new run'
     g24 = plain.find { |r| r[0] == 'G24' }[2]
     assert g24.start_with?('^The operator policy file is present but '), "G24 still opens with the policy file's refusal: #{g24}"
     assert g24.end_with?('; every claim is refused$'), "G24 is anchored at the end of the policy file's own refusals: #{g24}"
@@ -453,6 +457,41 @@ class KairomoneGardenPageTest < Minitest::Test
                     'the cases that reset the look'
     assert_includes caption, '再読み込みしても残ります', 'a reload keeps the look'
     refute_includes caption, 'タブを閉じるか、コンソールを起動し直すと元に戻ります', 'the earlier list, which left a fresh address out, is gone'
+  end
+
+  # R11 (the memo's last section, "Implementation review round 2 (2026-11-26): R11, the rules added", in force where it
+  # and an earlier rule disagree): what the page says when it cannot know, as the table and the markup hold it. Where the
+  # memo quotes a sentence only in part, the part it leaves out is the earlier rule's (N12's opening from R3, P10's
+  # ending from §8); the L0 hint is held to its opening, which is all R11 quotes. The sources G13 and G17 rest on (step!
+  # raises G13 for any ID that is not the live run's; admissible? is false when the cycles are used or the end time has
+  # passed) are pinned by the guard, as are those of the other rows R11 rewords.
+  R11_SENTENCES = {
+    'N12' => '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' \
+             'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。',
+    'G13' => '学習 {1} は、いま動いている学習ではありません。終わった学習は再開しません。',
+    'G17' => 'この学習では、これ以上の回を始められません。',
+    'P10' => 'あなたの判断の記録を、記録帳で確かめられませんでした。記録が残ったかどうかは分かりません。' \
+             'もう一度する前に、さっきの判断が記録に残ったか確かめるよう Claude に頼んでください。',
+    'P11' => '観察の書き込みを、読み直して確かめられませんでした。「保存された観察」を見てください。'
+  }.freeze
+
+  def test_review_round_two_r11_says_only_what_the_page_can_know
+    R11_SENTENCES.each { |id, japanese| assert_equal japanese, sentence(id), "#{id} as R11 gives it" }
+    %w[P10 P11].each { |id| refute_match(/書きましたが/, sentence(id), "#{id} does not say the write happened") }
+    refute_match(/は終わっています/, sentence('G13'), 'G13 does not say the run has ended')
+    refute_match(/使い切|時刻|ください/, sentence('G17'), 'G17 names no cause and gives no advice')
+    hint = markup[%r{<p\b[^>]*\bid="st-l0-hint"[^>]*>(.*?)</p>}m, 1] or flunk 'no #st-l0-hint'
+    hint = hint.gsub(/<[^>]+>/, '')
+    assert hint.start_with?('新しい学習は始められず、動いている学習も次の段階で止まります。'), "the L0 hint as R11 gives it: #{hint}"
+    refute_includes hint, '止まっています', 'the hint does not say that learning has stopped'
+    fold = markup[%r{<details\b[^>]*\bid="wardrobe"[^>]*>.*?</details>}m] or flunk 'no #wardrobe fold'
+    caption = fold.scan(%r{<p\b[^>]*\bclass="[^"]*\bcaption\b[^"]*"[^>]*>(.*?)</p>}m).flatten.map { |t| t.gsub(/<[^>]+>/, '') }
+                  .find { |t| t.start_with?('着せ替えはこの画面の中だけの飾りです') } or flunk 'no wardrobe caption'
+    assert_includes caption, '絵の案を受け入れると', 'a received drawing ends the starter the same way'
+    refute_includes caption, '自分の絵を受け入れると'
+    guard = fixture.fetch('guard')
+    assert_empty R11_SENTENCES.keys - guard.map { |e| e['row'] }, 'every row R11 rewords has the source it rests on pinned'
+    %w[G13 G17].each { |id| assert guard.any? { |e| e['row'] == id && e['note'].to_s.include?('R11') }, "#{id}'s ground under R11 is pinned" }
   end
 
   # --- the fixture and the stale-table guard -----------------------------------------

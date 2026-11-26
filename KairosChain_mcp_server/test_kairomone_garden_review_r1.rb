@@ -14,6 +14,17 @@
 #     the server-name rule (R8);
 #   - the console script hands the project's server name to the Session (R8).
 #
+# Implementation review round 2 (the memo's last section, R11, in force over
+# the earlier rules where they disagree):
+#
+#   - a mode word is a non-empty string: an empty one in Claude Code's answer
+#     gives N12 and no mode event, on the init line takes the mismatch path,
+#     and on a status line is ignored, while a non-empty word still reports a
+#     mode from each source;
+#   - the status payload's policy says declared and not readable for an
+#     unreadable claim counter as for an unreadable policy file, the shapes
+#     the page's policy line reads (Policy#status, policy.rb:55-64).
+#
 # Written from the design memo, not from the code it judges. The page's side
 # of both rules is driven in templates/skillsets/kairomone/assets/
 # test_console_logic.mjs. All data is synthetic and confined to temporary
@@ -140,5 +151,163 @@ class KairomoneGardenReviewR1ScriptTest < Minitest::Test
     made = File.read(SCRIPT).lines.select { |line| line.include?('Session.new(') }
     assert_equal 1, made.length, 'the script makes one Session'
     assert_match(/\bserver:\s*project\.server_name\b/, made.first, 'with the .mcp.json server name the project read')
+  end
+end
+
+# Implementation review round 2 (the memo's last section, "Implementation review round 2 (2026-11-26): R11, the rules
+# added"): a mode word is a non-empty string. The session reports a mode only for a non-empty string from Claude Code's
+# answer, its init line or its status line; an empty one is no report: N12 on an answer, the mismatch path on init,
+# nothing on status. Lines follow the shapes of test_kairomone_console.rb's ConsoleLines.
+class KairomoneGardenReviewR2ModeWordTest < Minitest::Test
+  KC = Kairomone::Console
+  FIXTURE = File.expand_path('templates/skillsets/kairomone/assets/fixtures/plain_samples.json', __dir__)
+  # The notice the page's N12 row translates, as the fixture holds it from the package's source.
+  N12 = JSON.parse(File.read(FIXTURE)).fetch('samples').find { |s| s['row'] == 'N12' }.fetch('text')
+
+  def build
+    @writes = []
+    @session = KC::Session.new(writer: ->(message) { @writes << JSON.parse(JSON.generate(message)) })
+    @session.start!
+  end
+
+  # Started and confirmed in the asking mode: the console's first mode request answered with default.
+  def confirmed
+    build
+    feed(answer(mode_requests.first.fetch('request_id'), 'default'))
+    assert @session.accepting?, 'fixture: confirmed in the asking mode'
+  end
+
+  def feed(line) = @session.handle_line("#{JSON.generate(line)}\n")
+  def events = JSON.parse(JSON.generate(@session.events_after(0)))
+  def of(kind) = events.select { |e| e['kind'] == kind }
+  def requests(subtype) = @writes.select { |w| w['type'] == 'control_request' && w.dig('request', 'subtype') == subtype }
+  def mode_requests = requests('set_permission_mode')
+  def answer(id, word) = { 'type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => id, 'response' => { 'mode' => word } } }
+  def init(fields) = { 'type' => 'system', 'subtype' => 'init', 'session_id' => 'r11-session' }.merge(fields)
+  def status(word) = { 'type' => 'system', 'subtype' => 'status', 'status' => nil, 'permissionMode' => word }
+
+  # What one line adds: its events without their number and time, and what the console writes to Claude Code, a
+  # request ID without its random part.
+  def effects
+    events_before, writes_before = events.length, @writes.length
+    yield
+    [events.drop(events_before).map { |e| e.except('seq', 'at') },
+     @writes.drop(writes_before).map { |w| w.key?('request_id') ? w.merge('request_id' => w['request_id'].sub(/-\h{8}\z/, '')) : w }]
+  end
+
+  def test_an_empty_word_in_a_success_answer_is_no_report_and_gives_n12
+    build
+    feed(answer(mode_requests.first.fetch('request_id'), ''))
+    assert_empty of('mode'), 'no mode event'
+    assert_equal [N12], of('notice').map { |e| e['text'] }, 'N12\'s notice'
+    assert_nil @session.mode_word, 'no mode is reported'
+    refute @session.accepting?
+    assert_equal 'mode_unconfirmed', @session.accept_reason
+    assert_equal :sent, @session.request_mode('ask'), 'N12 asks the owner to choose again, so the request it answers is closed'
+    # The path an answer that is not a success takes, and no other: so for any value that is not a non-empty string.
+    build
+    refused = effects do
+      feed('type' => 'control_response', 'response' => { 'subtype' => 'error', 'request_id' => mode_requests.first['request_id'], 'error' => 'refused' })
+    end
+    assert_equal [[{ 'kind' => 'notice', 'text' => N12 }], []], refused, 'fixture: a refused answer gives N12 alone'
+    ['', nil, 42, [], {}].each do |word|
+      build
+      assert_equal refused, effects { feed(answer(mode_requests.first['request_id'], word)) }, "#{word.inspect} in a success answer: the refused answer's path"
+    end
+  end
+
+  def test_an_empty_word_on_the_init_line_takes_the_mismatch_path
+    confirmed
+    added, written = effects { feed(init('permissionMode' => '')) }
+    assert_empty added.select { |e| e['kind'] == 'mode' }, 'no mode event'
+    mismatch = added.find { |e| e['kind'] == 'mode_mismatch' } or flunk 'no mode_mismatch: the mismatch path was not taken'
+    assert_equal({ 'expected' => 'default', 'reported' => nil }, mismatch.slice('expected', 'reported'), 'the mismatch reports no word')
+    assert_equal ['interrupt', 'set_permission_mode'], written.map { |w| w.dig('request', 'subtype') }, 'the turn is interrupted and the asking mode asked for'
+    assert_equal 'manual', written.last.dig('request', 'mode')
+    refute @session.accepting?
+    assert_equal 'mode_unconfirmed', @session.accept_reason
+    assert_equal 'default', @session.mode_word, 'the last word reported stays: an empty one is no report'
+    # The same path as an init line that carries no mode word at all.
+    confirmed
+    without = effects { feed(init({})) }
+    ['', nil, 42, ['default']].each do |word|
+      confirmed
+      assert_equal without, effects { feed(init('permissionMode' => word)) }, "#{word.inspect} on init: the path of an init line with no word"
+    end
+  end
+
+  def test_an_empty_word_on_a_status_line_is_ignored
+    confirmed
+    assert_equal [[], []], effects { feed(status('')) }, 'no event and nothing written'
+    assert @session.accepting?, 'the box stays open'
+    assert_equal 'default', @session.mode_word
+    # While a switch back to asking waits for the status to agree, an empty one neither confirms nor mismatches.
+    assert_equal :sent, @session.request_mode('auto')
+    feed(answer(mode_requests.last['request_id'], 'auto'))
+    feed(status('auto'))
+    assert @session.accepting?, 'fixture: confirmed in auto'
+    assert_equal :sent, @session.request_mode('ask')
+    feed(answer(mode_requests.last['request_id'], 'default'))
+    refute @session.accepting?, 'fixture: the switch back waits for the status'
+    assert_equal [[], []], effects { feed(status('')) }, 'an empty status: no event and nothing written'
+    refute @session.accepting?, 'still waiting'
+    feed(status('default'))
+    assert @session.accepting?, 'the real status confirms the switch'
+  end
+
+  def test_a_non_empty_word_still_reports_a_mode_from_each_source
+    build
+    feed(answer(mode_requests.first['request_id'], 'default'))
+    assert_equal [%w[default echo]], of('mode').map { |e| e.values_at('word', 'source') }, 'from the answer'
+    assert @session.accepting?
+    feed(init('permissionMode' => 'default'))
+    assert_equal %w[default init], of('mode').last.values_at('word', 'source'), 'from the init line'
+    assert_empty of('mode_mismatch'), 'the confirmed word on init is no mismatch'
+    feed(status('default'))
+    assert_equal %w[default status], of('mode').last.values_at('word', 'source'), 'from the status line'
+    # The shortest mode word, one character, is a report from each source.
+    build
+    feed(answer(mode_requests.first['request_id'], 'x'))
+    assert_equal [%w[x echo]], of('mode').map { |e| e.values_at('word', 'source') }, 'x in an answer'
+    refute_includes of('notice').map { |e| e['text'] }, N12, 'and it is not N12'
+    { 'init' => ->(word) { init('permissionMode' => word) }, 'status' => ->(word) { status(word) } }.each do |source, line|
+      confirmed
+      feed(line.call('x'))
+      assert_equal ['x', source], of('mode').last.values_at('word', 'source'), "x on the #{source} line"
+      assert_equal 'x', of('mode_mismatch').last&.dig('reported'), "x on the #{source} line is reported as it is"
+    end
+  end
+end
+
+# R11: the policy line names both causes, because Policy#status returns readable: false for an unreadable claim counter
+# as it does for an unreadable policy file (policy.rb:55-64); the console's status payload carries that shape as the
+# page reads it (autonomy.policy). Without a policy no claim is refused, and the shape says no policy is declared.
+class KairomoneGardenReviewR2PolicyTest < Minitest::Test
+  include Kairomone09Support
+
+  def policy = JSON.parse(JSON.generate(Kairomone::Console::View.payload(@host, 'momo'))).dig('status', 'autonomy', 'policy')
+
+  def write(name, text)
+    path = File.join(@host, 'kairomone-policy', name)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, text)
+  end
+
+  def test_the_status_says_declared_and_not_readable_for_an_unreadable_counter_as_for_an_unreadable_policy_file
+    create
+    write('policy.json', JSON.generate('max_claims' => 5, 'window' => 'month'))
+    assert_equal [true, true], policy.values_at('declared', 'readable'), 'fixture: a readable policy, no counter yet'
+    write('counter.json', 'not json')
+    counter = policy
+    assert_equal [true, false], counter.values_at('declared', 'readable'), 'an unreadable counter under a policy'
+    assert_match(/\AThe host claim counter is unreadable\b/, counter['error'])
+    write('policy.json', 'not json')
+    settings = policy
+    assert_equal [true, false], settings.values_at('declared', 'readable'), 'an unreadable policy file'
+    assert_match(/\AThe operator policy file is present but .*; every claim is refused\z/, settings['error'])
+    FileUtils.rm(File.join(@host, 'kairomone-policy', 'policy.json'))
+    none = policy
+    assert_equal [false, false], none.values_at('declared', 'readable'), 'no policy and an unreadable counter: no policy is declared'
+    assert_match(/\AThe host claim counter is unreadable\b/, none['error'])
   end
 end

@@ -5,7 +5,7 @@
     "Each sample is a message as its author writes it, tail included, with each interpolation filled by a sample value; source names where it is written. row is the row or fallback line whose sentence the page must show for it.",
     "subject is the piece of text the page shows it as: tool_error (the error of a Kairomone tool's success:false body; body holds the body's other fields), refused (the body of a refused card; body holds what the page saw of the refusal (design R1): answered, the permission_answered it received for the card ({decision, by}), absent when it received none, and decided_by_page, the tool_result's flag), failed (the body of a failed card), notice, status_field, reason (a console refusal word; status is the HTTP status it comes with, via is the request it answers), turn (a turn-end subtype), exit (a child exit status).",
     "synthetic: true marks a sample no current site writes as is (the reason is in source).",
-    "guard: for every row whose sentence claims something about writes (the written_pending rows, which are the P rows and F3, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat and of F3's and P3's uncertainty), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. Entries with a note also pin a source the rules of implementation review round 1 rest on (N12, G12, K3, G15, and G24 under R10). A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
+    "guard: for every row whose sentence claims something about writes (the written_pending rows, which are the P rows and F3, the rows that say nothing ran, changed or was written, and the grounds of P3's and P6's repeat and of F3's and P3's uncertainty), a literal piece of the source and how many times it occurs under lib, tools and scripts of the package. Entries with a note also pin a source the rules of implementation review round 1 rest on (N12, G12, K3, G15, and G24 under R10), or round 2 (G13 and G17 under R11). A changed count means a message was reworded or a new site writes it: read the row again before changing the count."
   ],
   "samples": [
     {
@@ -1249,6 +1249,25 @@
       "anchor": "; every claim is refused",
       "note": "design R10: G24 is anchored at this end, which only the operator policy file's own two refusals carry (policy.rb:84, 90); their claim-time form adds . Run <id> has ended. (autonomy.rb:205-208) and reaches G15; a new site that ends a message so changes the count",
       "count": 2
+    },
+    {
+      "row": "G13",
+      "anchor": "nothing revives an ended run\" unless live && live['run_id'] == run_id",
+      "note": "design R11: the one site; step! raises it for any run ID that is not the live run's, one never issued included, so G13 says only that the run is not the live one",
+      "count": 1
+    },
+    {
+      "row": "G17",
+      "anchor": "raise Error, 'No further cycle can be admitted in this run' unless admissible?(live)",
+      "note": "design R11: the two sites, each raising it whenever admissible? is false",
+      "count": 2
+    },
+    {
+      "row": "G17",
+      "anchor": "(cycles.nil? || live['claims'] < cycles) && (ends.nil? || now < Time.iso8601(ends))",
+      "ground": true,
+      "note": "the ground for G17 naming no cause (design R11): admissible? is false when the run's cycles are used or its end time has passed, and the run may still be live",
+      "count": 1
     }
   ]
 }

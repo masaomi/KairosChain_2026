@@ -364,7 +364,7 @@ module Kairomone
       def on_mode_answer(response)
         request = @mode_request
         word = inner(response, 'response', 'mode')
-        unless response['subtype'] == 'success' && word.is_a?(String)
+        unless response['subtype'] == 'success' && mode_word?(word)
           @mode_request = nil
           @confirmed = nil
           record('mode_refused', 'target' => request['target'])
@@ -384,6 +384,9 @@ module Kairomone
           @mode_request = nil
         end
       end
+
+      # A mode word is a non-empty string; anything else is no report of a mode.
+      def mode_word?(word) = word.is_a?(String) && !word.empty?
 
       def report_mode(word, source)
         emit('mode', 'word' => word, 'asking' => word == ASKING_WORD, 'source' => source)
@@ -418,14 +421,14 @@ module Kairomone
             @turn_open = true
             @turn_replayed = @turn_foreign = false
           end
-          if word.is_a?(String)
+          if mode_word?(word)
             report_mode(word, 'init')
             mismatch(word) if @confirmed.nil? || !expected_words.include?(word)
           else
             mismatch(nil)
           end
         when 'status'
-          return unless word.is_a?(String)
+          return unless mode_word?(word)
           report_mode(word, 'status')
           if @mode_request && @mode_request['echoed'] && word == @mode_request['target']
             @confirmed = word

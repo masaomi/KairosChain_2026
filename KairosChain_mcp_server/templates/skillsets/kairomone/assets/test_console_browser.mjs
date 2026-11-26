@@ -2008,3 +2008,57 @@ test('a Kairomone tool\'s answer is read only when its server is the console\'s 
     await assertCleanPage(page, rec, con.origin);
   });
 });
+
+// R11 (the memo's last section, "Implementation review round 2"): a stop with no answer is not a stop. The page's /stop
+// request is cut off before it reaches the console (its fetch rejects, as when no answer comes), so the console runs on:
+// the page does not end, says in view that the stop got no answer, and leaves Stop available. A stop that reaches the
+// console afterwards ends the console, and then the page.
+test('a stop whose request gets no answer does not end the page, and Stop stays available (R11)', { timeout: 150000 }, async () => {
+  const UNANSWERED = '停止の頼みに返事がありませんでした。コンソールが止まったかどうかは分かりません。上の接続の表示を確かめてください。';
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await page.route('**/stop', (route) => route.abort('failed'));
+    rec.answers.push('accept');
+    await page.click('#stop');
+    const line = page.getByText(UNANSWERED, { exact: true });
+    await waitFor('the line about the stop that got no answer', () => line.isVisible());
+    await sleep(1500); // time for a wrong ending to show
+    assert.notEqual(await page.locator('#conn').textContent(), 'コンソールは停止しました', 'the connection line does not say the console stopped');
+    assert.doesNotMatch(await page.locator('#gate').textContent(), /停止しました/, 'nor does the gate');
+    assert.equal(await page.locator('#gate').isVisible(), false, 'the gate is not shown');
+    assert.equal(await page.locator('#stop').isDisabled(), false, 'Stop stays available');
+    assert.equal(await line.isVisible(), true, 'the line stays in view');
+    assert.equal(con.alive(), true, 'fixture: the console never saw the stop');
+    await waitBoxOpen(page);
+    await send(page, host, 'PLAIN still live');
+    await page.unroute('**/stop');
+    rec.answers.push('accept');
+    await page.click('#stop');
+    await waitFor('the console to end', () => !con.alive(), { timeout: 30000 });
+    await waitFor('the page to report the end', async () => (await page.locator('#conn').textContent()) === 'コンソールは停止しました', { timeout: 20000 });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R11: a mode word is a non-empty string, and N12 offers a recovery the owner can take. The fake answers the console's
+// first mode request with an empty word, and reports it on its status line too: no mode is reported, N12 is said, and
+// the switch, disabled until a mode is known, stays so, which is why N12 names the restart.
+test('an empty mode word in Claude Code\'s first answer reports no mode, N12 names the restart, and the switch stays off (R11)', { timeout: 120000 }, async () => {
+  const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
+  const SAYS = '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' +
+               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。';
+  await withConsole({ prepare: (host) => setFlag(host, 'echo_word_1', '') }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    const notice = page.locator('#log li.notice', { hasText: N12 });
+    await notice.waitFor({ state: 'attached', timeout: 20000 });
+    assert.equal(await notice.locator('div.plain p').first().textContent(), SAYS, 'N12 as R11 gives it');
+    await sleep(1500); // the fake's status line with the empty word follows its answer
+    assert.equal((await badge(page)).text, UNKNOWN, 'no mode is reported');
+    assert.equal(await page.locator('#auto-switch').isDisabled(), true, 'no mode is known, so the switch cannot be pressed');
+    assert.equal(await boxOpen(page), false, 'nothing can be sent');
+    assert.deepEqual((await logTexts(page)).filter((t) => t.includes('モード: ')), [], 'no mode line in the log');
+    assert.deepEqual(await modeRequests(host), ['manual'], 'fixture: the console asked once, for the asking mode');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
