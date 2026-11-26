@@ -279,10 +279,11 @@ decision_source, decided_by_page}`, `foreign_turn {text, origin}`, `turn_end
 
 Values the page should expect:
 
-- `accepting.reason`: `mode_unconfirmed`, `turn_in_progress`, `stopped`,
+- `accepting.reason`: `mode_unconfirmed`, `turn_in_progress`, `stopped` (the
+  console's own stop), `child_exited` (Claude Code exited; the console still runs),
   `memory_cap`. A message can also be refused as `empty`, `too_long` (over 32 KiB)
-  or `invalid_text`; a mode change as `invalid_mode`, `stopped`, `not_started` or
-  `mode_change_pending`.
+  or `invalid_text`; a mode change as `invalid_mode`, `stopped`, `child_exited`,
+  `not_started` or `mode_change_pending`.
 - `permission_answered.by`: `owner` (the page), `console_stop` (denied because
   the console stopped) or `console` (denied by a console rule without asking:
   the request came in a turn the console did not start, its id repeats an

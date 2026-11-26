@@ -2137,11 +2137,17 @@ const stopPosts = (p) => p.requests.filter((r) => r.url === '/stop');
 
 const STOPPED = { kind: 'accepting', value: false, reason: 'stopped' };
 const EXITED = { kind: 'child_exited', status: 0 };
+// R13 (review round 4): what the session says on an exit, after child_exited: one word per fact, so child_exited.
+const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
 
 // R12: only the console's own stop ends the page. A stopped that arrives while the child still runs (no child_exited
 // seen yet) is the console stopping; only that, or the page's own stop answered with 202, lets a failed poll end the
 // page. On an exit the session emits child_exited first and then stopped: after a child exit a failed poll is a lost
 // connection, and Stop stays available.
+// Adjusted by the R13 test author (2026-11-26) where R13 changes what this case pinned: on an exit the session now
+// emits child_exited and then accepting with child_exited, never stopped (a stopped after child_exited is a stop after
+// the exit, which ends the page; R13's own cases below). The exit's events below are therefore R13's; what the case
+// holds of them is R12's: a failed poll is a lost connection, Stop stays available, and the page's own stop still ends it.
 {
   // The console stops while the child runs: stopped with no child_exited seen, then a failing poll.
   const a = await opened();
@@ -2157,18 +2163,19 @@ const EXITED = { kind: 'child_exited', status: 0 };
   await b.failPoll();
   hasEnded(b, 'stopped while the child ran, then child_exited, then a failing poll');
 
-  // The child exits: child_exited, then stopped, as the session emits them, in one answer or two; then a failing poll.
-  for (const [what, batches] of [['in one answer', [[EXITED, STOPPED]]], ['in two answers', [[EXITED], [STOPPED]]]]) {
+  // The child exits: child_exited, then accepting with child_exited (R13), as the session emits them, in one answer or
+  // two; then a failing poll.
+  for (const [what, batches] of [['in one answer', [[EXITED, EXIT_SAID]]], ['in two answers', [[EXITED], [EXIT_SAID]]]]) {
     const c = await opened(undefined, { confirm: true });
     for (const batch of batches) await c.emit(...batch);
     await c.failPoll();
-    notEnded(c, `child_exited, then stopped ${what}, then a failing poll`);
-    lostConnection(c, `child_exited, then stopped ${what}, then a failing poll`);
-    assert.equal(c.$('stop').disabled, false, `child_exited, then stopped ${what}: Stop stays available`);
+    notEnded(c, `child_exited, then accepting child_exited ${what}, then a failing poll`);
+    lostConnection(c, `child_exited, then accepting child_exited ${what}, then a failing poll`);
+    assert.equal(c.$('stop').disabled, false, `child_exited, then accepting child_exited ${what}: Stop stays available`);
     await sleep(1100); // the page polls again a second after a failed poll
     await c.emit({ kind: 'notice', text: 'Claude Code: still listening after the exit' });
     assert.ok(c.$('log').querySelectorAll('li.notice').some((li) => li.textContent.includes('still listening after the exit')),
-              `child_exited, then stopped ${what}: the page goes on polling and takes the next events`);
+              `child_exited, then accepting child_exited ${what}: the page goes on polling and takes the next events`);
     // After the exit, the page's own stop answered with 202 still ends the page, once a poll fails.
     c.$('stop').fire('click');
     await sleep(10);
@@ -2189,7 +2196,7 @@ const EXITED = { kind: 'child_exited', status: 0 };
   notEnded(d, 'the page\'s own stop answered with 202, before any poll fails');
   await d.failPoll();
   hasEnded(d, 'the page\'s own stop answered with 202, then a failing poll');
-  console.log('PASS: R12: only the console\'s own stop ends the page: stopped with no child_exited seen, or the page\'s own stop answered 202, then a failing poll; after child_exited then stopped a failing poll is a lost connection, Stop stays available, and the page\'s own stop answered 202 still ends it');
+  console.log('PASS: R12 (its exit events as R13 has them): only the console\'s own stop ends the page: stopped while the child runs, or the page\'s own stop answered 202, then a failing poll; after an exit a failing poll is a lost connection, Stop stays available, and the page\'s own stop answered 202 still ends it');
 }
 
 // R12: an answer to /stop that arrives after the page ended changes nothing it shows: neither 「停止を送りました」 nor
@@ -2358,4 +2365,375 @@ const EXITED = { kind: 'child_exited', status: 0 };
     assert.doesNotMatch(said, /仕上がります/, `${what}: it promises nothing`);
   });
   console.log('PASS: R12: P3 and P6 say that a repeat tries to complete the record, under the condition each names, and promise nothing');
+}
+
+// ---------------------------------------------------------------------------
+// Implementation review round 4 (the memo's last section, "Implementation review round 4 (2026-11-26): R13, mechanisms
+// instead of patches"; where R13 and an earlier rule disagree, R13 is in force): one word per fact, an end that stays the
+// end, unknown that stays unknown. Each case is written from the memo's R13 bullets, not from the page. The session's side
+// (which word it says when) is driven in test_kairomone_garden_review_r1.rb.
+
+// R13: two words for two facts. On the page, stopped alone marks the console stopping, so a poll that fails after it ends
+// the page, whatever came before it; child_exited (Claude Code exited, the console runs on) does not, so a poll that fails
+// after it is a lost connection. A console stopped after an exit sends stopped as a new reason, so the page ends then too.
+{
+  // stopped alone, then a failing poll: the end.
+  const a = await opened();
+  await a.emit(STOPPED);
+  notEnded(a, 'stopped alone, before any poll fails');
+  await a.failPoll();
+  hasEnded(a, 'stopped alone, then a failing poll');
+
+  // An exit as the session says it, then a failing poll: a lost connection, and Stop stays available.
+  for (const [what, batch] of [['child_exited, then accepting child_exited', [EXITED, EXIT_SAID]], ['accepting child_exited alone', [EXIT_SAID]]]) {
+    const b = await opened();
+    await b.emit(...batch);
+    await b.failPoll();
+    notEnded(b, `${what}, then a failing poll`);
+    lostConnection(b, `${what}, then a failing poll`);
+    assert.equal(b.$('stop').disabled, false, `${what}, then a failing poll: Stop stays available`);
+  }
+
+  // child_exited, then accepting stopped (the console stopped after the exit), then a failing poll: the end. In one
+  // answer, in two, and after a poll that failed between the exit and the stop (the page polls again a second later).
+  for (const [what, batches, failBetween] of [['in one answer', [[EXITED, EXIT_SAID, STOPPED]], false],
+                                              ['in two answers', [[EXITED, EXIT_SAID], [STOPPED]], false],
+                                              ['with a failed poll between the exit and the stop', [[EXITED, EXIT_SAID], [STOPPED]], true]]) {
+    const c = await opened();
+    await c.emit(...batches[0]);
+    if (failBetween) {
+      await c.failPoll();
+      lostConnection(c, `${what}: the poll after the exit`);
+      await sleep(1100); // the page polls again a second after a failed poll
+    }
+    for (const batch of batches.slice(1)) await c.emit(...batch);
+    notEnded(c, `${what}: a stop after the exit, before any poll fails`);
+    await c.failPoll();
+    hasEnded(c, `${what}: child_exited, then a stop after it, then a failing poll`);
+  }
+  console.log('PASS: R13: stopped alone ends the page once a poll fails; after child_exited a failing poll is a lost connection with Stop available; a stop after the exit, stopped as a new reason, ends the page too');
+}
+
+// R13: a message or mode change refused after an exit reads 「Claude Code は終了しています。」, never
+// 「コンソールは停止しています。」. The refusal is the console's 409 carrying the session's reason (/message answers
+// {error: not_accepting, reason}, /mode {error: refused, reason}). Each request is made before the page has seen the exit
+// (after it the box and the switch are closed) and refused before or after the exit's events arrive. The console's own
+// stop keeps its own word: a refusal that says stopped reads 「コンソールは停止しています。」.
+{
+  const EXITED_SAYS = 'Claude Code は終了しています。';
+  const STOPPED_SAYS = 'コンソールは停止しています。';
+  for (const [when, exitFirst] of [['refused before the page saw the exit', false], ['refused after the exit\'s events arrived', true]]) {
+    const p = await opened();
+    p.$('message').value = 'こんにちは';
+    p.$('send').fire('click');
+    await sleep(10);
+    assert.equal(messages(p).length, 1, `${when}: fixture: the message is posted`);
+    if (exitFirst) await p.emit(EXITED, EXIT_SAID);
+    messages(p)[0].resolve({ error: 'not_accepting', reason: 'child_exited' }, 409);
+    await sleep(10);
+    const said = p.$('send-msg');
+    assert.equal(said.hidden, false, `${when}: the send's line is in view`);
+    assert.ok(said.textContent.includes(EXITED_SAYS), `${when}: a message refused as child_exited says that Claude Code exited (${said.textContent})`);
+    assert.ok(!saysInView(p, STOPPED_SAYS), `${when}: nothing in view says 「${STOPPED_SAYS}」 about the message`);
+    notEnded(p, `${when}: the refused message`);
+
+    const q = await opened(undefined, { confirm: true });
+    q.$('auto-switch').checked = true;
+    q.$('auto-switch').fire('change');
+    await sleep(10);
+    const modes = q.requests.filter((r) => r.url === '/mode');
+    assert.deepEqual(modes.map((r) => r.body), [{ mode: 'auto' }], `${when}: fixture: the switch to auto is posted`);
+    if (exitFirst) await q.emit(EXITED, EXIT_SAID);
+    modes[0].resolve({ error: 'refused', reason: 'child_exited' }, 409);
+    await sleep(10);
+    const noted = q.$('mode-note');
+    assert.equal(noted.hidden, false, `${when}: the mode note is in view`);
+    assert.ok(noted.textContent.includes(EXITED_SAYS), `${when}: a mode change refused as child_exited says that Claude Code exited (${noted.textContent})`);
+    assert.ok(!saysInView(q, STOPPED_SAYS), `${when}: nothing in view says 「${STOPPED_SAYS}」 about the mode change`);
+  }
+  // The console's own stop keeps its word.
+  const r = await opened();
+  r.$('message').value = 'こんにちは';
+  r.$('send').fire('click');
+  await sleep(10);
+  messages(r)[0].resolve({ error: 'not_accepting', reason: 'stopped' }, 409);
+  await sleep(10);
+  assert.ok(r.$('send-msg').textContent.includes(STOPPED_SAYS), `a message refused as stopped says that the console stopped (${r.$('send-msg').textContent})`);
+  assert.ok(!r.$('send-msg').textContent.includes(EXITED_SAYS), 'and not that Claude Code exited');
+  console.log('PASS: R13: a message or mode change refused as child_exited says that Claude Code exited, before or after the exit\'s events, and nothing says the console stopped; a refusal that says stopped still says the console stopped');
+}
+
+// R13: after the end, nothing but the end is said. Once the page has ended, a late 403 does not turn it into a revoked
+// page, and no late answer writes beside the end: the send's line and the mode note take only clearing. The page ends
+// here as R11 and R12 have it: the console said stopped, and a poll then failed.
+{
+  const endView = (p) => ({ conn: [p.$('conn').textContent, p.$('conn').className], gate: [p.$('gate').textContent, p.$('gate').hidden],
+                            reason: [p.$('reason').textContent, p.$('reason').hidden], said: [p.$('send-msg').textContent, p.$('send-msg').hidden],
+                            note: [p.$('mode-note').textContent, p.$('mode-note').hidden] });
+  const endConsole = async (p, what) => { await p.emit(STOPPED); await p.failPoll(); hasEnded(p, what); };
+  const REVOKED = ['接続は無効です', 'この画面の接続は無効'];
+
+  // Clearing still works: the end clears the line the page's own stop wrote while it was in flight.
+  const s = await opened(undefined, { confirm: true });
+  s.$('stop').fire('click');
+  await sleep(10);
+  assert.ok(s.$('send-msg').textContent && !s.$('send-msg').hidden, 'fixture: the page says its stop is in flight');
+  await endConsole(s, 'the console stopped while the page\'s stop was in flight');
+  assert.deepEqual([s.$('send-msg').textContent, s.$('send-msg').hidden], ['', true], 'the end clears the line about the stop in flight');
+  // A late 403 to /stop: the gate and the connection line stay at the end.
+  const ended = endView(s);
+  stopPosts(s)[0].resolve({ error: 'forbidden' }, 403);
+  await sleep(20);
+  assert.deepEqual(endView(s), ended, 'a late 403 to /stop changes nothing the ended page shows');
+  hasEnded(s, 'a late 403 to /stop');
+  for (const words of REVOKED) assert.ok(!saysInView(s, words), `a late 403 to /stop: nothing in view says 「${words}」`);
+
+  // Late answers to /interrupt, /message and /mode, each in flight when the console stopped.
+  const LATE = [['a late 202', (r) => r.resolve({ accepted: true }, 202)], ['a late 409', (r) => r.resolve({ error: 'refused', reason: 'stopped' }, 409)],
+                ['a late 500', (r) => r.resolve({ error: 'internal' }, 500)], ['a late rejection', (r) => r.reject()],
+                ['a late 403', (r) => r.resolve({ error: 'forbidden' }, 403)]];
+  const REQUESTS = [['/interrupt', (p) => p.$('interrupt').fire('click')],
+                    ['/message', (p) => { p.$('message').value = 'a message in flight at the end'; p.$('send').fire('click'); }],
+                    ['/mode', (p) => { p.$('auto-switch').checked = true; p.$('auto-switch').fire('change'); }]];
+  const LATE_WORDS = ['中断を送りました', '中断できませんでした', '中断の頼みがどうなったか分かりません', '返事がありませんでした', '送れませんでした',
+                      '会話が届いたかどうか分かりません', '切り替えを送りました', '切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', ...REVOKED];
+  for (const [url, start] of REQUESTS) {
+    for (const [what, answerIt] of LATE) {
+      const p = await opened(undefined, { confirm: true });
+      start(p);
+      await sleep(10);
+      const inFlight = p.requests.filter((r) => r.url === url);
+      assert.equal(inFlight.length, 1, `${url}, ${what}: fixture: the request is in flight`);
+      await endConsole(p, `${url}, ${what}: the console stopped while the request was in flight`);
+      const before = endView(p);
+      answerIt(inFlight[0]);
+      await sleep(20);
+      // A late 403 to /mode is the one late answer that clears: its handler clears the mode note, and clearing still works.
+      const expected = url === '/mode' && what === 'a late 403' ? { ...before, note: ['', true] } : before;
+      assert.deepEqual(endView(p), expected, `${url}, ${what} after the page ended writes nothing beside the end`);
+      for (const words of LATE_WORDS) assert.ok(!saysInView(p, words), `${url}, ${what}: nothing in view says 「${words}」 beside 「${ENDED}」`);
+    }
+  }
+  console.log('PASS: R13: after the end, a late 403 to /stop leaves the gate and the connection line at the end, late answers to /interrupt, /message and /mode write nothing beside it, and clearing still works');
+}
+
+// R13: a listing that was not read is unknown. An empty listing beside an error keeps what was listed, and the one chosen
+// stays chosen; with nothing listed before, the switcher says 「未確認」, never 「まだいません」. An empty listing read
+// without an error still says 「まだいません」. The unread shape is the console's own: when its status read fails it answers
+// the listing it could read, here none, beside the error, with nothing shown (scripts/kairomone_console.rb).
+{
+  const NOBODY = 'まだいません';
+  const UNREAD = '未確認';
+  const options = (p) => p.$('kairomone-select').options.map((o) => o.textContent);
+  const unread = { data_dir: '/fixture', kairomones: [], shown: null, status: null, error: 'stand-in: the host could not be read' };
+  const nobody = { data_dir: '/fixture', kairomones: [], shown: null, status: null };
+  const LISTED = ['Momo（momo）', 'Pip（pip）', 'Momo（twin）'];
+
+  // After a good listing, with Pip chosen.
+  const p = await booted();
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  await sleep(20);
+  const forPip = statusRequests(p).slice(-1)[0];
+  assert.equal(forPip.url, '/status?kairomone=pip', 'fixture: the switch asks for pip');
+  forPip.resolve(fixture('pip', 'Pip', '2'.repeat(64)));
+  await sleep(20);
+  assert.deepEqual([options(p), p.$('kairomone-select').value], [LISTED, 'pip'], 'fixture: the listing as read, Pip chosen');
+  await refreshTo(p, unread);
+  assert.deepEqual(options(p), LISTED, 'an empty listing beside an error keeps what was listed');
+  assert.equal(p.$('kairomone-select').value, 'pip', 'and the one chosen stays chosen');
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  const next = statusRequests(p).slice(-1)[0];
+  assert.equal(next.url, '/status?kairomone=pip', 'the next read asks for the one chosen');
+  next.resolve(unread);
+  await sleep(20);
+  assert.deepEqual([options(p), p.$('kairomone-select').value], [LISTED, 'pip'], 'a second unread listing keeps them too');
+
+  // With nothing listed before: the first answer is an empty listing beside an error (the markup's switcher).
+  const q = await booted(unread, { graft: ['kairomone-select'] });
+  assert.deepEqual(options(q), [UNREAD], 'nothing listed before, an empty listing beside an error: the switcher says 「未確認」');
+
+  // An empty listing read without an error still says 「まだいません」; an unread one after it says 「未確認」, never 「まだいません」.
+  const r = await booted(undefined, { graft: ['kairomone-select'] });
+  assert.deepEqual(options(r), LISTED, 'fixture: the listing as read');
+  await refreshTo(r, nobody);
+  assert.deepEqual(options(r), [NOBODY], 'an empty listing read without an error still says 「まだいません」');
+  await refreshTo(r, unread);
+  assert.deepEqual(options(r), [UNREAD], 'nothing listed, then an empty listing beside an error: 「未確認」, never 「まだいません」');
+  console.log('PASS: R13: an empty listing beside an error keeps what was listed and the one chosen, says 「未確認」 where nothing was listed, and never 「まだいません」, which an empty listing read without an error still says');
+}
+
+// R13, as amended (2026-11-26): the composer's reason while a mode is unconfirmed names what the page waits for. A first
+// draft of R13 used one sentence for every case; the R13 test author pinned it here, and it broke the pinned browser case
+// that names 「確認あり」 for the console's first request (memo §9.2). The three cases below replace that one and are written
+// from the amended bullet ("The composer's reason while a mode is unconfirmed names what the page waits for"), not from the
+// page. The first draft's claim about a refused message's line is not carried over: the amended bullet names the composer's
+// reason only. Where two of the bullet's cases hold at once (a switch the owner makes after mode_unconfirmed, before the
+// next report), the bullet does not say which sentence the composer gives, and nothing here pins it.
+const R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、会話は送れません。';
+const R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
+const R13_RECHOOSE = 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
+const R13_RESTART = 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
+const composerReason = (p) => [p.$('reason').textContent, p.$('reason').hidden];
+// A press is a browser's click on the checkbox: it flips the box, then change fires.
+const pressSwitch = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
+const modePostsOf = (p) => p.requests.filter((r) => r.url === '/mode');
+// A page whose owner switched to auto and Claude Code confirmed it, as the session emits it: refused while the request
+// waits, then the echo and accepting.
+async function confirmedInAuto() {
+  const p = await opened(undefined, { confirm: true });
+  pressSwitch(p);
+  await sleep(10);
+  assert.deepEqual(modePostsOf(p).map((r) => r.body), [{ mode: 'auto' }], 'fixture: the switch asks for auto');
+  modePostsOf(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+  await p.emit({ kind: 'mode', word: 'auto', asking: false, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
+  assert.deepEqual([p.$('mode-badge').textContent, p.$('auto-switch').checked, p.$('message').disabled], ['確認なし（auto）', true, false],
+                   'fixture: auto is confirmed, the switch shows it, and the box is open');
+  return p;
+}
+
+// R13 as amended: the console's first request and an owner's switch back to asking keep 「「確認あり」になったと Claude Code が
+// 報告するまで、会話は送れません。」. A switch back from a mode that does not ask is confirmed only when the status line agrees after
+// the echo (the session waits for both), so the sentence stays until then.
+{
+  // The console's first request: the child started, the console asked for the asking mode, and nothing is reported yet.
+  const p = await booted();
+  await p.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+  assert.equal(p.$('mode-badge').textContent, 'モード: 不明', 'fixture: no mode is reported yet');
+  assert.deepEqual(composerReason(p), [R13_ASKING, false], 'the console\'s first request: the composer says it waits for 「確認あり」, in view');
+
+  // The owner's switch back to asking, from auto that Claude Code confirmed.
+  const q = await confirmedInAuto();
+  pressSwitch(q);
+  await sleep(10);
+  const back = modePostsOf(q)[1];
+  assert.deepEqual(back && back.body, { mode: 'ask' }, 'fixture: the switch asks for the asking mode');
+  await q.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+  assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, refused before the console answered: it waits for 「確認あり」, in view');
+  back.resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, after the console answered 202: the same');
+  await q.emit({ kind: 'mode', word: 'default', asking: true, source: 'echo' });
+  assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, after the echo while the status line is awaited: the same');
+  await q.emit({ kind: 'mode', word: 'default', asking: true, source: 'status' }, { kind: 'accepting', value: true, reason: null });
+  assert.deepEqual(composerReason(q), ['', true], 'once the status line confirms the asking mode, the composer says nothing');
+  console.log('PASS: R13 as amended: the console\'s first request and an owner\'s switch back to asking, until the status line confirms it, keep 「「確認あり」になったと Claude Code が報告するまで、会話は送れません。」');
+}
+
+// R13 as amended: while the owner's switch to auto is pending the composer says 「確認なし（auto）への切り替えを Claude Code が
+// 確かめるまで、会話は送れません。」, whether the session's refusal reaches the page before or after the console's 202, and it names
+// no asking mode. Claude Code's echo of auto ends the switch, and the composer then says nothing.
+{
+  for (const [what, refusedFirst] of [['refused before the console answered', true], ['refused after the console answered 202', false]]) {
+    const p = await opened(undefined, { confirm: true });
+    pressSwitch(p);
+    await sleep(10);
+    const posted = modePostsOf(p);
+    assert.deepEqual(posted.map((r) => r.body), [{ mode: 'auto' }], `${what}: fixture: the switch asks for auto`);
+    if (refusedFirst) {
+      await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+      assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: before the console answered, the composer says it waits for Claude Code to confirm auto, in view`);
+    }
+    posted[0].resolve({ accepted: true }, 202);
+    await sleep(10);
+    if (!refusedFirst) await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: after the console answered 202, the composer says it waits for Claude Code to confirm auto, in view`);
+    assert.doesNotMatch(p.$('reason').textContent, /確認あり/, `${what}: and names no asking mode`);
+    await p.emit({ kind: 'notice', text: 'Claude Code: an unrelated notice' }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: other events leave it while the switch is pending`);
+    await p.emit({ kind: 'mode', word: 'auto', asking: false, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
+    assert.deepEqual(composerReason(p), ['', true], `${what}: once the echo confirms auto, the composer says nothing`);
+  }
+  console.log('PASS: R13 as amended: while the owner\'s switch to auto is pending the composer says 「確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。」, before or after the console\'s 202, and names no asking mode');
+}
+
+// R13 as amended: after mode_unconfirmed, until the next mode report, the composer says 「モードが確かめられるまで、会話は送れません
+// （スイッチで選び直せます）。」 where a mode is known, and 「モードが確かめられるまで、会話は送れません（スイッチが押せないので、
+// コンソールを止めて起動し直してください）。」 where none is known yet, so the switch cannot be pressed. The session emits N12 and
+// mode_unconfirmed when Claude Code's answer does not confirm a request, and goes on refusing messages as mode_unconfirmed.
+// Other events leave the sentence; the next mode report, from whichever source it comes, clears it.
+{
+  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
+  const DOUBT = 'モードが確かめられるまで'; // the start both of the sentences after mode_unconfirmed share
+  const unconfirmed = (target) => [{ kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target }];
+  const others = [{ kind: 'notice', text: 'Claude Code: an unrelated notice' }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' }];
+  for (const [source, how] of [['the status line', 'status'], ['an echo', 'echo'], ['an init line', 'init']]) {
+    // A mode known: the owner's switch to auto from the asking mode, or back to asking from auto, which Claude Code's answer
+    // does not confirm.
+    for (const [what, start, target, reported] of [['a switch to auto', () => opened(undefined, { confirm: true }), 'auto', 'default'],
+                                                     ['a switch back to asking', confirmedInAuto, 'default', 'auto']]) {
+      const p = await start();
+      pressSwitch(p);
+      await sleep(10);
+      const posted = modePostsOf(p).slice(-1)[0];
+      assert.deepEqual(posted.body, { mode: target === 'auto' ? 'auto' : 'ask' }, `${what}: fixture: the switch is posted`);
+      posted.resolve({ accepted: true }, 202);
+      await sleep(10);
+      await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+      await p.emit(...unconfirmed(target));
+      const label = `${what}, then mode_unconfirmed, with ${reported} reported`;
+      assert.deepEqual([p.$('mode-badge').textContent.includes(`（${reported}）`), p.$('auto-switch').disabled], [true, false],
+                       `${label}: fixture: a mode is known, and the switch can be pressed`);
+      assert.deepEqual(composerReason(p), [R13_RECHOOSE, false], `${label}: the composer says the switch can choose again, in view`);
+      await p.emit(...others);
+      assert.deepEqual(composerReason(p), [R13_RECHOOSE, false], `${label}: other events leave it`);
+      await p.emit({ kind: 'mode', word: reported, asking: reported === 'default', source: how });
+      assert.ok(!p.$('reason').textContent.includes(DOUBT), `${label}: the next mode report, from ${source}, clears it (${p.$('reason').textContent})`);
+    }
+    // None known: the console's own first request, which Claude Code's answer does not confirm.
+    const q = await booted();
+    await q.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    await q.emit(...unconfirmed('default'));
+    const label = 'the console\'s first request, then mode_unconfirmed, with no mode known';
+    assert.deepEqual([q.$('mode-badge').textContent, q.$('auto-switch').disabled], ['モード: 不明', true], `${label}: fixture: the switch cannot be pressed`);
+    assert.deepEqual(composerReason(q), [R13_RESTART, false], `${label}: the composer says to stop the console and start it again, in view`);
+    await q.emit(...others);
+    assert.deepEqual(composerReason(q), [R13_RESTART, false], `${label}: other events leave it`);
+    await q.emit({ kind: 'mode', word: 'default', asking: true, source: how });
+    assert.ok(!q.$('reason').textContent.includes(DOUBT), `${label}: the next mode report, from ${source}, clears it (${q.$('reason').textContent})`);
+  }
+  console.log('PASS: R13 as amended: after mode_unconfirmed, until the next mode report, the composer says the switch can choose again where a mode is known and to stop and restart the console where none is, and the next report from the status line, an echo or an init line clears it');
+}
+
+// R13: an unconfirmed switch is said beside the last report. After mode_unconfirmed the mode detail adds
+// 「この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。」 after the last report, and keeps it until the next mode
+// report, from whichever source it comes.
+{
+  const ADDS = 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。';
+  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
+  const press = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
+  const detail = (p) => p.$('mode-detail').textContent;
+  for (const [what, report] of [['the status line', { kind: 'mode', word: 'default', asking: true, source: 'status' }],
+                                ['an echo', { kind: 'mode', word: 'auto', asking: false, source: 'echo' }],
+                                ['an init line', { kind: 'mode', word: 'default', asking: true, source: 'init' }]]) {
+    const p = await opened(undefined, { confirm: true });
+    const before = detail(p);
+    assert.ok(before.includes('「default」') && !before.includes(ADDS), `${what}: fixture: the detail names the last report and adds nothing (${before})`);
+    press(p);
+    await sleep(10);
+    p.requests.filter((r) => r.url === '/mode')[0].resolve({ accepted: true }, 202);
+    await sleep(10);
+    await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    assert.ok(!detail(p).includes(ADDS), `${what}: nothing is added while the request waits (${detail(p)})`);
+    await p.emit({ kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target: 'auto' });
+    const doubted = detail(p);
+    assert.ok(doubted.startsWith(before), `${what}: after mode_unconfirmed the last report is still said (${doubted})`);
+    assert.ok(doubted.endsWith(ADDS), `${what}: and R13's sentence is added after it (${doubted})`);
+    // Until the next mode report: other events and another press leave it.
+    await p.emit({ kind: 'notice', text: 'Claude Code: an unrelated notice' }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    press(p);
+    await sleep(10);
+    const second = p.requests.filter((r) => r.url === '/mode');
+    assert.equal(second.length, 2, `${what}: fixture: the next press asks again`);
+    second[1].resolve({ accepted: true }, 202);
+    await sleep(10);
+    assert.ok(detail(p).endsWith(ADDS), `${what}: other events and another press leave the sentence (${detail(p)})`);
+    await p.emit(report);
+    assert.ok(!detail(p).includes(ADDS), `${what}: the next mode report removes it (${detail(p)})`);
+    assert.ok(detail(p).includes(`「${report.word}」`), `${what}: and the detail names that report (${detail(p)})`);
+  }
+  console.log('PASS: R13: after mode_unconfirmed the mode detail adds R13\'s sentence after the last report, keeps it through other events and another press, and drops it at the next mode report from the status line, an echo or an init line');
 }

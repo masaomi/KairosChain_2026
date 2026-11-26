@@ -167,7 +167,8 @@ received by exchange or inherited by fusion, and the archive it was restored
 from) and title go into the body, under a notice when it holds outside content
 (learned, received or inherited from outside content). It is done only when the host chain shows
 its record; until then it is pending, the Kairomone's ledger records nothing,
-and the same transplant asked again completes it (`pending_transplants` lists
+and the same transplant asked again tries to complete it, staying pending
+while the host chain does not show the record (`pending_transplants` lists
 the open ones). The Kairomone keeps its entry, and its ledger records the
 transplant.
 

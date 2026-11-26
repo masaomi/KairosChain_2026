@@ -122,7 +122,8 @@ module Kairomone
         transaction do
           target = { 'auto' => 'auto', 'ask' => ASKING_WORD }[mode]
           next [:refused, 'invalid_mode'] unless target
-          next [:refused, 'stopped'] if @stopped || @exited
+          next [:refused, 'stopped'] if @stopped
+          next [:refused, 'child_exited'] if @exited
           next [:refused, 'not_started'] unless @started
           next [:refused, 'mode_change_pending'] if @mode_request
           request_mode_change(target, by: 'owner')
@@ -386,8 +387,8 @@ module Kairomone
         end
       end
 
-      # A mode word has at least one visible character: an empty or blank string (spaces, tabs, an ideographic
-      # space) is no report of a mode. Any other word is the CLI's own word and is reported as it is, as before; one
+      # A mode word has at least one letter, number, punctuation mark or symbol: a string of separators, format
+      # characters (a zero-width space) or controls alone is no report of a mode. Any other word is the CLI's own word and is reported as it is, as before; one
       # that is not the asking word is shown as not asking and taken as a mismatch (the markup case of
       # test_console_browser.mjs pins a long word with spaces). A string that is not valid UTF-8 is reported as
       # before too (test_kairomone_audit_console_unshowable_name.rb pins it) and is never matched, which would raise.
@@ -395,7 +396,7 @@ module Kairomone
         return false unless word.is_a?(String)
         return true unless word.valid_encoding?
 
-        word.match?(/[[:graph:]]/)
+        word.match?(/[\p{L}\p{N}\p{P}\p{S}]/)
       end
 
       def report_mode(word, source)
@@ -585,7 +586,9 @@ module Kairomone
       end
 
       def refusal
-        return 'stopped' if @stopped || @exited
+        # Two words for two facts: the console's own stop, and a child that exited while the console runs on.
+        return 'stopped' if @stopped
+        return 'child_exited' if @exited
         return 'memory_cap' if @capped
         return 'mode_unconfirmed' if @confirmed.nil? || @mode_request || @mode_word != @confirmed
         return 'turn_in_progress' if turn_in_progress?

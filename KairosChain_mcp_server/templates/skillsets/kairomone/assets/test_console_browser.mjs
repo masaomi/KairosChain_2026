@@ -2222,8 +2222,11 @@ test('R12: a switch Claude Code does not confirm is over for the page: the switc
 // R12: only the console's own stop ends the page. When Claude Code exits, the session emits child_exited and then says
 // stopped; the console runs on. A console then stopped from its terminal sends no new accepting event, so the page says
 // it is reconnecting and Stop stays available; the page's own stop, answered with 202, still ends the page.
-test('R12: after Claude Code exits, a console stopped from its terminal leaves the page reconnecting with Stop available, and the page\'s own stop answered 202 still ends it', { timeout: 240000 }, async () => {
-  const RETRY = 'コンソールに再接続しています…';
+// Adjusted by the R13 test author (2026-11-26) where R13 changes what this case pinned: an exit now says child_exited,
+// and a console then stopped from its terminal says stopped as a new reason, so the page ends then too, with the gate
+// saying so. The exit itself still does not end the page, and the page's own stop answered 202 still ends it. That a
+// poll failing after an exit is a lost connection is driven in test_console_logic.mjs (here it would take a 25 s poll).
+test('R12 with R13: after Claude Code exits, a console stopped from its terminal ends the page (R13), and the page\'s own stop answered 202 still ends it', { timeout: 240000 }, async () => {
   const ENDED = 'コンソールは停止しました';
   const exitChild = async (page, host) => {
     const started = (await fs.readdir(host.reports)).filter((f) => /^started-\d+\.json$/.test(f));
@@ -2241,11 +2244,9 @@ test('R12: after Claude Code exits, a console stopped from its terminal leaves t
     assert.equal(con.alive(), true, 'fixture: the console runs on after the exit');
     await stopConsole(con);
     assert.equal(con.alive(), false, 'fixture: the console was stopped from its terminal');
-    await waitFor('the page to lose the console', async () => (await page.locator('#conn').textContent()) === RETRY, { timeout: 20000 });
-    await sleep(2500); // time for a wrong ending to show
-    assert.equal(await page.locator('#conn').textContent(), RETRY, 'a lost connection, not an end');
-    assert.equal(await page.locator('#gate').isVisible(), false, 'the gate does not say that the console stopped');
-    assert.equal(await page.locator('#stop').isDisabled(), false, 'Stop stays available');
+    await waitFor('the page to report the end', async () => (await page.locator('#conn').textContent()) === ENDED, { timeout: 20000 });
+    assert.equal(await page.locator('#gate').isVisible(), true, 'the gate says that the console stopped (R13)');
+    assert.match(await page.locator('#gate').textContent(), /コンソールは停止しました/, 'in its own words');
     await assertCleanPage(page, rec, con.origin);
   });
   await withConsole({}, async ({ host, con, context }) => {
@@ -2257,6 +2258,161 @@ test('R12: after Claude Code exits, a console stopped from its terminal leaves t
     await waitFor('the console to end', () => !con.alive(), { timeout: 30000 });
     await waitFor('the page to report the end', async () => (await page.locator('#conn').textContent()) === ENDED, { timeout: 20000 });
     assert.equal(await page.locator('#gate').isVisible(), true, 'and the gate says so');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- implementation review round 4 (design memo, last section "Implementation review round 4 (2026-11-26): R13,
+// mechanisms instead of patches") ---
+// Written from those rules, not from the page.
+
+// Ends the one fake child as Claude Code would exit on its own (the fake ends cleanly on TERM), and waits for the page to
+// show the exit.
+async function exitTheChild(page, host) {
+  const started = (await fs.readdir(host.reports)).filter((f) => /^started-\d+\.json$/.test(f));
+  assert.equal(started.length, 1, 'fixture: one fake child runs');
+  const { pid } = JSON.parse(await fs.readFile(path.join(host.reports, started[0]), 'utf8'));
+  process.kill(pid, 'SIGTERM');
+  await waitFor('the page to show the exit', async () => (await logTexts(page)).some((t) => t.includes('Claude Code が終了しました（終了の状態: 0）。')), { timeout: 20000 });
+}
+
+// R13: two words for two facts. A message and a mode change that reach the console after Claude Code exited are refused
+// as child_exited, and the page says 「Claude Code は終了しています。」, never 「コンソールは停止しています。」; the console still
+// runs and the page has not ended. Both requests leave the page before the exit (after it the box and the switch are
+// closed) and are held until the page has shown the exit.
+test('R13: a message and a mode change that reach the console after Claude Code exited are refused as child_exited, and the page says Claude Code exited, never that the console stopped', { timeout: 150000 }, async () => {
+  const EXITED_SAYS = 'Claude Code は終了しています。';
+  const STOPPED_SAYS = 'コンソールは停止しています。';
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBadge(page, ASKING);
+    await waitBoxOpen(page);
+    const held = [];
+    await page.route((url) => url.pathname === '/message' || url.pathname === '/mode', (route) => { held.push(route); });
+    await page.fill('#message', 'PLAIN held until Claude Code exited');
+    await page.click('#send');
+    rec.answers.push('accept');
+    await page.click('#auto-switch');
+    await waitFor('the message and the mode change to be held', () => held.length === 2);
+    await exitTheChild(page, host);
+    const answered = Promise.all(['/message', '/mode'].map((name) => page.waitForResponse((r) => new URL(r.url()).pathname === name, { timeout: 20000 })));
+    for (const route of held) await route.continue();
+    const answers = await Promise.all((await answered).map(async (r) => [new URL(r.url()).pathname, r.status(), (await r.json()).reason]));
+    assert.deepEqual(answers, [['/message', 409, 'child_exited'], ['/mode', 409, 'child_exited']], 'the console refused both as child_exited');
+    await waitFor('the send\'s line', async () => (await page.locator('#send-msg').textContent()).includes(EXITED_SAYS));
+    await waitFor('the mode note', async () => (await page.locator('#mode-note').textContent()).includes(EXITED_SAYS));
+    assert.equal(await page.locator('#send-msg').isVisible(), true, 'the send\'s line is in view');
+    assert.equal(await page.locator('#mode-note').isVisible(), true, 'the mode note is in view');
+    assert.equal(await page.evaluate((words) => document.body.innerText.includes(words), STOPPED_SAYS), false, `nothing in view says 「${STOPPED_SAYS}」`);
+    assert.equal(con.alive(), true, 'fixture: the console still runs');
+    assert.notEqual(await page.locator('#conn').textContent(), 'コンソールは停止しました', 'the page has not ended');
+    assert.equal(await page.locator('#stop').isDisabled(), false, 'Stop stays available');
+    assert.deepEqual(await modeRequests(host), ['manual'], 'the mode change never reached Claude Code');
+    assert.deepEqual(await userLines(host), [], 'nor did the message');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R13: a mode word has a letter, number, punctuation mark or symbol. The fake answers the console's first mode request
+// with a zero-width space alone (U+200B) and reports it on its status line too: no mode is reported, N12 is said, the
+// badge stays unknown, and, after mode_unconfirmed with no mode known yet, the composer says to stop the console and start
+// it again, since the switch cannot be pressed (R13's composer bullet as amended, 2026-11-26). Brought into line with that
+// amendment: this case had pinned the first draft's one sentence for every case.
+test('R13: a zero-width space alone as the mode word in Claude Code\'s first answer reports no mode: N12, the badge unknown, and the composer saying to restart the console', { timeout: 120000 }, async () => {
+  const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
+  const RESTART = 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
+  await withConsole({ prepare: (host) => setFlag(host, 'echo_word_1', '\u200B') }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await page.locator('#log li.notice', { hasText: N12 }).waitFor({ state: 'attached', timeout: 20000 });
+    await sleep(1500); // the fake's status line with the same word follows its answer
+    assert.deepEqual(await badge(page), { text: UNKNOWN, cls: 'mode-badge unknown' }, 'no mode is reported');
+    assert.equal(await page.locator('#auto-switch').isDisabled(), true, 'no mode is known, so the switch cannot be pressed');
+    assert.equal(await boxOpen(page), false, 'nothing can be sent');
+    assert.deepEqual((await logTexts(page)).filter((t) => t.includes('モード: ')), [], 'no mode line in the log');
+    assert.equal(await page.locator('#reason').textContent(), RESTART, 'after mode_unconfirmed with no mode known, the composer says to restart the console');
+    assert.equal(await page.locator('#reason').isVisible(), true, 'in view');
+    assert.deepEqual(await modeRequests(host), ['manual'], 'fixture: the console asked once, for the asking mode');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R13: after the end, nothing but the end is said. A message, an interrupt, a mode change and the page's own stop are held
+// in flight while the console is stopped from its terminal, so the page ends (the console said stopped, then a poll
+// failed). The held requests are then answered late, the stop with 403: the gate and the connection line stay at the end
+// (never 「接続は無効です」) and nothing is written beside it; the line about the stop in flight was cleared by the end.
+test('R13: answers that arrive after the page ended, a 403 to the stop among them, leave the end as it is and write nothing beside it', { timeout: 150000 }, async () => {
+  const ENDED = 'コンソールは停止しました';
+  await withConsole({}, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBadge(page, ASKING);
+    await waitBoxOpen(page);
+    const held = new Map();
+    for (const name of ['/message', '/interrupt', '/mode', '/stop']) await page.route((url) => url.pathname === name, (route) => { held.set(name, route); });
+    await page.fill('#message', 'PLAIN held past the end');
+    await page.click('#send');
+    await page.click('#interrupt');
+    rec.answers.push('accept');
+    await page.click('#auto-switch');
+    rec.answers.push('accept');
+    await page.click('#stop');
+    await waitFor('the four requests to be held', () => held.size === 4);
+    await stopConsole(con);
+    await waitFor('the page to report the end', async () => (await page.locator('#conn').textContent()) === ENDED, { timeout: 20000 });
+    const shown = () => page.evaluate(() => Object.fromEntries(['conn', 'gate', 'reason', 'send-msg', 'mode-note']
+      .map((id) => [id, [document.getElementById(id).textContent, document.getElementById(id).hidden]])));
+    const ended = await shown();
+    assert.equal(ended.gate[1], false, 'fixture: the gate is shown');
+    assert.match(ended.gate[0], /コンソールは停止しました/, 'fixture: and says the console stopped');
+    assert.deepEqual(ended['send-msg'], ['', true], 'the end cleared the line about the stop in flight');
+    const json = (status, body) => ({ status, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body) });
+    await held.get('/message').fulfill(json(409, { error: 'not_accepting', reason: 'stopped' }));
+    await held.get('/interrupt').fulfill(json(202, { sent: true }));
+    await held.get('/mode').fulfill(json(500, { error: 'internal' }));
+    await held.get('/stop').fulfill(json(403, { error: 'forbidden' }));
+    await sleep(1000);
+    assert.deepEqual(await shown(), ended, 'nothing the ended page shows changes');
+    assert.equal(await page.locator('#conn').textContent(), ENDED, 'the connection line stays at the end, not 「接続は無効です」');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// R13 as amended (2026-11-26): the composer's reason while a mode is unconfirmed names what the page waits for, here with
+// the console's own session and the fake Claude Code. While the owner's switch to auto is held unanswered it says the page
+// waits for Claude Code to confirm auto. Once Claude Code's answer refuses it (N12 and mode_unconfirmed), with the asking
+// mode reported before, it says the switch can choose again, and the switch can be pressed. The next press is answered and
+// reported, and the composer then says nothing. The console's first request is pinned by the mode badge case (memo §9.2),
+// and the sentence after mode_unconfirmed with no mode known by the zero-width space case above; test_console_logic.mjs
+// drives every case of the bullet.
+test('R13 as amended: while the owner\'s switch to auto waits the composer says it waits for auto, and after Claude Code refuses it, with a mode known, that the switch can choose again', { timeout: 120000 }, async () => {
+  const AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
+  const RECHOOSE = 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
+  const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
+  await withConsole({ prepare: (host) => setFlag(host, 'hold_mode_2') }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    const reason = () => page.evaluate(() => [document.getElementById('reason').textContent, document.getElementById('reason').hidden]);
+    await waitBadge(page, ASKING);
+    await waitBoxOpen(page);
+    rec.answers.push('accept');
+    await page.click('#auto-switch');
+    await waitFor('the fake to hold the auto answer', async () => (await jsonl(host, 'held.jsonl')).length === 1);
+    await waitFor('the composer to say it waits for auto', async () => (await reason())[0] === AUTO);
+    assert.deepEqual(await reason(), [AUTO, false], 'while the switch to auto waits, the composer says so, in view');
+    assert.equal(await boxOpen(page), false, 'nothing can be sent meanwhile');
+    await setFlag(host, 'echo_error_2');
+    await setFlag(host, 'release_mode_2');
+    await page.locator('#log li.notice', { hasText: N12 }).waitFor({ state: 'attached', timeout: 20000 });
+    await waitFor('the composer to say the switch can choose again', async () => (await reason())[0] === RECHOOSE);
+    assert.deepEqual(await reason(), [RECHOOSE, false], 'after Claude Code refused it, with the asking mode reported, the composer says the switch can choose again, in view');
+    assert.deepEqual(await badge(page), { text: ASKING, cls: 'mode-badge asking' }, 'fixture: the badge still shows the last reported mode');
+    assert.equal(await page.locator('#auto-switch').isDisabled(), false, 'and the switch can be pressed');
+    assert.equal(await boxOpen(page), false, 'nothing can be sent');
+    // The next press is answered and reported: the mode is confirmed, and the composer says nothing.
+    rec.answers.push('accept');
+    await page.click('#auto-switch');
+    await waitBadge(page, '確認なし（auto）');
+    await waitBoxOpen(page);
+    assert.deepEqual(await reason(), ['', true], 'once the next report confirms the mode, the composer says nothing');
+    assert.deepEqual(await modeRequests(host), ['manual', 'auto', 'auto'], 'fixture: the console asked for the asking mode, then auto twice');
     await assertCleanPage(page, rec, con.origin);
   });
 });

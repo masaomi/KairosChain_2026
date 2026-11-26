@@ -317,7 +317,9 @@ class KairomoneConsoleBreakSessionTest < Minitest::Test
     confirm_asking!
     @session.child_exited(7)
     assert_equal 7, events.find { |e| e['kind'] == 'child_exited' }['status']
-    assert_equal [:refused, 'stopped'], @session.send_message('hello')
+    # Garden design R13 (log/kairomone_garden_20261123/garden_page_design_20261125.md): a child that exited while the
+    # console runs on is refused as child_exited; stopped is the console's own stop. This expectation alone changed.
+    assert_equal [:refused, 'child_exited'], @session.send_message('hello')
     assert_includes @logged.map { |h| h['event'] }, 'child_exited'
   end
 end

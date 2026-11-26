@@ -31,7 +31,10 @@
 # Implementation review round 3 (R12, in force over the earlier rules where
 # they disagree): the sentences of P3, P6 and G24 and the policy line, the
 # wait card's first words, and the grounds of P3, P6 and G24 pinned by the
-# guard.
+# guard. Implementation review round 4 (R13, in force over the earlier rules
+# where they disagree): the composer's reason while a mode is unconfirmed, the
+# sentence the mode detail adds after mode_unconfirmed, one reason word per
+# fact, and P6's ground moved to the transplant's reworded note.
 #
 # Written from the design memo, not from the page it judges. How the page
 # applies the table is driven in assets/test_console_logic.mjs, and how it
@@ -525,6 +528,36 @@ class KairomoneGardenPageTest < Minitest::Test
                  'the wait card\'s markup says 「未確認」 until the first status answer'
     guard = fixture.fetch('guard')
     %w[P3 P6 G24].each { |id| assert guard.any? { |e| e['row'] == id && e['note'].to_s.include?('R12') }, "#{id}'s ground under R12 is pinned" }
+  end
+
+  # R13 (the memo's last section, "Implementation review round 4 (2026-11-26): R13, mechanisms instead of patches", in
+  # force where it and an earlier rule disagree), as the script holds it: the composer's reason while a mode is
+  # unconfirmed names what the page waits for. As amended, REASONS keeps the sentence that names the asking mode, for the
+  # console's first request and an owner's switch back to asking (memo §9.2's mode badge case pins that it names
+  # 確認あり), and the script holds the sentence for an owner's switch to auto that is pending. Which sentence the page
+  # gives when, the two after mode_unconfirmed included, is driven in assets/test_console_logic.mjs. A first draft of R13
+  # used one sentence for every case and removed the asking one; this case had pinned that draft and was brought into
+  # line with the amendment. Also as the script holds them: the sentence the mode detail adds after mode_unconfirmed; one
+  # reason word per fact (stopped for the console's own stop, child_exited for a Claude Code that exited). P6's ground is
+  # now the pending transplant's own note, which no longer promises: the guard pins it, and no anchor pins the old
+  # promise. The note itself, the tool description and the guide are read in test_kairomone_garden_review_r1.rb.
+  R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、会話は送れません。'
+  R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。'
+  R13_DOUBT = 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。'
+
+  def test_review_round_four_r13_one_word_per_fact_an_unconfirmed_switch_and_p6s_ground
+    reasons = script[/var REASONS = \{(.*?)\n  \};/m, 1] or flunk 'no REASONS table'
+    assert_includes reasons, "mode_unconfirmed: '#{R13_ASKING}'",
+                    'REASONS keeps the sentence naming the asking mode, for the console\'s first request and an owner\'s switch back to asking (R13 as amended)'
+    assert_equal 1, script.scan(R13_AUTO).length, 'the sentence for an owner\'s switch to auto that is pending is written once (R13 as amended)'
+    assert_includes reasons, "stopped: 'コンソールは停止しています。'", 'stopped says the console stopped'
+    assert_includes reasons, "child_exited: 'Claude Code は終了しています。'", 'child_exited says Claude Code exited'
+    assert_equal 1, script.scan(R13_DOUBT).length, 'the sentence the mode detail adds is written once'
+    guard = fixture.fetch('guard')
+    ground = guard.select { |e| e['row'] == 'P6' && e['ground'] == true && e['note'].to_s.include?('R13') }
+    assert_equal 1, ground.length, 'P6\'s ground under R13, the pending transplant\'s own note, is pinned once'
+    assert ground.first['anchor'].start_with?('Asking for the same transplant again tries to complete it'), "on R13's words: #{ground.first['anchor']}"
+    refute(guard.any? { |e| e['anchor'].to_s.match?(/asked again completes it/i) }, 'no anchor pins the note\'s old promise')
   end
 
   # --- the fixture and the stale-table guard -----------------------------------------

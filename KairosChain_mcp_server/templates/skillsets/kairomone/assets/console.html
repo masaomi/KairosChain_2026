@@ -851,7 +851,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     session: null, lost: false, ended: false, stopping: false, stopAcked: false, consoleStopping: false, polling: false, after: 0,
     accepting: false, acceptReason: 'connecting', childExited: false, sending: false, turnOpen: false, reachable: true,
     modeKnown: false, modeWord: null, modeSource: null, modeAt: null, modeRequest: null, modeBusy: false,
-    sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null,
+    sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null, modeDoubt: false,
     statusTimer: null, statusBusy: false, statusAgain: false, statusSeen: false,
     shown: null, listed: '', names: {}, placed: '', prefix: '', vocab: false, factsOf: null, factsAt: '不明',
     leanOn: false, runLive: null, own: {}, turnOf: null, drawings: {},
@@ -914,7 +914,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     return false;
   }
   function idLine() { return '[Kairomone: ' + (state.shown && ID.test(state.shown) ? state.shown : NONE_SHOWN) + ']'; }
-  function reasonText(reason) { return has(REASONS, reason) ? REASONS[reason] : '会話を受け付けていません（' + show(reason) + '）。'; }
+  // mode_unconfirmed in the page's words for what it waits for: the asking mode (the console's own first request,
+  // or the owner's switch back), auto (the owner's switch to it), or a mode the owner has to choose again (after
+  // mode_unconfirmed, until the next report).
+  function reasonText(reason) {
+    if (reason === 'mode_unconfirmed' && state.modeRequest === 'auto') return '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
+    // A switch already in flight names what it waits for; the doubt sentence is for no request at all.
+    if (reason === 'mode_unconfirmed' && state.modeDoubt && !state.modeRequest) {
+      return 'モードが確かめられるまで、会話は送れません（' + (state.modeKnown ? 'スイッチで選び直せます' : 'スイッチが押せないので、コンソールを止めて起動し直してください') + '）。';
+    }
+    return has(REASONS, reason) ? REASONS[reason] : '会話を受け付けていません（' + show(reason) + '）。';
+  }
 
   // The row a subject matches first, among the rows of its channels, in table order; null when none
   // does or the subject is too long to match. The Japanese gets the row's captures, verbatim or
@@ -1032,7 +1042,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
 
   function sessionLost() {
-    if (state.lost) return;
+    // A page that has ended stays ended: a late 403 does not turn it into a revoked one.
+    if (state.lost || state.ended) return;
     state.lost = true;
     state.session = null;
     try { sessionStorage.removeItem(STORE_KEY); } catch (_) { /* nothing stored */ }
@@ -1303,6 +1314,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var word = typeof ev.word === 'string' ? ev.word : show(ev.word);
     var changed = !state.modeKnown || state.modeWord !== word;
     state.modeKnown = true;
+    state.modeDoubt = false;
     state.modeWord = word;
     state.modeSource = ev.source;
     state.modeAt = ev.at;
@@ -1323,19 +1335,19 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     } else {
       badge.className = 'mode-badge ' + (state.modeWord === ASKING_WORD ? 'asking' : 'not-asking');
       badge.textContent = modeLabel(state.modeWord);
-      text('mode-detail', 'Claude Code の最新の報告: 「' + state.modeWord + '」（' + sourceLabel(state.modeSource) + (typeof state.modeAt === 'string' ? '、' + clock(state.modeAt) : '') + '）');
+      text('mode-detail', 'Claude Code の最新の報告: 「' + state.modeWord + '」（' + sourceLabel(state.modeSource) + (typeof state.modeAt === 'string' ? '、' + clock(state.modeAt) : '') + '）' +
+        (state.modeDoubt ? '。この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。' : ''));
     }
     $('auto-switch').checked = state.modeRequest ? state.modeRequest === 'auto' : (state.modeKnown && state.modeWord !== ASKING_WORD);
   }
-  function setModeNote(value) { var node = $('mode-note'); node.textContent = value; node.hidden = !value; }
+  function setModeNote(value) { if (state.ended && value) return; var node = $('mode-note'); node.textContent = value; node.hidden = !value; }
 
   function handleAccepting(ev) {
     var was = state.accepting;
     state.accepting = ev.value === true;
     state.acceptReason = state.accepting ? null : (typeof ev.reason === 'string' && ev.reason ? ev.reason : show(ev.reason));
-    // The session says 'stopped' for its own stop and for a child that exited (it emits child_exited first then).
-    // Only a 'stopped' that arrives while the child still runs says the console is stopping.
-    if (state.acceptReason === 'stopped' && !state.childExited) state.consoleStopping = true;
+    // 'stopped' is the console's own stop (a child that exited is 'child_exited'), so it says the console is stopping.
+    if (state.acceptReason === 'stopped') state.consoleStopping = true;
     if (state.accepting || state.acceptReason === 'stopped' || state.acceptReason === 'child_exited') state.turnOpen = false;
     else if (state.acceptReason === 'turn_in_progress') state.turnOpen = true;
     if (state.accepting && !was) setSendMsg('');
@@ -1592,6 +1604,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // shows the last reported mode again, so the next press asks for the mode the owner chose.
   function handleModeUnconfirmed() {
     state.modeRequest = null;
+    state.modeDoubt = true;
     setModeNote('');
     renderMode();
     refreshControls();
@@ -1667,7 +1680,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     text('pending-count', pending.size ? '（' + pending.size + ' 件）' : '');
     document.title = (pending.size ? '（確認待ち ' + pending.size + '）' : '') + state.name + ' · Kairomone コンソール';
   }
-  function setSendMsg(value) { var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
+  // After the page ended, a late answer to any request says nothing beside the end (clearing is still allowed).
+  function setSendMsg(value) { if (state.ended && value) return; var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
   function renderSendTo() {
     text('send-to', state.shown ? '送る会話の先頭に「' + idLine() + '」の 1 行が付き、' + state.name + '（' + state.shown + '）への会話になります。' :
       '送る会話の先頭に「' + idLine() + '」の 1 行が付きます（表示している Kairomone はいません）。');
@@ -2144,6 +2158,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
   function renderSwitcher(payload) {
     var listed = Array.isArray(payload.kairomones) ? payload.kairomones.filter(function (k) { return k && ID.test(str(k.listing_id)); }) : [];
+    // An empty listing beside an error was not read: what was listed stays, and nothing listed stays 「未確認」,
+    // never 「まだいません」. The one chosen stays chosen.
+    if (!listed.length && typeof payload.error === 'string' && payload.error !== '') {
+      if (!state.listed) { var unread = $('kairomone-select'); clear(unread); unread.appendChild(el('option', '', '未確認')); }
+      return;
+    }
     var key = listed.map(function (k) { return k.listing_id + '\u0000' + str(k.name); }).join('\u0001');
     state.names = {};
     listed.forEach(function (k) { state.names[k.listing_id] = str(k.name, k.listing_id); });

@@ -37,6 +37,23 @@
 #   - the session says stopped for its own stop and for a child that exited,
 #     and on an exit emits child_exited first (the order the page reads).
 #
+# Implementation review round 4 (the memo's last section, R13, in force over
+# the earlier rules where they disagree):
+#
+#   - two words for two facts: accept_reason and the refusals of send_message
+#     and request_mode say stopped after the console's own stop, child_exited
+#     after a Claude Code that exited while the console runs on, and stopped
+#     after a stop that follows an exit, which is a new accepting event (the
+#     R12 session case on stopped is adjusted to this and says so);
+#   - a mode word has a letter, number, punctuation mark or symbol: format
+#     characters (a zero-width space, U+FEFF, U+2060), marks, controls and
+#     separators alone are no report on any path, every other word reports as
+#     it is, and bytes that are not valid UTF-8 are reported as before;
+#   - the pending transplant's own note says that asking again tries to
+#     complete it and that it stays pending while the host chain does not show
+#     its record; it promises no completion, and the tool description and the
+#     guide say the same and no longer say that a repeat completes it.
+#
 # Written from the design memo, not from the code it judges. The page's side
 # of both rules is driven in templates/skillsets/kairomone/assets/
 # test_console_logic.mjs. All data is synthetic and confined to temporary
@@ -331,7 +348,8 @@ end
 # (/\A[[:graph:]]{1,64}\z/); an empty, blank or padded word is no report of a mode, on each path R11 set (N12 on an
 # answer, the mismatch path on init, nothing on status). A mode request the console could not confirm is over: the
 # session emits mode_unconfirmed {target} with N12. The session says stopped for its own stop and for a child that
-# exited, and on an exit it emits child_exited first. Lines follow the shapes of KairomoneGardenReviewR2ModeWordTest.
+# exited, and on an exit it emits child_exited first; R13 (review round 4) makes an exit say child_exited, and the case on
+# it below is adjusted to that. Lines follow the shapes of KairomoneGardenReviewR2ModeWordTest.
 class KairomoneGardenReviewR3SessionTest < Minitest::Test
   KC = Kairomone::Console
   FIXTURE = File.expand_path('templates/skillsets/kairomone/assets/fixtures/plain_samples.json', __dir__)
@@ -484,12 +502,15 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
     end
   end
 
-  def test_the_session_says_stopped_for_its_own_stop_and_for_an_exit_and_on_an_exit_emits_child_exited_first
-    # The child exits: child_exited, then stopped.
+  # Adjusted by the R13 test author (2026-11-26), because R13 changes two things this case pinned: an exit now says
+  # child_exited, not stopped, and a stop after an exit is a new accepting event that says stopped. R12's order stays: on
+  # an exit, child_exited comes first. The R13 cases themselves are in KairomoneGardenReviewR4SessionTest below.
+  def test_on_an_exit_child_exited_comes_first_and_the_reason_names_which_of_the_two_facts_holds
+    # The child exits: child_exited, then accepting, which says child_exited (R13; R12 said stopped).
     confirmed
     added, = effects { @session.child_exited(0) }
     assert_equal ['child_exited', 'accepting'], kinds(added), 'an exit: child_exited first, then accepting'
-    assert_equal({ 'kind' => 'accepting', 'value' => false, 'reason' => 'stopped' }, added.last, 'an exit says stopped')
+    assert_equal({ 'kind' => 'accepting', 'value' => false, 'reason' => 'child_exited' }, added.last, 'an exit says child_exited (R13)')
     # Its own stop while the child runs: stopped, with no child_exited.
     confirmed
     added, = effects { @session.stop!(by: 'page') }
@@ -498,11 +519,12 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
     # The child it stopped exits afterwards: child_exited, and stopped is not said again.
     added, = effects { @session.child_exited(0) }
     assert_equal ['child_exited'], kinds(added), 'the stopped child\'s exit adds child_exited alone'
-    # After an exit, its own stop adds no accepting event: the page sees no new stopped.
+    # After an exit, its own stop is a new accepting event that says stopped (R13; R12 said nothing new about accepting).
     confirmed
     @session.child_exited(0)
     added, = effects { @session.stop!(by: 'term') }
-    assert_empty kinds(added) & ['accepting'], 'a stop after an exit says nothing new about accepting'
+    assert_equal [{ 'kind' => 'accepting', 'value' => false, 'reason' => 'stopped' }], added.select { |e| e['kind'] == 'accepting' },
+                 'a stop after an exit says stopped, as a new accepting event (R13)'
   end
 
   # A word that is not text at all (bytes that are not valid UTF-8, which Claude Code's JSON can carry as a lone
@@ -532,5 +554,303 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
     before = @session.last_seq
     feed(raw(->(w) { status(w) }, BROKEN))
     refute dropped.call(@session.events_after(before)), 'on status: the line is read, not dropped'
+  end
+end
+
+# Implementation review round 4 (the memo's last section, "Implementation review round 4 (2026-11-26): R13, mechanisms
+# instead of patches"; where R13 and an earlier rule disagree, R13 is in force). Two words for two facts: the session's
+# refusal says stopped only for the console's own stop, and child_exited for a Claude Code that exited while the console
+# runs on (Session#refusal, request_mode). So accept_reason and what send_message and request_mode refuse with name the
+# fact that holds, and a console stopped after an exit sends stopped as a new reason. After the console's own stop the
+# console no longer runs on, so a child that exits after it leaves the reason at stopped. R12's order stays: on an exit
+# child_exited comes first. Written from the memo's R13 bullets, not from the code. Lines follow the shapes of
+# KairomoneGardenReviewR3SessionTest.
+class KairomoneGardenReviewR4SessionTest < Minitest::Test
+  KC = Kairomone::Console
+  STOPPED = { 'kind' => 'accepting', 'value' => false, 'reason' => 'stopped' }.freeze
+  EXITED = { 'kind' => 'accepting', 'value' => false, 'reason' => 'child_exited' }.freeze
+  # The states a stop or an exit can find the session in: a mode confirmed and nothing in progress, a turn in progress,
+  # and no mode confirmed yet (the console's first request unanswered).
+  STATES = %i[idle turn unconfirmed].freeze
+
+  def from(state)
+    @writes = []
+    @session = KC::Session.new(writer: ->(message) { @writes << JSON.parse(JSON.generate(message)) })
+    @session.start!
+    feed(answer(mode_requests.first.fetch('request_id'), 'default')) unless state == :unconfirmed
+    case state
+    when :idle then assert @session.accepting?, 'fixture: confirmed and idle'
+    when :turn
+      assert_equal :accepted, @session.send_message('a turn in progress')
+      assert_equal 'turn_in_progress', @session.accept_reason, 'fixture: a turn in progress'
+    when :unconfirmed then assert_equal 'mode_unconfirmed', @session.accept_reason, 'fixture: no mode confirmed yet'
+    end
+  end
+
+  def feed(line) = @session.handle_line("#{JSON.generate(line)}\n")
+  def events = JSON.parse(JSON.generate(@session.events_after(0)))
+  def mode_requests = @writes.select { |w| w['type'] == 'control_request' && w.dig('request', 'subtype') == 'set_permission_mode' }
+  def answer(id, word) = { 'type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => id, 'response' => { 'mode' => word } } }
+
+  # The events one step adds, without their number and time.
+  def added
+    before = events.length
+    yield
+    events.drop(before).map { |e| e.except('seq', 'at') }
+  end
+
+  def stop = @session.stop!(by: 'page')
+  def exit_child = @session.child_exited(0)
+  # child_exited and the accepting events among +list+, in order: an accepting event whole, child_exited by its kind.
+  def told(list) = list.filter_map { |e| e['kind'] == 'accepting' ? e : (e['kind'] == 'child_exited' ? 'child_exited' : nil) }
+  # The reason the session gives, and what it refuses a message and either mode change with.
+  def refusals = [@session.accept_reason, @session.send_message('anyone there?'), @session.request_mode('auto'), @session.request_mode('ask')]
+  def all(word) = [word, [:refused, word], [:refused, word], [:refused, word]]
+
+  def test_after_the_consoles_own_stop_the_reason_and_every_refusal_say_stopped
+    STATES.each do |state|
+      from(state)
+      got = added { stop }
+      assert_equal [STOPPED], told(got), "#{state}: the stop is one accepting event, stopped, and no child_exited (the child still runs)"
+      assert_equal all('stopped'), refusals, "#{state}: after the console's own stop"
+      assert_equal ['child_exited'], told(added { exit_child }), "#{state}: the stopped child's exit adds child_exited alone"
+      assert_equal all('stopped'), refusals, "#{state}: a stop, then the exit: the console does not run on, so still stopped"
+    end
+  end
+
+  def test_after_a_child_exit_with_no_stop_the_reason_and_every_refusal_say_child_exited
+    STATES.each do |state|
+      from(state)
+      assert_equal ['child_exited', EXITED], told(added { exit_child }), "#{state}: child_exited first, then accepting with child_exited"
+      refute @session.stopped?, "#{state}: the console runs on"
+      assert_equal all('child_exited'), refusals, "#{state}: after the exit, never stopped"
+    end
+  end
+
+  def test_a_stop_after_an_exit_says_stopped_with_a_new_accepting_event
+    STATES.each do |state|
+      from(state)
+      exit_child
+      assert_equal 'child_exited', @session.accept_reason, "fixture (#{state}): the exit was said"
+      assert_equal [STOPPED], told(added { stop }), "#{state}: the stop after the exit is a new accepting event, stopped, and the exit is not said again"
+      assert_equal all('stopped'), refusals, "#{state}: an exit, then a stop"
+    end
+  end
+
+  def test_the_accepting_events_in_each_order
+    {
+      'a stop alone' => [%i[stop], [STOPPED], 'stopped'],
+      'an exit alone' => [%i[exit], ['child_exited', EXITED], 'child_exited'],
+      'a stop, then the exit' => [%i[stop exit], [STOPPED, 'child_exited'], 'stopped'],
+      'an exit, then a stop' => [%i[exit stop], ['child_exited', EXITED, STOPPED], 'stopped']
+    }.each do |what, (steps, expected, word)|
+      STATES.each do |state|
+        from(state)
+        got = added { steps.each { |step| step == :stop ? stop : exit_child } }
+        assert_equal expected, told(got), "#{what} (#{state}): child_exited and the accepting events, in order"
+        assert_equal all(word), refusals, "#{what} (#{state}): the reason that holds at the end"
+      end
+    end
+  end
+end
+
+# R13: a mode word has a letter, number, punctuation mark or symbol (/[\p{L}\p{N}\p{P}\p{S}]/). A word of separators,
+# format characters such as a zero-width space, or controls alone is no report of a mode, on each path R11 set (N12 on
+# an answer, with mode_unconfirmed since R12; the mismatch path on init; nothing on status). A combining mark alone is no
+# report either: a mark (Unicode category M) is none of the four classes R13 names, so a word of marks alone has no
+# letter, number, punctuation mark or symbol. Every other word is reported as it is (R12's amendment holds), and bytes
+# that are not valid UTF-8 are reported as before. Lines follow the shapes of KairomoneGardenReviewR3SessionTest.
+class KairomoneGardenReviewR4ModeWordTest < Minitest::Test
+  KC = Kairomone::Console
+  FIXTURE = File.expand_path('templates/skillsets/kairomone/assets/fixtures/plain_samples.json', __dir__)
+  N12 = JSON.parse(File.read(FIXTURE)).fetch('samples').find { |s| s['row'] == 'N12' }.fetch('text')
+  NOT_WORDS = {
+    'a zero-width space (U+200B)' => "\u200B", 'a zero-width no-break space (U+FEFF)' => "\uFEFF", 'a word joiner (U+2060)' => "\u2060",
+    'a soft hyphen (U+00AD)' => "\u00AD", 'a zero-width joiner (U+200D)' => "\u200D", 'format characters together' => "\u200B\uFEFF\u2060\u200B",
+    'a combining acute accent alone (U+0301)' => "\u0301", 'combining marks alone' => "\u0301\u0308\u20DD",
+    'a NUL' => "\u0000", 'a bell' => "\u0007", 'a delete (U+007F)' => "\u007F", 'a C1 control (U+0085)' => "\u0085", 'controls alone' => "\u0001\t\n\u001F",
+    'a no-break space (U+00A0)' => "\u00A0", 'an em space (U+2003)' => "\u2003", 'a line separator (U+2028)' => "\u2028",
+    'a paragraph separator (U+2029)' => "\u2029", 'separators alone' => "\u00A0\u2003\u3000 ",
+    'a format character, a mark, a control and a separator' => "\u200B\u0301\u0007\u00A0"
+  }.freeze
+  WORDS = {
+    'a letter' => 'x', 'a letter of another script' => "\u3042", 'a number' => '7', 'a number of another script (U+0663)' => "\u0663",
+    'a letter number (U+2167)' => "\u2167", 'a dash' => '-', 'an exclamation mark' => '!', 'an opening bracket' => '(', 'a plus sign' => '+',
+    'a currency sign' => '$', 'a modifier symbol' => '^', 'a copyright sign' => "\u00A9", 'an emoji' => "\u{1F642}",
+    'a letter with a combining mark' => "e\u0301", 'a symbol with a combining mark' => "+\u0301",
+    'a word padded with zero-width spaces' => "\u200Bdefault\u200B", 'a zero-width joiner inside a word' => "de\u200Dfault",
+    'a word after a control' => "\u0007auto", 'a word between separators' => "\u00A0auto\u2028"
+  }.freeze
+  BROKEN = '"\udc00"' # JSON text: Ruby's parser turns it into bytes that are not valid UTF-8
+
+  def build
+    @writes = []
+    @session = KC::Session.new(writer: ->(message) { @writes << JSON.parse(JSON.generate(message)) })
+    @session.start!
+  end
+
+  # Started and confirmed in the asking mode: the console's first mode request answered with default.
+  def confirmed
+    build
+    feed(answer(mode_requests.first.fetch('request_id'), 'default'))
+    assert @session.accepting?, 'fixture: confirmed in the asking mode'
+  end
+
+  def feed(line) = @session.handle_line("#{line.is_a?(String) ? line : JSON.generate(line)}\n")
+  def events = JSON.parse(JSON.generate(@session.events_after(0)))
+  def mode_requests = @writes.select { |w| w['type'] == 'control_request' && w.dig('request', 'subtype') == 'set_permission_mode' }
+  def answer(id, word) = { 'type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => id, 'response' => { 'mode' => word } } }
+  def init(fields) = { 'type' => 'system', 'subtype' => 'init', 'session_id' => 'r13-session' }.merge(fields)
+  def status(word) = { 'type' => 'system', 'subtype' => 'status', 'status' => nil, 'permissionMode' => word }
+  def raw(line, word) = JSON.generate(line.call('WORD-PLACEHOLDER')).sub('"WORD-PLACEHOLDER"', word)
+
+  # What one step adds: its events without their number and time, and what the console writes to Claude Code, a request
+  # ID without its random part.
+  def effects
+    events_before, writes_before = events.length, @writes.length
+    yield
+    [events.drop(events_before).map { |e| e.except('seq', 'at') },
+     @writes.drop(writes_before).map { |w| w.key?('request_id') ? w.merge('request_id' => w['request_id'].sub(/-\h{8}\z/, '')) : w }]
+  end
+
+  # N12 and mode_unconfirmed for +target+, in either order, and nothing written.
+  def unconfirmed(target) = [[{ 'kind' => 'mode_unconfirmed', 'target' => target }, { 'kind' => 'notice', 'text' => N12 }], []]
+  def sorted((added, written)) = [added.sort_by(&:inspect), written]
+  def kinds(added) = added.map { |e| e['kind'] }
+  def modes(added) = added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }
+
+  def test_a_word_with_no_letter_number_punctuation_mark_or_symbol_is_no_report_in_an_answer
+    NOT_WORDS.each do |what, word|
+      build
+      got = effects { feed(answer(mode_requests.first['request_id'], word)) }
+      assert_equal unconfirmed('default'), sorted(got), "#{what} (#{word.inspect}) answering the first request: N12 and mode_unconfirmed, no mode"
+      assert_nil @session.mode_word, "#{what}: no mode is reported"
+      refute @session.accepting?, "#{what}: nothing is accepted"
+      confirmed
+      assert_equal :sent, @session.request_mode('auto')
+      got = effects { feed(answer(mode_requests.last['request_id'], word)) }
+      assert_equal unconfirmed('auto'), sorted(got), "#{what} (#{word.inspect}) answering the owner's switch to auto"
+      assert_equal 'default', @session.mode_word, "#{what}: the last word reported stays"
+    end
+  end
+
+  def test_a_word_with_no_letter_number_punctuation_mark_or_symbol_on_the_init_line_takes_the_path_of_no_word
+    confirmed
+    without = effects { feed(init({})) }
+    assert(without[0].any? { |e| e['kind'] == 'mode_mismatch' && e['reported'].nil? }, 'fixture: an init line with no word takes the mismatch path and reports no word')
+    NOT_WORDS.each do |what, word|
+      confirmed
+      got = effects { feed(init('permissionMode' => word)) }
+      assert_equal without, got, "#{what} (#{word.inspect}) on init: the path of an init line with no word"
+      assert_equal 'default', @session.mode_word, "#{what} on init: the last word reported stays"
+      refute @session.accepting?, "#{what} on init: nothing is accepted until a mode is confirmed"
+    end
+  end
+
+  def test_a_word_with_no_letter_number_punctuation_mark_or_symbol_on_a_status_line_is_ignored
+    NOT_WORDS.each do |what, word|
+      confirmed
+      assert_equal [[], []], effects { feed(status(word)) }, "#{what} (#{word.inspect}) on status: no event and nothing written"
+      assert @session.accepting?, "#{what} on status: the box stays open"
+      assert_equal 'default', @session.mode_word, "#{what} on status"
+    end
+  end
+
+  def test_a_word_with_a_letter_number_punctuation_mark_or_symbol_reports_as_it_is_from_each_source
+    WORDS.each do |what, word|
+      build
+      added, = effects { feed(answer(mode_requests.first['request_id'], word)) }
+      assert_equal [[word, 'echo']], modes(added), "#{what} (#{word.inspect}) in an answer: reported as it is"
+      assert_empty kinds(added) & ['mode_unconfirmed'], "#{what} in an answer: the request is not unconfirmed"
+      refute_includes added.map { |e| e['text'] }, N12, "#{what} in an answer: and it is not N12"
+      { 'init' => ->(w) { init('permissionMode' => w) }, 'status' => ->(w) { status(w) } }.each do |source, line|
+        confirmed
+        added, = effects { feed(line.call(word)) }
+        assert_equal [[word, source]], modes(added), "#{what} (#{word.inspect}) on the #{source} line: reported as it is"
+        assert_equal word, added.find { |e| e['kind'] == 'mode_mismatch' }&.dig('reported'), "#{what} on the #{source} line: the mismatch names it as it is"
+      end
+    end
+  end
+
+  def test_bytes_that_are_not_valid_utf8_are_reported_as_before_on_each_path
+    build
+    added, = effects { feed(raw(->(w) { answer(mode_requests.first['request_id'], w) }, BROKEN)) }
+    assert_equal [['echo', false]], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('source', 'asking') },
+                 'in an answer: reported, as a mode that does not ask'
+    assert_empty kinds(added) & ['mode_unconfirmed'], 'in an answer: the request is answered, not unconfirmed'
+    refute_includes added.map { |e| e['text'] }, N12, 'in an answer: not N12'
+    { 'init' => ->(w) { init('permissionMode' => w) }, 'status' => ->(w) { status(w) } }.each do |source, line|
+      confirmed
+      added, = effects { feed(raw(line, BROKEN)) }
+      assert_equal [[source, false]], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('source', 'asking') },
+                   "on the #{source} line: reported, as a mode that does not ask"
+      assert_includes kinds(added), 'mode_mismatch', "on the #{source} line: a mismatch, as before"
+      refute @session.accepting?, "on the #{source} line: nothing is accepted until a mode is confirmed"
+    end
+  end
+end
+
+# R13: the transplant's own note no longer promises. A pending result's note says 「Asking for the same transplant again
+# tries to complete it; it stays pending while the host chain does not show its record」 (transplant.rb:101), matching P6.
+# What the note says is then held against what a repeat does: asked again while the host chain still does not show the
+# record, it stays pending with the same note; asked again once the record can be shown, it completes.
+class KairomoneGardenReviewR4TransplantTest < Minitest::Test
+  include Kairomone09Support
+
+  NOTE = 'Asking for the same transplant again tries to complete it; it stays pending while the host chain does not show its record'
+
+  # The host provider's recording path made to fail as the core lets it fail: the entry file lands, the record does not
+  # (test_kairomone_08_transplant.rb's shape). The stand-in keeps the core's keywords, so a repeat can ask it to complete
+  # the record of the entry already written and still finds no record.
+  def with_host_recording_lost
+    Kairomone::HostKnowledgeProvider.class_eval do
+      alias_method :__r13_record, :record_hash_reference
+      define_method(:record_hash_reference) { |name:, action:, prev_hash:, next_hash:, reason: nil, **_rest| nil }
+    end
+    yield
+  ensure
+    Kairomone::HostKnowledgeProvider.class_eval do
+      alias_method :record_hash_reference, :__r13_record
+      remove_method :__r13_record
+    end
+  end
+
+  def test_the_pending_results_note_says_a_repeat_tries_and_promises_no_completion
+    store = create
+    store.create_knowledge(id: 'tea', title: 'Tea notes', content: 'Green tea is steamed.')
+    first = with_host_recording_lost { store.transplant_knowledge(id: 'tea') }
+    assert_equal [false, true], first.values_at(:success, :pending), "fixture: the transplant is pending: #{first.inspect}"
+    assert_includes first[:note], NOTE, 'the note says what R13 gives'
+    refute_match(/\bcompletes\b|\bwill complete\b/, first[:note], 'the note promises no completion')
+    again = with_host_recording_lost { store.transplant_knowledge(id: 'tea') }
+    assert_equal [false, true, first[:host_name]], again.values_at(:success, :pending, :host_name),
+                 "asked again while the host chain shows no record, it stays pending, as the note says: #{again.inspect}"
+    assert_equal first[:note], again[:note], 'with the same note'
+    done = store.transplant_knowledge(id: 'tea')
+    assert_equal [true, true, first[:host_name]], done.values_at(:success, :transplanted, :host_name), "asked again once the record can be shown, it completes: #{done.inspect}"
+  end
+
+  # R13: the tool description (kairomone_tools.rb:157) and the guide (kairomone_guide.md:170) say the same as the note.
+  # Where either speaks of a transplant asked again, it says the repeat tries to complete it and that the transplant stays
+  # pending while the host chain does not show its record, and neither says any longer that a repeat completes it. The
+  # guide's wrapped lines are joined before it is read; the description is the tool's own, as the server lists it.
+  GUIDE = File.expand_path('templates/skillsets/kairomone/knowledge/kairomone_guide/kairomone_guide.md', __dir__)
+
+  # The sentences and clauses of +text+ (wrapped lines joined) that speak of a transplant asked again.
+  def repeat_clauses(text)
+    text.gsub(/\s+/, ' ').split(/(?<=[.;])\s+/).select { |s| s.match?(/transplant/i) && s.match?(/\b(?:again|retr(?:y|ies|ied)|repeat\w*)\b/i) }
+  end
+
+  def test_the_tool_description_and_the_guide_no_longer_say_that_a_repeat_completes_the_transplant
+    { 'the tool description' => TOOLS::Knowledge.new(nil).description, 'the guide' => File.read(GUIDE) }.each do |what, text|
+      clauses = repeat_clauses(text)
+      refute_empty clauses, "#{what} still speaks of a transplant asked again"
+      clauses.each do |clause|
+        refute_match(/\bcomplete[sd]\b|\bwill complete\b/i, clause, "#{what} no longer says that a repeat completes the transplant: #{clause}")
+        assert_match(/\btr(?:ies|y) to complete it\b/i, clause, "#{what} says that a repeat tries to complete it: #{clause}")
+        assert_match(/\bstay(?:s|ing) pending while the host chain does not show\b/i, clause,
+                     "#{what} says that it stays pending while the host chain does not show the record: #{clause}")
+      end
+    end
   end
 end
