@@ -2188,8 +2188,12 @@ test('R12: the wait card says 「未確認」 before the first status answer, an
 });
 
 // R12: a mode request the console could not confirm is over for the page too. The fake refuses its second mode answer
-// (the owner's switch to auto): the console says N12 and mode_unconfirmed, the switch shows the last reported mode, the
-// mode note is cleared, and the next press asks for auto again.
+// (the owner's switch to auto): the console says N12 and closes the request it named as unconfirmed, the switch shows
+// the last reported mode, the mode note is empty, and the next press asks for auto again.
+// Adjusted for the control-state design (console_control_state_design_20261126.md v0.8, §8): the console no longer
+// emits mode_unconfirmed; its fact is mode_request_closed with outcome unconfirmed (§4). What the case asserts of the
+// page is unchanged; its last check, that no event is shown as unknown, is now about mode_request and
+// mode_request_closed.
 test('R12: a switch Claude Code does not confirm is over for the page: the switch shows the last reported mode, the note is cleared, and the next press asks for the same mode', { timeout: 150000 }, async () => {
   const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
   await withConsole({ prepare: (host) => setFlag(host, 'echo_error_2') }, async ({ host, con, context }) => {
@@ -2214,7 +2218,7 @@ test('R12: a switch Claude Code does not confirm is over for the page: the switc
     await waitFor('the next mode request', async () => (await modeRequests(host)).length === 3);
     assert.deepEqual(await modeRequests(host), ['manual', 'auto', 'auto'], 'the next press asks for auto again');
     await waitBadge(page, '確認なし（auto）');
-    assert.deepEqual((await logTexts(page)).filter((t) => t.includes('知らない種類の出来事')), [], 'mode_unconfirmed is an event the page knows');
+    assert.deepEqual((await logTexts(page)).filter((t) => t.includes('知らない種類の出来事')), [], 'mode_request and mode_request_closed are events the page knows');
     await assertCleanPage(page, rec, con.origin);
   });
 });
@@ -2315,9 +2319,12 @@ test('R13: a message and a mode change that reach the console after Claude Code 
 
 // R13: a mode word has a letter, number, punctuation mark or symbol. The fake answers the console's first mode request
 // with a zero-width space alone (U+200B) and reports it on its status line too: no mode is reported, N12 is said, the
-// badge stays unknown, and, after mode_unconfirmed with no mode known yet, the composer says to stop the console and start
-// it again, since the switch cannot be pressed (R13's composer bullet as amended, 2026-11-26). Brought into line with that
-// amendment: this case had pinned the first draft's one sentence for every case.
+// badge stays unknown, and, after the first request closed unconfirmed with no mode known yet, the composer says to stop
+// the console and start it again, since the switch cannot be pressed (R13's composer bullet as amended, 2026-11-26). Brought
+// into line with that amendment: this case had pinned the first draft's one sentence for every case.
+// Adjusted for the control-state design (v0.8, §8): the console says the failed request with mode_request_closed (outcome
+// unconfirmed), not mode_unconfirmed. §5 keeps this sentence for rest with no mode known, so the assertion is unchanged;
+// only its words about the event are.
 test('R13: a zero-width space alone as the mode word in Claude Code\'s first answer reports no mode: N12, the badge unknown, and the composer saying to restart the console', { timeout: 120000 }, async () => {
   const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
   const RESTART = 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
@@ -2329,7 +2336,7 @@ test('R13: a zero-width space alone as the mode word in Claude Code\'s first ans
     assert.equal(await page.locator('#auto-switch').isDisabled(), true, 'no mode is known, so the switch cannot be pressed');
     assert.equal(await boxOpen(page), false, 'nothing can be sent');
     assert.deepEqual((await logTexts(page)).filter((t) => t.includes('モード: ')), [], 'no mode line in the log');
-    assert.equal(await page.locator('#reason').textContent(), RESTART, 'after mode_unconfirmed with no mode known, the composer says to restart the console');
+    assert.equal(await page.locator('#reason').textContent(), RESTART, 'after the first request closed unconfirmed with no mode known, the composer says to restart the console');
     assert.equal(await page.locator('#reason').isVisible(), true, 'in view');
     assert.deepEqual(await modeRequests(host), ['manual'], 'fixture: the console asked once, for the asking mode');
     await assertCleanPage(page, rec, con.origin);
@@ -2378,14 +2385,19 @@ test('R13: answers that arrive after the page ended, a 403 to the stop among the
 
 // R13 as amended (2026-11-26): the composer's reason while a mode is unconfirmed names what the page waits for, here with
 // the console's own session and the fake Claude Code. While the owner's switch to auto is held unanswered it says the page
-// waits for Claude Code to confirm auto. Once Claude Code's answer refuses it (N12 and mode_unconfirmed), with the asking
-// mode reported before, it says the switch can choose again, and the switch can be pressed. The next press is answered and
-// reported, and the composer then says nothing. The console's first request is pinned by the mode badge case (memo §9.2),
-// and the sentence after mode_unconfirmed with no mode known by the zero-width space case above; test_console_logic.mjs
-// drives every case of the bullet.
-test('R13 as amended: while the owner\'s switch to auto waits the composer says it waits for auto, and after Claude Code refuses it, with a mode known, that the switch can choose again', { timeout: 120000 }, async () => {
+// waits for Claude Code to confirm auto. Once Claude Code's answer refuses it (N12, and the request closes unconfirmed),
+// with the asking mode reported before, the console asks for nothing and the composer says what the switch can do. The
+// next press is answered and reported, and the composer then says nothing. The console's first request is pinned by the
+// mode badge case (memo §9.2), and the sentence at rest with no mode known by the zero-width space case above;
+// test_console_logic.mjs drives every case.
+// Adjusted for the control-state design (console_control_state_design_20261126.md v0.8, §8 and §5, Composer reason): at
+// rest with the asking word as the last report, switching off would ask for nothing new, so the composer no longer says
+// 「…（スイッチで選び直せます）。」 there. Before: it expected that choose-again sentence after the refused switch to auto.
+// Now: 「モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、
+// コンソールを止めて起動し直してください。」. Everything else the case asserts is unchanged.
+test('R13 as amended, adjusted for the control-state design: while the owner\'s switch to auto waits the composer says it waits for auto, and after Claude Code refuses it, with the asking mode reported, that the switch offers only auto', { timeout: 120000 }, async () => {
   const AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
-  const RECHOOSE = 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
+  const ONLY_AUTO = 'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。';
   const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
   await withConsole({ prepare: (host) => setFlag(host, 'hold_mode_2') }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
@@ -2401,8 +2413,8 @@ test('R13 as amended: while the owner\'s switch to auto waits the composer says 
     await setFlag(host, 'echo_error_2');
     await setFlag(host, 'release_mode_2');
     await page.locator('#log li.notice', { hasText: N12 }).waitFor({ state: 'attached', timeout: 20000 });
-    await waitFor('the composer to say the switch can choose again', async () => (await reason())[0] === RECHOOSE);
-    assert.deepEqual(await reason(), [RECHOOSE, false], 'after Claude Code refused it, with the asking mode reported, the composer says the switch can choose again, in view');
+    await waitFor('the composer to say what the switch can do', async () => (await reason())[0] === ONLY_AUTO);
+    assert.deepEqual(await reason(), [ONLY_AUTO, false], 'after Claude Code refused it, with the asking mode reported, the composer says the switch offers only auto and how to go on asking, in view');
     assert.deepEqual(await badge(page), { text: ASKING, cls: 'mode-badge asking' }, 'fixture: the badge still shows the last reported mode');
     assert.equal(await page.locator('#auto-switch').isDisabled(), false, 'and the switch can be pressed');
     assert.equal(await boxOpen(page), false, 'nothing can be sent');

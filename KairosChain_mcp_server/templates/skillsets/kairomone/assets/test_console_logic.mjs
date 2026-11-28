@@ -143,6 +143,10 @@ function storageFor(seed) {
 // page kept; options.bootstrap 'spent': the console refuses the address's bootstrap, 'unreachable': the exchange gets
 // no answer (its fetch rejects), 'none': the address carries no bootstrap; options.confirm: the answer window.confirm
 // gives; options.graft: more ids the stand-in takes from the markup.
+// Added for the control-state block at the end of this file (nothing changes for a case that does not use them): a
+// poll can also be answered with a status (polls[i].answer), a request's fetch rejects when the page aborts it, and
+// with options.timers the page's timers are listed, so a case can run every one of them before its time (runTimers)
+// or drop them (dropTimers).
 function page(options = {}) {
   const doc = { byId: {}, title: '', activeElement: null };
   const body = new Node(doc, 'body');
@@ -173,14 +177,44 @@ function page(options = {}) {
     // console is gone (R11).
     if (url.startsWith('/events')) {
       return new Promise((resolve, reject) => polls.push(Object.assign((events) => resolve(answer(200, { events, last: 0 })),
-                                                                     { reject: () => reject(new TypeError('Failed to fetch')) })));
+                                                                     { reject: () => reject(new TypeError('Failed to fetch')),
+                                                                       answer: (status, data) => resolve(answer(status, data)) })));
     }
     // reject: no answer at all, the fetch itself rejects, as a browser's does when the console's reply never arrives (R10).
-    return new Promise((resolve, reject) => requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null,
-                                                             resolve: (data, status = 200) => resolve(answer(status, data)),
-                                                             fail: () => resolve(answer(500, { error: 'stand-in failure' })),
-                                                             reject: () => reject(new TypeError('Failed to fetch')) }));
+    return new Promise((resolve, reject) => {
+      // A request the page gives up by aborting it rejects, as a browser's fetch does.
+      if (init.signal && typeof init.signal.addEventListener === 'function') {
+        init.signal.addEventListener('abort', () => reject(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' })));
+      }
+      requests.push({ url, method: init.method, body: init.body ? JSON.parse(init.body) : null,
+                      resolve: (data, status = 200) => resolve(answer(status, data)),
+                      fail: () => resolve(answer(500, { error: 'stand-in failure' })),
+                      reject: () => reject(new TypeError('Failed to fetch')) });
+    });
   };
+  // options.timers: each timer the page sets is listed and still runs at its time, unless a case runs or drops it first.
+  const timers = [];
+  const pageSetTimeout = !options.timers ? setTimeout : (fn, ms, ...rest) => {
+    const t = { ms: Number(ms) || 0, done: false, run: () => { if (!t.done) { t.done = true; fn(...rest); } } };
+    t.id = setTimeout(t.run, ms);
+    timers.push(t);
+    return t.id;
+  };
+  const pageClearTimeout = !options.timers ? clearTimeout : (id) => {
+    const t = timers.find((x) => x.id === id);
+    if (t) t.done = true;
+    clearTimeout(id);
+  };
+  // Every timer the page has set and not yet run or cleared runs now, shortest first, and so does each one they set.
+  // upTo: only the timers set for that many milliseconds or fewer (a status read's, not a time limit's).
+  const runTimers = (upTo = Infinity) => {
+    for (let round = 0; round < 20; round += 1) {
+      const due = timers.filter((t) => !t.done && t.ms <= upTo).sort((a, b) => a.ms - b.ms);
+      if (!due.length) return;
+      for (const t of due) { clearTimeout(t.id); t.run(); }
+    }
+  };
+  const dropTimers = () => { for (const t of timers) { if (!t.done) { t.done = true; clearTimeout(t.id); } } };
   let seq = 0;
   const emit = async (...events) => {
     for (let i = 0; i < 50 && !polls.length; i += 1) await sleep(5);
@@ -199,7 +233,7 @@ function page(options = {}) {
   };
   const storage = storageFor(options.reload ? { 'kairomone-console-session': SESSION, ...(options.storage || {}) } : options.storage);
   const context = {
-    document: doc, fetch, setTimeout, clearTimeout, TextEncoder, AbortController, console, performance,
+    document: doc, fetch, setTimeout: pageSetTimeout, clearTimeout: pageClearTimeout, TextEncoder, AbortController, console, performance,
     location: { hash: options.reload || options.bootstrap === 'none' ? '' : `#${TOKEN}`, pathname: '/', search: '', reload() {} },
     history: { replaceState() {} },
     sessionStorage: storage,
@@ -207,7 +241,7 @@ function page(options = {}) {
   };
   vm.createContext(context);
   vm.runInContext(script, context, { filename: 'console.js' });
-  return { doc, requests, emit, failPoll, storage, $: (id) => doc.getElementById(id) };
+  return { doc, requests, polls, emit, failPoll, storage, runTimers, dropTimers, $: (id) => doc.getElementById(id) };
 }
 
 const own = (id, title, hex) => ({ entry_id: id, sha256: hex.repeat(64), title });
@@ -2227,18 +2261,125 @@ const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
   console.log('PASS: R12: an answer to /stop that arrives after the page ended, a 202, a rejection or a refusal, changes nothing it shows and adds neither 「停止を送りました」 nor the no-answer sentence');
 }
 
-// R12: a mode request the console could not confirm is over for the page too. The session emits mode_unconfirmed
-// {target} with N12; the page forgets the request, so the switch shows the last reported mode, the mode note is cleared,
-// and the next press asks for the mode the owner chose. A press here is a browser's click on the checkbox: it flips the
-// box, then change fires.
-{
+// ---------------------------------------------------------------------------
+// Control state (design log/kairomone_garden_20261123/console_control_state_design_20261126.md, v0.8, frozen
+// 2026-11-28), shared by the cases below that were adjusted for it (each says so, with what it asserted before) and by
+// its own block at the end of this file. The memo's §8 names the cases adjusted: all were written in implementation
+// review rounds 3 and 4 (R12, R13) for rules the memo replaces. Nothing here reads the page's own variables: what is
+// asserted is what an owner can observe.
+
+// A case run through `collected` reports its failure and lets the file go on, so that one run names every case that
+// fails; the file then ends with a non-zero status (see its last lines). Every other case of this file still stops the
+// run at its first failure, as before.
+const ctlFailures = [];
+const ctlPages = [];
+async function collected(name, body) {
+  const began = Date.now();
+  try {
+    await body();
+    console.log(`PASS: ${name}`);
+  } catch (e) {
+    ctlFailures.push(name);
+    console.log(`FAIL: ${name}\n      ${String((e && e.message) || e).split('\n')[0]}`);
+  } finally {
+    for (const p of ctlPages.splice(0)) p.dropTimers();
+    // KAIROMONE_CASE_TIMES=1: how long each of these cases took, on stderr.
+    if (process.env.KAIROMONE_CASE_TIMES === '1') console.error(`${String(Date.now() - began).padStart(6)} ms  ${name.slice(0, 110)}`);
+  }
+}
+
+// The control events as the memo's §4 gives them, and the changes of the session that carry them, in the order
+// session.rb emits what it emits today (a change is what one call or one line of Claude Code makes the session say; a
+// poll can end inside one). mode_request and mode_request_closed are the memo's; mode_unconfirmed is gone.
+const CE = (() => {
+  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
+  const started = () => ({ kind: 'child_started', session_id: 'session-fixture', resumed: false });
+  const accepting = (reason = null) => ({ kind: 'accepting', value: reason === null, reason });
+  const mode = (word, source = 'echo') => ({ kind: 'mode', word, asking: word === 'default', source });
+  const request = (name, target, by) => ({ kind: 'mode_request', request: name, target, by });
+  const closed = (name, target, by, outcome, word) => ({ kind: 'mode_request_closed', request: name, target, by, outcome, ...(outcome === 'other_word' ? { word } : {}) });
+  const notice = (text) => ({ kind: 'notice', text });
+  return {
+    N12, started, accepting, mode, request, closed, notice,
+    // start!: the child started, messages wait, and the console opens its first request, for the asking mode.
+    start: (name) => [started(), accepting('mode_unconfirmed'), request(name, 'default', 'console')],
+    // The owner's press, taken: the request is opened, and messages wait (said only when they did not wait before).
+    asked: (name, target, wasAccepting = true) => [request(name, target, 'owner'), ...(wasAccepting ? [accepting('mode_unconfirmed')] : [])],
+    // Claude Code's answer (or, for a switch back to asking, the status report after it) confirms the request.
+    confirmed: (name, target, by, source = 'echo') => [mode(target, source), closed(name, target, by, 'confirmed'), accepting(null)],
+    // Claude Code's answer is not a success or carries no mode word: N12, and the request closes unconfirmed.
+    unconfirmed: (name, target, by) => [notice(N12), closed(name, target, by, 'unconfirmed')],
+    // Claude Code answers with another word.
+    otherWord: (name, target, by, word) => [mode(word, 'echo'), closed(name, target, by, 'other_word', word),
+                                            notice(`Claude Code reported mode ${word} after the console asked for ${target}; messages wait until a mode is confirmed.`)],
+    // The child exits: its event, the close of the request that was open (after it, in the same change), and the word
+    // (said: false after the console's stop, whose word stays in force, so no accepting event follows).
+    exit: (open = null, said = true) => [{ kind: 'child_exited', status: 0 }, ...(open ? [closed(open[0], open[1], open[2], 'child_exited')] : []),
+                                         ...(said ? [accepting('child_exited')] : [])],
+    stop: () => [accepting('stopped')]
+  };
+})();
+// The sentences §5 names, verbatim. Where the memo names a sentence without quoting it, the text is console.html's as it
+// stands at b23fe78 and the line says so.
+const CTL = {
+  ASKING: '「確認あり」になったと Claude Code が報告するまで、会話は送れません。',
+  AUTO: '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。', // "R13's auto sentence": console.html, reasonText
+  NEXT: 'コンソールからの次の知らせを待っています。',
+  REST_BARE: 'モードが確かめられるまで、会話は送れません。',
+  RECHOOSE: 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。',
+  ONLY_AUTO: 'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。',
+  // "R13's sentence for a switch that cannot be pressed": console.html, reasonText
+  RESTART: 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。',
+  STOPPED: 'コンソールは停止しています。',
+  EXITED: 'Claude Code は終了しています。',
+  // "as today": console.html, REASONS
+  MEMORY_CAP: 'この画面の記録が上限に達したため、新しい会話は受け付けません。続けるには、コンソールを起動し直してください。',
+  TURN: 'Claude が応答しています。終わると次の会話を送れます（「中断」で止められます）。',
+  CONNECTING: 'コンソールに接続しています…',
+  NO_SESSION: 'この画面の接続は無効です。',
+  NOTE_ACCEPTED: '切り替えを受け付けました。表示は Claude Code の報告で変わります。',
+  NOTE_CONSOLE: 'コンソールが「確認あり」への切り替えを頼んでいます。',
+  // "today's 「…への切り替えを送っています…」" and "today's sentences" for a refused, unknown or unanswered press: console.html, requestMode
+  NOTE_SENDING: { auto: '確認なし（auto）への切り替えを送っています…', ask: '確認ありへの切り替えを送っています…' },
+  NOTE_PENDING_409: '切り替えられませんでした。前の切り替えの返事を待っています。返事が来てから、もう一度切り替えてください。（mode_change_pending）',
+  NOTE_500: '切り替えの頼みがどうなったか分かりません。コンソールの中で問題が起きました。頼み（中断・停止・モードの切り替え）が届いたかどうかは、この画面からは分かりません。' +
+            'モードの表示と会話の欄で確かめてから、必要ならもう一度してください。続くなら、コンソールを起動し直してください。（internal）',
+  NOTE_NO_ANSWER: 'コンソールから返事がありませんでした。切り替えが届いたかどうかは分かりません。モードの表示が変わるか確かめてください。',
+  DOUBT: 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。', // "R13": console.html, renderMode
+  INTERRUPT_TAKEN: '中断を受け付けました。',
+  RECORD: 'この画面の表示は、最後に受け取った時点のもので、いまの状態とは限りません。',
+  NOT_LOADED: '読み込みは終わっていません。',
+  LOADING: '読み込んでいます…'
+};
+// A page opened by opened() has read two events (the asking echo and accepting); each event a case hands it after that
+// takes the next number. => the number the next event will carry, for the `seq` of a /mode 202 (§4).
+function numbered(p, already) {
+  const emit = p.emit;
+  let n = already;
+  p.emit = async (...events) => { n += events.length; await emit(...events); };
+  return { next: () => n + 1 };
+}
+// R12, adjusted for the control-state design (memo §8; C3, §5): a mode request Claude Code did not confirm is over for
+// the page too, and the page knows it from the console's own word: the session closes the request it named
+// (mode_request_closed, outcome unconfirmed) beside N12. The switch then shows the last reported mode, the mode note is
+// empty, and the next press asks for the mode the owner chose. A press here is a browser's click on the checkbox: it
+// flips the box, then change fires.
+// Before (R12, f88a1e1): the fixture answered /mode with 202 {accepted: true} and emitted accepting, then N12 and
+// mode_unconfirmed {target}; it asserted that the note was in view after the 202 (any words), then the switch at the
+// last reported mode, the note cleared, the badge unchanged, the switch enabled, no unknown-event line for
+// mode_unconfirmed, N12 in the log, and the next press posting the same mode. Now: the fixture is the memo's §4 (202
+// {sent, seq}; mode_request; mode_request_closed), the note after the 202 is §5's accepted sentence, the unknown-event
+// check is about mode_request and mode_request_closed, and the rest is asserted as before.
+await collected('R12, adjusted for the control-state design: after a request closes unconfirmed the switch shows the last reported mode, the mode note is empty, and the next press asks again for the mode the owner chose', async () => {
   const N12 = SAMPLES.find((s) => s.row === 'N12').text;
   const press = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
   const modePosts = (p) => p.requests.filter((r) => r.url === '/mode');
-  const unknownKind = (p) => p.$('log').all().filter((n) => n.textContent.includes('知らない種類の出来事'));
+  // The lines that say an event's kind is unknown, as text (a failure then prints lines, not elements).
+  const unknownKind = (p) => p.$('log').children.map((n) => n.textContent).filter((t) => t.includes('知らない種類の出来事'));
   for (const [what, reported, chose, target] of [['the owner asked for auto from the asking mode', 'default', 'auto', 'auto'],
                                                   ['the owner asked for the asking mode from auto', 'auto', 'ask', 'default']]) {
     const p = await opened(undefined, { confirm: true });
+    const seq = numbered(p, 2);
     if (reported !== 'default') await p.emit({ kind: 'mode', word: reported, asking: false, source: 'status' });
     const shows = reported !== 'default'; // the switch is on for a mode that does not ask
     assert.equal(p.$('auto-switch').checked, shows, `${what}: fixture: the switch shows the reported mode ${reported}`);
@@ -2246,30 +2387,29 @@ const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
     press(p);
     await sleep(10);
     assert.deepEqual(modePosts(p).map((r) => r.body), [{ mode: chose }], `${what}: fixture: the switch posts ${chose}`);
-    modePosts(p)[0].resolve({ accepted: true }, 202);
+    modePosts(p)[0].resolve({ sent: true, seq: seq.next() }, 202);
     await sleep(10);
-    assert.equal(p.$('mode-note').hidden, false, `${what}: fixture: the note says the switch was sent`);
-    // As the session emits them: refused while the request waits, then N12 and mode_unconfirmed when the answer fails.
-    await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-    await p.emit({ kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target });
+    assert.deepEqual([p.$('mode-note').textContent, p.$('mode-note').hidden], [CTL.NOTE_ACCEPTED, false],
+                     `${what}: the console took the press and its request is not read yet: the note says it was accepted`);
+    // As the session emits them: the request opened and messages refused while it waits, then N12 and the close when the answer fails.
+    await p.emit(...CE.asked('km-mode-2', target));
+    await p.emit(...CE.unconfirmed('km-mode-2', target, 'owner'));
     assert.equal(p.$('auto-switch').checked, shows, `${what}: the switch shows the last reported mode, ${reported}, again`);
-    assert.deepEqual([p.$('mode-note').textContent, p.$('mode-note').hidden], ['', true], `${what}: the mode note is cleared`);
+    assert.deepEqual([p.$('mode-note').textContent, p.$('mode-note').hidden], ['', true], `${what}: the mode note is empty`);
     assert.equal(p.$('mode-badge').textContent, badge, `${what}: the badge still shows the last reported mode`);
-    assert.equal(p.$('auto-switch').disabled, false, `${what}: a mode is known, so the switch can be pressed`);
-    assert.deepEqual(unknownKind(p), [], `${what}: mode_unconfirmed is an event the page knows`);
+    assert.equal(p.$('auto-switch').disabled, false, `${what}: a mode is known and nothing is pending, so the switch can be pressed`);
+    assert.deepEqual(unknownKind(p), [], `${what}: mode_request and mode_request_closed are events the page knows`);
     assert.ok(p.$('log').querySelectorAll('li.notice').some((li) => li.textContent.includes(N12)), `${what}: N12 is in the log`);
     press(p);
     await sleep(10);
     assert.deepEqual(modePosts(p).map((r) => r.body), [{ mode: chose }, { mode: chose }], `${what}: the next press asks for ${chose} again`);
   }
-  // The console's own first request fails: N12 and mode_unconfirmed come with no request of the page's; nothing breaks.
+  // The console's own first request fails: N12 and its close come with no request of the page's; nothing breaks.
   const first = await booted();
-  await first.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' },
-                   { kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target: 'default' });
-  assert.deepEqual(unknownKind(first), [], 'the first answer failed: mode_unconfirmed is an event the page knows');
+  await first.emit(...CE.start('km-mode-1'), ...CE.unconfirmed('km-mode-1', 'default', 'console'));
+  assert.deepEqual(unknownKind(first), [], 'the first answer failed: mode_request and mode_request_closed are events the page knows');
   assert.deepEqual([first.$('mode-badge').textContent, first.$('auto-switch').disabled], ['モード: 不明', true], 'no mode is known, and the switch stays off');
-  console.log('PASS: R12: after mode_unconfirmed the switch shows the last reported mode, the mode note is cleared, and the next press asks again for the mode the owner chose');
-}
+});
 
 // R12: nothing read is unknown, not none: the wait card says 「未確認」 until the first status answer, and so when the
 // session exchange fails (refused or unanswered) or there is no bootstrap to exchange, and no status is ever read.
@@ -2464,9 +2604,18 @@ const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
 }
 
 // R13: after the end, nothing but the end is said. Once the page has ended, a late 403 does not turn it into a revoked
-// page, and no late answer writes beside the end: the send's line and the mode note take only clearing. The page ends
-// here as R11 and R12 have it: the console said stopped, and a poll then failed.
-{
+// page, and no late answer writes beside the end. The page ends here as R11 and R12 have it: the console said stopped,
+// and a poll then failed.
+// Adjusted for the control-state design (memo §8; C4, §5): the words that must not appear after the end name the
+// sentences the page now says at a 202 (「中断を受け付けました」, 「切り替えを受け付けました」) in place of 「中断を送りました」 and
+// 「切り替えを送りました」, which the page no longer says anywhere, so that the list still checks something. And the mode note
+// is empty from the moment the console said it stopped, also with a /mode call in flight (§5, Mode note), so a late
+// answer finds nothing to clear.
+// Before (R13, b23fe78): the list named 「中断を送りました」 and 「切り替えを送りました」; with /mode in flight the note still said
+// 「…への切り替えを送っています…」 beside the end, and the case expected a late 403 to /mode, and only that answer, to clear it.
+// Now: the note is asserted empty at the end for every request, and every late answer, the 403 included, leaves the
+// whole view as it was.
+await collected('R13, adjusted for the control-state design: after the end, a late 403 to /stop leaves the gate and the connection line at the end, the mode note is empty at the end also with a /mode call in flight, and late answers to /interrupt, /message and /mode write nothing beside it', async () => {
   const endView = (p) => ({ conn: [p.$('conn').textContent, p.$('conn').className], gate: [p.$('gate').textContent, p.$('gate').hidden],
                             reason: [p.$('reason').textContent, p.$('reason').hidden], said: [p.$('send-msg').textContent, p.$('send-msg').hidden],
                             note: [p.$('mode-note').textContent, p.$('mode-note').hidden] });
@@ -2495,8 +2644,8 @@ const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
   const REQUESTS = [['/interrupt', (p) => p.$('interrupt').fire('click')],
                     ['/message', (p) => { p.$('message').value = 'a message in flight at the end'; p.$('send').fire('click'); }],
                     ['/mode', (p) => { p.$('auto-switch').checked = true; p.$('auto-switch').fire('change'); }]];
-  const LATE_WORDS = ['中断を送りました', '中断できませんでした', '中断の頼みがどうなったか分かりません', '返事がありませんでした', '送れませんでした',
-                      '会話が届いたかどうか分かりません', '切り替えを送りました', '切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', ...REVOKED];
+  const LATE_WORDS = ['中断を受け付けました', '中断できませんでした', '中断の頼みがどうなったか分かりません', '返事がありませんでした', '送れませんでした',
+                      '会話が届いたかどうか分かりません', '切り替えを受け付けました', '切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', ...REVOKED];
   for (const [url, start] of REQUESTS) {
     for (const [what, answerIt] of LATE) {
       const p = await opened(undefined, { confirm: true });
@@ -2506,16 +2655,14 @@ const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
       assert.equal(inFlight.length, 1, `${url}, ${what}: fixture: the request is in flight`);
       await endConsole(p, `${url}, ${what}: the console stopped while the request was in flight`);
       const before = endView(p);
+      assert.equal(before.note[0], '', `${url}, ${what}: the mode note is empty at the end`);
       answerIt(inFlight[0]);
       await sleep(20);
-      // A late 403 to /mode is the one late answer that clears: its handler clears the mode note, and clearing still works.
-      const expected = url === '/mode' && what === 'a late 403' ? { ...before, note: ['', true] } : before;
-      assert.deepEqual(endView(p), expected, `${url}, ${what} after the page ended writes nothing beside the end`);
+      assert.deepEqual(endView(p), before, `${url}, ${what} after the page ended writes nothing beside the end`);
       for (const words of LATE_WORDS) assert.ok(!saysInView(p, words), `${url}, ${what}: nothing in view says 「${words}」 beside 「${ENDED}」`);
     }
   }
-  console.log('PASS: R13: after the end, a late 403 to /stop leaves the gate and the connection line at the end, late answers to /interrupt, /message and /mode write nothing beside it, and clearing still works');
-}
+});
 
 // R13: a listing that was not read is unknown. An empty listing beside an error keeps what was listed, and the one chosen
 // stays chosen; with nothing listed before, the switcher says 「未確認」, never 「まだいません」. An empty listing read
@@ -2566,11 +2713,11 @@ const EXIT_SAID = { kind: 'accepting', value: false, reason: 'child_exited' };
 
 // R13, as amended (2026-11-26): the composer's reason while a mode is unconfirmed names what the page waits for. A first
 // draft of R13 used one sentence for every case; the R13 test author pinned it here, and it broke the pinned browser case
-// that names 「確認あり」 for the console's first request (memo §9.2). The three cases below replace that one and are written
-// from the amended bullet ("The composer's reason while a mode is unconfirmed names what the page waits for"), not from the
-// page. The first draft's claim about a refused message's line is not carried over: the amended bullet names the composer's
-// reason only. Where two of the bullet's cases hold at once (a switch the owner makes after mode_unconfirmed, before the
-// next report), the bullet does not say which sentence the composer gives, and nothing here pins it.
+// that names 「確認あり」 for the console's first request (memo §9.2). The three cases below replaced that one.
+// Adjusted for the control-state design (console_control_state_design_20261126.md v0.8, §8; C1, C3, §5): what is waited
+// for is read from the console's mode_request and mode_request_closed events and from nothing else, so each fixture
+// below emits them as §4 gives them, mode_unconfirmed is gone, and the sentences at rest are §5's. Each case says what
+// it asserted before.
 const R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、会話は送れません。';
 const R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
 const R13_RECHOOSE = 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
@@ -2579,29 +2726,35 @@ const composerReason = (p) => [p.$('reason').textContent, p.$('reason').hidden];
 // A press is a browser's click on the checkbox: it flips the box, then change fires.
 const pressSwitch = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
 const modePostsOf = (p) => p.requests.filter((r) => r.url === '/mode');
-// A page whose owner switched to auto and Claude Code confirmed it, as the session emits it: refused while the request
-// waits, then the echo and accepting.
+// A page whose owner switched to auto and Claude Code confirmed it, as the session emits it (§4): the 202 names the
+// request's opening, the request opens and messages wait, then the echo, the confirming close and accepting.
+// => the page and the numbering of its events.
 async function confirmedInAuto() {
   const p = await opened(undefined, { confirm: true });
+  const seq = numbered(p, 2);
   pressSwitch(p);
   await sleep(10);
   assert.deepEqual(modePostsOf(p).map((r) => r.body), [{ mode: 'auto' }], 'fixture: the switch asks for auto');
-  modePostsOf(p)[0].resolve({ accepted: true }, 202);
+  modePostsOf(p)[0].resolve({ sent: true, seq: seq.next() }, 202);
   await sleep(10);
-  await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-  await p.emit({ kind: 'mode', word: 'auto', asking: false, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
+  await p.emit(...CE.asked('km-mode-2', 'auto'));
+  await p.emit(...CE.confirmed('km-mode-2', 'auto', 'owner'));
   assert.deepEqual([p.$('mode-badge').textContent, p.$('auto-switch').checked, p.$('message').disabled], ['確認なし（auto）', true, false],
                    'fixture: auto is confirmed, the switch shows it, and the box is open');
-  return p;
+  return Object.assign(p, { seq });
 }
 
 // R13 as amended: the console's first request and an owner's switch back to asking keep 「「確認あり」になったと Claude Code が
-// 報告するまで、会話は送れません。」. A switch back from a mode that does not ask is confirmed only when the status line agrees after
-// the echo (the session waits for both), so the sentence stays until then.
-{
+// 報告するまで、会話は送れません。」 (§5: pending `default`, unchanged). A switch back from a mode that does not ask is confirmed
+// only when the status line agrees after the echo (the session waits for both), and its request stays open until then.
+// Before (R13, b23fe78): the fixtures emitted accepting alone (no request event) and answered /mode with 202
+// {accepted: true}; the assertions were the same sentence at the same five moments. Now: the same sentence at the same
+// moments, with the fixture as §4 gives it (the first request and the owner's request are opened by name, and the
+// status report closes the owner's as confirmed).
+await collected('R13 as amended, adjusted for the control-state design: the console\'s first request and an owner\'s switch back to asking, pending until the status line confirms it, keep 「「確認あり」になったと Claude Code が報告するまで、会話は送れません。」', async () => {
   // The console's first request: the child started, the console asked for the asking mode, and nothing is reported yet.
   const p = await booted();
-  await p.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+  await p.emit(...CE.start('km-mode-1'));
   assert.equal(p.$('mode-badge').textContent, 'モード: 不明', 'fixture: no mode is reported yet');
   assert.deepEqual(composerReason(p), [R13_ASKING, false], 'the console\'s first request: the composer says it waits for 「確認あり」, in view');
 
@@ -2611,129 +2764,1487 @@ async function confirmedInAuto() {
   await sleep(10);
   const back = modePostsOf(q)[1];
   assert.deepEqual(back && back.body, { mode: 'ask' }, 'fixture: the switch asks for the asking mode');
-  await q.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-  assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, refused before the console answered: it waits for 「確認あり」, in view');
-  back.resolve({ accepted: true }, 202);
+  const opening = q.seq.next();
+  await q.emit(...CE.asked('km-mode-3', 'default'));
+  assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, its request read before the console answered: it waits for 「確認あり」, in view');
+  back.resolve({ sent: true, seq: opening }, 202);
   await sleep(10);
   assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, after the console answered 202: the same');
-  await q.emit({ kind: 'mode', word: 'default', asking: true, source: 'echo' });
+  await q.emit(CE.mode('default', 'echo'));
   assert.deepEqual(composerReason(q), [R13_ASKING, false], 'the owner\'s switch back to asking, after the echo while the status line is awaited: the same');
-  await q.emit({ kind: 'mode', word: 'default', asking: true, source: 'status' }, { kind: 'accepting', value: true, reason: null });
+  await q.emit(...CE.confirmed('km-mode-3', 'default', 'owner', 'status'));
   assert.deepEqual(composerReason(q), ['', true], 'once the status line confirms the asking mode, the composer says nothing');
-  console.log('PASS: R13 as amended: the console\'s first request and an owner\'s switch back to asking, until the status line confirms it, keep 「「確認あり」になったと Claude Code が報告するまで、会話は送れません。」');
-}
+});
 
 // R13 as amended: while the owner's switch to auto is pending the composer says 「確認なし（auto）への切り替えを Claude Code が
-// 確かめるまで、会話は送れません。」, whether the session's refusal reaches the page before or after the console's 202, and it names
-// no asking mode. Claude Code's echo of auto ends the switch, and the composer then says nothing.
-{
-  for (const [what, refusedFirst] of [['refused before the console answered', true], ['refused after the console answered 202', false]]) {
+// 確かめるまで、会話は送れません。」, whether the request's opening reaches the page before or after the console's 202, and it
+// names no asking mode. The request's confirming close ends the wait, and the composer then says nothing.
+// Before (R13, b23fe78): the page took the wait for auto from its own press (accepting alone was emitted, no request
+// event), and Claude Code's echo of auto ended it. Now (C1, §6 first row): the wait is the open mode_request the events
+// show; a `mode` report of auto that arrives while it is open, from the status line or as the echo, does not end it;
+// only its mode_request_closed does.
+await collected('R13 as amended, adjusted for the control-state design: while the owner\'s request for auto is open the composer says 「確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。」, before or after the console\'s 202 and through reports of auto, until the request closes', async () => {
+  for (const [what, openedFirst] of [['its opening read before the console answered', true], ['its opening read after the console answered 202', false]]) {
     const p = await opened(undefined, { confirm: true });
+    const seq = numbered(p, 2);
     pressSwitch(p);
     await sleep(10);
     const posted = modePostsOf(p);
     assert.deepEqual(posted.map((r) => r.body), [{ mode: 'auto' }], `${what}: fixture: the switch asks for auto`);
-    if (refusedFirst) {
-      await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    const opening = seq.next();
+    if (openedFirst) {
+      await p.emit(...CE.asked('km-mode-2', 'auto'));
       assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: before the console answered, the composer says it waits for Claude Code to confirm auto, in view`);
     }
-    posted[0].resolve({ accepted: true }, 202);
+    posted[0].resolve({ sent: true, seq: opening }, 202);
     await sleep(10);
-    if (!refusedFirst) await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    if (!openedFirst) await p.emit(...CE.asked('km-mode-2', 'auto'));
     assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: after the console answered 202, the composer says it waits for Claude Code to confirm auto, in view`);
     assert.doesNotMatch(p.$('reason').textContent, /確認あり/, `${what}: and names no asking mode`);
-    await p.emit({ kind: 'notice', text: 'Claude Code: an unrelated notice' }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-    assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: other events leave it while the switch is pending`);
-    await p.emit({ kind: 'mode', word: 'auto', asking: false, source: 'echo' }, { kind: 'accepting', value: true, reason: null });
-    assert.deepEqual(composerReason(p), ['', true], `${what}: once the echo confirms auto, the composer says nothing`);
+    await p.emit({ kind: 'notice', text: 'Claude Code: an unrelated notice' });
+    assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: other events leave it while the request is open`);
+    await p.emit(CE.mode('auto', 'status'));
+    assert.deepEqual(composerReason(p), [R13_AUTO, false], `${what}: a status report of auto does not end the wait: the request is still open`);
+    assert.equal(p.$('message').disabled, true, `${what}: and nothing can be sent`);
+    await p.emit(...CE.confirmed('km-mode-2', 'auto', 'owner'));
+    assert.deepEqual(composerReason(p), ['', true], `${what}: once the request closes as confirmed and the console accepts messages, the composer says nothing`);
   }
-  console.log('PASS: R13 as amended: while the owner\'s switch to auto is pending the composer says 「確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。」, before or after the console\'s 202, and names no asking mode');
-}
+});
 
-// R13 as amended: after mode_unconfirmed, until the next mode report, the composer says 「モードが確かめられるまで、会話は送れません
-// （スイッチで選び直せます）。」 where a mode is known, and 「モードが確かめられるまで、会話は送れません（スイッチが押せないので、
-// コンソールを止めて起動し直してください）。」 where none is known yet, so the switch cannot be pressed. The session emits N12 and
-// mode_unconfirmed when Claude Code's answer does not confirm a request, and goes on refusing messages as mode_unconfirmed.
-// Other events leave the sentence; the next mode report, from whichever source it comes, clears it.
-{
-  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
-  const DOUBT = 'モードが確かめられるまで'; // the start both of the sentences after mode_unconfirmed share
-  const unconfirmed = (target) => [{ kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target }];
-  const others = [{ kind: 'notice', text: 'Claude Code: an unrelated notice' }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' }];
+// R13 as amended, the rest sentences: after a request closed without confirmation, with none open, the console asks for
+// nothing, and the composer says what the owner can do (§5, Composer reason): 「モードが確かめられるまで、会話は送れません
+// （スイッチで選び直せます）。」 where the last report is not the asking word; 「モードが確かめられるまで、会話は送れません。スイッチで
+// 選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。」 where it is; and
+// 「…（スイッチが押せないので、コンソールを止めて起動し直してください）。」 where no mode is known. Other events leave the sentence; a
+// later mode report changes it only as far as it changes the last report.
+// Before (R13, b23fe78): after mode_unconfirmed the composer said the choose-again sentence wherever a mode was known,
+// the asking word included, and the restart sentence where none was; the next mode report, from any source, cleared it.
+// Now: the sentence follows the last report as above (a switch to auto refused from the asking mode gets the "only auto"
+// sentence, where it got the choose-again one), and a mode report does not end rest: it moves the sentence to the one
+// for the word reported.
+await collected('R13 as amended, adjusted for the control-state design: at rest after a request closed unconfirmed the composer says what the switch can do by the last report (choose again, only auto, or stop and restart), other events leave it, and a later report moves it only to the sentence for the word reported', async () => {
+  const others = [{ kind: 'notice', text: 'Claude Code: an unrelated notice' }];
   for (const [source, how] of [['the status line', 'status'], ['an echo', 'echo'], ['an init line', 'init']]) {
     // A mode known: the owner's switch to auto from the asking mode, or back to asking from auto, which Claude Code's answer
     // does not confirm.
-    for (const [what, start, target, reported] of [['a switch to auto', () => opened(undefined, { confirm: true }), 'auto', 'default'],
-                                                     ['a switch back to asking', confirmedInAuto, 'default', 'auto']]) {
+    for (const [what, start, target, reported, says] of [['a switch to auto', async () => { const p = await opened(undefined, { confirm: true }); return Object.assign(p, { seq: numbered(p, 2) }); }, 'auto', 'default', CTL.ONLY_AUTO],
+                                                           ['a switch back to asking', confirmedInAuto, 'default', 'auto', R13_RECHOOSE]]) {
       const p = await start();
       pressSwitch(p);
       await sleep(10);
       const posted = modePostsOf(p).slice(-1)[0];
       assert.deepEqual(posted.body, { mode: target === 'auto' ? 'auto' : 'ask' }, `${what}: fixture: the switch is posted`);
-      posted.resolve({ accepted: true }, 202);
+      posted.resolve({ sent: true, seq: p.seq.next() }, 202);
       await sleep(10);
-      await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-      await p.emit(...unconfirmed(target));
-      const label = `${what}, then mode_unconfirmed, with ${reported} reported`;
+      await p.emit(...CE.asked('km-mode-9', target));
+      await p.emit(...CE.unconfirmed('km-mode-9', target, 'owner'));
+      const label = `${what}, closed unconfirmed, with ${reported} reported`;
       assert.deepEqual([p.$('mode-badge').textContent.includes(`（${reported}）`), p.$('auto-switch').disabled], [true, false],
                        `${label}: fixture: a mode is known, and the switch can be pressed`);
-      assert.deepEqual(composerReason(p), [R13_RECHOOSE, false], `${label}: the composer says the switch can choose again, in view`);
+      assert.deepEqual(composerReason(p), [says, false], `${label}: the composer says what the switch can do, in view`);
       await p.emit(...others);
-      assert.deepEqual(composerReason(p), [R13_RECHOOSE, false], `${label}: other events leave it`);
-      await p.emit({ kind: 'mode', word: reported, asking: reported === 'default', source: how });
-      assert.ok(!p.$('reason').textContent.includes(DOUBT), `${label}: the next mode report, from ${source}, clears it (${p.$('reason').textContent})`);
+      assert.deepEqual(composerReason(p), [says, false], `${label}: other events leave it`);
+      await p.emit(CE.mode(reported, how));
+      assert.deepEqual(composerReason(p), [says, false], `${label}: a report of the same word from ${source} leaves it: the console still asks for nothing`);
+      const other = reported === 'default' ? 'auto' : 'default';
+      await p.emit(CE.mode(other, how));
+      assert.deepEqual(composerReason(p), [other === 'default' ? CTL.ONLY_AUTO : R13_RECHOOSE, false],
+                       `${label}: a report of ${other} from ${source} moves it to the sentence for that word`);
     }
     // None known: the console's own first request, which Claude Code's answer does not confirm.
     const q = await booted();
-    await q.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-    await q.emit(...unconfirmed('default'));
-    const label = 'the console\'s first request, then mode_unconfirmed, with no mode known';
+    await q.emit(...CE.start('km-mode-1'));
+    await q.emit(...CE.unconfirmed('km-mode-1', 'default', 'console'));
+    const label = 'the console\'s first request, closed unconfirmed, with no mode known';
     assert.deepEqual([q.$('mode-badge').textContent, q.$('auto-switch').disabled], ['モード: 不明', true], `${label}: fixture: the switch cannot be pressed`);
     assert.deepEqual(composerReason(q), [R13_RESTART, false], `${label}: the composer says to stop the console and start it again, in view`);
     await q.emit(...others);
     assert.deepEqual(composerReason(q), [R13_RESTART, false], `${label}: other events leave it`);
-    await q.emit({ kind: 'mode', word: 'default', asking: true, source: how });
-    assert.ok(!q.$('reason').textContent.includes(DOUBT), `${label}: the next mode report, from ${source}, clears it (${q.$('reason').textContent})`);
+    await q.emit(CE.mode('default', how));
+    assert.deepEqual(composerReason(q), [CTL.ONLY_AUTO, false], `${label}: a report of the asking word from ${source} makes a mode known, and the sentence is the one for it`);
   }
-  console.log('PASS: R13 as amended: after mode_unconfirmed, until the next mode report, the composer says the switch can choose again where a mode is known and to stop and restart the console where none is, and the next report from the status line, an echo or an init line clears it');
-}
+});
 
-// R13: an unconfirmed switch is said beside the last report. After mode_unconfirmed the mode detail adds
+// R13: an unconfirmed switch is said beside the last report. From a close with outcome unconfirmed the mode detail adds
 // 「この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。」 after the last report, and keeps it until the next mode
-// report, from whichever source it comes.
-{
+// report, from whichever source it comes (§5, Mode detail's doubt sentence).
+// Before (R13, b23fe78): the sentence was added at mode_unconfirmed {target}, with /mode answered 202 {accepted: true}
+// and no request event. Now: it is added at mode_request_closed with outcome unconfirmed; the assertions are the same.
+await collected('R13, adjusted for the control-state design: from a close with outcome unconfirmed the mode detail adds R13\'s sentence after the last report, keeps it through other events and another press, and drops it at the next mode report from the status line, an echo or an init line', async () => {
   const ADDS = 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。';
-  const N12 = SAMPLES.find((s) => s.row === 'N12').text;
   const press = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
   const detail = (p) => p.$('mode-detail').textContent;
   for (const [what, report] of [['the status line', { kind: 'mode', word: 'default', asking: true, source: 'status' }],
                                 ['an echo', { kind: 'mode', word: 'auto', asking: false, source: 'echo' }],
                                 ['an init line', { kind: 'mode', word: 'default', asking: true, source: 'init' }]]) {
     const p = await opened(undefined, { confirm: true });
+    const seq = numbered(p, 2);
     const before = detail(p);
     assert.ok(before.includes('「default」') && !before.includes(ADDS), `${what}: fixture: the detail names the last report and adds nothing (${before})`);
     press(p);
     await sleep(10);
-    p.requests.filter((r) => r.url === '/mode')[0].resolve({ accepted: true }, 202);
+    p.requests.filter((r) => r.url === '/mode')[0].resolve({ sent: true, seq: seq.next() }, 202);
     await sleep(10);
-    await p.emit({ kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
-    assert.ok(!detail(p).includes(ADDS), `${what}: nothing is added while the request waits (${detail(p)})`);
-    await p.emit({ kind: 'notice', text: N12 }, { kind: 'mode_unconfirmed', target: 'auto' });
+    await p.emit(...CE.asked('km-mode-2', 'auto'));
+    assert.ok(!detail(p).includes(ADDS), `${what}: nothing is added while the request is open (${detail(p)})`);
+    await p.emit(...CE.unconfirmed('km-mode-2', 'auto', 'owner'));
     const doubted = detail(p);
-    assert.ok(doubted.startsWith(before), `${what}: after mode_unconfirmed the last report is still said (${doubted})`);
+    assert.ok(doubted.startsWith(before), `${what}: after the close the last report is still said (${doubted})`);
     assert.ok(doubted.endsWith(ADDS), `${what}: and R13's sentence is added after it (${doubted})`);
     // Until the next mode report: other events and another press leave it.
-    await p.emit({ kind: 'notice', text: 'Claude Code: an unrelated notice' }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' });
+    await p.emit({ kind: 'notice', text: 'Claude Code: an unrelated notice' });
     press(p);
     await sleep(10);
     const second = p.requests.filter((r) => r.url === '/mode');
     assert.equal(second.length, 2, `${what}: fixture: the next press asks again`);
-    second[1].resolve({ accepted: true }, 202);
+    second[1].resolve({ sent: true, seq: seq.next() }, 202);
     await sleep(10);
+    await p.emit(...CE.asked('km-mode-3', 'auto', false));
     assert.ok(detail(p).endsWith(ADDS), `${what}: other events and another press leave the sentence (${detail(p)})`);
     await p.emit(report);
     assert.ok(!detail(p).includes(ADDS), `${what}: the next mode report removes it (${detail(p)})`);
     assert.ok(detail(p).includes(`「${report.word}」`), `${what}: and the detail names that report (${detail(p)})`);
   }
-  console.log('PASS: R13: after mode_unconfirmed the mode detail adds R13\'s sentence after the last report, keeps it through other events and another press, and drops it at the next mode report from the status line, an echo or an init line');
+});
+
+// ===========================================================================
+// Control state: the new cases (design log/kairomone_garden_20261123/console_control_state_design_20261126.md, v0.8,
+// frozen 2026-11-28). Scope: §5 (every row, the state block, the closing and its table), C1, C4, C5, and §7's Replay,
+// Sentences, Orders and Closing, as far as the page goes. Written from the memo by a context that had seen no
+// implementation of it. The permission answer's new sentence (§5's last row) is not asserted anywhere here: that row is
+// not implemented until the operator says so (§8).
+//
+// Each case is run through `collected` (above), so a run names every case that fails. What is asserted is what an owner
+// can observe: text, the title, whether a control is checked, disabled or hidden, class names, input values.
+
+// A page for these cases: its timers are listed (so a case can run or drop them), the confirm dialogs are accepted, and
+// every event it is handed is kept in p.read, in order, so a case knows the number an event carries (its place in
+// p.read) and what the page has read. options.status false: the first status read is left unanswered. The mode note,
+// the send message and the gate are the markup's own elements, so that they start hidden as they do in a browser.
+async function ctlPage(options = {}) {
+  const p = page({ timers: true, confirm: true, ...options, graft: ['mode-note', 'send-msg', 'gate', ...(options.graft || [])] });
+  ctlPages.push(p);
+  await sleep(8);
+  p.statusDone = 0;
+  if (options.status !== false && statusRequests(p).length) {
+    statusRequests(p)[0].resolve(options.answer || fixture('momo', 'Momo', '1'.repeat(64)));
+    p.statusDone = 1;
+    await sleep(8);
+    // The drawing history the first status asks for is answered too, so no read stays in flight.
+    for (const r of historyRequests(p)) r.resolve(drawings('momo'));
+    await sleep(4);
+  }
+  const emit = p.emit;
+  p.read = [];
+  p.emit = async (...events) => { p.read.push(...events); await emit(...events); };
+  return p;
+}
+// The status reads the page has scheduled or sent are made and answered, so none stays in flight. (The page schedules
+// a status read within a second; longer timers are left to run at their time.)
+async function ctlSettleStatus(p, payload = fixture('momo', 'Momo', '1'.repeat(64))) {
+  for (let i = 0; i < 3; i += 1) {
+    p.runTimers(1000);
+    await sleep(8);
+    const open = statusRequests(p).slice(p.statusDone);
+    if (!open.length) return;
+    for (const r of open) r.resolve(payload);
+    p.statusDone += open.length;
+    await sleep(8);
+  }
+}
+// A page of a console that started, asked for the asking mode and had it confirmed (three changes of the session have
+// ended: start!, Claude Code's answer). Messages are accepted, `default` is reported, nothing is pending.
+const CTL_LIVE = [...CE.start('km-mode-1'), ...CE.confirmed('km-mode-1', 'default', 'console')];
+async function ctlLive(options = {}) {
+  const p = await ctlPage(options);
+  await p.emit(...CTL_LIVE);
+  await ctlSettleStatus(p);
+  assert.deepEqual([p.$('message').disabled, p.$('mode-badge').textContent], [false, '確認あり（default）'], 'fixture: the box is open and the asking mode is reported');
+  return p;
+}
+const ctlModePosts = (p) => p.requests.filter((r) => r.url === '/mode');
+const ctlPostsTo = (p, url) => p.requests.filter((r) => r.url === url);
+// The owner presses the switch (a browser's click: the box flips, then change fires). => the page's POST /mode and
+// what the test knows of the call (C1: what was pressed, that it is in flight, what the answer was).
+async function ctlPress(p) {
+  const box = p.$('auto-switch'), before = ctlModePosts(p).length;
+  box.checked = !box.checked;
+  const call = { target: box.checked ? 'auto' : 'ask', state: 'flight', since: p.read.length };
+  box.fire('change');
+  await sleep(10);
+  assert.equal(ctlModePosts(p).length, before + 1, 'fixture: the press posts a mode');
+  call.post = ctlModePosts(p)[before];
+  assert.deepEqual(call.post.body, { mode: call.target }, 'fixture: for the mode the switch now shows');
+  return call;
+}
+// The console's answer to a press, each as §4 and §5 name it. 202 with the number of the mode_request this call opened;
+// a refusal (409), an unknown outcome (500), no answer.
+async function ctlAnswer(call, how, n) {
+  if (how === '202') { call.post.resolve({ sent: true, seq: n }, 202); Object.assign(call, { state: 'accepted', n }); }
+  else if (how === 'refused') { call.post.resolve({ error: 'refused', reason: 'mode_change_pending' }, 409); Object.assign(call, { state: 'said', text: CTL.NOTE_PENDING_409 }); }
+  else if (how === '500') { call.post.resolve({ error: 'internal' }, 500); Object.assign(call, { state: 'said', text: CTL.NOTE_500 }); }
+  else if (how === 'none') { call.post.reject(); Object.assign(call, { state: 'said', text: CTL.NOTE_NO_ANSWER }); }
+  else throw new Error(`fixture: no such answer: ${how}`);
+  await sleep(10);
+}
+
+// What §5 gives a live page (one that has a session, has not ended and has read its first status), as a function of
+// the events it has read (C1) and of its own /mode call: the state block, then the table's rows for the switch, the
+// composer reason, the mode note and the mode detail's doubt sentence. `known`: the stop or the exit taken from an
+// answer before the event (C1, C5). This is the memo's table written out once, so that the cases that walk many
+// prefixes and orders can hold every intermediate display to it; the Sentences case below asserts each named state
+// with the sentence written beside it, and holds this function to the same.
+const MODE_EVENTS = ['mode_request', 'mode_request_closed', 'mode'];
+function ctlExpected(events, call = null, known = {}) {
+  let stopSaid = known.stop === true, exited = known.exit === true, accepting = null, word = null, lastClose = null, anyRequest = false, doubt = false;
+  const open = new Map();
+  for (const e of events) {
+    if (e.kind === 'accepting') { accepting = e; if (e.value !== true && e.reason === 'stopped') stopSaid = true; }
+    else if (e.kind === 'child_exited') exited = true;
+    else if (e.kind === 'mode') { word = e.word; doubt = false; }
+    else if (e.kind === 'mode_request') { anyRequest = true; open.set(e.request, e); }
+    else if (e.kind === 'mode_request_closed') { open.delete(e.request); lastClose = e; if (e.outcome === 'unconfirmed') doubt = true; }
+  }
+  // pending: a mode_request with no mode_request_closed, the console has not said it stopped, the child has not exited.
+  const pending = !stopSaid && !exited && open.size ? [...open.values()].slice(-1)[0] : null;
+  // own call: from the POST until it has settled (a refusal, an unknown outcome, nothing, or 202 and read up to its number).
+  const usable = call && call.state === 'accepted' && Number.isSafeInteger(call.n) && call.n > 0;
+  const accepted = usable && events.length < call.n;
+  const unsettled = !!call && (call.state === 'flight' || accepted);
+  const want = {};
+  want.switchOn = unsettled ? call.target === 'auto' : pending && pending.by === 'owner' ? pending.target === 'auto' : word !== null && word !== 'default';
+  want.switchOff = !(word !== null && !exited && !stopSaid && !pending && !unsettled);
+  const capped = accepting && accepting.value !== true && accepting.reason === 'memory_cap';
+  let reason;
+  if (stopSaid) reason = exited ? CTL.EXITED : CTL.STOPPED;
+  else if (exited) reason = CTL.EXITED;
+  else if (capped) reason = CTL.MEMORY_CAP;
+  else if (pending) reason = pending.target === 'auto' ? CTL.AUTO : CTL.ASKING;
+  else if (!accepting) reason = CTL.CONNECTING;
+  else if (accepting.value === true) reason = '';
+  else if (accepting.reason === 'turn_in_progress') reason = CTL.TURN;
+  else if (accepting.reason !== 'mode_unconfirmed') throw new Error(`fixture: no sentence written here for accepting ${accepting.reason}`);
+  else if (lastClose && lastClose.outcome === 'confirmed') reason = CTL.NEXT;
+  else if (!anyRequest) reason = CTL.ASKING;
+  else reason = unsettled ? CTL.REST_BARE : word === null ? CTL.RESTART : word === 'default' ? CTL.ONLY_AUTO : CTL.RECHOOSE;
+  want.reason = [reason, reason === ''];
+  // "The send is off": held here to the Send button, the memo's word; the message box beside it is asserted only
+  // where the memo says "as today" (after the child's exit).
+  const open_ = !stopSaid && !exited && !pending && !!accepting && accepting.value === true;
+  want.sendOff = !open_;
+  let note = '';
+  if (stopSaid) note = '';
+  else if (pending) note = pending.by === 'owner' ? CTL.NOTE_ACCEPTED : CTL.NOTE_CONSOLE;
+  else if (call && call.state === 'flight') note = CTL.NOTE_SENDING[call.target];
+  else if (accepted) note = CTL.NOTE_ACCEPTED;
+  else if (call && call.state === 'said' && !events.slice(call.since).some((e) => MODE_EVENTS.includes(e.kind))) note = call.text;
+  want.note = [note, note === ''];
+  want.badge = word === null ? ['モード: 不明', 'mode-badge unknown'] : word === 'default' ? ['確認あり（default）', 'mode-badge asking'] : [`確認なし（${word}）`, 'mode-badge not-asking'];
+  want.doubt = doubt;
+  return want;
+}
+// The same surfaces, as the page shows them.
+const ctlShown = (p) => ({
+  switchOn: p.$('auto-switch').checked, switchOff: p.$('auto-switch').disabled,
+  reason: [p.$('reason').textContent, p.$('reason').hidden], sendOff: p.$('send').disabled,
+  note: [p.$('mode-note').textContent, p.$('mode-note').hidden],
+  badge: [p.$('mode-badge').textContent, p.$('mode-badge').className],
+  doubt: p.$('mode-detail').textContent.includes(CTL.DOUBT), detail: p.$('mode-detail').textContent
+});
+const CTL_SURFACE = { switchOn: 'the switch position (on)', switchOff: 'the switch off (disabled)', reason: 'the composer reason [text, hidden]',
+                      sendOff: 'Send off (disabled)', note: 'the mode note [text, hidden]', badge: 'the badge', doubt: 'the doubt sentence in the mode detail' };
+function ctlHolds(p, what, call = null, known = {}, keys = Object.keys(CTL_SURFACE)) {
+  const shown = ctlShown(p), want = ctlExpected(p.read, call, known);
+  for (const key of keys) {
+    assert.deepEqual(shown[key], want[key], `${what}: ${CTL_SURFACE[key]}: the page shows ${JSON.stringify(shown[key])}, §5 gives ${JSON.stringify(want[key])}`);
+  }
+}
+function ctlSame(a, b, what, keys) {
+  const one = ctlShown(a), other = ctlShown(b);
+  for (const key of keys) assert.deepEqual(one[key], other[key], `${what}: ${key}: ${JSON.stringify(one[key])} on the page that lived through the events, ${JSON.stringify(other[key])} on the page that replayed them`);
+}
+
+// --- §7 Replay (C1, C5) -----------------------------------------------------
+
+// Event logs as the session writes them, change by change. They include each outcome (confirmed, unconfirmed,
+// other_word, child_exited), a request by the console (its first, and one after a mismatch), the start, a child exit
+// and a stop.
+const CTL_MISMATCH = [CE.mode('auto', 'status'), { kind: 'mode_mismatch', expected: 'default', reported: 'auto' }, CE.request('km-mode-2', 'default', 'console'),
+                      CE.accepting('mode_unconfirmed')];
+const CTL_LOGS = [
+  ['each request confirmed, a switch back to asking, then the console stops', [
+    CE.start('km-mode-1'), CE.confirmed('km-mode-1', 'default', 'console'),
+    CE.asked('km-mode-2', 'auto'), CE.confirmed('km-mode-2', 'auto', 'owner'),
+    CE.asked('km-mode-3', 'default'), [CE.mode('default', 'echo')], CE.confirmed('km-mode-3', 'default', 'owner', 'status'),
+    CE.stop()]],
+  ['the first request unconfirmed (no mode known), then the child exits', [
+    CE.start('km-mode-1'), CE.unconfirmed('km-mode-1', 'default', 'console'), CE.exit()]],
+  ['an owner\'s request answered with another word, the next unconfirmed, the next open when the child exits, then the console stops', [
+    CE.start('km-mode-1'), CE.confirmed('km-mode-1', 'default', 'console'),
+    CE.asked('km-mode-2', 'auto'), CE.otherWord('km-mode-2', 'auto', 'owner', 'plan'),
+    CE.asked('km-mode-3', 'default', false), CE.unconfirmed('km-mode-3', 'default', 'owner'),
+    CE.asked('km-mode-4', 'default', false), CE.exit(['km-mode-4', 'default', 'owner']), CE.stop()]],
+  ['an owner\'s request for auto closed unconfirmed from the asking mode, then a report of the asking word', [
+    CE.start('km-mode-1'), CE.confirmed('km-mode-1', 'default', 'console'),
+    CE.asked('km-mode-2', 'auto'), CE.unconfirmed('km-mode-2', 'auto', 'owner'), [CE.mode('default', 'status')]]],
+  ['a mismatch makes the console ask for the asking mode by itself, confirmed by the echo and then the status line', [
+    CE.start('km-mode-1'), CE.confirmed('km-mode-1', 'default', 'console'),
+    CTL_MISMATCH, [CE.mode('default', 'echo')], CE.confirmed('km-mode-2', 'default', 'console', 'status')]],
+  ['the console stops while its first request is open, and the child it ended then exits', [
+    CE.start('km-mode-1'), CE.stop(), CE.exit(['km-mode-1', 'default', 'console'], false)]]
+];
+
+await collected('control state, Replay: for every prefix of a recorded log that ends where a change of the session ended, a fresh page that replays the prefix shows the same switch, composer reason, mode note, mode detail and badge as the page that received the events one by one, and both show what §5 gives for those events', async () => {
+  const KEYS = ['switchOn', 'switchOff', 'reason', 'note', 'detail', 'badge'];
+  for (const [name, changes] of CTL_LOGS) {
+    const lived = await ctlPage();
+    for (let k = 0; k < changes.length; k += 1) {
+      for (const event of changes[k]) await lived.emit(event); // one by one: a poll per event
+      const what = `${name}, after change ${k + 1} of ${changes.length}`;
+      const replayed = await ctlPage();
+      await replayed.emit(...changes.slice(0, k + 1).flat()); // the whole prefix in one poll, as a reload reads it
+      ctlSame(lived, replayed, what, KEYS);
+      ctlHolds(lived, `${what}, the page that lived through it`);
+      ctlHolds(replayed, `${what}, the page that replayed it`);
+    }
+  }
+});
+
+await collected('control state, Replay: a page that pressed the switch along the way, its calls settled, shows the same switch position and enabled state, composer reason, mode detail and badge as a fresh page that replays the events and never pressed', async () => {
+  const KEYS = ['switchOn', 'switchOff', 'reason', 'detail', 'badge'];
+  // One owner request per row, each made by this page's press: the answer's kind, when the 202 arrives (before or
+  // after the request's opening is read), and the changes that follow the opening.
+  const ROWS = [
+    ['confirmed, the 202 before its events', 'before', (r) => [CE.confirmed(r, 'auto', 'owner')]],
+    ['confirmed, the 202 after its events', 'after', (r) => [CE.confirmed(r, 'auto', 'owner')]],
+    ['unconfirmed, the 202 before its events', 'before', (r) => [CE.unconfirmed(r, 'auto', 'owner')]],
+    ['unconfirmed, the 202 after the request closed', 'last', (r) => [CE.unconfirmed(r, 'auto', 'owner')]],
+    ['another word, the 202 after its events', 'after', (r) => [CE.otherWord(r, 'auto', 'owner', 'plan')]],
+    ['the child exits while the request is open', 'before', (r) => [CE.exit([r, 'auto', 'owner'])]]
+  ];
+  for (const [name, when, rest] of ROWS) {
+    const lived = await ctlLive();
+    const call = await ctlPress(lived);
+    const opening = lived.read.length + 1; // the number of the mode_request this call opens
+    const changes = [CE.asked('km-mode-2', 'auto'), ...rest('km-mode-2')];
+    if (when === 'before') await ctlAnswer(call, '202', opening);
+    for (let k = 0; k < changes.length; k += 1) {
+      for (const event of changes[k]) await lived.emit(event);
+      if (when === 'after' && k === 0) await ctlAnswer(call, '202', opening);
+      if (when === 'last' && k === changes.length - 1) await ctlAnswer(call, '202', opening);
+      if (call.state === 'flight') continue; // compared once the page's calls have settled
+      const what = `${name}, after change ${k + 1} of ${changes.length} that followed the press`;
+      const replayed = await ctlPage();
+      await replayed.emit(...lived.read);
+      ctlSame(lived, replayed, what, KEYS);
+      ctlHolds(lived, `${what}, the page that pressed`, call);
+    }
+  }
+});
+
+await collected('control state, Replay: where an answer told the page the stop or the exit before its event, the page shows, once that event is read, what a fresh page that replays the events shows', async () => {
+  const KEYS = ['switchOn', 'switchOff', 'reason', 'sendOff', 'note', 'detail', 'badge'];
+  const TOLD = [
+    ['the stop, from the 202 to this page\'s stop', async (p) => { p.$('stop').fire('click'); await sleep(10); ctlPostsTo(p, '/stop')[0].resolve({ stopping: true }, 202); await sleep(10); },
+     CE.stop(), CTL.STOPPED],
+    ['the stop, from an interrupt refused as stopped', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt')[0].resolve({ error: 'refused', reason: 'stopped' }, 409); await sleep(10); },
+     CE.stop(), CTL.STOPPED],
+    ['the exit, from an interrupt refused as child_exited', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt')[0].resolve({ error: 'refused', reason: 'child_exited' }, 409); await sleep(10); },
+     CE.exit(), CTL.EXITED]
+  ];
+  for (const [what, tell, change, says] of TOLD) {
+    const lived = await ctlLive();
+    await tell(lived);
+    assert.deepEqual(ctlShown(lived).reason, [says, false], `${what}: the page says it before the event`);
+    const told = ctlShown(lived);
+    for (const event of change) await lived.emit(event);
+    for (const key of KEYS) assert.deepEqual(ctlShown(lived)[key], told[key], `${what}: ${key} is the same once the event that says the same is read`);
+    const replayed = await ctlPage();
+    await replayed.emit(...lived.read);
+    ctlSame(lived, replayed, `${what}, the prefix that contains the event`, KEYS);
+    assert.deepEqual([lived.$('interrupt').disabled, lived.$('stop').disabled], [replayed.$('interrupt').disabled, replayed.$('stop').disabled],
+                     `${what}: the interrupt and the stop are off or on alike on both pages`);
+  }
+});
+
+await collected('control state, Replay (C5): what was read before child_started stands: a mode reported and a request opened by a line of the child read before it, and the child\'s exit read before it, are not undone by it', async () => {
+  // A line of the child handled before start!: an init report makes the console ask for the asking mode (the mismatch
+  // path), and start! then opens no second request over that one (C3).
+  const LINE_FIRST = [
+    [CE.mode('default', 'init'), { kind: 'mode_mismatch', expected: null, reported: 'default' }, CE.request('km-mode-1', 'default', 'console')],
+    [CE.started(), CE.accepting('mode_unconfirmed')],
+    CE.confirmed('km-mode-1', 'default', 'console')
+  ];
+  const a = await ctlPage();
+  await a.emit(...LINE_FIRST[0]);
+  assert.deepEqual(ctlShown(a).badge, ['確認あり（default）', 'mode-badge asking'], 'fixture: the mode is reported before child_started');
+  for (const event of LINE_FIRST[1]) await a.emit(event);
+  assert.deepEqual(ctlShown(a).badge, ['確認あり（default）', 'mode-badge asking'], 'child_started read after a mode report: the badge still shows the mode reported');
+  assert.ok(a.$('mode-detail').textContent.includes('「default」'), `and the mode detail still names it (${a.$('mode-detail').textContent})`);
+  ctlHolds(a, 'child_started read after a request was opened: the request is still pending (the console asks for the asking mode)');
+  assert.deepEqual(ctlShown(a).note, [CTL.NOTE_CONSOLE, false], 'and the mode note still says the console asks');
+  const a2 = await ctlPage();
+  await a2.emit(...LINE_FIRST.slice(0, 2).flat());
+  ctlSame(a, a2, 'a line of the child before child_started, replayed in one poll', ['switchOn', 'switchOff', 'reason', 'note', 'detail', 'badge']);
+  for (const event of LINE_FIRST[2]) await a.emit(event);
+  ctlHolds(a, 'the request opened before child_started, confirmed after it');
+  assert.deepEqual([a.$('message').disabled, ctlShown(a).note], [false, ['', true]], 'the box opens and the note is empty once that request is confirmed');
+
+  // The child's exit handled before start!: start! then opens no request (C3), and the exit is not undone (C5).
+  const EXIT_FIRST = [CE.exit(), [CE.started(), CE.accepting('child_exited')]];
+  const b = await ctlPage();
+  for (const event of EXIT_FIRST[0]) await b.emit(event);
+  const afterExit = { ...ctlShown(b), interrupt: b.$('interrupt').disabled, stop: b.$('stop').disabled };
+  assert.deepEqual([afterExit.reason, afterExit.interrupt, afterExit.sendOff], [[CTL.EXITED, false], true, true], 'fixture: the exit is said, and the interrupt and the send are off');
+  for (const event of EXIT_FIRST[1]) await b.emit(event);
+  assert.deepEqual({ ...ctlShown(b), interrupt: b.$('interrupt').disabled, stop: b.$('stop').disabled }, afterExit,
+                   'child_started read after the child\'s exit: the composer still says the exit, and every control is as it was after the exit');
+  const b2 = await ctlPage();
+  await b2.emit(...EXIT_FIRST.flat());
+  ctlSame(b, b2, 'the child\'s exit before child_started, replayed in one poll', ['switchOn', 'switchOff', 'reason', 'note', 'detail', 'badge']);
+  assert.equal(b2.$('interrupt').disabled, true, 'and the replayed page has the interrupt off too');
+});
+
+// --- §7 Sentences (C1, C2, C3; §5's table) ----------------------------------
+
+await collected('control state, Sentences: for each named state (no request read yet, pending by the console, pending `auto`, pending `default` by the owner, rest with the last report asking, not asking and none, the console having said it stopped, the child having exited) the composer reason and the mode note are the ones §5 names', async () => {
+  const says = (p, what, reason, note, more = {}) => {
+    const shown = ctlShown(p);
+    assert.deepEqual(shown.reason, [reason, reason === ''], `${what}: the composer reason`);
+    assert.deepEqual(shown.note, [note, note === ''], `${what}: the mode note`);
+    for (const [key, value] of Object.entries(more)) assert.deepEqual(shown[key], value, `${what}: ${CTL_SURFACE[key]}`);
+    ctlHolds(p, `${what} (the table as written out in ctlExpected)`);
+  };
+  const p = await ctlPage();
+  await p.emit(CE.started(), CE.accepting('mode_unconfirmed'));
+  says(p, 'no mode_request read yet (a poll that ends inside start!)', CTL.ASKING, '', { sendOff: true, switchOff: true });
+  await p.emit(CE.request('km-mode-1', 'default', 'console'));
+  says(p, 'pending by the console', CTL.ASKING, CTL.NOTE_CONSOLE, { sendOff: true, switchOff: true });
+  await p.emit(...CE.confirmed('km-mode-1', 'default', 'console'));
+  says(p, 'the first request confirmed', '', '', { sendOff: false, switchOff: false, switchOn: false });
+  // The owner's requests are opened here by events alone, as another tab of the same console would open them: nothing
+  // on this page was pressed, so every sentence is read from the events.
+  await p.emit(...CE.asked('km-mode-2', 'auto'));
+  says(p, 'pending `auto`', CTL.AUTO, CTL.NOTE_ACCEPTED, { sendOff: true, switchOff: true, switchOn: true });
+  await p.emit(...CE.unconfirmed('km-mode-2', 'auto', 'owner'));
+  says(p, 'rest, the last report the asking word', CTL.ONLY_AUTO, '', { sendOff: true, switchOff: false, switchOn: false, doubt: true });
+  await p.emit(...CE.asked('km-mode-3', 'auto', false));
+  says(p, 'pending `auto` again, from rest', CTL.AUTO, CTL.NOTE_ACCEPTED, { sendOff: true, switchOff: true, switchOn: true });
+  await p.emit(...CE.otherWord('km-mode-3', 'auto', 'owner', 'plan'));
+  says(p, 'rest, the last report not the asking word', CTL.RECHOOSE, '', { sendOff: true, switchOff: false, switchOn: true, doubt: false });
+  await p.emit(...CE.asked('km-mode-4', 'default', false));
+  says(p, 'pending `default` by the owner', CTL.ASKING, CTL.NOTE_ACCEPTED, { sendOff: true, switchOff: true, switchOn: false });
+  await p.emit(CE.mode('default', 'echo'));
+  says(p, 'pending `default` by the owner, after the echo while the status line is awaited', CTL.ASKING, CTL.NOTE_ACCEPTED, { sendOff: true, switchOff: true, switchOn: false });
+  await p.emit(...CE.confirmed('km-mode-4', 'default', 'owner', 'status'));
+  says(p, 'the switch back to asking confirmed', '', '', { sendOff: false, switchOff: false, switchOn: false });
+
+  const none = await ctlPage();
+  await none.emit(...CE.start('km-mode-1'), ...CE.unconfirmed('km-mode-1', 'default', 'console'));
+  says(none, 'rest, no mode known', CTL.RESTART, '', { sendOff: true, switchOff: true, badge: ['モード: 不明', 'mode-badge unknown'] });
+
+  const stopped = await ctlLive();
+  await stopped.emit(...CE.asked('km-mode-2', 'auto'));
+  await stopped.emit(...CE.stop());
+  says(stopped, 'the console having said it stopped, a request open', CTL.STOPPED, '', { sendOff: true, switchOff: true });
+  assert.deepEqual([stopped.$('interrupt').disabled, stopped.$('stop').disabled], [true, true], 'the console having said it stopped: the interrupt and the stop are off');
+
+  const exited = await ctlLive();
+  await exited.emit(...CE.asked('km-mode-2', 'auto'));
+  await exited.emit(...CE.exit(['km-mode-2', 'auto', 'owner']));
+  says(exited, 'the child having exited, its open request closed by the exit', CTL.EXITED, '', { sendOff: true, switchOff: true });
+  assert.deepEqual([exited.$('interrupt').disabled, exited.$('stop').disabled], [true, false], 'the child having exited: the interrupt is off and the stop stays available, as today');
+});
+
+await collected('control state, Sentences: a refused or unanswered press while a request is pending changes neither the composer reason nor the mode note, and leaves the pending request\'s target where it was', async () => {
+  // The press leaves the page while nothing is pending (the switch is off once a request is); the request the events
+  // then show was opened by someone else (another tab's press, or the console after a mismatch), and this page's call
+  // is refused, gets a 500, or gets no answer.
+  const PENDING = [['by the owner, for auto', CE.asked('km-mode-2', 'auto'), CTL.AUTO, CTL.NOTE_ACCEPTED, true],
+                   ['by the console, for the asking mode', CTL_MISMATCH, CTL.ASKING, CTL.NOTE_CONSOLE, true]];
+  for (const [by, opening, reason, note, on] of PENDING) {
+    for (const how of ['refused', '500', 'none']) {
+      const p = await ctlLive();
+      const call = await ctlPress(p);
+      await p.emit(...opening);
+      const what = `a request pending ${by}, this page's press answered: ${how}`;
+      const before = ctlShown(p);
+      assert.deepEqual([before.reason, before.sendOff], [[reason, false], true], `${what}: fixture: the composer says what is awaited, and the send is off`);
+      await ctlAnswer(call, how);
+      const after = ctlShown(p);
+      assert.deepEqual(after.reason, [reason, false], `${what}: the composer reason is unchanged`);
+      assert.deepEqual(after.note, [note, false], `${what}: the mode note says what the events say, not the answer's sentence`);
+      assert.equal(after.switchOn, on, `${what}: the switch stands where the pending request and the last report put it`);
+      assert.equal(after.switchOff, true, `${what}: and stays off while the request is pending`);
+      ctlHolds(p, what, call);
+      // The request then closes as confirmed: nothing of the refused press comes back.
+      await p.emit(...(by.startsWith('by the owner') ? CE.confirmed('km-mode-2', 'auto', 'owner') : [CE.mode('default', 'echo')]));
+      assert.notEqual(ctlShown(p).note[0], call.text, `${what}: after the events moved on, the answer's sentence does not come back`);
+      ctlHolds(p, `${what}, after the next change`, call);
+    }
+  }
+});
+
+await collected('control state, Sentences: two requests for the same target are told apart by name: the close of the first leaves a retry for the same target pending, in one poll or several', async () => {
+  const FIRST = [...CE.asked('km-mode-2', 'auto'), ...CE.unconfirmed('km-mode-2', 'auto', 'owner')];
+  const RETRY = CE.asked('km-mode-3', 'auto', false);
+  const pendingAuto = (p, what) => {
+    const shown = ctlShown(p);
+    assert.deepEqual([shown.reason, shown.note, shown.sendOff, shown.switchOn, shown.switchOff], [[CTL.AUTO, false], [CTL.NOTE_ACCEPTED, false], true, true, true],
+                     `${what}: the retry is pending: the composer waits for auto, the note says accepted, the send and the switch are off`);
+  };
+  const a = await ctlLive();
+  for (const event of [...FIRST, ...RETRY]) await a.emit(event);
+  pendingAuto(a, 'the first closed unconfirmed, then the retry opened, read one by one');
+  const b = await ctlLive();
+  await b.emit(...FIRST, ...RETRY);
+  pendingAuto(b, 'the same, read in one poll');
+  // This test's reading of "told apart by name" (§7; C3: a close "carries the same name"): a close that names a request
+  // other than the open one does not end the open one's wait. The session writes no such log (it opens a request only
+  // while none is open), so this is the page's side of the rule only.
+  const c = await ctlLive();
+  await c.emit(...CE.asked('km-mode-3', 'auto'));
+  await c.emit(CE.closed('km-mode-2', 'auto', 'owner', 'unconfirmed'));
+  pendingAuto(c, 'a close that names another request for the same target');
+  await c.emit(...CE.confirmed('km-mode-3', 'auto', 'owner'));
+  assert.deepEqual([ctlShown(c).reason, ctlShown(c).sendOff], [['', true], false], 'the close that names the open request ends its wait');
+});
+
+await collected('control state, Sentences: the interrupt\'s 202 says 「中断を受け付けました。」, and each of its three refusals says the interrupt\'s own words', async () => {
+  const REFUSALS = [['stopped', '中断できませんでした（コンソールは停止しています。）。'],
+                    ['child_exited', '中断できませんでした（Claude Code は終了しています。）。'],
+                    ['not_started', '中断できませんでした（Claude Code がまだ始まっていません。）。']];
+  const interruptTo = async (p, status, data) => {
+    p.$('interrupt').fire('click');
+    await sleep(10);
+    const posts = ctlPostsTo(p, '/interrupt');
+    assert.equal(posts.length, 1, 'fixture: the interrupt is posted');
+    posts[0].resolve(data, status);
+    await sleep(10);
+    return [p.$('send-msg').textContent, p.$('send-msg').hidden];
+  };
+  assert.deepEqual(await interruptTo(await ctlLive(), 202, { sent: true }), [CTL.INTERRUPT_TAKEN, false], 'a 202: the console handed an interrupt to the writer, and the page says it was accepted');
+  for (const [reason, says] of REFUSALS) {
+    assert.deepEqual(await interruptTo(await ctlLive(), 409, { error: 'refused', reason }), [says, false], `refused as ${reason}: the interrupt's own words`);
+  }
+  // Not the mode switch's words (row C3 of the table says 切り替えられません for not_started).
+  const notStarted = await interruptTo(await ctlLive(), 409, { error: 'refused', reason: 'not_started' });
+  assert.doesNotMatch(notStarted[0], /切り替え/, `refused as not_started: nothing about a switch (${notStarted[0]})`);
+});
+
+// The console says it stopped in three ways (C1): the event, the 202 to this page's stop, and a refusal whose reason is
+// `stopped`, on any route.
+const CTL_STOP_SAID = [
+  ['the event', async (p) => { await p.emit(...CE.stop()); }],
+  ['the 202 to this page\'s stop', async (p) => { p.$('stop').fire('click'); await sleep(10); ctlPostsTo(p, '/stop').slice(-1)[0].resolve({ stopping: true }, 202); await sleep(10); }],
+  ['a refusal of a message as stopped', async (p) => {
+    p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10);
+    ctlPostsTo(p, '/message').slice(-1)[0].resolve({ error: 'not_accepting', reason: 'stopped' }, 409); await sleep(10);
+  }],
+  ['a refusal of an interrupt as stopped', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt').slice(-1)[0].resolve({ error: 'refused', reason: 'stopped' }, 409); await sleep(10); }],
+  ['a refusal of a mode press as stopped', async (p) => { const call = await ctlPress(p); call.post.resolve({ error: 'refused', reason: 'stopped' }, 409); await sleep(10); }]
+];
+const ctlControls = (p) => ({ switch: p.$('auto-switch').disabled, send: p.$('send').disabled, interrupt: p.$('interrupt').disabled, stop: p.$('stop').disabled });
+const CTL_ALL_OFF = { switch: true, send: true, interrupt: true, stop: true };
+
+await collected('control state, Sentences: once the console has said it stopped, by the event, by the 202 to this page\'s stop or by a refusal whose reason is stopped, the switch, the send, the interrupt and the stop are off, the composer says so and the mode note is empty, also with a mode call in flight; with the child exited as well, the exit is said', async () => {
+  for (const [way, say] of CTL_STOP_SAID) {
+    const p = await ctlLive();
+    await say(p);
+    assert.deepEqual(ctlControls(p), CTL_ALL_OFF, `${way}: the switch, the send, the interrupt and the stop are off`);
+    assert.deepEqual(ctlShown(p).reason, [CTL.STOPPED, false], `${way}: the composer says the console has stopped`);
+    assert.deepEqual(ctlShown(p).note, ['', true], `${way}: the mode note is empty`);
+    notEnded(p, `${way}: the console can still be reached, so the page has not ended`);
+
+    // With a mode call in flight when the console says so, and whatever that call is then answered.
+    if (way === 'a refusal of a mode press as stopped') continue; // that press is the call
+    for (const [late, answerIt] of [['left unanswered', null], ['then refused as stopped', (r) => r.resolve({ error: 'refused', reason: 'stopped' }, 409)],
+                                    ['then answered 202', (r) => r.resolve({ sent: true, seq: 999 }, 202)], ['then answered 500', (r) => r.resolve({ error: 'internal' }, 500)],
+                                    ['then given no answer', (r) => r.reject()]]) {
+      const q = await ctlLive();
+      const call = await ctlPress(q);
+      assert.deepEqual(ctlShown(q).note, [CTL.NOTE_SENDING.auto, false], `${way}, a mode call in flight: fixture: the note says the press is being sent`);
+      await say(q);
+      if (answerIt) { answerIt(call.post); await sleep(10); }
+      assert.deepEqual(ctlShown(q).note, ['', true], `${way}, a mode call in flight, ${late}: the mode note is empty`);
+      assert.deepEqual(ctlControls(q), CTL_ALL_OFF, `${way}, a mode call in flight, ${late}: every control is off`);
+      assert.deepEqual(ctlShown(q).reason, [CTL.STOPPED, false], `${way}, a mode call in flight, ${late}: the composer says the console has stopped`);
+    }
+  }
+  // With the child exited as well, the exit is said, whichever was known first and however the stop is known.
+  for (const [way, say] of CTL_STOP_SAID.slice(0, 2)) {
+    const first = await ctlLive();
+    await first.emit(...CE.exit());
+    await say(first);
+    assert.deepEqual(ctlShown(first).reason, [CTL.EXITED, false], `the child exited, then ${way}: the exit is said`);
+    assert.deepEqual(ctlControls(first), CTL_ALL_OFF, `the child exited, then ${way}: every control is off`);
+    const then = await ctlLive();
+    await say(then);
+    await then.emit(...CE.exit(null, false));
+    assert.deepEqual(ctlShown(then).reason, [CTL.EXITED, false], `${way}, then the child exited: the exit is said`);
+    assert.deepEqual(ctlControls(then), CTL_ALL_OFF, `${way}, then the child exited: every control is off`);
+  }
+});
+
+await collected('control state, Sentences: a page that knows the stop from a refusal alone ends when the console can no longer be reached', async () => {
+  for (const [way, say] of CTL_STOP_SAID.slice(2)) {
+    const p = await ctlLive();
+    await say(p);
+    notEnded(p, `${way}, before any poll fails`);
+    await p.failPoll();
+    hasEnded(p, `${way}, then a poll that fails`);
+    assert.equal(p.$('status-refresh').disabled, true, `${way}, then a poll that fails: the page is an ended one (the status cannot be refreshed)`);
+  }
+});
+
+await collected('control state, Sentences: the child\'s exit known from a refusal before its event turns the controls off as the event does, and the event read afterwards changes none of them', async () => {
+  // "As they are today after the exit's event": the message box is among them.
+  const controlsOf = (p) => ({ ...ctlControls(p), message: p.$('message').disabled });
+  const byEvent = await ctlLive();
+  await byEvent.emit(...CE.exit());
+  const controls = controlsOf(byEvent);
+  assert.deepEqual(controls, { switch: true, message: true, send: true, interrupt: true, stop: false }, 'fixture: after the exit\'s event the switch, the box, the send and the interrupt are off and the stop is available');
+  const REFUSALS = [
+    ['a message refused as child_exited', async (p) => {
+      p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10);
+      ctlPostsTo(p, '/message')[0].resolve({ error: 'not_accepting', reason: 'child_exited' }, 409); await sleep(10);
+    }],
+    ['an interrupt refused as child_exited', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt')[0].resolve({ error: 'refused', reason: 'child_exited' }, 409); await sleep(10); }],
+    ['a mode press refused as child_exited', async (p) => { const call = await ctlPress(p); call.post.resolve({ error: 'refused', reason: 'child_exited' }, 409); await sleep(10); }]
+  ];
+  for (const [way, refuse] of REFUSALS) {
+    const p = await ctlLive();
+    await refuse(p);
+    assert.deepEqual(controlsOf(p), controls, `${way}, before the exit's event: the controls are as they are after the event`);
+    assert.deepEqual(ctlShown(p).reason, [CTL.EXITED, false], `${way}: the composer says that Claude Code exited`);
+    assert.ok(!saysInView(p, CTL.STOPPED), `${way}: nothing says the console stopped`);
+    const before = { controls: controlsOf(p), shown: ctlShown(p) };
+    await p.emit(...CE.exit());
+    assert.deepEqual({ controls: controlsOf(p), shown: ctlShown(p) }, before, `${way}: the exit's event, read afterwards, changes neither the controls nor what the mode surfaces say`);
+    await p.failPoll();
+    notEnded(p, `${way}, then a poll that fails: the exit does not end the page`);
+    lostConnection(p, `${way}, then a poll that fails`);
+  }
+});
+
+await collected('control state, Sentences: with memory_cap as the last accepting read, its sentence is said whatever the request events say, with a request pending, with request events read after it, and after a confirming close', async () => {
+  const CAP = CE.accepting('memory_cap');
+  const capped = (p, what) => {
+    assert.deepEqual(ctlShown(p).reason, [CTL.MEMORY_CAP, false], `${what}: the composer says the memory limit`);
+    assert.deepEqual(ctlShown(p).sendOff, true, `${what}: and nothing can be sent`);
+  };
+  // A request pending when the limit is reached.
+  const a = await ctlLive();
+  await a.emit(...CE.asked('km-mode-2', 'auto'));
+  await a.emit(CAP);
+  capped(a, 'a request pending, then memory_cap');
+  // Request events after it: the owner's request is opened and closes as confirmed, and no accepting event follows,
+  // since the session's reason is still memory_cap.
+  const b = await ctlLive();
+  await b.emit(CAP);
+  capped(b, 'memory_cap, nothing pending');
+  await b.emit(CE.request('km-mode-2', 'auto', 'owner'));
+  capped(b, 'memory_cap, then a request opened');
+  await b.emit(CE.mode('auto', 'echo'), CE.closed('km-mode-2', 'auto', 'owner', 'confirmed'));
+  capped(b, 'memory_cap, then that request closed as confirmed (never 「コンソールからの次の知らせを待っています。」)');
+  await b.emit(CE.request('km-mode-3', 'default', 'owner'), CE.notice(CE.N12), CE.closed('km-mode-3', 'default', 'owner', 'unconfirmed'));
+  capped(b, 'memory_cap, then a request closed unconfirmed');
+});
+
+await collected('control state, Sentences: at rest with an own call unsettled the composer gives no advice about the switch, which is off; once the call settles the advice is back', async () => {
+  const REST = [...CE.asked('km-mode-2', 'auto'), ...CE.unconfirmed('km-mode-2', 'auto', 'owner')];
+  for (const how of ['202', 'refused', '500', 'none']) {
+    const p = await ctlLive();
+    await p.emit(...REST);
+    assert.deepEqual(ctlShown(p).reason, [CTL.ONLY_AUTO, false], `${how}: at rest with the asking word reported and no call of this page's, the composer says what the switch can do`);
+    const call = await ctlPress(p);
+    assert.deepEqual(ctlShown(p).reason, [CTL.REST_BARE, false], `${how}: the call in flight: 「モードが確かめられるまで、会話は送れません。」 with no advice`);
+    assert.deepEqual([ctlShown(p).note, ctlShown(p).switchOff, ctlShown(p).switchOn], [[CTL.NOTE_SENDING.auto, false], true, true],
+                     `${how}: the note says what the call is doing, and the switch stands as pressed and off`);
+    if (how === '202') {
+      const opening = p.read.length + 1;
+      await ctlAnswer(call, '202', opening);
+      assert.deepEqual(ctlShown(p).reason, [CTL.REST_BARE, false], '202, not read up to yet: still no advice');
+      assert.deepEqual([ctlShown(p).note, ctlShown(p).switchOff, ctlShown(p).switchOn], [[CTL.NOTE_ACCEPTED, false], true, true], '202, not read up to yet: the accepted sentence, the switch as pressed and off');
+      await p.emit(...CE.asked('km-mode-3', 'auto', false));
+      assert.deepEqual(ctlShown(p).reason, [CTL.AUTO, false], '202, read up to: the request is pending, and the composer says what is awaited');
+    } else {
+      await ctlAnswer(call, how);
+      assert.deepEqual(ctlShown(p).reason, [CTL.ONLY_AUTO, false], `${how}: the call settled: the advice is back`);
+      assert.deepEqual([ctlShown(p).note, ctlShown(p).switchOff, ctlShown(p).switchOn], [[call.text, false], false, false],
+                       `${how}: the note says today's sentence for that answer, and the switch is back at the last reported mode and can be pressed`);
+      // That sentence stands until a mode event is read, or the owner presses again.
+      const again = await ctlLive();
+      await again.emit(...REST);
+      const second = await ctlPress(again);
+      await ctlAnswer(second, how);
+      const third = await ctlPress(again);
+      assert.deepEqual(ctlShown(again).note, [CTL.NOTE_SENDING.auto, false], `${how}: the owner presses again: the note says the new call is being sent`);
+      ctlHolds(again, `${how}: the owner presses again`, third);
+      await p.emit(CE.mode('default', 'status'));
+      assert.deepEqual(ctlShown(p).note, ['', true], `${how}: a mode report read after the answer: the answer's sentence is gone`);
+    }
+    ctlHolds(p, `${how}: at the end`, call);
+  }
+});
+
+await collected('control state, Sentences: a message refused with mode_unconfirmed shows, after its lead, the composer\'s sentence of that moment', async () => {
+  const LEAD = '送れませんでした: '; // console.html, send()
+  // The message leaves the page while messages are accepted; the events then move the state, and the console refuses it.
+  const STATES = [['a request for auto pending', [CE.asked('km-mode-2', 'auto')], CTL.AUTO],
+                  ['the console\'s request for the asking mode pending', [CTL_MISMATCH], CTL.ASKING],
+                  ['rest, the asking word reported', [CE.asked('km-mode-2', 'auto'), CE.unconfirmed('km-mode-2', 'auto', 'owner')], CTL.ONLY_AUTO],
+                  ['rest, another word reported', [CE.asked('km-mode-2', 'auto'), CE.otherWord('km-mode-2', 'auto', 'owner', 'plan')], CTL.RECHOOSE]];
+  for (const [what, changes, sentence] of STATES) {
+    const p = await ctlLive();
+    p.$('message').value = 'こんにちは';
+    p.$('send').fire('click');
+    await sleep(10);
+    assert.equal(ctlPostsTo(p, '/message').length, 1, `${what}: fixture: the message is posted`);
+    for (const change of changes) await p.emit(...change);
+    assert.deepEqual(ctlShown(p).reason, [sentence, false], `${what}: the composer's sentence of that moment`);
+    ctlPostsTo(p, '/message')[0].resolve({ error: 'not_accepting', reason: 'mode_unconfirmed' }, 409);
+    await sleep(10);
+    assert.deepEqual([p.$('send-msg').textContent, p.$('send-msg').hidden], [LEAD + sentence, false], `${what}: the refused message says the same sentence after its lead`);
+    assert.equal(p.$('message').value, 'こんにちは', `${what}: and the typed text stays in the box`);
+  }
+});
+
+// --- §7 Orders (C1, C3) -----------------------------------------------------
+
+// One owner request to auto, made by this page's press. The four things the events say about it, in each order the
+// log can hold them (the opening first, the answer before the close), and the console's answer to the POST at each
+// place among them. Each event is read in a poll of its own, so every intermediate display is seen.
+const CTL_R = 'km-mode-2';
+const CTL_OUTCOMES = {
+  confirmed: { E: () => CE.mode('auto', 'echo'), C: () => CE.closed(CTL_R, 'auto', 'owner', 'confirmed'), after: () => [CE.accepting(null)] },
+  unconfirmed: { E: () => CE.notice(CE.N12), C: () => CE.closed(CTL_R, 'auto', 'owner', 'unconfirmed'), after: () => [] },
+  other_word: { E: () => CE.mode('plan', 'echo'), C: () => CE.closed(CTL_R, 'auto', 'owner', 'other_word', 'plan'),
+                after: () => [CE.notice('Claude Code reported mode plan after the console asked for auto; messages wait until a mode is confirmed.')] }
+};
+const CTL_EVENT_ORDERS = [['Q', 'S', 'E', 'C'], ['Q', 'E', 'S', 'C'], ['Q', 'E', 'C', 'S']];
+// => the steps of one order: each is the answer to the POST ('A') or one event, with the name of the thing it is.
+function ctlOrder(outcome, order, answerAt) {
+  const o = CTL_OUTCOMES[outcome];
+  const things = { Q: () => [CE.request(CTL_R, 'auto', 'owner'), CE.accepting('mode_unconfirmed')], S: () => [CE.mode('auto', 'status')], E: () => [o.E()], C: () => [o.C(), ...o.after()] };
+  const steps = [];
+  order.forEach((name, i) => {
+    if (i === answerAt) steps.push({ name: 'A' });
+    things[name]().forEach((event, j) => steps.push({ name: j === 0 ? name : `${name}+`, event }));
+  });
+  if (answerAt === order.length) steps.push({ name: 'A' });
+  return steps;
+}
+// Walks one order on a fresh page and holds every display to §5. => the page, at the end.
+async function ctlWalk(outcome, order, answerAt, answer) {
+  const p = await ctlLive();
+  const steps = ctlOrder(outcome, order, answerAt);
+  const label = `${outcome}, ${steps.map((s) => s.name).filter((n) => !n.endsWith('+')).join(' ')}${answer === '202' ? '' : ` (A: ${answer} in place of the 202)`}`;
+  const call = await ctlPress(p);
+  const opening = p.read.length + 1 + steps.filter((s) => s.event).findIndex((s) => s.name === 'Q'); // the number of this call's mode_request
+  ctlHolds(p, `${label}: the press in flight`, call);
+  let opened_ = false, closed_ = false;
+  for (let i = 0; i < steps.length; i += 1) {
+    const step = steps[i];
+    if (step.event) await p.emit(step.event);
+    else await ctlAnswer(call, answer, opening);
+    if (step.name === 'Q') opened_ = true;
+    if (step.name === 'C') closed_ = true;
+    const at = `${label}: after step ${i + 1} (${step.name})`;
+    const shown = ctlShown(p);
+    if (opened_ && !closed_) {
+      assert.deepEqual([shown.reason, shown.sendOff], [[CTL.AUTO, false], true], `${at}: the request is open: the composer says auto is awaited, and the send is off`);
+      assert.deepEqual([shown.note, shown.switchOn, shown.switchOff], [[CTL.NOTE_ACCEPTED, false], true, true], `${at}: the request is open: the note says accepted, and the switch shows its target and is off`);
+    }
+    if (closed_) {
+      assert.notEqual(shown.reason[0], CTL.AUTO, `${at}: the request has closed: nothing says it is awaited`);
+      assert.notEqual(shown.note[0], CTL.NOTE_ACCEPTED, `${at}: the request has closed: the note does not say it is accepted and awaited`);
+    }
+    if (opened_ && call.state === 'said') assert.notEqual(shown.note[0], call.text, `${at}: the events moved on: the answer's note is not kept (${shown.note[0]})`);
+    ctlHolds(p, at, call);
+  }
+  return p;
+}
+const ctlEveryOrder = () => CTL_EVENT_ORDERS.flatMap((order) => [0, 1, 2, 3, 4].map((answerAt) => [order, answerAt]));
+
+await collected('control state, Orders: one owner request to auto, confirmed: in every order of the 202, mode_request, a status report of the target, Claude Code\'s answer and mode_request_closed, the request is shown as pending and the send is off from its opening to its close, and the display ends with auto confirmed and nothing awaited', async () => {
+  for (const [order, answerAt] of ctlEveryOrder()) {
+    const p = await ctlWalk('confirmed', order, answerAt, '202');
+    const end = ctlShown(p);
+    assert.deepEqual({ reason: end.reason, note: end.note, sendOff: end.sendOff, switchOn: end.switchOn, switchOff: end.switchOff, badge: end.badge },
+                     { reason: ['', true], note: ['', true], sendOff: false, switchOn: true, switchOff: false, badge: ['確認なし（auto）', 'mode-badge not-asking'] },
+                     `confirmed, ${order.join(' ')}, the 202 at place ${answerAt}: at the end auto is confirmed, messages are accepted, and the note is empty`);
+  }
+});
+
+for (const outcome of ['unconfirmed', 'other_word']) {
+  await collected(`control state, Orders: one owner request to auto, closed as ${outcome}: in every order, also with the events passing the 202 entirely and with a refusal, a 500 and no answer in place of the 202, the display ends at rest as §5 names it, and no intermediate display says the closed request is awaited or keeps an answer's note after the events moved on`, async () => {
+    for (const answer of ['202', 'refused', '500', 'none']) {
+      for (const [order, answerAt] of ctlEveryOrder()) {
+        const p = await ctlWalk(outcome, order, answerAt, answer);
+        const end = ctlShown(p), what = `${outcome}, ${order.join(' ')}, the answer (${answer}) at place ${answerAt}`;
+        // Every order holds a report of auto or of plan after the asking word, so the last report is not the asking word.
+        assert.deepEqual({ reason: end.reason, note: end.note, sendOff: end.sendOff, switchOn: end.switchOn, switchOff: end.switchOff },
+                         { reason: [CTL.RECHOOSE, false], note: ['', true], sendOff: true, switchOn: true, switchOff: false },
+                         `${what}: at the end the console asks for nothing: the composer says the switch can choose again, the note is empty, and the switch can be pressed`);
+        // The doubt sentence stands from an unconfirmed close until the next mode event (here only when the status report came before it).
+        assert.equal(end.doubt, outcome === 'unconfirmed' && order.indexOf('S') < order.indexOf('C'), `${what}: the doubt sentence in the mode detail`);
+      }
+    }
+  });
+}
+
+await collected('control state, Orders: a switch back to asking, in the order the session confirms today (the answer, then the status report): the request is still pending between the two, and closes as confirmed with the report', async () => {
+  const p = await ctlLive();
+  let call = await ctlPress(p);
+  await ctlAnswer(call, '202', p.read.length + 1);
+  await p.emit(...CE.asked('km-mode-2', 'auto'));
+  await p.emit(...CE.confirmed('km-mode-2', 'auto', 'owner'));
+  ctlHolds(p, 'fixture: auto confirmed', call);
+  call = await ctlPress(p);
+  assert.equal(call.target, 'ask', 'fixture: the press asks for the asking mode');
+  await ctlAnswer(call, '202', p.read.length + 1);
+  for (const event of CE.asked('km-mode-3', 'default')) await p.emit(event);
+  const pending = (what) => {
+    const shown = ctlShown(p);
+    assert.deepEqual([shown.reason, shown.sendOff, shown.note, shown.switchOn, shown.switchOff], [[CTL.ASKING, false], true, [CTL.NOTE_ACCEPTED, false], false, true],
+                     `${what}: the request is pending: the composer waits for 「確認あり」, the send is off, the note says accepted, the switch shows asking and is off`);
+    ctlHolds(p, what, call);
+  };
+  pending('the request opened');
+  await p.emit(CE.mode('default', 'echo'));
+  pending('after Claude Code\'s answer, before the status report');
+  assert.deepEqual(ctlShown(p).badge, ['確認あり（default）', 'mode-badge asking'], 'the badge follows the answer\'s report meanwhile');
+  for (const event of CE.confirmed('km-mode-3', 'default', 'owner', 'status')) await p.emit(event);
+  assert.deepEqual([ctlShown(p).reason, ctlShown(p).sendOff, ctlShown(p).note, ctlShown(p).switchOff], [['', true], false, ['', true], false],
+                   'after the status report the request has closed as confirmed: messages are accepted and the note is empty');
+  ctlHolds(p, 'after the status report', call);
+});
+
+await collected('control state, Orders: a poll that ends between a confirming close and its accepting shows 「コンソールからの次の知らせを待っています。」, not a wait for the closed request', async () => {
+  for (const [what, opening, close, wait] of [
+    ['the owner\'s request for auto', CE.asked('km-mode-2', 'auto'), CE.confirmed('km-mode-2', 'auto', 'owner'), CTL.AUTO],
+    ['the console\'s first request', null, null, CTL.ASKING]]) {
+    const p = opening ? await ctlLive() : await ctlPage();
+    const changes = opening ? [opening, close] : [CE.start('km-mode-1'), CE.confirmed('km-mode-1', 'default', 'console')];
+    await p.emit(...changes[0]);
+    assert.deepEqual(ctlShown(p).reason, [wait, false], `${what}: while the request is open the composer says what is awaited`);
+    await p.emit(...changes[1].slice(0, 2)); // the report and the close; the poll ends before accepting
+    const shown = ctlShown(p);
+    assert.deepEqual(shown.reason, [CTL.NEXT, false], `${what}: between the confirming close and its accepting the composer waits for the console's next word`);
+    assert.deepEqual([shown.sendOff, shown.note], [true, ['', true]], `${what}: nothing can be sent yet, and the mode note is empty`);
+    ctlHolds(p, `${what}: between the confirming close and its accepting`);
+    await p.emit(...changes[1].slice(2));
+    assert.deepEqual([ctlShown(p).reason, ctlShown(p).sendOff], [['', true], false], `${what}: the accepting that ends the change opens the box`);
+  }
+});
+
+await collected('control state, Orders: a poll that ends between a request\'s opening and its accepting shows the request as pending and the send off, although the last accepting read says true', async () => {
+  for (const [what, opening, reason, note] of [['the owner\'s request for auto', CE.asked('km-mode-2', 'auto'), CTL.AUTO, CTL.NOTE_ACCEPTED],
+                                              ['the console\'s request after a mismatch', CTL_MISMATCH.slice(0, 4), CTL.ASKING, CTL.NOTE_CONSOLE]]) {
+    const p = await ctlLive();
+    await p.emit(...opening.slice(0, -1)); // up to the opening; the poll ends before the accepting that follows it
+    assert.equal(p.read.filter((e) => e.kind === 'accepting').slice(-1)[0].value, true, `${what}: fixture: the last accepting read says true`);
+    const shown = ctlShown(p);
+    assert.deepEqual([shown.sendOff, shown.reason], [true, [reason, false]], `${what}: the send is off and the composer says what is awaited`);
+    assert.deepEqual([shown.note, shown.switchOff], [[note, false], true], `${what}: the mode note says the request is open, and the switch is off`);
+    ctlHolds(p, `${what}: between the opening and its accepting`);
+    await p.emit(...opening.slice(-1));
+    assert.deepEqual([ctlShown(p).sendOff, ctlShown(p).reason], [true, [reason, false]], `${what}: the accepting that follows changes nothing shown`);
+  }
+});
+
+await collected('control state, Orders: from a mode_request to its close the request is shown as pending and the send is off, whatever `mode` reports arrive in between, the target\'s included', async () => {
+  const REPORTS = [CE.mode('auto', 'status'), CE.mode('default', 'status'), CE.mode('plan', 'status'), CE.mode('auto', 'echo'), CE.mode('default', 'echo')];
+  for (const [what, live, opening, reason, note, position] of [
+    ['the owner\'s request for auto', true, CE.asked('km-mode-2', 'auto'), CTL.AUTO, CTL.NOTE_ACCEPTED, () => true],
+    ['the console\'s first request', false, CE.start('km-mode-1'), CTL.ASKING, CTL.NOTE_CONSOLE, (word) => word !== 'default']]) {
+    const p = live ? await ctlLive() : await ctlPage();
+    await p.emit(...opening);
+    for (const report of REPORTS) {
+      await p.emit(report);
+      const shown = ctlShown(p), at = `${what}, then a report of ${report.word} (${report.source})`;
+      assert.deepEqual([shown.reason, shown.sendOff], [[reason, false], true], `${at}: the request is still pending: the composer says what is awaited, and the send is off`);
+      assert.deepEqual([shown.note, shown.switchOff], [[note, false], true], `${at}: the mode note still says the request is open, and the switch is off`);
+      assert.equal(shown.switchOn, position(report.word), `${at}: the switch stands at the owner's target, or for the console's request at the last reported mode`);
+      assert.ok(shown.badge[0].includes(`（${report.word}）`), `${at}: the badge follows the report (${shown.badge[0]})`);
+      ctlHolds(p, at);
+    }
+  }
+});
+
+// --- §5's state block: the 202's number, and a call that gets no answer -----
+
+await collected('control state, own call: a /mode 202 whose number the page has already read, or that carries no usable number, settles the call at once: the switch and the note are what the events alone give', async () => {
+  // Already read: the request's opening, or its opening and its close, reached the page before the 202.
+  const a = await ctlLive();
+  let call = await ctlPress(a);
+  const opening = a.read.length + 1;
+  await a.emit(...CE.asked('km-mode-2', 'auto'));
+  await ctlAnswer(call, '202', opening);
+  assert.deepEqual([ctlShown(a).note, ctlShown(a).switchOff], [[CTL.NOTE_ACCEPTED, false], true], 'the opening read before the 202: the request is pending, as the events say');
+  ctlHolds(a, 'the opening read before the 202', call);
+  const b = await ctlLive();
+  call = await ctlPress(b);
+  const opened_ = b.read.length + 1;
+  await b.emit(...CE.asked('km-mode-2', 'auto'), ...CE.unconfirmed('km-mode-2', 'auto', 'owner'));
+  await ctlAnswer(call, '202', opened_);
+  assert.deepEqual([ctlShown(b).note, ctlShown(b).switchOn, ctlShown(b).switchOff, ctlShown(b).reason], [['', true], false, false, [CTL.ONLY_AUTO, false]],
+                   'the request opened and closed before the 202: the 202 settles the call at once, no note says it was accepted, and the switch is back at the last reported mode and can be pressed');
+  ctlHolds(b, 'the request opened and closed before the 202', call);
+  // No usable number: the call settles at once, and nothing is shown as pending until the events say so.
+  for (const [what, body] of [['no seq', { sent: true }], ['a seq that is a string', { sent: true, seq: '7' }], ['a seq of 0', { sent: true, seq: 0 }],
+                              ['a negative seq', { sent: true, seq: -3 }], ['a fractional seq', { sent: true, seq: 7.5 }], ['a null seq', { sent: true, seq: null }],
+                              ['no body', undefined]]) {
+    const p = await ctlLive();
+    const pressed = await ctlPress(p);
+    pressed.post.resolve(body, 202);
+    Object.assign(pressed, { state: 'accepted', n: null });
+    await sleep(10);
+    const shown = ctlShown(p);
+    assert.deepEqual([shown.switchOn, shown.switchOff], [false, false], `a 202 with ${what}: the call has settled: the switch is back at the last reported mode and can be pressed`);
+    assert.deepEqual(shown.note, ['', true], `a 202 with ${what}: no request is read, so the note says nothing is under way`);
+    assert.deepEqual([shown.reason, shown.sendOff], [['', true], false], `a 202 with ${what}: and the composer follows the events, which still accept messages`);
+    ctlHolds(p, `a 202 with ${what}`, pressed);
+    await p.emit(...CE.asked('km-mode-2', 'auto'));
+    ctlHolds(p, `a 202 with ${what}, then the request's opening is read`, pressed);
+    assert.deepEqual(ctlShown(p).note, [CTL.NOTE_ACCEPTED, false], `a 202 with ${what}: once the events show the request, the note says it was accepted`);
+  }
+});
+
+await collected('control state, own call: a /mode 202 whose number is not read yet keeps the switch as pressed and off, with the accepted sentence, until the page reads up to it; while the events cannot be read the page says it is reconnecting, and the stop stays available', async () => {
+  const p = await ctlLive();
+  const call = await ctlPress(p);
+  const opening = p.read.length + 1;
+  await ctlAnswer(call, '202', opening);
+  const held = (what) => {
+    const shown = ctlShown(p);
+    assert.deepEqual([shown.switchOn, shown.switchOff, shown.note], [true, true, [CTL.NOTE_ACCEPTED, false]], `${what}: the switch stands as pressed and off, and the note says accepted`);
+    assert.equal(p.$('stop').disabled, false, `${what}: the stop stays available`);
+  };
+  held('answered 202, its number not read');
+  assert.deepEqual([ctlShown(p).reason, ctlShown(p).sendOff], [['', true], false], 'no sentence is derived from the press: the composer follows the events, which still accept messages');
+  ctlHolds(p, 'answered 202, its number not read', call);
+  await p.emit(CE.notice('Claude Code: an unrelated notice'));
+  // Settling takes one comparison and no matching (§10): the page has read up to the number, whatever event carries it.
+  // (A console never writes this log: the number a 202 names is its own mode_request's.)
+  assert.equal(p.read.length, opening, 'fixture: the page has now read up to the number the 202 named');
+  assert.deepEqual([ctlShown(p).switchOn, ctlShown(p).switchOff, ctlShown(p).note], [false, false, ['', true]],
+                   'read up to the number: the call has settled, the switch is back where the events put it and can be pressed, and the note is empty');
+  ctlHolds(p, 'read up to the number', call);
+
+  const q = await ctlLive();
+  const pressed = await ctlPress(q);
+  await ctlAnswer(pressed, '202', q.read.length + 1);
+  await q.failPoll();
+  lostConnection(q, 'the events cannot be read');
+  const shown = ctlShown(q);
+  assert.deepEqual([shown.switchOn, shown.switchOff, shown.note], [true, true, [CTL.NOTE_ACCEPTED, false]], 'while the events cannot be read: the switch stays as pressed and off');
+  assert.equal(q.$('stop').disabled, false, 'while the events cannot be read: the stop stays available');
+  notEnded(q, 'while the events cannot be read');
+  await sleep(1100); // the page polls again a second after a failed poll
+  await q.emit(...CE.asked('km-mode-2', 'auto'), ...CE.confirmed('km-mode-2', 'auto', 'owner'));
+  assert.deepEqual([ctlShown(q).switchOn, ctlShown(q).switchOff, ctlShown(q).note], [true, false, ['', true]],
+                   'once the page reads up to the number (here past the request\'s close): the call has settled, the switch shows auto as reported and can be pressed');
+  ctlHolds(q, 'once the page reads up to the number', pressed);
+});
+
+await collected('control state, own call: a control call that gets no answer is given up after a fixed time as no answer: the mode press, the interrupt and the stop then say today\'s no-answer sentences, and the switch and the stop can be pressed again', async () => {
+  const INTERRUPT_NONE = 'コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'; // console.html, interrupt()
+  // The time itself is the implementation's (§9: longer than 20 s); every timer the page has set is run here in its place.
+  const giveUp = async (p) => { p.runTimers(); await sleep(15); };
+  const m = await ctlLive();
+  await ctlPress(m);
+  await giveUp(m);
+  assert.deepEqual(ctlShown(m).note, [CTL.NOTE_NO_ANSWER, false], 'a mode press never answered: after the time, the note says no answer came');
+  assert.deepEqual([ctlShown(m).switchOn, ctlShown(m).switchOff], [false, false], 'and the call has settled: the switch is back at the last reported mode and can be pressed');
+
+  const i = await ctlLive();
+  i.$('interrupt').fire('click');
+  await sleep(10);
+  assert.equal(ctlPostsTo(i, '/interrupt').length, 1, 'fixture: the interrupt is posted');
+  await giveUp(i);
+  assert.deepEqual([i.$('send-msg').textContent, i.$('send-msg').hidden], [INTERRUPT_NONE, false], 'an interrupt never answered: after the time, its line says no answer came');
+
+  const s = await ctlLive();
+  s.$('stop').fire('click');
+  await sleep(10);
+  assert.equal(stopPosts(s).length, 1, 'fixture: the stop is posted');
+  await giveUp(s);
+  assert.deepEqual([s.$('send-msg').textContent, s.$('send-msg').hidden], [STOP_UNANSWERED, false], 'a stop never answered: after the time, its line says no answer came and that whether the console stopped is unknown');
+  assert.equal(s.$('stop').disabled, false, 'and the stop is available again');
+  notEnded(s, 'a stop given up as no answer');
+});
+
+// --- §7 Closing (C4; §5 "The closing" and its table) ------------------------
+
+// Today's gate sentences (console.html, GATES), which the gate keeps.
+const CTL_GATE = {
+  ended: 'コンソールは停止しました。続けるには、ターミナルでコンソールを起動し直し、表示された URL を開いてください。',
+  lost: 'この画面の接続は無効になりました（新しい URL が発行されたか、コンソールが起動し直しました）。ターミナルで Enter を押して新しい URL を表示し、それを開いてください。'
+};
+// The two closings. Ended: the console said it stopped, and can no longer be reached. Lost: a call is answered 403
+// (here the events poll, unless a case says otherwise).
+async function ctlEnd(p) { await p.emit(...CE.stop()); await p.failPoll(); }
+async function ctlEndByOwnStop(p) { // the stop known from the 202 alone: no event of the stop is read, so request boxes stand
+  p.$('stop').fire('click');
+  await sleep(10);
+  stopPosts(p).slice(-1)[0].resolve({ stopping: true }, 202);
+  await sleep(10);
+  await p.failPoll();
+}
+async function ctlLose(p) {
+  for (let i = 0; i < 50 && !p.polls.length; i += 1) await sleep(5);
+  const poll = p.polls.shift();
+  assert.ok(poll, 'fixture: the page is polling for events');
+  poll.answer(403, { error: 'forbidden' });
+  await sleep(10);
+}
+const ctlIsEnded = (p, what) => hasEnded(p, what);
+const ctlIsLost = (p, what) => assert.deepEqual([p.$('conn').textContent, p.$('gate').hidden, p.$('gate').textContent.startsWith(CTL_GATE.lost)], ['接続は無効です', false, true],
+                                                `${what}: fixture: the page lost its session and says so`);
+const CTL_CLOSINGS = [['ended', ctlEnd, ctlIsEnded], ['lost', ctlLose, ctlIsLost]];
+const ctlText = (p, id) => [p.$(id).textContent, p.$(id).hidden];
+// Everything an owner can observe on the page: the title, and for every element its text, class, whether it is hidden,
+// disabled or checked, its value, its image and its attributes. `mask`: elements left out (the slot of a call).
+// An element the stand-in made on first look-up and that shows nothing is left out, since looking one up is not a change.
+function ctlSnapshot(p, mask = []) {
+  let top = p.$('conn');
+  while (top.parentNode) top = top.parentNode;
+  const blank = (n) => n.tagName !== '#TEXT' && !n.children.length && !n.own && !n.hidden && !n.disabled && !n.checked && !n.className && !n.fieldValue && !n.src && !Object.keys(n.attrs).length;
+  const one = (n) => (mask.includes(n) ? ['(the slot of the call)'] :
+    [n.tagName, n.id, n.className, n.hidden, n.disabled, n.checked, n.tagName === 'SELECT' ? n.value : n.fieldValue, n.own, n.src || '', n.alt || '',
+     JSON.stringify(n.attrs), n.children.filter((c) => !blank(c)).map(one)]);
+  return JSON.stringify([p.doc.title, one(top)]);
+}
+// Where two snapshots differ, in words short enough for a failure's first line.
+function ctlDiff(before, after) {
+  if (before === after) return null;
+  let i = 0;
+  while (i < before.length && before[i] === after[i]) i += 1;
+  return `before: …${before.slice(Math.max(0, i - 60), i + 80)}… after: …${after.slice(Math.max(0, i - 60), i + 80)}…`;
+}
+const ctlUnchanged = (p, before, what, mask = []) => { const d = ctlDiff(before, ctlSnapshot(p, mask)); assert.equal(d, null, `${what}: the page changed (${d})`); };
+// A permission request and its box: the row of its answer, and its two buttons.
+const ctlRequest = (id) => ({ kind: 'permission_request', request_id: id, tool_name: 'Bash', tool_use_id: `t-${id}`, input: { command: `echo ${id}` }, exact: true });
+function ctlBoxes(p) {
+  return p.$('pending-list').children.map((card) => { const [msg, allow, deny] = card.children[card.children.length - 1].children; return { card, msg, allow, deny }; });
+}
+const CTL_BOX = { SENDING: '許可を送っています…', TAKEN: '許可を送りました。反映を待っています。', // console.html, answer()
+                  NO_ANSWER: 'コンソールから返事がありませんでした。答えが届いたかどうかは分かりません。届いていれば、この依頼はまもなく閉じます。閉じなければ、もう一度押せます。',
+                  EXITED: 'Claude Code は終了しています。' };
+
+await collected('control state, Closing: at an ended page each cell of §5\'s table: the mode note and the send message are empty, a request box\'s message that says how its answer ended is still there and one that says sending is emptied, the switch is where the events alone put it, and every text that said 「読み込んでいます…」 says 「読み込みは終わっていません。」', async () => {
+  // The mode note: a refused press's sentence stands on the live page, and is empty once the page has ended.
+  const m = await ctlLive();
+  const call = await ctlPress(m);
+  await ctlAnswer(call, 'refused');
+  assert.deepEqual(ctlText(m, 'mode-note'), [call.text, false], 'fixture: the refused press\'s sentence stands on the live page');
+  await ctlEnd(m);
+  ctlIsEnded(m, 'a refused press, then the end');
+  assert.deepEqual(ctlText(m, 'mode-note'), ['', true], 'ended: the mode note is empty');
+  assert.deepEqual(ctlText(m, 'reason'), [CTL.STOPPED, false], 'ended: the composer says the console has stopped, as today');
+  assert.deepEqual([m.$('auto-switch').checked, m.$('auto-switch').disabled], [false, true], 'ended: the switch is where the events alone put it (the asking mode reported), and off');
+
+  // The send message: the interrupt's and a refused send's words are emptied, as today's end empties it.
+  for (const [what, write, says] of [
+    ['an interrupt the console took', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt')[0].resolve({ sent: true }, 202); await sleep(10); }, CTL.INTERRUPT_TAKEN],
+    ['a send with an unknown outcome', async (p) => { p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10); ctlPostsTo(p, '/message')[0].resolve({ error: 'internal' }, 500); await sleep(10); },
+     '会話が届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。']]) {
+    const p = await ctlLive();
+    await write(p);
+    assert.deepEqual(ctlText(p, 'send-msg'), [says, false], `${what}: fixture: its words stand on the live page`);
+    await ctlEnd(p);
+    assert.deepEqual(ctlText(p, 'send-msg'), ['', true], `${what}, then the end: the send message is emptied`);
+  }
+  // The page's own stop: 「…終わるのを待っています…」 is answered by the gate.
+  const s = await ctlLive();
+  await ctlEndByOwnStop(s);
+  ctlIsEnded(s, 'the page\'s own stop answered 202, then a poll that fails');
+  assert.deepEqual(ctlText(s, 'send-msg'), ['', true], 'the page\'s own stop: the waiting sentence is emptied at the end');
+
+  // A request box's message: what says how the answer ended stays (a 200, no answer), and 「…を送っています…」 is emptied.
+  const b = await ctlLive();
+  await b.emit(ctlRequest('r1'), ctlRequest('r2'), ctlRequest('r3'));
+  await sleep(450); // a card takes no click for its first 400 ms
+  const boxes = ctlBoxes(b);
+  assert.equal(boxes.length, 3, 'fixture: three request boxes');
+  for (const box of boxes) box.allow.fire('click');
+  await sleep(10);
+  ctlPostsTo(b, '/permission/r1')[0].resolve({ ok: true }, 200);
+  ctlPostsTo(b, '/permission/r2')[0].reject();
+  await sleep(10);
+  assert.deepEqual(boxes.map((box) => box.msg.textContent), [CTL_BOX.TAKEN, CTL_BOX.NO_ANSWER, CTL_BOX.SENDING], 'fixture: one answer taken, one with no answer, one in flight');
+  await ctlEndByOwnStop(b);
+  ctlIsEnded(b, 'three request boxes, then the end');
+  assert.deepEqual(boxes.map((box) => [box.msg.textContent, box.msg.hidden]), [[CTL_BOX.TAKEN, false], [CTL_BOX.NO_ANSWER, false], ['', true]],
+                   'ended: what says how an answer ended stays (the 200, no answer), and the sending sentence is emptied');
+  assert.deepEqual(boxes.map((box) => [b.$('pending-list').children.includes(box.card), box.allow.disabled, box.deny.disabled]), [[true, true, true], [true, true, true], [true, true, true]],
+                   'ended: the boxes stand with their buttons off, as today');
+
+  // Loading: the lists of a Kairomone just chosen, the status line, and the send-to line before the first status.
+  const l = await ctlLive();
+  l.$('kairomone-select').value = 'pip';
+  l.$('kairomone-select').fire('change');
+  await sleep(10);
+  const LISTS = ['wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list', 'st-at'];
+  assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.LOADING), 'fixture: each of these says it is loading');
+  await ctlEnd(l);
+  assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.NOT_LOADED), 'ended: each text that said it was loading says the loading did not finish');
+  const first = await ctlPage({ status: false, graft: ['send-to'] });
+  assert.ok(first.$('send-to').textContent.includes(CTL.LOADING) && first.$('st-at').textContent === CTL.LOADING, `fixture: before the first status the send-to line and the status line say loading (${first.$('send-to').textContent})`);
+  await ctlEnd(first);
+  // The send-to line says 「表示する Kairomone を読み込んでいます…」; the memo names it among the texts that say loading and
+  // gives one sentence for them. Held here to what both readings share: it says the sentence, and no longer says loading.
+  assert.ok(first.$('send-to').textContent.includes(CTL.NOT_LOADED) && !first.$('send-to').textContent.includes('読み込んでいます'),
+            `ended: the send-to line says the loading did not finish (${first.$('send-to').textContent})`);
+  assert.equal(first.$('st-at').textContent, CTL.NOT_LOADED, 'ended: and so does the status line');
+});
+
+await collected('control state, Closing: at a lost page each cell of §5\'s table: a sending sentence and the accepted sentence of a press not read up to are emptied (the switch goes back with it), a refusal, an unknown outcome, 「中断を受け付けました。」, what the events give for a pending request and a request box\'s word of how its answer ended stay, and every loading text says 「読み込みは終わっていません。」', async () => {
+  // The mode note.
+  for (const [what, write, before, after, on] of [
+    ['a press in flight', async (p) => { await ctlPress(p); }, CTL.NOTE_SENDING.auto, '', false],
+    ['a press answered 202 and not read up to', async (p) => { const call = await ctlPress(p); await ctlAnswer(call, '202', p.read.length + 1); }, CTL.NOTE_ACCEPTED, '', false],
+    ['a refused press', async (p) => { const call = await ctlPress(p); await ctlAnswer(call, 'refused'); }, CTL.NOTE_PENDING_409, CTL.NOTE_PENDING_409, false],
+    ['a press with an unknown outcome', async (p) => { const call = await ctlPress(p); await ctlAnswer(call, '500'); }, CTL.NOTE_500, CTL.NOTE_500, false],
+    ['a press with no answer', async (p) => { const call = await ctlPress(p); await ctlAnswer(call, 'none'); }, CTL.NOTE_NO_ANSWER, CTL.NOTE_NO_ANSWER, false],
+    ['a request pending in the events, by the owner', async (p) => { await p.emit(...CE.asked('km-mode-2', 'auto')); }, CTL.NOTE_ACCEPTED, CTL.NOTE_ACCEPTED, true],
+    ['a request pending in the events, by the console', async (p) => { await p.emit(...CTL_MISMATCH); }, CTL.NOTE_CONSOLE, CTL.NOTE_CONSOLE, true]]) {
+    const p = await ctlLive();
+    await write(p);
+    assert.deepEqual(ctlText(p, 'mode-note'), [before, false], `${what}: fixture: the mode note on the live page`);
+    await ctlLose(p);
+    ctlIsLost(p, what);
+    assert.deepEqual(ctlText(p, 'mode-note'), [after, after === ''], `${what}, then the page is lost: the mode note`);
+    assert.deepEqual(ctlText(p, 'reason'), [CTL.NO_SESSION, false], `${what}, then the page is lost: the composer says the connection is not valid, as today`);
+    assert.deepEqual([p.$('auto-switch').checked, p.$('auto-switch').disabled], [on, true], `${what}, then the page is lost: the switch is where the events alone put it, and off`);
+  }
+  // A 403 that loses the page ends the call it answered without a note, as today.
+  const f = await ctlLive();
+  const refusedBy403 = await ctlPress(f);
+  refusedBy403.post.resolve({ error: 'forbidden' }, 403);
+  await sleep(10);
+  ctlIsLost(f, 'a press answered 403');
+  assert.deepEqual([ctlText(f, 'mode-note'), f.$('auto-switch').checked], [['', true], false], 'a press answered 403: no note, and the switch is back where the events put it');
+
+  // The send message.
+  const SEND_500 = '会話が届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。';
+  const send = async (p, data, status) => { p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10); ctlPostsTo(p, '/message')[0].resolve(data, status); await sleep(10); };
+  for (const [what, write, before, after] of [
+    ['a stop in flight', async (p) => { p.$('stop').fire('click'); await sleep(10); }, '停止を送っています…', ''],
+    ['a stop answered 202, the console still reachable', async (p) => { p.$('stop').fire('click'); await sleep(10); stopPosts(p)[0].resolve({ stopping: true }, 202); await sleep(10); },
+     '停止を送りました。コンソールが終わるのを待っています…', ''],
+    ['an interrupt the console took', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt')[0].resolve({ sent: true }, 202); await sleep(10); }, CTL.INTERRUPT_TAKEN, CTL.INTERRUPT_TAKEN],
+    ['a refused send', (p) => send(p, { error: 'not_accepting', reason: 'turn_in_progress' }, 409), `送れませんでした: ${CTL.TURN}`, `送れませんでした: ${CTL.TURN}`],
+    ['a send with an unknown outcome', (p) => send(p, { error: 'internal' }, 500), SEND_500, SEND_500]]) {
+    const p = await ctlLive();
+    await write(p);
+    assert.deepEqual(ctlText(p, 'send-msg'), [before, false], `${what}: fixture: the send message on the live page`);
+    await ctlLose(p);
+    ctlIsLost(p, what);
+    assert.deepEqual(ctlText(p, 'send-msg'), [after, after === ''], `${what}, then the page is lost: the send message`);
+  }
+
+  // A request box's message, the same as at an end.
+  const b = await ctlLive();
+  await b.emit(ctlRequest('r1'), ctlRequest('r2'), ctlRequest('r3'));
+  await sleep(450); // a card takes no click for its first 400 ms
+  const boxes = ctlBoxes(b);
+  for (const box of boxes) box.allow.fire('click');
+  await sleep(10);
+  ctlPostsTo(b, '/permission/r1')[0].resolve({ ok: true }, 200);
+  ctlPostsTo(b, '/permission/r2')[0].reject();
+  await sleep(10);
+  assert.deepEqual(boxes.map((box) => box.msg.textContent), [CTL_BOX.TAKEN, CTL_BOX.NO_ANSWER, CTL_BOX.SENDING], 'fixture: one answer taken, one with no answer, one in flight');
+  await ctlLose(b);
+  ctlIsLost(b, 'three request boxes');
+  assert.deepEqual(boxes.map((box) => [box.msg.textContent, box.msg.hidden]), [[CTL_BOX.TAKEN, false], [CTL_BOX.NO_ANSWER, false], ['', true]],
+                   'lost: what says how an answer ended stays (the 200, no answer), and the sending sentence is emptied');
+  assert.deepEqual(boxes.map((box) => [b.$('pending-list').children.includes(box.card), box.allow.disabled, box.deny.disabled]), [[true, true, true], [true, true, true], [true, true, true]],
+                   'lost: the boxes stand with their buttons off, as today');
+
+  // Loading.
+  const l = await ctlLive();
+  l.$('kairomone-select').value = 'pip';
+  l.$('kairomone-select').fire('change');
+  await sleep(10);
+  const LISTS = ['wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list', 'st-at'];
+  assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.LOADING), 'fixture: each of these says it is loading');
+  await ctlLose(l);
+  assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.NOT_LOADED), 'lost: each text that said it was loading says the loading did not finish');
+});
+
+await collected('control state, Closing: the gate keeps today\'s sentence and adds 「この画面の表示は、最後に受け取った時点のもので、いまの状態とは限りません。」 only when the page had received something (an event, a status, or an answer to one of its calls), at either closing, and the closing brings the gate into view', async () => {
+  // Today's sentence, then the new one, and nothing else (white space apart).
+  const both = (p, today, what) => {
+    const text = p.$('gate').textContent;
+    assert.equal(p.$('gate').hidden, false, `${what}: the gate is in view`);
+    assert.ok(text.startsWith(today), `${what}: the gate keeps today's sentence (${text})`);
+    assert.equal(text.replace(/\s+/g, ''), (today + CTL.RECORD).replace(/\s+/g, ''), `${what}: and adds the one sentence about the whole page (${text})`);
+  };
+  const alone = (p, today, what) => assert.deepEqual([p.$('gate').textContent, p.$('gate').hidden], [today, false], `${what}: today's gate alone, in view`);
+  // A page that starts with no usable session: today's gate alone.
+  for (const bootstrap of ['spent', 'unreachable', 'none']) {
+    const p = page({ bootstrap });
+    await sleep(30);
+    assert.equal(p.$('gate').hidden, false, `no usable session (${bootstrap}): the gate is in view`);
+    assert.ok(!p.$('gate').textContent.includes(CTL.RECORD.slice(0, 12)), `no usable session (${bootstrap}): nothing was received, so the gate says nothing of what the page shows (${p.$('gate').textContent})`);
+  }
+  // A stored session refused before anything was read: today's gate alone (the 403 that lost the page is no answer received).
+  const refusedStatus = await ctlPage({ reload: true, status: false });
+  statusRequests(refusedStatus)[0].resolve({ error: 'forbidden' }, 403);
+  await sleep(10);
+  alone(refusedStatus, CTL_GATE.lost, 'a stored session whose first status read is refused');
+  const refusedPoll = await ctlPage({ reload: true, status: false });
+  await ctlLose(refusedPoll);
+  alone(refusedPoll, CTL_GATE.lost, 'a stored session whose first poll is refused');
+  // Something received, then lost: a status, an event, an answer to a call.
+  const afterStatus = await ctlPage({ reload: true });
+  await ctlLose(afterStatus);
+  both(afterStatus, CTL_GATE.lost, 'lost after a status was read');
+  const afterEvent = await ctlPage({ reload: true, status: false });
+  await afterEvent.emit(CE.notice('Claude Code: an unrelated notice'));
+  await ctlLose(afterEvent);
+  both(afterEvent, CTL_GATE.lost, 'lost after an event was read');
+  const afterAnswer = await ctlPage({ reload: true, status: false });
+  afterAnswer.$('stop').fire('click');
+  await sleep(10);
+  assert.equal(stopPosts(afterAnswer).length, 1, 'fixture: a stop is posted before anything was read');
+  stopPosts(afterAnswer)[0].resolve({ error: 'refused' }, 409);
+  await sleep(10);
+  await ctlLose(afterAnswer);
+  both(afterAnswer, CTL_GATE.lost, 'lost after an answer to one of its calls, with no event and no status read');
+  // An ended page has always received the console's word that it stopped.
+  const byEvent = await ctlLive();
+  await ctlEnd(byEvent);
+  both(byEvent, CTL_GATE.ended, 'ended, the stop known from the event');
+  const byAnswer = await ctlPage({ reload: true, status: false });
+  await ctlEndByOwnStop(byAnswer);
+  both(byAnswer, CTL_GATE.ended, 'ended, the stop known from the 202 to this page\'s stop alone, with no event and no status read');
+});
+
+await collected('control state, Closing: the title names the closing, 「（停止しました）」 or 「（接続は無効）」 and the name, in place of any count', async () => {
+  const titled = (p, lead, what) => {
+    const title = p.doc.title;
+    assert.ok(title.startsWith(lead), `${what}: the title starts with ${lead} (${title})`);
+    assert.ok(title.includes('Momo'), `${what}: and names the Kairomone (${title})`);
+    assert.ok(!/確認待ち|\d/.test(title), `${what}: with no count (${title})`);
+  };
+  for (const waiting of [true, false]) {
+    const ended = await ctlLive();
+    if (waiting) {
+      await ended.emit(ctlRequest('r1'), ctlRequest('r2'));
+      assert.ok(ended.doc.title.startsWith('（確認待ち 2）'), `fixture: the live page's title counts what waits (${ended.doc.title})`);
+    }
+    await ctlEndByOwnStop(ended);
+    ctlIsEnded(ended, 'the title case');
+    titled(ended, '（停止しました）', `ended, ${waiting ? 'two requests waiting' : 'nothing waiting'}`);
+    const lost = await ctlLive();
+    if (waiting) await lost.emit(ctlRequest('r1'), ctlRequest('r2'));
+    await ctlLose(lost);
+    ctlIsLost(lost, 'the title case');
+    titled(lost, '（接続は無効）', `lost, ${waiting ? 'two requests waiting' : 'nothing waiting'}`);
+  }
+});
+
+// The sweep over routes. For each route the page calls: how a call on it is put in flight, the slot that call writes
+// to, what the closing table gives that slot, and each way the call can then complete. `both`: what the page and its
+// twin (the same events, no such call) both do first; `twin`: what only the twin does (an automatic read is answered).
+const CTL_NEXT_STATUS = () => fixture('momo', 'Momo', '9'.repeat(64));
+const CTL_DONE = {
+  refused403: ['a late 403', (r) => r.resolve({ error: 'forbidden' }, 403)],
+  failed500: ['a late 500', (r) => r.resolve({ error: 'internal' }, 500)],
+  none: ['no answer, late', (r) => r.reject()]
+};
+const CTL_ROUTES = [
+  { route: 'the status read', url: (r) => r.url.startsWith('/status'),
+    call: async (p) => { p.$('status-refresh').fire('click'); await sleep(10); },
+    slot: (p) => [p.$('st-at')], gives: (p, what) => assert.equal(p.$('st-at').textContent, CTL.NOT_LOADED, `${what}: the status line said it was loading, and says the loading did not finish`),
+    done: [['a late 200', (r) => r.resolve(CTL_NEXT_STATUS())], CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none] },
+  { route: 'the history read', url: (r) => r.url.startsWith('/art-history?kairomone=pip'),
+    both: async (p) => {
+      p.$('kairomone-select').value = 'pip';
+      p.$('kairomone-select').fire('change');
+      await sleep(10);
+      statusRequests(p).slice(-1)[0].resolve(fixture('pip', 'Pip', '2'.repeat(64)));
+      p.statusDone = statusRequests(p).length;
+      await sleep(10);
+    },
+    call: async () => {}, twin: async (p) => { historyRequests(p).slice(-1)[0].resolve(drawings('pip')); await sleep(10); },
+    slot: (p) => [p.$('history-list')], gives: (p, what) => assert.equal(p.$('history-list').textContent, CTL.NOT_LOADED, `${what}: the history said it was loading, and says the loading did not finish`),
+    done: [['a late 200', (r) => r.resolve(drawings('pip'))], CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none] },
+  { route: 'the message', url: (r) => r.url === '/message',
+    both: async (p) => { p.$('message').value = 'a message in flight at the closing'; },
+    call: async (p) => { p.$('send').fire('click'); await sleep(10); },
+    slot: (p) => [p.$('send-msg')], gives: (p, what) => assert.deepEqual(ctlText(p, 'send-msg'), ['', true], `${what}: the send message is empty`),
+    done: [['a late 202', (r) => r.resolve({ accepted: true }, 202)], ['a late 409', (r) => r.resolve({ error: 'not_accepting', reason: 'stopped' }, 409)],
+           ['a late 413', (r) => r.resolve({ error: 'too_large' }, 413)], CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none] },
+  { route: 'the mode press', url: (r) => r.url === '/mode',
+    call: async (p) => { await ctlPress(p); },
+    slot: (p) => [p.$('mode-note')], gives: (p, what) => assert.deepEqual(ctlText(p, 'mode-note'), ['', true], `${what}: the mode note is empty`),
+    done: [['a late 202 that names a number', (r) => r.resolve({ sent: true, seq: 7 }, 202)], ['a late 202 with no number', (r) => r.resolve({ sent: true }, 202)],
+           ['a late 409', (r) => r.resolve({ error: 'refused', reason: 'mode_change_pending' }, 409)], CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none] },
+  { route: 'the interrupt', url: (r) => r.url === '/interrupt',
+    call: async (p) => { p.$('interrupt').fire('click'); await sleep(10); },
+    slot: (p) => [p.$('send-msg')], gives: (p, what) => assert.deepEqual(ctlText(p, 'send-msg'), ['', true], `${what}: the send message is empty`),
+    done: [['a late 202', (r) => r.resolve({ sent: true }, 202)], ['a late 409', (r) => r.resolve({ error: 'refused', reason: 'stopped' }, 409)], CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none] },
+  { route: 'the stop', url: (r) => r.url === '/stop',
+    call: async (p) => { p.$('stop').fire('click'); await sleep(10); },
+    slot: (p) => [p.$('send-msg')], gives: (p, what) => assert.deepEqual(ctlText(p, 'send-msg'), ['', true], `${what}: the send message is empty (the sending sentence is taken back)`),
+    done: [['a late 202', (r) => r.resolve({ stopping: true }, 202)], ['a late 409', (r) => r.resolve({ error: 'refused' }, 409)], CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none] }
+];
+
+for (const [closing, close, isClosed] of CTL_CLOSINGS) {
+  await collected(`control state, Closing, the sweep over routes at a page that is ${closing}: closed with a call in flight (the status and history reads, the message, the mode press, the interrupt, the stop, a permission answer, and at a lost page the events poll), the page shows in that call's slot what §5's table gives and everywhere else exactly what a page shows that read the same events and made no such call; then every completion of the call and every timer leaves the whole page unchanged`, async () => {
+    for (const spec of CTL_ROUTES) {
+      for (const [i, [how, complete]] of spec.done.entries()) {
+        const what = `${closing}, ${spec.route} in flight`;
+        const p = await ctlLive();
+        if (spec.both) await spec.both(p);
+        await spec.call(p);
+        const inFlight = p.requests.filter(spec.url).slice(-1)[0];
+        assert.ok(inFlight, `${what}: fixture: the call is in flight`);
+        await close(p);
+        isClosed(p, what);
+        if (i === 0) {
+          spec.gives(p, what);
+          const twin = await ctlLive();
+          if (spec.both) await spec.both(twin);
+          if (spec.twin) await spec.twin(twin);
+          await close(twin);
+          const d = ctlDiff(ctlSnapshot(twin, spec.slot(twin)), ctlSnapshot(p, spec.slot(p)));
+          assert.equal(d, null, `${what}: outside the call's slot the page differs from one that read the same events and made no such call (${d})`);
+        }
+        const before = ctlSnapshot(p);
+        complete(inFlight);
+        await sleep(15);
+        ctlUnchanged(p, before, `${what}, then ${how}`);
+        p.runTimers();
+        await sleep(15);
+        ctlUnchanged(p, before, `${what}, then ${how}, then every timer`);
+      }
+    }
+    // A /mode call answered 202 and not read up to: the slot is empty, the switch is where the events alone put it,
+    // and nothing else differs from a page that never pressed.
+    const accepted = await ctlLive();
+    const call = await ctlPress(accepted);
+    await ctlAnswer(call, '202', accepted.read.length + 5); // a number the closing's own events do not reach
+    assert.deepEqual([ctlText(accepted, 'mode-note'), accepted.$('auto-switch').checked], [[CTL.NOTE_ACCEPTED, false], true], `${closing}: fixture: a press answered 202 and not read up to`);
+    await close(accepted);
+    isClosed(accepted, `${closing}, a press answered 202 and not read up to`);
+    assert.deepEqual([ctlText(accepted, 'mode-note'), accepted.$('auto-switch').checked], [['', true], false], `${closing}, a press answered 202 and not read up to: the mode note is empty and the switch is where the events alone put it`);
+    const never = await ctlLive();
+    await close(never);
+    assert.equal(ctlDiff(ctlSnapshot(never), ctlSnapshot(accepted)), null, `${closing}, a press answered 202 and not read up to: the page is exactly one that read the same events and never pressed`);
+    const settled = ctlSnapshot(accepted);
+    accepted.runTimers();
+    await sleep(15);
+    ctlUnchanged(accepted, settled, `${closing}, a press answered 202 and not read up to, then every timer`);
+
+    // Permission answers: one box per way an answer can complete, each in flight at the closing. (An end at which
+    // boxes stand is one the page knows from the 202 to its own stop: the stop's events would have closed them.)
+    const DONE = [['a late 200', (r) => r.resolve({ ok: true }, 200)], ['a late 404', (r) => r.resolve({ error: 'not_found' }, 404)],
+                  ['a late 409 that says it was answered', (r) => r.resolve({ error: 'answered' }, 409)], ['a late 409 not_allowable', (r) => r.resolve({ error: 'not_allowable' }, 409)],
+                  CTL_DONE.failed500, CTL_DONE.refused403, CTL_DONE.none];
+    const closeBoxes = closing === 'ended' ? ctlEndByOwnStop : close;
+    const withBoxes = async (pressed) => {
+      const p = await ctlLive();
+      await p.emit(...DONE.map((_, i) => ctlRequest(`r${i}`)));
+      await sleep(450); // a card takes no click for its first 400 ms
+      const boxes = ctlBoxes(p);
+      if (pressed) { for (const box of boxes) box.allow.fire('click'); await sleep(10); }
+      await closeBoxes(p);
+      isClosed(p, `${closing}, permission answers in flight`);
+      return [p, boxes];
+    };
+    const [p, boxes] = await withBoxes(true);
+    assert.deepEqual(boxes.map((box) => [box.msg.textContent, box.msg.hidden]), boxes.map(() => ['', true]), `${closing}, permission answers in flight: 「許可を送っています…」 is emptied in each box`);
+    const [twin, twinBoxes] = await withBoxes(false);
+    const d = ctlDiff(ctlSnapshot(twin, twinBoxes.map((box) => box.msg)), ctlSnapshot(p, boxes.map((box) => box.msg)));
+    assert.equal(d, null, `${closing}, permission answers in flight: outside the boxes' messages the page differs from one that pressed nothing (${d})`);
+    const before = ctlSnapshot(p);
+    for (const [i, [how, complete]] of DONE.entries()) {
+      complete(ctlPostsTo(p, `/permission/r${i}`)[0]);
+      await sleep(15);
+      ctlUnchanged(p, before, `${closing}, a permission answer in flight, then ${how}`);
+    }
+    p.runTimers();
+    await sleep(15);
+    ctlUnchanged(p, before, `${closing}, permission answers completed, then every timer`);
+
+    // The events poll is in flight on a lost page (an ended page has none: it ended when its poll failed).
+    if (closing === 'lost') {
+      const POLL = [['events, late', async (q) => { await q.emit(CE.mode('auto', 'echo'), CE.notice('Claude Code: a late notice'), CE.accepting('stopped')); }],
+                    ['a late 403', async (q) => { q.polls.shift().answer(403, { error: 'forbidden' }); await sleep(10); }],
+                    ['a late 500', async (q) => { q.polls.shift().answer(500, { error: 'internal' }); await sleep(10); }],
+                    ['no answer, late', async (q) => { await q.failPoll(); }]];
+      for (const [how, complete] of POLL) {
+        const q = await ctlLive();
+        // Lost by the answer to another call, so that the poll is still in flight.
+        q.$('status-refresh').fire('click');
+        await sleep(10);
+        statusRequests(q).slice(-1)[0].resolve({ error: 'forbidden' }, 403);
+        await sleep(10);
+        ctlIsLost(q, `the events poll in flight, ${how}`);
+        assert.ok(q.polls.length, 'fixture: the events poll is in flight');
+        const closed = ctlSnapshot(q);
+        await complete(q);
+        ctlUnchanged(q, closed, `lost, the events poll in flight, then ${how}`);
+        q.runTimers();
+        await sleep(15);
+        ctlUnchanged(q, closed, `lost, the events poll in flight, then ${how}, then every timer`);
+        assert.equal(q.polls.length, 0, `lost, then ${how}: and the page does not poll again`);
+      }
+    }
+  });
+}
+
+await collected('control state, Closing: a request box closed on a live page (by the answer\'s event, or by the child\'s exit) is not written to by a completion of its answer that arrives later, nor by a timer', async () => {
+  const DONE = [['a late 200', (r) => r.resolve({ ok: true }, 200)], ['a late 404', (r) => r.resolve({ error: 'not_found' }, 404)],
+                ['a late 409 that says it was answered', (r) => r.resolve({ error: 'answered' }, 409)], ['a late 409 not_allowable', (r) => r.resolve({ error: 'not_allowable' }, 409)],
+                CTL_DONE.failed500, CTL_DONE.none];
+  const CLOSERS = [
+    ['the child\'s exit', async (p) => { await p.emit(...CE.exit()); },
+     (p, boxes) => assert.deepEqual(boxes.map((box) => [box.msg.textContent, box.allow.disabled, box.deny.disabled]), boxes.map(() => [CTL_BOX.EXITED, true, true]),
+                                    'the child\'s exit closes each box, as today: it says Claude Code exited, and its buttons are off')],
+    ['the answer\'s event', async (p) => { await p.emit(...DONE.map((_, i) => ({ kind: 'permission_answered', request_id: `r${i}`, decision: 'allow', by: 'owner' }))); },
+     (p) => assert.deepEqual([p.$('pending-list').children.length, p.$('pending').hidden], [0, true], 'the answer\'s event closes each box, as today: it leaves the page')]
+  ];
+  const closedWhileInFlight = async (closer, closeIt, isClosed) => {
+    const p = await ctlLive();
+    await p.emit(...DONE.map((_, i) => ctlRequest(`r${i}`)));
+    await sleep(450); // a card takes no click for its first 400 ms
+    const boxes = ctlBoxes(p);
+    for (const box of boxes) box.allow.fire('click');
+    await sleep(10);
+    assert.deepEqual(DONE.map((_, i) => ctlPostsTo(p, `/permission/r${i}`).length), DONE.map(() => 1), `${closer}: fixture: each answer is in flight`);
+    await closeIt(p);
+    isClosed(p, boxes);
+    return p;
+  };
+  for (const [closer, closeIt, isClosed] of CLOSERS) {
+    // Each completion of an answer that was in flight when its box closed.
+    const p = await closedWhileInFlight(closer, closeIt, isClosed);
+    const before = ctlSnapshot(p);
+    for (const [i, [how, complete]] of DONE.entries()) {
+      complete(ctlPostsTo(p, `/permission/r${i}`)[0]);
+      await sleep(15);
+      ctlUnchanged(p, before, `a box closed by ${closer}, then ${how} to its answer`);
+    }
+    // Every timer, with the answers still in flight. The page is live, so its status line is its own business and is
+    // left out: a status read a timer starts may change it.
+    const q = await closedWhileInFlight(closer, closeIt, isClosed);
+    const closed = ctlSnapshot(q, [q.$('st-at')]);
+    q.runTimers();
+    await sleep(15);
+    ctlUnchanged(q, closed, `a box closed by ${closer}, its answer still in flight, then every timer`, [q.$('st-at')]);
+  }
+});
+
+// The file ends with a non-zero status when a case run through `collected` failed (every case above it that is not
+// run through `collected` would have stopped the run itself).
+if (ctlFailures.length) {
+  console.log(`\n${ctlFailures.length} case(s) failed:\n${ctlFailures.map((name) => `  - ${name.slice(0, 160)}`).join('\n')}`);
+  process.exitCode = 1;
 }

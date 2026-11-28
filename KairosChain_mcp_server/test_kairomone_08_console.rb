@@ -86,9 +86,11 @@ class Kairomone08ConsoleTest < Minitest::Test
     # 14 cases, 9 for the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §9.1), 14
     # for its implementation review round 1 (the memo's R1-R10 sections: 10 for R1-R9, 4 for R10), 7 for its
     # implementation review round 2 (R11), 6 for its implementation review round 3 (R12) and 8 for its implementation
-    # review round 4 (the memo's last section, R13; 3 of them for the composer's reason as R13 was amended): the property
-    # kept is that the logic suite runs completely, every case to its end.
-    assert_equal 58, out.scan(/^PASS: /).length, out
+    # review round 4 (the memo's last section, R13; 3 of them for the composer's reason as R13 was amended), and 31 for
+    # the console's control state (design log/kairomone_garden_20261123/console_control_state_design_20261126.md v0.8,
+    # §7 Replay, Sentences, Orders and Closing; its §8 also adjusts 6 of the R12 and R13 cases in place, which does not
+    # move the count): the property kept is that the logic suite runs completely, every case to its end.
+    assert_equal 89, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end
