@@ -54,6 +54,16 @@
 #     its record; it promises no completion, and the tool description and the
 #     guide say the same and no longer say that a repeat completes it.
 #
+# Control state design v0.8 (log/kairomone_garden_20261123/console_control_state_design_20261126.md, §4 and §8; in
+# force over R12 and R13 where they disagree). Adjusted by its test author (2026-11-28), in the cases written in
+# rounds R11 to R13 that §8 names and in no other:
+#
+#   - mode_unconfirmed {target} is removed; its fact is mode_request_closed with the outcome unconfirmed. The cases
+#     that expected the event now expect that close, and the cases that expected its absence now expect the close
+#     with the outcome the answer has (confirmed, or other_word);
+#   - the events that open and close a mode request carry a name the console gives. The cases that compare what two
+#     sessions add leave the name out, as they leave out the random part of a written request ID.
+#
 # Written from the design memo, not from the code it judges. The page's side
 # of both rules is driven in templates/skillsets/kairomone/assets/
 # test_console_logic.mjs. All data is synthetic and confined to temporary
@@ -220,7 +230,8 @@ class KairomoneGardenReviewR2ModeWordTest < Minitest::Test
   def effects
     events_before, writes_before = events.length, @writes.length
     yield
-    [events.drop(events_before).map { |e| e.except('seq', 'at') },
+    # Control state v0.8: a mode request's name is left out, as the random part of a written request ID is below.
+    [events.drop(events_before).map { |e| e.except('seq', 'at', *(%w[mode_request mode_request_closed].include?(e['kind']) ? ['request'] : [])) },
      @writes.drop(writes_before).map { |w| w.key?('request_id') ? w.merge('request_id' => w['request_id'].sub(/-\h{8}\z/, '')) : w }]
   end
 
@@ -234,13 +245,15 @@ class KairomoneGardenReviewR2ModeWordTest < Minitest::Test
     assert_equal 'mode_unconfirmed', @session.accept_reason
     assert_equal :sent, @session.request_mode('ask'), 'N12 asks the owner to choose again, so the request it answers is closed'
     # The path an answer that is not a success takes, and no other: so for any value that is not a non-empty string.
-    # R12, in force over R11 here: the session emits mode_unconfirmed {target} together with N12 (in either order).
+    # Control state v0.8, in force over R12 here: the session closes the request it opened at the start with the
+    # outcome unconfirmed (mode_request_closed; R12's mode_unconfirmed {target} is removed), together with N12 (in
+    # either order).
     build
     refused = effects do
       feed('type' => 'control_response', 'response' => { 'subtype' => 'error', 'request_id' => mode_requests.first['request_id'], 'error' => 'refused' })
     end
-    assert_equal [[{ 'kind' => 'mode_unconfirmed', 'target' => 'default' }, { 'kind' => 'notice', 'text' => N12 }], []],
-                 [refused[0].sort_by(&:inspect), refused[1]], 'fixture: a refused answer gives N12 and mode_unconfirmed for the asking mode'
+    assert_equal [[{ 'kind' => 'mode_request_closed', 'target' => 'default', 'by' => 'console', 'outcome' => 'unconfirmed' }, { 'kind' => 'notice', 'text' => N12 }], []],
+                 [refused[0].sort_by(&:inspect), refused[1]], 'fixture: a refused answer gives N12 and closes the console\'s request for the asking mode as unconfirmed'
     ['', nil, 42, [], {}].each do |word|
       build
       assert_equal refused, effects { feed(answer(mode_requests.first['request_id'], word)) }, "#{word.inspect} in a success answer: the refused answer's path"
@@ -401,12 +414,16 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
   def effects
     events_before, writes_before = events.length, @writes.length
     yield
-    [events.drop(events_before).map { |e| e.except('seq', 'at') },
+    # Control state v0.8: a mode request's name is left out, as the random part of a written request ID is below.
+    [events.drop(events_before).map { |e| e.except('seq', 'at', *(%w[mode_request mode_request_closed].include?(e['kind']) ? ['request'] : [])) },
      @writes.drop(writes_before).map { |w| w.key?('request_id') ? w.merge('request_id' => w['request_id'].sub(/-\h{8}\z/, '')) : w }]
   end
 
-  # N12 and mode_unconfirmed for +target+, in either order, and nothing written.
-  def unconfirmed(target) = [[{ 'kind' => 'mode_unconfirmed', 'target' => target }, { 'kind' => 'notice', 'text' => N12 }], []]
+  # N12 and the close, as unconfirmed, of the request +by+ opened for +target+ (control state v0.8; R12's
+  # mode_unconfirmed {target} is removed), in either order, and nothing written.
+  def unconfirmed(target, by)
+    [[{ 'kind' => 'mode_request_closed', 'target' => target, 'by' => by, 'outcome' => 'unconfirmed' }, { 'kind' => 'notice', 'text' => N12 }], []]
+  end
   def sorted((added, written)) = [added.sort_by(&:inspect), written]
   def kinds(added) = added.map { |e| e['kind'] }
 
@@ -415,14 +432,14 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
       # The console's own first request, for the asking mode.
       build
       got = effects { feed(answer(mode_requests.first['request_id'], word)) }
-      assert_equal unconfirmed('default'), sorted(got), "#{what} (#{word.inspect}) answering the first request: N12 and mode_unconfirmed, no mode"
+      assert_equal unconfirmed('default', 'console'), sorted(got), "#{what} (#{word.inspect}) answering the first request: N12 and its close as unconfirmed, no mode"
       assert_nil @session.mode_word, "#{what}: no mode is reported"
       refute @session.accepting?, "#{what}: nothing is accepted"
       # The owner's switch to auto: the request it answers is over, so the owner can choose again.
       confirmed
       assert_equal :sent, @session.request_mode('auto')
       got = effects { feed(answer(mode_requests.last['request_id'], word)) }
-      assert_equal unconfirmed('auto'), sorted(got), "#{what} answering the owner's switch to auto"
+      assert_equal unconfirmed('auto', 'owner'), sorted(got), "#{what} answering the owner's switch to auto"
       assert_equal 'default', @session.mode_word, "#{what}: the last word reported stays"
       assert_equal :sent, @session.request_mode('auto'), "#{what}: the request is over, so the owner can choose again"
     end
@@ -467,7 +484,9 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
       build
       added, = effects { feed(answer(mode_requests.first['request_id'], word)) }
       assert_equal [[word, 'echo']], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }, "#{what} in an answer"
-      assert_empty kinds(added) & ['mode_unconfirmed'], "#{what} in an answer: the request is not unconfirmed"
+      # Control state v0.8: none of these words is the asking word, so the console's first request closes as other_word.
+      assert_equal [['other_word', word]], added.select { |e| e['kind'] == 'mode_request_closed' }.map { |e| e.values_at('outcome', 'word') },
+                   "#{what} in an answer: the request closes as answered with another word, not as unconfirmed"
       refute_includes added.map { |e| e['text'] }, N12, "#{what} in an answer: and it is not N12"
       { 'init' => ->(w) { init('permissionMode' => w) }, 'status' => ->(w) { status(w) } }.each do |source, line|
         confirmed
@@ -478,25 +497,31 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
     end
   end
 
-  def test_a_failed_mode_answer_emits_mode_unconfirmed_with_n12_and_a_successful_one_does_not
+  # Adjusted by the control state test author (2026-11-28; design v0.8, §4 and §8): the fact R12 said with
+  # mode_unconfirmed {target} is said by mode_request_closed with the outcome unconfirmed, and a success with a mode
+  # word closes the request as confirmed or as other_word. The case was named
+  # test_a_failed_mode_answer_emits_mode_unconfirmed_with_n12_and_a_successful_one_does_not.
+  def test_a_failed_mode_answer_closes_its_request_as_unconfirmed_with_n12_and_a_successful_one_does_not
     build
-    assert_equal unconfirmed('default'), sorted(effects { feed(refusal(mode_requests.first['request_id'])) }), 'the console\'s first request, refused'
+    assert_equal unconfirmed('default', 'console'), sorted(effects { feed(refusal(mode_requests.first['request_id'])) }), 'the console\'s first request, refused'
     confirmed
     assert_equal :sent, @session.request_mode('auto')
-    assert_equal unconfirmed('auto'), sorted(effects { feed(refusal(mode_requests.last['request_id'])) }), 'the owner\'s switch to auto, refused'
+    assert_equal unconfirmed('auto', 'owner'), sorted(effects { feed(refusal(mode_requests.last['request_id'])) }), 'the owner\'s switch to auto, refused'
     confirmed
     assert_equal :sent, @session.request_mode('auto')
     bare = { 'type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => mode_requests.last['request_id'] } }
-    assert_equal unconfirmed('auto'), sorted(effects { feed(bare) }), 'the owner\'s switch to auto, a success with no mode word'
+    assert_equal unconfirmed('auto', 'owner'), sorted(effects { feed(bare) }), 'the owner\'s switch to auto, a success with no mode word'
     in_auto
     assert_equal :sent, @session.request_mode('ask')
-    assert_equal unconfirmed('default'), sorted(effects { feed(refusal(mode_requests.last['request_id'])) }), 'the owner\'s switch to asking, refused'
-    # A success with a mode word is no failure: neither mode_unconfirmed nor N12, whether it is the word asked for or not.
+    assert_equal unconfirmed('default', 'owner'), sorted(effects { feed(refusal(mode_requests.last['request_id'])) }), 'the owner\'s switch to asking, refused'
+    # A success with a mode word is no failure: the request closes as confirmed or as answered with another word, never
+    # as unconfirmed, and there is no N12, whether it is the word asked for or not.
     { 'the word asked for' => 'auto', 'another word' => 'plan' }.each do |what, word|
       confirmed
       assert_equal :sent, @session.request_mode('auto')
       added, = effects { feed(answer(mode_requests.last['request_id'], word)) }
-      assert_empty kinds(added) & ['mode_unconfirmed'], "answered with #{what}: no mode_unconfirmed"
+      assert_equal [word == 'auto' ? 'confirmed' : 'other_word'], added.select { |e| e['kind'] == 'mode_request_closed' }.map { |e| e['outcome'] },
+                   "answered with #{what}: the request closes, and not as unconfirmed"
       refute_includes added.map { |e| e['text'] }, N12, "answered with #{what}: no N12"
       assert_equal [[word, 'echo']], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }, "answered with #{what}: its echo"
     end
@@ -709,12 +734,16 @@ class KairomoneGardenReviewR4ModeWordTest < Minitest::Test
   def effects
     events_before, writes_before = events.length, @writes.length
     yield
-    [events.drop(events_before).map { |e| e.except('seq', 'at') },
+    # Control state v0.8: a mode request's name is left out, as the random part of a written request ID is below.
+    [events.drop(events_before).map { |e| e.except('seq', 'at', *(%w[mode_request mode_request_closed].include?(e['kind']) ? ['request'] : [])) },
      @writes.drop(writes_before).map { |w| w.key?('request_id') ? w.merge('request_id' => w['request_id'].sub(/-\h{8}\z/, '')) : w }]
   end
 
-  # N12 and mode_unconfirmed for +target+, in either order, and nothing written.
-  def unconfirmed(target) = [[{ 'kind' => 'mode_unconfirmed', 'target' => target }, { 'kind' => 'notice', 'text' => N12 }], []]
+  # N12 and the close, as unconfirmed, of the request +by+ opened for +target+ (control state v0.8; R12's
+  # mode_unconfirmed {target} is removed), in either order, and nothing written.
+  def unconfirmed(target, by)
+    [[{ 'kind' => 'mode_request_closed', 'target' => target, 'by' => by, 'outcome' => 'unconfirmed' }, { 'kind' => 'notice', 'text' => N12 }], []]
+  end
   def sorted((added, written)) = [added.sort_by(&:inspect), written]
   def kinds(added) = added.map { |e| e['kind'] }
   def modes(added) = added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('word', 'source') }
@@ -723,13 +752,13 @@ class KairomoneGardenReviewR4ModeWordTest < Minitest::Test
     NOT_WORDS.each do |what, word|
       build
       got = effects { feed(answer(mode_requests.first['request_id'], word)) }
-      assert_equal unconfirmed('default'), sorted(got), "#{what} (#{word.inspect}) answering the first request: N12 and mode_unconfirmed, no mode"
+      assert_equal unconfirmed('default', 'console'), sorted(got), "#{what} (#{word.inspect}) answering the first request: N12 and its close as unconfirmed, no mode"
       assert_nil @session.mode_word, "#{what}: no mode is reported"
       refute @session.accepting?, "#{what}: nothing is accepted"
       confirmed
       assert_equal :sent, @session.request_mode('auto')
       got = effects { feed(answer(mode_requests.last['request_id'], word)) }
-      assert_equal unconfirmed('auto'), sorted(got), "#{what} (#{word.inspect}) answering the owner's switch to auto"
+      assert_equal unconfirmed('auto', 'owner'), sorted(got), "#{what} (#{word.inspect}) answering the owner's switch to auto"
       assert_equal 'default', @session.mode_word, "#{what}: the last word reported stays"
     end
   end
@@ -761,7 +790,9 @@ class KairomoneGardenReviewR4ModeWordTest < Minitest::Test
       build
       added, = effects { feed(answer(mode_requests.first['request_id'], word)) }
       assert_equal [[word, 'echo']], modes(added), "#{what} (#{word.inspect}) in an answer: reported as it is"
-      assert_empty kinds(added) & ['mode_unconfirmed'], "#{what} in an answer: the request is not unconfirmed"
+      # Control state v0.8: none of these words is the asking word, so the console's first request closes as other_word.
+      assert_equal [['other_word', word]], added.select { |e| e['kind'] == 'mode_request_closed' }.map { |e| e.values_at('outcome', 'word') },
+                   "#{what} in an answer: the request closes as answered with another word, not as unconfirmed"
       refute_includes added.map { |e| e['text'] }, N12, "#{what} in an answer: and it is not N12"
       { 'init' => ->(w) { init('permissionMode' => w) }, 'status' => ->(w) { status(w) } }.each do |source, line|
         confirmed
@@ -777,7 +808,9 @@ class KairomoneGardenReviewR4ModeWordTest < Minitest::Test
     added, = effects { feed(raw(->(w) { answer(mode_requests.first['request_id'], w) }, BROKEN)) }
     assert_equal [['echo', false]], added.select { |e| e['kind'] == 'mode' }.map { |e| e.values_at('source', 'asking') },
                  'in an answer: reported, as a mode that does not ask'
-    assert_empty kinds(added) & ['mode_unconfirmed'], 'in an answer: the request is answered, not unconfirmed'
+    # Control state v0.8: the request closes as answered with another word (what the close carries as that word is not asked here).
+    assert_equal ['other_word'], added.select { |e| e['kind'] == 'mode_request_closed' }.map { |e| e['outcome'] },
+                 'in an answer: the request is answered with another word, not unconfirmed'
     refute_includes added.map { |e| e['text'] }, N12, 'in an answer: not N12'
     { 'init' => ->(w) { init('permissionMode' => w) }, 'status' => ->(w) { status(w) } }.each do |source, line|
       confirmed
