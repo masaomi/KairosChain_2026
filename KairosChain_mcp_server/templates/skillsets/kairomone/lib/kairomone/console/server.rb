@@ -354,15 +354,19 @@ module Kairomone
         nil
       end
 
+      # 202 carries the number of the mode_request event this call opened.
       def mode(data, res)
-        result = @session.request_mode(data['mode'])
-        return reply(res, 202, 'sent' => true) if result == :sent
+        seq = nil
+        result = @session.request_mode(data['mode']) { |opened| seq = opened }
+        return reply(res, 202, 'sent' => true, 'seq' => seq) if result == :sent
         reply(res, 409, 'error' => 'refused', 'reason' => Array(result)[1])
       end
 
+      # 202 only when an interrupt was handed to the writer.
       def interrupt(res)
-        @session.interrupt!
-        reply(res, 202, 'sent' => true)
+        reason = nil
+        return reply(res, 202, 'sent' => true) if @session.interrupt! { |why| reason = why }
+        reply(res, 409, 'error' => 'refused', 'reason' => reason)
       end
 
       # The session is stopped before answering (pending requests denied,

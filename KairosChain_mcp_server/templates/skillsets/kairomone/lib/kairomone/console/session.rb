@@ -72,7 +72,7 @@ module Kairomone
           emit('child_started', { 'session_id' => session_id, 'resumed' => resumed ? true : false }.merge(@server ? { 'mcp_server' => @server } : {}))
           record('child_started', 'resumed' => resumed ? true : false, 'session_id' => token(session_id))
           refresh_accepting(force: true)
-          request_mode_change(ASKING_WORD, by: 'console')
+          request_mode_change(ASKING_WORD, by: 'console') unless @mode_request || @stopped || @exited
           true
         end
       end
@@ -118,6 +118,8 @@ module Kairomone
         end
       end
 
+      # A block is given the number of the mode_request event this call opened,
+      # inside the change that opened it.
       def request_mode(mode)
         transaction do
           target = { 'auto' => 'auto', 'ask' => ASKING_WORD }[mode]
@@ -126,15 +128,25 @@ module Kairomone
           next [:refused, 'child_exited'] if @exited
           next [:refused, 'not_started'] unless @started
           next [:refused, 'mode_change_pending'] if @mode_request
-          request_mode_change(target, by: 'owner')
+          opened = request_mode_change(target, by: 'owner')
+          yield opened['seq'] if block_given?
           refresh_accepting
           :sent
         end
       end
 
+      # False when nothing was handed to the writer; a block is then given the
+      # reason, inside the change that refused.
       def interrupt!
         transaction do
-          next false unless @started && !@exited
+          reason = if @stopped then 'stopped'
+                   elsif @exited then 'child_exited'
+                   elsif !@started then 'not_started'
+                   end
+          if reason
+            yield reason if block_given?
+            next false
+          end
           interrupt_turn('owner')
           refresh_accepting
           true
@@ -159,6 +171,7 @@ module Kairomone
           @exited = true
           code = exit_code(status)
           emit('child_exited', 'status' => code)
+          close_mode_request('child_exited') if @mode_request
           record('child_exited', 'status' => code)
           refresh_accepting
           true
@@ -341,7 +354,12 @@ module Kairomone
         response = message['response'].is_a?(Hash) ? message['response'] : {}
         id = response['request_id']
         if @mode_request && id == @mode_request['id']
-          on_mode_answer(response)
+          if @mode_request['closed']
+            # The child's exit closed this request; its answer changes nothing.
+            record('mode_answer_after_exit', 'target' => @mode_request['target'])
+          else
+            on_mode_answer(response)
+          end
         elsif @answered.key?(id)
           # Claude Code writes the console's own permission answers back; they
           # are recorded and change nothing.
@@ -353,28 +371,44 @@ module Kairomone
         end
       end
 
+      # Opens the one mode request and says so; its name is the ID Claude Code
+      # answers it under. => the mode_request event
       def request_mode_change(target, by:)
         id = next_id('km-mode')
         need_status = target == ASKING_WORD && !@mode_word.nil? && @mode_word != ASKING_WORD
         @mode_request = { 'id' => id, 'target' => target, 'need_status' => need_status, 'echoed' => false, 'by' => by }
+        opened = emit('mode_request', 'request' => id, 'target' => target, 'by' => by)
         record('mode_request', 'target' => target, 'by' => by)
         deliver('type' => 'control_request', 'request_id' => id,
                 'request' => { 'subtype' => 'set_permission_mode', 'mode' => target == ASKING_WORD ? 'manual' : target })
+        opened
+      end
+
+      # Says, once, how the open mode request ended. The child's exit closes
+      # it without dropping it: the rules that read @mode_request go on as
+      # before, and an answer that still names it is known for what it is.
+      def close_mode_request(outcome, word = nil)
+        request = @mode_request
+        return if request['closed']
+        request['closed'] = true
+        emit('mode_request_closed', { 'request' => request['id'], 'target' => request['target'], 'by' => request['by'], 'outcome' => outcome }
+                                      .merge(word ? { 'word' => word } : {}))
       end
 
       def on_mode_answer(response)
         request = @mode_request
         word = inner(response, 'response', 'mode')
         unless response['subtype'] == 'success' && mode_word?(word)
+          close_mode_request('unconfirmed')
           @mode_request = nil
           @confirmed = nil
           record('mode_refused', 'target' => request['target'])
           notice('Claude Code did not confirm the mode change; choose the mode again.')
-          emit('mode_unconfirmed', 'target' => request['target'])
           return
         end
         report_mode(word, 'echo')
         if word != request['target']
+          close_mode_request('other_word', word)
           @mode_request = nil
           @confirmed = nil
           notice("Claude Code reported mode #{word} after the console asked for #{request['target']}; messages wait until a mode is confirmed.")
@@ -383,6 +417,7 @@ module Kairomone
           request['echoed'] = true
         else
           @confirmed = word
+          close_mode_request('confirmed')
           @mode_request = nil
         end
       end
@@ -443,6 +478,7 @@ module Kairomone
           report_mode(word, 'status')
           if @mode_request && @mode_request['echoed'] && word == @mode_request['target']
             @confirmed = word
+            close_mode_request('confirmed')
             @mode_request = nil
           elsif @confirmed && !expected_words.include?(word)
             mismatch(word)

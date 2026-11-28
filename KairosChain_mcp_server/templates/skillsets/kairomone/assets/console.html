@@ -651,6 +651,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     unreachable: 'コンソールに接続できません。ターミナルでコンソールが動いているか確かめ、表示された URL を開いてください。',
     ended: 'コンソールは停止しました。続けるには、ターミナルでコンソールを起動し直し、表示された URL を開いてください。'
   };
+  // Added to the gate of a page that closes (ended or lost) after it had received something from the console.
+  var GATE_RECORD = 'この画面の表示は、最後に受け取った時点のもので、いまの状態とは限りません。';
+  var LOADING = '読み込んでいます…';
+  var NOT_LOADED = '読み込みは終わっていません。';
+  // Every place that can say it is loading: itself, or the lines in it.
+  var LOADING_SLOTS = ['st-at', 'send-to', 'wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list'];
+  var MODE_ACCEPTED = '切り替えを受け付けました。表示は Claude Code の報告で変わります。';
+  // The interrupt's own words for why the console handed nothing over.
+  var INTERRUPT_REFUSED = { stopped: 'コンソールは停止しています。', child_exited: 'Claude Code は終了しています。', not_started: 'Claude Code がまだ始まっていません。' };
+  // A control call (mode, interrupt, stop) with no answer after this long is given up as no answer.
+  var GIVE_UP_MS = 30000;
   var CONN = { idle: '接続していません', live: '接続中', retry: 'コンソールに再接続しています…', ended: 'コンソールは停止しました', lost: '接続は無効です' };
   var MODE_SOURCES = { echo: '切り替えへの応答', status: '状態の報告', init: '応答の開始時の報告' };
   var DECISION_SOURCES = { user_temporary: 'その 1 回だけの許可', user_reject: 'その 1 回の拒否', hook: 'コンソールのゲート', config: 'Claude Code の組み込みの決まり', user_permanent: '保存された規則' };
@@ -848,10 +859,19 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   });
 
   var state = {
-    session: null, lost: false, ended: false, stopping: false, stopAcked: false, consoleStopping: false, polling: false, after: 0,
-    accepting: false, acceptReason: 'connecting', childExited: false, sending: false, turnOpen: false, reachable: true,
-    modeKnown: false, modeWord: null, modeSource: null, modeAt: null, modeRequest: null, modeBusy: false,
-    sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null, modeDoubt: false,
+    session: null, lost: false, ended: false, stopping: false, polling: false, after: 0, received: false,
+    accepting: false, acceptReason: 'connecting', sending: false, turnOpen: false, reachable: true,
+    // The two facts that are never undone, from an event or from any answer in which the console says so.
+    consoleStopped: false, childExited: false,
+    modeKnown: false, modeWord: null, modeSource: null, modeAt: null,
+    // What the events say of mode requests: those opened and not closed, the last close's outcome, and whether a
+    // request has closed unconfirmed since the last report.
+    modeOpen: [], modeClosed: null, closedUnconfirmed: false,
+    // The page's own POST /mode, until it has settled: what was pressed (mode), the number a 202 named and the page
+    // has not read up to (upTo), the sentence of an answer that was no 202 (said), and whether a mode event was read
+    // since the press (passed). Never shown as a wait at the console.
+    modeCall: null, sendWaits: false,
+    sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null,
     statusTimer: null, statusBusy: false, statusAgain: false, statusSeen: false,
     shown: null, listed: '', names: {}, placed: '', prefix: '', vocab: false, factsOf: null, factsAt: '不明',
     leanOn: false, runLive: null, own: {}, turnOf: null, drawings: {},
@@ -914,15 +934,27 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     return false;
   }
   function idLine() { return '[Kairomone: ' + (state.shown && ID.test(state.shown) ? state.shown : NONE_SHOWN) + ']'; }
-  // mode_unconfirmed in the page's words for what it waits for: the asking mode (the console's own first request,
-  // or the owner's switch back), auto (the owner's switch to it), or a mode the owner has to choose again (after
-  // mode_unconfirmed, until the next report).
+  // The mode request the events show as open, once the console has not said it stopped and the child has not exited.
+  function pendingMode() {
+    return state.consoleStopped || state.childExited || !state.modeOpen.length ? null : state.modeOpen[state.modeOpen.length - 1];
+  }
+  function modeUnsettled() { return !!state.modeCall && !state.modeCall.said; }
+  // Why messages wait for a mode, read from the request events: what an open request waits for; after a confirming
+  // close, the console's next word; before any request closed, the console's first request; otherwise the console
+  // asks for nothing, and the sentence says what the switch can do.
+  function modeReason() {
+    var pending = pendingMode();
+    if (pending) return pending.target === 'auto' ? '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。' : REASONS.mode_unconfirmed;
+    if (state.modeClosed === 'confirmed') return 'コンソールからの次の知らせを待っています。';
+    if (state.modeClosed === null) return REASONS.mode_unconfirmed;
+    if (modeUnsettled()) return 'モードが確かめられるまで、会話は送れません。';
+    if (!state.modeKnown) return 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
+    return state.modeWord === ASKING_WORD ?
+      'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。' :
+      'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
+  }
   function reasonText(reason) {
-    if (reason === 'mode_unconfirmed' && state.modeRequest === 'auto') return '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
-    // A switch already in flight names what it waits for; the doubt sentence is for no request at all.
-    if (reason === 'mode_unconfirmed' && state.modeDoubt && !state.modeRequest) {
-      return 'モードが確かめられるまで、会話は送れません（' + (state.modeKnown ? 'スイッチで選び直せます' : 'スイッチが押せないので、コンソールを止めて起動し直してください') + '）。';
-    }
+    if (reason === 'mode_unconfirmed') return modeReason();
     return has(REASONS, reason) ? REASONS[reason] : '会話を受け付けていません（' + show(reason) + '）。';
   }
 
@@ -986,14 +1018,35 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var init = { method: method, headers: headers, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' };
     if (method === 'POST') { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body || {}); }
     if (signal) init.signal = signal;
-    return fetch(path, init).then(function (res) {
-      return res.text().then(function (raw) {
-        var data = null;
-        try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
-        if (res.status === 403) sessionLost();
-        return { status: res.status, ok: res.ok, data: data };
-      });
+    // The one place where an answer enters the page. A closed page is a record: a completion that arrives after the
+    // closing, the 403 that loses the page included, reaches no caller. What the console says of its stop or of the
+    // child's exit in a refusal is taken here, on every route.
+    return new Promise(function (resolve, reject) {
+      fetch(path, init).then(function (res) {
+        return res.text().then(function (raw) {
+          var data = null;
+          try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
+          return { status: res.status, ok: res.ok, data: data };
+        });
+      }).then(function (res) {
+        if (state.lost || state.ended) return;
+        if (res.status === 403) { sessionLost(); return; }
+        state.received = true;
+        var reason = res.status === 409 ? obj(res.data).reason : null;
+        if (reason === 'stopped' && !state.consoleStopped) { state.consoleStopped = true; refreshControls(); }
+        if (reason === 'child_exited' && !state.childExited) { childGone(); refreshControls(); }
+        resolve(res);
+      }, function (error) { if (!state.lost && !state.ended) reject(error); });
     });
+  }
+  // A control call. One the console does not answer in time is aborted, so it ends as any call with no answer does.
+  function control(path, body) {
+    var abort = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = abort ? setTimeout(function () { abort.abort(); }, GIVE_UP_MS) : null;
+    var call = api('POST', path, body, abort && abort.signal);
+    var done = function () { if (timer) clearTimeout(timer); };
+    call.then(done, done);
+    return call;
   }
 
   // The bootstrap leaves the address bar before it is sent, and is sent once.
@@ -1014,7 +1067,6 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 
   function boot() {
     bind();
-    renderMode();
     setConn('idle');
     refreshControls();
     var raw = '';
@@ -1042,18 +1094,41 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
 
   function sessionLost() {
-    // A page that has ended stays ended: a late 403 does not turn it into a revoked one.
-    if (state.lost || state.ended) return;
     state.lost = true;
     state.session = null;
     try { sessionStorage.removeItem(STORE_KEY); } catch (_) { /* nothing stored */ }
-    showGate('lost');
-    setConn('lost');
+    closePage('lost');
+  }
+  // The closing (ended or lost). The gate says it once for the whole page, and the page takes back what it shows
+  // only because something of its own is still under way: a press not settled, a line that says sending or loading.
+  // What says how a call ended stays.
+  function closePage(key) {
+    state.turnOpen = false;
+    if (modeUnsettled()) state.modeCall = null;
+    if (key === 'ended' || state.sendWaits) setSendMsg('');
+    pending.forEach(function (entry) {
+      if (entry.box.busy && !entry.box.closed) boxMessage(entry.box, '');
+      entry.box.closed = true;
+    });
+    LOADING_SLOTS.forEach(function (id) {
+      var node = $(id);
+      (node.children.length ? Array.prototype.slice.call(node.children) : [node]).forEach(function (line) {
+        if (line.textContent.slice(-LOADING.length) === LOADING) line.textContent = NOT_LOADED;
+      });
+    });
+    setConn(key);
+    var gate = showGate(key, state.received);
+    if (typeof gate.scrollIntoView === 'function') gate.scrollIntoView({ block: 'nearest' });
     refreshControls();
   }
-  function showGate(key) { var node = $('gate'); node.textContent = GATES[key] || GATES.missing; node.hidden = false; }
+  function showGate(key, record) {
+    var node = $('gate');
+    node.textContent = (GATES[key] || GATES.missing) + (record ? GATE_RECORD : '');
+    node.hidden = false;
+    return node;
+  }
   function setConn(key) { var node = $('conn'); node.textContent = CONN[key]; node.className = 'conn ' + key; }
-  function live() { return !!state.session && !state.lost && !state.ended && !state.stopping; }
+  function live() { return !!state.session && !state.lost && !state.ended && !state.stopping && !state.consoleStopped; }
 
   // Long poll from seq 0: every page connection replays the whole session.
   function poll() {
@@ -1077,7 +1152,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       }).catch(function () {
         if (timer) clearTimeout(timer);
         if (state.lost) { state.polling = false; return; }
-        if ((state.stopping && state.stopAcked) || state.consoleStopping) { state.polling = false; finishStopped(); return; }
+        if (state.consoleStopped) { state.polling = false; finishStopped(); return; }
         setConn('retry');
         // Nothing is known of the reply while the console cannot be reached: the strip does not claim one.
         state.reachable = false;
@@ -1101,6 +1176,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       state.after = ev.seq;
       try { dispatch(ev); } catch (_) { addLine('line warn', '表示できなかった出来事があります: ' + oneLine(ev), ev.at); }
     });
+    // A press answered 202 has settled once the page has read up to the number the answer named.
+    if (state.modeCall && state.modeCall.upTo && state.after >= state.modeCall.upTo) state.modeCall = null;
     refreshControls();
     if (stick) log.scrollTop = log.scrollHeight;
   }
@@ -1119,7 +1196,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     ['foreign_turn', handleForeignTurn],
     ['turn_end', handleTurnEnd],
     ['mode_mismatch', handleModeMismatch],
-    ['mode_unconfirmed', handleModeUnconfirmed],
+    ['mode_request', handleModeRequest],
+    ['mode_request_closed', handleModeRequestClosed],
     ['child_exited', handleChildExited],
     ['notice', addNotice]
   ]);
@@ -1289,10 +1367,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
 
   function handleChildStarted(ev) {
-    state.childExited = false;
     state.turnOpen = false;
-    state.modeKnown = false; state.modeWord = null; state.modeSource = null; state.modeAt = null;
-    state.modeRequest = null; setModeNote('');
     state.sessionId = str(ev.session_id) || null;
     state.resumed = ev.resumed === true;
     // The one MCP server the child runs (.mcp.json); a Kairomone tool of any other name is never read.
@@ -1304,7 +1379,6 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     addLine('line', state.resumed ?
       'Claude Code を再開しました（セッション ID: ' + (state.sessionId || '不明') + '）。それまでの会話は Claude の文脈に残っていますが、この画面には表示されません。' :
       'Claude Code を起動しました。', ev.at);
-    renderMode();
     scheduleStatus(500);
   }
 
@@ -1314,40 +1388,68 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var word = typeof ev.word === 'string' ? ev.word : show(ev.word);
     var changed = !state.modeKnown || state.modeWord !== word;
     state.modeKnown = true;
-    state.modeDoubt = false;
+    state.closedUnconfirmed = false;
     state.modeWord = word;
     state.modeSource = ev.source;
     state.modeAt = ev.at;
-    if (state.modeRequest && (ev.source === 'echo' || word === (state.modeRequest === 'auto' ? 'auto' : ASKING_WORD))) {
-      state.modeRequest = null;
-      setModeNote('');
-    }
+    modeMoved();
     if (changed) addLine('line ' + (word === ASKING_WORD ? 'asking' : 'not-asking'), 'モード: ' + modeLabel(word) + ' — ' + sourceLabel(ev.source), ev.at);
-    renderMode();
+  }
+  // The console opened a mode request, and closed it saying how: only these two move what the page shows as awaited.
+  function handleModeRequest(ev) {
+    state.modeOpen.push({ request: ev.request, target: ev.target, by: ev.by });
+    modeMoved();
+  }
+  function handleModeRequestClosed(ev) {
+    state.modeOpen = state.modeOpen.filter(function (open) { return open.request !== ev.request; });
+    state.modeClosed = show(ev.outcome);
+    if (ev.outcome === 'unconfirmed') state.closedUnconfirmed = true;
+    modeMoved();
+  }
+  // What the events say outranks what an answer said: the sentence of an own call's answer goes once a mode event
+  // is read, and one whose answer is still to come will leave none.
+  function modeMoved() {
+    if (!state.modeCall) return;
+    if (state.modeCall.said) state.modeCall = null;
+    else state.modeCall.passed = true;
   }
   function sourceLabel(source) { return has(MODE_SOURCES, source) ? MODE_SOURCES[source] : '報告: ' + show(source); }
   function renderMode() {
     var badge = $('mode-badge');
+    // From a request that closed unconfirmed until the next report.
+    var doubt = state.closedUnconfirmed ? 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。' : '';
     if (!state.modeKnown) {
       badge.className = 'mode-badge unknown';
       badge.textContent = 'モード: 不明';
-      text('mode-detail', 'まだ Claude Code からモードの報告がありません。');
+      text('mode-detail', 'まだ Claude Code からモードの報告がありません。' + doubt);
     } else {
       badge.className = 'mode-badge ' + (state.modeWord === ASKING_WORD ? 'asking' : 'not-asking');
       badge.textContent = modeLabel(state.modeWord);
       text('mode-detail', 'Claude Code の最新の報告: 「' + state.modeWord + '」（' + sourceLabel(state.modeSource) + (typeof state.modeAt === 'string' ? '、' + clock(state.modeAt) : '') + '）' +
-        (state.modeDoubt ? '。この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。' : ''));
+        (doubt ? '。' + doubt : ''));
     }
-    $('auto-switch').checked = state.modeRequest ? state.modeRequest === 'auto' : (state.modeKnown && state.modeWord !== ASKING_WORD);
+    // The switch stands as the owner pressed it until that call has settled; then at the owner's open request, else
+    // at the last reported mode.
+    var pending = pendingMode(), call = state.modeCall;
+    $('auto-switch').checked = modeUnsettled() ? call.mode === 'auto' :
+      pending && pending.by === 'owner' ? pending.target === 'auto' : (state.modeKnown && state.modeWord !== ASKING_WORD);
+    var note = '';
+    if (state.consoleStopped) note = '';
+    else if (pending) note = pending.by === 'owner' ? MODE_ACCEPTED : 'コンソールが「確認あり」への切り替えを頼んでいます。';
+    else if (call && call.said) note = call.said;
+    else if (call && call.upTo) note = MODE_ACCEPTED;
+    else if (call) note = call.mode === 'auto' ? '確認なし（auto）への切り替えを送っています…' : '確認ありへの切り替えを送っています…';
+    var node = $('mode-note');
+    if (node.textContent !== note) node.textContent = note;
+    node.hidden = !note;
   }
-  function setModeNote(value) { if (state.ended && value) return; var node = $('mode-note'); node.textContent = value; node.hidden = !value; }
 
   function handleAccepting(ev) {
     var was = state.accepting;
     state.accepting = ev.value === true;
     state.acceptReason = state.accepting ? null : (typeof ev.reason === 'string' && ev.reason ? ev.reason : show(ev.reason));
-    // 'stopped' is the console's own stop (a child that exited is 'child_exited'), so it says the console is stopping.
-    if (state.acceptReason === 'stopped') state.consoleStopping = true;
+    // 'stopped' is the console's own stop (a child that exited is 'child_exited'), so it says the console has stopped.
+    if (state.acceptReason === 'stopped') state.consoleStopped = true;
     if (state.accepting || state.acceptReason === 'stopped' || state.acceptReason === 'child_exited') state.turnOpen = false;
     else if (state.acceptReason === 'turn_in_progress') state.turnOpen = true;
     if (state.accepting && !was) setSendMsg('');
@@ -1491,15 +1593,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     box.busy = true;
     enableBox(box);
     boxMessage(box, decision === 'allow' ? '許可を送っています…' : '拒否を送っています…');
+    // A box that closed while its answer was in flight is not written to by that answer.
     api('POST', '/permission/' + encodeURIComponent(id), { decision: decision }).then(function (res) {
+      if (box.closed) return;
       box.busy = false;
       if (res.status === 200) { box.closed = true; boxMessage(box, (decision === 'allow' ? '許可' : '拒否') + 'を送りました。反映を待っています。'); }
       else if (res.status === 404) { box.closed = true; boxMessage(box, 'この依頼はもう待っていません。'); }
       else if (res.status === 409 && obj(res.data).error === 'not_allowable') { box.noAllow = true; boxMessage(box, 'この依頼は表示どおりの入力で許可できません。拒否を選べます。'); }
       else if (res.status === 409) { box.closed = true; boxMessage(box, 'この依頼にはすでに答えがあります。'); }
-      else if (res.status !== 403) boxMessage(box, '送れませんでした（' + res.status + '）。もう一度試せます。');
+      else boxMessage(box, '送れませんでした（' + res.status + '）。もう一度試せます。');
       enableBox(box);
     }, function () {
+      if (box.closed) return;
       box.busy = false;
       boxMessage(box, 'コンソールから返事がありませんでした。答えが届いたかどうかは分かりません。届いていれば、この依頼はまもなく閉じます。閉じなければ、もう一度押せます。');
       enableBox(box);
@@ -1511,6 +1616,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       '（' + (ev.by === 'owner' ? 'あなたの答え' : ev.by === 'console_stop' ? 'コンソールの停止による' : show(ev.by)) + '）';
     if (!entry) { addLine('line', '依頼 ' + id + ' への答え: ' + what, ev.at); return; }
     pending.delete(id);
+    entry.box.closed = true;
     if (entry.box.root.parentNode) entry.box.root.parentNode.removeChild(entry.box.root);
     entry.card.awaiting = false;
     entry.card.answer = what;
@@ -1600,15 +1706,6 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     addAlert('このコンソール以外から届いた会話です。コンソールは応答を中断しました。', show(ev.text),
       ev.origin === undefined || ev.origin === null ? '出所の記載はありません。' : '出所: ' + show(ev.origin), ev.at);
   }
-  // The console could not confirm the switch it asked for (N12 says so): the request is over, and the switch
-  // shows the last reported mode again, so the next press asks for the mode the owner chose.
-  function handleModeUnconfirmed() {
-    state.modeRequest = null;
-    state.modeDoubt = true;
-    setModeNote('');
-    renderMode();
-    refreshControls();
-  }
   function handleModeMismatch(ev) {
     addAlert('モードが食い違ったため、コンソールは応答を中断しました。',
       'コンソールが確認したモード: ' + show(ev.expected) + '\nClaude Code が報告したモード: ' + show(ev.reported), null, ev.at);
@@ -1631,13 +1728,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     scheduleStatus(500);
   }
   function handleChildExited(ev) {
-    state.childExited = true;
-    state.turnOpen = false;
+    childGone();
     if (ev.status === 0) addLine('line', 'Claude Code が終了しました（終了の状態: 0）。', ev.at);
     else {
       var said = show(ev.status), hit = typeof ev.status === 'string' ? plainHit(ev.status, ['exit']) : null;
       addAlert('Claude Code が終了しました。', null, hit ? hit.text + '（終了の状態: ' + said + '）' : '終了の状態: ' + said, ev.at);
     }
+  }
+  // The child's exit, however the page came to know it: from its event, or from a refusal that says so.
+  function childGone() {
+    state.childExited = true;
+    state.turnOpen = false;
     pending.forEach(function (entry) {
       if (!entry.box.closed) { entry.box.closed = true; boxMessage(entry.box, 'Claude Code は終了しています。'); }
     });
@@ -1646,12 +1747,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // The box opens only once the Kairomone shown is known (its first status
   // answer, read or not), so every message's ID line names what the page shows.
   function refreshControls() {
-    var on = live(), open = on && !state.childExited && state.accepting && state.statusSeen;
+    renderMode();
+    var on = live(), waits = pendingMode(), open = on && !state.childExited && state.accepting && state.statusSeen && !waits;
     $('message').disabled = !open;
     $('send').disabled = !open || state.sending;
     $('interrupt').disabled = !on || state.childExited;
     $('stop').disabled = !on;
-    $('auto-switch').disabled = !on || state.childExited || !state.modeKnown || state.modeBusy;
+    $('auto-switch').disabled = !on || state.childExited || !state.modeKnown || !!waits || modeUnsettled();
     $('status-refresh').disabled = !state.session || state.lost || state.ended;
     document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });
     document.querySelectorAll('button.place').forEach(function (button) { button.disabled = !open; });
@@ -1667,6 +1769,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     else if (!state.session) reason = REASONS.connecting;
     else if (state.ended) reason = REASONS.stopped;
     else if (state.childExited) reason = REASONS.child_exited;
+    else if (state.consoleStopped) reason = REASONS.stopped;
+    else if (!state.accepting && state.acceptReason === 'memory_cap') reason = REASONS.memory_cap;
+    // What the request events say outranks an older accepting: a poll can end inside a change of the session.
+    else if (waits) reason = modeReason();
     else if (!state.accepting) reason = reasonText(state.acceptReason);
     else if (!state.statusSeen) reason = REASONS.loading_shown;
     text('reason', reason);
@@ -1678,10 +1784,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     $('figure').className = figureClass();
     renderWork();
     text('pending-count', pending.size ? '（' + pending.size + ' 件）' : '');
-    document.title = (pending.size ? '（確認待ち ' + pending.size + '）' : '') + state.name + ' · Kairomone コンソール';
+    document.title = (state.ended ? '（停止しました）' : state.lost ? '（接続は無効）' : pending.size ? '（確認待ち ' + pending.size + '）' : '') +
+      state.name + ' · Kairomone コンソール';
   }
-  // After the page ended, a late answer to any request says nothing beside the end (clearing is still allowed).
-  function setSendMsg(value) { if (state.ended && value) return; var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
+  // waits: the sentence says a call of the page's is under way, so a closing that will never show its outcome takes it back.
+  function setSendMsg(value, waits) { state.sendWaits = !!waits; var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
   function renderSendTo() {
     text('send-to', state.shown ? '送る会話の先頭に「' + idLine() + '」の 1 行が付き、' + state.name + '（' + state.shown + '）への会話になります。' :
       '送る会話の先頭に「' + idLine() + '」の 1 行が付きます（表示している Kairomone はいません）。');
@@ -1719,43 +1826,36 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
   function interrupt() {
     if (!live()) return;
-    api('POST', '/interrupt', {}).then(function (res) {
-      if (res.status === 202) setSendMsg('中断を送りました。');
-      else if (res.status !== 403) setSendMsg(refusal('中断できませんでした', '中断の頼みがどうなったか分かりません', res));
+    control('/interrupt', {}).then(function (res) {
+      var why = obj(res.data).reason;
+      if (res.status === 202) setSendMsg('中断を受け付けました。');
+      else if (res.status === 409 && has(INTERRUPT_REFUSED, why)) setSendMsg('中断できませんでした（' + INTERRUPT_REFUSED[why] + '）。');
+      else setSendMsg(refusal('中断できませんでした', '中断の頼みがどうなったか分かりません', res));
     }, function () { setSendMsg('コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'); });
   }
   function stop() {
     if (!live() || !window.confirm(STOP_CONFIRM)) return;
     state.stopping = true;
-    setSendMsg('停止を送っています…');
+    setSendMsg('停止を送っています…', true);
     refreshControls();
-    api('POST', '/stop', {}).then(function (res) {
-      // An answer that comes after the page ended changes nothing it shows.
-      if (state.ended) return;
-      if (res.status === 202) { state.stopAcked = true; setSendMsg('停止を送りました。コンソールが終わるのを待っています…'); return; }
-      if (res.status === 403) return;
+    control('/stop', {}).then(function (res) {
+      // 202 says the session is stopped, by this call or already: the console's word that it stopped.
+      if (res.status === 202) { state.consoleStopped = true; setSendMsg('停止を送りました。コンソールが終わるのを待っています…', true); refreshControls(); return; }
       state.stopping = false;
       setSendMsg(refusal('停止できませんでした', '停止の頼みがどうなったか分かりません', res));
       refreshControls();
     }, function () {
-      if (state.ended) return;
       // No answer: the console may or may not have taken the stop, so the page does not end here; it says so,
-      // and Stop stays available. The page ends when the console says it stops, or after it answered 202.
+      // and Stop stays available. The page ends when the console has said it stopped and can no longer be reached.
       state.stopping = false;
       setSendMsg('停止の頼みに返事がありませんでした。コンソールが止まったかどうかは分かりません。上の接続の表示を確かめてください。');
       refreshControls();
     });
   }
   function finishStopped() {
-    if (state.ended) return;
     state.ended = true;
     state.stopping = false;
-    state.turnOpen = false;
-    pending.forEach(function (entry) { entry.box.closed = true; });
-    setConn('ended');
-    showGate('ended');
-    setSendMsg('');
-    refreshControls();
+    closePage('ended');
   }
 
   function toggleMode() {
@@ -1766,28 +1866,21 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       requestMode('ask');
     }
   }
-  // The badge never changes here: only the CLI's report, as a mode event, moves it.
+  // Nothing the page shows as awaited changes here: only the console's events open and close a mode request. The
+  // call is the page's own until it has settled: answered 202 and read up to the number the answer names (at once
+  // when that number is read already or cannot be used), or answered otherwise, or not at all.
   function requestMode(mode) {
-    state.modeRequest = mode;
-    state.modeBusy = true;
-    setModeNote(mode === 'auto' ? '確認なし（auto）への切り替えを送っています…' : '確認ありへの切り替えを送っています…');
-    renderMode();
+    var call = state.modeCall = { mode: mode, upTo: 0, said: '', passed: false };
     refreshControls();
-    api('POST', '/mode', { mode: mode }).then(function (res) {
-      state.modeBusy = false;
-      if (res.status === 202) {
-        if (state.modeRequest === mode) setModeNote('切り替えを送りました。表示は Claude Code の報告で変わります。');
-      } else {
-        state.modeRequest = null;
-        setModeNote(res.status === 403 ? '' : refusal('切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', res));
-      }
-      renderMode();
+    control('/mode', { mode: mode }).then(function (res) {
+      var seq = obj(res.data).seq;
+      if (res.status === 202) call.upTo = Number.isSafeInteger(seq) && seq > state.after ? seq : 0;
+      else if (!call.passed) call.said = refusal('切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', res);
+      if (state.modeCall === call && !call.upTo && !call.said) state.modeCall = null;
       refreshControls();
     }, function () {
-      state.modeBusy = false;
-      state.modeRequest = null;
-      setModeNote('コンソールから返事がありませんでした。切り替えが届いたかどうかは分かりません。モードの表示が変わるか確かめてください。');
-      renderMode();
+      if (!call.passed) call.said = 'コンソールから返事がありませんでした。切り替えが届いたかどうかは分かりません。モードの表示が変わるか確かめてください。';
+      else if (state.modeCall === call) state.modeCall = null;
       refreshControls();
     });
   }

@@ -260,9 +260,13 @@ any decoding: `<request_id>` below is one path segment, written as
 | `GET /art-history?kairomone=<listing ID>` | — | 200 `{"shown","digest","drawings"}`: every accepted drawing in the order accepted `{sha256, stage, stage_name, form, level, milestone, present, valid, missing, data_uri}` (`level` and `milestone` only where its record holds them; `data_uri` only for one that passes the art check now), and the digest `/status` names for it. The page reads it once per load and again only when that digest changes. An ID the host does not list: `shown`, `digest` and `drawings` null and `error`. 400 without a well-formed ID |
 | `POST /message` | `{"text"}` | 202 `{"accepted":true}`, or 409 `{"error":"not_accepting","reason"}` |
 | `POST /permission/<request_id>` | `{"decision":"allow"\|"deny"}` | 200, 404 (not pending), 409 `answered` (already answered) or `not_allowable` (an allow for a request with `exact: false`) |
-| `POST /mode` | `{"mode":"auto"\|"ask"}` | 202, or 409 `{"error":"refused","reason"}` |
-| `POST /interrupt` | `{}` | 202 |
-| `POST /stop` | `{}` | 202; pending requests are denied and the console ends |
+| `POST /mode` | `{"mode":"auto"\|"ask"}` | 202 `{"sent":true,"seq":<n>}`: this call opened a mode request and handed it to the writer; `n` is the number of the `mode_request` event it opened, and no other answer carries one. Or 409 `{"error":"refused","reason"}` |
+| `POST /interrupt` | `{}` | 202 `{"sent":true}`: an interrupt was handed to the writer. Or 409 `{"error":"refused","reason"}` with `stopped`, `child_exited` or `not_started` (the first that holds, in that order): nothing was handed over |
+| `POST /stop` | `{}` | 202 `{"stopping":true}`: the session is stopped, by this call or already (a repeated stop is answered the same); pending requests are denied and the console ends |
+
+A 2xx on `/mode` and `/interrupt` says what the console did before answering, and
+no more: the console never knows that a request reached Claude Code until Claude
+Code answers, and says that in events only.
 
 Events are numbered from 1 without gaps and each carries `seq`, `at` and `kind`.
 A connection that polls from 0 receives the whole session; a large backlog comes
@@ -274,8 +278,20 @@ reason}`, `owner_message {text}`, `assistant_text {text}`, `tool_use
 tool_name, display_name, description, input, exact}`, `permission_answered {request_id,
 decision, by}`, `tool_result {tool_use_id, is_error, content, decision,
 decision_source, decided_by_page}`, `foreign_turn {text, origin}`, `turn_end
-{subtype, is_error}`, `mode_mismatch {expected, reported}`, `mode_unconfirmed {target}` (Claude Code's answer to a mode change was not a success or carried no mode word; the page forgets the request), `child_exited
+{subtype, is_error}`, `mode_mismatch {expected, reported}`, `mode_request {request, target, by}` and
+`mode_request_closed {request, target, by, outcome, word}` (below), `child_exited
 {status}`, `notice {text}`.
+
+| Event | Fields | When |
+|---|---|---|
+| `mode_request` | `request` (the request's name), `target` (`auto` or `default`), `by` (`owner` or `console`) | the console opens a mode request, in the same change that queues it. It opens one only while none is open, it has not stopped and the child has not exited |
+| `mode_request_closed` | `request`, `target`, `by`, `outcome`, and `word` when the outcome is `other_word` | at most once per `mode_request`: when the session lets go of it, or when the child exits (then in the same change as `child_exited` and after it). The console's stop closes nothing |
+
+`outcome`: `confirmed` (Claude Code's answer, or for a switch back to asking the
+`status` report after it, confirmed the mode), `unconfirmed` (the answer was not
+a success or carried no mode word), `other_word` (it answered with another word,
+given as `word`) or `child_exited`. What the page shows as awaited is read from
+these two events and from nothing else.
 
 Values the page should expect:
 
