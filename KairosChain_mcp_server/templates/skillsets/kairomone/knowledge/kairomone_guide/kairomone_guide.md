@@ -41,7 +41,8 @@ intelligence or proven skill. Actual research requires the host assistant.
    This is create-only: different content at an existing ID is refused. An
    identical retry checks the saved data and ledger rather than resetting it.
    It also completes a knowledge record that never landed, when the stored
-   bytes are the ones the package wrote.
+   bytes are the ones the package wrote, while an entry re-created after an
+   interrupted first attempt stays pending.
 4. Retrieve through `kairomone_knowledge(command: "get", id:)` or `list`.
 5. Call `kairomone_status(render_html: true)` to write the offline snapshot at
    the instance's fixed `exports/status.html`. It is a page to hand to friends
@@ -276,7 +277,8 @@ failure; this wrapper reports pending/unverified instead. Existing content is
 preserved if recording fails. Do not delete it or blindly retry with different
 content; inspect the status and remedy the storage failure. An identical retry
 then also completes a knowledge record that never landed, when the stored bytes
-are the ones the package wrote. Missing or changed L1 files also make the
+are the ones the package wrote, while an entry re-created after an interrupted
+first attempt stays pending. Missing or changed L1 files also make the
 correspondence check fail.
 
 The local chain is a consistency check, not proof of external authenticity.
@@ -299,9 +301,12 @@ are honored on new L1/L2 writes.
 
 `kairomone_backup(command: "create")` creates a size-bounded JSON envelope under
 the Kairomone's `backups/`, with per-file SHA-256, byte counts, a manifest
-checksum, and an HMAC-SHA256 signature over the archive version and the manifest,
-made with this host's archive key (`kairomone-keys/archive.key`: 32 random bytes
-made at the first backup, outside every Kairomone and never in a backup). It carries exactly the
+checksum, and an HMAC-SHA256 signature made with this host's archive key
+(`kairomone-keys/archive.key`: 32 random bytes made at the first backup, outside
+every Kairomone and never in a backup). From archive version 4 (Kairomone 0.9.1)
+the signature covers the archive version and the manifest; versions 2 and 3
+(0.8, 0.9.0) signed the manifest alone, and their backups keep restoring as
+signed. It carries exactly the
 files of one path set that exist: profiles and profile versions, professions,
 drawings, proposals, growth state, companion state and chat summaries, owned L1
 and L2 documents and the complete dedicated ledger. A backup is refused while a
@@ -324,7 +329,7 @@ and lists it as a separate Kairomone: a twin with the same identity under
 another listing ID. Through MCP and the Instance restore methods only an archive
 signed with this host's key restores; it restores as stored (integrity checks only),
 appends a `kairomone_restored` record, and ends any run that was live in it.
-Any other archive — a 0.6.1 backup, a backup Kairomone 0.9.0 made, another machine's, one signed by a lost key —
+Any other archive — a 0.6.1 backup, another machine's, one signed by a lost key —
 restores only through the owner's terminal command, which prints its profile,
 direction, personality, the lean in force and its words, the count and titles
 of its chat summaries and owner-written entries, its lineage, every skill and
@@ -333,7 +338,8 @@ drawing form, the free text of every skill and drawing draft it carries
 cycles learned appears on the snapshot page, and proceeds only when the owner
 types the code it shows. Files from anyone else enter by exchange import, not restore.
 An older archive restores with what it holds; what it lacks is listed, never
-invented.
+invented. A host still on Kairomone 0.9.0 refuses a backup 0.9.1 made (archive
+version 4) as written by a newer Kairomone: restore it on 0.9.1.
 
 Backups are refused when L1/ledger consistency cannot be established. Limits:
 each file 1 MiB (the ledger 16 MiB), raw total 64 MiB, encoded archive 96 MiB,

@@ -37,23 +37,25 @@ module Kairomone
 
     def fingerprint(key) = Digest::SHA256.hexdigest(key)
 
-    # What an archive of this version signs. Version 2 (0.8) signed the
-    # manifest hash alone, and an archive 0.8 wrote still verifies that way.
-    # From Kairomone 0.9.1 a version-3 signature covers the archive version
-    # and the manifest hash: the version picks the rules an archive is judged
-    # by and a restore records it, so a version-3 archive signed this way
-    # cannot be relabelled as another version. Identity, listing_id, scope and
-    # created_at stay outside.
-    # A named break: Kairomone 0.9.0 also wrote version 3 but signed the
-    # manifest hash alone, so a backup 0.9.0 made no longer verifies and
-    # restores only at the owner's terminal, as an unsigned archive. That is
-    # the stated cost of choice 甲 of booklet backup 1 (provisional, the
-    # agent's decision), taken because such backups exist only on development
-    # machines before the beta. The residual, for legacy archives only: a
-    # 0.9.0 archive relabelled to version 2 still verifies, under version 2's
-    # manifest-only rule.
+    # What an archive of this version signs. Each version keeps the rule of
+    # the Kairomone that wrote it, so no version has two signing rules (the
+    # operator's ruling of 2026-11-29 on booklet backup 1: a new version 4
+    # rather than a changed version 3). Versions 2 (0.8) and 3 (0.9.0) signed
+    # the manifest hash alone, and the archives they wrote still verify that
+    # way. Version 4 (0.9.1) signs the archive version and the manifest
+    # hash: the version picks the rules an archive is judged by and a restore
+    # records it, so a version-4 archive relabelled as 3 or 2 is not signed,
+    # nor is a version-2 or -3 archive relabelled as 4. Identity, listing_id,
+    # scope and created_at stay outside.
+    # The residual, for legacy archives only and as before 0.9.1: versions 2
+    # and 3 both sign the bare manifest hash, so a version-3 archive
+    # relabelled as 2 still verifies (and a version-2 one relabelled as 3).
+    # It is read by the rules of the version it now names: version 2's path
+    # set refuses skills/ files.
     def signed_text(manifest_sha256, version)
-      version == 2 ? manifest_sha256 : "#{Instance::ARCHIVE_FORMAT} version #{version} manifest #{manifest_sha256}"
+      return manifest_sha256 if [2, 3].include?(version)
+
+      "#{Instance::ARCHIVE_FORMAT} version #{version} manifest #{manifest_sha256}"
     end
 
     # The signature value an archive of this version carries: the hex
@@ -61,9 +63,10 @@ module Kairomone
     def sign(key, manifest_sha256, version:) = OpenSSL::HMAC.hexdigest('SHA256', key, signed_text(manifest_sha256, version))
 
     # Whether the key signed the archive by its version's rule (signed_text):
-    # version 2 by the manifest alone, version 3 by the version and the
-    # manifest. A version-3 archive Kairomone 0.9.0 signed (manifest alone) is
-    # not valid here, so restore treats it as unsigned.
+    # versions 2 and 3 by the manifest alone, version 4 by the version and
+    # the manifest. So a version-3 backup Kairomone 0.9.0 made verifies here,
+    # as a version-2 backup 0.8 made does, and an archive whose version was
+    # changed between 4 and an older one does not.
     def valid?(archive, key)
       sig = archive['signature']
       return false unless key && Instance::SIGNED_VERSIONS.include?(archive['version']) && sig.is_a?(Hash) && sig['algorithm'] == 'HMAC-SHA256'
@@ -93,16 +96,20 @@ module Kairomone
     # The accepted pieces an archive of each version must carry: the kinds
     # its writer knew. An archive is judged by the rules of the version that
     # wrote it, never by newer ones (Inv 1): version 1 (0.6.1) restores with
-    # what it holds, version 2 (0.8) must hold the 0.8 kinds, version 3 (0.9)
-    # every kind, skills included.
+    # what it holds, version 2 (0.8) must hold the 0.8 kinds, versions 3
+    # (0.9.0) and 4 (0.9.1) every kind, skills included.
     # A drawing's form (0.9) is held by the proposal it was accepted from,
     # whose sha256 its record names beside the form's: that proposal is an
     # accepted piece too.
     PIECE_KINDS_08 = { 'kairomone_profile' => 'profile', 'kairomone_profession' => 'professions', 'kairomone_art' => 'art' }.freeze
     PIECE_KINDS = PIECE_KINDS_08.merge('kairomone_skill' => 'skills', 'kairomone_art_form' => 'proposals').freeze
-    ARCHIVE_VERSION = 3
-    SIGNED_VERSIONS = [2, 3].freeze
-    # Piece directories the 0.8 path set did not hold.
+    # The version this Kairomone writes, and the versions whose signature it
+    # checks (ArchiveKey.valid?). Version 4 changed only what the signature
+    # covers (ArchiveKey.signed_text): its paths and pieces are version 3's.
+    ARCHIVE_VERSION = 4
+    SIGNED_VERSIONS = [2, 3, 4].freeze
+    # Piece directories the 0.8 path set did not hold, by the first version
+    # that holds them (each later version holds them too).
     PIECE_DIRS_SINCE = { 'skills' => 3 }.freeze
 
     # version: the archive version whose path set applies (default: this
@@ -124,7 +131,8 @@ module Kairomone
       false
     end
 
-    # The accepted piece kinds an archive of this version must carry.
+    # The accepted piece kinds an archive of this version must carry
+    # (versions 3 and 4: every kind).
     def self.required_piece_kinds(version)
       case version
       when 1 then {}
@@ -133,7 +141,7 @@ module Kairomone
       end
     end
 
-    # Creates a version-3 backup in this individual's backups/ and verifies
+    # Creates a version-4 backup in this individual's backups/ and verifies
     # the file just written. Refused, listing them, when a piece the ledger
     # records as accepted is absent and not recorded missing. Refused before
     # anything is written when the path set holds more files than an archive
@@ -255,8 +263,10 @@ module Kairomone
       raise Error, 'Unsupported backup format' unless archive.is_a?(Hash) && archive['format'] == ARCHIVE_FORMAT
       # The version picks the rules below and is recorded by a restore, so it
       # is one of the integers a writer wrote: 2.0 equals 2 and is not one.
+      # Versions 1 to 4 are read; a later one is refused before its
+      # signature is looked at, as a newer Kairomone's.
       raise Error, 'Invalid backup: the archive version is not an integer' unless archive['version'].is_a?(Integer)
-      unless [1, 2, ARCHIVE_VERSION].include?(archive['version'])
+      unless archive['version'].between?(1, ARCHIVE_VERSION)
         raise Error, "This backup is archive version #{archive['version'].to_s[0, 16]}; Kairomone #{Kairomone::VERSION} reads versions 1–#{ARCHIVE_VERSION} " \
                      '(a newer Kairomone wrote it: restore it there)'
       end
@@ -418,8 +428,7 @@ module Kairomone
       archive, files = Instance.load_archive(bytes)
       signed = ArchiveKey.valid?(archive, ArchiveKey.load(host_root))
       if !signed && !trust.respond_to?(:call)
-        raise Error, 'This archive is not signed with this host\'s archive key (a 0.6.1 backup, a backup Kairomone 0.9.0 made, ' \
-                     'another machine\'s, or one signed by a lost key). ' \
+        raise Error, 'This archive is not signed with this host\'s archive key (a 0.6.1 backup, another machine\'s, or one signed by a lost key). ' \
                      'The owner restores it in their own terminal, where its free text is shown first: for a file in kairomone-inbox/, ' \
                      'ruby .kairos/skillsets/kairomone/scripts/kairomone.rb backup restore-new --file NAME --identity IDENTITY; for a file in ' \
                      'a Kairomone\'s backups/, ... backup restore --kairomone LISTING_ID --file NAME. Add --target-id NEW_ID when the ' \
