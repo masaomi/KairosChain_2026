@@ -5,16 +5,26 @@
 # before the fixes, from the spec and the round-1 findings, by a context that
 # has not read the implementation.
 #
-# C1, a named break (booklet backup 1, choice 甲, whose stated cost this is):
-# a version-3 archive signed the way Kairomone 0.9.0 signed every archive
-# (HMAC-SHA256 with this host's archive key over the bare manifest_sha256)
-# no longer counts as signed by this host. The library refuses to restore it
-# with the unsigned refusal, and that refusal names a backup Kairomone 0.9.0
-# made among its causes, so the owner can tell why and restore it at the
-# terminal. The 0.9.0 signature is built here with OpenSSL rather than the
-# package's signing helper, so the old form stays fixed whatever the package
-# does. Version 2 still verifies by the manifest alone, which is how the case
-# checks that the form built here is exactly the old one.
+# C1, answered by the operator's ruling of 2026-11-29 (「二つ目（版 4）でお願いします。」):
+# booklet backup 1, choice 丙, a new archive version 4. It replaces choice
+# 甲, which changed version 3's signature in place, so that version 3 had two
+# signing rules and the backups Kairomone 0.9.0 made stopped verifying. This
+# Kairomone writes archive version 4, signed with the hex HMAC-SHA256, under
+# this host's archive key, of
+# "kairomone-owned-backup version 4 manifest <manifest_sha256>". Versions 2
+# and 3 keep the rule of the version that wrote them: the HMAC of the bare
+# manifest_sha256. So a version-3 archive signed the way 0.9.0 signed every
+# archive verifies as signed by this host and restores through the library
+# without terminal confirmation, its kairomone_restored record saying
+# archive_version 3. A version-4 archive relabelled to 3 or to 2 is not
+# signed, and neither is a 0.9.0-signed version-3 archive relabelled to 4.
+# The residual, for legacy archives only, is as before: a version-3 archive
+# relabelled to 2 still verifies, both versions signing the bare manifest.
+# Every expected HMAC here is built with OpenSSL from text written out in the
+# test, never through the package's signing helper, so the forms stay fixed
+# whatever the package does. The C1 cases were rewritten for the ruling by a
+# context that had read the implementation at ee84d46, before the fix, but
+# not the fix.
 #
 # C5, the second guard: an identical retry completes a knowledge record that
 # never landed only when the entry's identity record names the bytes as
@@ -46,13 +56,14 @@ class KairomoneProvisionalChangesR1Test < Minitest::Test
 
   # --- C1 ---
 
+  def archive_key = File.binread(File.join(@host, 'kairomone-keys/archive.key'))
+
   # Signs as Kairomone 0.9.0 signed every archive: the hex HMAC-SHA256 of the
   # bare manifest_sha256 under this host's archive key. Everything else stays
-  # as this host wrote it.
+  # as given.
   def signed_as_090(archive)
-    key = File.binread(File.join(@host, 'kairomone-keys/archive.key'))
     copy = Marshal.load(Marshal.dump(archive))
-    copy['signature'] = copy['signature'].merge('value' => OpenSSL::HMAC.hexdigest('SHA256', key, copy['manifest_sha256']))
+    copy['signature'] = copy['signature'].merge('value' => OpenSSL::HMAC.hexdigest('SHA256', archive_key, copy['manifest_sha256']))
     copy
   end
 
@@ -61,23 +72,59 @@ class KairomoneProvisionalChangesR1Test < Minitest::Test
     name
   end
 
-  # Fails at 372ff54 on the last assertion: the refusal does not yet name a 0.9.0 backup among its causes.
-  def test_c1_a_version_3_archive_signed_as_090_signed_it_is_refused_as_unsigned_and_the_refusal_names_090
-    store = create
+  # A backup this host makes, as it wrote it.
+  def written(store)
     archive = archive_of(store.create_backup[:path])
-    assert_equal 3, archive['version'], 'the fixture: this host writes version 3'
-    old = signed_as_090(archive)
-    refute_equal archive['signature']['value'], old['signature']['value'],
-                 "the fixture: this host's version-3 signature is no longer the 0.9.0 form (C1)"
-    relabelled = place(store, 'as_090_relabelled_2.kairomone.json', old.merge('version' => 2))
-    assert_equal true, store.verify_backup(file: relabelled)[:signed_by_this_host],
-                 'the fixture: the HMAC built here is the manifest-only form, which version 2 still verifies by'
+    assert_equal 4, archive['version'], 'the fixture: this host writes version 4'
+    archive
+  end
+
+  # Fails at ee84d46 on the fixture: this host writes version 3.
+  def test_c1_a_version_3_archive_signed_as_090_signed_it_verifies_and_restores_as_signed
+    store = create
+    old = signed_as_090(written(store).merge('version' => 3)) # an archive as Kairomone 0.9.0 wrote and signed it
+    as_2 = place(store, 'as_090_relabelled_2.kairomone.json', old.merge('version' => 2))
+    assert_equal true, store.verify_backup(file: as_2)[:signed_by_this_host],
+                 'the fixture: the HMAC built here is the manifest-only form, which version 2 verifies by too (the residual)'
     file = place(store, 'as_090.kairomone.json', old)
-    assert_equal false, store.verify_backup(file: file)[:signed_by_this_host], 'verify does not count it as signed by this host'
-    error = assert_raises(Kairomone::Error) { store.restore_backup(file: file, target_id: 'twin') }
+    assert_equal true, store.verify_backup(file: file)[:signed_by_this_host], 'verify counts it as signed by this host'
+    restored = store.restore_backup(file: file, target_id: 'twin') # the library's restore: trust :signed, no terminal is asked
+    assert_equal [true, 'signed', 3], restored.values_at(:success, :trust, :archive_version)
+    record = records(Kairomone::Instance.new(host_root: @host, kairomone: 'twin'), 'kairomone_restored').last
+    assert_equal [3, 'signed'], record.values_at('archive_version', 'trust')
+  end
+
+  # Fails at ee84d46 on the fixture: this host writes version 3.
+  def test_c1_the_version_4_signature_this_host_writes_is_the_hmac_of_its_version_and_manifest
+    archive = written(create)
+    text = "kairomone-owned-backup version 4 manifest #{archive['manifest_sha256']}" # written out here, not taken from the package
+    assert_equal OpenSSL::HMAC.hexdigest('SHA256', archive_key, text), archive['signature']['value']
+  end
+
+  # Fails at ee84d46 on the fixture: this host writes version 3.
+  def test_c1_a_version_4_archive_relabelled_to_3_or_to_2_is_not_signed
+    store = create
+    archive = written(store)
+    [3, 2].each do |version|
+      file = place(store, "relabelled_#{version}.kairomone.json", archive.merge('version' => version)) # the signature as this host made it
+      assert_equal false, store.verify_backup(file: file)[:signed_by_this_host], "relabelled to #{version}, verify does not count it as signed"
+      error = assert_raises(Kairomone::Error, "relabelled to #{version}") { store.restore_backup(file: file, target_id: "twin_#{version}") }
+      assert_match(/not signed with this host's archive key/, error.message, "relabelled to #{version}, the refusal is the unsigned one")
+    end
     assert_equal ['momo'], listing, 'nothing was restored'
+  end
+
+  # Fails at ee84d46 on the fixture: this host writes version 3.
+  def test_c1_a_version_3_archive_signed_as_090_signed_it_and_relabelled_to_4_is_not_signed
+    store = create
+    old = signed_as_090(written(store).merge('version' => 3))
+    assert_equal true, store.verify_backup(file: place(store, 'as_090.kairomone.json', old))[:signed_by_this_host],
+                 'the fixture: as version 3, the archive built here verifies'
+    file = place(store, 'as_090_relabelled_4.kairomone.json', old.merge('version' => 4))
+    assert_equal false, store.verify_backup(file: file)[:signed_by_this_host], 'relabelled to 4, verify does not count it as signed'
+    error = assert_raises(Kairomone::Error) { store.restore_backup(file: file, target_id: 'twin') }
     assert_match(/not signed with this host's archive key/, error.message, 'the refusal is the unsigned one')
-    assert_match(/0\.9\.0/, error.message, "the unsigned refusal names a backup Kairomone 0.9.0 made among its causes: #{error.message}")
+    assert_equal ['momo'], listing, 'nothing was restored'
   end
 
   # --- C5 ---
