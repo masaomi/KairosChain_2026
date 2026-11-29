@@ -40,6 +40,8 @@ intelligence or proven skill. Actual research requires the host assistant.
    KnowledgeProvider writes an L1 document and its hash reference through Chain.
    This is create-only: different content at an existing ID is refused. An
    identical retry checks the saved data and ledger rather than resetting it.
+   It also completes a knowledge record that never landed, when the stored
+   bytes are the ones the package wrote.
 4. Retrieve through `kairomone_knowledge(command: "get", id:)` or `list`.
 5. Call `kairomone_status(render_html: true)` to write the offline snapshot at
    the instance's fixed `exports/status.html`. It is a page to hand to friends
@@ -272,8 +274,10 @@ A successful L1 creation requires re-reading the canonical chain and finding the
 matching content hash. The upstream provider can report success after a chain
 failure; this wrapper reports pending/unverified instead. Existing content is
 preserved if recording fails. Do not delete it or blindly retry with different
-content; inspect the status and remedy the storage failure. Missing or changed
-L1 files also make the correspondence check fail.
+content; inspect the status and remedy the storage failure. An identical retry
+then also completes a knowledge record that never landed, when the stored bytes
+are the ones the package wrote. Missing or changed L1 files also make the
+correspondence check fail.
 
 The local chain is a consistency check, not proof of external authenticity.
 Someone able to rewrite all files can recompute hashes. L2 is mutable contextual
@@ -295,9 +299,9 @@ are honored on new L1/L2 writes.
 
 `kairomone_backup(command: "create")` creates a size-bounded JSON envelope under
 the Kairomone's `backups/`, with per-file SHA-256, byte counts, a manifest
-checksum, and an HMAC-SHA256 signature over the manifest made with this host's
-archive key (`kairomone-keys/archive.key`: 32 random bytes made at the first
-backup, outside every Kairomone and never in a backup). It carries exactly the
+checksum, and an HMAC-SHA256 signature over the archive version and the manifest,
+made with this host's archive key (`kairomone-keys/archive.key`: 32 random bytes
+made at the first backup, outside every Kairomone and never in a backup). It carries exactly the
 files of one path set that exist: profiles and profile versions, professions,
 drawings, proposals, growth state, companion state and chat summaries, owned L1
 and L2 documents and the complete dedicated ledger. A backup is refused while a
@@ -320,7 +324,7 @@ and lists it as a separate Kairomone: a twin with the same identity under
 another listing ID. Through MCP and the Instance restore methods only an archive
 signed with this host's key restores; it restores as stored (integrity checks only),
 appends a `kairomone_restored` record, and ends any run that was live in it.
-Any other archive — a 0.6.1 backup, another machine's, one signed by a lost key —
+Any other archive — a 0.6.1 backup, a backup Kairomone 0.9.0 made, another machine's, one signed by a lost key —
 restores only through the owner's terminal command, which prints its profile,
 direction, personality, the lean in force and its words, the count and titles
 of its chat summaries and owner-written entries, its lineage, every skill and

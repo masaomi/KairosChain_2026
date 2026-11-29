@@ -39,17 +39,31 @@ module Kairomone
 
     # What an archive of this version signs. Version 2 (0.8) signed the
     # manifest hash alone, and an archive 0.8 wrote still verifies that way.
-    # From version 3 the archive version is signed with it: the version picks
-    # the rules an archive is judged by and a restore records it, so a signed
-    # archive cannot be relabelled as another version. The text of version 3
-    # and later never equals a manifest hash, so neither form stands for the
-    # other. Identity, listing_id, scope and created_at stay outside.
+    # From Kairomone 0.9.1 a version-3 signature covers the archive version
+    # and the manifest hash: the version picks the rules an archive is judged
+    # by and a restore records it, so a version-3 archive signed this way
+    # cannot be relabelled as another version. Identity, listing_id, scope and
+    # created_at stay outside.
+    # A named break: Kairomone 0.9.0 also wrote version 3 but signed the
+    # manifest hash alone, so a backup 0.9.0 made no longer verifies and
+    # restores only at the owner's terminal, as an unsigned archive. That is
+    # the stated cost of choice 甲 of booklet backup 1 (provisional, the
+    # agent's decision), taken because such backups exist only on development
+    # machines before the beta. The residual, for legacy archives only: a
+    # 0.9.0 archive relabelled to version 2 still verifies, under version 2's
+    # manifest-only rule.
     def signed_text(manifest_sha256, version)
       version == 2 ? manifest_sha256 : "#{Instance::ARCHIVE_FORMAT} version #{version} manifest #{manifest_sha256}"
     end
 
+    # The signature value an archive of this version carries: the hex
+    # HMAC-SHA256 of signed_text under the key.
     def sign(key, manifest_sha256, version:) = OpenSSL::HMAC.hexdigest('SHA256', key, signed_text(manifest_sha256, version))
 
+    # Whether the key signed the archive by its version's rule (signed_text):
+    # version 2 by the manifest alone, version 3 by the version and the
+    # manifest. A version-3 archive Kairomone 0.9.0 signed (manifest alone) is
+    # not valid here, so restore treats it as unsigned.
     def valid?(archive, key)
       sig = archive['signature']
       return false unless key && Instance::SIGNED_VERSIONS.include?(archive['version']) && sig.is_a?(Hash) && sig['algorithm'] == 'HMAC-SHA256'
@@ -404,7 +418,8 @@ module Kairomone
       archive, files = Instance.load_archive(bytes)
       signed = ArchiveKey.valid?(archive, ArchiveKey.load(host_root))
       if !signed && !trust.respond_to?(:call)
-        raise Error, 'This archive is not signed with this host\'s archive key (a 0.6.1 backup, another machine\'s, or one signed by a lost key). ' \
+        raise Error, 'This archive is not signed with this host\'s archive key (a 0.6.1 backup, a backup Kairomone 0.9.0 made, ' \
+                     'another machine\'s, or one signed by a lost key). ' \
                      'The owner restores it in their own terminal, where its free text is shown first: for a file in kairomone-inbox/, ' \
                      'ruby .kairos/skillsets/kairomone/scripts/kairomone.rb backup restore-new --file NAME --identity IDENTITY; for a file in ' \
                      'a Kairomone\'s backups/, ... backup restore --kairomone LISTING_ID --file NAME. Add --target-id NEW_ID when the ' \

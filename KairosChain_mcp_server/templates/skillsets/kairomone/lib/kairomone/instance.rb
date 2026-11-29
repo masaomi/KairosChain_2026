@@ -514,16 +514,30 @@ module Kairomone
       raise Error, "#{field} must be valid UTF-8"
     end
 
-    # The ten newest L2 entries of any kind, newest first: by created_at, ties
-    # broken by ID. observation_entries come in ID order, which is time order
-    # only for the obs_<time>_<hex> IDs kairomone_observe makes (a growth
-    # cycle's evidence entry is growth_<request_id>). Every writer here stamps
-    # UTC ISO-8601 text, which sorts as time; a created_at the frontmatter
-    # parser read as a Time or Date sorts by its text form, so no entry can
-    # make the status fail here.
+    # The ten newest L2 entries of any kind, newest first: by the instant of
+    # created_at, ties broken by ID. observation_entries come in ID order,
+    # which is time order only for the obs_<time>_<hex> IDs kairomone_observe
+    # makes (a growth cycle's evidence entry is growth_<request_id>). Every
+    # writer here stamps UTC ISO-8601 text, but an entry edited by hand may
+    # carry another offset, whose text does not sort as time, or a form the
+    # frontmatter parser reads as a Time. Text is read as the instant it
+    # names (Time.iso8601, else Time.parse); a Time is taken as it is. Both
+    # are compared in UTC through getutc, since utc would convert the entry's
+    # own Time in place (and raise on a frozen one). A created_at that cannot
+    # be read sorts as the oldest, so no entry can make the status fail here.
     def recent_observations(observations)
-      when_written = ->(at) { at.is_a?(Time) ? at.utc.iso8601 : at.to_s }
-      observations.sort_by { |entry| [when_written.call(entry['created_at']), entry['id']] }.last(10).reverse
+      instant = lambda do |at|
+        next at.getutc if at.is_a?(Time)
+
+        text = at.to_s
+        (Time.iso8601(text) rescue Time.parse(text)).getutc
+      rescue StandardError
+        nil
+      end
+      observations.sort_by do |entry|
+        at = instant.call(entry['created_at'])
+        at ? [1, at, entry['id']] : [0, entry['id']]
+      end.last(10).reverse
     end
 
     def document(id, title, content, layer, now)
@@ -572,7 +586,14 @@ module Kairomone
     # does; one alone is not enough, since a later write records the identity
     # of an entry whose bytes match no record. So a recorded entry whose file
     # other hands changed stays pending (the correspondence check), as does a
-    # file this package did not write. Called with the instance lock held.
+    # file this package did not write. A deliberate cost of that guard: an
+    # entry re-created after an interrupted first attempt (an identity record
+    # written, the file never landed) holds two identity records, which name
+    # different bytes since each document carries the time it was made, so
+    # this retry does not complete it and it stays pending. An error from
+    # record_existing! (a core that cannot complete the record, a ledger that
+    # refuses it) also leaves the entry pending: the retry answers pending
+    # rather than raising. Called with the instance lock held.
     # => whether the ledger now records these bytes.
     def complete_knowledge_record!(id)
       ledger = chain
@@ -582,7 +603,11 @@ module Kairomone
       hash = Digest::SHA256.hexdigest(raw)
       return false unless identity_records(ledger)[['L1', id]].map { |record| record['content_sha256'] }.uniq == [hash]
 
-      knowledge_provider.record_existing!(id, raw, 'Explicit Kairomone basic knowledge creation (retry)')
+      begin
+        knowledge_provider.record_existing!(id, raw, 'Explicit Kairomone basic knowledge creation (retry)')
+      rescue Error, KairosMcp::Storage::Error
+        return false
+      end
       recorded?(id, hash, chain)
     end
 
