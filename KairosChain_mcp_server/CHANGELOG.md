@@ -6,6 +6,66 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.105.0] - 2026-11-29
+
+### Changed — Kairomone 0.9.1: garden page, console control state, archive version 4
+
+Kairomone (opt-in SkillSet) moves from 0.9.0 to 0.9.1. Its stored formats are unchanged except the
+backup archive, which gains version 4; the console's event stream changes as described below. Apart
+from the gem version and this changelog, nothing outside `templates/skillsets/kairomone/` and the
+`test_kairomone*.rb` suites changes in this release.
+
+- **Owner console and snapshot page, rebuilt as one garden page.** The console and the snapshot page
+  take the look and order of the earlier Dots build: one column in the garden order on phones and
+  short or narrow windows, three columns from 1280 px wide and 721 px high, and the content capped at
+  760 px in one column. Starter figures get stage parts and a wardrobe that lives in the page only
+  (per tab, never sent to Claude): 24 layers split from the flat starters, which stack back
+  pixel-identical, 21 new parts, and a manifest. Status hands the checked layers out while a starter
+  is shown. Error text is put into plain Japanese only where the text Kairomone or the console wrote
+  can be matched; anything else is shown in its original words. Tool cards fold under one line, and a
+  thinking strip shows while Claude works.
+- **A waiting permission request stays answerable.** Allow and Deny are the last, sticky row of the
+  request's card, in view at every window size measured; what became of an answer is said in that
+  row. Message headers name the Kairomone again after a reload.
+- **The console alone holds its control state.** A mode switch is a named request: `mode_request`
+  when it is queued and exactly one `mode_request_closed` (confirmed, unconfirmed, other_word or
+  child_exited); `mode_unconfirmed` is gone. `POST /mode` answers `202 {sent, seq}` and the page
+  settles its own call by that number; `POST /interrupt` answers `409 {error: refused, reason}`
+  (stopped, child_exited, not_started) when nothing was handed over. The page shows what the
+  console's events say instead of keeping its own copy, so a reload, a late answer or a closed page
+  cannot leave a stale switch. While no mode has been reported, the mode detail no longer adds the
+  sentence about an unconfirmed switch.
+- **Backups: archive version 4.** A version-4 archive's signature covers the archive version and the
+  manifest, so a signed archive can no longer be relabelled to another version and still verify.
+  Version 2 (0.8) and version 3 (0.9.0) archives keep the rule they were written under and still
+  restore as signed by the host that made them. The reader accepts versions 1 to 4 and refuses a later
+  one as written by a newer Kairomone.
+- **Backups: a restored twin no longer carries another individual's pending transplants.** Listing
+  and transplanting keep only the intents this individual can complete, so inherited ones no longer
+  fill its 100-intent limit.
+- **First run and status.** `status` lists as `recent` the ten newest L2 entries of any kind, ordered
+  by the time in `created_at`. An identical retry of a knowledge creation whose ledger record never
+  landed now completes that record from the bytes on disk, when those bytes are the ones Kairomone
+  wrote; an entry whose file other hands changed stays pending, as before. Fixes from a pre-beta
+  audit of the console, backups and first run are included, with pinned audit tests; the four audit
+  tests that were left failing during 0.9.0's development now pass.
+
+Known limits:
+
+- A host still on Kairomone 0.9.0 refuses a 0.9.1 backup (archive version 4) as written by a newer
+  Kairomone. Restore it with 0.9.1.
+- Versions 2 and 3 both sign the bare manifest, so a version-3 archive relabelled as 2, or the other
+  way round, still verifies. It is then read by the rules of the version it names; version 2's path
+  set refuses `skills/` files.
+- A knowledge entry re-created after an interrupted first attempt holds two identity records and stays
+  pending through an identical retry, so that Kairomone's backups stay refused. There is no remedy
+  yet.
+- A permission answer that gets an HTTP 500 is still reported as not sent, although the console may
+  have applied it.
+- Not measured against a live Claude Code: how it refuses a mode switch, and whether a status report
+  can arrive before its answer when switching back to asking. Until then the console confirms a
+  switch only in the order answer, then status.
+
 ## [3.104.0] - 2026-11-28
 
 ### Added — handoff 0.1.0: one command for the end-of-session handoff (opt-in SkillSet)
