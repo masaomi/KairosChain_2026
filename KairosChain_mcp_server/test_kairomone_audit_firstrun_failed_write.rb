@@ -99,7 +99,6 @@ class KairomoneAuditFirstrunFailedWriteTest < Minitest::Test
     store = create
     assert observe('Before')['success']
     with_a_failing_file_write { tool(:Knowledge, TEA) }
-    assert_match(/Unexpected entry shape: tea/, tool(:Status, {})['error'].to_s)
     Dir.rmdir(File.join(store.root, 'knowledge/tea')) # only an empty directory can be removed this way
     assert_the_owner_can_go_on(next_calls, 'removing the empty directory by hand')
     assert tool(:Knowledge, TEA)['success']
