@@ -88,6 +88,32 @@ class Kairomone09BackupFollowupsTest < Minitest::Test
     File.write(File.join(store.root, 'transplants.json'), JSON.pretty_generate('schema_version' => 1, 'intents' => intents) + "\n")
   end
 
+  # --- a twin restored with a pending transplant (Instance#pending_transplants)
+
+  # Provisional change C2 (provisional_changes_spec_20261129.md): a restored twin does not carry another individual's pending transplants.
+  def test_a_twin_restored_on_the_same_host_lists_none_of_the_originals_pending_transplants
+    store = with_note
+    pending = with_host_recording_lost { store.transplant_knowledge(id: 'note') }
+    assert pending[:pending], pending.inspect
+    own = [note_name(store)]
+    assert_equal own, store.pending_transplants[:pending].map { |t| t['host_name'] }, 'the fixture: the original holds one pending transplant'
+    backup = store.create_backup
+    entry = archive_of(backup[:path])['files'].find { |f| f['path'] == 'transplants.json' }
+    refute_nil entry, 'the fixture: the archive carries transplants.json'
+    carried = Base64.strict_decode64(entry['content_base64'])
+    assert_equal own, JSON.parse(carried)['intents'].map { |t| t['host_name'] }, 'the fixture: the archive holds the pending intent'
+
+    store.restore_backup(file: backup[:file], target_id: 'twin')
+    twin = Kairomone::Instance.new(host_root: @host, kairomone: 'twin')
+    assert_equal carried, File.binread(File.join(twin.root, 'transplants.json')), 'restore carries transplants.json as stored'
+    refute_equal own, [note_name(twin)], 'the fixture: the twin names its host copy of the entry otherwise'
+    assert_equal [], twin.pending_transplants[:pending].map { |t| t['host_name'] }, "an intent named for another individual is none of the twin's"
+    mine = with_host_recording_lost { twin.transplant_knowledge(id: 'note') }
+    assert mine[:pending], mine.inspect
+    assert_equal [note_name(twin)], twin.pending_transplants[:pending].map { |t| t['host_name'] }, "the twin's own pending transplant is kept"
+    assert_equal own, store.pending_transplants[:pending].map { |t| t['host_name'] }, 'the original still lists its own'
+  end
+
   # --- a file of no bytes (Paths.read)
 
   def test_a_file_of_no_bytes_reads_as_an_empty_string_for_every_reader

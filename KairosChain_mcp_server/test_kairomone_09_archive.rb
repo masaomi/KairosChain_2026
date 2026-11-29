@@ -10,6 +10,12 @@
 # before the owner confirms; 0.9 writes archive
 # version 3, which 0.8 refuses, and reads a version-2 archive by 0.8's rules.
 # All data is synthetic and confined to temporary hosts.
+#
+# Changed for provisional change C6 (log/kairomone_garden_20261123/provisional_changes_spec_20261129.md,
+# garden Q16): Kairomone's version becomes 0.9.1, so the refusal of a
+# version-4 archive in test_09_writes_archive_version_3_which_08_refuses_by_its_version
+# is matched against the package's own version (Kairomone::VERSION), not a
+# written 0.9.0; the rest of that case is as it was.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -170,7 +176,8 @@ class Kairomone09ArchiveTest < Minitest::Test
     assert_equal 'Unsupported backup format', refused['error'], '0.8 refuses it as a format it does not read, not as tampering'
     future = archive_of(backup[:path]).merge('version' => 4)
     error = assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(resign(future)), trust: :signed, listing_id: 'later') }
-    assert_match(/archive version 4; Kairomone 0\.9\.0 reads versions 1–3/, error.message)
+    # Provisional change C6 (provisional_changes_spec_20261129.md) moves the version: the refusal names the package's own version.
+    assert_match(/archive version 4; Kairomone #{Regexp.escape(Kairomone::VERSION)} reads versions 1–3/, error.message)
   end
 
   def test_an_08_archive_restores_by_08_rules
