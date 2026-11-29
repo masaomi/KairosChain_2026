@@ -426,15 +426,21 @@ module KairosMcp
     # Collect L1 knowledge entries for plugin projection
     # Shared by protocol.rb and plugin_project tool
     def collect_knowledge_entries(user_context: nil)
+      require_relative 'kairos_mcp/anthropic_skill_parser'
       kdir = knowledge_dir(user_context: user_context)
       return [] unless Dir.exist?(kdir)
       Dir.glob(File.join(kdir, '**', '*.md')).filter_map do |f|
         fm = parse_frontmatter(f)
-        next unless fm
+        # Frontmatter that is not a mapping (a bare date, number, string or
+        # list) carries no fields; skip it as unreadable frontmatter is skipped.
+        # Reading fields from it raised, and one such file stopped projection
+        # for every entry.
+        next unless fm.is_a?(Hash)
         { name: fm['name'] || File.basename(f, '.md'),
           description: fm['description'] || '',
           version: fm['version'] || '0',
-          tags: fm['tags'] || [],
+          # Same rule as the L1 parser: `tags: a, b` is a list of two.
+          tags: AnthropicSkillParser.normalize_tags(fm['tags']),
           path: f }
       end
     end
@@ -445,7 +451,12 @@ module KairosMcp
       parts = content.split('---', 3)
       return nil if parts.length < 3
       require 'yaml'
-      YAML.safe_load(parts[1])
+      require 'date'
+      # Same permitted classes as AnthropicSkillParser.extract_frontmatter.
+      # Without them a bare date (`date: 2026-11-29`) raises DisallowedClass,
+      # the rescue below returns nil, and the entry silently drops out of the
+      # projected knowledge list while the L1 parser still reads it.
+      YAML.safe_load(parts[1], permitted_classes: [Symbol, Date, Time])
     rescue StandardError
       nil
     end

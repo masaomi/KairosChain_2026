@@ -6,6 +6,36 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed — plugin projection stopped on L1 tags written as a comma-separated string
+
+- An L1 entry whose frontmatter reads `tags: a, b, c` holds one YAML string, not a list. The L1 parser
+  already reads that string as a list. `KairosMcp.collect_knowledge_entries`, which builds the
+  projector's input, passed it through unchanged, so `compute_source_digest` (`String#join`) and the
+  knowledge meta skill (`String#first`) raised `NoMethodError`. It now applies the parser's own rule,
+  `AnthropicSkillParser.normalize_tags`, made public for this, so the two readers agree.
+- Effect before the fix: on the default host, `project!` wrote each SkillSet's skills and agents, then
+  stopped before hooks, host MCP config, stale-file cleanup and the manifest. On a host that requires
+  another host's projection (OpenCode), its dependency check computes the digest first, so `project!`
+  stopped before writing anything. `project_if_changed!` wrote nothing on any host. Server
+  start, the `plugin_project` tool, `system_upgrade` and the SkillSet-update CLI each rescued the
+  error into one line (stderr, a tool result, or a warning), so it showed up only as hooks or skills
+  that were never placed. `bin/kairos-plugin-project` does not rescue and exits with the error.
+- `tags: a, b, c` and `tags: [a, b, c]` now give the same projection digest, so rewriting only the
+  syntax of the tags does not trigger a re-projection.
+- Present since plugin projection was introduced (3fdf795); not a regression. Reported by another
+  KairosChain instance, which hit it on installing the `handoff` SkillSet.
+- Same reader, same kind of disagreement: `KairosMcp.parse_frontmatter` loaded frontmatter without
+  the classes the L1 parser permits (`Symbol`, `Date`, `Time`). A bare date such as
+  `date: 2026-11-29` raised, the rescue returned nil, and the entry silently dropped out of the
+  projected knowledge list. On the instance where this was found, 7 of 119 L1 entries with
+  frontmatter were missing from that list for this reason alone.
+- Frontmatter that is not a mapping is now skipped, as unreadable frontmatter already was. In 3.105.0
+  a number, `true`, a float or a list of plain values raised out of the collector and stopped
+  projection for every entry; a bare date and a list holding a date were skipped; a string was
+  collected, under its file name (or under "name" when the string contains that word). All are now
+  skipped. Without this guard, permitting `Date` would have made a bare date raise as well.
+- Tests: `test_plugin_projector.rb` Sections 11 and 12.
+
 ## [3.105.0] - 2026-11-29
 
 ### Changed — Kairomone 0.9.1: garden page, console control state, archive version 4
