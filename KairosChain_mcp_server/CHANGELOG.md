@@ -36,6 +36,20 @@ This project follows [Semantic Versioning](https://semver.org/).
   skipped. Without this guard, permitting `Date` would have made a bare date raise as well.
 - Tests: `test_plugin_projector.rb` Sections 11 and 12.
 
+### Fixed — project_manager 0.8.1: a write through one pm tool no longer reverts another's
+
+- Each pm tool kept the store it loaded at first use and wrote that copy back whole at every save.
+  Under stdio each tool is one long-lived instance in the server, so a write through one tool was
+  silently reverted by the next save through another whose copy predated it; a provenance entry
+  `pm_record` appended was dropped by the next `pm_item` update. `ToolHelpers#pm_store` now reads the
+  store from disk at every call. The fix was first written on the held `pm-l2-proposals` branch
+  (f2f4342) and ships here on its own.
+- Not closed: there is still no lock between processes. Two sessions writing in the same instant
+  can still overwrite each other; the window is now one call rather than a whole session.
+- After upgrading, restart every open session and the daemon. A server started before the upgrade
+  still runs 0.8.0: it keeps its copy, so its next pm save reverts what upgraded sessions wrote.
+- Tests: `project_manager/test/test_store_reread.rb`, red before the fix.
+
 ## [3.105.0] - 2026-11-29
 
 ### Changed — Kairomone 0.9.1: garden page, console control state, archive version 4

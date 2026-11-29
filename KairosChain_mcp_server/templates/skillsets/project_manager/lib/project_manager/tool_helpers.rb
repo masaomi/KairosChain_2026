@@ -4,8 +4,18 @@ require 'yaml'
 
 module ProjectManager
   module ToolHelpers
+    # Read from disk at every call, never held across calls.
+    #
+    # Under stdio and the daemon each tool is one long-lived instance in the
+    # server. Memoised here, each tool held its own copy of the store, loaded at
+    # first use and written back whole at every save, so a write through one tool
+    # was silently reverted by the next save through another whose copy predated
+    # it -- a provenance entry pm_record appended was dropped by the next pm_item
+    # update. Writes made at handoff time would make that routine. The file is
+    # small and a re-read is cheap; a copy that outlives the call is not.
+    # (Fix first written on the held pm-l2-proposals branch, f2f4342.)
     def pm_store
-      @_pm_store ||= Store.new
+      Store.new
     end
 
     # Named so a test can point the reader at a file it wrote, and still drive
