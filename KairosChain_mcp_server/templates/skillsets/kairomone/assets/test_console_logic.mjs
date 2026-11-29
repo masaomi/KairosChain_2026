@@ -2307,8 +2307,9 @@ const CE = (() => {
     asked: (name, target, wasAccepting = true) => [request(name, target, 'owner'), ...(wasAccepting ? [accepting('mode_unconfirmed')] : [])],
     // Claude Code's answer (or, for a switch back to asking, the status report after it) confirms the request.
     confirmed: (name, target, by, source = 'echo') => [mode(target, source), closed(name, target, by, 'confirmed'), accepting(null)],
-    // Claude Code's answer is not a success or carries no mode word: N12, and the request closes unconfirmed.
-    unconfirmed: (name, target, by) => [notice(N12), closed(name, target, by, 'unconfirmed')],
+    // Claude Code's answer is not a success or carries no mode word: the request closes unconfirmed, then N12
+    // (Session#on_mode_answer closes the request before it says the notice).
+    unconfirmed: (name, target, by) => [closed(name, target, by, 'unconfirmed'), notice(N12)],
     // Claude Code answers with another word.
     otherWord: (name, target, by, word) => [mode(word, 'echo'), closed(name, target, by, 'other_word', word),
                                             notice(`Claude Code reported mode ${word} after the console asked for ${target}; messages wait until a mode is confirmed.`)],
@@ -2391,7 +2392,7 @@ await collected('R12, adjusted for the control-state design: after a request clo
     await sleep(10);
     assert.deepEqual([p.$('mode-note').textContent, p.$('mode-note').hidden], [CTL.NOTE_ACCEPTED, false],
                      `${what}: the console took the press and its request is not read yet: the note says it was accepted`);
-    // As the session emits them: the request opened and messages refused while it waits, then N12 and the close when the answer fails.
+    // As the session emits them: the request opened and messages refused while it waits, then the close and N12 when the answer fails.
     await p.emit(...CE.asked('km-mode-2', target));
     await p.emit(...CE.unconfirmed('km-mode-2', target, 'owner'));
     assert.equal(p.$('auto-switch').checked, shows, `${what}: the switch shows the last reported mode, ${reported}, again`);
@@ -2404,7 +2405,7 @@ await collected('R12, adjusted for the control-state design: after a request clo
     await sleep(10);
     assert.deepEqual(modePosts(p).map((r) => r.body), [{ mode: chose }, { mode: chose }], `${what}: the next press asks for ${chose} again`);
   }
-  // The console's own first request fails: N12 and its close come with no request of the page's; nothing breaks.
+  // The console's own first request fails: its close and N12 come with no request of the page's; nothing breaks.
   const first = await booted();
   await first.emit(...CE.start('km-mode-1'), ...CE.unconfirmed('km-mode-1', 'default', 'console'));
   assert.deepEqual(unknownKind(first), [], 'the first answer failed: mode_request and mode_request_closed are events the page knows');
@@ -3040,7 +3041,10 @@ function ctlExpected(events, call = null, known = {}) {
   else if (call && call.state === 'said' && !events.slice(call.since).some((e) => MODE_EVENTS.includes(e.kind))) note = call.text;
   want.note = [note, note === ''];
   want.badge = word === null ? ['モード: 不明', 'mode-badge unknown'] : word === 'default' ? ['確認あり（default）', 'mode-badge asking'] : [`確認なし（${word}）`, 'mode-badge not-asking'];
-  want.doubt = doubt;
+  // The doubt sentence, by §5's row with its provisional amendment of 2026-11-29: from a close with outcome unconfirmed
+  // until the next mode event, and only while a mode word has been reported. With none reported the mode detail is its
+  // first sentence alone, since 「この報告」 would point at a report that does not exist.
+  want.doubt = doubt && word !== null;
   return want;
 }
 // The same surfaces, as the page shows them.
@@ -3077,6 +3081,8 @@ const CTL_LOGS = [
     CE.asked('km-mode-2', 'auto'), CE.confirmed('km-mode-2', 'auto', 'owner'),
     CE.asked('km-mode-3', 'default'), [CE.mode('default', 'echo')], CE.confirmed('km-mode-3', 'default', 'owner', 'status'),
     CE.stop()]],
+  // No mode is ever reported here, so ctlHolds expects no doubt sentence at any prefix (§5's doubt row as amended
+  // 2026-11-29).
   ['the first request unconfirmed (no mode known), then the child exits', [
     CE.start('km-mode-1'), CE.unconfirmed('km-mode-1', 'default', 'console'), CE.exit()]],
   ['an owner\'s request answered with another word, the next unconfirmed, the next open when the child exits, then the console stops', [
@@ -3239,9 +3245,14 @@ await collected('control state, Sentences: for each named state (no request read
   await p.emit(...CE.confirmed('km-mode-4', 'default', 'owner', 'status'));
   says(p, 'the switch back to asking confirmed', '', '', { sendOff: false, switchOff: false, switchOn: false });
 
+  // No mode reported yet (§5's doubt row as amended 2026-11-29): the mode detail says so and nothing more, with no doubt
+  // sentence after it, and N12 in the log still says that the switch was not confirmed.
   const none = await ctlPage();
   await none.emit(...CE.start('km-mode-1'), ...CE.unconfirmed('km-mode-1', 'default', 'console'));
-  says(none, 'rest, no mode known', CTL.RESTART, '', { sendOff: true, switchOff: true, badge: ['モード: 不明', 'mode-badge unknown'] });
+  says(none, 'rest, no mode known', CTL.RESTART, '', { sendOff: true, switchOff: true, badge: ['モード: 不明', 'mode-badge unknown'], doubt: false });
+  assert.equal(none.$('mode-detail').textContent, 'まだ Claude Code からモードの報告がありません。', 'rest, no mode known: the mode detail is its first sentence alone');
+  assert.ok(none.$('log').querySelectorAll('li.notice').some((li) => li.textContent.includes(CE.N12) && li.textContent.includes('切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。')),
+            'rest, no mode known: N12 is in the log and still says the switch was not confirmed');
 
   const stopped = await ctlLive();
   await stopped.emit(...CE.asked('km-mode-2', 'auto'));
@@ -3514,11 +3525,14 @@ await collected('control state, Sentences: a message refused with mode_unconfirm
 
 // One owner request to auto, made by this page's press. The four things the events say about it, in each order the
 // log can hold them (the opening first, the answer before the close), and the console's answer to the POST at each
-// place among them. Each event is read in a poll of its own, so every intermediate display is seen.
+// place among them. Each event is read in a poll of its own, so every intermediate display is seen. An answer that does
+// not confirm (not a success, or no mode word) has no event of its own before the close: Session#on_mode_answer closes
+// the request, then says N12. So for unconfirmed E is empty and N12 follows the close (as the other word's notice does),
+// and its orders differ only in where the status report falls.
 const CTL_R = 'km-mode-2';
 const CTL_OUTCOMES = {
   confirmed: { E: () => CE.mode('auto', 'echo'), C: () => CE.closed(CTL_R, 'auto', 'owner', 'confirmed'), after: () => [CE.accepting(null)] },
-  unconfirmed: { E: () => CE.notice(CE.N12), C: () => CE.closed(CTL_R, 'auto', 'owner', 'unconfirmed'), after: () => [] },
+  unconfirmed: { E: null, C: () => CE.closed(CTL_R, 'auto', 'owner', 'unconfirmed'), after: () => [CE.notice(CE.N12)] },
   other_word: { E: () => CE.mode('plan', 'echo'), C: () => CE.closed(CTL_R, 'auto', 'owner', 'other_word', 'plan'),
                 after: () => [CE.notice('Claude Code reported mode plan after the console asked for auto; messages wait until a mode is confirmed.')] }
 };
@@ -3526,7 +3540,7 @@ const CTL_EVENT_ORDERS = [['Q', 'S', 'E', 'C'], ['Q', 'E', 'S', 'C'], ['Q', 'E',
 // => the steps of one order: each is the answer to the POST ('A') or one event, with the name of the thing it is.
 function ctlOrder(outcome, order, answerAt) {
   const o = CTL_OUTCOMES[outcome];
-  const things = { Q: () => [CE.request(CTL_R, 'auto', 'owner'), CE.accepting('mode_unconfirmed')], S: () => [CE.mode('auto', 'status')], E: () => [o.E()], C: () => [o.C(), ...o.after()] };
+  const things = { Q: () => [CE.request(CTL_R, 'auto', 'owner'), CE.accepting('mode_unconfirmed')], S: () => [CE.mode('auto', 'status')], E: () => (o.E ? [o.E()] : []), C: () => [o.C(), ...o.after()] };
   const steps = [];
   order.forEach((name, i) => {
     if (i === answerAt) steps.push({ name: 'A' });
@@ -4239,6 +4253,86 @@ await collected('control state, Closing: a request box closed on a live page (by
     q.runTimers();
     await sleep(15);
     ctlUnchanged(q, closed, `a box closed by ${closer}, its answer still in flight, then every timer`, [q.$('st-at')]);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// The provisional changes of 2026-11-29 (spec log/kairomone_garden_20261123/provisional_changes_spec_20261129.md),
+// written from that spec before its implementation, by a context that had not seen one. C8 (fix queue 5): api() is the
+// one place where an answer enters the page. While the page is not closed, a throw inside its success handler
+// (sessionLost, childGone, refreshControls) reaches the caller's rejection, as it did before a51e010; once the page has
+// closed, late completions stay swallowed (the control-state memo's C4).
+//
+// The stand-in makes the throw: the page's title, which refreshControls writes last, throws the next time it is
+// written. A refusal whose reason is `stopped` or `child_exited` makes the success handler call refreshControls (after
+// childGone for `child_exited`) on a page that is not closed. What each caller's rejection then says is today's
+// no-answer sentence for that call (console.html, interrupt() and send()). A rejection that nobody handles is kept by
+// the case instead of ending the run, so a page that drops the throw fails this case alone, and the failure says where
+// the throw went.
+await collected('control state, own call (C8 of the provisional changes, 2026-11-29): on a page that is not closed, a throw inside api()\'s success handler reaches the caller\'s rejection (an interrupt or a message refused as stopped or as child_exited, whose handling throws, then says its no-answer sentence); once the page has closed, a late completion whose handling would throw changes nothing', async () => {
+  const INTERRUPT_NONE = 'コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'; // console.html, interrupt()
+  const SEND_NONE = 'コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。'; // console.html, send()
+  // The title throws once, the next time the page writes it, and otherwise keeps what it is given.
+  const armTitle = (p) => {
+    let title = p.doc.title, armed = true;
+    const thrown = [];
+    Object.defineProperty(p.doc, 'title', {
+      configurable: true, enumerable: true, get: () => title,
+      set: (value) => {
+        if (armed) { armed = false; const e = new Error('stand-in: writing the title threw'); thrown.push(e); throw e; }
+        title = value;
+      }
+    });
+    return { thrown, disarm: () => { armed = false; } };
+  };
+  // Each caller puts its call in flight on a live page. => the call's requests. The console refuses a message with
+  // not_accepting and an interrupt with refused, each with its reason.
+  const CALLERS = [
+    ['the interrupt', 'refused', async (p) => { p.$('interrupt').fire('click'); await sleep(10); return ctlPostsTo(p, '/interrupt'); }, INTERRUPT_NONE],
+    ['the message', 'not_accepting', async (p) => { p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10); return ctlPostsTo(p, '/message'); }, SEND_NONE]
+  ];
+  const unhandled = [];
+  const keep = (reason) => { unhandled.push(reason); };
+  process.on('unhandledRejection', keep);
+  try {
+    for (const [caller, error, call, none] of CALLERS) {
+      for (const reason of ['stopped', 'child_exited']) {
+        const what = `${caller} refused as ${reason}, the handling of the refusal throwing`;
+        const p = await ctlLive();
+        const posted = await call(p);
+        assert.equal(posted.length, 1, `${what}: fixture: the call is in flight`);
+        assert.equal(p.$('gate').hidden, true, `${what}: fixture: the page is not closed`);
+        const title = armTitle(p);
+        const before = unhandled.length;
+        posted[0].resolve({ error, reason }, 409);
+        await sleep(20);
+        assert.equal(title.thrown.length, 1, `${what}: fixture: the success handler wrote the title, and the write threw`);
+        const dropped = unhandled.slice(before).map((e) => String((e && e.message) || e));
+        assert.deepEqual(ctlText(p, 'send-msg'), [none, false],
+                         `${what}: the throw reaches ${caller}'s rejection, which says that no answer came (rejections nobody handled: ${dropped.length ? dropped.join('; ') : 'none'})`);
+      }
+    }
+    // Once the page has closed, by either closing: a late refusal as child_exited, whose handling on a page that is not
+    // closed would throw, changes nothing. The title stays armed until the completion has been read.
+    for (const [closing, close, isClosed] of CTL_CLOSINGS) {
+      for (const [caller, error, call] of CALLERS) {
+        const what = `${closing}, ${caller} in flight`;
+        const p = await ctlLive();
+        const posted = await call(p);
+        assert.equal(posted.length, 1, `${what}: fixture: the call is in flight`);
+        await close(p);
+        isClosed(p, what);
+        const closed = ctlSnapshot(p);
+        const title = armTitle(p);
+        posted[0].resolve({ error, reason: 'child_exited' }, 409);
+        await sleep(20);
+        title.disarm();
+        ctlUnchanged(p, closed, `${what}, then a late refusal as child_exited whose handling would throw`);
+      }
+    }
+  } finally {
+    await sleep(5);
+    process.off('unhandledRejection', keep);
   }
 });
 
