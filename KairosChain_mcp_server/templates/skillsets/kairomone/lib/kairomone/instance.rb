@@ -328,9 +328,10 @@ module Kairomone
         if existing
           item = read_knowledge(id: id)
           raise Error, 'Knowledge ID already exists with different content; use a new ID' unless item[:title] == title && item[:content] == content.strip
-          next { success: item[:recorded], id: id, layer: 'L1', canonical: true,
-                 data_written: true, recorded_on_chain: item[:recorded], preserved: true,
-                 pending: !item[:recorded], error: (item[:recorded] ? nil : 'Existing content has no matching verified ledger record'),
+          recorded = item[:recorded] || complete_knowledge_record!(id)
+          next { success: recorded, id: id, layer: 'L1', canonical: true,
+                 data_written: true, recorded_on_chain: recorded, preserved: true,
+                 pending: !recorded, error: (recorded ? nil : 'Existing content has no matching verified ledger record'),
                  kairomone: address }.compact
         end
         raise Error, 'Knowledge limit reached; use a separate explicit archival workflow' if knowledge_entries.length >= MAX_ENTRIES
@@ -399,7 +400,7 @@ module Kairomone
       missing_ids = ledger_knowledge_ids(ledger) - knowledge.map { |entry| entry['id'] }
       pending = knowledge.count { |entry| !entry['recorded'] } + missing_ids.length
       result[:knowledge] = { count: knowledge.length, items: knowledge, available: true }
-      result[:observations] = { count: observations.length, recent: observations.last(10).reverse, available: true }
+      result[:observations] = { count: observations.length, recent: recent_observations(observations), available: true }
       details = ['L1 and L2 are read through dedicated canonical providers. Host knowledge_get does not search this instance.',
                  'The chain check is local consistency, not independent authenticity. L2 observations are not chain-recorded.']
       details << 'L1/ledger correspondence is incomplete: content is missing or has no matching current canonical ledger hash.' if pending.positive?
@@ -513,6 +514,18 @@ module Kairomone
       raise Error, "#{field} must be valid UTF-8"
     end
 
+    # The ten newest L2 entries of any kind, newest first: by created_at, ties
+    # broken by ID. observation_entries come in ID order, which is time order
+    # only for the obs_<time>_<hex> IDs kairomone_observe makes (a growth
+    # cycle's evidence entry is growth_<request_id>). Every writer here stamps
+    # UTC ISO-8601 text, which sorts as time; a created_at the frontmatter
+    # parser read as a Time or Date sorts by its text form, so no entry can
+    # make the status fail here.
+    def recent_observations(observations)
+      when_written = ->(at) { at.is_a?(Time) ? at.utc.iso8601 : at.to_s }
+      observations.sort_by { |entry| [when_written.call(entry['created_at']), entry['id']] }.last(10).reverse
+    end
+
     def document(id, title, content, layer, now)
       KairosMcp::AnthropicSkillParser.generate_content({ 'name' => id, 'description' => title,
         'version' => '1.0.0', 'layer' => layer, 'tags' => ['kairomone', 'basic'], 'created_at' => now }, content)
@@ -548,6 +561,29 @@ module Kairomone
       { success: !!verified, id: id, layer: 'L1', canonical: !!persisted,
         data_written: !!persisted, recorded_on_chain: !!verified, pending: persisted && !verified,
         error: (verified ? nil : result[:error] || 'Content may be present, but its canonical ledger record could not be verified; inspect status before retrying') }.compact
+    end
+
+    # The identical retry of a creation whose file landed while its record did
+    # not records the entry's bytes as they are stored (as growth_write! does
+    # for a cycle's entry); a document rebuilt now would carry another
+    # created_at. Only a record that never landed is completed: the ledger is
+    # valid and holds no knowledge_update for the ID, and every identity record
+    # it holds for the entry names these bytes. The one written before the file
+    # does; one alone is not enough, since a later write records the identity
+    # of an entry whose bytes match no record. So a recorded entry whose file
+    # other hands changed stays pending (the correspondence check), as does a
+    # file this package did not write. Called with the instance lock held.
+    # => whether the ledger now records these bytes.
+    def complete_knowledge_record!(id)
+      ledger = chain
+      return false unless ledger.load_state == :readable && ledger.valid? && !ledger_knowledge_ids(ledger).include?(id)
+
+      raw = Paths.read(root, "knowledge/#{id}/#{id}.md")
+      hash = Digest::SHA256.hexdigest(raw)
+      return false unless identity_records(ledger)[['L1', id]].map { |record| record['content_sha256'] }.uniq == [hash]
+
+      knowledge_provider.record_existing!(id, raw, 'Explicit Kairomone basic knowledge creation (retry)')
+      recorded?(id, hash, chain)
     end
 
     # Writes many L1 entries through the canonical provider, each read back

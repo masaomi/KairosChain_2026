@@ -5,7 +5,7 @@ require 'openssl'
 module Kairomone
   # The host's archive key (design v0.6 M15, option A): 32 random bytes made at
   # the first backup, outside every individual and never in an archive. A
-  # version-2 backup carries HMAC-SHA256(key, manifest_sha256) and the key's
+  # backup carries an HMAC-SHA256 under the key (signed_text) and the key's
   # fingerprint; whoever holds the key can sign an archive this host restores
   # without asking. A lost key turns the owner's own backups into unsigned
   # archives, restored at a terminal.
@@ -36,14 +36,26 @@ module Kairomone
     end
 
     def fingerprint(key) = Digest::SHA256.hexdigest(key)
-    def sign(key, manifest_sha256) = OpenSSL::HMAC.hexdigest('SHA256', key, manifest_sha256)
+
+    # What an archive of this version signs. Version 2 (0.8) signed the
+    # manifest hash alone, and an archive 0.8 wrote still verifies that way.
+    # From version 3 the archive version is signed with it: the version picks
+    # the rules an archive is judged by and a restore records it, so a signed
+    # archive cannot be relabelled as another version. The text of version 3
+    # and later never equals a manifest hash, so neither form stands for the
+    # other. Identity, listing_id, scope and created_at stay outside.
+    def signed_text(manifest_sha256, version)
+      version == 2 ? manifest_sha256 : "#{Instance::ARCHIVE_FORMAT} version #{version} manifest #{manifest_sha256}"
+    end
+
+    def sign(key, manifest_sha256, version:) = OpenSSL::HMAC.hexdigest('SHA256', key, signed_text(manifest_sha256, version))
 
     def valid?(archive, key)
       sig = archive['signature']
       return false unless key && Instance::SIGNED_VERSIONS.include?(archive['version']) && sig.is_a?(Hash) && sig['algorithm'] == 'HMAC-SHA256'
       return false unless sig['key_sha256'] == fingerprint(key) && sig['value'].is_a?(String) && sig['value'].bytesize == 64
 
-      OpenSSL.fixed_length_secure_compare(sig['value'], sign(key, archive['manifest_sha256'].to_s))
+      OpenSSL.fixed_length_secure_compare(sig['value'], sign(key, archive['manifest_sha256'].to_s, version: archive['version']))
     end
   end
 
@@ -141,11 +153,13 @@ module Kairomone
           key = ArchiveKey.load(host_root, create: true)
           manifest = self.class.manifest_hash(files)
           # identity and listing_id are informational: the signature covers the
-          # manifest only, and restore reads the identity from the files.
+          # archive version and the manifest only (ArchiveKey.signed_text), and
+          # restore reads the identity from the files.
+          signature = ArchiveKey.sign(key, manifest, version: ARCHIVE_VERSION)
           archive = { 'format' => ARCHIVE_FORMAT, 'version' => ARCHIVE_VERSION, 'created_at' => Time.now.utc.iso8601,
                       'identity' => identity(ledger), 'listing_id' => listing_id,
                       'scope' => BACKUP_SCOPE, 'excluded' => BACKUP_EXCLUDED, 'files' => files, 'manifest_sha256' => manifest,
-                      'signature' => { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => ArchiveKey.fingerprint(key), 'value' => ArchiveKey.sign(key, manifest) } }
+                      'signature' => { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => ArchiveKey.fingerprint(key), 'value' => signature } }
           bytes = JSON.pretty_generate(archive) + "\n"
           raise Error, 'Encoded backup exceeds the 96 MiB limit' if bytes.bytesize > ARCHIVE_LIMIT
           name = "kairomone-#{Time.now.utc.strftime('%Y%m%dT%H%M%SZ')}-#{SecureRandom.hex(4)}.kairomone.json"

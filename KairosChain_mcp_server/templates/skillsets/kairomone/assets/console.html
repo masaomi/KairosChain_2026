@@ -1020,8 +1020,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (signal) init.signal = signal;
     // The one place where an answer enters the page. A closed page is a record: a completion that arrives after the
     // closing, the 403 that loses the page included, reaches no caller. What the console says of its stop or of the
-    // child's exit in a refusal is taken here, on every route.
+    // child's exit in a refusal is taken here, on every route. A throw while taking it reaches the caller as a failure
+    // does, while the page is not closed; one thrown after the handling itself closed the page reaches no caller.
     return new Promise(function (resolve, reject) {
+      var fail = function (error) { if (!state.lost && !state.ended) reject(error); };
       fetch(path, init).then(function (res) {
         return res.text().then(function (raw) {
           var data = null;
@@ -1030,13 +1032,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
         });
       }).then(function (res) {
         if (state.lost || state.ended) return;
-        if (res.status === 403) { sessionLost(); return; }
-        state.received = true;
-        var reason = res.status === 409 ? obj(res.data).reason : null;
-        if (reason === 'stopped' && !state.consoleStopped) { state.consoleStopped = true; refreshControls(); }
-        if (reason === 'child_exited' && !state.childExited) { childGone(); refreshControls(); }
+        try {
+          if (res.status === 403) { sessionLost(); return; }
+          state.received = true;
+          var reason = res.status === 409 ? obj(res.data).reason : null;
+          if (reason === 'stopped' && !state.consoleStopped) { state.consoleStopped = true; refreshControls(); }
+          if (reason === 'child_exited' && !state.childExited) { childGone(); refreshControls(); }
+        } catch (error) { fail(error); return; }
         resolve(res);
-      }, function (error) { if (!state.lost && !state.ended) reject(error); });
+      }, fail);
     });
   }
   // A control call. One the console does not answer in time is aborted, so it ends as any call with no answer does.
@@ -1416,12 +1420,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   function sourceLabel(source) { return has(MODE_SOURCES, source) ? MODE_SOURCES[source] : '報告: ' + show(source); }
   function renderMode() {
     var badge = $('mode-badge');
-    // From a request that closed unconfirmed until the next report.
+    // From a request that closed unconfirmed until the next report, and only beside a reported mode: with none
+    // reported, 「この報告」 would point at a report that does not exist (N12 in the log says the switch was not confirmed).
     var doubt = state.closedUnconfirmed ? 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。' : '';
     if (!state.modeKnown) {
       badge.className = 'mode-badge unknown';
       badge.textContent = 'モード: 不明';
-      text('mode-detail', 'まだ Claude Code からモードの報告がありません。' + doubt);
+      text('mode-detail', 'まだ Claude Code からモードの報告がありません。');
     } else {
       badge.className = 'mode-badge ' + (state.modeWord === ASKING_WORD ? 'asking' : 'not-asking');
       badge.textContent = modeLabel(state.modeWord);

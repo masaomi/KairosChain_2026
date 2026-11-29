@@ -1,7 +1,7 @@
 ---
 name: kairomone_guide
 description: Operate Kairomone FreeTier basic safely through its dedicated canonical providers and explicit tools.
-version: '0.9.0'
+version: '0.9.1'
 layer: L1
 tags: [kairomone, basic, local]
 ---

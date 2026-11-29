@@ -70,10 +70,11 @@ module Kairomone09Support
 
   def archive_of(path) = JSON.parse(File.read(path))
 
+  # Signs as the writer of the archive's own version would (ArchiveKey.signed_text).
   def resign(archive, key = File.binread(File.join(@host, 'kairomone-keys/archive.key')))
     archive['manifest_sha256'] = Kairomone::Instance.manifest_hash(archive['files'])
     archive['signature'] = { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => Kairomone::ArchiveKey.fingerprint(key),
-                             'value' => Kairomone::ArchiveKey.sign(key, archive['manifest_sha256']) }
+                             'value' => Kairomone::ArchiveKey.sign(key, archive['manifest_sha256'], version: archive['version']) }
     archive
   end
 

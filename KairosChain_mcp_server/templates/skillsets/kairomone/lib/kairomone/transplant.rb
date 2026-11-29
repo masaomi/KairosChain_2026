@@ -34,7 +34,7 @@ module Kairomone
         raise Error, 'Only an entry whose ledger record is verified can be transplanted; inspect status' unless item[:recorded]
 
         host_name = transplant_name(item[:hash], ledger)
-        intents = load_transplants
+        intents = own_transplants(ledger)
         intent = intents.find { |t| t['host_name'] == host_name }
         before = host_chain
         # Done is read from this host's chain, never from the ledger alone.
@@ -112,11 +112,26 @@ module Kairomone
 
     def pending_transplants
       ensure_initialized!
-      { success: true, kairomone: address, pending: load_transplants.map { |t| t.slice('entry', 'entry_sha256', 'host_name', 'sha256', 'at') },
+      # A read-only copy is listed as it stands; nothing is written to it.
+      pending = @restored ? own_transplants(chain, save: false) : with_lock { own_transplants(chain) }
+      { success: true, kairomone: address, pending: pending.map { |t| t.slice('entry', 'entry_sha256', 'host_name', 'sha256', 'at') },
         note: 'Each completes when the same transplant is asked for again and the host chain shows its record.' }
     end
 
     private
+
+    # The pending transplants this individual can complete: those named as it
+    # names its own (transplant_name). transplants.json travels in archives as
+    # stored, so a twin restored from one (another listing ID, so other names)
+    # holds the original's intents, which no transplant of the twin's can
+    # complete. They are dropped, and the trimmed list is saved: the caller
+    # holds the instance lock that transplant_knowledge takes.
+    def own_transplants(ledger, save: true)
+      intents = load_transplants
+      own = intents.select { |t| t['host_name'] == transplant_name(t['entry_sha256'], ledger) }
+      save_transplants(own) if save && own.length < intents.length
+      own
+    end
 
     # kairomone_<16 hex>, from the identity, the listing ID and the entry's
     # bytes: the same entry of the same individual always has the same name.

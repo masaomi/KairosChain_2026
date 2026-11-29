@@ -35,10 +35,12 @@ class Kairomone08BackupTest < Minitest::Test
 
   def archive_of(backup) = JSON.parse(File.read(backup[:path]))
 
+  # Signs as the writer of the archive's own version would (ArchiveKey.signed_text;
+  # provisional change C1, log/kairomone_garden_20261123/provisional_changes_spec_20261129.md).
   def resign(archive, key = File.binread(File.join(@host, 'kairomone-keys/archive.key')))
     archive['manifest_sha256'] = Kairomone::Instance.manifest_hash(archive['files'])
     archive['signature'] = { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => Kairomone::ArchiveKey.fingerprint(key),
-                             'value' => Kairomone::ArchiveKey.sign(key, archive['manifest_sha256']) }
+                             'value' => Kairomone::ArchiveKey.sign(key, archive['manifest_sha256'], version: archive['version']) }
     archive
   end
 
