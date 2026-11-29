@@ -23,9 +23,14 @@
 #     environment cannot load code into the gate") is wrong as written.
 #     `env -u RUBYLIB -u RUBYOPT -u BUNDLE_GEMFILE` in front of the ruby call
 #     closes it; BUNDLE_GEMFILE alone was harmless (measured).
+#     Closed on 2026-11-19: the hook command now has its shell remove RUBYLIB
+#     before the Ruby starts (test_kairomone_audit_console_gate_env.rb).
 #   * With stderr closed the gate exits 1, not 2 (the refusal write raises).
 #     Exit 1 is a non-blocking hook error in Claude Code's convention, so a gate
 #     whose stderr cannot be written fails open rather than closed.
+#     Closed on 2026-11-19: the program keeps the refusal when the write fails,
+#     and the hook command turns every status of its Ruby but 0 into exit 2
+#     (test_kairomone_console_audit_fixes_r2.rb).
 #   * Project#restrictive_rules de-duplicates with Array#include? inside a loop:
 #     5_000 deny rules take 0.09 s, 20_000 take 1.30 s, 40_000 take 5.56 s, and
 #     the resulting --settings argument is 670 KB against a 1 MB ARG_MAX here.
@@ -228,7 +233,9 @@ class KairomoneConsoleBreakGateTest < Minitest::Test
   def test_the_program_never_names_an_allow_and_reads_no_file_the_child_could_edit
     %w[permissionDecision hookSpecificOutput allow approve].each { |word| refute_includes @program, word }
     refute_includes @program, Kairomone::PACKAGE_ROOT
-    assert_equal RbConfig.ruby, Shellwords.split(@command).first
+    # The shell removes RUBYLIB before the Ruby starts (2026-11-19: the Ruby is no longer the command's first word).
+    assert @command.start_with?(KC::Gate::CLEAN_ENVIRONMENT)
+    assert_equal RbConfig.ruby, Shellwords.split(@command.delete_prefix(KC::Gate::CLEAN_ENVIRONMENT)).first
     assert_includes Shellwords.split(@command), '--disable=gems,rubyopt'
   end
 

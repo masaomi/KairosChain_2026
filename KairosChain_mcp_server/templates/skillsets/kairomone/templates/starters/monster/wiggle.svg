@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#e0c9a3" stroke="#b49c80">
+    <path d="M62 81 Q52 65 58 47 Q60 42 62 48 Q66 60 78 65 Z"/>
+    <path d="M124 66 Q137 56 139 44 Q140 39 143 44 Q151 64 138 81 Z"/>
+  </g>
+</g>
+</svg>

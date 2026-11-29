@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>Kairomone starter figure: sprout</title>
+<desc>A round sprout stretches two leaf hands beneath a tiny moss hat.</desc>
+<defs>
+  <radialGradient id="plantHalo">
+    <stop offset="0" stop-color="#dee7c9"/>
+    <stop offset="0.72" stop-color="#eaf0db" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#eaf0db" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="plantBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e0e6b4"/>
+    <stop offset="1" stop-color="#b5c497"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#plantHalo)"/>
+<ellipse cx="100" cy="165" rx="51" ry="6" fill="#e0e2d3"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#849573" fill="#acbc92">
+    <path d="M87 150 Q89 163 79 165 Q65 167 68 159 Q70 153 78 149 Z"/>
+    <path d="M114 150 Q125 150 132 159 Q136 167 122 165 Q112 165 114 150 Z"/>
+    <path d="M57 137 C39 139 28 124 29 111 C45 110 59 121 57 137 Z"/>
+    <path d="M142 135 C141 121 153 107 171 106 C172 121 161 137 142 135 Z"/>
+    <path d="M37 119 Q46 124 53 133 M163 115 Q151 122 146 130" fill="none"/>
+  </g>
+  <path d="M100 61 C127 61 145 83 149 108 C155 139 134 157 101 158 C69 159 47 145 50 116 C52 86 72 61 100 61 Z" fill="url(#plantBody)" stroke="#92a17b"/>
+  <path d="M65 94 Q69 84 77 80" fill="none" stroke="#f1f1cf" stroke-width="4"/>
+  <path d="M99 66 Q102 52 98 43" fill="none" stroke="#849573"/>
+  <path d="M99 49 C84 51 74 41 74 32 C88 30 99 37 99 49 Z" fill="#aabb8d" stroke="#849573"/>
+  <path d="M100 52 C100 37 111 28 128 28 C127 43 117 52 100 52 Z" fill="#c3cf9c" stroke="#849573"/>
+  <path d="M81 65 Q79 58 86 55 Q91 47 98 53 Q106 46 111 54 Q120 52 122 61 Q130 63 126 69 Q121 73 115 69 Q110 77 103 70 Q96 75 91 69 Q83 73 79 69 Q77 66 81 65 Z" fill="#8fa47c" stroke="#758c69"/>
+  <path d="M87 60 Q89 56 93 57 M106 56 Q109 55 111 59" fill="none" stroke="#bdcba1"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

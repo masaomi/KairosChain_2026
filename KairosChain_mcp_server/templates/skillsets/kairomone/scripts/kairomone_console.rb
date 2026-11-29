@@ -212,7 +212,7 @@ end
 
 outgoing = Queue.new
 child = Kairomone::Console::ChildProcess.new(argv: argv, cwd: project.dir)
-session = Kairomone::Console::Session.new(writer: ->(message) { outgoing << message }, log: log)
+session = Kairomone::Console::Session.new(writer: ->(message) { outgoing << message }, log: log, server: project.server_name)
 stops = Queue.new
 status_reader = lambda do |kairomone = nil|
   Kairomone::Console::View.payload(project.data_dir, kairomone)

@@ -6,207 +6,380 @@
 <meta name="color-scheme" content="light">
 <title>Kairomone コンソール</title>
 <style>
-:root{--paper:#f3f0e7;--card:#fffcf5;--ink:#253e31;--muted:#627064;--line:#d9dfcd;--moss:#465f3c;--pale:#e7eddb;--ochre:#7e602c;--rose:#8c4942;--radius:22px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:root{
+  /* palette: garden base */
+  --paper:#f8f7f2;
+  --surface:#fffefb;
+  --surface-sunk:#f0f1e8;
+  --surface-quiet:#f7f8f0;
+  --sunk-line:#e0e3d3;
+  --ink:#26352a;
+  --muted:#616e58;
+  --line:#dedfd3;
+  --soft-line:#eaeae1;
+  --green:#405d45;
+  --green-dark:#2f4b36;
+  --green-pale:#e6eddd;
+  --green-ink:#3a562b;
+  --sage:#edf0e6;
+  --seed-grid:#ccd1bb80;
+  --on-green:#fafbf3;
+  /* attention and consent: kept strong */
+  --await:#7e602c;
+  --await-ink:#5d4519;
+  --await-soft-ink:#725624;
+  --await-pale:#f6efd9;
+  --await-line:#d9c38c;
+  --notice-pale:#f3e9ce;
+  --deny:#8c4942;
+  --warn-ink:#7f3e36;
+  --warn-pale:#f5e4db;
+  --warn-line:#e0b9ab;
+  --error-pale:#fbf1ec;
+  --focus:#2f4b36;
+  /* type: system faces only (the CSP loads no font) */
+  --font-sans:"Helvetica Neue","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Meiryo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-serif:"Iowan Old Style","Palatino Linotype","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;
+  --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --text-eyebrow:11px;
+  --text-xs:12px;
+  --text-sm:13px;
+  --text-base:15px;
+  --text-md:16px;
+  --text-lg:19px;
+  --text-xl:23px;
+  --text-2xl:clamp(24px,2.6vw,31px);
+  --leading:1.7;
+  --leading-tight:1.35;
+  --tracking-eyebrow:.12em;
+  --weight-display:500;
+  --weight-label:650;
+  /* spacing */
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-7:32px;
+  --space-8:48px;
+  /* radii */
+  --radius-sm:7px;
+  --radius-md:10px;
+  --radius-lg:12px;
+  --radius-xl:14px;
+  --radius-pill:999px;
+  /* shadows: flat, one raise, one held box */
+  --shadow-raise:0 1px 3px #283c1a0b;
+  --shadow-held:0 -6px 18px rgba(37,62,49,.2);
+  /* motion */
+  --motion-sway:4.8s;
+  --motion-part:3.6s;
+  --motion-busy:1.6s;
+  --motion-breathe:2.6s;
+  --motion-quick:.18s;
+  --ease:ease-in-out;
+}
 *{box-sizing:border-box}
-html{background:var(--paper);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic","Segoe UI",sans-serif;font-size:16px;line-height:1.6}
+html{background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:16px;line-height:1.6}
 body{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.45}
-button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,h1:focus-visible,h2:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .app{display:flex;flex-direction:column;height:100vh;height:100dvh}
 .top{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:14px 20px}
-.brand{display:flex;gap:10px;align-items:center;font-weight:760;letter-spacing:-.035em;font-size:21px}
+.brand{display:flex;gap:10px;align-items:center}
 .brand svg{width:28px;height:28px;flex-shrink:0}
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.17em;line-height:1.1;margin-top:2px}
+.wordmark{display:block;font-family:var(--font-serif);font-size:22px;font-weight:var(--weight-display);line-height:1.1;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:var(--text-eyebrow);letter-spacing:var(--tracking-eyebrow);line-height:1.2;margin-top:3px}
 .identity{flex:1 1 300px;min-width:0}
-.identity h1{margin:0;font-size:18px;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
-.where{display:flex;flex-wrap:wrap;gap:0 16px;margin:2px 0 0;font-size:12px;color:var(--muted)}
-.where b{font-family:var(--mono);font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.identity h1{margin:0;font-family:var(--font-serif);font-size:var(--text-lg);font-weight:var(--weight-display);line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.where{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:2px 0 0;font-size:12px;color:var(--muted)}
+.where b{font-family:var(--font-mono);font-weight:500;color:var(--ink);overflow-wrap:anywhere}
 .badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.mode-badge{display:inline-flex;align-items:center;min-height:32px;padding:4px 13px;border-radius:99px;font-size:13px;font-weight:750;border:1px solid transparent;overflow-wrap:anywhere}
-.mode-badge.unknown{background:#edece3;color:var(--muted)}
-.mode-badge.asking{background:#e6eddd;color:#3a562b;border-color:#c5d0b6}
-.mode-badge.not-asking{background:#f5e4db;color:#7f3e36;border-color:#e0b9ab}
-.pill{display:inline-flex;padding:3px 10px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.pill.resumed{background:#f3e9ce;border-color:#e3cf9d;color:#725624;font-weight:650}
+.mode-badge{display:inline-flex;align-items:center;min-height:32px;padding:4px 13px;border-radius:var(--radius-pill);font-size:13px;font-weight:700;border:1px solid transparent;overflow-wrap:anywhere}
+.mode-badge.unknown{background:var(--surface-sunk);color:var(--muted)}
+.mode-badge.asking{background:var(--green-pale);color:var(--green-ink);border-color:#c5d0b6}
+.mode-badge.not-asking{background:var(--warn-pale);color:var(--warn-ink);border-color:var(--warn-line)}
+.pill{display:inline-flex;padding:2px 10px;border-radius:var(--radius-pill);background:var(--surface);border:1px solid var(--line);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pill.resumed{background:var(--notice-pale);border-color:#e3cf9d;color:var(--await-soft-ink);font-weight:650}
 .conn{font-size:12px;color:var(--muted)}
-.conn.retry,.conn.lost,.conn.ended{color:var(--rose);font-weight:650}
-.gate{flex:0 0 auto;margin:0 20px 14px;padding:14px 16px;background:#f5e4db;color:#7f3e36;border-radius:15px;font-size:14px}
+.conn.retry,.conn.lost,.conn.ended{color:var(--deny);font-weight:650}
+.jumps{display:none;flex:1 1 100%;flex-wrap:nowrap;gap:6px;min-width:0}
+.jump{min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);color:var(--green-dark);font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.jumps .jump{flex:1 1 0;min-width:0}
+.gate{flex:0 0 auto;margin:0 20px 14px;padding:14px 16px;background:var(--warn-pale);color:var(--warn-ink);border-radius:var(--radius-lg);font-size:14px}
 .layout{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:290px minmax(0,1fr) 340px;gap:16px;padding:0 20px 20px}
 .left,.side{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
-.convo{min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:auto}
-.mode-row{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px 18px;border-bottom:1px solid var(--line);background:#f8f6ee}
+.convo{min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);overflow:auto}
+.mode-row{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;padding:4px 18px;border-bottom:1px solid var(--line);background:var(--surface-quiet)}
 .switch{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer}
-.switch input{width:20px;height:20px;margin:0;accent-color:var(--rose);cursor:pointer}
+.switch input{width:20px;height:20px;margin:0;accent-color:var(--deny);cursor:pointer}
 .mode-help{flex:1 1 300px;margin:0;font-size:12px;color:var(--muted)}
-.mode-detail,.mode-note{flex:1 1 100%;margin:0 0 4px;font-size:11px;color:var(--muted)}
-.mode-note{font-size:12px;color:#725624;font-weight:650}
+.mode-detail,.mode-note{flex:1 1 100%;margin:0 0 4px;font-size:12px;color:var(--muted)}
+.mode-note{color:var(--await-soft-ink);font-weight:650}
 .log{flex:1 1 auto;min-height:120px;overflow-y:auto;list-style:none;margin:0;padding:18px 18px 8px}
 .log>li{margin:0 0 12px}
 .empty{color:var(--muted);font-size:13px;text-align:center;padding:30px 0}
-.msg{max-width:88%;padding:10px 15px 12px;border-radius:18px;border:1px solid var(--line)}
-.msg.owner{margin-left:auto;background:var(--pale);border-color:#d3dcc6}
+.msg{max-width:88%;padding:10px 15px 12px;border-radius:var(--radius-xl);border:1px solid var(--line)}
+.msg.owner{margin-left:auto;background:var(--green-pale);border-color:#d3dcc6}
 .msg.assistant{display:flex;align-items:flex-start;gap:10px;max-width:92%;padding:0;border:0;background:none}
-.avatar{flex:0 0 auto;width:46px;height:auto;margin-top:2px;padding:2px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.bubble{flex:1 1 auto;min-width:0;padding:10px 15px 12px;border-radius:18px;border:1px solid var(--line);background:#fffefa}
-.who{display:flex;justify-content:space-between;gap:12px;margin:0 0 3px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--moss)}
-.to{margin:0 0 4px;font-size:11px;color:var(--muted);font-family:var(--mono);overflow-wrap:anywhere}
+.avatar{flex:0 0 auto;width:46px;height:auto;max-height:64px;object-fit:contain;margin-top:2px;padding:2px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.bubble{flex:1 1 auto;min-width:0;padding:10px 15px 12px;border-radius:var(--radius-xl);border:1px solid var(--line);background:var(--surface)}
+.who{display:flex;justify-content:space-between;gap:12px;margin:0 0 3px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--green)}
+.to{margin:0 0 4px;font-size:12px;color:var(--muted);font-family:var(--font-mono);overflow-wrap:anywhere}
 .at{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
 .body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
-.tool{padding:10px 14px;border:1px dashed #c5d0b6;border-radius:16px;background:#f8f6ee;font-size:13px}
+.tool{padding:10px 14px;border:1px dashed #c5d0b6;border-radius:var(--radius-xl);background:var(--surface-quiet);font-size:13px}
 .tool-head,.request-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .tool-head .at,.request-top .at{margin-left:auto}
-.tool-name{min-width:0;font-family:var(--mono);font-size:12px;font-weight:650;overflow-wrap:anywhere}
-.badge{display:inline-flex;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:750;white-space:nowrap;background:#edece3;color:var(--muted)}
-.badge.proposed{background:#f3e9ce;color:#725624}
-.badge.awaiting{background:var(--ochre);color:#fffcf5}
-.badge.good{background:#e6eddd;color:#3a562b}
-.badge.bad{background:#f5e4db;color:#7f3e36}
-.tool-note{margin:6px 0 0;font-size:12px;color:#725624}
-.label{margin:8px 0 0;font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
-pre{margin:4px 0 0;padding:9px 11px;background:#fffefa;border:1px solid #d5d8c9;border-radius:10px;font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
+.tool-name{min-width:0;font-family:var(--font-mono);font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.badge{display:inline-flex;padding:1px 9px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;white-space:nowrap;background:var(--surface-sunk);color:var(--muted)}
+.badge.proposed{background:var(--notice-pale);color:var(--await-soft-ink)}
+.badge.awaiting{background:var(--await);color:#fffcf5}
+.badge.good{background:var(--green-pale);color:var(--green-ink)}
+.badge.bad{background:var(--warn-pale);color:var(--warn-ink)}
+.tool-note{margin:6px 0 0;font-size:12px;color:var(--await-soft-ink)}
+.label{margin:8px 0 0;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+pre{margin:4px 0 0;padding:9px 11px;background:var(--surface);border:1px solid #d5d8c9;border-radius:var(--radius-md);font-family:var(--font-mono);font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto}
 pre.cmd{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-pre.error-text{background:#fbf1ec;border-color:#e0b9ab}
+pre.error-text{background:var(--error-pale);border-color:var(--warn-line)}
 details{margin-top:6px}
-summary{cursor:pointer;padding:2px 0;font-size:12px;font-weight:650;color:var(--moss);overflow-wrap:anywhere}
+summary{cursor:pointer;padding:2px 0;font-size:12px;font-weight:650;color:var(--green);overflow-wrap:anywhere}
 .decision{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 0 0;font-size:12px}
-.by-page{margin:2px 0 0;font-size:12px;color:var(--moss)}
-.not-by-page{display:inline-block;margin:4px 0 0;padding:2px 9px;border-radius:8px;background:#f3e9ce;color:#5d4519;font-size:12px;font-weight:650}
+.by-page{margin:2px 0 0;font-size:12px;color:var(--green)}
+.not-by-page{display:inline-block;margin:4px 0 0;padding:2px 9px;border-radius:var(--radius-sm);background:var(--notice-pale);color:var(--await-ink);font-size:12px;font-weight:650}
+.plain{flex:1 1 100%;min-width:0;margin:8px 0 2px;padding:8px 11px;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);text-align:left}
+.plain-tag{display:inline-flex;padding:1px 9px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;white-space:nowrap}
+.plain-tag.refusal,.plain-tag.fault{background:var(--warn-pale);color:var(--warn-ink)}
+.plain-tag.check{background:var(--warn-pale);color:var(--warn-ink);border-left:3px solid var(--warn-ink);border-radius:0 var(--radius-pill) var(--radius-pill) 0}
+.plain-tag.other{background:var(--sage);color:var(--green-ink)}
+.plain-text{margin:4px 0 0;font-size:13px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.plain-jump{display:inline-block;margin-top:6px}
+.work-box{margin:0;border:1px dashed #c5d0b6;border-radius:var(--radius-xl);background:var(--surface-quiet)}
+.work-box>summary{min-height:44px;padding:10px 14px;font-size:13px;font-weight:650}
+.work-more{margin-left:8px;font-weight:400;color:var(--muted)}
+.work-flag{display:inline-flex;margin-left:8px;padding:1px 9px;border-radius:var(--radius-pill);font-size:12px;font-weight:700;white-space:nowrap}
+.work-flag.awaiting{background:var(--await);color:#fffcf5}
+.work-flag.bad{background:var(--warn-pale);color:var(--warn-ink)}
+.work-list{list-style:none;margin:0;padding:0 10px 10px}
+.work-list>li{margin:8px 0 0}
+.work-list .tool{background:var(--surface)}
+.thinking{flex:0 0 auto;display:flex;align-items:center;gap:10px;margin:0;padding:8px 18px;border-top:1px solid var(--line);background:var(--surface-quiet);color:var(--green);font-size:14px;font-weight:650}
+.thinking img{width:34px;height:auto;max-height:44px;object-fit:contain;transform-origin:50% 92%;animation:bob var(--motion-busy) var(--ease) infinite}
+.beads{display:inline-flex;align-items:center}
+.beads span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--green);animation:bead 1.2s ease-in-out infinite}
+.beads span:nth-child(2){animation-delay:.15s}
+.beads span:nth-child(3){animation-delay:.3s}
+@keyframes bead{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes wag{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes flutter{0%,100%{transform:rotate(0)}25%{transform:rotate(6deg)}75%{transform:rotate(-6deg)}}
+@keyframes flap{0%,100%{transform:scaleX(.94)}50%{transform:scaleX(1.06)}}
+.request-plain{margin:6px 0 0;font-size:15px;font-weight:650;overflow-wrap:anywhere}
+.hash-box{margin-top:0}
+.hash-box summary{font-size:12px;font-weight:400;color:var(--muted)}
 .line{display:flex;justify-content:center;align-items:baseline;gap:10px;font-size:12px;color:var(--muted);text-align:center}
 .line .text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.line.warn,.line.not-asking{color:#7f3e36;font-weight:650}
-.notice{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 13px;border-radius:12px;background:#f3e9ce;color:#5d4519;font-size:13px}
-.notice .text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.turn-end{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)}
+.line.warn,.line.not-asking{color:var(--warn-ink);font-weight:650}
+.notice{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px;padding:8px 13px;border-radius:var(--radius-lg);background:var(--notice-pale);color:var(--await-ink);font-size:13px}
+.notice .text{flex:1 1 0;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn-end{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
 .turn-end::before,.turn-end::after{content:"";flex:1;border-top:1px solid var(--line)}
-.turn-end.bad{color:#7f3e36}
-.alert{padding:11px 15px;border:1px solid #e0b9ab;border-radius:16px;background:#f5e4db;color:#7f3e36}
-.alert-title{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:13px;font-weight:750}
-.alert .caption{color:#7f3e36}
+.turn-end>span{min-width:0;max-width:80%;text-align:center;overflow-wrap:anywhere}
+.turn-end.bad{color:var(--warn-ink)}
+.alert{padding:11px 15px;border:1px solid var(--warn-line);border-radius:var(--radius-xl);background:var(--warn-pale);color:var(--warn-ink)}
+.alert-title{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px;font-size:13px;font-weight:700}
+.alert .caption{color:var(--warn-ink)}
 .caption{margin:4px 0 0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
-.pending{flex:0 0 auto;max-height:40vh;overflow-y:auto;padding:12px 18px;border-top:2px solid var(--ochre);background:#f6efd9}
+.pending{flex:0 1 auto;min-height:200px;max-height:40vh;overflow-y:auto;padding:12px 18px 0;border-top:2px solid var(--await);border-bottom:10px solid var(--await-pale);background:var(--await-pale)}
 .pending-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin:0 0 8px}
-.pending h2{margin:0;font-size:15px;color:#5d4519}
-.pending-help{margin:0;font-size:12px;color:#725624}
-.request{margin:0 0 10px;padding:13px 15px;background:var(--card);border:1px solid #d9c38c;border-radius:16px}
+.pending h2{margin:0;font-size:15px;color:var(--await-ink)}
+.pending-help{margin:0;font-size:12px;color:var(--await-soft-ink)}
+.request{margin:0;padding:13px 15px;background:var(--surface);border:1px solid var(--await-line);border-radius:16px;overflow:clip}
+.request+.request{margin-top:10px}
 .request-desc{margin:6px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.claim-note,.inexact-note{margin:8px 0 0;padding:8px 11px;border-radius:10px;background:#f3e9ce;color:#5d4519;font-size:13px}
+.claim-note,.inexact-note{margin:8px 0 0;padding:8px 11px;border-radius:var(--radius-md);background:var(--notice-pale);color:var(--await-ink);font-size:13px}
 .actions,.buttons{display:flex;flex-wrap:wrap;gap:8px}
-.actions{margin-top:10px}
-.allow,.deny,.send,.ghost,.danger{min-height:44px;padding:8px 20px;border-radius:99px;font-size:14px;font-weight:700}
-.allow{background:var(--moss);color:#fffcf5;border:1px solid var(--moss)}
-.deny,.danger{background:var(--card);color:var(--rose);border:1px solid var(--rose)}
-.send{background:var(--ink);color:var(--card);border:1px solid var(--ink)}
-.ghost{background:var(--card);color:var(--ink);border:1px solid #c5d0b6}
-.request-msg{margin:6px 0 0;font-size:12px;color:#725624}
-.request-id{margin:4px 0 0;font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
-.composer{flex:0 0 auto;padding:12px 18px 14px;border-top:1px solid var(--line);background:#fbf9f2}
+/* A request's Allow and Deny are the last thing in its card and stay in view while any part of the card is:
+   when the card is taller than the box, the row rests 14px above the box's lower edge (the card's lower
+   padding and border, 13px + 1px) — the place it has when the card ends there, so the buttons of one
+   request and of the next are at the same place. The shadow closes the card under the row. */
+.actions{position:sticky;bottom:14px;margin:0 -15px;padding:10px 15px 0;background:var(--surface);box-shadow:0 13px 0 var(--surface),0 14px 0 var(--await-line)}
+.allow,.deny,.send,.ghost,.danger{min-height:44px;padding:8px 20px;border-radius:var(--radius-sm);font-size:14px;font-weight:700}
+.allow{background:var(--green);color:var(--on-green);border:1px solid var(--green)}
+.deny,.danger{background:var(--surface);color:var(--deny);border:1px solid var(--deny)}
+.send{background:var(--ink);color:var(--surface);border:1px solid var(--ink)}
+.ghost{background:var(--surface);color:var(--ink);border:1px solid #c5d0b6}
+.request-msg{flex:1 1 100%;margin:0;font-size:12px;color:var(--await-soft-ink)}
+.request-id{margin:4px 0 0;font-family:var(--font-mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.composer{flex:0 0 auto;padding:12px 18px 14px;border-top:1px solid var(--line);background:var(--surface-quiet)}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.quick button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:13px;color:var(--moss)}
+.quick button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:13px;color:var(--green-dark)}
 .send-to{margin:0 0 6px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .send-to code{color:var(--ink)}
-textarea{display:block;width:100%;min-height:80px;max-height:36vh;resize:vertical;padding:10px 12px;border:1px solid #c5d0b6;border-radius:14px;background:#fffefa;font-size:15px;line-height:1.55}
-textarea:disabled{background:#efede4;color:var(--muted)}
+textarea{display:block;width:100%;min-height:80px;max-height:36vh;resize:vertical;padding:10px 12px;border:1px solid #c5d0b6;border-radius:var(--radius-lg);background:var(--surface);font-size:15px;line-height:1.55}
+textarea:disabled{background:var(--surface-sunk);color:var(--muted)}
+#message{scroll-margin-bottom:12px}
 .composer-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px}
 .composer-text{flex:1 1 220px;min-width:0}
 .reason,.send-msg{margin:0;font-size:12px;color:var(--muted)}
-.send-msg{color:#725624}
-.hint{margin:6px 0 0;font-size:11px;color:var(--muted)}
-.card{padding:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
-.card>h2{margin:0 0 4px;font-size:16px}
-.eyebrow{margin:0 0 4px;font-size:10px;font-weight:750;letter-spacing:.13em;color:var(--moss)}
+.send-msg{color:var(--await-soft-ink)}
+.hint{margin:6px 0 0;font-size:12px;color:var(--muted)}
+.kbd-hint{display:none;margin-left:4px}
+.card{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow-raise)}
+.card>h2{margin:0 0 4px;font-family:var(--font-serif);font-size:var(--text-lg);font-weight:var(--weight-display);line-height:var(--leading-tight)}
+.eyebrow{margin:0 0 4px;font-size:var(--text-eyebrow);font-weight:700;letter-spacing:var(--tracking-eyebrow);color:var(--green)}
 .hero{text-align:center}
-.creature{display:block;width:100%;max-width:210px;height:auto;margin:0 auto 12px}
-.hero h2{margin:0;font-size:21px;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere}
+.creature{display:block;width:100%;max-width:220px;height:auto;max-height:260px;object-fit:contain;margin:0 auto 12px;border-radius:var(--radius-lg);background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px;transform-origin:50% 92%;animation:sway var(--motion-sway) var(--ease) infinite}
+.creature.busy{animation:bob var(--motion-busy) var(--ease) infinite}
+.figure{position:relative;width:100%;max-width:220px;aspect-ratio:1/1;margin:0 auto 12px;border-radius:var(--radius-lg);background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px}
+.figure .layer,.figure .wear,.figure .sway,.figure .wiggle{position:absolute;inset:0;width:100%;height:100%}
+.figure .layer,.figure .wear{display:block;object-fit:contain}
+.figure .sway{transform-origin:50% 80%;animation:sway var(--motion-sway) var(--ease) infinite}
+.figure.busy .sway{animation:bob var(--motion-busy) var(--ease) infinite}
+.k-animal .wiggle{transform-origin:67% 75%;animation:wag var(--motion-part) var(--ease) infinite}
+.k-plant .wiggle{transform-origin:49.5% 33%;animation:flutter var(--motion-part) var(--ease) infinite}
+.k-insect .wiggle{transform-origin:50% 35%;animation:flutter var(--motion-part) var(--ease) infinite}
+.k-human .wiggle{transform-origin:49% 36%;animation:flutter var(--motion-part) var(--ease) infinite}
+.k-imaginary .wiggle{transform-origin:83.5% 52%;animation:wag var(--motion-part) var(--ease) infinite}
+.k-stone .wiggle{transform-origin:52% 34%;animation:flutter var(--motion-part) var(--ease) infinite}
+.k-angel .wiggle{transform-origin:50% 62.5%;animation:flap var(--motion-part) var(--ease) infinite}
+.k-monster .wiggle{transform-origin:50% 36%;animation:flutter var(--motion-part) var(--ease) infinite}
+.wear.tint-peach{filter:sepia(1) hue-rotate(-54deg) saturate(2.2) brightness(.95)}
+.wear.tint-sky{filter:hue-rotate(115deg)}
+.hero h2{margin:0;font-family:var(--font-serif);font-size:var(--text-xl);font-weight:var(--weight-display);line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .form{margin:2px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-.warn-box{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#f5e4db;color:#7f3e36;font-size:13px;overflow-wrap:anywhere;text-align:left}
+.stages{display:flex;justify-content:center;gap:4px;list-style:none;margin:10px 0 0;padding:0}
+.stage{display:flex;flex:0 1 52px;flex-direction:column;align-items:center;min-width:0;padding:3px 2px;border:1px solid var(--soft-line);border-radius:var(--radius-sm);background:var(--surface-quiet);color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.stage.past{background:var(--green-pale);border-color:var(--green-pale);color:var(--green-ink)}
+.stage.now{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
+.stage.next{border-style:dashed;border-color:var(--green);color:var(--green-dark)}
+.stage-next{font-size:12px;letter-spacing:var(--tracking-eyebrow);color:var(--green)}
+.now{margin:6px 0 0;font-size:13px;color:var(--green-ink)}
+.wait-note{display:block;width:100%;margin:12px 0 0;padding:8px 12px;border:1px solid var(--green);border-left-width:4px;background:var(--sage);color:var(--green-ink);font-size:14px;text-align:left}
+.warn-box{margin:12px 0 0;padding:10px 12px;border-radius:var(--radius-lg);background:var(--warn-pale);color:var(--warn-ink);font-size:13px;overflow-wrap:anywhere;text-align:left}
 .warn-box p{margin:0}
 .warn-box p+p{margin-top:4px}
+.warn-box p.original{font-size:12px;opacity:.9}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);text-align:left}
 .facts div{min-width:0}
 .facts .wide{grid-column:1 / -1}
-.facts dt{font-size:11px;color:var(--muted)}
+.facts dt{font-size:12px;color:var(--muted)}
 .facts dd{margin:0;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .facts .wide dd{font-size:15px}
-.section{margin:16px 0 6px;font-size:11px;font-weight:750;letter-spacing:.07em;color:var(--moss)}
-.status-badge{display:inline-flex;padding:4px 10px;border-radius:99px;background:#edece3;font-size:12px;font-weight:650;overflow-wrap:anywhere}
-.status-badge.good{background:#e6eddd;color:#3a562b}
-.status-badge.warning{background:#f3e9ce;color:#725624}
-.status-badge.bad{background:#f5e4db;color:#7f3e36}
+.fold{margin-top:12px;padding-top:4px;border-top:1px solid var(--soft-line);text-align:left}
+.fold>summary{padding:10px 0;font-size:13px;color:var(--green-dark)}
+.fold .facts{margin-top:4px;border-top:0;padding-top:0}
+.wear-now{margin-left:8px;font-weight:400;color:var(--muted)}
+.wear-group{margin:8px 0 0;padding:0;border:0;min-width:0}
+.wear-group legend{padding:0;font-size:12px;color:var(--muted)}
+.chip-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.chip{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:4px 6px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:13px;cursor:pointer;overflow-wrap:anywhere}
+.chip input{margin:0;accent-color:var(--green)}
+.chip:has(input:checked){border-color:var(--green);background:var(--green-pale);color:var(--green-ink);font-weight:650}
+.chip:has(input:disabled){opacity:.5;cursor:not-allowed}
+.wear-reset{display:block;width:100%;min-height:44px;margin-top:10px;padding:6px 12px;border:1px solid #c5d0b6;border-radius:var(--radius-sm);background:var(--surface);color:var(--green-dark);font-size:13px}
+.hero:has(#wardrobe[open]) .figure{grid-column:1/-1;grid-row:auto;max-width:220px}
+.section{margin:16px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--green)}
+.status-badge{display:inline-flex;padding:4px 10px;border-radius:var(--radius-pill);background:var(--surface-sunk);font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.status-badge.good{background:var(--green-pale);color:var(--green-ink)}
+.status-badge.warning{background:var(--notice-pale);color:var(--await-soft-ink)}
+.status-badge.bad{background:var(--warn-pale);color:var(--warn-ink)}
 .small-facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;font-size:12px;color:var(--muted)}
 .small-facts dd{display:inline;margin:0 0 0 4px;color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
 .small-facts dt{display:inline}
 .details-list{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .details-list li+li{margin-top:4px}
-.paths{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:12px}
-.paths dt{font-size:11px;color:var(--muted)}
-.paths dd{margin:0 0 6px;font-family:var(--mono);overflow-wrap:anywhere}
+.paths{margin:6px 0 0;font-size:12px}
+.paths dt{font-size:12px;color:var(--muted)}
+.paths dd{margin:0 0 6px;font-family:var(--font-mono);overflow-wrap:anywhere}
 .status-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
-.status-foot button{min-height:44px;padding:6px 16px;border:1px solid #c5d0b6;border-radius:99px;background:var(--card);font-size:13px}
+.status-foot button{min-height:44px;padding:6px 16px;border:1px solid #c5d0b6;border-radius:var(--radius-sm);background:var(--surface);font-size:13px}
 .chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;font-size:13px}
-.chips li{padding:3px 11px;border-radius:99px;background:var(--pale);color:#3a562b;overflow-wrap:anywhere}
+.chips li{padding:3px 11px;border-radius:var(--radius-pill);background:var(--green-pale);color:var(--green-ink);overflow-wrap:anywhere}
 .chips li.none{padding:0;background:none;color:var(--muted)}
-.quote{margin:10px 0 0;padding:8px 12px;border-left:3px solid #c5d0b6;background:#f8f6ee;border-radius:0 10px 10px 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.quote{margin:10px 0 0;padding:8px 12px;border-left:3px solid #c5d0b6;background:var(--surface-quiet);border-radius:0 var(--radius-md) var(--radius-md) 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .skill-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
 .skill-list li{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .skill-list strong{display:block;color:var(--ink);font-size:14px}
 .skill-list p{margin:2px 0 0}
 .learn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .learn-row label{font-size:13px;color:var(--muted)}
-.learn-row input{width:6em;min-height:44px;padding:6px 10px;border:1px solid #c5d0b6;border-radius:12px;background:#fffefa;font-size:15px;font-variant-numeric:tabular-nums}
-.place-main{min-height:44px;padding:8px 20px;border-radius:99px;background:var(--moss);color:#fffcf5;border:1px solid var(--moss);font-size:14px;font-weight:700}
-.place-soft{min-height:44px;margin-top:10px;padding:6px 16px;border:1px solid #c5d0b6;border-radius:99px;background:var(--card);font-size:13px;color:var(--moss)}
-.policy{color:#725624}
+.learn-row input{width:6em;min-height:44px;padding:6px 10px;border:1px solid #c5d0b6;border-radius:var(--radius-sm);background:var(--surface);font-size:15px;font-variant-numeric:tabular-nums}
+.place-main{min-height:44px;padding:8px 20px;border-radius:var(--radius-sm);background:var(--green);color:var(--on-green);border:1px solid var(--green);font-size:14px;font-weight:700}
+.place-soft,.panel-button{min-height:44px;margin-top:10px;padding:6px 16px;border:1px solid #c5d0b6;border-radius:var(--radius-sm);background:var(--surface);font-size:13px;color:var(--green-dark)}
+.policy{color:var(--await-soft-ink)}
 .history{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
-.history li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.history li{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
 .history li.note{grid-column:1 / -1;align-items:flex-start;font-size:13px;text-align:left}
-.history img{width:72px;height:auto;padding:3px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.history .gone{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1px dashed #e0b9ab;border-radius:12px;background:#fbf1ec;color:#7f3e36;font-size:11px}
+.history img{width:72px;height:auto;max-height:96px;object-fit:contain;padding:3px;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+.history .gone{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border:1px dashed var(--warn-line);border-radius:var(--radius-lg);background:var(--error-pale);color:var(--warn-ink);font-size:12px}
 .history .when{color:var(--ink);font-weight:650}
-.notes h2{margin:0 0 6px;font-size:16px}
-.notes h3{margin:14px 0 4px;font-size:13px;color:var(--moss)}
-.notes p,.notes li{font-size:12.5px;color:#45583f}
+.notes h2{margin:0 0 6px}
+.notes h3{margin:12px 0 4px;font-size:13px;color:var(--green)}
+.notes p,.notes li{font-size:13px;color:#45583f}
 .notes p{margin:4px 0 0}
 .notes ul{margin:4px 0 0;padding-left:18px}
 .notes li+li{margin-top:6px}
-code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
-code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;border:1px solid #d5d8c9;border-radius:10px;white-space:pre-wrap;color:#364a30}
+code{font-family:var(--font-mono);font-size:12px;overflow-wrap:anywhere}
+code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surface-quiet);border:1px solid #d5d8c9;border-radius:var(--radius-md);white-space:pre-wrap;color:#364a30}
 .switcher select{font:inherit;font-size:12px;margin-left:4px;max-width:14em}
 .wait-list,.tool-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .wait-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13px}
-.wait-list img{width:48px;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.wait-list img{width:96px;height:auto;max-height:128px;object-fit:contain;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface)}
+.compare{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 100%}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
+.accept-note{flex:1 1 100%;margin:0;padding:6px 9px;border-radius:var(--radius-sm);background:var(--warn-pale);color:var(--warn-ink);font-size:12px}
 .tool-list li{font-size:12px}
-.hash{font-family:var(--mono);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
-.panel fieldset{border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:6px 10px}
+.hash{font-family:var(--font-mono);font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.panel fieldset{border:1px solid var(--line);border-radius:var(--radius-lg);margin:8px 0;padding:6px 10px}
 .panel legend{font-size:12px;color:var(--muted)}
 .panel label{display:inline-flex;align-items:center;gap:4px;margin:2px 10px 2px 0;font-size:13px}
 .panel label.wide{display:flex;flex-direction:column;align-items:stretch;margin:6px 0}
 .panel textarea,.panel input[type=text],.panel select{font:inherit;font-size:13px}
 .panel select{min-height:40px;max-width:100%}
-@media (max-width:1180px),(max-height:640px){.app{height:auto;min-height:100vh}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{max-height:none}.left,.side{overflow:visible}.creature{max-width:160px}}
+.foot{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 20px 24px;color:var(--muted);font-size:12px}
+.foot p{margin:0;font-family:var(--font-serif);font-size:13px}
+/* Three columns, from 1280 x 721 up. A request waiting: the box is closed until it is answered, so the quick
+   requests give their room to the request and the line naming who a message goes to leaves sight the way .sr
+   does (it stays for assistive technology); the mode's explanation stays, and the log may shrink further. */
+@media (min-width:1280px) and (min-height:721px){.asking .log{min-height:48px}.asking .quick{display:none}.asking .send-to{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}.kbd-hint{display:inline}}
+/* Every other size, written as the negation of the rule above so that each size takes exactly one of the two:
+   one column, in the garden order, the content capped at 760px. The page scrolls, so waiting requests are held
+   at the window's lower edge, over the page, across its whole width. */
+@media not all and (min-width:1280px) and (min-height:721px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.top,.layout,.foot{width:100%;max-width:760px;margin-inline:auto;box-sizing:border-box}.gate{width:calc(100% - 24px);max-width:736px;margin-inline:auto}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:var(--shadow-held)}.left,.side{display:contents}.creature,.figure{max-width:180px}.hero{order:1}.convo{order:2}#sec-wait{order:3}#sec-learn{order:4}#sec-album{order:5}#sec-lean{order:6}#sec-skills{order:7}#sec-record{order:8}#sec-skill-draft{order:9}#sec-export{order:10}#sec-create{order:11}#sec-notes{order:12}.jumps{display:flex}.foot{display:flex}.app.asking #message{scroll-margin-bottom:60vh}}
+/* A phone: the hero becomes a compact card, the drawing on the left, its name and stage on the right. */
+@media (max-width:600px){.switcher{flex:1 1 100%}.hero{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-items:start;text-align:left}.hero>*{grid-column:1/-1}.hero>.creature,.hero>.figure{grid-column:1;grid-row:1;max-width:112px;margin:0}.hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.stages{justify-content:flex-start;gap:3px}.stage{flex:1 1 0}}
 @media (max-width:480px){.top{padding:12px}.gate{margin:0 12px 12px}.msg{max-width:100%}.card{padding:16px}}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
   <header class="top">
     <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C4 26 3 15 8 9c4 0 8 3 8 9 0-9 5-14 12-14 3 11-3 21-12 23Z" fill="#526943"/><path d="M15 27c1-8 4-13 10-19" fill="none" stroke="#f3f0e7" stroke-width="1.5" stroke-linecap="round"/></svg>
-      <div>Kairomone<small>OWNER CONSOLE</small></div>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27C4 26 3 15 8 9c4 0 8 3 8 9 0-9 5-14 12-14 3 11-3 21-12 23Z" fill="#405d45"/><path d="M15 27c1-8 4-13 10-19" fill="none" stroke="#f8f7f2" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <div><span class="wordmark">Kairomone</span><small>持ち主の画面</small></div>
     </div>
     <div class="identity">
-      <h1 id="kairomone-name">Kairomone</h1>
-      <p class="where"><label class="switcher">表示する Kairomone<select id="kairomone-select" disabled><option value="">未確認</option></select></label><span>識別子 <b id="kairomone-id">未確認</b></span><span>データの場所 <b id="data-dir">未確認</b></span></p>
+      <h1 id="kairomone-name" tabindex="-1">Kairomone</h1>
+      <p class="where"><label class="switcher">表示する Kairomone<select id="kairomone-select" disabled><option value="">未確認</option></select></label><span>識別子 <b id="kairomone-id">未確認</b></span></p>
     </div>
     <div class="badges">
       <span id="mode-badge" class="mode-badge unknown">モード: 不明</span>
-      <span id="session-info" class="pill" hidden></span>
       <span id="conn" class="conn" role="status">接続していません</span>
     </div>
+    <nav class="jumps" aria-label="この画面の中を移動">
+      <button type="button" class="jump" data-jump="convo">会話</button>
+      <button type="button" id="jump-wait" class="jump count" data-jump="wait">案</button>
+      <button type="button" class="jump" data-jump="learn">学習</button>
+      <button type="button" class="jump" data-jump="record">記録</button>
+    </nav>
   </header>
   <noscript><p class="gate">この画面には、ページに含まれる JavaScript が必要です。</p></noscript>
   <p id="gate" class="gate" role="alert" hidden></p>
@@ -214,21 +387,48 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     <aside class="left" aria-label="表示している Kairomone">
       <section class="card hero" aria-labelledby="st-name">
         <img id="art" class="creature" alt="" hidden>
-        <p class="eyebrow">YOUR KAIROMONE</p>
-        <h2 id="st-name">Kairomone</h2>
-        <p id="st-form" class="form" hidden></p>
+        <div id="figure" class="figure" role="img" aria-label="" hidden></div>
+        <div class="hero-head">
+          <p class="eyebrow">あなたの Kairomone</p>
+          <h2 id="st-name">Kairomone</h2>
+          <p id="st-form" class="form" hidden></p>
+          <ol id="st-stages" class="stages" aria-label="成長の段階">
+            <li class="stage" data-stage="egg"><span class="stage-word">卵</span></li>
+            <li class="stage" data-stage="hatchling"><span class="stage-word">幼体</span></li>
+            <li class="stage" data-stage="young"><span class="stage-word">若者</span></li>
+            <li class="stage" data-stage="adult"><span class="stage-word">成体</span></li>
+            <li class="stage" data-stage="legend"><span class="stage-word">伝説</span></li>
+          </ol>
+          <p id="st-now" class="now" hidden></p>
+        </div>
+        <button type="button" id="wait-note" class="jump wait-note" data-jump="wait" hidden></button>
         <div id="st-warn" class="warn-box" role="alert" hidden></div>
         <dl class="facts">
-          <div><dt>成長段階</dt><dd id="st-stage">—</dd></div>
           <div><dt>レベル（/ 999）</dt><dd id="st-level">—</dd></div>
-          <div class="wide"><dt>職業</dt><dd id="st-profession">—</dd></div>
-          <div><dt>合計 XP</dt><dd id="st-xp">—</dd></div>
           <div><dt>会話の記憶</dt><dd id="st-memory">—</dd></div>
-          <div><dt>保存された知識（L1）</dt><dd id="st-l1">—</dd></div>
-          <div><dt>保存された観察（L2）</dt><dd id="st-l2">—</dd></div>
+          <div class="wide"><dt>職業</dt><dd id="st-profession">—</dd></div>
         </dl>
+        <details class="fold">
+          <summary>くわしい数字</summary>
+          <dl class="facts">
+            <div><dt>成長段階</dt><dd id="st-stage">—</dd></div>
+            <div><dt>合計 XP</dt><dd id="st-xp">—</dd></div>
+            <div><dt>保存された知識（L1）</dt><dd id="st-l1">—</dd></div>
+            <div><dt>保存された観察（L2）</dt><dd id="st-l2">—</dd></div>
+          </dl>
+          <p class="caption">段階は学びの積み重ねを表すたとえです。気持ちや意識を測るものではありません。</p>
+        </details>
+        <details id="wardrobe" class="fold wardrobe" hidden>
+          <summary>着せ替え（この画面だけ）<span id="wear-now" class="wear-now"></span></summary>
+          <fieldset id="wear-head" class="wear-group"><legend>頭</legend></fieldset>
+          <fieldset id="wear-neck" class="wear-group"><legend>首</legend></fieldset>
+          <fieldset id="wear-tint" class="wear-group"><legend>色</legend></fieldset>
+          <p id="wear-tint-note" class="caption">色は飾りにだけつきます</p>
+          <button type="button" id="wear-reset" class="wear-reset">飾りをはずす</button>
+          <p class="caption">着せ替えはこの画面の中だけの飾りです。記録にはならず、Claude にも送られません。このタブの中だけに残り、再読み込みしても残ります。タブを閉じたときと、コンソールの新しいアドレスを開いたとき（コンソールを起動し直したときを含みます）は、元に戻ります。絵の案を受け入れると、最初の姿と着せ替えは表示されなくなり、元には戻りません。</p>
+        </details>
       </section>
-      <section class="card" aria-labelledby="lean-title">
+      <section class="card" id="sec-lean" aria-labelledby="lean-title">
         <h2 id="lean-title">傾き</h2>
         <p class="caption">会話であなたが打った言葉から Claude が読み取った、育ってほしい方向です。学習の題目の選び方にだけ効きます。</p>
         <ul id="lean-subjects" class="chips"><li class="none">未確認</li></ul>
@@ -236,36 +436,42 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
         <p id="lean-words" class="quote" hidden></p>
         <button type="button" id="lean-clear" class="place-soft" disabled>傾きを消す（頼む文を置く）</button>
       </section>
-      <section class="card" aria-labelledby="skills-title">
+      <section class="card" id="sec-skills" aria-labelledby="skills-title">
         <h2 id="skills-title">効いているスキル</h2>
         <p class="caption">自分で学んだ知識から作られ、あなたが受け入れた学び方です。調べ方と分野だけを変え、できることは変えません。</p>
         <ul id="skill-list" class="skill-list"><li>未確認</li></ul>
       </section>
-      <section class="card" aria-labelledby="record-title">
-        <h2 id="record-title">記録の状態</h2>
+      <section class="card" id="sec-record" aria-labelledby="record-title">
+        <h2 id="record-title" tabindex="-1">記録の状態</h2>
         <p class="section">記録の整合性</p>
         <div id="st-integrity" class="status-badge">未確認</div>
         <dl class="small-facts"><div><dt>ブロック数</dt><dd id="st-blocks">—</dd></div><div><dt>保留中の記録</dt><dd id="st-pending">—</dd></div></dl>
         <details><summary>検証の詳細</summary><ul id="st-details" class="details-list"><li>詳細情報はありません</li></ul></details>
         <p class="section">ホストの L0</p>
         <div id="st-l0" class="status-badge">未確認</div>
-        <p id="st-l0-hint" class="caption" hidden>学習は止まっています。変化を受け入れるかどうかは、あなたが端末で判断します（右の「この画面について」の「端末でだけ行うこと」）。</p>
-        <dl class="paths">
-          <dt>識別子</dt><dd id="st-kairomone-id">未確認</dd>
-          <dt>相棒の記録の場所</dt><dd id="st-root">未確認</dd>
-          <dt>データの場所</dt><dd id="st-data-dir">未確認</dd>
-        </dl>
+        <p id="st-l0-hint" class="caption" hidden>新しい学習は始められず、動いている学習も次の段階で止まります。変化を受け入れるかどうかは、あなたが端末で判断します（「この画面について」の「端末でだけ行うこと」）。</p>
+        <details class="fold">
+          <summary>場所と識別子</summary>
+          <dl class="paths">
+            <dt>識別子</dt><dd id="st-kairomone-id">未確認</dd>
+            <dt>相棒の記録の場所</dt><dd id="st-root">未確認</dd>
+            <dt>データの場所</dt><dd id="st-data-dir">未確認</dd>
+          </dl>
+          <p class="caption">この画面が読んでいるデータの場所: <code id="data-dir">未確認</code></p>
+          <p class="caption">Claude Code のセッション: <span id="session-info" class="pill">まだ報告がありません</span></p>
+        </details>
         <div class="status-foot"><span id="st-at" role="status">まだ読み込んでいません</span><button type="button" id="status-refresh" disabled>更新</button></div>
       </section>
     </aside>
-    <section class="convo" aria-label="会話">
+    <section class="convo" role="main" aria-label="会話">
       <div class="mode-row">
         <label class="switch"><input type="checkbox" id="auto-switch" role="switch" disabled><span>確認なし（auto）</span></label>
         <p class="mode-help">確認あり（default）では、Claude Code が「読むだけ」と判断した命令を除き、道具を使う前にここで問われます。auto では Claude Code の分類器が決め、あなたには何も問われません。</p>
         <p id="mode-detail" class="mode-detail">まだ Claude Code からモードの報告がありません。</p>
         <p id="mode-note" class="mode-note" role="status" hidden></p>
       </div>
-      <ol id="log" class="log" role="log" aria-label="会話と道具の記録"><li id="log-empty" class="empty">まだ出来事はありません。</li></ol>
+      <ol id="log" class="log" role="log" aria-label="会話と道具の記録"><li id="log-empty" class="empty">話しかけてみましょう。下のボタンで、よく使う頼みの文を置けます。</li></ol>
+      <p id="thinking" class="thinking" role="status" hidden><span id="thinking-art"></span><span id="thinking-text">考えています</span><span class="beads" aria-hidden="true"><span></span><span></span><span></span></span></p>
       <section id="pending" class="pending" aria-labelledby="pending-title" hidden>
         <div class="pending-head"><h2 id="pending-title">確認待ち <span id="pending-count"></span></h2><p class="pending-help">許可すると、ここに表示された入力のまま実行されます。答えるまで待ち続け、時間切れで許可されることはありません。</p></div>
         <div id="pending-list"></div>
@@ -291,12 +497,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
             <button type="button" id="stop" class="danger" disabled>停止</button>
           </div>
         </div>
-        <p class="hint">⌘ / Ctrl + Enter でも送れます。よく使う依頼のボタンや左右のパネルは、表示している Kairomone の名前と識別子を入れた文を置くだけで、送るのはあなたです。</p>
+        <p class="hint">よく使う頼みのボタンも、ほかの欄のボタンも、表示している子の名前と識別子を入れた文を置くだけです。送るのはあなたです。<span class="kbd-hint">⌘ / Ctrl + Enter でも送れます。</span></p>
       </section>
     </section>
     <aside class="side" aria-label="学習と案">
-      <section class="card" aria-labelledby="learn-title">
-        <h2 id="learn-title">学習</h2>
+      <section class="card panel" id="sec-wait" aria-labelledby="wait-title">
+        <h2 id="wait-title" tabindex="-1">待っている案</h2>
+        <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。ボタンは、その案を見せてと頼む文を入力欄に置くだけです。案を受け入れるかどうかは、あなたが自分の言葉で打ちます。</p>
+        <ul id="wait-list" class="wait-list"><li>未確認</li></ul>
+      </section>
+      <section class="card" id="sec-learn" aria-labelledby="learn-title">
+        <h2 id="learn-title" tabindex="-1">学習</h2>
         <div class="learn-row"><label for="learn-cycles">回数</label><input type="number" id="learn-cycles" min="1" max="999" step="1" value="3" inputmode="numeric" autocomplete="off"><button type="button" id="learn-start" class="place-main" disabled>学習を始める</button></div>
         <p id="learn-msg" class="caption" role="status" hidden></p>
         <button type="button" id="learn-stop" class="place-soft" disabled>学習を止める</button>
@@ -310,72 +521,90 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
         <p class="section">学んだ分野</p>
         <ul id="st-learned" class="chips"><li class="none">未確認</li></ul>
       </section>
-      <section class="card" aria-labelledby="history-title">
-        <h2 id="history-title">絵の履歴</h2>
+      <section class="card" id="sec-album" aria-labelledby="history-title">
+        <h2 id="history-title">姿のアルバム</h2>
         <p class="caption">受け入れた絵を、受け入れた順に並べています。描いたときのレベルがない古い絵は、成長段階で示します。</p>
         <ol id="history-list" class="history"><li class="note">未確認</li></ol>
       </section>
-      <section class="card panel" aria-labelledby="wait-title">
-        <h2 id="wait-title">待っている案</h2>
-        <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。ボタンは、その案を見せてと頼む文を入力欄に置くだけです。案を受け入れるかどうかは、あなたが自分の言葉で打ちます。</p>
-        <ul id="wait-list" class="wait-list"><li>待っている案はありません</li></ul>
-      </section>
-      <section class="card panel" aria-labelledby="skill-draft-title">
+      <section class="card panel" id="sec-skill-draft" aria-labelledby="skill-draft-title">
         <h2 id="skill-draft-title">スキルの案を頼む</h2>
-        <p class="caption">スキルは、この Kairomone が自分の学習で残した知識からだけ作れます。選んだ知識からスキルの案を作ってと頼む文を置きます。案は Claude が作って見せ、効くのはあなたが受け入れてからです。</p>
-        <label class="wide">もとにする知識<select id="skill-source" disabled><option value="">未確認</option></select></label>
-        <p id="skill-count" class="caption" hidden></p>
-        <button type="button" id="skill-place" class="panel-button" disabled>依頼の文を置く</button>
+        <details class="fold">
+          <summary>もとにする知識を選んで、頼む文を置く</summary>
+          <p class="caption">スキルは、この Kairomone が自分の学習で残した知識からだけ作れます。選んだ知識からスキルの案を作ってと頼む文を置きます。案は Claude が作って見せ、効くのはあなたが受け入れてからです。</p>
+          <label class="wide">もとにする知識<select id="skill-source" disabled><option value="">未確認</option></select></label>
+          <p id="skill-count" class="caption" hidden></p>
+          <button type="button" id="skill-place" class="panel-button" disabled>依頼の文を置く</button>
+        </details>
       </section>
-      <section class="card panel" aria-labelledby="export-title">
+      <section class="card panel" id="sec-export" aria-labelledby="export-title">
         <h2 id="export-title">書き出しの下見</h2>
-        <p class="caption">表示している Kairomone を書き出す前に、ファイルに入るものを全部見せてと頼む文を置きます。書き出すのは下見のあとです。</p>
-        <fieldset id="export-kinds"><legend>入れる知識の種類</legend>
-          <label><input type="checkbox" value="learned" checked>学んだもの</label>
-          <label><input type="checkbox" value="owner_written" checked>あなたが書いたもの</label>
-          <label><input type="checkbox" value="received">受け取ったもの</label>
-          <label><input type="checkbox" value="inherited">受け継いだもの</label>
-        </fieldset>
-        <button type="button" id="export-place" class="panel-button" disabled>依頼の文を置く</button>
+        <details class="fold">
+          <summary>入れる知識の種類を選んで、頼む文を置く</summary>
+          <p class="caption">表示している Kairomone を書き出す前に、ファイルに入るものを全部見せてと頼む文を置きます。書き出すのは下見のあとです。</p>
+          <fieldset id="export-kinds"><legend>入れる知識の種類</legend>
+            <label><input type="checkbox" value="learned" checked>学んだもの</label>
+            <label><input type="checkbox" value="owner_written" checked>あなたが書いたもの</label>
+            <label><input type="checkbox" value="received">受け取ったもの</label>
+            <label><input type="checkbox" value="inherited">受け継いだもの</label>
+          </fieldset>
+          <button type="button" id="export-place" class="panel-button" disabled>依頼の文を置く</button>
+        </details>
       </section>
-      <section class="card panel" aria-labelledby="create-title">
+      <section class="card panel" id="sec-create" aria-labelledby="create-title">
         <h2 id="create-title">新しい Kairomone</h2>
-        <p class="caption">選んだことを入れた依頼の文を入力欄に置きます。Claude がプロフィールの案を作り、あなたが見てから決めます。職業は最初はなく、育つうちに候補が生まれます。</p>
-        <fieldset id="create-kinds"><legend>種類（一つ）</legend></fieldset>
-        <fieldset id="create-traits"><legend>性格・好きなこと</legend></fieldset>
-        <label class="wide">識別子（英小文字・数字・_ -、空なら Claude に任せる）<input type="text" id="create-id" maxlength="64" autocomplete="off"></label>
-        <label class="wide">ほかに伝えたいこと<textarea id="create-free" rows="2" maxlength="2000"></textarea></label>
-        <button type="button" id="create-place" class="panel-button" disabled>依頼の文を置く</button>
-        <p id="create-msg" class="caption" role="status" hidden></p>
+        <details class="fold">
+          <summary>種類や性格を選んで、頼む文を置く</summary>
+          <p class="caption">選んだことを入れた依頼の文を入力欄に置きます。Claude がプロフィールの案を作り、あなたが見てから決めます。職業は最初はなく、育つうちに候補が生まれます。</p>
+          <fieldset id="create-kinds"><legend>種類（一つ）</legend></fieldset>
+          <fieldset id="create-traits"><legend>性格・好きなこと</legend></fieldset>
+          <label class="wide">識別子（英小文字・数字・_ -、空なら Claude に任せる）<input type="text" id="create-id" maxlength="64" autocomplete="off"></label>
+          <label class="wide">ほかに伝えたいこと<textarea id="create-free" rows="2" maxlength="2000"></textarea></label>
+          <button type="button" id="create-place" class="panel-button" disabled>依頼の文を置く</button>
+          <p id="create-msg" class="caption" role="status" hidden></p>
+        </details>
       </section>
-      <section class="card notes" aria-labelledby="notes-title">
+      <section class="card notes" id="sec-notes" aria-labelledby="notes-title">
         <h2 id="notes-title">この画面について</h2>
-        <h3>送る会話の先頭の 1 行</h3>
-        <p>この画面から送る会話には、先頭に、表示している Kairomone の識別子を書いた 1 行（<code>[Kairomone: 識別子]</code>）が必ず付きます。Claude はその行が示す Kairomone として答えます。この行は画面が付けるもので、あなたが打った言葉ではありません。表示する Kairomone を切り替えると、変わるのはこの画面の表示と、この行と置く文に入る識別子だけです。</p>
-        <h3>この画面の開き方と止め方</h3>
-        <p>プロジェクトのフォルダーの端末で、あなた自身が実行します。<code>--open</code> を付けると、一度だけ使える URL を画面に出さずにブラウザーへ直接渡します（ブラウザーを開けなければコンソールは止まります）。Claude Code からは、行頭の <code>!</code> を付けてあなたが打ちます。Claude には実行させないでください。</p>
-        <code class="block">ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console --open --detach</code>
-        <p><code>--detach</code> では裏で動き続けます。止めるときと、新しい URL が要るとき（止めてから起動し直します）は次のとおりです。</p>
-        <code class="block">ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console --stop</code>
-        <h3>端末でだけ行うこと</h3>
-        <p>ホストの L0 が変わったとき、それを受け入れるかどうかは、あなた自身がこのプロジェクトのフォルダーの端末で判断します。Claude には実行させないでください。</p>
-        <code class="block">ruby .kairos/skillsets/kairomone/scripts/kairomone.rb l0 rebaseline --reason "…"</code>
-        <p>バックアップからの復元は、Kairomone の道具（kairomone_backup）からは、どのモードでもできません。コマンド行の復元は端末を必要としますが、擬似端末を開くシェルの命令なら実行でき、確認ありでは、Claude Code が読み取りだけと判断した命令を除き、その命令は実行前に問われます。復元は端末の Claude Code セッションで行ってください。</p>
-        <h3>この画面の弱さ</h3>
-        <ul>
-          <li>学習には <code>curl</code> が要るので、Claude はシェルを使えます。シェルはあなたと同じ権限で動き、相棒のファイル（<code>.kairos/kairomones/</code> の下、0.8 より前に作った相棒は <code>.kairos/kairomone/</code> の下）を書き換えることも、コンソールを止めても動き続けるプロセスを作ることもできます。相棒のファイルにシェルで触れないよう Claude を縛っているのは、Kairomone の決まり（<code>SKILL.md</code>）です。</li>
-          <li>起動時の点検が見るのは Kairomone のパッケージだけです。同じデータの場所にある別の SkillSet は同じサーバーの中で動き、Kairomone の道具を置き換えることができます。</li>
-          <li>確認ありでも、Claude Code が「読むだけ」と判断した命令は問われずに実行されます（実行したことはこの画面に出ます）。auto では何も問われません。</li>
-          <li>端末のセッションでは、許可の問いに答えるのは Claude が入力できない端末です。この画面はそれより弱い仕組みです。この画面の合言葉は Claude に渡していませんが、あなたと同じ権限で動くプロセスが探せば、読める可能性はあります。<code>--open</code> で開いたときも、ブラウザーが URL を使い切るまでの一瞬は、ブラウザーを開く命令の引数として同じ権限のプロセスから見えます。</li>
-          <li>傾きは、あなたが打った言葉を Claude が読み取って書きます。Kairomone には、あなたの言葉と Claude の言葉や画面が置いた文とを見分けることはできません。読み違えた傾きが動かすのは題目の選び方だけで、ここに表示され、すぐに消せます。</li>
-        </ul>
         <h3>この画面が書かないもの</h3>
         <p>この画面は相棒の記録を自分では書きません。書き込むのは、Claude が Kairomone の道具を使うときだけです。</p>
-        <h3>Claude が使う Kairomone の道具</h3>
-        <ul id="tool-list" class="tool-list"></ul>
+        <details class="fold">
+          <summary>送る会話の先頭の 1 行</summary>
+          <p>この画面から送る会話には、先頭に、表示している Kairomone の識別子を書いた 1 行（<code>[Kairomone: 識別子]</code>）が必ず付きます。Claude はその行が示す Kairomone として答えます。この行は画面が付けるもので、あなたが打った言葉ではありません。表示する Kairomone を切り替えると、変わるのはこの画面の表示と、この行と置く文に入る識別子だけです。</p>
+        </details>
+        <details class="fold">
+          <summary>この画面の開き方と止め方</summary>
+          <p>プロジェクトのフォルダーの端末で、あなた自身が実行します。<code>--open</code> を付けると、一度だけ使える URL を画面に出さずにブラウザーへ直接渡します（ブラウザーを開けなければコンソールは止まります）。Claude Code からは、行頭の <code>!</code> を付けてあなたが打ちます。Claude には実行させないでください。</p>
+          <code class="block">ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console --open --detach</code>
+          <p><code>--detach</code> では裏で動き続けます。止めるときと、新しい URL が要るとき（止めてから起動し直します）は次のとおりです。</p>
+          <code class="block">ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console --stop</code>
+        </details>
+        <details class="fold">
+          <summary>端末でだけ行うこと</summary>
+          <p>ホストの L0 が変わったとき、それを受け入れるかどうかは、あなた自身がこのプロジェクトのフォルダーの端末で判断します。Claude には実行させないでください。</p>
+          <code class="block">ruby .kairos/skillsets/kairomone/scripts/kairomone.rb l0 rebaseline --reason "…"</code>
+          <p>バックアップからの復元は、Kairomone の道具（kairomone_backup）からは、どのモードでもできません。コマンド行の復元は端末を必要としますが、擬似端末を開くシェルの命令なら実行でき、確認ありでは、Claude Code が読み取りだけと判断した命令を除き、その命令は実行前に問われます。復元は端末の Claude Code セッションで行ってください。</p>
+        </details>
+        <details class="fold">
+          <summary>この画面の弱さ（5 つ。いちばん大きいのは、Claude があなたと同じ権限でシェルを使えること）</summary>
+          <ul>
+            <li>学習には <code>curl</code> が要るので、Claude はシェルを使えます。シェルはあなたと同じ権限で動き、相棒のファイル（<code>.kairos/kairomones/</code> の下、0.8 より前に作った相棒は <code>.kairos/kairomone/</code> の下）を書き換えることも、コンソールを止めても動き続けるプロセスを作ることもできます。相棒のファイルにシェルで触れないよう Claude を縛っているのは、Kairomone の決まり（<code>SKILL.md</code>）です。</li>
+            <li>起動時の点検が見るのは Kairomone のパッケージだけです。同じデータの場所にある別の SkillSet は同じサーバーの中で動き、Kairomone の道具を置き換えることができます。</li>
+            <li>確認ありでも、Claude Code が「読むだけ」と判断した命令は問われずに実行されます（実行したことはこの画面に出ます）。auto では何も問われません。</li>
+            <li>端末のセッションでは、許可の問いに答えるのは Claude が入力できない端末です。この画面はそれより弱い仕組みです。この画面の合言葉は Claude に渡していませんが、あなたと同じ権限で動くプロセスが探せば、読める可能性はあります。<code>--open</code> で開いたときも、ブラウザーが URL を使い切るまでの一瞬は、ブラウザーを開く命令の引数として同じ権限のプロセスから見えます。</li>
+            <li>傾きは、あなたが打った言葉を Claude が読み取って書きます。Kairomone には、あなたの言葉と Claude の言葉や画面が置いた文とを見分けることはできません。読み違えた傾きが動かすのは題目の選び方だけで、ここに表示され、すぐに消せます。</li>
+          </ul>
+        </details>
+        <details class="fold">
+          <summary>Claude が使う Kairomone の道具</summary>
+          <ul id="tool-list" class="tool-list"></ul>
+        </details>
       </section>
     </aside>
   </div>
+  <footer class="foot">
+    <p>Kairomone · 持ち主の画面</p>
+    <button type="button" class="jump" data-jump="top">先頭へ</button>
+  </footer>
 </div>
 <script>
 (function () {
@@ -422,6 +651,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     unreachable: 'コンソールに接続できません。ターミナルでコンソールが動いているか確かめ、表示された URL を開いてください。',
     ended: 'コンソールは停止しました。続けるには、ターミナルでコンソールを起動し直し、表示された URL を開いてください。'
   };
+  // Added to the gate of a page that closes (ended or lost) after it had received something from the console.
+  var GATE_RECORD = 'この画面の表示は、最後に受け取った時点のもので、いまの状態とは限りません。';
+  var LOADING = '読み込んでいます…';
+  var NOT_LOADED = '読み込みは終わっていません。';
+  // Every place that can say it is loading: itself, or the lines in it.
+  var LOADING_SLOTS = ['st-at', 'send-to', 'wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list'];
+  var MODE_ACCEPTED = '切り替えを受け付けました。表示は Claude Code の報告で変わります。';
+  // The interrupt's own words for why the console handed nothing over.
+  var INTERRUPT_REFUSED = { stopped: 'コンソールは停止しています。', child_exited: 'Claude Code は終了しています。', not_started: 'Claude Code がまだ始まっていません。' };
+  // A control call (mode, interrupt, stop) with no answer after this long is given up as no answer.
+  var GIVE_UP_MS = 30000;
   var CONN = { idle: '接続していません', live: '接続中', retry: 'コンソールに再接続しています…', ended: 'コンソールは停止しました', lost: '接続は無効です' };
   var MODE_SOURCES = { echo: '切り替えへの応答', status: '状態の報告', init: '応答の開始時の報告' };
   var DECISION_SOURCES = { user_temporary: 'その 1 回だけの許可', user_reject: 'その 1 回の拒否', hook: 'コンソールのゲート', config: 'Claude Code の組み込みの決まり', user_permanent: '保存された規則' };
@@ -451,6 +691,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     kairomone_exchange: '交換', kairomone_fusion: '合成', kairomone_backup: 'バックアップ', kairomone_observe: '観察',
     kairomone_companion: '会話の設定・記憶・傾き', kairomone_status: '状態'
   };
+  // The five built-in tools the console admits (console/gate.rb), as the work boxes name them.
+  var BUILTIN_WORDS = { Bash: 'コマンド', Read: 'ファイルを読む', Grep: 'ファイルの中を探す', Glob: 'ファイルを探す', ToolSearch: '使える道具を探す' };
   var KIND_WORDS = { learned: '学んだもの', owner_written: 'あなたが書いたもの', received: '受け取ったもの', inherited: '受け継いだもの' };
   var PIECE_WORDS = { profile: 'プロフィール', profession: '職業', skill: 'スキル' };
   var WINDOW_WORDS = { month: '月ごとに', lifetime: '通算で' };
@@ -464,20 +706,187 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   var STOP_CONFIRM = 'コンソールを停止しますか？\n\n' +
     '待っている確認の依頼はすべて拒否され、Claude Code は終了します。続けるには、ターミナルでコンソールを起動し直します。';
 
+  // The five stages, as the stepper names them (vocabulary.rb). The server says which one is now.
+  var STAGES = [['egg', '卵'], ['hatchling', '幼体'], ['young', '若者'], ['adult', '成体'], ['legend', '伝説']];
+  // Why the egg is shown, as the server knows it (art.rb, egg_reason). Without one, today's words.
+  var EGG_REASONS = {
+    egg_stage: 'まだ卵です',
+    kind_unknown: '種類がまだ決まっていないので、卵の絵で表しています。プロフィールで種類を決めると、その種類の最初の姿が出ます。',
+    kind_without_starter: 'この種類には表示できる最初の姿がないので、受け入れた絵ができるまで卵の絵で表しています。',
+    no_profile: 'プロフィールを読めないので、卵の絵で表しています。',
+    drawing_refused: '受け入れた絵を表示できないので、代わりに卵の絵を出しています。'
+  };
+  // What accepting a drawing ends, said only of what is on the page now: the wardrobe is named only while it is
+  // shown. Where a drawing came from is not said: drawings received from another individual wait in the same list.
+  var ACCEPT_NOTE = 'この絵を受け入れると、いまの最初の姿と着せ替えは表示されなくなり、元には戻りません。';
+  var ACCEPT_NOTE_FLAT = 'この絵を受け入れると、いまの最初の姿は表示されなくなり、元には戻りません。';
+  // The layered starter: every role and group the server may name, the shared wear, and the colourings.
+  var LAYER_KIND = /^[a-z]{1,32}$/;
+  var LAYER_ROLES = { ground: true, legend: true, body: true, wiggle: true, young: true, adult: true };
+  var LAYER_GROUPS = { still: true, sway: true, wiggle: true };
+  var WEAR = { neck: ['bow', 'bell'], head: ['flower', 'star'] };
+  var TINTS = ['moss', 'peach', 'sky'];
+  var WEAR_WORDS = { none: 'なし', flower: '花', star: '星', bow: 'リボン', bell: '鈴', moss: 'こけ', peach: 'もも', sky: 'そら' };
+  var WEAR_KEY = 'kairomone-wear:';
+  // Where each jump goes: the fixed table; nothing else is a target.
+  var JUMP_TARGETS = { convo: 'message', wait: 'sec-wait', learn: 'sec-learn', record: 'sec-record', top: 'app' };
+  var JUMP_FOCUS = { wait: 'wait-title', learn: 'learn-title', record: 'record-title', top: 'kairomone-name' };
+  var JUMP_WORDS = { record: '「記録の状態」を見る', wait: '「待っている案」を見る' };
+
+  // Plain Japanese for what Kairomone and the console write (design 2026-11-25 §8). A row is
+  // [id, channel, pattern, class, japanese, jump?]; the channel is whose text the pattern reads.
+  // plain-table:begin
+  var PLAIN = [
+    ["P1","text","^The ledger record could not be confirmed; nothing that depends on it was done$","written_pending","記録帳に書いたはずの記録を、読み直して確かめられませんでした。そのあとの作業はしていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
+    ["P2","text","^The end of L1 body history may or may not be on the Kairomone's ledger","written_pending","記録帳への書き込みが届いたかどうか分かりません。ほかには何も書いていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
+    ["P3","text","^Canonical L1 write\\/ledger verification failed; inspect pending state$","written_pending","学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。先に、保留中の記録を確かめるよう Claude に頼んでください。そのあと同じ学習の確定をもう一度頼むと、記録を仕上げ直そうとします（学習とその回がまだ続いている場合に限ります）。"],
+    ["P4","text","^Content may be present, but its canonical ledger record could not be verified","written_pending","中身は書かれたかもしれませんが、記録帳の記録を確かめられませんでした。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
+    ["P5","text","^Existing content has no matching verified ledger record$","written_pending","同じ中身はもうありますが、記録帳にそれと合う記録がありません。「保留中の記録」を見てください。"],
+    ["P6","text","^Pending: (\\S+) is written to the host L1 but the host chain does not show its record","written_pending","知識「{1}」はホストの知識に書かれましたが、ホストの記録帳にはまだ載っていません。この子の側には何も記録していません。先に、保留中の移植を確かめるよう Claude に頼んでください。そのあと同じ移植をもう一度頼むと、仕上げ直そうとします（ホストの記録帳に載らなければ、保留のまま残ります）。"],
+    ["P7","text","^The host refused the entry: (.+); the transplant stays pending$","written_pending","ホストが知識の受け取りを断りました。移植は「保留」のまま残っています。理由は原文を見てください。もう一度頼む前に、保留中の移植がどうなっているか確かめるよう Claude に頼んでください。"],
+    ["P8","text","^Cannot complete the knowledge record: the ledger is (\\w+)$","written_pending","知識のファイルは書かれていますが、記録帳が{S1}ので記録を仕上げられません。「記録の状態」を見てください。","record"],
+    ["P9","text","^This KairosChain core cannot complete an existing entry's record","written_pending","書かれた知識の記録を仕上げる機能が、このホストの KairosChain にありません。知識は記録なしで残っています。「記録の状態」を見てください。","record"],
+    ["P10","text","^The ruling could not be verified on the dedicated ledger","written_pending","あなたの判断の記録を、記録帳で確かめられませんでした。記録が残ったかどうかは分かりません。もう一度する前に、さっきの判断が記録に残ったか確かめるよう Claude に頼んでください。"],
+    ["P11","text","^Observation write could not be verified$","written_pending","観察の書き込みを、読み直して確かめられませんでした。「保存された観察」を見てください。"],
+    ["P12","text","^(Canonical chat summary write failed|Chat summary readback mismatch)$","written_pending","会話の要約の保存を予約しましたが、書き込みを確かめられませんでした。要約は「保留」のままです。もう一度頼む前に、保留中の要約がどうなっているか確かめるよう Claude に頼んでください。"],
+    ["P13","text","^L1\\/ledger correspondence is incomplete","written_pending","保存された知識の一部が、記録帳の記録と合っていません（記録が仕上がっていない知識があります）。"],
+    ["N1","notice","^The console could not process a line from Claude Code \\((\\S+)\\); it changed nothing\\.$","fault","Claude Code から届いた 1 行を、コンソールが処理できませんでした。この行では何も変わっていません。続くようなら、コンソールを止めて起動し直してください。"],
+    ["N2","notice","^Claude Code wrote a line .*changed nothing\\.$","fault","Claude Code から読めない形の 1 行が届いたので、読み飛ばしました。何も変わっていません。"],
+    ["N3","notice","^Claude Code sent a control request (without an id|whose id is not valid UTF-8)","refusal","Claude Code から、名札の読めない確認の依頼が届きました。答えずにおきました。許可はしていません。"],
+    ["N4","notice","^Claude Code repeated permission request (\\S+); the first one is still waiting","other","同じ確認の依頼（依頼 ID: {1}）がもう一度届きました。最初の依頼が「確認待ち」に残っています。そちらに答えてください。"],
+    ["N5","notice","^Claude Code repeated permission request (\\S+) after it was answered; the repeat was denied\\.$","refusal","答え済みの確認の依頼（依頼 ID: {1}）がもう一度届いたので、コンソールが拒否しました。あなたがすることはありません。"],
+    ["N6","notice","^The console denied (.+?) because it belongs to a turn the console did not start\\.$","refusal","この画面から送っていない会話の中で「{1}」が使われようとしたので、コンソールが拒否しました。何も実行されていません。"],
+    ["N7","notice","^The console denied (.+?) because the console takes no answer from the page under that request's id\\.$","refusal","「{1}」の確認の依頼は、この画面からは答えられない形の ID でした。コンソールが拒否しました。必要なら Claude にもう一度頼んでください。"],
+    ["N8","notice","^The console denied (.+?) because Claude Code withdrew the request\\.$","other","Claude Code が「{1}」の確認の依頼を取り下げたので、その依頼は拒否として閉じました。"],
+    ["N9","notice","^The console denied (.+?) because (.+)\\.$","refusal","コンソールが「{1}」を拒否しました。何も実行されていません。理由は原文を見てください。"],
+    ["N10","notice","^Claude Code could not interrupt the turn\\.$","fault","中断できませんでした。応答が続いているなら、もう一度「中断」を押すか「停止」を使ってください。"],
+    ["N12","notice","^Claude Code did not confirm the mode change; choose the mode again\\.$","other","確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。"],
+    ["N13","notice","^Claude Code reported mode (\\S+) after the console asked for (\\S+); messages wait","fault","コンソールは「{2}」を頼みましたが、Claude Code は「{1}」と答えました。モードが確かめられるまで会話は送れません。スイッチでもう一度選んでください。"],
+    ["N16","notice","^An earlier message was not echoed back by Claude Code; it was probably cancelled","other","前に送った会話は、中断で取り消されたようです（コンソールの見立てで、確かではありません）。送り直す前に、その会話への作業が上の記録に出ていないか確かめてください。"],
+    ["N17","notice","^Claude Code ended a turn without echoing the message back","other","Claude Code が、送った会話を受け取ったと示さないまま応答を終えました。コンソールはその会話を答え済みとして扱います。届いたかどうかは分かりません。送り直す前に、その会話への作業が上の記録に出ていないか確かめてください。"],
+    ["N18","notice","^The console reached its memory limit for this session","other","コンソールがこのセッションで使えるメモリの上限に達したので、新しい会話は受け付けず、応答中のものは中断しました。続けるには、コンソールを止めて起動し直してください。"],
+    ["N19","notice","^The console log could not be written; the session continues unrecorded there\\.$","fault","コンソールの会話ログのファイルに書けなくなりました。会話は続けられますが、ここから先は会話ログに残りません。"],
+    ["N20","notice","^The console could not write (one message )?to Claude Code","fault","コンソールが Claude Code へ書き込めませんでした（Claude Code が終わっているかもしれません）。送った会話や答えが届いたかどうかは、この画面からは分かりません。送り直す前に、接続の表示と上の記録で確かめてください。"],
+    ["N22","notice","^Organization-managed Claude Code settings are present \\((.+?)\\)\\.","other","組織が管理する Claude Code の設定があります（{1}）。この設定はコンソールより強く、確認なしで道具が動くことがあります。コンソールからは変えられません。"],
+    ["N23","notice","^Claude Code \\(stderr\\): ","other","Claude Code が出したメッセージです（原文のまま下に示します）。"],
+    ["N24","notice","^Claude Code: ","other","Claude Code からのお知らせです（原文のまま下に示します）。"],
+    ["D1","refused","The owner denied this in the Kairomone console\\.","refusal","あなたがこの画面で拒否しました。何も実行されていません。"],
+    ["D2","refused","The Kairomone console stopped before this was answered; it was not allowed\\.","refusal","答える前にコンソールが止まったので、許可されませんでした。何も実行されていません。"],
+    ["D3","refused","The Kairomone console denied this request without asking the owner\\.","refusal","コンソールが、あなたに問わずに拒否しました（理由は近くのお知らせにあります）。何も実行されていません。"],
+    ["G1","refused","Kairomone console: tool (\\S+) is not available in this console","refusal","道具「{1}」は、この画面では使えない決まりです。何も実行されていません。"],
+    ["G2","refused","Kairomone console: Bash in the background is not available","refusal","裏で動かし続けるコマンドは、この画面では使えません。何も実行されていません。"],
+    ["G3","refused","Kairomone console: only backup create and verify run here","refusal","この画面でできるバックアップは「取る」と「確かめる」だけです。復元は端末の Claude Code で行ってください。"],
+    ["G4","refused","Kairomone console: (the hook input|the input for |the gate could not load)","refusal","コンソールの関所が、この道具の呼び出しを読み取れなかったので止めました。何も実行されていません。続くようならコンソールを起動し直してください。"],
+    ["C1","reason","^invalid_text$","refusal","送ろうとした文に、そのままでは送れない文字がありました。送られていません。打ち直してください。"],
+    ["C2","reason","^invalid_mode$","refusal","知らないモードが指定されたので、切り替えませんでした。"],
+    ["C3","reason","^not_started$","refusal","Claude Code がまだ始まっていないので、切り替えられません。少し待ってからもう一度どうぞ。"],
+    ["C4","reason","^mode_change_pending$","refusal","前の切り替えの返事を待っています。返事が来てから、もう一度切り替えてください。"],
+    ["C5","reason","^bad_request$","refusal","この画面からの頼みの形を、コンソールが受け付けませんでした。何も変わっていません。ページを読み込み直してください。"],
+    ["C6","reason","^internal$","fault","コンソールの中で問題が起きました。頼み（中断・停止・モードの切り替え）が届いたかどうかは、この画面からは分かりません。モードの表示と会話の欄で確かめてから、必要ならもう一度してください。続くなら、コンソールを起動し直してください。"],
+    ["C7","reason","^too_large$","refusal","頼みが大きすぎて受け付けられませんでした。"],
+    ["C8","reason","^(not_found|method_not_allowed)$","refusal","この画面の頼み先がコンソールにありません。ページとコンソールの版が合っていないかもしれません。ページを読み込み直してください。"],
+    ["T1","turn","^error_max_turns$","other","やり取りの回数の上限に達したので、Claude Code が応答を打ち切りました。続けるなら、続きを頼む会話を送ってください。"],
+    ["T2","turn","^error_during_execution$","fault","応答の途中で問題が起き、Claude Code が応答を打ち切りました。打ち切る前に道具が使われたかもしれません。頼み直す前に、上の道具の記録を見て、何が済んだかを Claude に確かめてもらってください。"],
+    ["T3","turn","^error_max_budget_usd$","other","費用の上限に達したので、Claude Code が応答を打ち切りました。"],
+    ["T4","turn","^error_","fault","Claude Code が応答をうまく終えられませんでした（理由の名前は原文のまま）。"],
+    ["X1","exit","^signal (\\d+)$","fault","信号 {1} で終わりました。何が信号を送ったのか（外から止められたのか、Claude Code 自身の異常か）は、この画面には分かりません。続けるには、コンソールを起動し直してください。"],
+    ["K1","text","^(\\S+) Kairomones live on this host; name one with kairomone: (.+)$","refusal","このホストには Kairomone が {1} 体いるので、どの子のことか識別子が要ります。何も変わっていません。表示している子を選んで頼み直してください（いる子: {2}）。"],
+    ["K2","text","^No Kairomone is listed as (\\S+) on this host$","refusal","識別子「{1}」の Kairomone は、このホストにいません。何も変わっていません。"],
+    ["K3","text","^(\\S+) is not listed on this host; showing (?!none$)(\\S+)$","other","「{1}」はこのホストにいないので、代わりに「{2}」を表示しています。"],
+    ["K10","text","^Run kairomone_init first$","refusal","この子はまだ作られていません。先に作る必要があります。"],
+    ["K16","text","^Restored (inspection )?targets (are read-only|cannot activate another instance)","refusal","これはバックアップの中身を見るためだけに戻した控えなので、書き込めません。"],
+    ["L3","text","^Host L0 differs from the baseline run (\\S+) started under; the run has ended$","other","ホストの土台の設定（L0）が変わったので、学習 {1} は終わりました。続けるかどうかは、あなたが端末で判断します（「この画面について」の「端末でだけ行うこと」）。"],
+    ["L4","text","^Host L0 differs from this Kairomone's baseline|^Growth is refused until the owner accepts the current host L0","refusal","ホストの土台の設定（L0）が、この子が受け入れたものから変わっているので、学習はできません。受け入れるかどうかは、あなたが端末で判断します（「この画面について」の「端末でだけ行うこと」）。"],
+    ["L5","text","^L0 baseline unavailable: (.+)$","fault","ホストの土台の設定（L0）の基準を、記録帳から読めません。理由は原文を見てください。"],
+    ["L6","text","^Host L0 fingerprint comparison: (\\w+)\\.","other","ホストの土台の設定（L0）を比べた結果: {L1}。中身は写さず、変えてもいません。"],
+    ["F1","text","^(Cannot record: (the|dedicated) ledger is|Cannot write knowledge: dedicated ledger is|Growth refused: the ledger is) (\\w+)$","fault","記録帳が{S3}ので、Kairomone は書き込みを断りました。「記録の状態」を見てください。","record"],
+    ["F3","text","^Could not record (on the ledger|the end of L1 body history)","written_pending","記録帳への書き込みがうまくいきませんでした。記録が残ったかどうかは分かりません。それに続く作業はしていません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。","record"],
+    ["F4","text","^Status could not be fully verified: (.+)$","fault","状態を最後まで確かめられませんでした。表示の一部は正しくないかもしれません。理由は原文を見てください。"],
+    ["F5","text","^(What waits for the owner|The lean, skills and drawing history) could not be read: (.+)$","fault","この子の情報の一部（待っている案、または傾き・スキル・絵の履歴）を読めませんでした。その欄は「確かめられませんでした」と出ます。"],
+    ["B3","text","^Backup refused: accepted pieces are absent \\((.+)\\)\\.","fault","受け入れた絵やプロフィールなどのファイル（{1}）が見つからないので、バックアップを取りませんでした。失われたのなら、端末でその旨を記録できます。"],
+    ["B6","text","^Resolve pending chat summary before backup or restore$","refusal","保存待ちの会話の要約があるので、バックアップも復元もしません。先に要約を片付けてください。"],
+    ["B7","text","^Cannot back up or restore","fault","この子の記録が確かめられない状態なので、バックアップも復元もしません。「記録の状態」を見てください。","record"],
+    ["E5","text","^(No such preview \\(it expired or was used\\)|This preview expired|This preview was made by an earlier version|This preview page does not match its sha256|The file no longer rebuilds as previewed|What the preview showed no longer matches what export would write); preview again$","refusal","書き出しの下見が古くなったか、もう使われています。何も書き出していません。下見からやり直してください。"],
+    ["E7","text","^This Kairomone changed since the preview","refusal","下見のあとでこの子が変わりました（学習中など）。何も書き出していません。学習を止めるか、下見からやり直してください。"],
+    ["Q1","text","^No such proposal$","refusal","その案は見つかりません。「待っている案」から選び直してください。","wait"],
+    ["Q3","text","^The proposed (drawing|profile|skill) (does not match its hash|no longer reads as a \\w+)$","fault","その案のファイルが読めないか、中身が変わっています。受け入れていません。"],
+    ["A2","text","^This drawing does not pass the art check now and is not given out","fault","受け入れ済みの絵が、いまの安全の決まりでは表示できないので、出しません。"],
+    ["A4","text","^(A drawing |The \\S+ attribute |An id is |url\\(#|form says what the character is now)","refusal","描いた絵（または姿の説明）が、安全に表示するための決まりに合わなかったので、案として受け取りませんでした。Claude が描き直せます。合わなかった点は原文にあります。"],
+    ["G10","text","^Run (\\S+) of this Kairomone is live; stop it","refusal","この子はもう学習中です（{1}）。新しく始めるには、先に止めるか、終わるのを待ってください。"],
+    ["G12","text","^No run of this Kairomone is live$","refusal","いま動いている学習はありません。"],
+    ["G13","text","^Run (\\S+) is not live; nothing revives an ended run$","refusal","学習 {1} は、いま動いている学習ではありません。終わった学習は再開しません。"],
+    ["G14","text","^Run (\\S+) reached its end time and has ended$","other","学習 {1} は、決めた終わりの時刻になったので終わりました。"],
+    ["G17","text","^No further cycle can be admitted in this run$","refusal","この学習では、これ以上の回を始められません。"],
+    ["G18","text","^No room for this cycle","refusal","知識か観察のどちらかが上限の 1,000 件に達したので、これ以上は学習できません。"],
+    ["G23","text","^The operator policy admits (\\S+) claims per (\\S+) on this host; (\\S+) are used$","refusal","このホストの運用上限（{W2}{1} 回まで）に達しています（使った回数 {3}）。学習は始まりません。"],
+    ["G24","text","^The operator policy file is present but .*; every claim is refused$","fault","このホストの運用上限の設定ファイルが読めないので、学習の依頼を受け付けても、取りかかる段階ですべて断られます。設定した人に直してもらってください。"],
+    ["G15","text","^((The operator policy|The host claim counter) .+)\\. Run (\\S+) has ended\\.$","other","決まりにより、学習 {3} は終わりました。理由は原文を見てください。"],
+    ["N30","text","^A growth cycle of this Kairomone is being carried out; a lean is changed only","refusal","いま学習を 1 回実行中なので、傾きは変えられません（消すことだけはすぐできます）。終わってから頼み直してください。"],
+    ["M3","text","^Memory consent is off or stale$","refusal","会話の記憶がオフか、記憶してよいという同意が古くなっています。保存していません。"],
+    ["M5","text","^(Chat memory limit reached|Companion settings history is full|Companion state exceeds 1 MiB; no changes saved|Observation limit reached|Knowledge limit reached|Entry count exceeds basic limit|An individual holds at most (\\S+) L1 entries|A Kairomone holds at most (\\S+) L1 entries)","refusal","上限に達したので、これ以上は保存できません。"],
+    ["M7","text","^Potential credential detected","refusal","パスワードや鍵のような文字列が入っていたので、保存しませんでした。その部分を除いてください。"],
+    ["O1","text","^Backups are unencrypted and may contain private","other","バックアップは暗号化されておらず、あなたが書いた私的な文章が入っていることがあります。置き場所に気をつけてください。"],
+    ["O2","text","^(L1 and L2 are read through dedicated canonical providers|The chain check is local consistency)","other","（説明）この確認は、この機械の中での食い違いを見るだけで、だれかが本物だと保証するものではありません。"],
+    ["Z1","tool","^(Expected (fields: |(companion )?[a-z_]+(, [a-z_]+)* or [a-z_]+$)|Unexpected (\\w+ )?(fields|input fields)|Unknown (growth command|direction preset)|Invalid companion command|Arguments must be an object|Give \\S+ |\\S+ is required$|Name the new Kairomone|A (profile|profession|skill) is an object$|subjects: |Give kairomone or instance|Pages after the first|Offer exactly three|The three professions need|An offer holds exactly three|Each entry is \\{|Entry IDs repeat|entries is a list|heads must give|No companion settings supplied|source is \\{)","refusal","Claude が道具に、知らない命令か、足りない・余分な項目を渡したので、断られました。Claude はこの答えを受け取っていて、頼み方を直せます。"],
+    ["Z2","tool","^((subject|focus|method) \\S+ is not in the (subject|method) vocabulary|(subjects|focus|methods_applied|methods) repeats? a (subject|method)$)","refusal","Claude が、決まった一覧にない分野か学び方を指定したので、断られました。Claude はこの答えを受け取っていて、指定を直せます。"],
+    ["Z3","tool","^(\\S+( \\S+){0,2} (must be|must contain|must name|is a list|is text of|takes exactly|names one or more|names no material|names a run|runs from 1 to|is a positive integer|is true or false|is 0, 1 or 2)\\b|tier out of range$|Invalid \\S+$)","refusal","Claude が道具に渡した値の形が決まりに合わないので、断られました。Claude はこの答えを受け取っていて、頼み方を直せます（どの値かは原文にあります）。"]
+  ];
+  var PLAIN_FALLBACK = {
+    "P0": ["written_pending","書き込みはされたかもしれませんが、記録帳で確かめられていません。記録が残ったかどうかは分かりません。もう一度頼む前に、さっきの記録が残ったか確かめるよう Claude に頼んでください。"],
+    "Z9": ["other","Kairomone の道具が「うまくいかなかった」と答えました。何かが書かれたかどうかは、この文だけでは分かりません。「記録の状態」を見てください。","record"],
+    "Z8": ["fault","この道具はうまくいきませんでした。Claude はこの結果を受け取っています。"],
+    "D0": ["refusal","この呼び出しは許可されませんでした（理由は原文のまま下にあります）。"],
+    "N0": ["other","コンソールからのお知らせです（原文のまま下にあります）。"]
+  };
+  // plain-table:end
+  var PLAIN_LIMIT = 4096;
+  var PLAIN_TAGS = { refusal: '断られました', fault: 'エラー', written_pending: '記録を確かめてください', other: 'お知らせ' };
+  // Never "pending": that class is the held permission box's (.pending), and a tag must not take its place or size.
+  var PLAIN_TAG_CLASS = { refusal: 'refusal', fault: 'fault', written_pending: 'check', other: 'other' };
+  var STATE_WORDS = { absent: '見つかりません', corrupt: '壊れています', unreadable: '読めません', empty: '空です' };
+  var L0_WORDS = { unchanged: '変わっていません', changed: '変わっています', unavailable: '確かめられません' };
+  // The gate's shape for a Kairomone tool (console/gate.rb): mcp__<server>__kairomone_*, read only for the one
+  // server this console runs (state.mcpServer, from child_started).
+  var TOOL_NAME = /^mcp__([A-Za-z0-9_-]{1,64})__(kairomone_[a-z_]+)$/;
+  var SERVER_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+  // Who the page saw deny a request (permission_answered's by), as each refusal row names it; a row that names
+  // someone the page did not see deny is not said (D0 instead).
+  var DENIED_BY = { D1: 'owner', D2: 'console_stop', D3: 'console' };
+  // The statuses at which the console refused before acting: only there is "could not" known.
+  var REFUSED_BEFORE = [400, 404, 405, 409, 413];
+  var PLAIN_RX = PLAIN.map(function (row) {
+    try { return Array.isArray(row) && typeof row[2] === 'string' ? new RegExp(row[2]) : null; } catch (_) { return null; }
+  });
+
   var state = {
-    session: null, lost: false, ended: false, stopping: false, polling: false, after: 0,
-    accepting: false, acceptReason: 'connecting', childExited: false, sending: false,
-    modeKnown: false, modeWord: null, modeSource: null, modeAt: null, modeRequest: null, modeBusy: false,
-    sessionId: null, resumed: false, name: 'Kairomone',
+    session: null, lost: false, ended: false, stopping: false, polling: false, after: 0, received: false,
+    accepting: false, acceptReason: 'connecting', sending: false, turnOpen: false, reachable: true,
+    // The two facts that are never undone, from an event or from any answer in which the console says so.
+    consoleStopped: false, childExited: false,
+    modeKnown: false, modeWord: null, modeSource: null, modeAt: null,
+    // What the events say of mode requests: those opened and not closed, the last close's outcome, and whether a
+    // request has closed unconfirmed since the last report.
+    modeOpen: [], modeClosed: null, closedUnconfirmed: false,
+    // The page's own POST /mode, until it has settled: what was pressed (mode), the number a 202 named and the page
+    // has not read up to (upTo), the sentence of an answer that was no 202 (said), and whether a mode event was read
+    // since the press (passed). Never shown as a wait at the console.
+    modeCall: null, sendWaits: false,
+    sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null,
     statusTimer: null, statusBusy: false, statusAgain: false, statusSeen: false,
     shown: null, listed: '', names: {}, placed: '', prefix: '', vocab: false, factsOf: null, factsAt: '不明',
     leanOn: false, runLive: null, own: {}, turnOf: null, drawings: {},
-    historyOf: null, historyDigest: null, historyAsked: null
+    historyOf: null, historyDigest: null, historyAsked: null,
+    figureKey: null, figureKind: null
   };
   var tools = new Map();
   var pending = new Map();
   // The reply images of each individual, so a drawing read later reaches them.
   var avatars = new Map();
+  // The layered figure's wear images by "slot:item", the look the owner chose, and the wardrobe's controls.
+  var fig = { wear: {}, look: null };
+  var wardrobe = { rows: {}, inputs: {} };
+  var stageSlots = [];
+  var countButtons = [];
 
   function $(id) { return document.getElementById(id); }
   function has(table, key) { return typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key); }
@@ -525,11 +934,82 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     return false;
   }
   function idLine() { return '[Kairomone: ' + (state.shown && ID.test(state.shown) ? state.shown : NONE_SHOWN) + ']'; }
-  function reasonText(reason) { return has(REASONS, reason) ? REASONS[reason] : '会話を受け付けていません（' + show(reason) + '）。'; }
-  function refusal(res) {
+  // The mode request the events show as open, once the console has not said it stopped and the child has not exited.
+  function pendingMode() {
+    return state.consoleStopped || state.childExited || !state.modeOpen.length ? null : state.modeOpen[state.modeOpen.length - 1];
+  }
+  function modeUnsettled() { return !!state.modeCall && !state.modeCall.said; }
+  // Why messages wait for a mode, read from the request events: what an open request waits for; after a confirming
+  // close, the console's next word; before any request closed, the console's first request; otherwise the console
+  // asks for nothing, and the sentence says what the switch can do.
+  function modeReason() {
+    var pending = pendingMode();
+    if (pending) return pending.target === 'auto' ? '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。' : REASONS.mode_unconfirmed;
+    if (state.modeClosed === 'confirmed') return 'コンソールからの次の知らせを待っています。';
+    if (state.modeClosed === null) return REASONS.mode_unconfirmed;
+    if (modeUnsettled()) return 'モードが確かめられるまで、会話は送れません。';
+    if (!state.modeKnown) return 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
+    return state.modeWord === ASKING_WORD ?
+      'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。' :
+      'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
+  }
+  function reasonText(reason) {
+    if (reason === 'mode_unconfirmed') return modeReason();
+    return has(REASONS, reason) ? REASONS[reason] : '会話を受け付けていません（' + show(reason) + '）。';
+  }
+
+  // The row a subject matches first, among the rows of its channels, in table order; null when none
+  // does or the subject is too long to match. The Japanese gets the row's captures, verbatim or
+  // through the page's own word tables.
+  function plainHit(subject, channels) {
+    if (typeof subject !== 'string' || subject.length > PLAIN_LIMIT) return null;
+    for (var i = 0; i < PLAIN.length; i += 1) {
+      var row = PLAIN[i], rx = PLAIN_RX[i];
+      if (!rx || channels.indexOf(row[1]) < 0) continue;
+      var found = rx.exec(subject);
+      if (found) return { id: row[0], cls: row[3], text: plainFill(row[4], found), jump: row[5] };
+    }
+    return null;
+  }
+  function plainFill(template, found) {
+    return String(template).replace(/\{([SWL]?)([1-9])\}/g, function (all, kind, n) {
+      var got = found[Number(n)];
+      if (typeof got !== 'string') return '';
+      if (kind === 'S') return has(STATE_WORDS, got) ? STATE_WORDS[got] : got;
+      if (kind === 'W') return has(WINDOW_WORDS, got) ? WINDOW_WORDS[got] : got;
+      if (kind === 'L') return has(L0_WORDS, got) ? L0_WORDS[got] : got;
+      return got;
+    });
+  }
+  function plainFallback(id) {
+    var line = PLAIN_FALLBACK[id];
+    return { id: id, cls: line[0], text: line[1], jump: line[2] };
+  }
+  // The sentence and its tag, placed before the original, which stays where it was.
+  function plainBlock(hit) {
+    var box = el('div', 'plain');
+    box.appendChild(el('span', 'plain-tag ' + (PLAIN_TAG_CLASS[hit.cls] || 'other'), PLAIN_TAGS[hit.cls] || PLAIN_TAGS.other));
+    box.appendChild(el('p', 'plain-text', hit.text));
+    if (has(JUMP_WORDS, hit.jump)) box.appendChild(jumpButton(hit.jump, JUMP_WORDS[hit.jump], 'jump plain-jump'));
+    return box;
+  }
+  // A subject outside the log: the sentence, then the original after it; unmatched, the original alone.
+  function inlinePlain(value) {
+    var hit = plainHit(value, ['text']);
+    return hit ? hit.text + '（' + value + '）' : value;
+  }
+  // What the console said when it refused (its reason, else its error; never for 403), after the page's
+  // own words: its own reason word in its own words, else the plain sentence with the word after it,
+  // else the word as it came. The lead says "could not" only at a status the console answers before it
+  // acts; at any other (500 and the rest) the request may have taken effect, so the lead says the outcome
+  // is not known.
+  function refusal(lead, unsure, res) {
+    var head = REFUSED_BEFORE.indexOf(res.status) >= 0 ? lead : unsure;
     var data = obj(res.data), why = typeof data.reason === 'string' ? data.reason : data.error;
-    if (typeof why !== 'string' || !why) return '（' + res.status + '）';
-    return '（' + (has(REASONS, why) ? REASONS[why] : why) + '）';
+    if (typeof why !== 'string' || !why) return head + '（' + res.status + '）。';
+    if (has(REASONS, why)) return head + '（' + REASONS[why] + '）。';
+    var hit = plainHit(why, ['reason']);
+    return hit ? head + '。' + hit.text + '（' + why + '）' : head + '（' + why + '）。';
   }
 
   function api(method, path, body, signal) {
@@ -538,14 +1018,39 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var init = { method: method, headers: headers, cache: 'no-store', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' };
     if (method === 'POST') { headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body || {}); }
     if (signal) init.signal = signal;
-    return fetch(path, init).then(function (res) {
-      return res.text().then(function (raw) {
-        var data = null;
-        try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
-        if (res.status === 403) sessionLost();
-        return { status: res.status, ok: res.ok, data: data };
-      });
+    // The one place where an answer enters the page. A closed page is a record: a completion that arrives after the
+    // closing, the 403 that loses the page included, reaches no caller. What the console says of its stop or of the
+    // child's exit in a refusal is taken here, on every route. A throw while taking it reaches the caller as a failure
+    // does, while the page is not closed; one thrown after the handling itself closed the page reaches no caller.
+    return new Promise(function (resolve, reject) {
+      var fail = function (error) { if (!state.lost && !state.ended) reject(error); };
+      fetch(path, init).then(function (res) {
+        return res.text().then(function (raw) {
+          var data = null;
+          try { data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
+          return { status: res.status, ok: res.ok, data: data };
+        });
+      }).then(function (res) {
+        if (state.lost || state.ended) return;
+        try {
+          if (res.status === 403) { sessionLost(); return; }
+          state.received = true;
+          var reason = res.status === 409 ? obj(res.data).reason : null;
+          if (reason === 'stopped' && !state.consoleStopped) { state.consoleStopped = true; refreshControls(); }
+          if (reason === 'child_exited' && !state.childExited) { childGone(); refreshControls(); }
+        } catch (error) { fail(error); return; }
+        resolve(res);
+      }, fail);
     });
+  }
+  // A control call. One the console does not answer in time is aborted, so it ends as any call with no answer does.
+  function control(path, body) {
+    var abort = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = abort ? setTimeout(function () { abort.abort(); }, GIVE_UP_MS) : null;
+    var call = api('POST', path, body, abort && abort.signal);
+    var done = function () { if (timer) clearTimeout(timer); };
+    call.then(done, done);
+    return call;
   }
 
   // The bootstrap leaves the address bar before it is sent, and is sent once.
@@ -566,7 +1071,6 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
 
   function boot() {
     bind();
-    renderMode();
     setConn('idle');
     refreshControls();
     var raw = '';
@@ -581,6 +1085,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       if (got.session) {
         state.session = got.session;
         try { sessionStorage.setItem(STORE_KEY, got.session); } catch (_) { /* this tab keeps it in memory */ }
+        forgetLooks();
       } else if (typeof stored === 'string' && TOKEN.test(stored)) {
         state.session = stored;
       }
@@ -593,17 +1098,41 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   }
 
   function sessionLost() {
-    if (state.lost) return;
     state.lost = true;
     state.session = null;
     try { sessionStorage.removeItem(STORE_KEY); } catch (_) { /* nothing stored */ }
-    showGate('lost');
-    setConn('lost');
+    closePage('lost');
+  }
+  // The closing (ended or lost). The gate says it once for the whole page, and the page takes back what it shows
+  // only because something of its own is still under way: a press not settled, a line that says sending or loading.
+  // What says how a call ended stays.
+  function closePage(key) {
+    state.turnOpen = false;
+    if (modeUnsettled()) state.modeCall = null;
+    if (key === 'ended' || state.sendWaits) setSendMsg('');
+    pending.forEach(function (entry) {
+      if (entry.box.busy && !entry.box.closed) boxMessage(entry.box, '');
+      entry.box.closed = true;
+    });
+    LOADING_SLOTS.forEach(function (id) {
+      var node = $(id);
+      (node.children.length ? Array.prototype.slice.call(node.children) : [node]).forEach(function (line) {
+        if (line.textContent.slice(-LOADING.length) === LOADING) line.textContent = NOT_LOADED;
+      });
+    });
+    setConn(key);
+    var gate = showGate(key, state.received);
+    if (typeof gate.scrollIntoView === 'function') gate.scrollIntoView({ block: 'nearest' });
     refreshControls();
   }
-  function showGate(key) { var node = $('gate'); node.textContent = GATES[key] || GATES.missing; node.hidden = false; }
+  function showGate(key, record) {
+    var node = $('gate');
+    node.textContent = (GATES[key] || GATES.missing) + (record ? GATE_RECORD : '');
+    node.hidden = false;
+    return node;
+  }
   function setConn(key) { var node = $('conn'); node.textContent = CONN[key]; node.className = 'conn ' + key; }
-  function live() { return !!state.session && !state.lost && !state.ended && !state.stopping; }
+  function live() { return !!state.session && !state.lost && !state.ended && !state.stopping && !state.consoleStopped; }
 
   // Long poll from seq 0: every page connection replays the whole session.
   function poll() {
@@ -620,15 +1149,19 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
         var events = obj(res.data).events;
         if (!res.ok || !Array.isArray(events)) throw new Error('events ' + res.status);
         delay = 1000;
+        state.reachable = true;
         if (!state.stopping) setConn('live');
         ingest(events);
         setTimeout(next, events.length ? 0 : 250);
       }).catch(function () {
         if (timer) clearTimeout(timer);
         if (state.lost) { state.polling = false; return; }
-        if (state.stopping || state.acceptReason === 'stopped') { state.polling = false; finishStopped(); return; }
+        if (state.consoleStopped) { state.polling = false; finishStopped(); return; }
         setConn('retry');
+        // Nothing is known of the reply while the console cannot be reached: the strip does not claim one.
+        state.reachable = false;
         setTimeout(next, delay);
+        refreshControls();
         delay = Math.min(delay * 2, 10000);
       });
     }
@@ -647,8 +1180,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       state.after = ev.seq;
       try { dispatch(ev); } catch (_) { addLine('line warn', '表示できなかった出来事があります: ' + oneLine(ev), ev.at); }
     });
-    if (stick) log.scrollTop = log.scrollHeight;
+    // A press answered 202 has settled once the page has read up to the number the answer named.
+    if (state.modeCall && state.modeCall.upTo && state.after >= state.modeCall.upTo) state.modeCall = null;
     refreshControls();
+    if (stick) log.scrollTop = log.scrollHeight;
   }
 
 
@@ -665,8 +1200,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     ['foreign_turn', handleForeignTurn],
     ['turn_end', handleTurnEnd],
     ['mode_mismatch', handleModeMismatch],
+    ['mode_request', handleModeRequest],
+    ['mode_request_closed', handleModeRequestClosed],
     ['child_exited', handleChildExited],
-    ['notice', function (ev) { addLine('notice', show(ev.text), ev.at); }]
+    ['notice', addNotice]
   ]);
   function dispatch(ev) {
     var handler = typeof ev.kind === 'string' ? HANDLERS.get(ev.kind) : undefined;
@@ -686,6 +1223,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     append(li);
     return li;
   }
+  // A notice from the console or Claude Code: the plain sentence, then the notice as it came. A notice consults
+  // only the rows of the console's own notices, so words of Claude Code it quotes never reach another row.
+  function addNotice(ev) {
+    var value = show(ev.text), li = el('li', 'notice');
+    li.appendChild(plainBlock(plainHit(value, ['notice']) || plainFallback('N0')));
+    li.appendChild(el('span', 'text', value));
+    li.appendChild(stamp(ev.at));
+    append(li);
+  }
   function addAlert(title, body, caption, at) {
     var li = el('li', 'alert'), head = el('p', 'alert-title');
     head.appendChild(el('span', '', title));
@@ -695,18 +1241,103 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     if (caption) li.appendChild(el('p', 'caption', caption));
     append(li);
   }
+  // The tool cards of one stretch of work stay together under one closed line
+  // (how many tools, which, and whether one waits or failed). Nothing is left
+  // out: every card is in the group as it was on its own, one click away. A
+  // request waiting for the owner is not here; it has its own box below.
+  var groups = [];
+  function workGroup() {
+    var last = groups[groups.length - 1];
+    if (last && $('log').lastElementChild === last.li) return last;
+    var li = el('li', 'work'), box = el('details', 'work-box'), summary = el('summary');
+    var group = { li: li, label: el('span', 'work-label'), names: el('span', 'work-more'), flags: el('span', 'work-flags'), list: el('ol', 'work-list'), cards: [] };
+    summary.appendChild(group.label);
+    summary.appendChild(group.names);
+    summary.appendChild(group.flags);
+    box.appendChild(summary);
+    box.appendChild(group.list);
+    li.appendChild(box);
+    groups.push(group);
+    append(li);
+    return group;
+  }
+  function toolWord(name) {
+    var m = /(?:^|__)(kairomone_[a-z_]+)$/.exec(name);
+    if (m && has(TOOL_LABELS, m[1])) return TOOL_LABELS[m[1]];
+    return has(BUILTIN_WORDS, name) ? BUILTIN_WORDS[name] : name;
+  }
+  // A reply is being made from the owner's message, or the console's word that a turn is in progress, until the
+  // turn ends, the child exits or the console stops. Why a new message is refused is another question: a mode
+  // switch in the middle of a turn changes that reason and not whether a reply is being made.
+  function turnRunning() { return live() && state.reachable && !state.childExited && state.turnOpen; }
+  // The drawing shown moves while a reply is being made as the individual it shows.
+  function busyNow() { return turnRunning() && state.turnOf !== null && state.turnOf === state.shown; }
+  function renderWork() {
+    var running = turnRunning();
+    groups.forEach(function (group, at) {
+      // The closed line says four things and no more: how many calls, which tools, how many wait for the owner
+      // now, and how many did not end as a plain result. It does not say why one did not: a refusal, an error, a
+      // tool answering success: false (which can follow a write) and a call that got no result all read "open
+      // this", and the card inside says which. What is not known yet (a call in progress, a console that cannot
+      // be reached) is not counted as either.
+      var open = 0, waiting = 0, look = 0, words = [];
+      group.cards.forEach(function (card) {
+        if (card.resolved ? card.refused || card.failed || card.declined : card.refused || card.noResult || state.childExited) look += 1;
+        else if (!card.resolved && card.awaiting && live()) waiting += 1;
+        else if (!card.resolved) open += 1;
+        var word = toolWord(card.name);
+        if (words.indexOf(word) < 0) words.push(word);
+      });
+      var n = group.cards.length, flags = [];
+      if (waiting) flags.push(['awaiting', '確認待ち ' + waiting]);
+      if (look) flags.push(['bad', '要確認 ' + look]);
+      var label = (open && running && at === groups.length - 1 ? '道具を使っています（呼び出し ' : '道具の呼び出し（') + n + ' 回）';
+      var names = words.slice(0, 3).join('・') + (words.length > 3 ? ' ほか' : '') + ' ／ くわしく';
+      // Written only when it changes: the log is announced to assistive technology as it changes.
+      var sig = label + '\n' + names + '\n' + flags.join('\n');
+      if (group.sig === sig) return;
+      group.sig = sig;
+      group.label.textContent = label;
+      group.names.textContent = names;
+      clear(group.flags);
+      flags.forEach(function (flag) { group.flags.appendChild(el('span', 'work-flag ' + flag[0], flag[1])); });
+    });
+    var strip = $('thinking');
+    strip.hidden = !running;
+    if (!running) return;
+    var last = groups[groups.length - 1];
+    var using = last && $('log').lastElementChild === last.li && last.cards.some(function (card) { return !card.resolved && !card.noResult && !card.refused; });
+    var saying = pending.size ? 'あなたの確認を待っています（下の「確認待ち」）' : using ? '道具を使っています' : '考えています';
+    if ($('thinking-text').textContent !== saying) text('thinking-text', saying);
+    var slot = $('thinking-art');
+    if (!slot.firstChild) slot.appendChild(el('img')).alt = '';
+    setImage(slot.firstChild, state.turnOf && has(state.drawings, state.turnOf) ? state.drawings[state.turnOf] : null);
+  }
   function nameOf(id) { return has(state.names, id) ? state.names[id] : id; }
+  // A header that names a Kairomone is written with what the page knows then:
+  // a reload replays the session before the listing is read, so the header
+  // names the ID until the listing arrives, and is written again with the name.
+  // Only with a name: a listing that no longer holds the ID leaves the header
+  // as it was last written, so a named header never goes back to an ID.
+  var headers = [];
+  function nameHeader(node, id, write) {
+    headers.push({ node: node, id: id, write: write });
+    node.textContent = write(nameOf(id));
+  }
+  function renameHeaders() { headers.forEach(function (h) { if (has(state.names, h.id)) h.node.textContent = h.write(state.names[h.id]); }); }
   // An owner message: its first line, when it is the page's ID line, says
   // whom it was sent to and is shown apart; the replies that follow are that
   // individual's, with its drawing beside them.
   function addOwnerMessage(ev) {
+    state.turnOpen = true;
     var li = el('li', 'msg owner'), head = el('p', 'who'), body = show(ev.text), line = ID_LINE.exec(body);
     head.appendChild(el('span', '', 'あなた'));
     head.appendChild(stamp(ev.at));
     li.appendChild(head);
     if (line) {
       state.turnOf = line[1] === NONE_SHOWN ? null : line[1];
-      li.appendChild(el('p', 'to', state.turnOf ? '宛先: ' + nameOf(state.turnOf) + '（' + state.turnOf + '）' : '宛先: 表示している Kairomone なし'));
+      var to = li.appendChild(el('p', 'to', '宛先: 表示している Kairomone なし')), sentTo = state.turnOf;
+      if (sentTo) nameHeader(to, sentTo, function (name) { return '宛先: ' + name + '（' + sentTo + '）'; });
       body = body.slice(line[0].length);
     } else {
       state.turnOf = null;
@@ -723,7 +1354,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       avatars.get(id).push(img);
       if (has(state.drawings, id)) setImage(img, state.drawings[id]);
     }
-    head.appendChild(el('span', '', (id ? nameOf(id) : '相棒') + '（Claude Code）'));
+    var from = head.appendChild(el('span', '', '相棒（Claude Code）'));
+    if (id) nameHeader(from, id, function (name) { return name + '（Claude Code）'; });
     head.appendChild(stamp(ev.at));
     bubble.appendChild(head);
     bubble.appendChild(el('p', 'body', show(ev.text)));
@@ -739,19 +1371,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   }
 
   function handleChildStarted(ev) {
-    state.childExited = false;
-    state.modeKnown = false; state.modeWord = null; state.modeSource = null; state.modeAt = null;
-    state.modeRequest = null; setModeNote('');
+    state.turnOpen = false;
     state.sessionId = str(ev.session_id) || null;
     state.resumed = ev.resumed === true;
+    // The one MCP server the child runs (.mcp.json); a Kairomone tool of any other name is never read.
+    state.mcpServer = typeof ev.mcp_server === 'string' && SERVER_NAME.test(ev.mcp_server) ? ev.mcp_server : null;
     var node = $('session-info');
-    node.hidden = !state.sessionId && !state.resumed;
+    node.hidden = false;
     node.className = 'pill' + (state.resumed ? ' resumed' : '');
     node.textContent = (state.resumed ? '再開 · ' : '') + 'セッション ID: ' + (state.sessionId || '不明');
     addLine('line', state.resumed ?
       'Claude Code を再開しました（セッション ID: ' + (state.sessionId || '不明') + '）。それまでの会話は Claude の文脈に残っていますが、この画面には表示されません。' :
       'Claude Code を起動しました。', ev.at);
-    renderMode();
     scheduleStatus(500);
   }
 
@@ -761,19 +1392,37 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var word = typeof ev.word === 'string' ? ev.word : show(ev.word);
     var changed = !state.modeKnown || state.modeWord !== word;
     state.modeKnown = true;
+    state.closedUnconfirmed = false;
     state.modeWord = word;
     state.modeSource = ev.source;
     state.modeAt = ev.at;
-    if (state.modeRequest && (ev.source === 'echo' || word === (state.modeRequest === 'auto' ? 'auto' : ASKING_WORD))) {
-      state.modeRequest = null;
-      setModeNote('');
-    }
+    modeMoved();
     if (changed) addLine('line ' + (word === ASKING_WORD ? 'asking' : 'not-asking'), 'モード: ' + modeLabel(word) + ' — ' + sourceLabel(ev.source), ev.at);
-    renderMode();
+  }
+  // The console opened a mode request, and closed it saying how: only these two move what the page shows as awaited.
+  function handleModeRequest(ev) {
+    state.modeOpen.push({ request: ev.request, target: ev.target, by: ev.by });
+    modeMoved();
+  }
+  function handleModeRequestClosed(ev) {
+    state.modeOpen = state.modeOpen.filter(function (open) { return open.request !== ev.request; });
+    state.modeClosed = show(ev.outcome);
+    if (ev.outcome === 'unconfirmed') state.closedUnconfirmed = true;
+    modeMoved();
+  }
+  // What the events say outranks what an answer said: the sentence of an own call's answer goes once a mode event
+  // is read, and one whose answer is still to come will leave none.
+  function modeMoved() {
+    if (!state.modeCall) return;
+    if (state.modeCall.said) state.modeCall = null;
+    else state.modeCall.passed = true;
   }
   function sourceLabel(source) { return has(MODE_SOURCES, source) ? MODE_SOURCES[source] : '報告: ' + show(source); }
   function renderMode() {
     var badge = $('mode-badge');
+    // From a request that closed unconfirmed until the next report, and only beside a reported mode: with none
+    // reported, 「この報告」 would point at a report that does not exist (N12 in the log says the switch was not confirmed).
+    var doubt = state.closedUnconfirmed ? 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。' : '';
     if (!state.modeKnown) {
       badge.className = 'mode-badge unknown';
       badge.textContent = 'モード: 不明';
@@ -781,16 +1430,33 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     } else {
       badge.className = 'mode-badge ' + (state.modeWord === ASKING_WORD ? 'asking' : 'not-asking');
       badge.textContent = modeLabel(state.modeWord);
-      text('mode-detail', 'Claude Code の最新の報告: 「' + state.modeWord + '」（' + sourceLabel(state.modeSource) + (typeof state.modeAt === 'string' ? '、' + clock(state.modeAt) : '') + '）');
+      text('mode-detail', 'Claude Code の最新の報告: 「' + state.modeWord + '」（' + sourceLabel(state.modeSource) + (typeof state.modeAt === 'string' ? '、' + clock(state.modeAt) : '') + '）' +
+        (doubt ? '。' + doubt : ''));
     }
-    $('auto-switch').checked = state.modeRequest ? state.modeRequest === 'auto' : (state.modeKnown && state.modeWord !== ASKING_WORD);
+    // The switch stands as the owner pressed it until that call has settled; then at the owner's open request, else
+    // at the last reported mode.
+    var pending = pendingMode(), call = state.modeCall;
+    $('auto-switch').checked = modeUnsettled() ? call.mode === 'auto' :
+      pending && pending.by === 'owner' ? pending.target === 'auto' : (state.modeKnown && state.modeWord !== ASKING_WORD);
+    var note = '';
+    if (state.consoleStopped) note = '';
+    else if (pending) note = pending.by === 'owner' ? MODE_ACCEPTED : 'コンソールが「確認あり」への切り替えを頼んでいます。';
+    else if (call && call.said) note = call.said;
+    else if (call && call.upTo) note = MODE_ACCEPTED;
+    else if (call) note = call.mode === 'auto' ? '確認なし（auto）への切り替えを送っています…' : '確認ありへの切り替えを送っています…';
+    var node = $('mode-note');
+    if (node.textContent !== note) node.textContent = note;
+    node.hidden = !note;
   }
-  function setModeNote(value) { var node = $('mode-note'); node.textContent = value; node.hidden = !value; }
 
   function handleAccepting(ev) {
     var was = state.accepting;
     state.accepting = ev.value === true;
     state.acceptReason = state.accepting ? null : (typeof ev.reason === 'string' && ev.reason ? ev.reason : show(ev.reason));
+    // 'stopped' is the console's own stop (a child that exited is 'child_exited'), so it says the console has stopped.
+    if (state.acceptReason === 'stopped') state.consoleStopped = true;
+    if (state.accepting || state.acceptReason === 'stopped' || state.acceptReason === 'child_exited') state.turnOpen = false;
+    else if (state.acceptReason === 'turn_in_progress') state.turnOpen = true;
     if (state.accepting && !was) setSendMsg('');
   }
 
@@ -801,7 +1467,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var li = el('li', 'tool'), head = el('div', 'tool-head');
     card = { li: li, name: name, badge: el('span', 'badge proposed', '提案'), title: el('span', 'tool-name', toolTitle(name)),
              note: el('p', 'tool-note'), input: el('div', 'tool-input'), result: el('div', 'tool-result'),
-             resolved: false, awaiting: false, answer: '', noResult: false };
+             resolved: false, awaiting: false, answer: '', noResult: false, refused: false, failed: false, declined: false,
+             deniedBy: null, byPage: false };
     head.appendChild(card.badge);
     head.appendChild(card.title);
     head.appendChild(stamp(at));
@@ -812,7 +1479,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     li.appendChild(card.input);
     li.appendChild(card.result);
     tools.set(id, card);
-    append(li);
+    var group = workGroup();
+    group.cards.push(card);
+    group.list.appendChild(li);
     return card;
   }
   function setBadge(card, cls, value) { card.badge.className = 'badge ' + cls; card.badge.textContent = value; }
@@ -855,12 +1524,22 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     else note += 'この依頼には lease_seconds の指定がないため、リースは道具の既定の ' + duration(DEFAULT_LEASE_SECONDS) + 'です（Kairomone の決まりでは 900 秒を指定します）。';
     return note + 'リースは延長されないので、そのあいだに続く取得（curl など）の確認にすぐ答える必要があります。';
   }
+  // What a request asks, in plain words. It names the tool and never the
+  // outcome: what will run is the input shown under it, as before.
+  function plainAsk(name, ev) {
+    var m = /(?:^|__)(kairomone_[a-z_]+)$/.exec(name);
+    if (isGrowthClaim(ev)) return '相棒が、学習を 1 回始めようとしています。';
+    if (m && has(TOOL_LABELS, m[1])) return '相棒が、Kairomone の道具「' + TOOL_LABELS[m[1]] + '」を使おうとしています。';
+    if (name === 'Bash') return '相棒が、次のコマンドを実行しようとしています。';
+    return '相棒が、道具「' + name + '」を使おうとしています。';
+  }
   function requestCard(ev, id) {
     var root = el('article', 'request'), top = el('div', 'request-top'), name = str(ev.tool_name, '（名前なし）');
     top.appendChild(el('span', 'badge awaiting', '確認待ち'));
     top.appendChild(el('strong', 'tool-name', name));
     top.appendChild(stamp(ev.at));
     root.appendChild(top);
+    root.appendChild(el('p', 'request-plain', plainAsk(name, ev)));
     if (str(ev.display_name) && ev.display_name !== ev.tool_name) root.appendChild(el('p', 'caption', '表示名: ' + ev.display_name));
     if (str(ev.description)) root.appendChild(el('p', 'request-desc', ev.description));
     if (isGrowthClaim(ev)) root.appendChild(el('p', 'claim-note', claimNote(ev.input)));
@@ -875,13 +1554,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     box.deny.setAttribute('aria-label', '拒否する: ' + name);
     box.allow.addEventListener('click', function (event) { press(event, id, 'allow', box); });
     box.deny.addEventListener('click', function (event) { press(event, id, 'deny', box); });
-    actions.appendChild(box.allow);
-    actions.appendChild(box.deny);
-    root.appendChild(actions);
     box.msg.setAttribute('role', 'status');
     box.msg.hidden = true;
-    root.appendChild(box.msg);
+    // What became of an answer is said in the row itself, above the buttons, so it is in view when they are.
+    actions.appendChild(box.msg);
+    actions.appendChild(box.allow);
+    actions.appendChild(box.deny);
     root.appendChild(el('p', 'request-id', '依頼 ID: ' + id));
+    // Last in the card: the row the page keeps in view (see .actions).
+    root.appendChild(actions);
     setTimeout(function () { enableBox(box); }, ARM_MS + 20);
     return box;
   }
@@ -917,17 +1598,20 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     box.busy = true;
     enableBox(box);
     boxMessage(box, decision === 'allow' ? '許可を送っています…' : '拒否を送っています…');
+    // A box that closed while its answer was in flight is not written to by that answer.
     api('POST', '/permission/' + encodeURIComponent(id), { decision: decision }).then(function (res) {
+      if (box.closed) return;
       box.busy = false;
       if (res.status === 200) { box.closed = true; boxMessage(box, (decision === 'allow' ? '許可' : '拒否') + 'を送りました。反映を待っています。'); }
       else if (res.status === 404) { box.closed = true; boxMessage(box, 'この依頼はもう待っていません。'); }
       else if (res.status === 409 && obj(res.data).error === 'not_allowable') { box.noAllow = true; boxMessage(box, 'この依頼は表示どおりの入力で許可できません。拒否を選べます。'); }
       else if (res.status === 409) { box.closed = true; boxMessage(box, 'この依頼にはすでに答えがあります。'); }
-      else if (res.status !== 403) boxMessage(box, '送れませんでした（' + res.status + '）。もう一度試せます。');
+      else boxMessage(box, '送れませんでした（' + res.status + '）。もう一度試せます。');
       enableBox(box);
     }, function () {
+      if (box.closed) return;
       box.busy = false;
-      boxMessage(box, 'コンソールに届きませんでした。もう一度試せます。');
+      boxMessage(box, 'コンソールから返事がありませんでした。答えが届いたかどうかは分かりません。届いていれば、この依頼はまもなく閉じます。閉じなければ、もう一度押せます。');
       enableBox(box);
     });
   }
@@ -937,9 +1621,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       '（' + (ev.by === 'owner' ? 'あなたの答え' : ev.by === 'console_stop' ? 'コンソールの停止による' : show(ev.by)) + '）';
     if (!entry) { addLine('line', '依頼 ' + id + ' への答え: ' + what, ev.at); return; }
     pending.delete(id);
+    entry.box.closed = true;
     if (entry.box.root.parentNode) entry.box.root.parentNode.removeChild(entry.box.root);
     entry.card.awaiting = false;
     entry.card.answer = what;
+    // A refusal is the card's outcome whether or not Claude Code sends a result after it; who denied it is
+    // kept for the card's plain sentence (toolPlain).
+    if (ev.decision === 'deny') { entry.card.refused = true; entry.card.deniedBy = str(ev.by) || null; }
     if (!entry.card.resolved) setBadge(entry.card, 'proposed', '提案');
     renderNote(entry.card);
   }
@@ -951,12 +1639,50 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     }
     return content === undefined || content === null ? '（内容なし）' : json(content);
   }
+  function saysNo(body) {
+    try { return obj(JSON.parse(body)).success === false; } catch (_) { return false; }
+  }
+  // The plain sentence a tool card gets, if any. A refusal reads only the refusal rows, and a row that
+  // names who denied it is said only when the page saw that one deny this card and the result says the
+  // page's answer decided it; a failure gets one fixed line whatever its output says; a Kairomone tool's
+  // own success: false is read only for a tool of the one server this console runs, by a name the gate
+  // admits, and a body that is one JSON object. Its flags decide a write that may not be on the ledger
+  // before its text does.
+  function toolPlain(card, body) {
+    if (card.refused) {
+      var refused = plainHit(body, ['refused']);
+      if (refused && has(DENIED_BY, refused.id) && !(card.byPage && card.deniedBy === DENIED_BY[refused.id])) refused = null;
+      return refused || plainFallback('D0');
+    }
+    if (card.failed) return plainFallback('Z8');
+    if (!card.declined) return null;
+    var named = TOOL_NAME.exec(card.name);
+    if (!named || state.mcpServer === null || named[1] !== state.mcpServer || !has(TOOL_LABELS, named[2])) return null;
+    var said;
+    try { said = JSON.parse(body); } catch (_) { return null; }
+    if (!said || typeof said !== 'object' || Array.isArray(said) || said.success !== false) return null;
+    var written = said.pending === true || (said.data_written === true && said.recorded_on_chain === false);
+    var error = typeof said.error === 'string' ? said.error : null;
+    if (error === null && !written) return null;
+    var hit = error === null ? null : plainHit(error, ['text', 'tool']);
+    if (written) return hit && /^P\d+$/.test(hit.id) ? hit : plainFallback('P0');
+    return hit || plainFallback('Z9');
+  }
   function handleToolResult(ev) {
     var card = tools.get(str(ev.tool_use_id)) || toolCard(str(ev.tool_use_id) || 'result:' + ev.seq, '（対応する提案が見当たらない結果）', ev.at);
     var decision = ev.decision, source = ev.decision_source, failed = ev.is_error === true;
+    var body = resultText(ev.content);
     card.resolved = true;
-    if (decision === 'reject' || decision === 'deny') setBadge(card, 'bad', '拒否');
-    else if (failed) setBadge(card, 'bad', 'エラー');
+    card.byPage = ev.decided_by_page === true;
+    // A refusal already answered on the page stays one, whatever the result says of the decision.
+    card.refused = card.refused || decision === 'reject' || decision === 'deny';
+    card.failed = !card.refused && failed;
+    // A Kairomone tool answers a refusal and a fault alike in the ordinary way, with success: false in its
+    // text, sometimes after a write: the page marks the card for a look and leaves the reason to the text.
+    card.declined = !card.refused && !card.failed && /(^|__)kairomone_/.test(card.name) && saysNo(body);
+    if (card.refused) setBadge(card, 'bad', '拒否');
+    else if (card.failed) setBadge(card, 'bad', 'エラー');
+    else if (card.declined) setBadge(card, 'bad', '要確認');
     else setBadge(card, 'good', '結果');
     renderNote(card);
     var view = card.result, line = el('p', 'decision');
@@ -965,7 +1691,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     line.appendChild(el('span', '', '出所: ' + (source === undefined || source === null ? '記録なし' : show(source)) + (has(DECISION_SOURCES, source) ? '（' + DECISION_SOURCES[source] + '）' : '')));
     view.appendChild(line);
     view.appendChild(ev.decided_by_page === true ? el('p', 'by-page', 'この画面での答えです。') : el('p', 'not-by-page', 'この画面の判断ではありません。'));
-    var body = resultText(ev.content), title = failed ? 'エラーの内容' : '結果';
+    var hit = toolPlain(card, body);
+    if (hit) view.appendChild(plainBlock(hit));
+    var title = failed ? 'エラーの内容' : '結果';
     if (body.length > 1200 || body.split('\n').length > 24) {
       var details = el('details');
       details.appendChild(el('summary', '', title + '（' + body.length + ' 文字）'));
@@ -988,9 +1716,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       'コンソールが確認したモード: ' + show(ev.expected) + '\nClaude Code が報告したモード: ' + show(ev.reported), null, ev.at);
   }
   function handleTurnEnd(ev) {
+    state.turnOpen = false;
     var li = el('li', 'turn-end' + (ev.is_error === true ? ' bad' : ''));
-    var label = '応答の終わり';
-    if (str(ev.subtype) && ev.subtype !== 'success') label += '（' + ev.subtype + '）';
+    var label = '応答の終わり', subtype = str(ev.subtype);
+    if (subtype && subtype !== 'success') {
+      var hit = plainHit(subtype, ['turn']);
+      label += hit ? ': ' + hit.text + '（' + subtype + '）' : '（' + subtype + '）';
+    }
     if (ev.is_error === true) label += ' · エラー';
     li.appendChild(el('span', '', label));
     li.appendChild(stamp(ev.at));
@@ -1001,9 +1733,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     scheduleStatus(500);
   }
   function handleChildExited(ev) {
-    state.childExited = true;
+    childGone();
     if (ev.status === 0) addLine('line', 'Claude Code が終了しました（終了の状態: 0）。', ev.at);
-    else addAlert('Claude Code が終了しました。', null, '終了の状態: ' + show(ev.status), ev.at);
+    else {
+      var said = show(ev.status), hit = typeof ev.status === 'string' ? plainHit(ev.status, ['exit']) : null;
+      addAlert('Claude Code が終了しました。', null, hit ? hit.text + '（終了の状態: ' + said + '）' : '終了の状態: ' + said, ev.at);
+    }
+  }
+  // The child's exit, however the page came to know it: from its event, or from a refusal that says so.
+  function childGone() {
+    state.childExited = true;
+    state.turnOpen = false;
     pending.forEach(function (entry) {
       if (!entry.box.closed) { entry.box.closed = true; boxMessage(entry.box, 'Claude Code は終了しています。'); }
     });
@@ -1012,12 +1752,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   // The box opens only once the Kairomone shown is known (its first status
   // answer, read or not), so every message's ID line names what the page shows.
   function refreshControls() {
-    var on = live(), open = on && !state.childExited && state.accepting && state.statusSeen;
+    renderMode();
+    var on = live(), waits = pendingMode(), open = on && !state.childExited && state.accepting && state.statusSeen && !waits;
     $('message').disabled = !open;
     $('send').disabled = !open || state.sending;
     $('interrupt').disabled = !on || state.childExited;
     $('stop').disabled = !on;
-    $('auto-switch').disabled = !on || state.childExited || !state.modeKnown || state.modeBusy;
+    $('auto-switch').disabled = !on || state.childExited || !state.modeKnown || !!waits || modeUnsettled();
     $('status-refresh').disabled = !state.session || state.lost || state.ended;
     document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });
     document.querySelectorAll('button.place').forEach(function (button) { button.disabled = !open; });
@@ -1033,16 +1774,26 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     else if (!state.session) reason = REASONS.connecting;
     else if (state.ended) reason = REASONS.stopped;
     else if (state.childExited) reason = REASONS.child_exited;
+    else if (state.consoleStopped) reason = REASONS.stopped;
+    else if (!state.accepting && state.acceptReason === 'memory_cap') reason = REASONS.memory_cap;
+    // What the request events say outranks an older accepting: a poll can end inside a change of the session.
+    else if (waits) reason = modeReason();
     else if (!state.accepting) reason = reasonText(state.acceptReason);
     else if (!state.statusSeen) reason = REASONS.loading_shown;
     text('reason', reason);
     $('reason').hidden = !reason;
     pending.forEach(function (entry) { enableBox(entry.box); });
     $('pending').hidden = pending.size === 0;
+    $('app').className = pending.size ? 'app asking' : 'app';
+    $('art').className = busyNow() ? 'creature busy' : 'creature';
+    $('figure').className = figureClass();
+    renderWork();
     text('pending-count', pending.size ? '（' + pending.size + ' 件）' : '');
-    document.title = (pending.size ? '（確認待ち ' + pending.size + '）' : '') + state.name + ' · Kairomone コンソール';
+    document.title = (state.ended ? '（停止しました）' : state.lost ? '（接続は無効）' : pending.size ? '（確認待ち ' + pending.size + '）' : '') +
+      state.name + ' · Kairomone コンソール';
   }
-  function setSendMsg(value) { var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
+  // waits: the sentence says a call of the page's is under way, so a closing that will never show its outcome takes it back.
+  function setSendMsg(value, waits) { state.sendWaits = !!waits; var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
   function renderSendTo() {
     text('send-to', state.shown ? '送る会話の先頭に「' + idLine() + '」の 1 行が付き、' + state.name + '（' + state.shown + '）への会話になります。' :
       '送る会話の先頭に「' + idLine() + '」の 1 行が付きます（表示している Kairomone はいません）。');
@@ -1061,45 +1812,55 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     api('POST', '/message', { text: message }).then(function (res) {
       state.sending = false;
       if (res.status === 202) { if (box.value === value) box.value = ''; }
-      else if (res.status === 409) setSendMsg('送れませんでした: ' + reasonText(obj(res.data).reason));
+      else if (res.status === 409) setSendMsg('送れませんでした: ' + sendRefusal(obj(res.data).reason));
       else if (res.status === 413) setSendMsg('大きすぎて送れません。');
-      else if (res.status !== 403) setSendMsg('送れませんでした（' + res.status + '）。');
+      // A status the console answers before it acts is a refusal; at any other the message may have been taken.
+      else if (res.status !== 403) setSendMsg(REFUSED_BEFORE.indexOf(res.status) >= 0 ? '送れませんでした（' + res.status + '）。' :
+        '会話が届いたかどうか分かりません（' + res.status + '）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
       refreshControls();
     }, function () {
       state.sending = false;
-      setSendMsg('コンソールに届きませんでした。もう一度試せます。');
+      setSendMsg('コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
       refreshControls();
     });
   }
+  // A refused send's reason: the page's own words for its own word, else the plain sentence with the word.
+  function sendRefusal(reason) {
+    var hit = typeof reason === 'string' && !has(REASONS, reason) ? plainHit(reason, ['reason']) : null;
+    return hit ? hit.text + '（' + reason + '）' : reasonText(reason);
+  }
   function interrupt() {
     if (!live()) return;
-    api('POST', '/interrupt', {}).then(function (res) {
-      if (res.status === 202) setSendMsg('中断を送りました。');
-      else if (res.status !== 403) setSendMsg('中断できませんでした' + refusal(res) + '。');
-    }, function () { setSendMsg('コンソールに届きませんでした。'); });
+    control('/interrupt', {}).then(function (res) {
+      var why = obj(res.data).reason;
+      if (res.status === 202) setSendMsg('中断を受け付けました。');
+      else if (res.status === 409 && has(INTERRUPT_REFUSED, why)) setSendMsg('中断できませんでした（' + INTERRUPT_REFUSED[why] + '）。');
+      else setSendMsg(refusal('中断できませんでした', '中断の頼みがどうなったか分かりません', res));
+    }, function () { setSendMsg('コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'); });
   }
   function stop() {
     if (!live() || !window.confirm(STOP_CONFIRM)) return;
     state.stopping = true;
-    setSendMsg('停止を送っています…');
+    setSendMsg('停止を送っています…', true);
     refreshControls();
-    api('POST', '/stop', {}).then(function (res) {
-      if (res.status === 202) { setSendMsg('停止を送りました。コンソールが終わるのを待っています…'); return; }
-      if (res.status === 403) return;
+    control('/stop', {}).then(function (res) {
+      // 202 says the session is stopped, by this call or already: the console's word that it stopped.
+      if (res.status === 202) { state.consoleStopped = true; setSendMsg('停止を送りました。コンソールが終わるのを待っています…', true); refreshControls(); return; }
       state.stopping = false;
-      setSendMsg('停止できませんでした' + refusal(res) + '。');
+      setSendMsg(refusal('停止できませんでした', '停止の頼みがどうなったか分かりません', res));
       refreshControls();
-    }, function () { finishStopped(); });
+    }, function () {
+      // No answer: the console may or may not have taken the stop, so the page does not end here; it says so,
+      // and Stop stays available. The page ends when the console has said it stopped and can no longer be reached.
+      state.stopping = false;
+      setSendMsg('停止の頼みに返事がありませんでした。コンソールが止まったかどうかは分かりません。上の接続の表示を確かめてください。');
+      refreshControls();
+    });
   }
   function finishStopped() {
-    if (state.ended) return;
     state.ended = true;
     state.stopping = false;
-    pending.forEach(function (entry) { entry.box.closed = true; });
-    setConn('ended');
-    showGate('ended');
-    setSendMsg('');
-    refreshControls();
+    closePage('ended');
   }
 
   function toggleMode() {
@@ -1110,28 +1871,21 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       requestMode('ask');
     }
   }
-  // The badge never changes here: only the CLI's report, as a mode event, moves it.
+  // Nothing the page shows as awaited changes here: only the console's events open and close a mode request. The
+  // call is the page's own until it has settled: answered 202 and read up to the number the answer names (at once
+  // when that number is read already or cannot be used), or answered otherwise, or not at all.
   function requestMode(mode) {
-    state.modeRequest = mode;
-    state.modeBusy = true;
-    setModeNote(mode === 'auto' ? '確認なし（auto）への切り替えを送っています…' : '確認ありへの切り替えを送っています…');
-    renderMode();
+    var call = state.modeCall = { mode: mode, upTo: 0, said: '', passed: false };
     refreshControls();
-    api('POST', '/mode', { mode: mode }).then(function (res) {
-      state.modeBusy = false;
-      if (res.status === 202) {
-        if (state.modeRequest === mode) setModeNote('切り替えを送りました。表示は Claude Code の報告で変わります。');
-      } else {
-        state.modeRequest = null;
-        setModeNote(res.status === 403 ? '' : '切り替えられませんでした' + refusal(res) + '。');
-      }
-      renderMode();
+    control('/mode', { mode: mode }).then(function (res) {
+      var seq = obj(res.data).seq;
+      if (res.status === 202) call.upTo = Number.isSafeInteger(seq) && seq > state.after ? seq : 0;
+      else if (!call.passed) call.said = refusal('切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', res);
+      if (state.modeCall === call && !call.upTo && !call.said) state.modeCall = null;
       refreshControls();
     }, function () {
-      state.modeBusy = false;
-      state.modeRequest = null;
-      setModeNote('コンソールに届きませんでした。');
-      renderMode();
+      if (!call.passed) call.said = 'コンソールから返事がありませんでした。切り替えが届いたかどうかは分かりません。モードの表示が変わるか確かめてください。';
+      else if (state.modeCall === call) state.modeCall = null;
       refreshControls();
     });
   }
@@ -1204,6 +1958,255 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     placeKey('skillDraft', { title: entry.title, entry: entry.id, hash: entry.sha256 });
   }
 
+  // Moves the page to one place in the fixed table, and nowhere else. Scrolling is instant when the
+  // owner asks for less motion. The text box is brought above any held request but not focused: focus
+  // would raise a phone's keyboard. Other places take focus on their heading.
+  function jump(key) {
+    if (!has(JUMP_TARGETS, key)) return;
+    var target = $(JUMP_TARGETS[key]);
+    if (!target) return;
+    var calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: key === 'convo' ? 'end' : 'start', behavior: calm ? 'auto' : 'smooth' });
+    if (!has(JUMP_FOCUS, key)) return;
+    var heading = $(JUMP_FOCUS[key]);
+    if (heading && typeof heading.focus === 'function') heading.focus({ preventScroll: true });
+  }
+  function jumpButton(key, label, cls) {
+    var button = el('button', cls, label);
+    button.type = 'button';
+    button.setAttribute('data-jump', key);
+    button.addEventListener('click', function () { jump(key); });
+    return button;
+  }
+  // The 案 button carries the number of decisions waiting, when it is known and above zero; "以上" when the
+  // server sent only the newest drawings and said more wait.
+  function setWaitCount(n, more) {
+    countButtons.forEach(function (button) { button.textContent = n > 0 ? '案 ' + n + (more ? ' 以上' : '') : '案'; });
+  }
+  function hideWaitNote() {
+    var note = $('wait-note');
+    note.textContent = '';
+    note.hidden = true;
+    setWaitCount(0);
+  }
+
+  // The stepper: the stage now, those before it, and the one after it. Nothing is marked for a stage the
+  // page does not know.
+  function buildStages() {
+    var node = $('st-stages'), found = Array.prototype.slice.call(node.querySelectorAll('li.stage'));
+    if (found.length !== STAGES.length) {
+      clear(node);
+      found = STAGES.map(function (stage) {
+        var li = el('li', 'stage');
+        li.setAttribute('data-stage', stage[0]);
+        li.appendChild(el('span', 'stage-word', stage[1]));
+        node.appendChild(li);
+        return li;
+      });
+    }
+    stageSlots = found.map(function (li) { return { li: li, label: null }; });
+  }
+  function renderStages(id) {
+    var at = -1;
+    STAGES.forEach(function (stage, i) { if (stage[0] === id) at = i; });
+    stageSlots.forEach(function (slot, i) {
+      var mark = at < 0 ? '' : i < at ? ' past' : i === at ? ' now' : i === at + 1 ? ' next' : '';
+      slot.li.className = 'stage' + mark;
+      slot.li.setAttribute('aria-current', i === at ? 'step' : 'false');
+      if (slot.label && slot.label.parentNode) slot.label.parentNode.removeChild(slot.label);
+      slot.label = mark === ' next' ? slot.li.appendChild(el('span', 'stage-next', 'つぎ')) : null;
+    });
+  }
+
+  // The layered starter (decision 甲). The block is taken only whole: a known kind word, three to eight
+  // layers of known roles and groups, wear of known slots and items, and every image taking its source
+  // through setImage. Otherwise the flat image stays.
+  function layerBlock(block) {
+    var b = obj(block);
+    if (typeof b.kind !== 'string' || !LAYER_KIND.test(b.kind)) return null;
+    if (!Array.isArray(b.stack) || b.stack.length < 3 || b.stack.length > 8) return null;
+    var stack = [];
+    for (var i = 0; i < b.stack.length; i += 1) {
+      var item = obj(b.stack[i]);
+      if (!has(LAYER_ROLES, item.role) || !has(LAYER_GROUPS, item.group) || typeof item.data_uri !== 'string') return null;
+      stack.push({ group: item.group, uri: item.data_uri });
+    }
+    var wear = [];
+    if (b.wear !== undefined && b.wear !== null) {
+      if (typeof b.wear !== 'object' || Array.isArray(b.wear)) return null;
+      var slots = Object.keys(b.wear);
+      for (var s = 0; s < slots.length; s += 1) {
+        var slot = slots[s], items = b.wear[slot];
+        if (!has(WEAR, slot) || !items || typeof items !== 'object' || Array.isArray(items)) return null;
+        var names = Object.keys(items);
+        for (var n = 0; n < names.length; n += 1) {
+          if (WEAR[slot].indexOf(names[n]) < 0 || typeof items[names[n]] !== 'string') return null;
+        }
+      }
+      // Neck items first, then head items: later images lie on top.
+      Object.keys(WEAR).forEach(function (slot) {
+        WEAR[slot].forEach(function (name) {
+          var items = obj(b.wear[slot]);
+          if (has(items, name)) wear.push({ key: slot + ':' + name, uri: items[name] });
+        });
+      });
+    }
+    return { kind: b.kind, stack: stack, wear: wear };
+  }
+  // Every image is made off the page first; one that does not take its source leaves the figure as it was.
+  function buildFigure(block) {
+    var ok = true;
+    function image(uri, cls) {
+      var img = el('img', cls);
+      img.alt = '';
+      if (!setImage(img, uri)) ok = false;
+      return img;
+    }
+    var layers = block.stack.map(function (item) { return { group: item.group, img: image(item.uri, 'layer') }; });
+    var wear = {};
+    block.wear.forEach(function (item) { wear[item.key] = image(item.uri, 'wear'); });
+    if (!ok) return false;
+    var node = $('figure');
+    clear(node);
+    layers.forEach(function (layer) { if (layer.group === 'still') node.appendChild(layer.img); });
+    var sway = node.appendChild(el('div', 'sway')), run = null;
+    layers.forEach(function (layer) {
+      if (layer.group === 'still') return;
+      if (layer.group === 'wiggle') {
+        if (!run) run = sway.appendChild(el('div', 'wiggle'));
+        run.appendChild(layer.img);
+      } else {
+        run = null;
+        sway.appendChild(layer.img);
+      }
+    });
+    block.wear.forEach(function (item) { sway.appendChild(wear[item.key]); });
+    fig.wear = wear;
+    return true;
+  }
+  function figureClass() { return state.figureKind ? 'figure k-' + state.figureKind + (busyNow() ? ' busy' : '') : 'figure'; }
+  function dropFigure() {
+    var node = $('figure');
+    clear(node);
+    node.hidden = true;
+    node.className = 'figure';
+    state.figureKey = null;
+    state.figureKind = null;
+    fig.wear = {};
+    fig.look = null;
+    $('wardrobe').hidden = true;
+    text('wear-now', '');
+  }
+  // => whether the layered figure is shown in place of the flat image.
+  function renderFigure(art, label) {
+    var block = art.shown === 'starter' && state.shown ? layerBlock(art.layers) : null;
+    if (!block) { dropFigure(); return false; }
+    var key = [state.shown].concat(block.stack.map(function (item) { return item.group + ' ' + item.uri; }),
+      block.wear.map(function (item) { return item.key + ' ' + item.uri; })).join('\n');
+    if (key !== state.figureKey) {
+      dropFigure();
+      if (!buildFigure(block)) return false;
+      state.figureKey = key;
+      state.figureKind = block.kind;
+      fig.look = readLook(state.shown);
+      buildWardrobe();
+    }
+    var node = $('figure');
+    node.className = figureClass();
+    node.setAttribute('aria-label', label);
+    node.hidden = false;
+    $('art').hidden = true;
+    $('wardrobe').hidden = !Object.keys(fig.wear).length;
+    applyLook();
+    return true;
+  }
+
+  // The wardrobe: kept in this tab only, per listing ID, and read strictly.
+  function defaultLook() { return { head: 'none', neck: 'none', tint: 'moss' }; }
+  function offered(slot, value) { return value === 'none' || (has(WEAR, slot) && WEAR[slot].indexOf(value) >= 0 && has(fig.wear, slot + ':' + value)); }
+  function readLook(id) {
+    var raw = null, got = null;
+    try { raw = sessionStorage.getItem(WEAR_KEY + id); } catch (_) { raw = null; }
+    if (typeof raw !== 'string') return defaultLook();
+    try { got = JSON.parse(raw); } catch (_) { return defaultLook(); }
+    if (!got || typeof got !== 'object' || Array.isArray(got)) return defaultLook();
+    if (Object.keys(got).sort().join(',') !== 'head,neck,tint,v' || got.v !== 1) return defaultLook();
+    if (!offered('head', got.head) || !offered('neck', got.neck) || TINTS.indexOf(got.tint) < 0) return defaultLook();
+    return { head: got.head, neck: got.neck, tint: got.tint };
+  }
+  function saveLook(id, look) {
+    try { sessionStorage.setItem(WEAR_KEY + id, JSON.stringify({ v: 1, head: look.head, neck: look.neck, tint: look.tint })); } catch (_) { /* this tab keeps it in memory */ }
+  }
+  function forgetLook(id) {
+    if (!id) return;
+    try { sessionStorage.removeItem(WEAR_KEY + id); } catch (_) { /* nothing kept */ }
+  }
+  // A session this tab gets from a fresh address (a console started again, even on the same --port) starts
+  // with no look: every look this tab kept is removed before the first status is read.
+  function forgetLooks() {
+    try {
+      var keys = [];
+      for (var i = 0; i < sessionStorage.length; i += 1) {
+        var key = sessionStorage.key(i);
+        if (typeof key === 'string' && key.indexOf(WEAR_KEY) === 0) keys.push(key);
+      }
+      keys.forEach(function (key) { sessionStorage.removeItem(key); });
+    } catch (_) { /* nothing kept */ }
+  }
+  function wearRow(slot, values) {
+    var row = wardrobe.rows[slot];
+    if (!row) row = wardrobe.rows[slot] = $('wear-' + slot).appendChild(el('div', 'chip-row'));
+    clear(row);
+    wardrobe.inputs[slot] = values.map(function (value) {
+      var label = el('label', 'chip'), input = el('input');
+      input.type = 'radio';
+      input.name = 'wear-' + slot;
+      input.value = value;
+      input.addEventListener('change', function () { if (input.checked) chooseWear(slot, value); });
+      label.appendChild(input);
+      label.appendChild(el('span', '', WEAR_WORDS[value]));
+      row.appendChild(label);
+      return input;
+    });
+  }
+  // Only what this kind's payload offers is a choice.
+  function buildWardrobe() {
+    ['head', 'neck'].forEach(function (slot) {
+      wearRow(slot, ['none'].concat(WEAR[slot].filter(function (name) { return has(fig.wear, slot + ':' + name); })));
+    });
+    wearRow('tint', TINTS);
+  }
+  function chooseWear(slot, value) {
+    if (!state.figureKey || !fig.look) return;
+    if (slot === 'tint' ? TINTS.indexOf(value) < 0 : !offered(slot, value)) return;
+    fig.look[slot] = value;
+    saveLook(state.shown, fig.look);
+    applyLook();
+  }
+  function resetWear() {
+    forgetLook(state.shown);
+    if (!state.figureKey) return;
+    fig.look = defaultLook();
+    applyLook();
+  }
+  function applyLook() {
+    var look = fig.look || defaultLook(), worn = look.head !== 'none' || look.neck !== 'none';
+    Object.keys(fig.wear).forEach(function (key) {
+      var img = fig.wear[key], part = key.split(':');
+      img.hidden = look[part[0]] !== part[1];
+      img.className = 'wear' + (look.tint === 'moss' ? '' : ' tint-' + look.tint);
+    });
+    ['head', 'neck', 'tint'].forEach(function (slot) {
+      (wardrobe.inputs[slot] || []).forEach(function (input) {
+        input.checked = input.value === look[slot];
+        if (slot === 'tint') input.disabled = !worn;
+      });
+    });
+    $('wear-tint-note').hidden = worn;
+    var words = [look.head, look.neck].filter(function (v) { return v !== 'none'; }).map(function (v) { return WEAR_WORDS[v]; });
+    text('wear-now', 'いま: ' + (worn ? words.concat(WEAR_WORDS[look.tint]).join('・') : '飾りなし'));
+  }
+
   // Status follows instance.rb#status (schema version 1) and status.html's rules:
   // unknown is never shown as zero; an integrity pass needs readable and valid.
   function scheduleStatus(ms) {
@@ -1253,9 +2256,16 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   }
   function renderSwitcher(payload) {
     var listed = Array.isArray(payload.kairomones) ? payload.kairomones.filter(function (k) { return k && ID.test(str(k.listing_id)); }) : [];
+    // An empty listing beside an error was not read: what was listed stays, and nothing listed stays 「未確認」,
+    // never 「まだいません」. The one chosen stays chosen.
+    if (!listed.length && typeof payload.error === 'string' && payload.error !== '') {
+      if (!state.listed) { var unread = $('kairomone-select'); clear(unread); unread.appendChild(el('option', '', '未確認')); }
+      return;
+    }
     var key = listed.map(function (k) { return k.listing_id + '\u0000' + str(k.name); }).join('\u0001');
     state.names = {};
     listed.forEach(function (k) { state.names[k.listing_id] = str(k.name, k.listing_id); });
+    renameHeaders();
     if (key !== state.listed) {
       state.listed = key;
       var select = $('kairomone-select');
@@ -1294,6 +2304,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     });
   }
   function short(hash) { return typeof hash === 'string' && HEX.test(hash) ? hash : '（不明）'; }
+  function hashNote(value) {
+    var box = el('details', 'hash-box');
+    box.appendChild(el('summary', '', '記録の番号'));
+    box.appendChild(el('span', 'hash', value));
+    return box;
+  }
   function waitButton(label, onClick) {
     var button = el('button', 'place', label);
     button.type = 'button';
@@ -1307,52 +2323,103 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var stage = vocabName(d.stage_name) || str(d.stage);
     return stage ? '段階: ' + stage : '段階の記録なし';
   }
+  // One image of the pair a waiting drawing is shown in: the one shown now, and the proposal.
+  function compareCell(uri, alt, word) {
+    var cell = el('div', 'cell'), img = el('img');
+    img.alt = alt;
+    if (!setImage(img, uri)) return null;
+    cell.appendChild(img);
+    cell.appendChild(el('span', '', word));
+    return cell;
+  }
   // What waits for the owner: drawings as images, profiles, professions and
   // skills, and the open branch offer. Each button places text naming the ID
-  // and hash. The drawing shown heads the left column.
-  function renderWaiting(waiting) {
+  // and hash. The drawing shown heads the left column, layered when the server
+  // sends the starter's layers; the hero's line counts what waits.
+  function renderWaiting(waiting, failed) {
     var w = obj(waiting), art = obj(w.art), list = $('wait-list'), items = 0;
+    var tally = { art: 0, profile: 0, profession: 0, skill: 0, offer: 0 };
+    var label = state.name + 'の絵' + (art.shown === 'egg' ? '（卵）' : art.shown === 'starter' ? '（この種類の最初の姿）' : '');
     if (setImage($('art'), art.data_uri)) {
-      $('art').alt = state.name + 'の絵' + (art.shown === 'egg' ? '（卵）' : '');
+      $('art').alt = label;
       rememberDrawing(state.shown, art.data_uri);
     }
+    // An accepted drawing ends the starter and its wardrobe for this individual.
+    if (art.shown === 'drawing') forgetLook(state.shown);
+    var worn = renderFigure(art, label) && Object.keys(fig.wear).length > 0;
     var form = $('st-form');
-    form.textContent = str(art.form) ? 'いまの姿: ' + art.form : (art.shown === 'egg' ? 'まだ卵の姿です' : '');
+    if (art.shown === 'egg') form.textContent = has(EGG_REASONS, art.egg_reason) ? EGG_REASONS[art.egg_reason] : 'まだ卵の姿です';
+    else form.textContent = str(art.form) ? 'いまの姿: ' + art.form : art.shown === 'starter' ? 'この種類の最初の姿です（まだ受け入れた絵はありません）' : '';
     form.hidden = !form.textContent;
     clear(list);
     (Array.isArray(art.waiting) ? art.waiting : []).forEach(function (d) {
       if (!d) return;
-      var li = el('li'), image = el('img');
-      image.alt = '絵の案';
-      if (setImage(image, d.data_uri)) li.appendChild(image);
+      var li = el('li', 'drawing'), pair = el('div', 'compare');
+      [compareCell(art.data_uri, 'いまの姿', 'いま'), compareCell(d.data_uri, '絵の案', '案')].forEach(function (cell) { if (cell) pair.appendChild(cell); });
+      if (pair.firstChild) li.appendChild(pair);
       li.appendChild(el('span', '', '絵の案（' + drawnAt(d) + (str(d.form) ? '・' + d.form : '') + '）'));
-      li.appendChild(el('span', 'hash', '案 ' + short(d.proposal) + ' · 絵 ' + short(d.sha256)));
+      if (art.shown === 'starter') li.appendChild(el('p', 'accept-note', worn ? ACCEPT_NOTE : ACCEPT_NOTE_FLAT));
+      li.appendChild(hashNote('案 ' + short(d.proposal) + ' · 絵 ' + short(d.sha256)));
       li.appendChild(waitButton('見せてと頼む文を置く', function () { placeKey('drawing', { proposal: short(d.proposal), hash: short(d.sha256) }); }));
       list.appendChild(li);
       items += 1;
+      tally.art += 1;
     });
+    // The server sends the newest drawings only (art_page's limit) and says when more wait: the count is then
+    // a floor, and the list says that it is not all of them.
+    var more = art.waiting_more === true && tally.art > 0;
+    if (more) {
+      list.appendChild(el('li', 'more', 'ほかにも待っている絵の案があります（ここには新しいものから ' + tally.art + ' 枚だけを出しています）。'));
+    }
     (Array.isArray(w.proposals) ? w.proposals : []).forEach(function (p) {
       if (!p || !has(PIECE_WORDS, p.kind)) return;
       var li = el('li');
       li.appendChild(el('span', '', PIECE_WORDS[p.kind] + 'の案「' + str(p.name, '名前なし') + '」' + (p.received === true ? '（受け取ったもの）' : '')));
-      li.appendChild(el('span', 'hash', '案 ' + short(p.proposal) + ' · 中身 ' + short(p.sha256)));
+      li.appendChild(hashNote('案 ' + short(p.proposal) + ' · 中身 ' + short(p.sha256)));
       li.appendChild(waitButton('見せてと頼む文を置く', function () {
         placeKey('proposal', { what: PIECE_WORDS[p.kind], proposal: short(p.proposal), hash: short(p.sha256) });
       }));
       list.appendChild(li);
       items += 1;
+      tally[p.kind] += 1;
     });
     var offer = obj(w.offer);
     (Array.isArray(offer.candidates) ? offer.candidates : []).slice(0, 3).forEach(function (c, i) {
       var li = el('li');
       li.appendChild(el('span', '', '職業の候補 ' + (i + 1) + '「' + str(obj(c).name, '名前なし') + '」 ' + str(obj(c).description)));
-      li.appendChild(el('span', 'hash', 'offer ' + short(offer.offer)));
+      li.appendChild(hashNote('offer ' + short(offer.offer)));
       li.appendChild(waitButton('尋ねる文を置く', function () { placeKey('offer', { offer: short(offer.offer), n: i + 1, name: str(obj(c).name) }); }));
       list.appendChild(li);
       items += 1;
+      // Its three candidates are one choice.
+      tally.offer = 1;
     });
-    // A Kairomone shown without its waiting list was not read for it: unknown, not none.
-    if (!items) list.appendChild(el('li', '', waiting && typeof waiting === 'object' || !state.shown ? '待っている案はありません' : '待っている案を確かめられませんでした'));
+    // A Kairomone shown without its waiting list was not read for it: unknown, not none. Nobody shown is nothing
+    // waiting only when the server read the host without an error; a failed read that shows nobody is unknown.
+    var known = waiting && typeof waiting === 'object' || (!state.shown && !failed);
+    if (!items) list.appendChild(el('li', '', known ? '待っている案はありません' : '待っている案を確かめられませんでした'));
+    renderWaitNote(tally, known, more);
+  }
+  // The hero's line: one decision per item the wait card lists, in its words and order. Unknown is said
+  // as unknown, never as nothing; more: the drawings counted are the newest only.
+  function renderWaitNote(tally, known, more) {
+    var note = $('wait-note');
+    if (!known) {
+      note.textContent = '待っている案を確かめられませんでした';
+      note.hidden = false;
+      setWaitCount(0);
+      return;
+    }
+    var parts = [], total = 0;
+    [['art', '絵'], ['profile', 'プロフィール'], ['profession', '職業'], ['skill', 'スキル'], ['offer', '職業の選択']].forEach(function (kind) {
+      var n = tally[kind[0]];
+      if (!n) return;
+      parts.push(kind[1] + ' ' + n + (kind[0] === 'art' && more ? ' 以上' : ''));
+      total += n;
+    });
+    note.textContent = total ? '返事を待っている案があります：' + parts.join('・') : '';
+    note.hidden = !total;
+    setWaitCount(total, more);
   }
   // The lean in force: its subjects, and the owner's words the latest change
   // quoted. Not read (null) is unknown; no individual shown is nothing to show.
@@ -1431,7 +2498,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     } else {
       text('st-lifetime', '不明');
       if (str(unknown.reason)) {
-        note.textContent = (Number.isSafeInteger(unknown.at_least) && unknown.at_least > 0 ? '少なくとも ' + unknown.at_least + ' 回。' : '') + '数えられない理由: ' + unknown.reason;
+        note.textContent = (Number.isSafeInteger(unknown.at_least) && unknown.at_least > 0 ? '少なくとも ' + unknown.at_least + ' 回。' : '') + '数えられない理由: ' + inlinePlain(unknown.reason);
         note.hidden = false;
       }
     }
@@ -1473,7 +2540,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   function renderHistory(drawings) {
     var node = $('history-list');
     clear(node);
-    if (!drawings.length) { node.appendChild(el('li', 'note', 'まだ受け入れた絵はありません（いまは卵の姿です）')); return; }
+    if (!drawings.length) { node.appendChild(el('li', 'note', 'まだ受け入れた絵はありません（卵か、この種類の最初の姿を表示しています）')); return; }
     drawings.forEach(function (item) {
       var d = obj(item), li = el('li', d.missing === false ? 'drawn' : 'drawn missing'), img = el('img');
       img.alt = state.name + 'の絵（' + drawnAt(d) + '）';
@@ -1483,6 +2550,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       if (str(d.form)) li.appendChild(el('span', 'form', d.form));
       node.appendChild(li);
     });
+  }
+  // One line of the hero's warning: the page's own lead, then the English after it. A matched English
+  // line is said in plain Japanese with the original right under it; an unmatched one is as it came.
+  function warnLine(box, lead, english) {
+    if (english === null) { box.appendChild(el('p', '', lead)); return; }
+    var hit = plainHit(english, ['text']);
+    if (!hit) { box.appendChild(el('p', '', lead + english)); return; }
+    box.appendChild(el('p', '', lead + hit.text));
+    box.appendChild(el('p', 'original', english));
   }
   function renderStatus(payload) {
     var data = payload.status, dir = str(payload.data_dir, '未確認');
@@ -1496,19 +2572,19 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     showId(str(state.shown, str(kairomone.listing_id, '未確認')), str(kairomone.identity));
     text('data-dir', dir); text('st-data-dir', dir);
     var problems = [];
-    if (typeof payload.error === 'string' && payload.error) problems.push('状態を読み取れませんでした: ' + payload.error);
-    if (typeof payload.notice === 'string' && payload.notice) problems.push(payload.notice);
+    if (typeof payload.error === 'string' && payload.error) problems.push(['状態を読み取れませんでした: ', payload.error]);
+    if (typeof payload.notice === 'string' && payload.notice) problems.push(['', payload.notice]);
     // A status the server could not read is explained by its error; only a status that came in another shape is called that.
-    if (!valid && (data != null || !(typeof payload.error === 'string' && payload.error))) problems.push('この状態のデータは読み取れません（形式が違います）。');
-    if (s.initialized === false) problems.push('相棒のプロフィールはまだ初期化されていません。');
-    if (typeof s.error === 'string' && s.error) problems.push('状態を一部しか確認できませんでした: ' + s.error);
+    if (!valid && (data != null || !(typeof payload.error === 'string' && payload.error))) problems.push(['この状態のデータは読み取れません（形式が違います）。', null]);
+    if (s.initialized === false) problems.push(['相棒のプロフィールはまだ初期化されていません。', null]);
+    if (typeof s.error === 'string' && s.error) problems.push(['状態を一部しか確認できませんでした: ', s.error]);
     var warn = $('st-warn');
     clear(warn);
-    problems.forEach(function (problem) { warn.appendChild(el('p', '', problem)); });
+    problems.forEach(function (problem) { warnLine(warn, problem[0], problem[1]); });
     warn.hidden = !problems.length;
 
     state.statusSeen = true;
-    renderWaiting(payload.waiting);
+    renderWaiting(payload.waiting, typeof payload.error === 'string' && payload.error !== '');
     renderFacts(s);
     renderLean(payload);
     renderSkills(payload);
@@ -1521,10 +2597,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     text('st-at', '取得: ' + state.factsAt);
     refreshControls();
   }
-  // What waits for one that was not read is unknown, never "nothing".
+  // What waits for one that was not read is unknown, never "nothing": the card and the hero's line say so alike.
   function unknownWaiting() {
     clear($('wait-list'));
     $('wait-list').appendChild(el('li', '', '待っている案を確かめられませんでした'));
+    renderWaitNote(null, false, false);
   }
   // 識別子 is the listing ID: the one the tools take and the placed text
   // names. A twin restored from a backup keeps its original's identity, so
@@ -1548,6 +2625,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var p = obj(s.progression), companion = obj(s.companion);
     var validLevel = Number.isSafeInteger(p.level) && p.level >= 1 && p.level <= 999 && p.level_cap === 999;
     text('st-stage', validLevel ? str(obj(p.stage).ja, '—') : '—');
+    renderStages(validLevel ? str(obj(p.stage).id) : '');
     text('st-level', validLevel ? String(p.level) : '—');
     text('st-xp', count(p.total_xp));
     var knowledge = obj(s.knowledge), observations = obj(s.observations);
@@ -1567,11 +2645,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     var read = integrity.state === 'readable';
     text('st-blocks', read ? count(integrity.block_count) : '—');
     text('st-pending', read ? count(integrity.pending_count) : '—');
-    list('st-details', integrity.details, '詳細情報はありません');
+    list('st-details', Array.isArray(integrity.details) ? integrity.details.map(function (d) { return typeof d === 'string' && d ? inlinePlain(d) : d; }) : integrity.details,
+      '詳細情報はありません');
 
     var l0 = obj(integrity.host_l0).state;
     if (l0 === 'unchanged') badge('st-l0', '変化なし', 'good');
-    else if (l0 === 'changed') badge('st-l0', '変化あり（学習は止まっています）', 'bad');
+    else if (l0 === 'changed') badge('st-l0', '変化あり（学習は先へ進めません）', 'bad');
     else if (l0 === 'unavailable') badge('st-l0', '確認できません', 'warning');
     else badge('st-l0', '未確認', '');
     $('st-l0-hint').hidden = l0 !== 'changed';
@@ -1583,6 +2662,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     text('st-used', live ? count(g.used_cycles) : '—');
     text('st-max', live ? (g.max_cycles === null ? '決めていない' : count(g.max_cycles)) : '—');
     text('st-remaining', live ? (g.remaining_cycles === null ? '—' : count(g.remaining_cycles)) : '—');
+    // The hero's one line about now: a fact from the same field, and no mood.
+    var now = $('st-now');
+    now.textContent = g.live === true ? 'いま学んでいます' : g.live === false ? 'いまは学習していません' : '';
+    now.hidden = !now.textContent;
     renderPolicy(obj(g.policy));
   }
   // The operator's limit, shown only when one is declared for this host.
@@ -1591,7 +2674,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     node.hidden = true;
     if (policy.declared !== true) return;
     if (policy.readable === false) {
-      node.textContent = 'このホストの運用上限の設定を読めないため、学習の依頼はすべて断られます' + (str(policy.error) ? '（' + policy.error + '）' : '') + '。';
+      var why = str(policy.error), hit = why ? plainHit(why, ['text']) : null;
+      node.textContent = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼を受け付けても、取りかかる段階ですべて断られます' +
+        (hit ? '。' + hit.text + '（' + why + '）' : (why ? '（' + why + '）' : '') + '。');
     } else if (Number.isSafeInteger(policy.max_claims)) {
       node.textContent = 'このホストの運用上限: ' + (has(WINDOW_WORDS, policy.window) ? WINDOW_WORDS[policy.window] : show(policy.window) + ' ') +
         policy.max_claims + ' 回まで（ホスト全体で使った ' + count(policy.used) + ' 回、残り ' + count(policy.remaining) + ' 回）。';
@@ -1602,6 +2687,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
   }
 
   function bind() {
+    buildStages();
+    countButtons = Array.prototype.filter.call(document.querySelectorAll('button.jump'), function (button) {
+      return button.getAttribute('data-jump') === 'wait' && button.id !== 'wait-note';
+    });
+    if (countButtons.indexOf($('jump-wait')) < 0) countButtons.push($('jump-wait'));
+    document.querySelectorAll('button.jump').forEach(function (button) {
+      button.addEventListener('click', function () { jump(button.getAttribute('data-jump')); });
+    });
+    $('wear-reset').addEventListener('click', resetWear);
     $('send').addEventListener('click', send);
     $('message').addEventListener('keydown', function (event) {
       if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); send(); }
@@ -1615,6 +2709,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
     });
     // Switching is the page's own: it changes what is shown and the ID the
     // placed text and every sent message name, and nothing else (Inv 10).
+    // Everything that describes the one left is emptied here, before the
+    // one chosen is asked for.
     $('kairomone-select').addEventListener('change', function () {
       var id = $('kairomone-select').value;
       if (!ID.test(id)) return;
@@ -1626,7 +2722,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:#f8f6ee;bord
       if (state.placed && box.value === state.placed) { box.value = state.prefix; state.placed = state.prefix; }
       clear($('wait-list'));
       $('wait-list').appendChild(el('li', '', '読み込んでいます…'));
+      hideWaitNote();
       $('art').hidden = true;
+      dropFigure();
+      text('st-form', '');
       $('st-form').hidden = true;
       text('kairomone-name', state.name); text('st-name', state.name);
       showId(id, '');

@@ -83,7 +83,16 @@ class Kairomone08ConsoleTest < Minitest::Test
   def test_the_page_logic_on_a_stand_in_dom
     out, status = Open3.capture2e('node', File.expand_path('templates/skillsets/kairomone/assets/test_console_logic.mjs', __dir__))
     assert status.success?, out
-    assert_equal 11, out.scan(/^PASS: /).length, out
+    # 14 cases, 9 for the garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §9.1), 14
+    # for its implementation review round 1 (the memo's R1-R10 sections: 10 for R1-R9, 4 for R10), 7 for its
+    # implementation review round 2 (R11), 6 for its implementation review round 3 (R12) and 8 for its implementation
+    # review round 4 (the memo's last section, R13; 3 of them for the composer's reason as R13 was amended), 31 for
+    # the console's control state (design log/kairomone_garden_20261123/console_control_state_design_20261126.md v0.8,
+    # §7 Replay, Sentences, Orders and Closing; its §8 also adjusts 6 of the R12 and R13 cases in place, which does not
+    # move the count), and 1 for the provisional changes of 2026-11-29
+    # (log/kairomone_garden_20261123/provisional_changes_spec_20261129.md, C8: a throw in api()'s success handler reaches
+    # the caller): the property kept is that the logic suite runs completely, every case to its end.
+    assert_equal 90, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end

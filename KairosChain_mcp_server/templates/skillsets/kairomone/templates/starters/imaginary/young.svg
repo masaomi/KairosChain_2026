@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary young</title>
+<defs>
+  <clipPath id="imaginary_young_left">
+    <path d="M18 58 H40 L41.6 79 Q44.6 92.4 53 96.2 Q43.8 105.5 47.4 116 H18 Z"/>
+  </clipPath>
+  <clipPath id="imaginary_young_right">
+    <path d="M142 48 V77 Q150 74.6 157.5 75.7 Q156.8 89.5 147 97.2 Q151.8 104.6 149.5 115 H184 V48 Z"/>
+  </clipPath>
+</defs>
+<g fill="#b5cbd0" stroke="#889fa8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g clip-path="url(#imaginary_young_left)">
+    <path d="M55 97 C50 95 46 86 41 85 C37 84 34 88 37 92 C33 90 29 93 31 97 Q33 101 40 100.5 C38.5 103.8 43 105 47 103.7 Q51 103.2 54 102"/>
+    <path d="M39 94.8 Q44 95.4 47 99" fill="none" stroke="#dce8e6" stroke-width="2.6"/>
+  </g>
+  <g clip-path="url(#imaginary_young_right)">
+    <g transform="translate(198 -10) scale(-1 1)">
+      <path d="M55 97 C50 95 46 86 41 85 C37 84 34 88 37 92 C33 90 29 93 31 97 Q33 101 40 100.5 C38.5 103.8 43 105 47 103.7 Q51 103.2 54 102"/>
+      <path d="M39 94.8 Q44 95.4 47 99" fill="none" stroke="#dce8e6" stroke-width="2.6"/>
+    </g>
+  </g>
+</g>
+</svg>

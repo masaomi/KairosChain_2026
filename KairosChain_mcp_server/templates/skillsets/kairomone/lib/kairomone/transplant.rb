@@ -34,24 +34,40 @@ module Kairomone
         raise Error, 'Only an entry whose ledger record is verified can be transplanted; inspect status' unless item[:recorded]
 
         host_name = transplant_name(item[:hash], ledger)
-        intents = load_transplants
+        intents = own_transplants(ledger)
         intent = intents.find { |t| t['host_name'] == host_name }
-        if (done = Records.of_type(ledger, 'kairomone_transplant').find { |r| r['host_name'] == host_name })
+        before = host_chain
+        # Done is read from this host's chain, never from the ledger alone.
+        # The ledger travels (a restore lists it on another host, or again on
+        # this one), and the host may since have removed or changed the entry
+        # under its own governance: a record whose block this host's chain
+        # does not show as the name's latest word is not done here, and the
+        # transplant is made again below.
+        done = Records.of_type(ledger, 'kairomone_transplant').reverse.find do |r|
+          r['host_name'] == host_name && (shown = host_record(before, host_name, r['sha256'])) && shown.hash == r['host_block_hash']
+        end
+        if done
           # An intent left by an interruption after the record is dropped.
           save_transplants(intents - [intent]) if intent
           next { success: true, transplanted: true, preserved: true, entry: id, host_name: host_name, sha256: done['sha256'],
                  host_block_hash: done['host_block_hash'], kairomone: address,
                  note: 'A copy under host governance: this Kairomone keeps its entry, and its ledger records the transplant.' }
         end
-        content = intent ? intent['content'] : transplant_content(id, item, host_name, ledger)
-        sha = Digest::SHA256.hexdigest(content)
-        before = host_chain
         raise Error, "The host chain is #{before.load_state}; nothing was written" unless %i[absent readable].include?(before.load_state)
 
         provider = HostKnowledgeProvider.new(nil)
         existing = provider.get(host_name)
-        own = existing && provider.owned?(existing) && host_entry_bytes(provider, host_name) == content.b
-        if existing && !own
+        landed = existing && provider.owned?(existing) ? host_entry_bytes(provider, host_name) : nil
+        # The bytes a transplant writes are made here, from the entry, each
+        # time. What a pending transplant stored is never written: it only
+        # tells this transplant's own earlier write, already in the host L1,
+        # from other knowledge under the name when what would be made now
+        # differs from what landed then. transplants.json travels in archives,
+        # so its text reaches the host only as bytes the host already holds.
+        content = transplant_content(id, item, host_name, ledger)
+        content = intent['content'] if intent && landed && landed == intent['content'].b
+        sha = Digest::SHA256.hexdigest(content)
+        if existing && landed != content.b
           # A pending transplant whose host name now holds other knowledge can
           # never complete: its intent is dropped, and nothing was recorded.
           save_transplants(intents - [intent]) if intent
@@ -59,12 +75,15 @@ module Kairomone
                        "#{intent ? ' and the pending transplant is dropped' : ''}"
         end
 
-        unless intent
-          raise Error, "#{TRANSPLANTS_MAX} transplants are pending; complete them first" if intents.length >= TRANSPLANTS_MAX
+        # The stored intent holds the bytes this attempt stands on: one that
+        # holds others (nothing of it landed) gives way to them.
+        unless intent && intent['content'] == content
+          raise Error, "#{TRANSPLANTS_MAX} transplants are pending; complete them first" if intent.nil? && intents.length >= TRANSPLANTS_MAX
 
+          others = intents - [intent]
           intent = { 'entry' => id, 'entry_sha256' => item[:hash], 'host_name' => host_name, 'sha256' => sha, 'content' => content,
                      'at' => Time.now.utc.iso8601 }
-          save_transplants(intents + [intent])
+          save_transplants(others + [intent])
         end
         unless existing
           created = provider.create(host_name, content, reason: "Kairomone transplant of #{listing_id}/#{id}, asked by the owner")
@@ -79,7 +98,8 @@ module Kairomone
           next { success: false, pending: true, entry: id, host_name: host_name, sha256: sha, kairomone: address,
                  error: "Pending: #{host_name} is written to the host L1 but the host chain does not show its record, so nothing is " \
                         'recorded on this Kairomone.',
-                 note: 'The same transplant asked again completes it (kairomone_knowledge pending_transplants lists it).' }
+                 note: 'Asking for the same transplant again tries to complete it; it stays pending while the host chain does not show ' \
+                       'its record (kairomone_knowledge pending_transplants lists it).' }
         end
 
         Records.append!(ledger, [{ 'type' => 'kairomone_transplant', 'entry' => id, 'entry_sha256' => item[:hash], 'host_name' => host_name,
@@ -92,11 +112,26 @@ module Kairomone
 
     def pending_transplants
       ensure_initialized!
-      { success: true, kairomone: address, pending: load_transplants.map { |t| t.slice('entry', 'entry_sha256', 'host_name', 'sha256', 'at') },
+      # A read-only copy is listed as it stands; nothing is written to it.
+      pending = @restored ? own_transplants(chain, save: false) : with_lock { own_transplants(chain) }
+      { success: true, kairomone: address, pending: pending.map { |t| t.slice('entry', 'entry_sha256', 'host_name', 'sha256', 'at') },
         note: 'Each completes when the same transplant is asked for again and the host chain shows its record.' }
     end
 
     private
+
+    # The pending transplants this individual can complete: those named as it
+    # names its own (transplant_name). transplants.json travels in archives as
+    # stored, so a twin restored from one (another listing ID, so other names)
+    # holds the original's intents, which no transplant of the twin's can
+    # complete. They are dropped, and the trimmed list is saved: the caller
+    # holds the instance lock that transplant_knowledge takes.
+    def own_transplants(ledger, save: true)
+      intents = load_transplants
+      own = intents.select { |t| t['host_name'] == transplant_name(t['entry_sha256'], ledger) }
+      save_transplants(own) if save && own.length < intents.length
+      own
+    end
 
     # kairomone_<16 hex>, from the identity, the listing ID and the entry's
     # bytes: the same entry of the same individual always has the same name.
@@ -181,9 +216,14 @@ module Kairomone
 
       value = JSON.parse(Paths.read(root, TRANSPLANTS_PATH, limit: 16 * 1024 * 1024))
       intents = value.is_a?(Hash) && value['schema_version'] == 1 && value['intents'].is_a?(Array) ? value['intents'] : nil
+      # Every field but the content is an ID, a hash or a time, as this code
+      # wrote it: the file travels in archives, pending_transplants gives
+      # these fields out, and the content is only ever compared.
       valid = intents&.all? do |t|
         t.is_a?(Hash) && t.keys.sort == %w[at content entry entry_sha256 host_name sha256] && Paths::ID.match?(t['entry'].to_s) &&
-          t['host_name'].to_s.match?(/\Akairomone_[0-9a-f]{16}\z/) && t['content'].is_a?(String) && Digest::SHA256.hexdigest(t['content']) == t['sha256']
+          t['host_name'].to_s.match?(/\Akairomone_[0-9a-f]{16}\z/) && t['content'].is_a?(String) && Digest::SHA256.hexdigest(t['content']) == t['sha256'] &&
+          Progression::SHA.match?(t['entry_sha256'].to_s) && t['entry_sha256'].is_a?(String) &&
+          t['at'].is_a?(String) && t['at'].match?(/\A\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\z/)
       end
       raise Error, 'Invalid transplants.json; inspect it before transplanting' unless valid
 

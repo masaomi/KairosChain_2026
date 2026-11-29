@@ -7,8 +7,12 @@
 # to temporary hosts.
 #
 # Changed for Kairomone 0.9 (design log/kairomone_0_9_screens_and_generated_growth_design_v0.2_20261102.md,
-# N2, N9): a backup 0.9 makes is archive version 3 (skills are accepted
-# pieces), so the two assertions that a new backup is version 2 now expect 3.
+# N2, N9): skills are accepted pieces, so the two assertions that a new backup
+# is version 2 moved to 3.
+#
+# Changed for the operator's ruling of 2026-11-29 (「二つ目（版 4）でお願いします。」, booklet backup 1): a new backup is archive version 4.
+# Its signature covers the archive version and the manifest. Versions 2 and 3
+# keep the bare-manifest rule. The same two assertions now expect 4.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -35,10 +39,12 @@ class Kairomone08BackupTest < Minitest::Test
 
   def archive_of(backup) = JSON.parse(File.read(backup[:path]))
 
+  # Signs as the writer of the archive's own version would (ArchiveKey.signed_text;
+  # provisional change C1, log/kairomone_garden_20261123/provisional_changes_spec_20261129.md).
   def resign(archive, key = File.binread(File.join(@host, 'kairomone-keys/archive.key')))
     archive['manifest_sha256'] = Kairomone::Instance.manifest_hash(archive['files'])
     archive['signature'] = { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => Kairomone::ArchiveKey.fingerprint(key),
-                             'value' => Kairomone::ArchiveKey.sign(key, archive['manifest_sha256']) }
+                             'value' => Kairomone::ArchiveKey.sign(key, archive['manifest_sha256'], version: archive['version']) }
     archive
   end
 
@@ -67,7 +73,7 @@ class Kairomone08BackupTest < Minitest::Test
     alpha.observe(title: 'Seen', content: 'Owner-written L2')
     remember(alpha, 'chat', 'A consented summary.')
     backup = alpha.create_backup
-    assert backup[:verified] && backup[:signed_by_this_host] && backup[:version] == 3
+    assert backup[:verified] && backup[:signed_by_this_host] && backup[:version] == 4
     paths = archive_of(backup)['files'].map { |f| f['path'] }
     assert_includes paths, "profile/#{first}.json"
     assert_includes paths, "profile/#{second}.json"
@@ -137,7 +143,7 @@ class Kairomone08BackupTest < Minitest::Test
     assert_equal 'Old one', copy.name, 'it falls back to the schema-1 profile'
     assert_equal 'old_one', copy.identity
     next_backup = copy.create_backup
-    assert next_backup[:verified] && next_backup[:version] == 3
+    assert next_backup[:verified] && next_backup[:version] == 4
     assert copy.restore_backup(file: next_backup[:file], target_id: 'old_copy_two')[:success]
   end
 

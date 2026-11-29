@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel ground</title>
+<defs>
+  <radialGradient id="angel_ground_angelHalo">
+    <stop offset="0" stop-color="#eee1c4"/>
+    <stop offset="0.72" stop-color="#f4ecd7" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f4ecd7" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#angel_ground_angelHalo)"/>
+<ellipse cx="100" cy="165" rx="51" ry="6" fill="#e6e0d2"/>
+</svg>

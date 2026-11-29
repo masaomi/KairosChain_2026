@@ -63,7 +63,7 @@ Schema `kairomone-snapshot-1` fields consumed:
 - `schema` (any other value, or no object, shows the read error and nothing
   else), `version`, `generated_at`
 - `name`, `level` (1–999), `stage: { id, en, ja }`
-- `drawing: { shown: "egg" | "drawing", data_uri?, form? }`; `shown: "drawing"`
+- `drawing: { shown: "egg" | "starter" | "drawing", data_uri?, form? }`; `shown: "drawing"`
   without `data_uri` is a drawing left out by the check
 - `drawings: [{ data_uri?, missing, form?, stage?: { id, en, ja }, level?,
   milestone? }]`, at most the newest 30, oldest first
@@ -244,7 +244,9 @@ body is `{"error":"<reason>"}`, never a page naming the machine or the server
 software. A request whose `Host` is not exactly `127.0.0.1:<port>`, a POST whose
 `Origin` is not exactly `http://127.0.0.1:<port>`, a request carrying any other
 `Origin`, and anything but `GET /` and `POST /session` without a valid session
-secret get 403; `OPTIONS *` is no exception. A body over 64 KiB gets 413;
+secret get 403; `OPTIONS *` is no exception. A POST acts only if its session is
+still valid once its whole body has arrived: one whose session was revoked while
+the body was on the way gets 403 and changes nothing. A body over 64 KiB gets 413;
 malformed JSON gets 400. Routes are matched on the path as it was sent, before
 any decoding: `<request_id>` below is one path segment, written as
 `encodeURIComponent` writes it and decoded once.
@@ -254,39 +256,60 @@ any decoding: `<request_id>` below is one path segment, written as
 | `GET /` | — | 200, the page |
 | `POST /session` | header `X-Kairomone-Bootstrap` | 200 `{"session"}`, or 403 (wrong, spent, or older than 10 minutes) |
 | `GET /events?after=<n>` | — | waits up to 25 s; 200 `{"events":[…],"last":<seq>}`, or 403 if the session was revoked while it waited |
-| `GET /status?kairomone=<listing ID>` | — | 200 `{"data_dir","kairomones","shown","kinds","status","waiting","lean","skills","own_growth","own_growth_total","lifetime_cycles","lifetime_unknown","learned_subjects","art_history"}`: every individual the host lists, the one shown (the one named, else the first), its schema-version-1 `status`, and `waiting` — its drawing as a `data:` image with its form, the drawings, profiles, professions and skills waiting for the owner with their proposal IDs and hashes, and the open branch offer (each candidate's name and description); `lean` `{subjects, owner_words, request_id}`; `skills` in force `{sha256, name, description, methods, focus}`; `own_growth` — the newest 50 own growth entries `{entry_id, sha256, title}`, newest first, of `own_growth_total`; `lifetime_cycles` (null with `lifetime_unknown` `{reason, at_least}` when it cannot be established) and `learned_subjects`; `art_history` `{digest, count}`. No fixed profession list and no branch level. 400 for a malformed ID. An ID the host does not list shows the first listed, with `notice` saying so. Without a listed individual, `shown` is null, `status` says not initialized and the per-individual keys are absent. When what waits cannot be read, `waiting` is null; when the lean, skills and history cannot be read, those keys are null; `error` says why. When the shown individual cannot be read at all, `kairomones` still lists every individual, `shown` and `status` are null and `error` says why |
+| `GET /status?kairomone=<listing ID>` | — | 200 `{"data_dir","kairomones","shown","kinds","status","waiting","lean","skills","own_growth","own_growth_total","lifetime_cycles","lifetime_unknown","learned_subjects","art_history"}`: every individual the host lists, the one shown (the one named, else the first), its schema-version-1 `status`, and `waiting` — its drawing as a `data:` image with its form, the newest three waiting drawings that pass the art check (`art.waiting_more` is true when more wait), and the profiles, professions and skills waiting for the owner, with their proposal IDs and hashes, and the open branch offer (each candidate's name and description); `lean` `{subjects, owner_words, request_id}`; `skills` in force `{sha256, name, description, methods, focus}`; `own_growth` — the newest 50 own growth entries `{entry_id, sha256, title}`, newest first, of `own_growth_total`; `lifetime_cycles` (null with `lifetime_unknown` `{reason, at_least}` when it cannot be established) and `learned_subjects`; `art_history` `{digest, count}`. No fixed profession list and no branch level. 400 for a malformed ID. An ID the host does not list shows the first listed, with `notice` saying so. Without a listed individual, `shown` is null, `status` says not initialized and the per-individual keys are absent. When what waits cannot be read, `waiting` is null; when the lean, skills and history cannot be read, those keys are null; `error` says why. When the shown individual cannot be read at all, `kairomones` still lists every individual, `shown` and `status` are null and `error` says why |
 | `GET /art-history?kairomone=<listing ID>` | — | 200 `{"shown","digest","drawings"}`: every accepted drawing in the order accepted `{sha256, stage, stage_name, form, level, milestone, present, valid, missing, data_uri}` (`level` and `milestone` only where its record holds them; `data_uri` only for one that passes the art check now), and the digest `/status` names for it. The page reads it once per load and again only when that digest changes. An ID the host does not list: `shown`, `digest` and `drawings` null and `error`. 400 without a well-formed ID |
 | `POST /message` | `{"text"}` | 202 `{"accepted":true}`, or 409 `{"error":"not_accepting","reason"}` |
 | `POST /permission/<request_id>` | `{"decision":"allow"\|"deny"}` | 200, 404 (not pending), 409 `answered` (already answered) or `not_allowable` (an allow for a request with `exact: false`) |
-| `POST /mode` | `{"mode":"auto"\|"ask"}` | 202, or 409 `{"error":"refused","reason"}` |
-| `POST /interrupt` | `{}` | 202 |
-| `POST /stop` | `{}` | 202; pending requests are denied and the console ends |
+| `POST /mode` | `{"mode":"auto"\|"ask"}` | 202 `{"sent":true,"seq":<n>}`: this call opened a mode request and handed it to the writer; `n` is the number of the `mode_request` event it opened, and no other answer carries one. Or 409 `{"error":"refused","reason"}` |
+| `POST /interrupt` | `{}` | 202 `{"sent":true}`: an interrupt was handed to the writer. Or 409 `{"error":"refused","reason"}` with `stopped`, `child_exited` or `not_started` (the first that holds, in that order): nothing was handed over |
+| `POST /stop` | `{}` | 202 `{"stopping":true}`: the session is stopped, by this call or already (a repeated stop is answered the same); pending requests are denied and the console ends |
+
+A 2xx on `/mode` and `/interrupt` says what the console did before answering, and
+no more: the console never knows that a request reached Claude Code until Claude
+Code answers, and says that in events only.
 
 Events are numbered from 1 without gaps and each carries `seq`, `at` and `kind`.
 A connection that polls from 0 receives the whole session; a large backlog comes
 in parts, so poll again after the last `seq` received. Kinds and fields:
-`child_started {session_id, resumed}`, `mode {word, asking, source}` (source
+`child_started {session_id, resumed, mcp_server}` (`mcp_server`: the one MCP server the child runs, from `.mcp.json`; the page reads Kairomone tool results of that server only), `mode {word, asking, source}` (source
 `echo`, `status` or `init`; only the word `default` asks), `accepting {value,
 reason}`, `owner_message {text}`, `assistant_text {text}`, `tool_use
 {tool_use_id, name, input}`, `permission_request {request_id, tool_use_id,
 tool_name, display_name, description, input, exact}`, `permission_answered {request_id,
 decision, by}`, `tool_result {tool_use_id, is_error, content, decision,
 decision_source, decided_by_page}`, `foreign_turn {text, origin}`, `turn_end
-{subtype, is_error}`, `mode_mismatch {expected, reported}`, `child_exited
+{subtype, is_error}`, `mode_mismatch {expected, reported}`, `mode_request {request, target, by}` and
+`mode_request_closed {request, target, by, outcome, word}` (below), `child_exited
 {status}`, `notice {text}`.
+
+| Event | Fields | When |
+|---|---|---|
+| `mode_request` | `request` (the request's name), `target` (`auto` or `default`), `by` (`owner` or `console`) | the console opens a mode request, in the same change that queues it. It opens one only while none is open, it has not stopped and the child has not exited |
+| `mode_request_closed` | `request`, `target`, `by`, `outcome`, and `word` when the outcome is `other_word` | at most once per `mode_request`: when the session lets go of it, or when the child exits (then in the same change as `child_exited` and after it). The console's stop closes nothing |
+
+`outcome`: `confirmed` (Claude Code's answer, or for a switch back to asking the
+`status` report after it, confirmed the mode), `unconfirmed` (the answer was not
+a success or carried no mode word), `other_word` (it answered with another word,
+given as `word`) or `child_exited`. What the page shows as awaited is read from
+these two events and from nothing else.
 
 Values the page should expect:
 
-- `accepting.reason`: `mode_unconfirmed`, `turn_in_progress`, `stopped`,
+- `accepting.reason`: `mode_unconfirmed`, `turn_in_progress`, `stopped` (the
+  console's own stop), `child_exited` (Claude Code exited; the console still runs),
   `memory_cap`. A message can also be refused as `empty`, `too_long` (over 32 KiB)
-  or `invalid_text`; a mode change as `invalid_mode`, `stopped`, `not_started` or
-  `mode_change_pending`.
+  or `invalid_text`; a mode change as `invalid_mode`, `stopped`, `child_exited`,
+  `not_started` or `mode_change_pending`.
 - `permission_answered.by`: `owner` (the page), `console_stop` (denied because
   the console stopped) or `console` (denied by a console rule without asking:
   the request came in a turn the console did not start, its id repeats an
-  answered one, or Claude Code withdrew it). A `notice` event says which. A
-  request whose turn ended stays pending until the owner answers it or the
-  console stops.
+  answered one, Claude Code withdrew it, or the console takes no answer under
+  its id on `POST /permission/<request_id>`: `.` or `..`, more than 1,024
+  bytes as `encodeURIComponent` writes it, or a path that climbs above the root
+  once decoded). A `notice` event says which. A request whose turn ended stays
+  pending until the owner answers it or the console stops. A control request
+  whose id is not valid UTF-8 is never shown or pending: no answer can name it,
+  and a `notice` says it was not answered.
 - `permission_request.exact` is false when the tool name or input holds a value
   JSON cannot carry back unchanged (text that is not UTF-8, a number outside the
   double range, an integer beyond ±(2^53 − 1), which the page's JSON parse
@@ -300,3 +323,26 @@ Values the page should expect:
 The status panel follows the display rules of `status.html` above: unknown is
 never shown as zero, and an integrity pass needs `state: "readable"` and
 `valid: true`.
+
+## Starter figures (templates/starters/)
+
+One SVG per shipped kind (`templates/characters.json`), shown from the hatchling stage until the owner accepts a
+drawing of the individual's own; an individual in the egg stage, one of a kind that ships no file (`unknown`,
+`other`), and one whose accepted drawing is absent or fails the check show the egg. A starter is package content:
+no record names it, it answers no milestone, and it is read and passed through `Kairomone::Art.check!`, the same
+check as any drawing, each time it is given out; a file that is absent, unreadable or fails shows the egg. `kairomone_art material` hands it to the composer as `starter`, so the first drawing
+continues from it.
+
+The eight files were drawn on 2026-11-23 by the Codex CLI (0.171.0, model gpt-6.2-astra, read-only sandbox) from one
+prompt giving each kind's starter appearance and the art check's rules, and were taken in after passing the check
+with one edit: each `<title>` now names the kind's figure only (the drawn titles carried names of their own). The owner page moves the drawing with CSS on the image element; the files themselves are static.
+
+## Folded tool cards on the owner page
+
+The cards of one stretch of work sit in one closed group whose line says four things and no more: how many calls,
+which tools, how many wait for the owner now (確認待ち), and how many did not end as a plain result (要確認: a
+refusal, an error, a Kairomone tool answering `success: false`, a call left without a result). The line does not
+say which of those it was; the card inside does. Every card is in the group unchanged. While a reply is being made a strip under the
+log says so. A request waiting for the owner is not folded: its box shows the exact input, open, under one plain
+sentence naming the tool.
+

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human ground</title>
+<defs>
+  <radialGradient id="human_ground_humanHalo">
+    <stop offset="0" stop-color="#edded1"/>
+    <stop offset="0.72" stop-color="#f1e5d8" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f1e5d8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#human_ground_humanHalo)"/>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#e3ddd4"/>
+</svg>

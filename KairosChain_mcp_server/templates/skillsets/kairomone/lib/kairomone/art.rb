@@ -31,10 +31,22 @@ module Kairomone
     # Functions an attribute value may call: colours, transforms and url(#id).
     FUNCTIONS = %w[url rgb rgba hsl hsla matrix translate scale rotate skewx skewy].freeze
     ID = /\A[A-Za-z_][A-Za-z0-9_.-]{0,63}\z/
+    STARTER_KIND = /\A[a-z]{1,32}\z/
+    # Starter layers (see starter_layers). A layer is held to its own limit,
+    # never to MAX_BYTES, which is the limit for drawings.
+    LAYER_MAX = 6 * 1024
+    LAYER_VIEWBOX = '0 0 200 200'
+    # The only names a layer path is built from, with the checked kind: the
+    # manifest selects among them and is never used as a path.
+    ROLES = %w[ground body wiggle young adult].freeze
+    WEAR = { 'head' => %w[flower star].freeze, 'neck' => %w[bow bell].freeze }.freeze
+    LAYER_PLACES = %w[back front wiggle].freeze
+    LAYER_MANIFEST_MAX = 16 * 1024
     DECLARATION = /\A<\?xml\s+version\s*=\s*["']1\.[0-9]["'](?:\s+encoding\s*=\s*["']utf-8["'])?(?:\s+standalone\s*=\s*["'](?:yes|no)["'])?\s*\?>/i
 
-    # The built-in egg: shown until a drawing is accepted, and in place of one
-    # that fails the check. It passes the check itself.
+    # The built-in egg: shown in the egg stage, after it where no starter
+    # figure is (see starter), and in place of an accepted drawing that
+    # cannot be shown. It passes the check itself.
     EGG = <<~SVG.strip.freeze
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><title>Kairomone egg</title><ellipse cx="60" cy="130" rx="34" ry="6" fill="#d9d3c3"/><path d="M60 8C32 8 16 52 16 82c0 27 19 44 44 44s44-17 44-44C104 52 88 8 60 8Z" fill="#f6f0df" stroke="#8a7f68" stroke-width="3"/><path d="M28 66l10-8 11 8 11-8 11 8 11-8 10 8" fill="none" stroke="#9cad7e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="46" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><ellipse cx="74" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><path d="M54 98q6 5 12 0" fill="none" stroke="#3d3a33" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="38" cy="98" rx="6" ry="3" fill="#f0b9a8"/><ellipse cx="82" cy="98" rx="6" ry="3" fill="#f0b9a8"/></svg>
     SVG
@@ -138,6 +150,112 @@ module Kairomone
     end
 
     def data_uri(text) = "data:image/svg+xml;base64,#{Base64.strict_encode64(text.b)}"
+
+    # The starter figure of a shipped kind (templates/starters/<kind>.svg):
+    # what a hatched Kairomone shows until its owner accepts a drawing of its
+    # own. It is package content, drawn once for the kind. Like any drawing it
+    # is read and checked each time it is given out, so what leaves passed the
+    # check then. nil for a kind that ships none and for a file that is
+    # absent, too large, unreadable or fails the check; the egg is shown then.
+    def starter(kind, dir: File.join(Vocabulary::DIR, 'starters'))
+      return nil unless kind.is_a?(String) && STARTER_KIND.match?(kind)
+
+      path = File.join(dir, "#{kind}.svg")
+      return nil unless File.file?(path) && File.size(path) <= MAX_BYTES
+
+      text = File.read(path, encoding: 'UTF-8')
+      valid?(text) ? text : nil
+    rescue SystemCallError, IOError
+      nil
+    end
+
+    # The starter figure of a shipped kind as layers, for the owner console
+    # only (garden design 2026-11-25 §5.6, decision 甲): full-frame images the
+    # page stacks bottom to top, each tagged with the group it moves with
+    # (still, sway or wiggle), and the wear items layers.json offers for the
+    # kind, by slot. The parts are picked here from the stage; the page never
+    # decides them. Paths are built only from the checked kind, ROLES, WEAR
+    # and shared/legend.svg; layers.json only selects among them. Every file
+    # is read and checked each time it is given out: a regular file within
+    # LAYER_MAX, read as UTF-8, passing check! with the viewBox exactly
+    # LAYER_VIEWBOX. All or nothing: one file that fails, a missing or
+    # invalid manifest, a kind without an entry, the egg stage or an unknown
+    # stage give nil, and the page shows the flat starter. String keys, as
+    # the status payload carries it.
+    def starter_layers(kind, stage, dir: File.join(Vocabulary::DIR, 'starters'))
+      return nil unless kind.is_a?(String) && STARTER_KIND.match?(kind) && kind != 'shared'
+
+      rank = Vocabulary.stage_rank(stage) # egg 0, hatchling 1, young 2, adult 3, legend 4; unknown -1
+      return nil if rank < 1
+
+      manifest = starter_manifest(dir) or return nil
+      entry = manifest['kinds'][kind] or return nil
+
+      grown = { 'young' => 2, 'adult' => 3 }.select { |role, from| rank >= from && entry.key?(role) }.keys
+      placed = ->(place) { grown.select { |role| entry[role] == place } }
+      moving = [%w[wiggle wiggle]] + placed.call('wiggle').map { |role| [role, 'wiggle'] }
+      plan = [%w[ground still]]
+      plan << %w[legend still] if rank >= 4 && manifest['legend'] == true
+      plan.concat(placed.call('back').map { |role| [role, 'sway'] })
+      plan.concat(moving) if entry['wiggle']['z'] == 'back'
+      plan << %w[body sway]
+      plan.concat(moving) if entry['wiggle']['z'] == 'front'
+      plan.concat(placed.call('front').map { |role| [role, 'sway'] })
+
+      paths = ROLES.to_h { |role| [role, File.join(dir, kind, "#{role}.svg")] }.merge('legend' => File.join(dir, 'shared', 'legend.svg'))
+      stack = plan.map do |role, group|
+        text = layer_text(paths.fetch(role)) or return nil
+        { 'role' => role, 'group' => group, 'data_uri' => data_uri(text) }
+      end
+      offered = entry.fetch('wear', [])
+      wear = WEAR.to_h do |slot, items|
+        [slot, items.select { |item| offered.include?("#{slot}-#{item}") }.to_h do |item|
+          text = layer_text(File.join(dir, 'shared', 'wear', "#{slot}-#{item}.svg")) or return nil
+          [item, data_uri(text)]
+        end]
+      end
+      { 'kind' => kind, 'stack' => stack, 'wear' => wear }
+    rescue StandardError
+      nil # fail closed: whatever goes wrong, the page shows the flat starter
+    end
+
+    # layers.json (schema 1), parsed and checked whole: any unknown key,
+    # value or kind makes the whole manifest invalid (nil).
+    def starter_manifest(dir)
+      path = File.join(dir, 'layers.json')
+      return nil unless File.file?(path) && File.size(path) <= LAYER_MANIFEST_MAX
+
+      doc = JSON.parse(File.read(path, encoding: 'UTF-8'))
+      return nil unless doc.is_a?(Hash) && (doc.keys - %w[schema_version legend kinds]).empty?
+      return nil unless doc['schema_version'].is_a?(Integer) && doc['schema_version'] == 1
+      return nil if doc.key?('legend') && ![true, false].include?(doc['legend'])
+
+      kinds = doc['kinds']
+      return nil unless kinds.is_a?(Hash)
+
+      shipped = Vocabulary.characters.map { |k| k['kind'] }
+      items = WEAR.flat_map { |slot, names| names.map { |name| "#{slot}-#{name}" } }
+      valid = kinds.all? do |kind, entry|
+        shipped.include?(kind) && STARTER_KIND.match?(kind) && kind != 'shared' &&
+          entry.is_a?(Hash) && (entry.keys - %w[wiggle young adult wear]).empty? &&
+          entry['wiggle'].is_a?(Hash) && entry['wiggle'].keys == ['z'] && %w[back front].include?(entry['wiggle']['z']) &&
+          %w[young adult].all? { |role| !entry.key?(role) || LAYER_PLACES.include?(entry[role]) } &&
+          (!entry.key?('wear') || (entry['wear'].is_a?(Array) && entry['wear'].all? { |w| items.include?(w) } && entry['wear'].uniq.length == entry['wear'].length))
+      end
+      valid ? doc : nil
+    end
+
+    # One layer's text as it is given out, or nil.
+    def layer_text(path)
+      return nil unless File.file?(path) && File.size(path) <= LAYER_MAX
+
+      bytes = File.open(path, 'rb') { |f| f.read(LAYER_MAX + 1) } || +''
+      return nil if bytes.bytesize > LAYER_MAX # grew since it was measured
+
+      text = check!(bytes.force_encoding(Encoding::UTF_8))
+      REXML::Document.new(text).root.attributes['viewBox'] == LAYER_VIEWBOX ? text : nil
+    end
+    private_class_method :starter_manifest, :layer_text
   end
 
   class Instance
@@ -259,9 +377,11 @@ module Kairomone
         skills: skills_in_force(ledger, growth).map { |s| skill_view(nil, s[:piece]).except('source', 'present') },
         learned_subjects: learned_subjects(growth),
         previous: view[:shown] == 'drawing' ? { sha256: view[:sha256], svg: text, form: view[:form] } : nil,
+        starter: view[:shown] == 'starter' ? { svg: text } : nil,
         note: 'Draw what this character is now — any living, imagined or inanimate thing, anthropomorphised and cute — continuing ' \
-              'from the previous drawing, as static SVG; propose it with svg and form (what it is now, at most 80 bytes). It takes ' \
-              'effect only when the owner accepts it.' }
+              'from the previous drawing (or, before the first one, from the starter figure shown now: keep its proportions, face ' \
+              'and palette), as static SVG; propose it with svg and form (what it is now, at most 80 bytes). It takes effect ' \
+              'only when the owner accepts it.' }
     end
 
     # Every accepted drawing, in the order it was accepted: its sha256, form,
@@ -295,9 +415,12 @@ module Kairomone
     private
 
     # [view, the text shown, the milestone the shown drawing answers (-1 for
-    # the egg)]: the text is the one that passed the check. An accepted
-    # drawing that is absent or fails the check answers nothing, so a drawing
-    # is due unless the one shown answers the current milestone.
+    # the egg and for a starter figure)]: the text is the one that passed the
+    # check. An accepted drawing that is absent or fails the check answers
+    # nothing, so a drawing is due unless the one shown answers the current
+    # milestone. An individual past the egg stage that has never had a drawing
+    # accepted shows the starter figure of its kind where the package ships
+    # one (shown: 'starter'): no record names it and it answers no milestone.
     def art_shown(ledger, level = nil)
       level ||= progression_status(ledger)[:level]
       stage = Vocabulary.stage(level)['id']
@@ -315,7 +438,19 @@ module Kairomone
         answered = art_record_milestone(record)
         return [view.merge(shown: 'drawing', sha256: record['sha256'], due: due && answered < milestone, form: art_form(record)), text, answered]
       end
+      # Only an individual with no accepted drawing at all: one whose drawing
+      # is absent or fails the check shows the egg, as it always did.
+      starter = stage == 'egg' || !Records.of_type(ledger, 'kairomone_art').empty? ? nil : Art.starter(starter_kind(ledger))
+      return [view.merge(shown: 'starter'), starter, -1] if starter
+
       [view, Art::EGG, -1]
+    end
+
+    # The kind the profile in force names, for the starter figure; nil when
+    # no profile version is readable (the egg is shown).
+    def starter_kind(ledger)
+      found = current_profile_piece(ledger)
+      found && found[:piece]['kind']
     end
 
     # The milestone an acceptance record answers: the one it holds, or for a
@@ -342,7 +477,13 @@ module Kairomone
     end
 
     # What a page shows: the drawing as a data: image, and the newest
-    # drawings waiting for the owner that pass the check now.
+    # drawings waiting for the owner that pass the check now, with
+    # waiting_more saying whether another one that passes waits beyond the
+    # limit (so a count of the list is never read as the total). Only while
+    # the starter is shown, its layers (Art.starter_layers, nil when they
+    # cannot be given out; the flat image stays the fallback); only while the
+    # egg is shown, the reason it is (art_egg_reason). The snapshot never
+    # reads this.
     def art_page(ledger, level, limit: 3)
       view, text, shown_milestone = art_shown(ledger, level)
       answered = Set.new(Records.of_type(ledger, 'kairomone_art').filter_map { |r| r['proposal_sha256'] })
@@ -352,14 +493,35 @@ module Kairomone
         doc = read_proposal(sha)
         [sha, doc] if doc && doc['kind'] == 'art' && !art_superseded?(doc, shown_milestone)
       end
-      shown = waiting.sort_by { |sha, doc| [doc['proposed_at'].to_s, sha] }.reverse.lazy
-                     .select { |_sha, doc| Art.valid?(doc['svg']) }.first(limit)
+      passing = waiting.sort_by { |sha, doc| [doc['proposed_at'].to_s, sha] }.reverse.lazy
+                       .select { |_sha, doc| Art.valid?(doc['svg']) }.first(limit + 1)
+      shown = passing.first(limit)
                      .map do |sha, doc|
                        { proposal: sha, sha256: doc['sha256'], stage: doc['stage'], data_uri: Art.data_uri(doc['svg']) }
                          .merge(doc['level'].is_a?(Integer) ? { level: doc['level'], milestone: Vocabulary.milestone(doc['level']) } : {})
                          .merge(doc['form'].is_a?(String) ? { form: doc['form'] } : {})
                      end
-      view.merge(data_uri: Art.data_uri(text), waiting: shown)
+      page = view.merge(data_uri: Art.data_uri(text), waiting: shown, waiting_more: passing.length > limit)
+      case view[:shown]
+      when 'starter' then page[:layers] = Art.starter_layers(starter_kind(ledger), view[:stage])
+      when 'egg' then page[:egg_reason] = art_egg_reason(ledger, view[:stage])
+      end
+      page
+    end
+
+    # Why the egg is shown, for the page to say so truthfully. The first test
+    # is the one art_shown withholds the starter by: any acceptance record,
+    # whether its file is absent or fails the check now (view[:refused] names
+    # only the second).
+    def art_egg_reason(ledger, stage)
+      return 'drawing_refused' unless Records.of_type(ledger, 'kairomone_art').empty?
+      return 'egg_stage' if stage == 'egg'
+
+      kind = starter_kind(ledger)
+      return 'no_profile' if kind.nil?
+      return 'kind_unknown' if kind == 'unknown'
+
+      'kind_without_starter' # 'other', or a kind whose starter is absent or fails the check
     end
 
     def art_text(sha)

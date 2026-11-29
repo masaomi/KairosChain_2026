@@ -12,8 +12,13 @@ module Kairomone
     # and a digest of its drawing history. The history itself, with its
     # images, is a separate read the page makes when the digest it holds
     # differs, so it travels once per load and when it changes, not with
-    # every status. No branch level and no fixed profession list is ever
-    # part of it. Reading only: the console still writes nothing (Inv 10).
+    # every status. The starter figure's layers are the exception (garden
+    # design 2026-11-25 §5.6, Q10): while the starter is shown they travel
+    # with every status, each layer within Art::LAYER_MAX, because no route
+    # serves them by digest; with the egg, the reason it is shown travels
+    # instead. Neither is ever in the snapshot. No branch level and no fixed
+    # profession list is ever part of it. Reading only: the console still
+    # writes nothing (Inv 10).
     module View
       # The newest own growth entries the skills panel names.
       OWN_GROWTH_SHOWN = 50
@@ -83,7 +88,11 @@ module Kairomone
         end
         offer = status.dig(:profession, :branch, :offer)
         { 'art' => { 'shown' => art[:shown], 'sha256' => art[:sha256], 'stage' => art[:stage], 'due' => art[:due], 'data_uri' => art[:data_uri],
-                     'form' => art[:form], 'waiting' => art[:waiting].map { |w| w.transform_keys(&:to_s) } },
+                     'form' => art[:form], 'waiting' => art[:waiting].map { |w| w.transform_keys(&:to_s) },
+                     # true when more drawings that pass the check wait than the newest ones listed
+                     'waiting_more' => art[:waiting_more] == true,
+                     # null unless the starter (layers) or the egg (egg_reason) is shown; layers keep Art's string keys
+                     'layers' => art[:layers], 'egg_reason' => art[:egg_reason] },
           'proposals' => pieces,
           'offer' => offer && { 'offer' => offer[:offer], 'candidates' => offer[:candidates].map { |c| c.slice('name', 'description') } } }
       end

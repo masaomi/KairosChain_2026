@@ -5,7 +5,7 @@ require 'openssl'
 module Kairomone
   # The host's archive key (design v0.6 M15, option A): 32 random bytes made at
   # the first backup, outside every individual and never in an archive. A
-  # version-2 backup carries HMAC-SHA256(key, manifest_sha256) and the key's
+  # backup carries an HMAC-SHA256 under the key (signed_text) and the key's
   # fingerprint; whoever holds the key can sign an archive this host restores
   # without asking. A lost key turns the owner's own backups into unsigned
   # archives, restored at a terminal.
@@ -36,14 +36,43 @@ module Kairomone
     end
 
     def fingerprint(key) = Digest::SHA256.hexdigest(key)
-    def sign(key, manifest_sha256) = OpenSSL::HMAC.hexdigest('SHA256', key, manifest_sha256)
 
+    # What an archive of this version signs. Each version keeps the rule of
+    # the Kairomone that wrote it, so no version has two signing rules (the
+    # operator's ruling of 2026-11-29 on booklet backup 1: a new version 4
+    # rather than a changed version 3). Versions 2 (0.8) and 3 (0.9.0) signed
+    # the manifest hash alone, and the archives they wrote still verify that
+    # way. Version 4 (0.9.1) signs the archive version and the manifest
+    # hash: the version picks the rules an archive is judged by and a restore
+    # records it, so a version-4 archive relabelled as 3 or 2 is not signed,
+    # nor is a version-2 or -3 archive relabelled as 4. Identity, listing_id,
+    # scope and created_at stay outside.
+    # The residual, for legacy archives only and as before 0.9.1: versions 2
+    # and 3 both sign the bare manifest hash, so a version-3 archive
+    # relabelled as 2 still verifies (and a version-2 one relabelled as 3).
+    # It is read by the rules of the version it now names: version 2's path
+    # set refuses skills/ files.
+    def signed_text(manifest_sha256, version)
+      return manifest_sha256 if [2, 3].include?(version)
+
+      "#{Instance::ARCHIVE_FORMAT} version #{version} manifest #{manifest_sha256}"
+    end
+
+    # The signature value an archive of this version carries: the hex
+    # HMAC-SHA256 of signed_text under the key.
+    def sign(key, manifest_sha256, version:) = OpenSSL::HMAC.hexdigest('SHA256', key, signed_text(manifest_sha256, version))
+
+    # Whether the key signed the archive by its version's rule (signed_text):
+    # versions 2 and 3 by the manifest alone, version 4 by the version and
+    # the manifest. So a version-3 backup Kairomone 0.9.0 made verifies here,
+    # as a version-2 backup 0.8 made does, and an archive whose version was
+    # changed between 4 and an older one does not.
     def valid?(archive, key)
       sig = archive['signature']
       return false unless key && Instance::SIGNED_VERSIONS.include?(archive['version']) && sig.is_a?(Hash) && sig['algorithm'] == 'HMAC-SHA256'
       return false unless sig['key_sha256'] == fingerprint(key) && sig['value'].is_a?(String) && sig['value'].bytesize == 64
 
-      OpenSSL.fixed_length_secure_compare(sig['value'], sign(key, archive['manifest_sha256'].to_s))
+      OpenSSL.fixed_length_secure_compare(sig['value'], sign(key, archive['manifest_sha256'].to_s, version: archive['version']))
     end
   end
 
@@ -53,6 +82,9 @@ module Kairomone
     LEDGER_LIMIT = 16 * 1024 * 1024
     TOTAL_LIMIT = 64 * 1024 * 1024
     ARCHIVE_LIMIT = 96 * 1024 * 1024
+    # The files one archive holds at most. The reader admits no more, so the
+    # writer refuses an individual that holds more before it writes anything.
+    ARCHIVE_FILES_MAX = MAX_ENTRIES * 4 + 4_000
     LEDGER_PATH = 'storage/blockchain.json'
     # One path set serves backup and restore (M15). Lock files, temporary
     # files, backups/, exports/ and l1_history/ are outside it: never carried,
@@ -64,16 +96,20 @@ module Kairomone
     # The accepted pieces an archive of each version must carry: the kinds
     # its writer knew. An archive is judged by the rules of the version that
     # wrote it, never by newer ones (Inv 1): version 1 (0.6.1) restores with
-    # what it holds, version 2 (0.8) must hold the 0.8 kinds, version 3 (0.9)
-    # every kind, skills included.
+    # what it holds, version 2 (0.8) must hold the 0.8 kinds, versions 3
+    # (0.9.0) and 4 (0.9.1) every kind, skills included.
     # A drawing's form (0.9) is held by the proposal it was accepted from,
     # whose sha256 its record names beside the form's: that proposal is an
     # accepted piece too.
     PIECE_KINDS_08 = { 'kairomone_profile' => 'profile', 'kairomone_profession' => 'professions', 'kairomone_art' => 'art' }.freeze
     PIECE_KINDS = PIECE_KINDS_08.merge('kairomone_skill' => 'skills', 'kairomone_art_form' => 'proposals').freeze
-    ARCHIVE_VERSION = 3
-    SIGNED_VERSIONS = [2, 3].freeze
-    # Piece directories the 0.8 path set did not hold.
+    # The version this Kairomone writes, and the versions whose signature it
+    # checks (ArchiveKey.valid?). Version 4 changed only what the signature
+    # covers (ArchiveKey.signed_text): its paths and pieces are version 3's.
+    ARCHIVE_VERSION = 4
+    SIGNED_VERSIONS = [2, 3, 4].freeze
+    # Piece directories the 0.8 path set did not hold, by the first version
+    # that holds them (each later version holds them too).
     PIECE_DIRS_SINCE = { 'skills' => 3 }.freeze
 
     # version: the archive version whose path set applies (default: this
@@ -95,7 +131,8 @@ module Kairomone
       false
     end
 
-    # The accepted piece kinds an archive of this version must carry.
+    # The accepted piece kinds an archive of this version must carry
+    # (versions 3 and 4: every kind).
     def self.required_piece_kinds(version)
       case version
       when 1 then {}
@@ -104,9 +141,12 @@ module Kairomone
       end
     end
 
-    # Creates a version-3 backup in this individual's backups/ and verifies
+    # Creates a version-4 backup in this individual's backups/ and verifies
     # the file just written. Refused, listing them, when a piece the ledger
-    # records as accepted is absent and not recorded missing.
+    # records as accepted is absent and not recorded missing. Refused before
+    # anything is written when the path set holds more files than an archive
+    # may. A file that does not verify is removed, so a backup that is not
+    # made leaves nothing in backups/.
     def create_backup
       written = autonomy.synchronize do
         with_lock do
@@ -120,8 +160,13 @@ module Kairomone
             raise Error, "Backup refused: accepted pieces are absent (#{absent.map { |p| "#{p['kind']} #{p['sha256'][0, 12]}" }.join(', ')}). " \
                          'If they are lost, record them at a terminal: ruby .kairos/skillsets/kairomone/scripts/kairomone.rb backup missing ...'
           end
+          paths = backup_paths
+          if paths.length > ARCHIVE_FILES_MAX
+            raise Error, "Backup refused: this Kairomone holds #{paths.length} files in the backup path set, and an archive holds at most " \
+                         "#{ARCHIVE_FILES_MAX}. Nothing was written."
+          end
           total = 0
-          files = backup_paths.map do |relative|
+          files = paths.map do |relative|
             bytes = Paths.read(root, relative, limit: relative == LEDGER_PATH ? LEDGER_LIMIT : FILE_LIMIT)
             total += bytes.bytesize
             raise Error, 'Owned backup exceeds the 64 MiB total limit' if total > TOTAL_LIMIT
@@ -130,11 +175,13 @@ module Kairomone
           key = ArchiveKey.load(host_root, create: true)
           manifest = self.class.manifest_hash(files)
           # identity and listing_id are informational: the signature covers the
-          # manifest only, and restore reads the identity from the files.
+          # archive version and the manifest only (ArchiveKey.signed_text), and
+          # restore reads the identity from the files.
+          signature = ArchiveKey.sign(key, manifest, version: ARCHIVE_VERSION)
           archive = { 'format' => ARCHIVE_FORMAT, 'version' => ARCHIVE_VERSION, 'created_at' => Time.now.utc.iso8601,
                       'identity' => identity(ledger), 'listing_id' => listing_id,
                       'scope' => BACKUP_SCOPE, 'excluded' => BACKUP_EXCLUDED, 'files' => files, 'manifest_sha256' => manifest,
-                      'signature' => { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => ArchiveKey.fingerprint(key), 'value' => ArchiveKey.sign(key, manifest) } }
+                      'signature' => { 'algorithm' => 'HMAC-SHA256', 'key_sha256' => ArchiveKey.fingerprint(key), 'value' => signature } }
           bytes = JSON.pretty_generate(archive) + "\n"
           raise Error, 'Encoded backup exceeds the 96 MiB limit' if bytes.bytesize > ARCHIVE_LIMIT
           name = "kairomone-#{Time.now.utc.strftime('%Y%m%dT%H%M%SZ')}-#{SecureRandom.hex(4)}.kairomone.json"
@@ -144,7 +191,15 @@ module Kairomone
       name, path = written
       # Verify the bytes just delivered, not only the in-memory source. The
       # registry lock this takes is never taken while an individual lock is held.
-      verify_backup(file: name).merge(success: true, file: name, path: path, scope: BACKUP_SCOPE, excluded: BACKUP_EXCLUDED, kairomone: address)
+      verified = nil
+      begin
+        verified = verify_backup(file: name)
+      ensure
+        # Whatever stopped the verification, the file it did not pass is not
+        # a backup. Its name is this call's own, so nothing else is removed.
+        File.delete(path) if verified.nil? && File.file?(path)
+      end
+      verified.merge(success: true, file: name, path: path, scope: BACKUP_SCOPE, excluded: BACKUP_EXCLUDED, kairomone: address)
     end
 
     # Offline check of one of this individual's backups in a staging area.
@@ -206,12 +261,17 @@ module Kairomone
     def self.load_archive(bytes)
       archive = JSON.parse(bytes)
       raise Error, 'Unsupported backup format' unless archive.is_a?(Hash) && archive['format'] == ARCHIVE_FORMAT
-      unless [1, 2, ARCHIVE_VERSION].include?(archive['version'])
+      # The version picks the rules below and is recorded by a restore, so it
+      # is one of the integers a writer wrote: 2.0 equals 2 and is not one.
+      # Versions 1 to 4 are read; a later one is refused before its
+      # signature is looked at, as a newer Kairomone's.
+      raise Error, 'Invalid backup: the archive version is not an integer' unless archive['version'].is_a?(Integer)
+      unless archive['version'].between?(1, ARCHIVE_VERSION)
         raise Error, "This backup is archive version #{archive['version'].to_s[0, 16]}; Kairomone #{Kairomone::VERSION} reads versions 1–#{ARCHIVE_VERSION} " \
                      '(a newer Kairomone wrote it: restore it there)'
       end
       files = archive['files']
-      raise Error, 'Invalid backup file count' unless files.is_a?(Array) && files.length.between?(1, MAX_ENTRIES * 4 + 4_000)
+      raise Error, 'Invalid backup file count' unless files.is_a?(Array) && files.length.between?(1, ARCHIVE_FILES_MAX)
       seen = {}
       total = 0
       decoded = files.map do |entry|
@@ -299,8 +359,8 @@ module Kairomone
 
     # Accepted pieces (profile versions, professions, drawings and the
     # proposals holding their forms, skills — retired ones too, since
-    # versions stay readable) whose files are absent and that no
-    # kairomone_missing or kairomone_restored record excuses.
+    # versions stay readable) that the files do not hold (piece_held?) and
+    # that no kairomone_missing or kairomone_restored record excuses.
     # kinds: the piece kinds to look at (an older archive's own set).
     def absent_accepted_pieces(ledger, kinds: PIECE_KINDS)
       accepted = []
@@ -317,9 +377,17 @@ module Kairomone
           Array(record[key]).each { |p| excused << { 'kind' => p['kind'], 'sha256' => p['sha256'] } if p.is_a?(Hash) }
         end
       end
-      accepted.uniq.reject do |p|
-        excused.include?(p) || File.file?(Paths.checked(root, "#{p['kind']}/#{p['sha256']}#{PIECE_DIRS[p['kind']]}"))
-      end
+      accepted.uniq.reject { |p| excused.include?(p) || piece_held?(p['kind'], p['sha256']) }
+    end
+
+    # Whether the files hold this piece. A piece is content-addressed: its
+    # file is named by the sha256 of its bytes (write_piece, accept_art), so
+    # a file of that name with other bytes is not the piece, and the piece is
+    # absent as if no file were there. Only the hash is asked, never today's
+    # shape rules: nothing stored is judged by rules newer than its data.
+    def piece_held?(kind, sha)
+      relative = "#{kind}/#{sha}#{PIECE_DIRS[kind]}"
+      File.file?(Paths.checked(root, relative)) && Digest::SHA256.hexdigest(Paths.read(root, relative, limit: FILE_LIMIT)) == sha
     end
 
     def backup_ready!(snapshot)

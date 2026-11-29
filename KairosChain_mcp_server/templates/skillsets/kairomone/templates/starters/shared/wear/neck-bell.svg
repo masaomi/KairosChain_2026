@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g id="wear_neck_bell_collar" fill="#b8cb9d" stroke="#54714d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M83.7 139.6 Q100 143.6 116.3 139.6 Q118 139.2 118 141 L118 142.8 Q118 144 116.6 144.4 Q100 148.6 83.4 144.4 Q82 144 82 142.8 L82 141 Q82 139.2 83.7 139.6 Z"/>
+    <circle cx="100" cy="146.9" r="5.7"/>
+    <path d="M100 152.2 L100 149.6 L98.8 148.5"/>
+  </g>
+</svg>

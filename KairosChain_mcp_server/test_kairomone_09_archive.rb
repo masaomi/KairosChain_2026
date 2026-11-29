@@ -10,6 +10,23 @@
 # before the owner confirms; 0.9 writes archive
 # version 3, which 0.8 refuses, and reads a version-2 archive by 0.8's rules.
 # All data is synthetic and confined to temporary hosts.
+#
+# Changed for provisional change C6 (log/kairomone_garden_20261123/provisional_changes_spec_20261129.md,
+# garden Q16): Kairomone's version becomes 0.9.1, so the refusal of a
+# future archive version in test_09_writes_archive_version_4_which_08_refuses_by_its_version
+# is matched against the package's own version (Kairomone::VERSION), not a
+# written 0.9.0.
+#
+# Changed for the operator's ruling of 2026-11-29 (「二つ目（版 4）でお願いします。」,
+# booklet backup 1, archive version 4): this Kairomone writes archive version
+# 4, signed over its version and its manifest, while versions 2 and 3 keep
+# the manifest-only signature they were written with. So the case named
+# above, renamed from ..._version_3_... to ..._version_4_..., expects
+# version 4 as written, and 0.8 still refuses that archive as a format it
+# does not read. The future version it refuses is now 5: "archive version 5;
+# Kairomone <VERSION> reads versions 1–4". That archive is no longer
+# re-signed first: its version is refused before any signature is read, and
+# how a version 5 would be signed is not known here.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -155,10 +172,10 @@ class Kairomone09ArchiveTest < Minitest::Test
     assert_equal [nil, true, 2, true], seen.values_at('error', 'valid', 'knowledge', 'backup')
   end
 
-  def test_09_writes_archive_version_3_which_08_refuses_by_its_version
+  def test_09_writes_archive_version_4_which_08_refuses_by_its_version
     store = create
     backup = store.create_backup
-    assert_equal 3, archive_of(backup[:path])['version']
+    assert_equal 4, archive_of(backup[:path])['version']
     refused = with_08(@host, <<~RUBY)
       begin
         Kairomone::Instance.load_archive(File.binread(#{backup[:path].inspect}))
@@ -168,9 +185,12 @@ class Kairomone09ArchiveTest < Minitest::Test
       end
     RUBY
     assert_equal 'Unsupported backup format', refused['error'], '0.8 refuses it as a format it does not read, not as tampering'
-    future = archive_of(backup[:path]).merge('version' => 4)
-    error = assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(resign(future)), trust: :signed, listing_id: 'later') }
-    assert_match(/archive version 4; Kairomone 0\.9\.0 reads versions 1–3/, error.message)
+    # The operator's ruling of 2026-11-29 (booklet backup 1): versions 1–4 are read, so the future one is 5. Its version is
+    # refused before any signature is read, so it is not re-signed (how a version 5 would be signed is not known here).
+    future = archive_of(backup[:path]).merge('version' => 5)
+    error = assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(future), trust: :signed, listing_id: 'later') }
+    # Provisional change C6 (provisional_changes_spec_20261129.md) moves the version: the refusal names the package's own version.
+    assert_match(/archive version 5; Kairomone #{Regexp.escape(Kairomone::VERSION)} reads versions 1–4/, error.message)
   end
 
   def test_an_08_archive_restores_by_08_rules

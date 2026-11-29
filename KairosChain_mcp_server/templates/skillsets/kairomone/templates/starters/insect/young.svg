@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect young</title>
+<defs>
+  <linearGradient id="insect_young_wing" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fff2dd"/>
+    <stop offset="1" stop-color="#f6cdba"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#insect_young_wing)">
+    <path d="M58.8 79.8 C53.6 77.5 47.1 71.8 43.9 76.8 C40.4 82.4 43.8 97.8 48.1 103.1 Q50.6 90 58.8 79.8 Z"/>
+    <path d="M140.8 80 C146.2 77.6 152.5 72 155.8 77 C159.4 82.6 156.3 97.7 151.8 103.2 Q149.2 90.2 140.8 80 Z"/>
+  </g>
+  <g fill="none" stroke="#bca994" stroke-width="2.8">
+    <path d="M58.8 79.8 C53.6 77.5 47.1 71.8 43.9 76.8 C40.4 82.4 43.8 97.8 48.1 103.1"/>
+    <path d="M140.8 80 C146.2 77.6 152.5 72 155.8 77 C159.4 82.6 156.3 97.7 151.8 103.2"/>
+  </g>
+  <g fill="none" stroke="#e6ac99" stroke-opacity="0.65" stroke-width="2.6">
+    <path d="M46.8 81 Q47.3 86.4 50.6 90.7"/>
+    <path d="M153 81.2 Q152.6 86.5 149.3 90.9"/>
+  </g>
+</g>
+</svg>

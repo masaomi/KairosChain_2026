@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary body</title>
+<defs>
+  <linearGradient id="imaginary_body_imaginaryBody" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#dce8e6"/>
+    <stop offset="1" stop-color="#adc4cb"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#889fa8" fill="#b5cbd0">
+    <path d="M124 142 C143 146 153 134 152 117 C150 104 154 97 161 98 Q169 98 168 105 Q166 110 162 106 C158 110 164 125 158 139 Q149 159 128 156 Z"/>
+    <ellipse cx="79" cy="158" rx="12" ry="7"/><ellipse cx="121" cy="158" rx="12" ry="7"/>
+    <path d="M60 123 Q44 105 32 103 Q36 110 30 115 Q37 116 34 125 Q43 122 45 131 Q55 129 60 123 Z"/>
+  </g>
+  <g fill="#dbc6a4" stroke="#b39e85">
+    <path d="M67 78 Q55 59 62 39 Q63 36 66 42 Q70 56 80 63 Z"/>
+    <path d="M119 64 Q131 53 134 38 Q135 34 138 39 Q145 60 132 77 Z"/>
+  </g>
+  <path d="M55 96 Q46 92 43 79 Q55 77 65 81 Q64 68 76 64 Q82 62 87 65 C89 50 110 48 117 62 Q132 56 138 74 Q140 77 139 81 Q148 76 156 77 Q155 90 145 97 Q151 105 148 115 C160 126 150 143 140 144 Q129 159 101 158 Q73 161 61 148 C46 147 41 130 49 120 Q44 106 55 96 Z" fill="url(#imaginary_body_imaginaryBody)" stroke="#91a8af"/>
+  <path d="M68 83 Q70 74 79 73" fill="none" stroke="#f4f5ed" stroke-width="4"/>
+  <path d="M57 136 Q57 143 64 145 M142 135 Q142 142 136 145" fill="none" stroke="#91a8af"/>
+  <path d="M91 87 Q98 89 101 83 Q105 86 111 81" fill="none" stroke="#b3c7cc"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="79" cy="119" rx="4" ry="5.5"/><ellipse cx="121" cy="119" rx="4" ry="5.5"/>
+</g>
+<g fill="#ffffff"><circle cx="78" cy="117" r="1.3"/><circle cx="120" cy="117" r="1.3"/></g>
+<path d="M96 126 Q100 132 105 126" fill="none" stroke="#3d3a33" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

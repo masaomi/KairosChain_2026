@@ -16,6 +16,13 @@
 # archive key or goes through the terminal confirmation (Inv 1, M15). The
 # swallowed-failure check now fails only the knowledge_update append, since
 # the identity record before it must land for the write to start.
+#
+# Changed for provisional change C5 (log/kairomone_garden_20261123/provisional_changes_spec_20261129.md,
+# booklet firstrun 8): in the swallowed-failure check, an identical retry now
+# completes the knowledge record that never landed, and the backup then
+# proceeds (before, the retry stayed pending and the backup was refused). Its
+# guard, the check after it: a recorded entry whose file other hands changed
+# stays pending through an identical retry, and backups stay refused.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'kairomone'
@@ -162,9 +169,36 @@ check('upstream swallowed ledger write failure is reported pending, not success'
     assert !result[:success] && result[:pending] && result[:data_written] && !result[:recorded_on_chain]
     assert original.read_knowledge(id: 'pending')[:content] == 'Preserve me'
     assert original.status[:integrity][:pending_count] == 1
+    # Provisional change C5 (provisional_changes_spec_20261129.md; its guard is the next check):
+    # the storage works again. An identical retry completes the record that
+    # never landed (the ledger holds no knowledge_update for the entry, and its
+    # identity record names the bytes as stored): those bytes are recorded as
+    # they stand, and the backup then proceeds. A second later, so a document
+    # rebuilt now would carry another created_at than the file.
+    md = File.join(original.root, 'knowledge/pending/pending.md')
+    stored = File.binread(md)
+    sleep 1.1
     retry_result = original.create_knowledge(id: 'pending', title: 'Pending', content: 'Preserve me')
-    assert retry_result[:pending] && !retry_result[:success]
-    refuses { original.create_backup }
+    assert retry_result[:success] && retry_result[:recorded_on_chain] && !retry_result[:pending], retry_result.inspect
+    assert File.binread(md) == stored, 'the stored bytes are recorded, not rewritten'
+    assert original.read_knowledge(id: 'pending')[:recorded] && original.status[:integrity][:pending_count].zero?
+    assert original.create_backup[:verified]
+  end
+end
+
+check('a recorded entry changed by other hands stays pending through an identical retry') do
+  fixture do |store, _|
+    populate(store)
+    md = File.join(store.root, 'knowledge/first/first.md')
+    # A final newline, as an editor adds on saving: the entry reads the same,
+    # so the retry below is identical, but its bytes no longer match the
+    # ledger's record of them.
+    File.binwrite(md, File.binread(md) + "\n")
+    assert store.status[:integrity][:pending_count] == 1
+    retry_result = store.create_knowledge(id: 'first', title: '日本語 <test>', content: '知識 🌿 & <script>not code</script>')
+    assert retry_result[:pending] && !retry_result[:success], retry_result.inspect
+    assert store.status[:integrity][:pending_count] == 1
+    refuses { store.create_backup }
   end
 end
 

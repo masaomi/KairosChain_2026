@@ -11,6 +11,14 @@
 # evidence; skills are accepted pieces for backup completeness and the
 # terminal restore shows them. All data is synthetic and confined to
 # temporary hosts.
+#
+# Changed for the operator's ruling of 2026-11-29 (「二つ目（版 4）でお願いします。」,
+# booklet backup 1, archive version 4): this Kairomone writes archive version
+# 4, signed over its version and its manifest, with version 3's paths and
+# pieces. So test_backup_refuses_a_missing_skill_file_until_it_is_recorded_missing
+# expects the backup it ends with to be version 4, and the last message in
+# test_a_skill_travels_in_a_backup_and_the_terminal_restore_shows_it says a
+# version-4 archive must hold its skills. Nothing else changes.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -246,7 +254,7 @@ class Kairomone09SkillsTest < Minitest::Test
     assert recorded[:recorded]
     backup = store.create_backup
     assert backup[:verified]
-    assert_equal 3, archive_of(backup[:path])['version']
+    assert_equal 4, archive_of(backup[:path])['version']
   end
 
   def test_a_skill_travels_in_a_backup_and_the_terminal_restore_shows_it
@@ -268,7 +276,7 @@ class Kairomone09SkillsTest < Minitest::Test
     trimmed = archive_of(backup[:path])
     trimmed['files'].reject! { |f| f['path'] == "skills/#{sha}.json" }
     error = assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(resign(trimmed)), trust: :signed, listing_id: 'short') }
-    assert_match(/lacks accepted pieces/, error.message, 'a version-3 archive must hold its skills')
+    assert_match(/lacks accepted pieces/, error.message, 'a version-4 archive must hold its skills')
   end
 
   def test_the_tool_drafts_accepts_retires_and_lists

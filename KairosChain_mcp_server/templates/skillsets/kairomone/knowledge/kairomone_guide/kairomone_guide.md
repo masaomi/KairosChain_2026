@@ -1,7 +1,7 @@
 ---
 name: kairomone_guide
 description: Operate Kairomone FreeTier basic safely through its dedicated canonical providers and explicit tools.
-version: '0.9.0'
+version: '0.9.1'
 layer: L1
 tags: [kairomone, basic, local]
 ---
@@ -22,9 +22,9 @@ intelligence or proven skill. Actual research requires the host assistant.
 
 ## Start and use
 
-1. Make a Kairomone with `kairomone_create(kairomone:, profile:, profession:)`
-   from the profile and first profession the owner accepted (creation is their
-   acceptance; see Profiles and professions below), or with the one-individual
+1. Make a Kairomone with `kairomone_create(kairomone:, profile:, material_kind:)`
+   from the profile the owner accepted (creation is their acceptance; it takes
+   no profession: see Profiles and professions below), or with the one-individual
    shorthand `kairomone_init(kairomone_id: "momo", display_name: "Momo")`, which
    gives the host's first Kairomone just a name and is refused while others live
    here. `kairomone_list` shows the Kairomones the host holds; every tool that acts on
@@ -40,6 +40,9 @@ intelligence or proven skill. Actual research requires the host assistant.
    KnowledgeProvider writes an L1 document and its hash reference through Chain.
    This is create-only: different content at an existing ID is refused. An
    identical retry checks the saved data and ledger rather than resetting it.
+   It also completes a knowledge record that never landed, when the stored
+   bytes are the ones the package wrote, while an entry re-created after an
+   interrupted first attempt stays pending.
 4. Retrieve through `kairomone_knowledge(command: "get", id:)` or `list`.
 5. Call `kairomone_status(render_html: true)` to write the offline snapshot at
    the instance's fixed `exports/status.html`. It is a page to hand to friends
@@ -136,7 +139,7 @@ Stages follow the level: egg (1–4), hatchling (5–19), young (20–99), adult
 
 ## Drawings and transplants
 
-A Kairomone is shown with the built-in egg until the owner accepts a drawing.
+A Kairomone is shown with the built-in egg while it is in the egg stage. Past the egg stage, and until the owner accepts a drawing, it is shown with the starter figure of its kind where the package ships one (the egg otherwise, and for a Kairomone that has had a drawing accepted when none of its accepted drawings can be shown).
 At every tenth level (10, 20, 30 …) a drawing is due: the assistant draws the
 character from `kairomone_art material` — its profile in force, its level,
 profession, skills, learned subjects and the previous drawing, so that each one
@@ -167,7 +170,8 @@ received by exchange or inherited by fusion, and the archive it was restored
 from) and title go into the body, under a notice when it holds outside content
 (learned, received or inherited from outside content). It is done only when the host chain shows
 its record; until then it is pending, the Kairomone's ledger records nothing,
-and the same transplant asked again completes it (`pending_transplants` lists
+and the same transplant asked again tries to complete it, staying pending
+while the host chain does not show the record (`pending_transplants` lists
 the open ones). The Kairomone keeps its entry, and its ledger records the
 transplant.
 
@@ -271,8 +275,11 @@ A successful L1 creation requires re-reading the canonical chain and finding the
 matching content hash. The upstream provider can report success after a chain
 failure; this wrapper reports pending/unverified instead. Existing content is
 preserved if recording fails. Do not delete it or blindly retry with different
-content; inspect the status and remedy the storage failure. Missing or changed
-L1 files also make the correspondence check fail.
+content; inspect the status and remedy the storage failure. An identical retry
+then also completes a knowledge record that never landed, when the stored bytes
+are the ones the package wrote, while an entry re-created after an interrupted
+first attempt stays pending. Missing or changed L1 files also make the
+correspondence check fail.
 
 The local chain is a consistency check, not proof of external authenticity.
 Someone able to rewrite all files can recompute hashes. L2 is mutable contextual
@@ -294,13 +301,17 @@ are honored on new L1/L2 writes.
 
 `kairomone_backup(command: "create")` creates a size-bounded JSON envelope under
 the Kairomone's `backups/`, with per-file SHA-256, byte counts, a manifest
-checksum, and an HMAC-SHA256 signature over the manifest made with this host's
-archive key (`kairomone-keys/archive.key`: 32 random bytes made at the first
-backup, outside every Kairomone and never in a backup). It carries exactly the
+checksum, and an HMAC-SHA256 signature made with this host's archive key
+(`kairomone-keys/archive.key`: 32 random bytes made at the first backup, outside
+every Kairomone and never in a backup). From archive version 4 (Kairomone 0.9.1)
+the signature covers the archive version and the manifest; versions 2 and 3
+(0.8, 0.9.0) signed the manifest alone, and their backups keep restoring as
+signed. It carries exactly the
 files of one path set that exist: profiles and profile versions, professions,
 drawings, proposals, growth state, companion state and chat summaries, owned L1
 and L2 documents and the complete dedicated ledger. A backup is refused while a
-piece the ledger records as accepted is absent; the owner can record a lost
+piece the ledger records as accepted is absent (no file of its name, or a file
+whose bytes are not the piece's); the owner can record a lost
 piece at a terminal (`scripts/kairomone.rb backup missing --kind K --sha256 S`).
 
 It does not collect external account/token stores, host KC knowledge, context
@@ -327,10 +338,12 @@ drawing form, the free text of every skill and drawing draft it carries
 cycles learned appears on the snapshot page, and proceeds only when the owner
 types the code it shows. Files from anyone else enter by exchange import, not restore.
 An older archive restores with what it holds; what it lacks is listed, never
-invented.
+invented. A host still on Kairomone 0.9.0 refuses a backup 0.9.1 made (archive
+version 4) as written by a newer Kairomone: restore it on 0.9.1.
 
 Backups are refused when L1/ledger consistency cannot be established. Limits:
-each file 1 MiB (the ledger 16 MiB), raw total 64 MiB, encoded archive 96 MiB.
+each file 1 MiB (the ledger 16 MiB), raw total 64 MiB, encoded archive 96 MiB,
+8,000 files (a Kairomone that holds more is refused before anything is written).
 Symlinks, hardlinked files, special files, traversal, unexpected paths and
 duplicate entries are rejected. Locks coordinate this SkillSet's writers; it does
 not promise safe concurrent editing by other processes that ignore these locks.

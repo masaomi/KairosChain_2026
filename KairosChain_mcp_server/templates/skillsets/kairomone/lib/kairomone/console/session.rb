@@ -21,9 +21,23 @@ module Kairomone
         'console' => 'The Kairomone console denied this request without asking the owner.'
       }.freeze
       LOG_TOKEN = /\A[\w.:-]{1,128}\z/
+      # How deep a stream line may nest and still be read. The gate reads a
+      # call with JSON's default limit of 100 (gate.rb) and refuses what is
+      # deeper, and Claude Code nests the same tool input deeper on the stream
+      # than in the hook's input (one level more in a permission request,
+      # three in the assistant's tool use). So the limit here is above the
+      # gate's: the request for a call the gate let through is always read.
+      # It stays finite because scrub, exact? and the JSON writer recurse on
+      # what was read.
+      NESTING_LIMIT = 128
+      # The .mcp.json server name rule (Project::SERVER_NAME).
+      SERVER_NAME = /\A[A-Za-z0-9_-]{1,64}\z/
 
-      def initialize(writer:, clock: -> { Time.now.utc }, memory_cap_bytes: 64 * 1024 * 1024, log: ->(_h) {})
+      # server: the one MCP server the child runs, named to the page on
+      # child_started so it reads Kairomone tool results of that server only.
+      def initialize(writer:, clock: -> { Time.now.utc }, memory_cap_bytes: 64 * 1024 * 1024, log: ->(_h) {}, server: nil)
         @writer = writer
+        @server = server.is_a?(String) && SERVER_NAME.match?(server) ? server : nil
         @clock = clock
         @cap = memory_cap_bytes
         @log = log
@@ -55,10 +69,10 @@ module Kairomone
           raise Error, 'The session was already started' if @started
           @started = true
           @session_id = session_id
-          emit('child_started', 'session_id' => session_id, 'resumed' => resumed ? true : false)
+          emit('child_started', { 'session_id' => session_id, 'resumed' => resumed ? true : false }.merge(@server ? { 'mcp_server' => @server } : {}))
           record('child_started', 'resumed' => resumed ? true : false, 'session_id' => token(session_id))
           refresh_accepting(force: true)
-          request_mode_change(ASKING_WORD, by: 'console')
+          request_mode_change(ASKING_WORD, by: 'console') unless @mode_request || @stopped || @exited
           true
         end
       end
@@ -104,22 +118,35 @@ module Kairomone
         end
       end
 
+      # A block is given the number of the mode_request event this call opened,
+      # inside the change that opened it.
       def request_mode(mode)
         transaction do
           target = { 'auto' => 'auto', 'ask' => ASKING_WORD }[mode]
           next [:refused, 'invalid_mode'] unless target
-          next [:refused, 'stopped'] if @stopped || @exited
+          next [:refused, 'stopped'] if @stopped
+          next [:refused, 'child_exited'] if @exited
           next [:refused, 'not_started'] unless @started
           next [:refused, 'mode_change_pending'] if @mode_request
-          request_mode_change(target, by: 'owner')
+          opened = request_mode_change(target, by: 'owner')
+          yield opened['seq'] if block_given?
           refresh_accepting
           :sent
         end
       end
 
+      # False when nothing was handed to the writer; a block is then given the
+      # reason, inside the change that refused.
       def interrupt!
         transaction do
-          next false unless @started && !@exited
+          reason = if @stopped then 'stopped'
+                   elsif @exited then 'child_exited'
+                   elsif !@started then 'not_started'
+                   end
+          if reason
+            yield reason if block_given?
+            next false
+          end
           interrupt_turn('owner')
           refresh_accepting
           true
@@ -144,6 +171,7 @@ module Kairomone
           @exited = true
           code = exit_code(status)
           emit('child_exited', 'status' => code)
+          close_mode_request('child_exited') if @mode_request
           record('child_exited', 'status' => code)
           refresh_accepting
           true
@@ -220,9 +248,12 @@ module Kairomone
           return nil
         end
         return nil if text.strip.empty?
-        message = JSON.parse(text)
+        message = JSON.parse(text, max_nesting: NESTING_LIMIT)
         return message if message.is_a?(Hash)
         notice('Claude Code wrote a line that is not a JSON object; it changed nothing.')
+        nil
+      rescue JSON::NestingError
+        notice("Claude Code wrote a line nested deeper than the console reads (#{NESTING_LIMIT} levels); it was not read and changed nothing.")
         nil
       rescue JSON::ParserError
         notice('Claude Code wrote a line that is not JSON; it changed nothing.')
@@ -236,6 +267,14 @@ module Kairomone
         request = message['request'].is_a?(Hash) ? message['request'] : {}
         unless id.is_a?(String) && !id.empty?
           notice('Claude Code sent a control request without an id; it was not answered.')
+          return
+        end
+        # An answer names its request by this id, written back as JSON. An id
+        # that is not UTF-8 cannot be written, and the page would be shown it
+        # as other text, under which another request may be waiting. No answer
+        # can name such a request, so none is sent and it is never registered.
+        unless exact?(id)
+          notice('Claude Code sent a control request whose id is not valid UTF-8, so no answer can name it; it was not answered.')
           return
         end
         unless request['subtype'] == 'can_use_tool'
@@ -259,7 +298,12 @@ module Kairomone
         # tool name or input cannot be shown exactly (text that is not UTF-8,
         # a number JSON cannot write) waits for the owner like any other but
         # can only be denied. It is registered before it is shown, so a stop
-        # denies it whatever becomes of its event.
+        # denies it whatever becomes of its event. A request whose id
+        # Server.carries? refuses is one the console takes no answer under:
+        # it could wait where no click reaches it, so the console denies it
+        # itself and says so. (The rule keeps a margin: the route would carry
+        # some of the ids it refuses, so the notice names the console's rule
+        # and does not say that the page cannot send.)
         exact = name.is_a?(String) && input.is_a?(Hash) && exact?(name) && exact?(input)
         @pending[id] = { 'tool_use_id' => tool_use_id, 'tool_name' => name, 'input' => input, 'exact' => exact }
         emit('permission_request', 'request_id' => id, 'tool_use_id' => tool_use_id, 'tool_name' => name,
@@ -270,6 +314,8 @@ module Kairomone
           resolve(id, 'deny', by: 'console_stop')
         elsif @turn_foreign
           resolve(id, 'deny', by: 'console', why: 'it belongs to a turn the console did not start')
+        elsif !Server.carries?(id)
+          resolve(id, 'deny', by: 'console', why: "the console takes no answer from the page under that request's id")
         end
       end
 
@@ -308,11 +354,16 @@ module Kairomone
         response = message['response'].is_a?(Hash) ? message['response'] : {}
         id = response['request_id']
         if @mode_request && id == @mode_request['id']
-          on_mode_answer(response)
+          if @mode_request['closed']
+            # The child's exit closed this request; its answer changes nothing.
+            record('mode_answer_after_exit', 'target' => @mode_request['target'])
+          else
+            on_mode_answer(response)
+          end
         elsif @answered.key?(id)
           # Claude Code writes the console's own permission answers back; they
           # are recorded and change nothing.
-          record('permission_echo', 'request_id' => token(id), 'behavior' => token(response.dig('response', 'behavior')))
+          record('permission_echo', 'request_id' => token(id), 'behavior' => token(inner(response, 'response', 'behavior')))
         elsif @interrupt_ids.key?(id)
           notice('Claude Code could not interrupt the turn.') unless response['subtype'] == 'success'
         else
@@ -320,19 +371,35 @@ module Kairomone
         end
       end
 
+      # Opens the one mode request and says so; its name is the ID Claude Code
+      # answers it under. => the mode_request event
       def request_mode_change(target, by:)
         id = next_id('km-mode')
         need_status = target == ASKING_WORD && !@mode_word.nil? && @mode_word != ASKING_WORD
         @mode_request = { 'id' => id, 'target' => target, 'need_status' => need_status, 'echoed' => false, 'by' => by }
+        opened = emit('mode_request', 'request' => id, 'target' => target, 'by' => by)
         record('mode_request', 'target' => target, 'by' => by)
         deliver('type' => 'control_request', 'request_id' => id,
                 'request' => { 'subtype' => 'set_permission_mode', 'mode' => target == ASKING_WORD ? 'manual' : target })
+        opened
+      end
+
+      # Says, once, how the open mode request ended. The child's exit closes
+      # it without dropping it: the rules that read @mode_request go on as
+      # before, and an answer that still names it is known for what it is.
+      def close_mode_request(outcome, word = nil)
+        request = @mode_request
+        return if request['closed']
+        request['closed'] = true
+        emit('mode_request_closed', { 'request' => request['id'], 'target' => request['target'], 'by' => request['by'], 'outcome' => outcome }
+                                      .merge(word ? { 'word' => word } : {}))
       end
 
       def on_mode_answer(response)
         request = @mode_request
-        word = response.dig('response', 'mode')
-        unless response['subtype'] == 'success' && word.is_a?(String)
+        word = inner(response, 'response', 'mode')
+        unless response['subtype'] == 'success' && mode_word?(word)
+          close_mode_request('unconfirmed')
           @mode_request = nil
           @confirmed = nil
           record('mode_refused', 'target' => request['target'])
@@ -341,6 +408,7 @@ module Kairomone
         end
         report_mode(word, 'echo')
         if word != request['target']
+          close_mode_request('other_word', word)
           @mode_request = nil
           @confirmed = nil
           notice("Claude Code reported mode #{word} after the console asked for #{request['target']}; messages wait until a mode is confirmed.")
@@ -349,8 +417,21 @@ module Kairomone
           request['echoed'] = true
         else
           @confirmed = word
+          close_mode_request('confirmed')
           @mode_request = nil
         end
+      end
+
+      # A mode word has at least one letter, number, punctuation mark or symbol: a string of separators, format
+      # characters (a zero-width space) or controls alone is no report of a mode. Any other word is the CLI's own word and is reported as it is, as before; one
+      # that is not the asking word is shown as not asking and taken as a mismatch (the markup case of
+      # test_console_browser.mjs pins a long word with spaces). A string that is not valid UTF-8 is reported as
+      # before too (test_kairomone_audit_console_unshowable_name.rb pins it) and is never matched, which would raise.
+      def mode_word?(word)
+        return false unless word.is_a?(String)
+        return true unless word.valid_encoding?
+
+        word.match?(/[\p{L}\p{N}\p{P}\p{S}]/)
       end
 
       def report_mode(word, source)
@@ -386,17 +467,18 @@ module Kairomone
             @turn_open = true
             @turn_replayed = @turn_foreign = false
           end
-          if word.is_a?(String)
+          if mode_word?(word)
             report_mode(word, 'init')
             mismatch(word) if @confirmed.nil? || !expected_words.include?(word)
           else
             mismatch(nil)
           end
         when 'status'
-          return unless word.is_a?(String)
+          return unless mode_word?(word)
           report_mode(word, 'status')
           if @mode_request && @mode_request['echoed'] && word == @mode_request['target']
             @confirmed = word
+            close_mode_request('confirmed')
             @mode_request = nil
           elsif @confirmed && !expected_words.include?(word)
             mismatch(word)
@@ -426,7 +508,8 @@ module Kairomone
       end
 
       def on_user(message)
-        content = message.dig('message', 'content')
+        body = message['message']
+        content = inner(message, 'message', 'content')
         marked = message['isSynthetic'] || !message['origin'].nil?
         if !marked && content.is_a?(Array) && content.any? { |b| b.is_a?(Hash) && b['type'] == 'tool_result' }
           content.each do |block|
@@ -443,7 +526,18 @@ module Kairomone
           @turn_open = @turn_replayed = true
           return
         end
-        foreign(message, text || as_text(content))
+        # A message that is not an object has no content to match as an echo;
+        # it is a foreign turn like any other, quoted whole.
+        foreign(message, text || as_text(body.nil? || body.is_a?(Hash) ? content : body))
+      end
+
+      # hash[outer][key] when hash[outer] is an object, nil for any other
+      # shape (Hash#dig raises on a string, a number or a list): a part of a
+      # line that is not the object it should be reads as absent, so the rule
+      # for the line is still applied.
+      def inner(hash, outer, key)
+        value = hash[outer]
+        value.is_a?(Hash) ? value[key] : nil
       end
 
       def as_text(value)
@@ -528,7 +622,9 @@ module Kairomone
       end
 
       def refusal
-        return 'stopped' if @stopped || @exited
+        # Two words for two facts: the console's own stop, and a child that exited while the console runs on.
+        return 'stopped' if @stopped
+        return 'child_exited' if @exited
         return 'memory_cap' if @capped
         return 'mode_unconfirmed' if @confirmed.nil? || @mode_request || @mode_word != @confirmed
         return 'turn_in_progress' if turn_in_progress?
@@ -578,8 +674,12 @@ module Kairomone
         emit('notice', 'text' => 'The console log could not be written; the session continues unrecorded there.')
       end
 
+      # The value when it is a log token, nil for anything else, never an
+      # error: records are written in the middle of a change, and the regexp
+      # raises on a string that is not valid in its encoding (a lone
+      # surrogate from JSON) or not ASCII-compatible.
       def token(value)
-        value.is_a?(String) && LOG_TOKEN.match?(value) ? value : nil
+        value.is_a?(String) && value.valid_encoding? && value.encoding.ascii_compatible? && LOG_TOKEN.match?(value) ? value : nil
       end
 
       def timestamp

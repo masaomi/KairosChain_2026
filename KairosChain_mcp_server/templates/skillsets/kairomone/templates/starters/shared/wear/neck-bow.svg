@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <g id="wear_neck_bow_ribbon" fill="#b8cb9d" stroke="#54714d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M97.5 145 Q91 140.1 84.8 139.7 Q82.4 139.5 82.2 142.5 Q81.6 147 82.7 151 Q83.3 153.3 86 152.5 Q92 151 97.5 147.2 Z"/>
+    <path d="M102.5 145 Q109 140.1 115.2 139.7 Q117.6 139.5 117.8 142.5 Q118.4 147 117.3 151 Q116.7 153.3 114 152.5 Q108 151 102.5 147.2 Z"/>
+    <path d="M90.5 145 Q94 145.2 97.5 146.4 M102.5 146.4 Q106 145.2 109.5 145" fill="none"/>
+    <rect x="96.6" y="142.5" width="6.8" height="7.5" rx="2.5"/>
+  </g>
+</svg>

@@ -842,12 +842,16 @@ class KairomoneConsoleGateTest < Minitest::Test
 
   def test_the_hook_command_runs_the_same_program_through_a_shell
     command = KC::Gate.hook_command(server: SERVER)
-    words = Shellwords.split(command)
+    # The shell removes RUBYLIB before the Ruby starts (2026-11-19: the Ruby is no longer the command's first word).
+    clean = KC::Gate::CLEAN_ENVIRONMENT
+    assert command.start_with?(clean)
+    words = Shellwords.split(command.delete_prefix(clean))
     assert_equal RbConfig.ruby, words.first
     index = words.index('-e')
     refute_nil index
     assert_equal KC::Gate.program(server: SERVER), words[index + 1]
-    assert_equal '/opt/my ruby/bin/ruby', Shellwords.split(KC::Gate.hook_command(server: SERVER, ruby: '/opt/my ruby/bin/ruby')).first
+    assert_equal '/opt/my ruby/bin/ruby',
+                 Shellwords.split(KC::Gate.hook_command(server: SERVER, ruby: '/opt/my ruby/bin/ruby').delete_prefix(clean)).first
     [['Read', { 'file_path' => '/private/tmp/kmc/a' }, 0], ["mcp__#{SERVER}__kairomone_status", {}, 0],
      ['Write', { 'file_path' => '/private/tmp/kmc/a', 'content' => 'x' }, 2],
      ['Bash', { 'command' => 'sleep 9', 'run_in_background' => true }, 2]].each do |name, input, code|

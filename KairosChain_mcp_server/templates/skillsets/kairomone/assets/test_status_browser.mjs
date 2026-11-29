@@ -26,7 +26,11 @@ const escape = value => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, c =>
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'kairomone-status-'));
 let browser;
 try {
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  // CHROMIUM_PATH when given; else the system Chromium where there is one; else Playwright's own
+  // (macOS has no /usr/bin/chromium, and naming a missing file fails before anything is tested).
+  const system = '/usr/bin/chromium';
+  const executablePath = process.env.CHROMIUM_PATH || (await fs.access(system).then(() => system, () => null));
+  browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: ['--no-sandbox'] });
   const page = await browser.newPage();
   const errors = [], requests = [], violations = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -60,10 +64,22 @@ try {
       await page.screenshot({ path: path.join(process.env.KAIROMONE_SCREENSHOT_DIR, `status-${width}.png`), fullPage: true });
     }
   }
+  // The garden page (design log/kairomone_garden_20261123/garden_page_design_20261125.md §9.3, Inv 8): the phone
+  // widths the console is checked at, no sideways scroll on the snapshot either.
+  for (const width of [360, 390, 430]) {
+    await page.setViewportSize({ width, height: 800 }); await page.goto(pathToFileURL(filename).href);
+    assert.equal(await page.locator('#name').innerText(), payload.name);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `No horizontal overflow at ${width}px`);
+  }
+  console.log('PASS: Chromium 360/390/430px, no horizontal overflow.');
   // The hostile fixture: every value stays text.
   await fs.writeFile(filename, template.replace('__KAIROMONE_STATUS_JSON__', () => escape(hostile)));
   await page.goto(pathToFileURL(filename).href);
-  assert.equal(await page.locator('#name').innerText(), hostile.name.trim());
+  // Exactly the snapshot's name, as text. (innerText is what is rendered: the name ends with
+  // U+2028 and U+2029 between spaces, which a browser renders as spaces and trim() removes,
+  // so comparing the two stopped here before the checks below ever ran.)
+  assert.equal(await page.locator('#name').evaluate((node) => node.textContent), hostile.name);
+  assert.equal(await page.locator('#name').evaluate((node) => node.childElementCount), 0, 'the name made no element');
   assert.equal(await page.locator('#cycles script, #cycles img, #lineage img, #history script').count(), 0);
   assert.equal(await page.evaluate(() => globalThis.__KAIROMONE_XSS__), undefined);
   // A malformed snapshot shows the error and nothing else.

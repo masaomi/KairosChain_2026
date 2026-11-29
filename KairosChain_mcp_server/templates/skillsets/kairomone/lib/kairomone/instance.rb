@@ -97,6 +97,11 @@ module Kairomone
     MAX_CONTENT = 16_384
     MAX_ENTRIES = 1_000
     L2_SESSION = 'kairomone'
+    # The stores of L1 and L2 entries, and the layer each holds. The store of
+    # chat summaries is not among them: a chat summary has a receipt instead
+    # of an identity record, and recover_companion_memory settles its
+    # interrupted write.
+    ENTRY_STORES = { 'knowledge' => 'L1', "context/#{L2_SESSION}" => 'L2' }.freeze
     L0_FILES = %w[skills/kairos.rb skills/kairos.md].freeze
     BACKUP_SCOPE = ['The Kairomone\'s profile versions, professions, drawings, skills, proposals and host L0 baseline records', 'All owned canonical L1 knowledge and L2 observations, chat summaries and companion settings', 'Complete dedicated Kairomone ledger; locally verified on restore', 'Growth run history; live runs end on restore'].freeze
     BACKUP_EXCLUDED = ['Host KC knowledge, context, ledger and L0 file contents', 'External account/token stores, environment variables and unrelated host files (private user-authored L1/L2 text is included)', 'Installed SkillSet code, HTML exports, prior backups, lock and temporary files, the host archive key'].freeze
@@ -117,8 +122,7 @@ module Kairomone
     # host (staging); restored_id: a 0.6 read-only recovery copy; bind: false
     # serves no individual yet (init and restore bind it).
     def initialize(host_root: KairosMcp.data_dir, kairomone: nil, restored_id: nil, backend: nil, root: nil, bind: true)
-      expanded = File.expand_path(host_root)
-      @host_root = File.exist?(expanded) ? File.realpath(expanded) : expanded
+      @host_root = Host.real_root(host_root)
       package_path = File.expand_path('../..', __dir__)
       package = File.exist?(package_path) ? File.realpath(package_path) : package_path
       raise Error, 'Runtime data must be outside the installed SkillSet package' if @host_root == package || @host_root.start_with?(package + '/')
@@ -295,6 +299,7 @@ module Kairomone
       Paths.id!(id) if id
       with_lock do
         ensure_writable!('L2')
+        clear_interrupted_writes!("context/#{L2_SESSION}")
         if id && observation_entries.any? { |entry| entry['id'] == id }
           entry = context_manager.get_context(L2_SESSION, id)
           raise Error, 'Observation ID already exists with different content; use a new ID' unless entry.description == title && entry.content == content.strip
@@ -318,13 +323,15 @@ module Kairomone
       content = text!(content, 'content', MAX_CONTENT)
       with_lock do
         ensure_writable!('L1')
+        clear_interrupted_writes!('knowledge')
         existing = knowledge_entries.find { |entry| entry['id'] == id }
         if existing
           item = read_knowledge(id: id)
           raise Error, 'Knowledge ID already exists with different content; use a new ID' unless item[:title] == title && item[:content] == content.strip
-          next { success: item[:recorded], id: id, layer: 'L1', canonical: true,
-                 data_written: true, recorded_on_chain: item[:recorded], preserved: true,
-                 pending: !item[:recorded], error: (item[:recorded] ? nil : 'Existing content has no matching verified ledger record'),
+          recorded = item[:recorded] || complete_knowledge_record!(id)
+          next { success: recorded, id: id, layer: 'L1', canonical: true,
+                 data_written: true, recorded_on_chain: recorded, preserved: true,
+                 pending: !recorded, error: (recorded ? nil : 'Existing content has no matching verified ledger record'),
                  kairomone: address }.compact
         end
         raise Error, 'Knowledge limit reached; use a separate explicit archival workflow' if knowledge_entries.length >= MAX_ENTRIES
@@ -341,6 +348,11 @@ module Kairomone
       Paths.id!(id)
       ensure_initialized!
       path = "knowledge/#{id}/#{id}.md"
+      # An ID that names no entry is refused here, in words the owner can act
+      # on, before the read below meets a file that is not there.
+      unless File.exist?(Paths.checked(root, path))
+        raise Error, "No knowledge entry is held as #{id} (kairomone_knowledge list shows the entries this Kairomone holds)"
+      end
       raw = Paths.read(root, path)
       entry = knowledge_provider.get(id)
       raise Error, 'Knowledge could not be parsed' unless entry && entry.name == id && entry.layer == 'L1'
@@ -388,7 +400,7 @@ module Kairomone
       missing_ids = ledger_knowledge_ids(ledger) - knowledge.map { |entry| entry['id'] }
       pending = knowledge.count { |entry| !entry['recorded'] } + missing_ids.length
       result[:knowledge] = { count: knowledge.length, items: knowledge, available: true }
-      result[:observations] = { count: observations.length, recent: observations.last(10).reverse, available: true }
+      result[:observations] = { count: observations.length, recent: recent_observations(observations), available: true }
       details = ['L1 and L2 are read through dedicated canonical providers. Host knowledge_get does not search this instance.',
                  'The chain check is local consistency, not independent authenticity. L2 observations are not chain-recorded.']
       details << 'L1/ledger correspondence is incomplete: content is missing or has no matching current canonical ledger hash.' if pending.positive?
@@ -502,6 +514,32 @@ module Kairomone
       raise Error, "#{field} must be valid UTF-8"
     end
 
+    # The ten newest L2 entries of any kind, newest first: by the instant of
+    # created_at, ties broken by ID. observation_entries come in ID order,
+    # which is time order only for the obs_<time>_<hex> IDs kairomone_observe
+    # makes (a growth cycle's evidence entry is growth_<request_id>). Every
+    # writer here stamps UTC ISO-8601 text, but an entry edited by hand may
+    # carry another offset, whose text does not sort as time, or a form the
+    # frontmatter parser reads as a Time. Text is read as the instant it
+    # names (Time.iso8601, else Time.parse); a Time is taken as it is. Both
+    # are compared in UTC through getutc, since utc would convert the entry's
+    # own Time in place (and raise on a frozen one). A created_at that cannot
+    # be read sorts as the oldest, so no entry can make the status fail here.
+    def recent_observations(observations)
+      instant = lambda do |at|
+        next at.getutc if at.is_a?(Time)
+
+        text = at.to_s
+        (Time.iso8601(text) rescue Time.parse(text)).getutc
+      rescue StandardError
+        nil
+      end
+      observations.sort_by do |entry|
+        at = instant.call(entry['created_at'])
+        at ? [1, at, entry['id']] : [0, entry['id']]
+      end.last(10).reverse
+    end
+
     def document(id, title, content, layer, now)
       KairosMcp::AnthropicSkillParser.generate_content({ 'name' => id, 'description' => title,
         'version' => '1.0.0', 'layer' => layer, 'tags' => ['kairomone', 'basic'], 'created_at' => now }, content)
@@ -509,6 +547,12 @@ module Kairomone
 
     # Writes an L2 entry with these exact bytes and reads them back. The
     # caller holds the instance lock and has recorded the entry's identity.
+    # A write that fails after the core parser made the entry's directory
+    # leaves that directory behind, here and in write_l1_raw. Left empty, it
+    # is passed over by every read and removed by the next writer of one
+    # entry to the store (clear_interrupted_writes!). Left holding the
+    # parser's temporary file, by a process that ended mid-write, it holds
+    # part of what was to be written and stays refused (entry_ids).
     def write_l2_raw!(id, raw)
       result = context_manager.save_context(L2_SESSION, id, raw)
       raise Error, result[:error] unless result[:success]
@@ -531,6 +575,40 @@ module Kairomone
       { success: !!verified, id: id, layer: 'L1', canonical: !!persisted,
         data_written: !!persisted, recorded_on_chain: !!verified, pending: persisted && !verified,
         error: (verified ? nil : result[:error] || 'Content may be present, but its canonical ledger record could not be verified; inspect status before retrying') }.compact
+    end
+
+    # The identical retry of a creation whose file landed while its record did
+    # not records the entry's bytes as they are stored (as growth_write! does
+    # for a cycle's entry); a document rebuilt now would carry another
+    # created_at. Only a record that never landed is completed: the ledger is
+    # valid and holds no knowledge_update for the ID, and every identity record
+    # it holds for the entry names these bytes. The one written before the file
+    # does; one alone is not enough, since a later write records the identity
+    # of an entry whose bytes match no record. So a recorded entry whose file
+    # other hands changed stays pending (the correspondence check), as does a
+    # file this package did not write. A deliberate cost of that guard: an
+    # entry re-created after an interrupted first attempt (an identity record
+    # written, the file never landed) holds two identity records, which name
+    # different bytes since each document carries the time it was made, so
+    # this retry does not complete it and it stays pending. An error from
+    # record_existing! (a core that cannot complete the record, a ledger that
+    # refuses it) also leaves the entry pending: the retry answers pending
+    # rather than raising. Called with the instance lock held.
+    # => whether the ledger now records these bytes.
+    def complete_knowledge_record!(id)
+      ledger = chain
+      return false unless ledger.load_state == :readable && ledger.valid? && !ledger_knowledge_ids(ledger).include?(id)
+
+      raw = Paths.read(root, "knowledge/#{id}/#{id}.md")
+      hash = Digest::SHA256.hexdigest(raw)
+      return false unless identity_records(ledger)[['L1', id]].map { |record| record['content_sha256'] }.uniq == [hash]
+
+      begin
+        knowledge_provider.record_existing!(id, raw, 'Explicit Kairomone basic knowledge creation (retry)')
+      rescue Error, KairosMcp::Storage::Error
+        return false
+      end
+      recorded?(id, hash, chain)
     end
 
     # Writes many L1 entries through the canonical provider, each read back
@@ -579,17 +657,66 @@ module Kairomone
       end
     end
 
+    # The IDs of the entries a store directory holds. Anything else in the
+    # directory is refused, with one exception: the empty directory an
+    # interrupted write left (interrupted_write?) is no entry and is passed
+    # over, so one failed write does not close the whole store.
     def entry_ids(relative, optional: false)
       path = Paths.checked(root, relative)
       return [] if optional && !File.exist?(path)
       ids = Dir.children(path).sort
       raise Error, 'Entry count exceeds basic limit' if ids.length > MAX_ENTRIES
-      ids.each do |id|
+      ids.select do |id|
         Paths.id!(id)
         dir = Paths.checked(root, "#{relative}/#{id}")
-        raise Error, "Unexpected entry shape: #{id}" unless File.directory?(dir) && Dir.children(dir) == ["#{id}.md"]
+        next true if File.directory?(dir) && Dir.children(dir) == ["#{id}.md"]
+        next false if interrupted_write?(relative, id)
+
+        # For an L1 or L2 store no call settles this, so the refusal says what
+        # the owner can do. A chat summary's directory keeps the bare refusal:
+        # recover_companion_memory is the call that settles it.
+        advice = if ENTRY_STORES.key?(relative)
+                   ". #{relative}/#{id} must hold #{id}.md and nothing else, and only an empty directory the ledger shows this " \
+                     "Kairomone began to write is removed for you. Nothing was changed: inspect #{dir} in your own terminal " \
+                     'and move away what is not an entry'
+                 end
+        raise Error, "Unexpected entry shape: #{id}#{advice}"
       end
-      ids
+    end
+
+    # Whether <relative>/<id> is what an interrupted write of this package
+    # left: an empty directory (the core parser makes an entry's directory
+    # before it writes the entry's file) for an entry the ledger carries an
+    # identity record for. Every write is preceded by that record, and
+    # record_identities!, which appends it (a growth intent rides on the same
+    # append), first reads both stores, which refuses an empty directory that
+    # no record accounts for. So a record never accounts for a directory that
+    # was there before it: the directory is one this package made, and being
+    # empty it holds nothing of the owner's. (An entry whose file other hands
+    # took away reads the same, and its directory holds nothing either.) An
+    # empty directory without the record is not known to be this package's
+    # and stays refused, as does one in the store of chat summaries.
+    def interrupted_write?(relative, id)
+      layer = ENTRY_STORES[relative]
+      !layer.nil? && Dir.empty?(Paths.checked(root, "#{relative}/#{id}")) && identity_records(chain).key?([layer, id])
+    end
+
+    # Removes the directories interrupted writes left in a store. entry_ids
+    # passes over them, but the core writers do not: KnowledgeProvider answers
+    # "already exists" for one, and ContextManager looks in it for an entry to
+    # update. Called by each writer of one entry, with the instance lock held,
+    # before it reads the store: every writer of this package takes that lock,
+    # so no write is in progress and none of these directories is a live
+    # write's. Dir.rmdir removes an empty directory only and is never
+    # recursive. The writers that fill a staged individual do not call this:
+    # a failure there removes the whole staging directory (Host#assemble).
+    def clear_interrupted_writes!(relative)
+      path = Paths.checked(root, relative)
+      return unless File.directory?(path)
+
+      Dir.children(path).each do |id|
+        Dir.rmdir(Paths.checked(root, "#{relative}/#{id}")) if Paths::ID.match?(id) && interrupted_write?(relative, id)
+      end
     end
 
     def ledger_knowledge_ids(ledger)
