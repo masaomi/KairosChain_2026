@@ -13,7 +13,8 @@ module Rbonto
   # Evolve node decides how it may change.
   NodeSet = Data.define(:name, :role, :nodes, :digest, :source, :grant, :evolve, :compiled)
 
-  # The default change-record sink: accepts every record and keeps it.
+  # An in-memory change-record sink for tests: accepts every record and keeps
+  # it for the life of the process. There is no default sink; a host names one.
   class MemorySink
     attr_reader :records
 
@@ -53,7 +54,7 @@ module Rbonto
 
     attr_reader :sets, :sink, :scale
 
-    def initialize(sets: {}, sink: MemorySink.new, scale: SCALE, clock: nil)
+    def initialize(sink:, sets: {}, scale: SCALE, clock: nil)
       @sets = sets.freeze
       @sink = sink
       @scale = scale.map(&:to_sym).freeze
@@ -61,7 +62,7 @@ module Rbonto
     end
 
     # A knowledge base holding the pinned data sets.
-    def self.standard(sink: MemorySink.new, scale: SCALE, clock: nil)
+    def self.standard(sink:, scale: SCALE, clock: nil)
       kb = new(sink: sink, scale: scale, clock: clock)
       PINNED.each do |name, pin|
         out = kb.load(name, path: Rbonto.data_path(pin[:file]), role: pin[:role], grant: kb.scale.first)

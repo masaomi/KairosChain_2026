@@ -12,7 +12,7 @@ module RbontoTest
 
   # One standard knowledge base, built once: loading the pinned sets checks
   # their digests.
-  def self.standard = @standard ||= Rbonto::KnowledgeBase.standard
+  def self.standard = @standard ||= Rbonto::KnowledgeBase.standard(sink: Rbonto::MemorySink.new)
 
   module_function
 

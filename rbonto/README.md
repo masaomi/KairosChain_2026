@@ -6,7 +6,8 @@ structure: nodes read from Ruby syntax by Prism and never executed. Slice 1 of t
 
 ```ruby
 require "rbonto"
-kb = Rbonto::KnowledgeBase.standard                       # loads the pinned W3C rule set and datatypes
+kb = Rbonto::KnowledgeBase.standard(sink: Rbonto::MemorySink.new)  # pinned W3C rules and datatypes;
+                                                   # a host names its own sink for its records
 out = kb.load("body", grant: :confirmed, text: <<~DSL)
   Evolve(allow: [:add], by: :human)
   Prefix(:EX, "http://example.org/body#")
