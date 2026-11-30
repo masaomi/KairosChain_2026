@@ -6,6 +6,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.106.0] - 2026-11-30
+
 ### Fixed — plugin projection stopped on L1 tags written as a comma-separated string
 
 - An L1 entry whose frontmatter reads `tags: a, b, c` holds one YAML string, not a list. The L1 parser
