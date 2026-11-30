@@ -6,6 +6,38 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.107.0] - 2026-11-30
+
+### Added — pickup 0.1.0: the receiving half of handoff (opt-in SkillSet)
+
+- New SkillSet `pickup`. `/pickup <word>` lists the L2 handoffs whose name, or whose recording
+  session's name, carries the word, newest first, then reads the first one and reports its state:
+  what is done, the first action it names, the decisions it leaves to the operator. It then stops
+  and never starts the work the handoff describes. It replaces copying a session's last reply into
+  the next session.
+- `本文も` searches the bodies too; a list found that way is shown and waits for a number, nothing
+  read. With no word, or when nothing hits, it says so, lists the newest handoffs and waits. The
+  count is 5 unless the operator writes `N件` (full-width digits included). A bare number is a
+  query word, never a count; two words are refused.
+- A query word is compared whole against the words of each name, without case. The fixed leading
+  `handoff` of a handoff's own name and eight-digit dates are not words, so `/pickup handoff` hits
+  only handoffs that carry the word in their topic or in their session's name.
+- Session names come from the handoff SkillSet's records (`storage/handoff/<session id>.json`) and
+  from the `custom-title` rows of Claude Code transcripts, read in one place. Nothing else is taken
+  from a transcript. Every reply states how many handoffs were searched, for how many recorded
+  handoffs a session name was found, and how many record files could not be read.
+- pickup writes nothing anywhere. Only the operator starts it: the skill sets
+  `disable-model-invocation`.
+- **Not in the core list.** It is installed only on request: `kairos-chain skillset install
+  pickup`. It depends on `handoff` >= 0.1.0.
+- **Known issue:** with `本文も`, the frontmatter at the top of each handoff is searched as body,
+  so `/pickup handoff 本文も` hits every handoff and a status word such as `pending` hits through
+  the status field. Body lists never read on their own, so nothing is read by mistake; the hit
+  count is wrong. To be fixed.
+- Designed and implemented in agent run `run_20261130_122501_aa1c82`: design review three rounds
+  (new blocking findings 2, 2, 0), implementation review one round (none). The operator has not yet
+  confirmed the two provisional closures.
+
 ## [3.106.0] - 2026-11-30
 
 ### Fixed — plugin projection stopped on L1 tags written as a comma-separated string
