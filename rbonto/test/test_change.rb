@@ -184,18 +184,22 @@ class TestChange < Minitest::Test
   # after-digest. Refused acts are kept for the log; they change nothing. A
   # pinned set's line is held by the library's code, so its loads pass.
   class LineSink
-    attr_reader :records
-
+    attr_reader :records, :refusals
+  
     def initialize
       @records = []
+      @refusals = []
       @last = {}
     end
-
+  
+    # The check and the append are one step: nothing runs between them.
     def accept(record)
       if record[:outcome] == :accepted && !record[:pinned]
         set = record[:set]
-        return false unless record[:before] == @last[set]
-
+        unless record[:before] == @last[set]
+          @refusals << [record, "before-digest #{record[:before].inspect} is not the last after-digest #{@last[set].inspect}"]
+          return false
+        end
         @last[set] = record[:after]
       end
       @records << record
@@ -214,6 +218,9 @@ class TestChange < Minitest::Test
     later = KB.standard(sink: line) # a new process: same sink, a fresh knowledge base
     unnamed = later.load("v", text: text, grant: :confirmed)
     refute unnamed.effective, "a load of a set with history that names no digest"
+    refused, reason = line.refusals.last
+    assert_equal unnamed.record, refused, "the sink keeps what it refused"
+    assert_match(/not the last after-digest/, reason)
     older = later.load("v", text: first.kb.text("v"), grant: :confirmed, expected: first.record[:after])
     refute older.effective, "a load that continues an older state"
     restored = later.load("v", text: text, grant: :confirmed, expected: changed.record[:after])
