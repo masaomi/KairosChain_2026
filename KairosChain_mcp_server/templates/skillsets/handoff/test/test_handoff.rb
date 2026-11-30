@@ -1144,4 +1144,24 @@ class TestHandoff < Minitest::Test
     command = JSON.parse(File.read(File.join(ROOT, 'plugin', 'hooks.json'))).dig('hooks', 'SessionEnd', 0, 'hooks', 0, 'command')
     assert_includes command, 'skillsets/handoff/hooks/session_end.rb'
   end
+
+  # Other SkillSets attach to a handoff by declaring an "At handoff" duty in
+  # their own skill. This skill asks for those duties and names none of them,
+  # so a SkillSet that is not installed costs nothing and none is special.
+  def test_skill_asks_for_declared_handoff_duties_and_names_no_skillset
+    text = File.read(File.join(ROOT, 'plugin', 'SKILL.md'))
+    assert_match(/handoff duties other skills declare/, text)
+    assert_includes text, '"At handoff"'
+    assert_includes text, 'no handoff duty found in'
+    # Multi-word names are matched with any run of underscores, hyphens or
+    # whitespace between the words, line breaks included, in any case
+    # (project_manager, project-manager, Project Manager, ProjectManager). One-word names such as agent or dream
+    # are ordinary words, so they are not matched: "sub-agent" is not a
+    # reference to the agent SkillSet.
+    others = Dir.children(File.expand_path('..', ROOT)).select { |d| d.include?('_') && !d.start_with?('.') }
+    named = others.select do |name|
+      text.match?(/\b#{name.split('_').map { |w| Regexp.escape(w) }.join('[_\-\s]*')}\b/i)
+    end
+    assert_empty named, "the handoff skill names other SkillSets: #{named.join(', ')}"
+  end
 end

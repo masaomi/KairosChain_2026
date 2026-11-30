@@ -44,11 +44,51 @@ This project follows [Semantic Versioning](https://semver.org/).
   `pm_record` appended was dropped by the next `pm_item` update. `ToolHelpers#pm_store` now reads the
   store from disk at every call. The fix was first written on the held `pm-l2-proposals` branch
   (f2f4342) and ships here on its own.
-- Not closed: there is still no lock between processes. Two sessions writing in the same instant
-  can still overwrite each other; the window is now one call rather than a whole session.
+- Not closed: there is still no lock between concurrent writers (other processes, or concurrent
+  requests in one HTTP server, which serves up to five at once), and the temporary file has one fixed
+  name. Two saves in the same instant can overwrite each other or fail; the window is now one call
+  rather than a whole session.
 - After upgrading, restart every open session and the daemon. A server started before the upgrade
   still runs 0.8.0: it keeps its copy, so its next pm save reverts what upgraded sessions wrote.
 - Tests: `project_manager/test/test_store_reread.rb`, red before the fix.
+
+### Added — a handoff records itself on the work items its session worked on (handoff 0.1.1, project_manager 0.8.1)
+
+- `pm_item command: handoff` records a session's handoff on one item, in one load and one save. It
+  links the handoff, identified by its L2 name and L2 session (names repeat across sessions), with a
+  note carrying the next action and the session's reading, with the status the reading met. A
+  finished reading moves an `open` or `active` item to `awaiting_gate`, never to `done`, and leaves
+  every other status as it is. A stuck reading adds a `world_event` dependency unless an unresolved
+  dependency of any kind already has that ref (`resolve_dep` matches on ref alone) or the item is
+  `done` or `dropped`, and the note then names that dependency's exact ref. A retry — the latest link for the
+  same name and session already carries the same arguments — writes nothing; a handoff re-saved in the same
+  session with a new next action or reading is recorded again, because `context_save` updates a
+  (session, name) in place. A refused call (a missing argument; one with nothing but whitespace, control characters such as
+  BEL, and default-ignorable characters once its ends are trimmed; or a basis or blocker that does
+  not fit the reading) writes nothing. This is a character-class rule, not a promise that the text
+  renders: a character drawn blank, such as U+2800 BRAILLE PATTERN BLANK, still counts. An optional argument that is blank counts as not given. Because the check and the write share one load, a status changed since the session
+  last looked is the one the write is judged against.
+- project_manager's skill declares the duty in a new section "At handoff": which item ids qualify
+  (the operator gave it for this work, the session changed it with a pm tool for this work, or a
+  resumed record names it for this work; not an id seen in a listing, not a title, not an item only
+  read), the one write, a read before a stuck reading so an existing blocker's ref is reused, and one
+  report line per item. After a failed call the session repeats the identical call once: a call that
+  landed returns `linked: false` and writes nothing, one that did not is written then; when the repeat
+  fails too, the report line says it is not known whether the call was written. The secretary sub-agent's prompt now counts nine `pm_item` commands and says
+  `handoff` is not its command.
+- `handoff`: a new step asks the session to carry out the handoff duties that installed skills
+  declare, and the report gives their lines, or one line saying none was found in the skill listing.
+  The skill names no SkillSet. Its manifest now says those duties write where their skills say.
+- A link cannot be removed and a marker cannot be moved back with the pm tools; only a hand edit of
+  `store.json` undoes a wrong link. The narrow rule for which ids qualify exists for that reason.
+- A server started before the upgrade answers `handoff` with an unknown-command error until it
+  restarts.
+- Not closed: there is no lock between concurrent writers, as for every pm write (above). Whether
+  sessions reliably follow a duty they find through another skill's description is not yet observed.
+- Tests: `project_manager/test/test_handoff_duty.rb` (26 cases; each mutation listed in the review record
+  turns at least one red) and a case in `handoff/test/test_handoff.rb` for the skill text, which
+  matches multi-word SkillSet names with any run of underscores, hyphens or whitespace between the
+  words, in any case, and leaves one-word names alone.
 
 ## [3.105.0] - 2026-11-29
 

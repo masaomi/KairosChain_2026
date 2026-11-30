@@ -145,6 +145,100 @@ module ProjectManager
       item
     end
 
+    # --- Handoff ---
+    #
+    # A session's handoff, recorded on one item it worked on. Everything the
+    # handoff may write happens here, against the status and dependencies read
+    # in this same load, and lands in one save: the link and its note, the
+    # status move, the dependency, or none of them. A session that read the
+    # item earlier and wrote in steps saw a stale status, could reopen an item
+    # the operator closed in between, and could leave a status move without the
+    # note that marks it as the session's reading.
+    #
+    # The acting session never judges its own work done: a finished reading
+    # moves an open or active item to awaiting_gate, where the operator decides,
+    # and leaves every other status as it is. The reading and the status it was
+    # read against are always in the note, also when nothing else changes.
+    #
+    # A handoff is identified by its L2 name and the L2 session it was saved
+    # in, as the handoff SkillSet identifies it: names repeat across sessions
+    # (one name was saved six times over a month), so the name alone would
+    # merge different handoffs and drop the later one's reading. A call is a
+    # retry only when the latest link for this handoff (same name and session)
+    # carries the same input (next action, reading, basis, blocker); then
+    # nothing is written. Comparing with any earlier link would swallow a
+    # reading that returns to an earlier one (stuck, finished, stuck). A
+    # handoff re-saved in place under the same name and session with a new
+    # reading is recorded, because context_save updates (session, name) in
+    # place and the handoff SkillSet lets the latest record win. The composed
+    # note is not the key: it carries the status the reading met, which the
+    # first call may have changed.
+    #
+    # A stuck reading adds no dependency while any unresolved one carries the
+    # same ref, whatever its kind: resolve_dep matches on ref alone, so a
+    # second dependency with that ref would survive the first clearance.
+    #
+    # Still not closed, as for every write: there is no lock between
+    # concurrent writers (other processes, or concurrent requests in one HTTP
+    # server), so two saves in the same instant can overwrite each other.
+    HANDOFF_READINGS = %w[finished stuck].freeze
+
+    def record_handoff(id, handoff_name:, handoff_session:, next_action:, reading: nil, basis: nil, blocker: nil,
+                       now: Time.now)
+      handoff_name = required_text(handoff_name, 'handoff_name')
+      handoff_session = required_text(handoff_session, 'handoff_session')
+      next_action = required_text(next_action, 'next_action')
+      # An optional argument that is blank once trimmed counts as not given,
+      # the same way required_text counts it as missing.
+      reading = nil unless given?(reading)
+      unless reading.nil? || HANDOFF_READINGS.include?(reading)
+        raise ArgumentError, "invalid reading: #{reading.inspect} (#{HANDOFF_READINGS.join('/')})"
+      end
+      raise ArgumentError, 'basis is given without a reading' if reading.nil? && given?(basis)
+      raise ArgumentError, 'blocker is given without a stuck reading' if reading != 'stuck' && given?(blocker)
+      basis = reading ? required_text(basis, 'basis') : nil
+      blocker = reading == 'stuck' ? required_text(blocker, 'blocker') : nil
+      input = { 'next' => next_action, 'reading' => reading, 'basis' => basis, 'blocker' => blocker }.compact
+
+      item = fetch_item(id)
+      before = item['status']
+      latest = (item['provenance'] || []).select do |p|
+        p['kind'] == 'l2' && p['ref'] == handoff_name && p['session'] == handoff_session
+      end.last
+      if latest && latest['input'] == input
+        return { 'id' => id, 'linked' => false, 'reason' => 'this handoff already recorded these arguments',
+                 'status' => before }
+      end
+
+      note = "next: #{next_action}"
+      after = before
+      dependency_added = false
+      case reading
+      when 'finished'
+        note += "; session reading: finished (was #{before}) — #{basis}"
+        after = 'awaiting_gate' if %w[open active].include?(before)
+      when 'stuck'
+        existing = (item['deps'] || []).find do |d|
+          !d['resolved'] && d['ref'].is_a?(String) && edge_trimmed(d['ref']) == blocker
+        end
+        # Name the dependency by the exact ref resolve_dep will need.
+        note += "; session reading: stuck on #{existing ? existing['ref'] : blocker} (was #{before}) — #{basis}"
+        unless existing || %w[done dropped].include?(before)
+          (item['deps'] ||= []) << { 'kind' => 'world_event', 'ref' => blocker,
+                                     'note' => "session reading: #{basis}", 'resolved' => false }
+          dependency_added = true
+        end
+      end
+
+      (item['provenance'] ||= []) << { 'kind' => 'l2', 'ref' => handoff_name, 'session' => handoff_session,
+                                       'input' => input, 'note' => note, 'at' => now.utc.iso8601 }
+      item['status'] = after
+      item['touched_at'] = now.utc.iso8601
+      save
+      { 'id' => id, 'linked' => true, 'status_before' => before, 'status_after' => after,
+        'dependency_added' => dependency_added, 'note' => note }
+    end
+
     # --- Attention ---
     #
     # One entry per closed judgment: the operator was shown something, and
@@ -274,6 +368,46 @@ module ProjectManager
     end
 
     private
+
+    # A required free-text argument: a string with something in it after its
+    # edges are trimmed. Anything else is refused before the item is fetched or
+    # anything is changed.
+    def required_text(value, name)
+      text = value.is_a?(String) ? edge_trimmed(value) : ''
+      raise ArgumentError, "#{name} is required" unless text.match?(VISIBLE)
+
+      text
+    end
+
+    # Trims, at both ends, every Unicode whitespace character, NUL, and the
+    # invisible format characters: soft hyphen, Arabic letter mark, Mongolian
+    # vowel separator, zero-width spaces and joiners, direction marks,
+    # embeddings and isolates, word joiner and invisible operators, and the
+    # byte-order mark. Visible format characters (Arabic number signs, the tag
+    # characters of a subdivision flag) are kept. String#strip removes only
+    # ASCII whitespace and NUL, so a name of one ideographic space or one
+    # direction mark would pass as text.
+    BLANK_EDGES = /\A[[:space:]\u0000\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]+|[[:space:]\u0000\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]+\z/
+
+    # A character that is not whitespace, not a control character (BEL, DEL,
+    # the C1 controls), and not default-ignorable (tag characters, variation
+    # selectors, the Hangul filler and the like). A required argument needs at
+    # least one. This is a character-class rule, not a promise that the text
+    # renders: an assigned character drawn blank (U+2800 BRAILLE PATTERN
+    # BLANK) or a noncharacter still counts, and no class list closes that.
+    # The edge trim above stays narrower so that a flag's tag characters,
+    # which follow a visible base, are not cut.
+    VISIBLE = /[^\p{Default_Ignorable_Code_Point}\p{Space}\p{Cc}]/
+
+    def edge_trimmed(text)
+      text.gsub(BLANK_EDGES, '')
+    end
+
+    # An optional argument counts as given when it is a string with something
+    # in it once trimmed, or any other non-nil value.
+    def given?(value)
+      value.is_a?(String) ? edge_trimmed(value).match?(VISIBLE) : !value.nil?
+    end
 
     ITEM_ATTR_KEYS = %w[title status salience due review_at assignee notes extra].freeze
 
