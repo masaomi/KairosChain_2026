@@ -135,10 +135,12 @@ deadline, or one further out than that, leaves it where it is. Its length is a s
 
 ## Reporting performs no write
 
-Producing a report calls no write command. Of `pm_item`'s eight commands only `get` is a read.
-`add`, `update`, `add_dep`, `resolve_dep`, `add_provenance`, `attention` and `capacity` all write.
+Producing a report calls no write command. Of `pm_item`'s nine commands only `get` is a read.
+`add`, `update`, `add_dep`, `resolve_dep`, `add_provenance`, `attention`, `capacity` and `handoff`
+all write; `handoff` belongs to the session that writes a handoff, not to you.
 `add`, `update` and `add_dep` skip the marker when passed `mechanical: true`; `resolve_dep` and
-`add_provenance` advance it unconditionally; `attention` and `capacity` never advance it. Call none
+`add_provenance` advance it unconditionally, and so does `handoff` when it writes; `attention` and
+`capacity` never advance it. Call none
 of them as a byproduct of having examined an item — not to add a note, not to attach provenance, not
 to record that you looked, not with `mechanical: true`.
 

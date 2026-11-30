@@ -427,6 +427,119 @@ Dir.mktmpdir('test_projector') do |dir|
 end
 
 # =========================================================================
+puts "\n=== Section 11: L1 tags written as a comma-separated string ==="
+separator
+
+# `tags: a, b, c, d` is one YAML string. The L1 parser reads it as four tags.
+# collect_knowledge_entries must hand the projector the same list; otherwise
+# compute_source_digest (String#join) and the meta skill table (String#first)
+# raise, and projection stops before hooks, MCP config and the manifest.
+# These cases drive the real collect_knowledge_entries on a real data dir.
+def write_l1_entry(data_dir, name, extra_lines)
+  entry_dir = File.join(data_dir, 'knowledge', name)
+  FileUtils.mkdir_p(entry_dir)
+  File.write(File.join(entry_dir, "#{name}.md"),
+             "---\nname: #{name}\ndescription: d\nversion: 1.0\n#{extra_lines}\n---\n\nbody\n")
+end
+
+def entries_from(data_dir)
+  KairosMcp.data_dir = data_dir
+  KairosMcp.collect_knowledge_entries
+ensure
+  KairosMcp.reset_data_dir!
+end
+
+Dir.mktmpdir('test_projector') do |dir|
+  create_test_project(dir)
+  data = File.join(dir, '.kairos')
+  manifest = File.join(data, 'projection_manifest.json')
+  write_l1_entry(data, 'string_tags', 'tags: a, b, c, d')
+  entries = entries_from(data)
+
+  assert('String tags are collected as a list') do
+    entries.first[:tags] == %w[a b c d]
+  end
+
+  assert('project_if_changed! does not raise and saves the manifest') do
+    projector = KairosMcp::PluginProjector.new(dir, mode: :project, data_dir: data)
+    projector.project_if_changed!([], knowledge_entries: entries)
+    File.exist?(manifest)
+  end
+
+  assert('project! does not raise and saves the manifest') do
+    FileUtils.rm_f(manifest)
+    projector = KairosMcp::PluginProjector.new(dir, mode: :project, data_dir: data)
+    projector.project!([], knowledge_entries: entries)
+    File.exist?(manifest)
+  end
+
+  # Four tags, so that a single unsplit tag "a, b, c, d" cannot pass as "a, b, c".
+  assert('Meta skill table shows the first three tags as separate tags') do
+    content = File.read(File.join(dir, '.claude', 'skills', 'kairos-knowledge', 'SKILL.md'))
+    row = content.lines.find { |l| l.include?('`string_tags`') }
+    row&.include?('| a, b, c |')
+  end
+end
+
+Dir.mktmpdir('test_projector') do |dir|
+  as_string = File.join(dir, 'string', '.kairos')
+  as_list = File.join(dir, 'list', '.kairos')
+  write_l1_entry(as_string, 'same', 'tags: a, b, c')
+  write_l1_entry(as_list, 'same', 'tags: [a, b, c]')
+
+  # Rewriting only the tags syntax must not trigger a re-projection.
+  assert('Digest is the same for tags written as a string and as a list') do
+    projector = KairosMcp::PluginProjector.new(dir, mode: :project)
+    from_string = projector.send(:compute_source_digest, [], entries_from(as_string))
+    from_list = projector.send(:compute_source_digest, [], entries_from(as_list))
+    from_string == from_list
+  end
+end
+
+# =========================================================================
+puts "\n=== Section 12: L1 frontmatter carrying a date ==="
+separator
+
+# The L1 parser loads frontmatter with Date and Time permitted. The projector's
+# own reader did not, so `date: 2026-11-29` raised, was rescued to nil, and
+# the entry silently dropped out of the projected knowledge list.
+Dir.mktmpdir('test_projector') do |dir|
+  create_test_project(dir)
+  data = File.join(dir, '.kairos')
+  write_l1_entry(data, 'dated', "date: 2026-11-29\ntags: [x]")
+  write_l1_entry(data, 'undated', 'tags: [y]')
+  entries = entries_from(data)
+
+  assert('An entry with a date in its frontmatter is collected') do
+    entries.map { |e| e[:name] }.sort == %w[dated undated]
+  end
+
+  assert('The dated entry appears in the projected meta skill') do
+    projector = KairosMcp::PluginProjector.new(dir, mode: :project, data_dir: data)
+    projector.project!([], knowledge_entries: entries)
+    content = File.read(File.join(dir, '.claude', 'skills', 'kairos-knowledge', 'SKILL.md'))
+    content.include?('`dated`')
+  end
+end
+
+# Permitting Date also lets a frontmatter block that is not a mapping load as a
+# Date (or a list holding one). Reading fields from it raised out of the
+# collector, so one such file stopped projection for every entry. A number or
+# a plain list raised the same way before this change.
+Dir.mktmpdir('test_projector') do |dir|
+  data = File.join(dir, '.kairos')
+  write_l1_entry(data, 'good', 'tags: [g]')
+  { 'bare_date' => "2026-11-29\n", 'dated_list' => "- 2026-11-29: draft\n", 'bare_number' => "42\n" }.each do |name, block|
+    FileUtils.mkdir_p(File.join(data, 'knowledge', name))
+    File.write(File.join(data, 'knowledge', name, "#{name}.md"), "---\n#{block}---\n\nbody\n")
+  end
+
+  assert('Frontmatter that is not a mapping is skipped, and the rest is still collected') do
+    entries_from(data).map { |e| e[:name] } == ['good']
+  end
+end
+
+# =========================================================================
 separator
 puts "\n=== Results ==="
 puts "  Total: #{$pass_count + $fail_count} (#{$pass_count} passed, #{$fail_count} failed)"

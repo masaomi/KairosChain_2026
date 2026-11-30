@@ -22,7 +22,13 @@ module KairosMcp
             '(what was asked, how long the shown text was, and the OPERATOR\'S OWN answer to whether ' \
             'it was understood in one pass — never the agent\'s estimate of its own legibility), and ' \
             '`capacity` stores the operator\'s declaration of how many judgments the day has room for. ' \
-            'Neither advances the marker: they observe the reader, not the work.'
+            'Neither advances the marker: they observe the reader, not the work. ' \
+            '`handoff` records a session\'s handoff on one item it worked on, in one save: a link to the ' \
+            'handoff (its L2 name and L2 session) carrying the next action and the session\'s reading; a ' \
+            'finished reading moves an open or active item to awaiting_gate (never done) and leaves other ' \
+            'statuses alone; a stuck reading adds a world_event dependency unless an unresolved dependency ' \
+            'already has that ref or the item is done or dropped; repeating the handoff\'s latest call ' \
+            'writes nothing. Use it, and no other pm write, at handoff.'
           end
 
           def category
@@ -41,8 +47,20 @@ module KairosMcp
             {
               type: 'object',
               properties: {
-                command: { type: 'string', enum: %w[add update add_dep resolve_dep add_provenance get attention capacity],
+                command: { type: 'string',
+                           enum: %w[add update add_dep resolve_dep add_provenance get attention capacity handoff],
                            description: 'Operation to perform' },
+                handoff_name: { type: 'string', description: 'The handoff\'s L2 context name (handoff)' },
+                handoff_session: { type: 'string',
+                                   description: 'The L2 session id context_save returned for the handoff (handoff)' },
+                next_action: { type: 'string',
+                               description: 'The next action the handoff states for this item, or "none stated" (handoff)' },
+                reading: { type: 'string', enum: %w[finished stuck],
+                           description: 'The session\'s reading of the item, when it has one (handoff)' },
+                basis: { type: 'string', description: 'What the reading rests on; required with reading (handoff)' },
+                blocker: { type: 'string',
+                           description: 'What the item waits on, outside it; required with reading stuck. ' \
+                                        'Reuse an existing blocker\'s wording when it is the same thing (handoff)' },
                 id: { type: 'string', description: 'Item id (all commands except add)' },
                 project_id: { type: 'string', description: 'Owning project id (add)' },
                 title: { type: 'string', description: 'Item title (add/update)' },
@@ -133,6 +151,12 @@ module KairosMcp
             when 'get'
               require_id!(args)
               pm_store.fetch_item(args['id'])
+            when 'handoff'
+              require_id!(args)
+              pm_store.record_handoff(args['id'], handoff_name: args['handoff_name'],
+                                                  handoff_session: args['handoff_session'],
+                                                  next_action: args['next_action'], reading: args['reading'],
+                                                  basis: args['basis'], blocker: args['blocker'])
             else
               raise ArgumentError, "unknown command: #{args['command']}"
             end

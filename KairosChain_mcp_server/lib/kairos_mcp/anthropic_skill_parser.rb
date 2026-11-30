@@ -221,8 +221,11 @@ module KairosMcp
         end
       end
 
-      private
-
+      # What a frontmatter `tags` field means: a YAML list as written, a
+      # comma-separated string split into a list, anything else none.
+      # Public because KairosMcp.collect_knowledge_entries reads frontmatter
+      # on its own for plugin projection; both readers must apply this one
+      # rule, or the projector receives a String where it expects a list.
       def normalize_tags(tags)
         case tags
         when Array then tags
@@ -230,6 +233,8 @@ module KairosMcp
         else []
         end
       end
+
+      private
 
       # An entry's markdown file lives inside that entry's directory. That is
       # true by the definition of the format, so it is enforced here rather

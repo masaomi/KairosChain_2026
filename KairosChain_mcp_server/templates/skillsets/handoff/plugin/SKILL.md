@@ -54,11 +54,23 @@ Text typed after `/handoff` is a hint for the topic or the emphasis.
    exists, ties it to this Claude Code session, and appends a block to the log
    file when one is configured. It prints what it did.
 
-3. **Report** to the operator: the L2 name and session, the importance and
-   urgency you gave with their basis, and what the script printed. The operator
-   can correct the numbers; then change the frontmatter with `context_save` and
-   run the script again. Then do the other end-of-session duties this instance's own
-   instructions list, if any.
+3. **Carry out the handoff duties other skills declare.** An installed skill
+   may say in its description that it has a duty at handoff, and carry a section
+   headed "At handoff" (for example, updating a work ledger with what this
+   session did). Do each one now, as its section says. This skill names none of
+   them and checks for none: a SkillSet that is not installed has no skill, so
+   its duty is simply absent. A duty that fails does not undo the handoff, which
+   is already in L2.
+
+4. **Report** to the operator: the L2 name and session, the importance and
+   urgency you gave with their basis, what the script printed, and for each duty
+   from step 3 the lines its section gives. When no skill in the listing
+   you see declares a handoff duty, say so in one line ("no handoff duty found in
+   the skill listing"), so that "none found" never reads like "failed". The
+   listing can omit descriptions when it is long, so claim only what you saw.
+   The operator can correct the numbers; then change the
+   frontmatter with `context_save` and run the script again. Then do the other
+   end-of-session duties this instance's own instructions list, if any.
 
 ## What not to do
 

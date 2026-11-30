@@ -3,8 +3,9 @@ name: project_manager
 description: >
   Project and work-item management. Use when asking what needs attention or what is on your plate,
   at session start, when rescheduling or postponing work, when a deadline moves, when marking work
-  done or blocked, when recording an irreversible project decision, or when reconciling the store
-  with reality. 何が残っているか、予定の変更、締め切り、放置されている作業の確認。
+  done or blocked, when recording an irreversible project decision, when reconciling the store
+  with reality, or when a handoff is written at the end of a session (see "At handoff").
+  何が残っているか、予定の変更、締め切り、放置されている作業の確認、handoff の時の台帳の更新。
 ---
 
 # project_manager
@@ -61,6 +62,55 @@ Prefer the sub-agent for "what needs attention?", at session start, and for sche
 - **Dormancy is derived**, never stored: `now - touched_at > dormancy_days` (config `pm.yml`).
 - **Layer discipline.** These tools never write L0 or L1.
 - **World-event dependencies are operator-cleared.** The system never auto-resolves them.
+
+## At handoff
+
+When a session writes a handoff, it records the handoff on the items it worked on, after the handoff
+is saved to L2. The `handoff` SkillSet does not know this SkillSet; it asks the session to carry out
+the handoff duties that installed skills declare, so an instance without project_manager does
+nothing here.
+
+**Which items.** A pm item id (`itm_…`) qualifies only when the operator gave it for this work, the
+session changed that item with a pm tool for this work, or a handoff or record the session resumed
+this work from names it for this work. An id seen in a listing does not qualify; neither does a title
+that looks like the work, nor an item the session only read to look at it. No pm tool removes a link
+or moves a marker back, so when in doubt, leave the item out and report the work as untied.
+
+**The one write.** For each qualifying item, call `pm_item` yourself (not through the secretary
+sub-agent) with `command: handoff`, the `id`, `handoff_name` (the handoff's L2 name),
+`handoff_session` (the L2 session id `context_save` returned for it), `next_action` (the next action
+the handoff states for this item, or `none stated`) and, when the session has one, its `reading`:
+`finished` with a `basis`, or `stuck` with a `basis` and the `blocker`. Before a stuck reading, `get`
+the item and, when one of its unresolved dependencies is the same thing, pass that dependency's ref
+as the `blocker`. The tool checks the item's current state and writes in one save:
+
+```
+link to the handoff, with a note:  next: … ; session reading: finished|stuck … (was <status>) — <basis>
+finished, item open or active   →  status awaiting_gate (never done); any other status is kept
+stuck                           →  world_event dependency on the blocker, unless an unresolved
+                                   dependency already has that ref or the item is done or dropped
+the latest link of this handoff →  nothing is written (a retry); any other call is recorded,
+(same name and session) has the    including a re-save with a new next action or reading
+same arguments
+```
+
+Make no other pm write at handoff: no `update`, `add`, `add_dep`, `notes`, `pm_project` or
+`pm_record`.
+
+**Report**, in the operator's language, one line per item from what the tool returned:
+`project_manager: <id> — linked; status <before> → <after>; dependency added|not added`,
+`project_manager: <id> — already recorded by this handoff; status <status>` (the tool returned
+`linked: false`), or
+`project_manager: <id> — failed: <the tool's error>; not known whether it was written`.
+After a failure, repeat the identical call once and report what the repeat returned. A failed call
+may still have saved (a timeout). A link already on the item does not show that: a re-saved handoff
+has an earlier link, and telling the two apart means comparing the latest link's arguments the way
+the tool does. The repeat makes that comparison: a call that landed returns `linked: false` and
+writes nothing, and a call that did not land is written now. Report `failed` only when the repeat
+fails too; even then the first call may have saved, which is why the line says so.
+When no item qualified, one line: `project_manager: no pm item id tied to this session's work`.
+For work the session could not tie to an id, in either case, one more line:
+`project_manager: no pm item id for: <work>`.
 
 ## The session-start L2 comparison
 
