@@ -65,7 +65,10 @@ module Rbonto
     def self.standard(sink:, scale: SCALE, clock: nil)
       kb = new(sink: sink, scale: scale, clock: clock)
       PINNED.each do |name, pin|
-        out = kb.load(name, path: Rbonto.data_path(pin[:file]), role: pin[:role], grant: kb.scale.first)
+        # A pinned set never changes, so its line is held by the library's code:
+        # every load of it names its pinned digest and is marked pinned.
+        out = kb.load(name, path: Rbonto.data_path(pin[:file]), role: pin[:role], grant: kb.scale.first,
+                            expected: pin[:digest])
         raise LoadError, "pinned set #{name} did not load: #{out.record[:why]}" unless out.effective
 
         kb = out.kb
@@ -88,14 +91,18 @@ module Rbonto
 
     # --- load ---------------------------------------------------------------
 
-    # The genesis of a set. `grant` is the status the host gives the set's
-    # facts; `expected` is the digest the host last recorded for this set.
+    # Brings a set into this knowledge base. `grant` is the status the host
+    # gives the set's facts; `expected` is the digest the set had last (the
+    # after-digest of the last act on it that took effect), nil at its first
+    # genesis. The record names it as the load's before-digest, so a sink that
+    # keeps the set's line can refuse a load that does not continue it.
     def load(name, text: nil, path: nil, source: nil, role: :facts, grant: nil, expected: nil)
       name = name.to_s
       source ||= path ? File.basename(path) : "(string)"
       text = File.read(path, encoding: "UTF-8") if path
       text = text.to_s
-      fields = { act: :load, set: name, role: role, source: source, grant: grant,
+      fields = { act: :load, set: name, role: role, source: source, grant: grant, before: expected,
+                 pinned: PINNED.key?(name) || nil,
                  text_digest: Digest::SHA256.hexdigest(text) }
       set, why = admit(name, text, source, role, grant, expected)
       return commit(fields.merge(outcome: :refused, why: why), self) unless set

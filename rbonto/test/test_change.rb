@@ -179,6 +179,55 @@ class TestChange < Minitest::Test
     assert_equal changed.kb.set("v").digest, restored.kb.set("v").digest
   end
 
+  # A host's sink that keeps each set's line of history (design INV-4): it
+  # refuses an allowed act whose before-digest is not the set's last
+  # after-digest. Refused acts are kept for the log; they change nothing. A
+  # pinned set's line is held by the library's code, so its loads pass.
+  class LineSink
+    attr_reader :records
+
+    def initialize
+      @records = []
+      @last = {}
+    end
+
+    def accept(record)
+      if record[:outcome] == :accepted && !record[:pinned]
+        set = record[:set]
+        return false unless record[:before] == @last[set]
+
+        @last[set] = record[:after]
+      end
+      @records << record
+      true
+    end
+  end
+
+  def test_a_sink_that_keeps_the_line_refuses_a_load_that_does_not_continue_it
+    line = LineSink.new
+    first = KB.standard(sink: line).load("v", text: vocabulary("Evolve(allow: [:add], by: :human)"), grant: :confirmed)
+    assert first.effective
+    assert_nil first.record[:before], "a first genesis continues nothing"
+    changed = first.kb.propose("v", :add, node: node("T(EX.c, EX.p, EX.d)"), role: :human)
+    assert changed.effective
+    text = changed.kb.text("v")
+    later = KB.standard(sink: line) # a new process: same sink, a fresh knowledge base
+    unnamed = later.load("v", text: text, grant: :confirmed)
+    refute unnamed.effective, "a load of a set with history that names no digest"
+    older = later.load("v", text: first.kb.text("v"), grant: :confirmed, expected: first.record[:after])
+    refute older.effective, "a load that continues an older state"
+    restored = later.load("v", text: text, grant: :confirmed, expected: changed.record[:after])
+    assert restored.effective
+    assert_equal changed.record[:after], restored.record[:before]
+  end
+
+  def test_a_second_evolve_cannot_be_added
+    kb = load(vocabulary("Evolve(allow: [:add], by: :human)")).kb
+    out = kb.propose("v", :add, node: node("Evolve(allow: :all)"), role: :human)
+    refute out.effective
+    assert_equal 1, kb.set("v").nodes.count { |n| n.head == :Evolve }
+  end
+
   def test_records_are_nodes_naming_what_was_done
     out = load(vocabulary("Evolve(deny: :all)"), grant: :provisional)
     rec = out.record
