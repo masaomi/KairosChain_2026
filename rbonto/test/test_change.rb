@@ -116,6 +116,19 @@ class TestChange < Minitest::Test
     refute out.kb.propose("v", :add, node: node("T(EX.a, EX.p, EX.d)"), role: :human).effective
   end
 
+  def test_the_evolve_changes_by_no_other_operation
+    kb = load(vocabulary("Evolve(allow: :all, deny: [:evolve])")).kb
+    open_rule = node("Evolve(allow: :all)")
+    %i[add replace retract].each do |op|
+      out = kb.propose("v", op, node: open_rule, old: kb.set("v").evolve, role: :human)
+      refute out.effective, "#{op} of an Evolve node"
+      assert_match(/only by the evolve operation|no such node/, out.record[:why])
+    end
+    gone = kb.propose("v", :retract, node: kb.set("v").evolve, role: :human)
+    refute gone.effective
+    assert_equal 1, kb.set("v").nodes.count { |n| n.head == :Evolve }
+  end
+
   def test_a_status_written_above_the_grant_falls_to_it
     kb = load(facts_text(["T(EX.a, EX.p, EX.b, status: :confirmed)", "T(EX.a, EX.p, EX.c, status: :contested)"]),
               grant: :provisional).kb
