@@ -72,7 +72,7 @@ module Rbonto
         first = false
         break if over_budget?
       end
-      Result.new(graph: @graph, conflicts: @conflicts.values.sort_by { |c| [c.rank, c.rule] },
+      Result.new(graph: @graph, conflicts: @conflicts.values.each_with_index.sort_by { |c, i| [c.rank, c.rule, i] }.map(&:first),
                  instances: @instances.values, incomplete: @incomplete.uniq.freeze,
                  diagnostics: @diagnostics.transform_values(&:uniq).to_h.freeze, iterations: iteration,
                  fired: @fired.to_h.freeze)
