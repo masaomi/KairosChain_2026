@@ -1,0 +1,22 @@
+{
+  "name": "pickup",
+  "version": "0.1.0",
+  "description": "The receiving half of the handoff SkillSet. /pickup <word> lists the L2 handoffs whose name, or whose recording session's name, carries the word, newest first, then reads the first one and reports its state; with 本文も it searches the bodies too and reads nothing until the operator picks a number. With no word or no hit it lists the newest handoffs and waits. The count is 5 unless the operator writes N件. Session names come from the handoff SkillSet's records and Claude Code's transcripts, read in one place in scripts/; pickup writes nothing anywhere. Started only by the operator.",
+  "author": "Masaomi Hatakeyama",
+  "layer": "L2",
+  "depends_on": [
+    {
+      "name": "handoff",
+      "version": ">= 0.1.0"
+    }
+  ],
+  "provides": [
+    "pickup"
+  ],
+  "tool_classes": [],
+  "config_files": [],
+  "knowledge_dirs": [],
+  "plugin": {
+    "skill_md": "plugin/SKILL.md"
+  }
+}
