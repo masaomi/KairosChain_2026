@@ -111,4 +111,12 @@ class TestReader < Minitest::Test
       assert_match(/\A\(string\):\d+:\d+: /, out.record[:why], "the refusal names its span")
     end
   end
+  def test_a_node_holds_only_what_the_reader_could_read
+    assert_raises(ArgumentError) { Rbonto::Var.new(name: :end) }
+    assert_raises(ArgumentError) { Rbonto::Node.new(head: :T, args: [{ a: 1 }]) }
+    out = RbontoTest.standard.load("h", text: RbontoTest.facts_text([%(T(EX.a, EX.p, Literal("5", "http://x.example/#int")))]),
+                                        grant: :confirmed)
+    refute out.effective
+    assert_match(/datatype is an IRI/, out.record[:why])
+  end
 end

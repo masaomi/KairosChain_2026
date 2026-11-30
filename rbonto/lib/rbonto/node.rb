@@ -5,6 +5,10 @@ require "digest"
 module Rbonto
   HEAD_NAME = /\A[A-Z][A-Za-z0-9_]*\z/
   VAR_NAME = /\A[a-z_][A-Za-z0-9_]*\z/
+  # Names a bare identifier cannot take: Ruby reads them as keywords.
+  KEYWORDS = %w[__ENCODING__ __LINE__ __FILE__ alias and begin break case class def defined? do else elsif end ensure
+                false for if in module next nil not or redo rescue retry return self super then true undef unless
+                until when while yield].freeze
 
   # Where a node was read from. `source` is a name the caller supplies; the
   # library never turns it into an absolute path.
@@ -15,7 +19,7 @@ module Rbonto
   # A bare identifier in DSL text. Meaningful as a variable inside rules only.
   Var = Data.define(:name) do
     def initialize(name:)
-      raise ArgumentError, "bad variable name #{name.inspect}" unless name.to_s.match?(VAR_NAME)
+      raise ArgumentError, "bad variable name #{name.inspect}" unless name.to_s.match?(VAR_NAME) && !KEYWORDS.include?(name.to_s)
 
       super(name: name.to_sym)
     end
@@ -42,7 +46,8 @@ module Rbonto
       raise ArgumentError, "bad node head #{head.inspect}" unless head.is_a?(Symbol) && head.to_s.match?(HEAD_NAME)
       raise ArgumentError, "keyword names must be Symbols" unless kwargs.keys.all?(Symbol)
 
-      super(head: head, args: Rbonto.deep_freeze(args.to_a), kwargs: Rbonto.deep_freeze(kwargs.to_h), span: span)
+      kwargs = kwargs.to_h.transform_values { |v| Rbonto.deep_freeze(v) }.freeze
+      super(head: head, args: Rbonto.deep_freeze(args.to_a), kwargs: kwargs, span: span)
     end
 
     def [](key) = kwargs[key]
@@ -63,7 +68,6 @@ module Rbonto
   def self.deep_freeze(value)
     case value
     when Array then value.map { |v| deep_freeze(v) }.freeze
-    when Hash then value.to_h { |k, v| [deep_freeze(k), deep_freeze(v)] }.freeze
     when String
       raise ArgumentError, "a node may not hold text that is not valid UTF-8" unless utf8?(value)
 

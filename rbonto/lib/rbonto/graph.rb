@@ -19,7 +19,7 @@ module Rbonto
       end
     end
 
-    Info = Struct.new(:rank, :origin, :declared)
+    Info = Struct.new(:rank, :origin, :declared, :declared_rank)
 
     def initialize
       @facts = {}
@@ -45,19 +45,22 @@ module Rbonto
     def add(triple, rank:, origin:)
       triple = triple.frozen? ? triple : triple.dup.freeze
       info = @facts[triple]
+      declared = origin.kind == :declared
       if info.nil?
-        @facts[triple] = Info.new(rank, origin, origin.kind == :declared ? origin : nil)
+        @facts[triple] = Info.new(rank, origin, declared ? origin : nil, declared ? rank : nil)
         index(triple)
-        :new
-      elsif rank < info.rank
-        info.rank = rank
-        info.origin = origin
-        info.declared ||= origin if origin.kind == :declared
-        :upgraded
-      else
-        info.declared ||= origin if origin.kind == :declared
-        :kept
+        return :new
       end
+      # The declaration kept is the strongest one.
+      if declared && (info.declared_rank.nil? || rank < info.declared_rank)
+        info.declared = origin
+        info.declared_rank = rank
+      end
+      return :kept unless rank < info.rank
+
+      info.rank = rank
+      info.origin = origin
+      :upgraded
     end
 
     # Triples matching a pattern; nil means unbound.

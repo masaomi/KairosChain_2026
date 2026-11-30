@@ -148,4 +148,10 @@ class TestEngine < Minitest::Test
     closure = reason(["T(EX.a, EX.p, EX.b)"])
     assert_raises(FrozenError) { closure.graph.match(nil, nil, nil) << [1, 2, 3] }
   end
+  def test_the_stronger_declaration_is_the_one_kept
+    closure = reason(["T(EX.a, EX.p, EX.b, status: :contested)", "T(EX.a, EX.p, EX.b)"])
+    why = closure.why(triple("EX.a, EX.p, EX.b"))
+    assert_equal :confirmed, why[:status]
+    assert_equal "T(EX.a, EX.p, EX.b)", why[:declared][:node]
+  end
 end

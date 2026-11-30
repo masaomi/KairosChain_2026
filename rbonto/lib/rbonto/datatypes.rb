@@ -89,7 +89,7 @@ module Rbonto
     NAME_CHAR = "#{NAME_START}\\-.0-9\u00B7\u0300-\u036F\u203F-\u2040".freeze
     PATTERNS = {
       normalized: /\A[^\t\n\r]*\z/,
-      token: /\A(?:[^\s](?:[^\t\n\r ]| (?! ))*)?\z/,
+      token: /\A(?:[^\s](?:[^\t\n\r ]| (?=[^\t\n\r ]))*)?\z/,
       language: /\A[a-zA-Z]{1,8}(?:-[a-zA-Z0-9]{1,8})*\z/,
       name: /\A[#{NAME_START}][#{NAME_CHAR}]*\z/o,
       ncname: /\A[#{NAME_START.delete(':')}][#{NAME_CHAR.delete(':')}]*\z/o,

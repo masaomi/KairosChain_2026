@@ -49,6 +49,8 @@ class TestDatatypes < Minitest::Test
     refute dt.in_value_space?(fr, "#{X}string")
     assert dt.same_value?(plain, lit("chat", "token"))
     refute dt.in_value_space?(Rbonto::Literal.new(lexical: "a  b"), "#{X}token")
+    refute dt.in_value_space?(Rbonto::Literal.new(lexical: "ab "), "#{X}token"), "a trailing space"
+    assert dt.in_value_space?(Rbonto::Literal.new(lexical: "a b"), "#{X}token")
     assert dt.in_value_space?(Rbonto::Literal.new(lexical: "en-GB"), "#{X}language")
     refute dt.in_value_space?(Rbonto::Literal.new(lexical: "a:b"), "#{X}NCName")
     assert dt.in_value_space?(Rbonto::Literal.new(lexical: "a:b"), "#{X}Name")

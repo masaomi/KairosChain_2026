@@ -71,14 +71,15 @@ module Rbonto
         facts.each { |t, rank, origin| add(t, rank, origin) }
         first = true
         loop do
+          delta = @fresh.uniq
+          @fresh = []
+          break if delta.empty? && !first
+
           iteration += 1
           if iteration > @budget.max_iterations
             @incomplete << "stopped after #{@budget.max_iterations} rounds"
             break
           end
-          delta = @fresh.uniq
-          @fresh = []
-          break if delta.empty? && !first
 
           round(delta, first)
           first = false
@@ -228,7 +229,7 @@ module Rbonto
         solve(rule.pre, {}, []) do |b, pre_premises|
           list_readings(b[rule.list[1]]).each do |members, list_triples|
             support = nil
-            instances_for(rule, b, members).each do |key, body, head|
+            instances_for(rule, b, members, list_triples).each do |key, body, head|
               next if @instances.key?(key)
 
               support ||= (pre_premises + list_triples).uniq.freeze
@@ -307,14 +308,14 @@ module Rbonto
 
     # The instance rules of a list rule for one list reading:
     # [key, body atoms, head templates] with members and fresh variables filled in.
-    def instances_for(rule, binding, members)
+    def instances_for(rule, binding, members, list_triples)
       n = members.size
       return [] if n.zero?
 
       ivars = (rule.body + rule.head).flat_map { |a| a.drop(1).flatten }.grep(IVar)
       member = rule.list[2]
       reading = (binding.sort_by { |k, _| k.name }.map { |k, v| "#{k.name}=#{Terms.key(v)}" } +
-                 members.map { |m| Terms.key(m) }).join("\u0000")
+                 members.map { |m| Terms.key(m) } + list_triples.map { |t| Terms.triple_key(t) }).join("\u0000")
       choices = if ivars.any? { |v| v.index == :j }
                   (1..n).to_a.combination(2).map { |i, j| { i: i, j: j } }
                 elsif ivars.any? { |v| v.index == :i }

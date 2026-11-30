@@ -83,7 +83,12 @@ module Rbonto
              (lang ? node.args.size == 1 && (lang.is_a?(String) || lang.is_a?(Symbol)) : node.args.size == 2)
         raise FormError.new("Literal(\"lexical\", Datatype) or Literal(\"text\", lang: \"tag\") expected", node.span) unless ok
 
-        lang ? Literal.new(lexical: lex, lang: lang.to_s) : Literal.new(lexical: lex, datatype: term(dt, node.span))
+        return Literal.new(lexical: lex, lang: lang.to_s) if lang
+
+        datatype = term(dt, node.span)
+        raise FormError.new("a literal's datatype is an IRI", node.span) unless Terms.iri?(datatype)
+
+        Literal.new(lexical: lex, datatype: datatype)
       when :Blank
         id = node.args.first
         raise FormError.new("Blank(:id) expected", node.span) unless node.args.size == 1 && (id.is_a?(Symbol) || id.is_a?(String))

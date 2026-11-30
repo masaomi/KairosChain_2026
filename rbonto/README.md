@@ -23,7 +23,7 @@ closure.why([ "http://example.org/body#hand", "http://example.org/body#hasPart",
 - `lib/` — the kernel, the only code: reader, store, engine, change interface.
 - `data/owl2_rl.rb` — the 78 OWL 2 RL/RDF rules (W3C OWL 2 Profiles §4.3), pinned by digest.
 - `data/rl_datatypes.rb` — the 32 datatypes OWL 2 RL supports, pinned by digest.
-- `test/` — author's tests (`ruby -Ilib -Itest test/test_*.rb`); `test/fixtures/` holds the rows of
+- `test/` — author's tests, one file at a time (`for f in test/test_*.rb; do ruby -Ilib -Itest "$f"; done`); `test/fixtures/` holds the rows of
   W3C Tables 4–9 extracted by `tools/extract_rl_rule_tables.rb`, with W3C's notice.
 
 Ruby 3.4 with its default gem Prism 1.5 and bundled minitest; no other dependency, no network.
