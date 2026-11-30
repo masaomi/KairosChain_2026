@@ -7,7 +7,8 @@ require_relative "rules"
 
 module Rbonto
   # A query answer: the variable binding and the facts it matched, each with
-  # its status (nil in a meta graph, which describes rather than asserts).
+  # its status and origin (:declared or :derived; nil and :meta in a meta
+  # graph, which describes rather than asserts).
   Answer = Data.define(:binding, :facts)
 
   # Read-only queries over a graph, written in the rule-body language:
@@ -35,7 +36,8 @@ module Rbonto
       end
       out = []
       solve(atoms, {}, []) do |b, prem|
-        out << Answer.new(binding: b.transform_keys(&:name).freeze, facts: prem.map { |t| [t, fact_status(t)] }.freeze)
+        facts = prem.map { |t| [t, fact_status(t), fact_origin(t)] }
+        out << Answer.new(binding: b.transform_keys(&:name).freeze, facts: facts.freeze)
       end
       out
     end
@@ -78,6 +80,7 @@ module Rbonto
     def status(triple) = (r = @graph.rank(triple)) && @scale[r]
     def conflict_status(conflict) = @scale[conflict.rank]
     def fact_status(triple) = status(triple)
+    def fact_origin(triple) = @graph.origin(triple)&.kind
 
     # The witness derivation of a fact, down to declarations, with the rules'
     # tables and their sets' change rules. A fact met a second time is shown
@@ -133,6 +136,7 @@ module Rbonto
     end
 
     def fact_status(_triple) = nil
+    def fact_origin(_triple) = :meta
 
     def self.fact_iri(triple) = "#{RB}fact/#{Digest::SHA256.hexdigest(triple.inspect)[0, 16]}"
     def self.rule_iri(id) = "#{RB}rule/#{id}"

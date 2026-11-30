@@ -45,7 +45,7 @@ class TestProvenance < Minitest::Test
   def test_query_answers_carry_status
     answers = chain.query(%(Prefix(:EX, "#{EX}")\nT(x, RDF.type, EX.Part)))
     assert_equal [ex("f1")], answers.map { |a| a.binding[:x] }
-    assert_equal [[triple("EX.f1, RDF.type, EX.Part"), :provisional]], answers.first.facts
+    assert_equal [[triple("EX.f1, RDF.type, EX.Part"), :provisional, :derived]], answers.first.facts
   end
 
   # The handoff's worked example: from a conclusion to the rule that produced
