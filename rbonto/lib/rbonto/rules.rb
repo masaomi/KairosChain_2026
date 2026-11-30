@@ -1,0 +1,274 @@
+# frozen_string_literal: true
+
+require_relative "node"
+require_relative "terms"
+
+module Rbonto
+  class FormError < StandardError
+    attr_reader :span
+
+    def initialize(message, span = nil)
+      @span = span
+      super(span ? "#{span}: #{message}" : message)
+    end
+  end
+
+  # An indexed variable of a list rule (W3C's ?c 1 , ..., ?c n): stem and index,
+  # the index being :k (every member, conjunctively), :k1 (the next one),
+  # 1 or :n1 (first, last+1 of a chain), :i or :j (one member, or one pair i < j,
+  # per instance: W3C's "for each 1 ≤ i ≤ n" / "for each 1 ≤ i < j ≤ n").
+  IVar = Data.define(:stem, :index) do
+    def to_s = "#{stem}_#{index}"
+  end
+
+  # Turns DSL values into terms against a prefix table.
+  class Resolver
+    attr_reader :prefixes, :source
+
+    def initialize(prefixes: BUILTIN_PREFIXES, source: "(string)")
+      @prefixes = prefixes.dup
+      @source = source
+    end
+
+    def define_prefix(node)
+      name, iri = node.args
+      unless node.args.size == 2 && name.is_a?(Symbol) && iri.is_a?(String) && node.kwargs.empty?
+        raise FormError.new("Prefix(:Name, \"iri\") expected", node.span)
+      end
+      if BUILTIN_PREFIXES.key?(name) && BUILTIN_PREFIXES[name] != iri
+        raise FormError.new("prefix #{name} is built in and cannot be rebound", node.span)
+      end
+
+      @prefixes[name] = iri.dup.freeze
+    end
+
+    # A DSL value as a term (IRI String, Literal, Blank) or Var.
+    def term(value, span, vars: false)
+      case value
+      when PName
+        base = @prefixes[value.prefix] or raise FormError.new("unknown prefix #{value.prefix}", span)
+        "#{base}#{value.local}".freeze
+      when Symbol
+        base = @prefixes[:""] or raise FormError.new("symbol #{value.inspect} needs Prefix(:\"\", ...)", span)
+        "#{base}#{value}".freeze
+      when String then Literal.new(lexical: value, datatype: V::XSD_STRING)
+      when Integer then Literal.new(lexical: value.to_s, datatype: V::XSD_INTEGER)
+      when Float then Literal.new(lexical: value.to_s, datatype: V::XSD_DOUBLE)
+      when true, false then Literal.new(lexical: value.to_s, datatype: V::XSD_BOOLEAN)
+      when Var
+        raise FormError.new("variable #{value.name} outside a rule", span) unless vars
+
+        value
+      when Node then term_form(value, vars)
+      else raise FormError.new("#{value.inspect} is not a term", span)
+      end
+    end
+
+    private
+
+    def term_form(node, vars)
+      case node.head
+      when :IRI
+        iri = node.args.first
+        raise FormError.new("IRI(\"...\") expected", node.span) unless node.args.size == 1 && iri.is_a?(String)
+
+        iri.dup.freeze
+      when :Literal
+        lex = node.args.first
+        raise FormError.new("Literal(\"lexical\", Datatype) expected", node.span) unless lex.is_a?(String)
+
+        if node[:lang]
+          Literal.new(lexical: lex, lang: node[:lang].to_s)
+        else
+          dt = node.args[1] or raise FormError.new("Literal needs a datatype or lang:", node.span)
+          Literal.new(lexical: lex, datatype: term(dt, node.span))
+        end
+      when :Blank
+        id = node.args.first
+        raise FormError.new("Blank(:id) expected", node.span) unless node.args.size == 1 && (id.is_a?(Symbol) || id.is_a?(String))
+
+        Blank.new(id: "#{@source}##{id}")
+      else
+        raise FormError.new("#{node.head}(...) is not a term", node.span) unless vars
+
+        raise FormError.new("#{node.head}(...) is not a term", node.span)
+      end
+    end
+  end
+
+  # A rule as data, compiled for the engine. `node` is the rule as written.
+  #   kind :plain      If(atoms) Then(templates | False())
+  #   kind :list       If(pre atoms, List(h, m_k), atoms) Then(...)
+  #   kind :generated  Then(templates) with generate: [Each(...), Holds(...)]
+  #   kind :axiom      Then(templates) with no premises
+  Rule = Data.define(:id, :node, :set, :kind, :table, :for_each, :pre, :list, :body, :head, :inconsistent, :generate) do
+    def to_s = "#{id} (#{table})"
+  end
+
+  module Rules
+    module_function
+
+    RULE_KEYWORDS = %i[table for_each generate note].freeze
+    ATOM_HEADS = %i[T List Holds].freeze
+    BUILTINS = %i[in_value_space not_in_value_space same_value different_value literal supported_datatype].freeze
+    DOMAINS = %i[graph_literals rl_datatypes rl_builtin_annotation_properties].freeze
+    INDEXED = /\A([a-z][a-z0-9]*)_(k1|k|i|j|1|n1)\z/
+
+    def compile(node, resolver, set:)
+      raise FormError.new("Rule(\"id\", If(...), Then(...)) expected", node.span) unless node.head == :Rule
+
+      id = node.args.first
+      raise FormError.new("a rule needs an id string first", node.span) unless id.is_a?(String) && !id.empty?
+
+      unknown = node.kwargs.keys - RULE_KEYWORDS
+      raise FormError.new("unknown keyword(s) #{unknown.join(', ')} in rule #{id}", node.span) unless unknown.empty?
+
+      parts = node.args.drop(1)
+      if_node = parts.find { |p| p.is_a?(Node) && p.head == :If }
+      then_node = parts.find { |p| p.is_a?(Node) && p.head == :Then }
+      extra = parts - [if_node, then_node].compact
+      raise FormError.new("rule #{id}: only If(...) and Then(...) may follow the id", node.span) unless extra.empty?
+      raise FormError.new("rule #{id} has no Then(...)", node.span) unless then_node
+
+      atoms = if_node ? if_node.args : []
+      has_list = atoms.any? { |a| a.is_a?(Node) && a.head == :List }
+      conv = ->(v, span) { var_or_term(v, span, resolver, has_list) }
+      body = atoms.map { |a| atom(a, conv, id) }
+
+      inconsistent = then_node.args.size == 1 && then_node.args.first.is_a?(Node) && then_node.args.first.head == :False
+      head = inconsistent ? [] : then_node.args.map { |a| template(a, conv, id) }
+      raise FormError.new("rule #{id} concludes nothing", then_node.span) if !inconsistent && head.empty?
+
+      generate = Array(node[:generate]).map { |g| generator(g, conv, id) }
+      kind, pre, list, rest = classify(id, body, generate, node.span)
+      rule = Rule.new(id: id, node: node, set: set, kind: kind, table: node[:table], for_each: node[:for_each],
+                      pre: pre, list: list, body: rest, head: head, inconsistent: inconsistent, generate: generate)
+      check_safety(rule)
+      check_for_each(rule)
+      rule
+    end
+
+    def var_or_term(value, span, resolver, has_list)
+      if value.is_a?(Var)
+        m = INDEXED.match(value.name.to_s)
+        return value unless has_list && m
+
+        index = { "k" => :k, "k1" => :k1, "i" => :i, "j" => :j, "1" => 1, "n1" => :n1 }.fetch(m[2])
+        IVar.new(stem: m[1].to_sym, index: index)
+      else
+        resolver.term(value, span, vars: true)
+      end
+    end
+
+    def atom(node, conv, id)
+      raise FormError.new("rule #{id}: #{node.inspect} is not an atom") unless node.is_a?(Node)
+
+      case node.head
+      when :T
+        raise FormError.new("T(subject, predicate, object) expected", node.span) unless node.args.size == 3 && node.kwargs.empty?
+
+        [:t, *node.args.map { |a| conv.call(a, node.span) }]
+      when :List
+        h, m = node.args
+        raise FormError.new("List(head, member_k) expected", node.span) unless node.args.size == 2 && h.is_a?(Var) && m.is_a?(Var)
+
+        hv = conv.call(h, node.span)
+        mv = conv.call(m, node.span)
+        raise FormError.new("List members must be an indexed variable like c_k", node.span) unless mv.is_a?(IVar) && mv.index == :k
+        raise FormError.new("List head must be a plain variable", node.span) unless hv.is_a?(Var)
+
+        [:list, hv, mv.stem]
+      when :Holds then holds(node, conv)
+      else raise FormError.new("rule #{id}: #{node.head}(...) is not an atom (#{ATOM_HEADS.join(', ')})", node.span)
+      end
+    end
+
+    def holds(node, conv)
+      name = node.args.first
+      raise FormError.new("Holds(:builtin, args...) expected", node.span) unless name.is_a?(Symbol) && BUILTINS.include?(name)
+
+      [:holds, name, node.args.drop(1).map { |a| conv.call(a, node.span) }]
+    end
+
+    def template(node, conv, id)
+      unless node.is_a?(Node) && node.head == :T && node.args.size == 3
+        raise FormError.new("rule #{id}: Then(...) holds T(...) templates or False()", node.respond_to?(:span) ? node.span : nil)
+      end
+
+      [:t, *node.args.map { |a| conv.call(a, node.span) }]
+    end
+
+    def generator(node, conv, id)
+      raise FormError.new("rule #{id}: generate: holds Each(...) and Holds(...)") unless node.is_a?(Node)
+
+      case node.head
+      when :Each
+        var, domain = node.args
+        unless node.args.size == 2 && var.is_a?(Var) && DOMAINS.include?(domain)
+          raise FormError.new("Each(var, :domain) expected; domains: #{DOMAINS.join(', ')}", node.span)
+        end
+
+        [:each, var, domain]
+      when :Holds then holds(node, conv)
+      else raise FormError.new("rule #{id}: #{node.head}(...) in generate:", node.span)
+      end
+    end
+
+    def classify(id, body, generate, span)
+      lists = body.each_index.select { |i| body[i][0] == :list }
+      raise FormError.new("rule #{id}: at most one List(...)", span) if lists.size > 1
+      unless generate.empty?
+        raise FormError.new("rule #{id}: generate: is for rules without If(...)", span) unless body.empty?
+
+        return [:generated, [], nil, []]
+      end
+      return [:axiom, [], nil, []] if body.empty?
+      return [:plain, [], nil, body] if lists.empty?
+
+      i = lists.first
+      pre = body[0...i]
+      if pre.any? { |a| a.flatten.any?(IVar) }
+        raise FormError.new("rule #{id}: atoms before List(...) may not use indexed variables", span)
+      end
+
+      [:list, pre, body[i], body[(i + 1)..]]
+    end
+
+    def vars_in(atoms) = atoms.flat_map { |a| a.drop(1).flatten }.select { |x| x.is_a?(Var) || x.is_a?(IVar) }
+
+    # Every variable a rule concludes with, or a built-in reads, must be bound
+    # by a triple pattern, a list, or a generator.
+    def check_safety(rule)
+      bound = vars_in((rule.pre + rule.body).select { |a| a[0] == :t })
+      bound += [rule.list[1]] if rule.list
+      bound += rule.generate.select { |g| g[0] == :each }.map { |g| g[1] }
+      # A list's member stem binds every index of that stem.
+      member = rule.list && rule.list[2]
+      ok = lambda do |v|
+        bound.include?(v) || (v.is_a?(IVar) && (v.stem == member || bound.any? { |b| b.is_a?(IVar) && b.stem == v.stem }))
+      end
+      needed = vars_in(rule.head) + vars_in((rule.body + rule.generate).select { |a| a[0] == :holds })
+      missing = needed.uniq.reject { |v| ok.call(v) }
+      return if missing.empty?
+
+      raise FormError.new("rule #{rule.id}: #{missing.map(&:to_s).join(', ')} not bound by any premise", rule.node.span)
+    end
+
+    PAIR_TEXT = "for each 1 ≤ i < j ≤ n"
+    SINGLE_TEXT = "for each 1 ≤ i ≤ n"
+
+    # The W3C "for each" text and the indexed variables must say the same thing.
+    def check_for_each(rule)
+      return unless rule.kind == :list
+
+      idx = vars_in(rule.body + rule.head).select { |v| v.is_a?(IVar) }.map(&:index)
+      want = if idx.include?(:j) then PAIR_TEXT
+             elsif idx.include?(:i) then SINGLE_TEXT
+             end
+      return if want.nil? ? rule.for_each.nil? : rule.for_each == want
+
+      raise FormError.new("rule #{rule.id}: indexed variables say #{want.inspect}, for_each says #{rule.for_each.inspect}",
+                          rule.node.span)
+    end
+  end
+end

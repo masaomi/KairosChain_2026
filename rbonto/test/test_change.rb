@@ -1,0 +1,187 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+
+# Slice 1 exit (e), author's test: a knowledge base changes by loads and
+# proposals only; each is decided, recorded, and takes effect only after the
+# sink accepts its record; standing never rises above the host's grant.
+class TestChange < Minitest::Test
+  include RbontoTest
+  KB = Rbonto::KnowledgeBase
+
+  # A sink that keeps records and can refuse them.
+  class Sink
+    attr_reader :records
+    attr_accessor :refuse
+
+    def initialize = @records = []
+
+    def accept(record)
+      return false if refuse
+
+      @records << record
+      true
+    end
+  end
+
+  def setup
+    @sink = Sink.new
+    @kb = KB.standard(sink: @sink)
+  end
+
+  def load(text, name: "v", grant: :confirmed, **opts) = @kb.load(name, text: text, grant: grant, **opts)
+
+  def vocabulary(evolve) = facts_text(["T(EX.a, EX.p, EX.b)"], evolve: evolve)
+
+  def test_pinned_sets_load_at_their_digest_and_say_so
+    assert @kb.pinned?("owl2_rl")
+    assert @kb.pinned?("rl_datatypes")
+    assert_equal 2, @sink.records.count { |r| r[:act] == :load && r[:outcome] == :accepted }
+  end
+
+  def test_a_pinned_set_at_another_digest_is_refused
+    text = File.read(Rbonto.data_path("owl2_rl.rb")).sub('Rule("eq-sym"', 'Rule("eq-sym-x"')
+    out = KB.new(sink: @sink).load("owl2_rl", text: text, role: :rules, grant: :confirmed)
+    refute out.effective
+    assert_equal :refused, out.record[:outcome]
+    assert_match(/pinned set owl2_rl has digest/, out.record[:why])
+    assert_includes @sink.records, out.record
+  end
+
+  def test_a_set_already_present_is_refused
+    first = load(vocabulary("Evolve(deny: :all)"))
+    assert first.effective
+    again = first.kb.load("v", text: vocabulary("Evolve(allow: :all)"), grant: :confirmed)
+    refute again.effective
+    assert_match(/already loaded/, again.record[:why])
+  end
+
+  def test_a_text_that_differs_from_the_named_digest_is_refused
+    good = load(vocabulary("Evolve(deny: :all)"))
+    digest = good.kb.set("v").digest
+    edited = load(vocabulary("Evolve(allow: :all)"), expected: digest)
+    refute edited.effective
+    assert_match(/differs from the expected/, edited.record[:why])
+    same = load(vocabulary("Evolve(deny: :all)"), expected: digest)
+    assert same.effective
+  end
+
+  def test_a_set_holds_exactly_one_evolve
+    none = load(%(Prefix(:EX, "#{EX}")\nT(EX.a, EX.p, EX.b)))
+    refute none.effective
+    two = load(vocabulary("Evolve(deny: :all)\nEvolve(allow: :all)"))
+    refute two.effective
+    assert_match(/exactly one Evolve/, two.record[:why])
+  end
+
+  def node(text) = Rbonto::Reader.read(text).first
+
+  def test_an_operation_the_evolve_does_not_allow_is_refused
+    kb = load(vocabulary("Evolve(allow: [:add])")).kb
+    out = kb.propose("v", :retract, node: node("T(EX.a, EX.p, EX.b)"), role: :human, reason: "r")
+    refute out.effective
+    assert_match(/not allowed/, out.record[:why])
+    assert_equal :refused, @sink.records.last[:outcome]
+  end
+
+  def test_deny_prevails_over_allow
+    kb = load(vocabulary("Evolve(allow: :all, deny: [:retract])")).kb
+    out = kb.propose("v", :retract, node: node("T(EX.a, EX.p, EX.b)"), role: :human)
+    refute out.effective
+    assert_match(/denied/, out.record[:why])
+    added = kb.propose("v", :add, node: node("T(EX.a, EX.p, EX.c)"), role: :human)
+    assert added.effective
+  end
+
+  def test_a_role_condition_needs_a_role_the_host_attests
+    kb = load(vocabulary("Evolve(allow: [:add], by: :human)")).kb
+    fact = node("T(EX.a, EX.p, EX.c)")
+    refute kb.propose("v", :add, node: fact).effective, "no attested role"
+    refute kb.propose("v", :add, node: fact, role: :llm).effective, "another role"
+    out = kb.propose("v", :add, node: fact, role: :human, reason: "checked")
+    assert out.effective
+    assert_equal :human, out.record[:role]
+    assert_equal "checked", out.record[:reason]
+    refute_equal out.record[:before], out.record[:after]
+    assert out.record[:node].same_content?(fact)
+  end
+
+  def test_changing_the_evolve_is_an_operation_it_must_allow
+    kb = load(vocabulary("Evolve(allow: [:add], deny: [:evolve])")).kb
+    refute kb.propose("v", :evolve, node: node("Evolve(allow: :all)"), role: :human).effective
+    open_kb = load(vocabulary("Evolve(allow: [:evolve], by: :human)")).kb
+    out = open_kb.propose("v", :evolve, node: node("Evolve(deny: :all)"), role: :human)
+    assert out.effective
+    assert_equal "Evolve(deny: :all)", out.kb.set("v").evolve.to_s
+    refute out.kb.propose("v", :add, node: node("T(EX.a, EX.p, EX.d)"), role: :human).effective
+  end
+
+  def test_a_status_written_above_the_grant_falls_to_it
+    kb = load(facts_text(["T(EX.a, EX.p, EX.b, status: :confirmed)", "T(EX.a, EX.p, EX.c, status: :contested)"]),
+              grant: :provisional).kb
+    closure = kb.reason(facts: ["v"])
+    assert_equal :provisional, closure.status(triple("EX.a, EX.p, EX.b"))
+    assert_equal :contested, closure.status(triple("EX.a, EX.p, EX.c"))
+  end
+
+  def test_a_proposal_cannot_raise_a_status_above_the_grant
+    kb = load(facts_text(["T(EX.a, EX.p, EX.b, status: :contested)"], evolve: "Evolve(allow: [:set_status])"),
+              grant: :provisional).kb
+    out = kb.propose("v", :set_status, node: node("T(EX.a, EX.p, EX.b)"), status: :confirmed, role: :human)
+    assert out.effective
+    assert_equal :provisional, out.kb.reason(facts: ["v"]).status(triple("EX.a, EX.p, EX.b"))
+  end
+
+  def test_without_a_grant_the_weakest_status_applies
+    kb = load(vocabulary("Evolve(deny: :all)"), grant: nil).kb
+    assert_equal :contested, kb.reason(facts: ["v"]).status(triple("EX.a, EX.p, EX.b"))
+  end
+
+  def test_a_rule_sets_grant_caps_its_conclusions
+    rule = RbontoTest.standard.set("owl2_rl").nodes.find { |n| n.head == :Rule && n.args.first == "prp-inv1" }
+    kb = @kb.load("mine", text: "Evolve(deny: :all)\n#{rule}", role: :rules, grant: :provisional).kb
+    kb = kb.load("v", text: facts_text(["T(EX.p, OWL.inverseOf, EX.q)", "T(EX.a, EX.p, EX.b)"]), grant: :confirmed).kb
+    weak = kb.reason(facts: ["v"], rules: "mine")
+    assert_equal :provisional, weak.status(triple("EX.b, EX.q, EX.a"))
+    strong = kb.reason(facts: ["v"])
+    assert_equal :confirmed, strong.status(triple("EX.b, EX.q, EX.a"))
+  end
+
+  def test_nothing_takes_effect_when_the_sink_refuses
+    @sink.refuse = true
+    out = load(vocabulary("Evolve(deny: :all)"))
+    refute out.effective
+    assert_same @kb, out.kb
+    assert_nil out.kb.set("v")
+  end
+
+  def test_canonical_text_restores_a_changed_set_at_its_digest
+    kb = load(vocabulary("Evolve(allow: [:add], by: :human)")).kb
+    changed = kb.propose("v", :add, node: node("T(EX.c, EX.p, EX.d)"), role: :human)
+    assert changed.effective
+    text = changed.kb.text("v")
+    restored = KB.standard(sink: Sink.new).load("v", text: text, source: "v.rb", grant: :confirmed,
+                                                        expected: changed.record[:after])
+    assert restored.effective, restored.record[:why]
+    assert_equal changed.kb.set("v").digest, restored.kb.set("v").digest
+  end
+
+  def test_records_are_nodes_naming_what_was_done
+    out = load(vocabulary("Evolve(deny: :all)"), grant: :provisional)
+    rec = out.record
+    assert_equal :Record, rec.head
+    assert_equal :load, rec[:act]
+    assert_equal :provisional, rec[:grant]
+    assert_equal out.kb.set("v").digest, rec[:after]
+    assert_equal Rbonto::VERSION, rec[:kernel]
+    assert(rec[:nodes].any? { |n| n.head == :T })
+    assert_equal rec.digest, Rbonto::Reader.read(rec.to_s).first.digest
+  end
+
+  def test_a_refused_load_is_recorded
+    out = load("T(system)")
+    refute out.effective
+    assert_equal out.record, @sink.records.last
+    assert_equal :refused, out.record[:outcome]
+  end
+end
