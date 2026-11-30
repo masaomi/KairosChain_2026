@@ -88,7 +88,8 @@ class TestEngine < Minitest::Test
     budget = Rbonto::Engine::Budget.new(max_facts: 20, max_iterations: 100, max_list_length: 100, max_list_readings: 4)
     closure = out.kb.reason(facts: ["t"], budget: budget)
     refute closure.complete?
-    assert_equal :unknown, closure.consistent?
+    assert_equal :unknown, closure.consistency
+    refute closure.consistent?
     assert(closure.incomplete.any? { |m| m.include?("stopped at 20 facts") })
   end
 
@@ -122,7 +123,8 @@ class TestEngine < Minitest::Test
                           budget(max_list_length: 3))
     refute closure.complete?
     assert(closure.incomplete.any? { |m| m.include?("not read to its end") })
-    assert_equal :unknown, closure.consistent?
+    assert_equal :unknown, closure.consistency
+    refute closure.consistent?
   end
 
   def test_the_fact_budget_stops_a_rule_in_the_middle

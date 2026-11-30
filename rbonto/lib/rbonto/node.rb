@@ -79,6 +79,15 @@ module Rbonto
 
   def self.utf8?(text) = text.encoding == Encoding::UTF_8 ? text.valid_encoding? : text.ascii_only?
 
+  # Freeze arrays and hashes all the way down (values of any class).
+  def self.freeze_all(value)
+    case value
+    when Array then value.map { |v| freeze_all(v) }.freeze
+    when Hash then value.to_h { |k, v| [k, freeze_all(v)] }.freeze
+    else value.freeze
+    end
+  end
+
   # One canonical text per node content. Injective: strings are dumped with
   # escapes, a symbol never prints like a string, heads and variable names are
   # restricted to identifiers. Spans are excluded. Keyword order is as written.
@@ -92,7 +101,10 @@ module Rbonto
         "#{value.head}(#{parts.join(', ')})"
       when Array then "[#{value.map { |v| text(v) }.join(', ')}]"
       when String then value.dump
-      when Symbol, Integer, Float, true, false, nil then value.inspect
+      # Symbol#inspect depends on the process locale for non-ASCII names; a
+      # dumped name does not.
+      when Symbol then value.to_s.match?(/\A[A-Za-z_][A-Za-z0-9_]*[?!=]?\z/) ? ":#{value}" : ":#{value.to_s.dump}"
+      when Integer, Float, true, false, nil then value.inspect
       when Var then value.name.to_s
       when PName
         value.local.match?(/\A[A-Za-z_][A-Za-z0-9_]*\z/) ? "#{value.prefix}.#{value.local}" : "#{value.prefix}[#{value.local.dump}]"

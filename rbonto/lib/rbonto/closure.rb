@@ -73,12 +73,16 @@ module Rbonto
 
     def complete? = @incomplete.empty?
 
-    # false when a conflict was found; true only for a complete closure without
-    # one; :unknown when the closure stopped before its fixed point.
-    def consistent?
-      return false unless @conflicts.empty?
+    # True only when consistency is shown: the closure is complete and holds no
+    # conflict. A stopped closure is never consistent (INV-2).
+    def consistent? = complete? && @conflicts.empty?
 
-      complete? ? true : :unknown
+    # :inconsistent when a conflict was found; :consistent for a complete closure
+    # without one; :unknown when the closure stopped before its fixed point.
+    def consistency
+      return :inconsistent unless @conflicts.empty?
+
+      complete? ? :consistent : :unknown
     end
 
     def holds?(triple) = @graph.include?(triple)
@@ -144,9 +148,12 @@ module Rbonto
     def fact_status(_triple) = nil
     def fact_origin(_triple) = :meta
 
-    def self.fact_iri(triple) = "#{RB}fact/#{Digest::SHA256.hexdigest(triple.inspect)[0, 16]}"
-    def self.rule_iri(id) = "#{RB}rule/#{id}"
-    def self.set_iri(name) = "#{RB}set/#{name}"
+    def self.fact_iri(triple) = "#{RB}fact/#{Digest::SHA256.hexdigest(Terms.triple_key(triple))[0, 32]}"
+    def self.rule_iri(set, id) = "#{RB}rule/#{escape(set)}/#{escape(id)}"
+    def self.set_iri(name) = "#{RB}set/#{escape(name)}"
+
+    # Percent-encoding of everything but unreserved characters.
+    def self.escape(text) = text.to_s.b.gsub(/[^A-Za-z0-9\-._~]/) { |c| format("%%%02X", c.ord) }
 
     private
 
@@ -165,7 +172,7 @@ module Rbonto
         Array(set.evolve[:allow]).each { |op| put(s, "#{RB}allows", "#{RB}op/#{op}") } unless set.evolve[:allow] == :all
       end
       rules.each_value do |r|
-        ri = MetaView.rule_iri(r.id)
+        ri = MetaView.rule_iri(r.set, r.id)
         put(ri, V::TYPE, "#{RB}Rule")
         put(ri, "#{RB}inSet", MetaView.set_iri(r.set))
         put(ri, "#{RB}table", lit(r.table)) if r.table
@@ -187,14 +194,14 @@ module Rbonto
         origin = closure.graph.origin(t)
         next unless origin.kind == :derived
 
-        put(f, "#{RB}derivedBy", MetaView.rule_iri(origin.rule))
+        put(f, "#{RB}derivedBy", MetaView.rule_iri(rules.fetch(origin.rule).set, origin.rule))
         put(f, "#{RB}via", lit(origin.via)) if origin.via
         origin.premises.each { |p| put(f, "#{RB}premise", MetaView.fact_iri(p)) }
       end
       closure.conflicts.each_with_index do |c, i|
         ci = "#{RB}conflict/#{i + 1}"
         put(ci, V::TYPE, "#{RB}Conflict")
-        put(ci, "#{RB}derivedBy", MetaView.rule_iri(c.rule))
+        put(ci, "#{RB}derivedBy", MetaView.rule_iri(rules.fetch(c.rule).set, c.rule))
         put(ci, "#{RB}status", lit(closure.conflict_status(c)))
         c.premises.each { |p| put(ci, "#{RB}premise", MetaView.fact_iri(p)) }
       end

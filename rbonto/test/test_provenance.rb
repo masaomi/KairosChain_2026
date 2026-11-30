@@ -66,7 +66,7 @@ class TestProvenance < Minitest::Test
     Q
     assert_equal 1, answers.size
     b = answers.first.binding
-    assert_equal "#{RB}rule/cax-sco", b[:r]
+    assert_equal "#{RB}rule/owl2_rl/cax-sco", b[:r]
     assert_equal "OWL 2 Profiles, Table 7", b[:table].lexical
     assert_equal "Evolve(deny: :all)", b[:rule].lexical
     assert_equal "provisional", b[:status].lexical
@@ -78,7 +78,7 @@ class TestProvenance < Minitest::Test
     meta = closure.meta
     assert_equal 78, meta.query("T(r, RDF.type, RB.Rule)").size
     conflicts = meta.query("T(c, RDF.type, RB.Conflict)\nT(c, RB.derivedBy, r)")
-    assert_includes conflicts.map { |a| a.binding[:r] }, "#{RB}rule/cax-dw"
+    assert_includes conflicts.map { |a| a.binding[:r] }, "#{RB}rule/owl2_rl/cax-dw"
   end
 
   def test_why_for_a_conflict

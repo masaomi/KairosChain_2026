@@ -78,5 +78,19 @@ module Rbonto
     end
 
     def show_triple(t) = "T(#{t.map { |x| show(x) }.join(', ')})"
+
+    # An injective, locale-independent key for a term or a triple, for digests
+    # and ordering (show is for reading, not for keys).
+    def key(t)
+      case t
+      when String then "I#{t}"
+      when Literal then "L#{t.lexical.dump}^#{t.datatype}@#{t.lang}"
+      when Blank then "B#{t.id}"
+      when Var then "V#{t.name}"
+      else raise ArgumentError, "no key for #{t.class}"
+      end
+    end
+
+    def triple_key(t) = t.map { |x| key(x) }.join("\u0000")
   end
 end

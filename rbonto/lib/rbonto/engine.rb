@@ -37,7 +37,7 @@ module Rbonto
 
     # rule_rank: the rank the host granted the rule set. A rule is a premise of
     # what it derives, so no conclusion is stronger than its rule set (INV-2).
-    def initialize(rules:, datatypes:, domains:, budget: DEFAULT_BUDGET, rule_rank: 0)
+    def initialize(rules:, datatypes:, domains:, rule_rank:, budget: DEFAULT_BUDGET)
       @rules = rules
       @rule_rank = rule_rank
       @dt = datatypes
@@ -157,7 +157,7 @@ module Rbonto
     end
 
     def record_conflict(rule, premises, rank, via)
-      key = [rule.id, via, premises.sort_by(&:inspect)]
+      key = [rule.id, via, premises.map { |t| Terms.triple_key(t) }.sort]
       old = @conflicts[key]
       return if old && old.rank <= rank
 
@@ -313,8 +313,8 @@ module Rbonto
 
       ivars = (rule.body + rule.head).flat_map { |a| a.drop(1).flatten }.grep(IVar)
       member = rule.list[2]
-      base = "#{rule.id}#{binding.sort_by { |k, _| k.name }.map { |k, v| " #{k.name}=#{Terms.show(v)}" }.join}"
-      reading = Digest::SHA256.hexdigest(members.map { |m| Terms.show(m) }.join("\u0000"))[0, 16]
+      reading = (binding.sort_by { |k, _| k.name }.map { |k, v| "#{k.name}=#{Terms.key(v)}" } +
+                 members.map { |m| Terms.key(m) }).join("\u0000")
       choices = if ivars.any? { |v| v.index == :j }
                   (1..n).to_a.combination(2).map { |i, j| { i: i, j: j } }
                 elsif ivars.any? { |v| v.index == :i }
@@ -353,7 +353,8 @@ module Rbonto
           @diagnostics[:unsafe_instances] << rule.id
           next
         end
-        key = "#{base} [list #{reading}, #{n} members]#{pick.map { |k, v| " #{k}=#{v}" }.join}"
+        key = "#{rule.id} #{Digest::SHA256.hexdigest("#{reading}\u0000#{pick.to_a.flatten.join(',')}")[0, 16]} " \
+              "(#{n} members#{pick.map { |k, v| ", #{k}=#{v}" }.join})"
         [key, body, head]
       end
     end

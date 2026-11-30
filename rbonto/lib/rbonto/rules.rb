@@ -77,15 +77,13 @@ module Rbonto
 
         iri.dup.freeze
       when :Literal
-        lex = node.args.first
-        raise FormError.new("Literal(\"lexical\", Datatype) expected", node.span) unless lex.is_a?(String)
+        lex, dt = node.args
+        lang = node[:lang]
+        ok = lex.is_a?(String) && node.kwargs.keys - [:lang] == [] &&
+             (lang ? node.args.size == 1 && (lang.is_a?(String) || lang.is_a?(Symbol)) : node.args.size == 2)
+        raise FormError.new("Literal(\"lexical\", Datatype) or Literal(\"text\", lang: \"tag\") expected", node.span) unless ok
 
-        if node[:lang]
-          Literal.new(lexical: lex, lang: node[:lang].to_s)
-        else
-          dt = node.args[1] or raise FormError.new("Literal needs a datatype or lang:", node.span)
-          Literal.new(lexical: lex, datatype: term(dt, node.span))
-        end
+        lang ? Literal.new(lexical: lex, lang: lang.to_s) : Literal.new(lexical: lex, datatype: term(dt, node.span))
       when :Blank
         id = node.args.first
         raise FormError.new("Blank(:id) expected", node.span) unless node.args.size == 1 && (id.is_a?(Symbol) || id.is_a?(String))
@@ -129,6 +127,9 @@ module Rbonto
       parts = node.args.drop(1)
       if_node = parts.find { |p| p.is_a?(Node) && p.head == :If }
       then_node = parts.find { |p| p.is_a?(Node) && p.head == :Then }
+      [if_node, then_node].compact.each do |part|
+        raise FormError.new("#{part.head}(...) takes no keywords", part.span) unless part.kwargs.empty?
+      end
       extra = parts - [if_node, then_node].compact
       raise FormError.new("rule #{id}: only If(...) and Then(...) may follow the id", node.span) unless extra.empty?
       raise FormError.new("rule #{id} has no Then(...)", node.span) unless then_node
@@ -145,7 +146,8 @@ module Rbonto
       generate = Array(node[:generate]).map { |g| generator(g, conv, id) }
       kind, pre, list, rest = classify(id, body, generate, node.span)
       rule = Rule.new(id: id, node: node, set: set, kind: kind, table: node[:table], for_each: node[:for_each],
-                      pre: pre, list: list, body: rest, head: head, inconsistent: inconsistent, generate: generate)
+                      pre: Rbonto.freeze_all(pre), list: Rbonto.freeze_all(list), body: Rbonto.freeze_all(rest),
+                      head: Rbonto.freeze_all(head), inconsistent: inconsistent, generate: Rbonto.freeze_all(generate))
       check_safety(rule)
       check_for_each(rule)
       rule
@@ -173,7 +175,9 @@ module Rbonto
         [:t, *node.args.map { |a| conv.call(a, node.span) }]
       when :List
         h, m = node.args
-        raise FormError.new("List(head, member_k) expected", node.span) unless node.args.size == 2 && h.is_a?(Var) && m.is_a?(Var)
+        unless node.args.size == 2 && node.kwargs.empty? && h.is_a?(Var) && m.is_a?(Var)
+          raise FormError.new("List(head, member_k) expected", node.span)
+        end
 
         hv = conv.call(h, node.span)
         mv = conv.call(m, node.span)
@@ -188,14 +192,17 @@ module Rbonto
 
     def holds(node, conv)
       name = node.args.first
-      raise FormError.new("Holds(:builtin, args...) expected", node.span) unless name.is_a?(Symbol) && BUILTINS.include?(name)
+      unless name.is_a?(Symbol) && BUILTINS.include?(name) && node.kwargs.empty?
+        raise FormError.new("Holds(:builtin, args...) expected", node.span)
+      end
 
       [:holds, name, node.args.drop(1).map { |a| conv.call(a, node.span) }]
     end
 
     def template(node, conv, id)
-      unless node.is_a?(Node) && node.head == :T && node.args.size == 3
-        raise FormError.new("rule #{id}: Then(...) holds T(...) templates or False()", node.respond_to?(:span) ? node.span : nil)
+      unless node.is_a?(Node) && node.head == :T && node.args.size == 3 && node.kwargs.empty?
+        raise FormError.new("rule #{id}: Then(...) holds T(subject, predicate, object) templates or False()",
+                            node.respond_to?(:span) ? node.span : nil)
       end
 
       [:t, *node.args.map { |a| conv.call(a, node.span) }]
@@ -207,7 +214,7 @@ module Rbonto
       case node.head
       when :Each
         var, domain = node.args
-        unless node.args.size == 2 && var.is_a?(Var) && DOMAINS.include?(domain)
+        unless node.args.size == 2 && node.kwargs.empty? && var.is_a?(Var) && DOMAINS.include?(domain)
           raise FormError.new("Each(var, :domain) expected; domains: #{DOMAINS.join(', ')}", node.span)
         end
 

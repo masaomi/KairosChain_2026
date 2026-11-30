@@ -54,15 +54,14 @@ module Rbonto
                           digest: "b648087f91f94f5c1b34fb96ebbdd3603f9fed9a5359093239be3e32ccfc82e2" }
     }.freeze
 
-    Outcome = Data.define(:kb, :record, :effective)
+    # sink: :accepted, or why the sink did not accept the record.
+    Outcome = Data.define(:kb, :record, :effective, :sink)
 
     attr_reader :sets, :sink, :scale
 
-    def initialize(sink:, sets: {}, scale: SCALE, clock: nil)
-      @sets = sets.freeze
-      @sink = sink
-      @scale = scale.map(&:to_sym).freeze
-      @clock = clock
+    # An empty knowledge base. Sets enter only by load (INV-4).
+    def initialize(sink:, scale: SCALE, clock: nil)
+      adopt({}.freeze, sink, scale.map(&:to_sym).freeze, clock)
     end
 
     # A knowledge base holding the pinned data sets.
@@ -74,7 +73,7 @@ module Rbonto
         out = kb.load(name, path: Rbonto.data_path(pin[:file]), role: pin[:role], grant: kb.scale.first,
                             expected: pin[:digest])
         unless out.effective
-          raise PinnedLoadError, "pinned set #{name} did not load: #{out.record[:why] || "the sink did not accept its record"}"
+          raise PinnedLoadError, "pinned set #{name} did not load: #{out.record[:why] || out.sink}"
         end
 
         kb = out.kb
@@ -106,19 +105,20 @@ module Rbonto
       name = name.to_s
       source ||= path ? File.basename(path) : "(string)"
       if path && File.size(path) > Reader::MAX_BYTES
-        return commit({ act: :load, set: name, role: role, source: source, grant: grant, before: expected,
+        return commit({ act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
                         outcome: :refused, why: "#{source} exceeds #{Reader::MAX_BYTES} bytes" }, self)
       end
 
       text = File.read(path, encoding: "UTF-8") if path
       text = text.to_s
-      fields = { act: :load, set: name, role: role, source: source, grant: grant, before: expected,
-                 pinned: PINNED.key?(name) || nil,
+      fields = { act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
                  text_digest: Digest::SHA256.hexdigest(text) }
       set, why = admit(name, text, source, role, grant, expected)
-      return commit(fields.merge(outcome: :refused, why: why), self) unless set
+      return commit(fields.merge(outcome: :refused, why: why, text: Rbonto.utf8?(text) ? text : nil), self) unless set
 
-      commit(fields.merge(outcome: :accepted, after: set.digest, nodes: set.nodes), with_set(set))
+      # Where each node was first written stays in the record (INV-1).
+      commit(fields.merge(outcome: :accepted, after: set.digest, nodes: set.nodes, pinned: PINNED.key?(name) || nil,
+                          spans: set.nodes.map { |n| n.span&.to_s }), with_set(set))
     end
 
     # --- proposal -----------------------------------------------------------
@@ -129,9 +129,13 @@ module Rbonto
     # retract and set_status) the node concerned; `old` is the node replaced.
     def propose(name, op, node: nil, old: nil, status: nil, role: nil, reason: nil, against: nil)
       name = name.to_s
+      fields = { act: :proposal, set: name, op: recordable(op), node: recordable(node), old: recordable(old),
+                 status: recordable(status), attested_role: recordable(role), reason: reason.to_s,
+                 against: recordable(against), node_span: node.is_a?(Node) ? node.span&.to_s : nil }
+      bad = malformed(op, node, old, status, role)
+      return commit(fields.merge(outcome: :refused, why: bad), self) if bad
+
       op = op.to_sym
-      fields = { act: :proposal, set: name, op: op, node: node, old: old, status: status, role: role,
-                 reason: reason.to_s, against: against }
       current = @sets[name]
       return commit(fields.merge(outcome: :refused, why: "no set #{name}"), self) unless current
 
@@ -161,10 +165,6 @@ module Rbonto
       dt_set = @sets["rl_datatypes"] or raise ArgumentError, "no datatype set loaded"
       datatypes = Datatypes.new(dt_set.compiled[:datatypes])
       domains = rule_set.compiled[:domains].merge(rl_datatypes: datatypes.iris)
-      wanted = rule_set.compiled[:rules].flat_map(&:generate).select { |g| g[0] == :each }.map { |g| g[2] }
-      missing = wanted.uniq - domains.keys - [:graph_literals]
-      raise ArgumentError, "rule set #{rules} reads domains it does not declare: #{missing.join(", ")}" unless missing.empty?
-
       declared = Array(facts).flat_map do |n|
         fs = @sets[n.to_s] or raise ArgumentError, "no fact set #{n}"
         raise ArgumentError, "#{n} is not a fact set" unless fs.role == :facts
@@ -181,20 +181,46 @@ module Rbonto
 
     private
 
-    def with_set(set) = KnowledgeBase.new(sets: @sets.merge(set.name => set), sink: @sink, scale: @scale, clock: @clock)
+    def adopt(sets, sink, scale, clock)
+      @sets = sets
+      @sink = sink
+      @scale = scale
+      @clock = clock
+      self
+    end
+
+    def with_set(set) = KnowledgeBase.allocate.send(:adopt, @sets.merge(set.name => set).freeze, @sink, @scale, @clock)
+
+    # A value a record can hold: the value itself if a node may hold it, else
+    # its inspection (so a malformed proposal is still recorded).
+    def recordable(value)
+      Rbonto.deep_freeze(value)
+    rescue ArgumentError
+      value.inspect[0, 500]
+    end
+
+    def malformed(op, node, old, status, role)
+      return "the operation must be one of #{OPERATIONS.join(", ")}" unless op.respond_to?(:to_sym) && OPERATIONS.include?(op.to_sym)
+      return "a proposal names a node" unless node.is_a?(Node)
+      return "replace names the old node" if op.to_sym == :replace && !old.is_a?(Node)
+      return "set_status names a status" if op.to_sym == :set_status && !status.is_a?(Symbol)
+      return "an attested role is a Symbol" unless role.nil? || role.is_a?(Symbol)
+
+      nil
+    end
 
     def commit(fields, next_kb)
       fields[:at] = @clock&.call&.to_s
       fields[:kernel] = Rbonto::VERSION
       record = Node.new(head: :Record, kwargs: fields.compact)
-      accepted = begin
-        @sink.accept(record) ? true : false
-      rescue StandardError
-        false
+      sink = begin
+        @sink.accept(record) ? :accepted : "the sink refused the record"
+      rescue StandardError => e
+        "the sink raised #{e.class}: #{e.message}"
       end
-      return Outcome.new(kb: self, record: record, effective: false) unless accepted
+      return Outcome.new(kb: self, record: record, effective: false, sink: sink) unless sink == :accepted
 
-      Outcome.new(kb: next_kb, record: record, effective: record[:outcome] == :accepted)
+      Outcome.new(kb: next_kb, record: record, effective: record[:outcome] == :accepted, sink: sink)
     end
 
     def admit(name, text, source, role, grant, expected)
@@ -227,7 +253,7 @@ module Rbonto
       return [nil, "a set holds exactly one Evolve(...), #{name} holds #{evolves.size}"] unless evolves.size == 1
 
       evolve = check_evolve(evolves.first)
-      compiled = compile(name, role, nodes, source, grant)
+      compiled = Rbonto.freeze_all(compile(name, role, nodes, source, grant))
       set = NodeSet.new(name: name, role: role, nodes: nodes, digest: Canonical.set_digest(nodes), source: source,
                         grant: grant, evolve: evolve, compiled: compiled)
       [set, nil]
@@ -277,8 +303,13 @@ module Rbonto
 
     def why_accepted(rule_text) = "allowed by #{rule_text}"
 
+    # A Prefix node changes only with the set's text: replacing one would move
+    # every IRI after it while the record names one node.
     def apply(set, op, node, old, status)
       nodes = set.nodes
+      touched = [node, old].grep(Node) + (%i[retract replace].include?(op) ? nodes.select { |n| n.same_content?(op == :replace ? old : node) } : [])
+      return [nil, "a Prefix node changes only with the set's text"] if touched.any? { |n| n.head == :Prefix }
+
       case op
       when :add
         return [nil, "add needs a node"] unless node.is_a?(Node)
@@ -331,6 +362,10 @@ module Rbonto
             domains[key] = n.args.drop(1).map { |v| resolver.term(v, n.span) }.freeze
           end
         end
+        missing = rules.flat_map(&:generate).select { |g| g[0] == :each }.map { |g| g[2] }.uniq - domains.keys -
+                  %i[graph_literals rl_datatypes]
+        raise FormError, "rule set #{name} reads domains it does not declare: #{missing.join(", ")}" unless missing.empty?
+
         { rules: rules.freeze, domains: domains.freeze }
       when :datatypes
         defs = nodes.select { |n| n.head == :Datatype }.map do |n|

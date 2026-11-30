@@ -100,7 +100,7 @@ class TestChange < Minitest::Test
     refute kb.propose("v", :add, node: fact, role: :llm).effective, "another role"
     out = kb.propose("v", :add, node: fact, role: :human, reason: "checked")
     assert out.effective
-    assert_equal :human, out.record[:role]
+    assert_equal :human, out.record[:attested_role]
     assert_equal "checked", out.record[:reason]
     refute_equal out.record[:before], out.record[:after]
     assert out.record[:node].same_content?(fact)
@@ -257,13 +257,57 @@ class TestChange < Minitest::Test
     @sink.refuse = true
     err = assert_raises(Rbonto::PinnedLoadError) { KB.standard(sink: @sink) }
     assert_kind_of StandardError, err
-    assert_match(/the sink did not accept its record/, err.message)
+    assert_match(/the sink refused the record/, err.message)
   end
 
   def test_a_rule_set_must_declare_the_domains_it_reads
     rule = RbontoTest.standard.set("owl2_rl").nodes.find { |n| n.head == :Rule && n.args.first == "prp-ap" }
-    kb = @kb.load("bare", text: "Evolve(deny: :all)\n#{rule}", role: :rules, grant: :confirmed).kb
-    kb = kb.load("v", text: vocabulary("Evolve(deny: :all)"), grant: :confirmed).kb
-    assert_raises(ArgumentError) { kb.reason(facts: ["v"], rules: "bare") }
+    out = @kb.load("bare", text: "Evolve(deny: :all)\n#{rule}", role: :rules, grant: :confirmed)
+    refute out.effective
+    assert_match(/reads domains it does not declare: rl_builtin_annotation_properties/, out.record[:why])
+  end
+  def test_a_refused_load_keeps_what_was_offered
+    text = vocabulary("Evolve(deny: :all)\nEvolve(allow: :all)")
+    out = load(text)
+    refute out.effective
+    assert_equal text, out.record[:text]
+    assert_nil out.record[:pinned]
+  end
+
+  def test_a_malformed_proposal_is_recorded_not_raised
+    kb = load(vocabulary("Evolve(allow: :all)")).kb
+    [[:add, { node: "T(EX.a, EX.p, EX.z)" }], [:replace, { node: node("T(EX.a, EX.p, EX.z)") }],
+     [:set_status, { node: node("T(EX.a, EX.p, EX.b)"), status: "confirmed" }], [:frobnicate, { node: node("T(EX.a, EX.p, EX.z)") }],
+     [:add, { node: node("T(EX.a, EX.p, EX.z)"), role: "human" }]].each do |op, args|
+      out = kb.propose("v", op, **args)
+      refute out.effective, "#{op} #{args.keys}"
+      assert_equal :refused, out.record[:outcome]
+      assert_equal out.record, @sink.records.last
+    end
+  end
+
+  def test_a_prefix_node_changes_only_with_the_text
+    kb = load(vocabulary("Evolve(allow: :all)")).kb
+    prefix = kb.set("v").nodes.find { |n| n.head == :Prefix }
+    out = kb.propose("v", :replace, old: prefix, node: node(%(Prefix(:EX, "http://elsewhere.example/#"))), role: :human)
+    refute out.effective
+    assert_match(/Prefix node changes only/, out.record[:why])
+    refute kb.propose("v", :retract, node: prefix, role: :human).effective
+  end
+
+  def test_an_outcome_says_why_the_sink_did_not_accept
+    @sink.refuse = true
+    out = load(vocabulary("Evolve(deny: :all)"))
+    assert_equal "the sink refused the record", out.sink
+    raising = Class.new { def accept(_) = raise(IOError, "disk full") }.new
+    out = KB.new(sink: raising).load("v", text: vocabulary("Evolve(deny: :all)"), grant: :confirmed)
+    assert_match(/raised IOError: disk full/, out.sink)
+  end
+
+  def test_canonical_text_of_a_symbol_does_not_depend_on_the_locale
+    sym = [0xE6, 0x8C, 0x87].pack("C*").force_encoding("UTF-8").to_sym
+    text = Rbonto::Node.new(head: :T, args: [sym]).to_s
+    assert_equal %q[T(:"\u6307")], text
+    assert_equal :all, Rbonto::Reader.read("T(:all)").first.args.first
   end
 end
