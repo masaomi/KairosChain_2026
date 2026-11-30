@@ -185,13 +185,13 @@ class TestChange < Minitest::Test
   # pinned set's line is held by the library's code, so its loads pass.
   class LineSink
     attr_reader :records, :refusals
-  
+
     def initialize
       @records = []
       @refusals = []
       @last = {}
     end
-  
+
     # The check and the append are one step: nothing runs between them.
     def accept(record)
       if record[:outcome] == :accepted && !record[:pinned]
