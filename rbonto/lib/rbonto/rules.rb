@@ -25,9 +25,12 @@ module Rbonto
   class Resolver
     attr_reader :prefixes, :source
 
-    def initialize(prefixes: BUILTIN_PREFIXES, source: "(string)")
+    # Blank nodes are scoped by `scope`: the set they are loaded into, so two
+    # sets never share a blank node by writing the same id.
+    def initialize(prefixes: BUILTIN_PREFIXES, source: "(string)", scope: source)
       @prefixes = prefixes.dup
       @source = source
+      @scope = scope
     end
 
     def define_prefix(node)
@@ -87,7 +90,7 @@ module Rbonto
         id = node.args.first
         raise FormError.new("Blank(:id) expected", node.span) unless node.args.size == 1 && (id.is_a?(Symbol) || id.is_a?(String))
 
-        Blank.new(id: "#{@source}##{id}")
+        Blank.new(id: "#{@scope}##{id}")
       else
         raise FormError.new("#{node.head}(...) is not a term", node.span) unless vars
 

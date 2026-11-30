@@ -103,4 +103,12 @@ class TestReader < Minitest::Test
     err = assert_raises(Rbonto::ReadError) { R.read("T(1,", source: "bad.rb") }
     assert_equal "bad.rb", err.span.source
   end
+  def test_text_the_node_values_refuse_is_a_recorded_refusal
+    ["T(é, EX.p, EX.o)", "T(EX.a, EX.p, \"\xff\")", "T(EX.a, EX.p, 1e400)", "T(Ü.x, EX.p, EX.o)"].each do |line|
+      out = RbontoTest.standard.load("h", text: RbontoTest.facts_text([line]), grant: :confirmed)
+      refute out.effective, line
+      assert_equal :refused, out.record[:outcome]
+      assert_match(/\A\(string\):\d+:\d+: /, out.record[:why], "the refusal names its span")
+    end
+  end
 end

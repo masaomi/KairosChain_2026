@@ -9,6 +9,10 @@ require_relative "engine"
 require_relative "closure"
 
 module Rbonto
+  # A pinned set that did not load: its digest differs, or the sink did not
+  # accept its record.
+  class PinnedLoadError < StandardError; end
+
   # A set of nodes as loaded: its role decides which heads it may hold; its own
   # Evolve node decides how it may change.
   NodeSet = Data.define(:name, :role, :nodes, :digest, :source, :grant, :evolve, :compiled)
@@ -69,7 +73,9 @@ module Rbonto
         # every load of it names its pinned digest and is marked pinned.
         out = kb.load(name, path: Rbonto.data_path(pin[:file]), role: pin[:role], grant: kb.scale.first,
                             expected: pin[:digest])
-        raise LoadError, "pinned set #{name} did not load: #{out.record[:why]}" unless out.effective
+        unless out.effective
+          raise PinnedLoadError, "pinned set #{name} did not load: #{out.record[:why] || "the sink did not accept its record"}"
+        end
 
         kb = out.kb
       end
@@ -99,6 +105,11 @@ module Rbonto
     def load(name, text: nil, path: nil, source: nil, role: :facts, grant: nil, expected: nil)
       name = name.to_s
       source ||= path ? File.basename(path) : "(string)"
+      if path && File.size(path) > Reader::MAX_BYTES
+        return commit({ act: :load, set: name, role: role, source: source, grant: grant, before: expected,
+                        outcome: :refused, why: "#{source} exceeds #{Reader::MAX_BYTES} bytes" }, self)
+      end
+
       text = File.read(path, encoding: "UTF-8") if path
       text = text.to_s
       fields = { act: :load, set: name, role: role, source: source, grant: grant, before: expected,
@@ -150,6 +161,10 @@ module Rbonto
       dt_set = @sets["rl_datatypes"] or raise ArgumentError, "no datatype set loaded"
       datatypes = Datatypes.new(dt_set.compiled[:datatypes])
       domains = rule_set.compiled[:domains].merge(rl_datatypes: datatypes.iris)
+      wanted = rule_set.compiled[:rules].flat_map(&:generate).select { |g| g[0] == :each }.map { |g| g[2] }
+      missing = wanted.uniq - domains.keys - [:graph_literals]
+      raise ArgumentError, "rule set #{rules} reads domains it does not declare: #{missing.join(", ")}" unless missing.empty?
+
       declared = Array(facts).flat_map do |n|
         fs = @sets[n.to_s] or raise ArgumentError, "no fact set #{n}"
         raise ArgumentError, "#{n} is not a fact set" unless fs.role == :facts
@@ -198,7 +213,7 @@ module Rbonto
       return [nil, "digest #{set.digest} differs from the expected #{expected}"] if expected && expected != set.digest
 
       [set, nil]
-    rescue ReadError, FormError => e
+    rescue ReadError, FormError, ArgumentError => e
       [nil, e.message]
     end
 
@@ -296,7 +311,7 @@ module Rbonto
     end
 
     def compile(name, role, nodes, source, grant)
-      resolver = Resolver.new(source: source)
+      resolver = Resolver.new(source: source, scope: name)
       case role
       when :rules
         rules = []

@@ -253,4 +253,17 @@ class TestChange < Minitest::Test
     assert_equal out.record, @sink.records.last
     assert_equal :refused, out.record[:outcome]
   end
+  def test_a_pinned_set_that_cannot_load_raises_an_ordinary_error
+    @sink.refuse = true
+    err = assert_raises(Rbonto::PinnedLoadError) { KB.standard(sink: @sink) }
+    assert_kind_of StandardError, err
+    assert_match(/the sink did not accept its record/, err.message)
+  end
+
+  def test_a_rule_set_must_declare_the_domains_it_reads
+    rule = RbontoTest.standard.set("owl2_rl").nodes.find { |n| n.head == :Rule && n.args.first == "prp-ap" }
+    kb = @kb.load("bare", text: "Evolve(deny: :all)\n#{rule}", role: :rules, grant: :confirmed).kb
+    kb = kb.load("v", text: vocabulary("Evolve(deny: :all)"), grant: :confirmed).kb
+    assert_raises(ArgumentError) { kb.reason(facts: ["v"], rules: "bare") }
+  end
 end

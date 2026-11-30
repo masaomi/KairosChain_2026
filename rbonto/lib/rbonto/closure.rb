@@ -11,12 +11,15 @@ module Rbonto
   # graph, which describes rather than asserts).
   Answer = Data.define(:binding, :facts)
 
+  # More answers than a query's limit: the query is refused, never cut short.
+  class QueryLimitError < StandardError; end
+
   # Read-only queries over a graph, written in the rule-body language:
   #   "T(y, RDF.type, c)", "Prefix(:EX, \"http://...#\")\nT(EX.a, p, o)"
   module Queryable
     include Matcher
 
-    def query(text, source: "(query)")
+    def query(text, source: "(query)", limit: 100_000)
       resolver = Resolver.new(source: source)
       atoms = []
       Reader.read(text, source: source).each do |n|
@@ -36,6 +39,8 @@ module Rbonto
       end
       out = []
       solve(atoms, {}, []) do |b, prem|
+        raise QueryLimitError, "more than #{limit} answers; narrow the query or raise its limit" if out.size >= limit
+
         facts = prem.map { |t| [t, fact_status(t), fact_origin(t)] }
         out << Answer.new(binding: b.transform_keys(&:name).freeze, facts: facts.freeze)
       end
@@ -105,7 +110,7 @@ module Rbonto
     # The closure described as facts: rules, sets, change rules, derived and
     # declared facts, conflicts. Built on request; querying it never changes
     # the closure it describes.
-    def meta = MetaView.new(self, @kb, @rules)
+    def meta = @meta ||= MetaView.new(self, @kb, @rules)
 
     private
 
@@ -133,6 +138,7 @@ module Rbonto
       @graph = Graph.new
       @origin = Graph::Origin.declared(node: nil, set: "meta")
       describe(closure, kb, rules)
+      @graph.seal!
     end
 
     def fact_status(_triple) = nil

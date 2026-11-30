@@ -78,6 +78,18 @@ module Rbonto
 
     EMPTY = [].freeze
 
+    # After a closure is computed its graph is a value: indexes, lists and fact
+    # records are frozen, so no caller can change them through match.
+    def seal!
+      [@by_p, @by_s, @by_o, @by_ps, @by_po].each do |h|
+        h.each_value(&:freeze)
+        h.freeze
+      end
+      @facts.each_value(&:freeze)
+      [@order, @facts, @literals].each(&:freeze)
+      freeze
+    end
+
     private
 
     def index(t)

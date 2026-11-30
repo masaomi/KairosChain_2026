@@ -43,7 +43,7 @@ module RbontoTest
   # A term written in the DSL (with the EX prefix), as the library resolves it.
   def term(text)
     node = Rbonto::Reader.read("T(#{text}, #{text}, #{text})", source: "(term)").first
-    resolver = Rbonto::Resolver.new(source: "t.rb")
+    resolver = Rbonto::Resolver.new(source: "t.rb", scope: "t")
     resolver.define_prefix(Rbonto::Reader.read(%(Prefix(:EX, "#{EX}")), source: "(term)").first)
     resolver.term(node.args.first, node.span)
   end

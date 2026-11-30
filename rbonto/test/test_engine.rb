@@ -97,4 +97,53 @@ class TestEngine < Minitest::Test
     assert closure.complete?
     assert_equal true, closure.consistent?
   end
+  def budget(**over)
+    Rbonto::Engine::Budget.new(**Rbonto::Engine::DEFAULT_BUDGET.to_h.merge(over))
+  end
+
+  def reason_with(lines, budget)
+    out = RbontoTest.standard.load("t", text: facts_text(lines), source: "t.rb", grant: :confirmed)
+    out.kb.reason(facts: ["t"], budget: budget)
+  end
+
+  def test_blank_nodes_of_two_sets_never_merge
+    kb = RbontoTest.standard
+    a = facts_text(["T(EX.C, OWL.intersectionOf, Blank(:l1))", "T(Blank(:l1), RDF.first, EX.D)",
+                    "T(Blank(:l1), RDF.rest, RDF.nil)", "T(EX.x, RDF.type, EX.C)"])
+    b = facts_text(["T(Blank(:l1), RDF.first, EX.Z)", "T(Blank(:l1), RDF.rest, RDF.nil)"])
+    kb = kb.load("a", text: a, grant: :confirmed).kb.load("b", text: b, grant: :confirmed).kb
+    closure = kb.reason(facts: %w[a b])
+    assert closure.holds?(triple("EX.x, RDF.type, EX.D"))
+    refute closure.holds?(triple("EX.x, RDF.type, EX.Z")), "the other set's Blank(:l1) is another node"
+  end
+
+  def test_a_list_longer_than_the_budget_leaves_the_closure_incomplete
+    closure = reason_with(["T(EX.C, OWL.unionOf, Blank(:l1))", *L.call("l", %w[EX.A EX.B EX.D EX.E EX.F])],
+                          budget(max_list_length: 3))
+    refute closure.complete?
+    assert(closure.incomplete.any? { |m| m.include?("not read to its end") })
+    assert_equal :unknown, closure.consistent?
+  end
+
+  def test_the_fact_budget_stops_a_rule_in_the_middle
+    lines = (1..30).map { |i| %(T(EX.a, EX.p, Literal("#{i}", XSD.integer))) }
+    closure = reason_with(lines, budget(max_facts: 100))
+    refute closure.complete?
+    assert_operator closure.graph.size, :<=, 101
+  end
+
+  def test_a_dangling_branching_list_ends_quickly
+    nodes = (1..40).flat_map do |i|
+      ["T(Blank(:n#{i}), RDF.first, EX.A)", "T(Blank(:n#{i}), RDF.first, EX.B)", "T(Blank(:n#{i}), RDF.rest, Blank(:n#{i + 1}))"]
+    end
+    t0 = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    closure = reason_with(["T(EX.C, OWL.unionOf, Blank(:n1))", *nodes], budget(max_list_length: 50, max_list_readings: 4))
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - t0, :<, 30
+    refute closure.complete?
+  end
+
+  def test_a_finished_closure_is_a_value
+    closure = reason(["T(EX.a, EX.p, EX.b)"])
+    assert_raises(FrozenError) { closure.graph.match(nil, nil, nil) << [1, 2, 3] }
+  end
 end

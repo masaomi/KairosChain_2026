@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "digest"
 require_relative "graph"
 require_relative "rules"
 require_relative "datatypes"
@@ -11,14 +12,17 @@ module Rbonto
   # on matches that use a fact added or strengthened in the previous round.
   #
   # Ranks: 0 is the strongest status. A derivation's rank is the weakest rank
-  # among its premises (0 when it has none); a fact keeps the best rank any of
-  # its derivations or its declaration gives it, and a strengthened fact is
-  # propagated like a new one.
+  # among its premises (0 when it has none) and the rule set's own grant; a
+  # fact keeps the best rank any of its derivations or its declaration gives
+  # it, and a strengthened fact is propagated like a new one.
   #
   # List rules (W3C LIST[...]) are instantiated per list during the fixed point:
   # each binding of the atoms before List(...) and each way of reading the list
-  # gives an instance rule with the members filled in; the facts that made the
-  # instance are premises of everything it derives.
+  # gives instance rules with the members filled in; the facts that made a
+  # reading are premises of everything its instances derive.
+  #
+  # Bounds: the closure stops when the budget is reached and says so; a stopped
+  # closure is never complete (INV-2).
   class Engine
     include Matcher
 
@@ -43,6 +47,12 @@ module Rbonto
       # schemas range over them as over the literals of the graph.
       @rule_literals = rules.flat_map { |r| (r.pre + r.body + r.head).flat_map { |a| a.drop(1).flatten } }
                             .grep(Literal).uniq.freeze
+      # A list rule is re-instantiated only in a round whose delta holds a fact
+      # that can change its instances: a list cell, or a match of its pre atoms.
+      @list_predicates = rules.select { |r| r.kind == :list }.to_h do |r|
+        preds = r.pre.map { |a| a[2] }
+        [r.id, preds.any? { |p| p.is_a?(Var) } ? :any : (preds + [V::FIRST, V::REST]).uniq]
+      end
     end
 
     # facts: [[triple, rank, origin], ...] in declaration order.
@@ -50,28 +60,33 @@ module Rbonto
       @graph = Graph.new
       @conflicts = {}
       @instances = {}
+      @readings = Hash.new { |h, k| h[k] = {} }
       @incomplete = []
       @diagnostics = Hash.new { |h, k| h[k] = [] }
       @fresh = []
       @generator_seen = Hash.new { |h, k| h[k] = {} }
       @fired = Hash.new(0)
-      facts.each { |t, rank, origin| add(t, rank, origin) }
       iteration = 0
-      first = true
-      loop do
-        iteration += 1
-        if iteration > @budget.max_iterations
-          @incomplete << "stopped after #{@budget.max_iterations} rounds"
-          break
-        end
-        delta = @fresh.uniq
-        @fresh = []
-        break if delta.empty? && !first
+      stopped = catch(:rbonto_budget) do
+        facts.each { |t, rank, origin| add(t, rank, origin) }
+        first = true
+        loop do
+          iteration += 1
+          if iteration > @budget.max_iterations
+            @incomplete << "stopped after #{@budget.max_iterations} rounds"
+            break
+          end
+          delta = @fresh.uniq
+          @fresh = []
+          break if delta.empty? && !first
 
-        round(delta, first)
-        first = false
-        break if over_budget?
+          round(delta, first)
+          first = false
+        end
+        false
       end
+      @incomplete << "stopped at #{@budget.max_facts} facts" if stopped
+      @graph.seal!
       Result.new(graph: @graph, conflicts: @conflicts.values.each_with_index.sort_by { |c, i| [c.rank, c.rule, i] }.map(&:first),
                  instances: @instances.values, incomplete: @incomplete.uniq.freeze,
                  diagnostics: @diagnostics.transform_values(&:uniq).to_h.freeze, iterations: iteration,
@@ -90,7 +105,6 @@ module Rbonto
         when :plain then semi_naive(rule, rule.body, rule.head, [], nil, delta, by_p, first)
         when :list then list_rule(rule, delta, delta_set, by_p, first)
         end
-        return if over_budget?
       end
     end
 
@@ -108,7 +122,6 @@ module Rbonto
         each_snapshot(candidates(atom, delta, by_p)) do |fact|
           b = unify(atom, fact, {}) or next
           solve(rest, b, [fact]) { |bb, prem| fire(rule, head, bb, prem + support, via) }
-          return if over_budget?
         end
       end
     end
@@ -121,6 +134,7 @@ module Rbonto
     # One firing: the rule matched. Counted per rule, new conclusion or not.
     def fire(rule, head, binding, premises, via)
       @fired[rule.id] += 1
+      premises = premises.uniq.freeze
       rank = [premises.map { |t| @graph.rank(t) }.max || 0, @rule_rank].max
       if rule.inconsistent
         record_conflict(rule, premises, rank, via)
@@ -130,22 +144,24 @@ module Rbonto
         triple = tpl.drop(1).map { |x| x.is_a?(Var) ? binding.fetch(x) : x }
         next if premises.include?(triple) # concluding a premise adds nothing
 
-        add(triple, rank, Graph::Origin.derived(rule: rule.id, premises: premises.uniq, via: via))
+        add(triple, rank, Graph::Origin.derived(rule: rule.id, premises: premises, via: via))
       end
     end
 
+    # The budget is checked at every new fact, so no rule overshoots it.
     def add(triple, rank, origin)
       status = @graph.add(triple, rank: rank, origin: origin)
       @fresh << triple unless status == :kept
+      throw :rbonto_budget, true if status == :new && @graph.size > @budget.max_facts
       status
     end
 
     def record_conflict(rule, premises, rank, via)
-      key = [rule.id, via, premises.uniq.sort_by(&:inspect)]
+      key = [rule.id, via, premises.sort_by(&:inspect)]
       old = @conflicts[key]
       return if old && old.rank <= rank
 
-      @conflicts[key] = Conflict.new(rule: rule.id, premises: premises.uniq.freeze, rank: rank, via: via)
+      @conflicts[key] = Conflict.new(rule: rule.id, premises: premises, rank: rank, via: via)
     end
 
     # --- axiom schemas over domains (prp-ap, Table 8) -----------------------
@@ -206,59 +222,86 @@ module Rbonto
     # --- list rules -----------------------------------------------------------
 
     def list_rule(rule, delta, delta_set, by_p, first)
-      created = []
-      solve(rule.pre, {}, []) do |b, pre_premises|
-        head_node = b[rule.list[1]]
-        list_readings(head_node).each do |members, list_triples|
-          instances_for(rule, b, members).each do |key, body, head|
-            next if @instances.key?(key)
+      readings = @readings[rule.id]
+      created = {}
+      if first || list_relevant?(rule, by_p)
+        solve(rule.pre, {}, []) do |b, pre_premises|
+          list_readings(b[rule.list[1]]).each do |members, list_triples|
+            support = nil
+            instances_for(rule, b, members).each do |key, body, head|
+              next if @instances.key?(key)
 
-            inst = Instance.new(key: key, rule: rule, body: body, head: head, support: (pre_premises + list_triples).uniq)
-            @instances[key] = inst
-            created << inst
+              support ||= (pre_premises + list_triples).uniq.freeze
+              inst = Instance.new(key: key, rule: rule, body: body, head: head, support: support)
+              @instances[key] = inst
+              (readings[support.object_id] ||= [support, []])[1] << inst
+              created[key] = inst
+            end
           end
         end
       end
-      created.each { |inst| semi_naive(rule, inst.body, inst.head, inst.support, inst.key, [], {}, true) }
+      created.each_value { |inst| semi_naive(rule, inst.body, inst.head, inst.support, inst.key, [], {}, true) }
       return if first
 
-      @instances.each_value do |inst|
-        next unless inst.rule.equal?(rule)
-        next if created.include?(inst)
+      # The facts of a reading are shared by all its instances: whether one of
+      # them changed is decided once per reading.
+      readings.each_value do |support, insts|
+        full = support.any? { |t| delta_set.key?(t) }
+        insts.each do |inst|
+          next if created.key?(inst.key)
 
-        if inst.support.any? { |t| delta_set.key?(t) }
-          semi_naive(rule, inst.body, inst.head, inst.support, inst.key, [], {}, true)
-        else
-          semi_naive(rule, inst.body, inst.head, inst.support, inst.key, delta, by_p, false)
+          semi_naive(rule, inst.body, inst.head, inst.support, inst.key, delta, by_p, full)
         end
       end
     end
 
+    def list_relevant?(rule, by_p)
+      preds = @list_predicates.fetch(rule.id)
+      preds == :any || preds.any? { |p| by_p.key?(p) }
+    end
+
     # Every way of reading an RDF list from its head: [members, triples].
+    # Iterative; a linear list is walked without copying. A cycle or a list that
+    # never reaches rdf:nil gives no reading; a walk beyond the budget's length
+    # or step bound stops and leaves the closure incomplete.
     def list_readings(head)
       out = []
-      walk = lambda do |node, members, triples, visited|
-        if node == V::NIL
-          out << [members, triples]
-          return
-        end
-        if visited.key?(node) || members.size >= @budget.max_list_length
-          @diagnostics[:ill_formed_lists] << head
-          return
-        end
-        firsts = @graph.match(node, V::FIRST, nil)
-        rests = @graph.match(node, V::REST, nil)
-        firsts.each do |f|
-          rests.each do |r|
+      steps = 0
+      max_steps = @budget.max_list_length * @budget.max_list_readings
+      stack = [[head, [], [], {}]]
+      until stack.empty?
+        node, members, triples, visited = stack.pop
+        loop do
+          if node == V::NIL
             if out.size >= @budget.max_list_readings
               @incomplete << "list readings capped at #{@budget.max_list_readings}"
-              return
+              return out
             end
-            walk.call(r[2], members + [f[2]], triples + [f, r], visited.merge(node => true))
+            out << [members, triples]
+            break
           end
+          steps += 1
+          if members.size >= @budget.max_list_length || steps > max_steps
+            @incomplete << "a list was not read to its end (length #{@budget.max_list_length} or #{max_steps} steps)"
+            return out
+          end
+          firsts = @graph.match(node, V::FIRST, nil)
+          rests = @graph.match(node, V::REST, nil)
+          if visited.key?(node) || firsts.empty? || rests.empty?
+            @diagnostics[:ill_formed_lists] << head
+            break
+          end
+          visited[node] = true
+          pairs = firsts.product(rests)
+          pairs.drop(1).reverse_each do |f, r|
+            stack << [r[2], members + [f[2]], triples + [f, r], visited.dup]
+          end
+          f, r = pairs.first
+          members << f[2]
+          triples << f << r
+          node = r[2]
         end
       end
-      walk.call(head, [], [], {})
       out
     end
 
@@ -271,7 +314,7 @@ module Rbonto
       ivars = (rule.body + rule.head).flat_map { |a| a.drop(1).flatten }.grep(IVar)
       member = rule.list[2]
       base = "#{rule.id}#{binding.sort_by { |k, _| k.name }.map { |k, v| " #{k.name}=#{Terms.show(v)}" }.join}"
-      member_key = members.map { |m| Terms.show(m) }.join(",")
+      reading = Digest::SHA256.hexdigest(members.map { |m| Terms.show(m) }.join("\u0000"))[0, 16]
       choices = if ivars.any? { |v| v.index == :j }
                   (1..n).to_a.combination(2).map { |i, j| { i: i, j: j } }
                 elsif ivars.any? { |v| v.index == :i }
@@ -310,16 +353,9 @@ module Rbonto
           @diagnostics[:unsafe_instances] << rule.id
           next
         end
-        key = "#{base} [#{member_key}]#{pick.map { |k, v| " #{k}=#{v}" }.join}"
+        key = "#{base} [list #{reading}, #{n} members]#{pick.map { |k, v| " #{k}=#{v}" }.join}"
         [key, body, head]
       end
-    end
-
-    def over_budget?
-      return false if @graph.size <= @budget.max_facts
-
-      @incomplete << "stopped at #{@budget.max_facts} facts"
-      true
     end
   end
 end

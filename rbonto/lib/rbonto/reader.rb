@@ -92,9 +92,13 @@ module Rbonto
     def value(node, source, depth)
       case node
       when Prism::CallNode then call_value(node, source, depth)
-      when Prism::StringNode then node.unescaped.dup.force_encoding(Encoding::UTF_8).freeze
-      when Prism::SymbolNode then node.unescaped.to_sym
-      when Prism::IntegerNode, Prism::FloatNode then node.value
+      when Prism::StringNode then utf8(node.unescaped, node, source).freeze
+      when Prism::SymbolNode then utf8(node.unescaped, node, source).to_sym
+      when Prism::IntegerNode then node.value
+      when Prism::FloatNode
+        raise ReadError.new("a float literal must be finite", span_of(node.location, source)) unless node.value.finite?
+
+        node.value
       when Prism::TrueNode then true
       when Prism::FalseNode then false
       when Prism::NilNode then nil
@@ -109,6 +113,14 @@ module Rbonto
       else
         raise ReadError.new("#{describe(node)} is not accepted", span_of(node.location, source))
       end
+    end
+
+    # Text must be valid UTF-8; anything else is refused where it was read.
+    def utf8(text, node, source)
+      s = text.dup.force_encoding(Encoding::UTF_8)
+      raise ReadError.new("text that is not valid UTF-8", span_of(node.location, source)) unless s.valid_encoding?
+
+      s
     end
 
     def call_value(node, source, depth)
@@ -126,6 +138,8 @@ module Rbonto
         end
       end
       raise ReadError.new("#{describe(node)} is not accepted", span_of(node.location, source))
+    rescue ArgumentError => e # a name the node values refuse (Var, PName)
+      raise ReadError.new(e.message, span_of(node.location, source))
     end
 
     def describe(node)

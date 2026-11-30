@@ -64,7 +64,10 @@ module Rbonto
     case value
     when Array then value.map { |v| deep_freeze(v) }.freeze
     when Hash then value.to_h { |k, v| [deep_freeze(k), deep_freeze(v)] }.freeze
-    when String then value.frozen? ? value : value.dup.freeze
+    when String
+      raise ArgumentError, "a node may not hold text that is not valid UTF-8" unless utf8?(value)
+
+      value.frozen? ? value : value.dup.freeze
     when Float
       raise ArgumentError, "a node may not hold a non-finite float" unless value.finite?
 
@@ -73,6 +76,8 @@ module Rbonto
     else raise ArgumentError, "a node may not hold #{value.class}"
     end
   end
+
+  def self.utf8?(text) = text.encoding == Encoding::UTF_8 ? text.valid_encoding? : text.ascii_only?
 
   # One canonical text per node content. Injective: strings are dumped with
   # escapes, a symbol never prints like a string, heads and variable names are

@@ -89,4 +89,9 @@ class TestProvenance < Minitest::Test
     assert_equal "OWL 2 Profiles, Table 6", w[:derived][:table]
     assert_equal 1, w[:derived][:premises].size
   end
+  def test_a_query_with_more_answers_than_its_limit_is_refused
+    closure = reason(["T(EX.a, EX.p, EX.b)", "T(EX.c, EX.p, EX.d)"])
+    assert_raises(Rbonto::QueryLimitError) { closure.query(%(Prefix(:EX, "#{EX}")\nT(x, EX.p, y)), limit: 1) }
+    assert_equal 2, closure.query(%(Prefix(:EX, "#{EX}")\nT(x, EX.p, y)), limit: 2).size
+  end
 end

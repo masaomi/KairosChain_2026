@@ -33,6 +33,8 @@ module Rbonto
   # with rdf:langString).
   Literal = Data.define(:lexical, :datatype, :lang) do
     def initialize(lexical:, datatype: V::XSD_STRING, lang: nil)
+      raise ArgumentError, "a literal must be valid UTF-8" unless Rbonto.utf8?(lexical.to_s)
+
       lang = lang&.to_s&.downcase
       datatype = V::LANG_STRING if lang
       super(lexical: lexical.to_s.dup.freeze, datatype: datatype.to_s.dup.freeze, lang: lang&.freeze)
