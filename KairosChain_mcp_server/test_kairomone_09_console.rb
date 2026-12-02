@@ -178,7 +178,15 @@ class Kairomone09ConsoleTest < Minitest::Test
     assert_equal '{who}、{n}回学習して', table['learnRun'], 'N7: 「〈N〉回学習して」 for the individual shown'
     assert_equal '{who}の学習を止めて', table['learnStop']
     assert_equal '{who}の傾きを消して', table['leanClear'], 'N1: 「傾きを消して」'
-    assert(%w[{title} {entry} {hash}].all? { |k| table['skillDraft'].include?(k) }, 'a skill is asked for from a named own growth entry and its hash')
+    # Design 2026-11-30 U3: a press sends its text at once, unread. So beside {who} a text is filled only with
+    # identifiers, hashes, numbers, words of the page's own tables, and what the owner chose or wrote in that
+    # control's own fields: never a title, a candidate's name or other stored text.
+    allowed = %w[who n topic entry hash proposal what offer kind traits id free kinds]
+    table.each { |key, template| assert_empty template.scan(/\{(\w+)\}/).flatten - allowed, "#{key} would send stored text: #{template}" }
+    assert(%w[{entry} {hash}].all? { |k| table['skillDraft'].include?(k) }, 'a skill is asked for from an own growth entry named by its ID and hash')
+    assert_equal '{who}に「{topic}」について {n}回学習させて', table['learn'], 'the topic the owner wrote, set in marks'
+    assert_includes script, ".replace(/[\\u0000-\\u001f\\u007f「」]/g, ' ')", 'that the topic itself cannot close: they and control characters become spaces'
+    assert_equal '{who}のいまの姿の絵の案を描いて見せて', table['draw'], 'a drawing is asked for as a proposal to be shown'
     words = %w[KIND_WORDS PIECE_WORDS WINDOW_WORDS].map { |name| script[/var #{name} = \{(.*?)\};/m, 1] or flunk name }.join
     refute_match ACCEPTANCE, words
     labels = File.read(PAGE).scan(/<button\b[^>]*>([^<]*)<\/button>/).flatten

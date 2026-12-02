@@ -345,6 +345,22 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 .panel select{min-height:40px;max-width:100%}
 .foot{display:none;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 20px 24px;color:var(--muted);font-size:12px}
 .foot p{margin:0;font-family:var(--font-serif);font-size:13px}
+/* The usual view (design 2026-11-30): a layout of the same page. Nothing it leaves out of the layout is removed from
+   the page, and nothing that needs the owner is among what it leaves out: a waiting request, every reply, an alert, a
+   notice, a line that warns, a turn that ended in an error, a work group's flags, the mode and its explanation, why a
+   message cannot be sent, the wait card unless nothing waits and the record card unless all of it is known to be fine. */
+.view-toggle{min-height:32px;padding:4px 13px;border:1px solid #c5d0b6;border-radius:var(--radius-pill);background:var(--surface);color:var(--green-dark);font-size:13px;font-weight:650}
+.usual .full-only{display:none}
+.usual .mode-row{order:1;border-bottom:0;border-top:1px solid var(--line)}
+.usual .send-to{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.usual .log>li.line,.usual .log>li.turn-end{display:none}
+.usual .log>li.line.warn,.usual .log>li.line.keep,.usual .log>li.turn-end.bad,.usual .log>li.turn-end.keep{display:flex}
+.usual .work-box{border-color:transparent;background:none}
+.usual .work-box>summary{padding:4px 2px;font-weight:400;color:var(--muted)}
+.usual #sec-wait.none,.usual #sec-record.fine{display:none}
+.brief{margin:6px 0 0;font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.learn-topic{display:flex;flex-direction:column;gap:4px;margin:10px 0 0;font-size:13px;color:var(--muted)}
+.learn-topic input{min-height:44px;padding:6px 10px;border:1px solid #c5d0b6;border-radius:var(--radius-sm);background:var(--surface);font-size:15px;color:var(--ink)}
 /* Three columns, from 1280 x 721 up. A request waiting: the box is closed until it is answered, so the quick
    requests give their room to the request and the line naming who a message goes to leaves sight the way .sr
    does (it stays for assistive technology); the mode's explanation stays, and the log may shrink further. */
@@ -352,7 +368,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 /* Every other size, written as the negation of the rule above so that each size takes exactly one of the two:
    one column, in the garden order, the content capped at 760px. The page scrolls, so waiting requests are held
    at the window's lower edge, over the page, across its whole width. */
-@media not all and (min-width:1280px) and (min-height:721px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.top,.layout,.foot{width:100%;max-width:760px;margin-inline:auto;box-sizing:border-box}.gate{width:calc(100% - 24px);max-width:736px;margin-inline:auto}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:var(--shadow-held)}.left,.side{display:contents}.creature,.figure{max-width:180px}.hero{order:1}.convo{order:2}#sec-wait{order:3}#sec-learn{order:4}#sec-album{order:5}#sec-lean{order:6}#sec-skills{order:7}#sec-record{order:8}#sec-skill-draft{order:9}#sec-export{order:10}#sec-create{order:11}#sec-notes{order:12}.jumps{display:flex}.foot{display:flex}.app.asking #message{scroll-margin-bottom:60vh}}
+@media not all and (min-width:1280px) and (min-height:721px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.top,.layout,.foot{width:100%;max-width:760px;margin-inline:auto;box-sizing:border-box}.gate{width:calc(100% - 24px);max-width:736px;margin-inline:auto}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:var(--shadow-held)}.left,.side{display:contents}.creature,.figure{max-width:180px}.hero{order:1}.convo{order:2}#sec-wait{order:3}#sec-learn{order:4}#sec-album{order:5}#sec-lean{order:6}#sec-skills{order:7}#sec-record{order:8}#sec-skill-draft{order:9}#sec-export{order:10}#sec-create{order:11}#sec-notes{order:12}.jumps{display:flex}.foot{display:flex}.app.asking #message{scroll-margin-bottom:60vh}.usual .app{--hero-room:50vh}.usual .hero{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:10px 14px}.usual .app:not(.asking) .hero:not(.alert){position:sticky;top:0;z-index:5;max-height:var(--hero-room);overflow-y:auto;box-shadow:0 6px 14px rgba(37,62,49,.12)}.usual .app:not(.asking) *{scroll-margin-top:var(--hero-room)}.usual .app:not(.asking) .hero *{scroll-margin-top:0}.usual .hero>*{grid-column:1/-1}.usual .hero>.creature,.usual .hero>.figure{grid-column:1;grid-row:1;max-width:88px;margin:0}.usual .hero:has(#wardrobe[open]) .figure{grid-column:1;grid-row:1;max-width:88px;margin:0}.usual .hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.usual .hero .eyebrow,.usual .wardrobe{display:none}.usual .hero .stages{justify-content:flex-start;margin-top:4px}}
+/* A low window (a phone on its side): the usual view's hero is in the flow, so at least half of any window in which it
+   stays at the top, 240px or more, is left to the conversation and its controls. Where the hero is at the top, and
+   what keeps clear of it, is said by plain class selectors (here and in the one-column block), never by :has():
+   WebKit keeps the style of a rule on the root after the :has() it hangs on stopped matching, and while a request
+   waits nothing may be pushed down under the held box. */
+@media (max-height:480px){.usual .app{--hero-room:0px}.usual .app:not(.asking) .hero:not(.alert){position:static;max-height:none;overflow:visible;box-shadow:var(--shadow-raise)}}
 /* A phone: the hero becomes a compact card, the drawing on the left, its name and stage on the right. */
 @media (max-width:600px){.switcher{flex:1 1 100%}.hero{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-items:start;text-align:left}.hero>*{grid-column:1/-1}.hero>.creature,.hero>.figure{grid-column:1;grid-row:1;max-width:112px;margin:0}.hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.stages{justify-content:flex-start;gap:3px}.stage{flex:1 1 0}}
 @media (max-width:480px){.top{padding:12px}.gate{margin:0 12px 12px}.msg{max-width:100%}.card{padding:16px}}
@@ -360,6 +382,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 </style>
 </head>
 <body>
+<div id="view" class="view usual">
 <div class="app" id="app">
   <header class="top">
     <div class="brand">
@@ -368,11 +391,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     </div>
     <div class="identity">
       <h1 id="kairomone-name" tabindex="-1">Kairomone</h1>
-      <p class="where"><label class="switcher">表示する Kairomone<select id="kairomone-select" disabled><option value="">未確認</option></select></label><span>識別子 <b id="kairomone-id">未確認</b></span></p>
+      <p class="where"><label class="switcher">表示する Kairomone<select id="kairomone-select" disabled><option value="">未確認</option></select></label><span class="full-only">識別子 <b id="kairomone-id">未確認</b></span></p>
     </div>
     <div class="badges">
       <span id="mode-badge" class="mode-badge unknown">モード: 不明</span>
       <span id="conn" class="conn" role="status">接続していません</span>
+      <button type="button" id="view-toggle" class="view-toggle" aria-pressed="false">くわしい表示</button>
     </div>
     <nav class="jumps" aria-label="この画面の中を移動">
       <button type="button" class="jump" data-jump="convo">会話</button>
@@ -385,7 +409,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   <p id="gate" class="gate" role="alert" hidden></p>
   <div class="layout">
     <aside class="left" aria-label="表示している Kairomone">
-      <section class="card hero" aria-labelledby="st-name">
+      <section id="hero" class="card hero" aria-labelledby="st-name">
         <img id="art" class="creature" alt="" hidden>
         <div id="figure" class="figure" role="img" aria-label="" hidden></div>
         <div class="hero-head">
@@ -399,16 +423,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
             <li class="stage" data-stage="adult"><span class="stage-word">成体</span></li>
             <li class="stage" data-stage="legend"><span class="stage-word">伝説</span></li>
           </ol>
+          <p id="st-brief" class="brief" hidden></p>
           <p id="st-now" class="now" hidden></p>
         </div>
         <button type="button" id="wait-note" class="jump wait-note" data-jump="wait" hidden></button>
         <div id="st-warn" class="warn-box" role="alert" hidden></div>
-        <dl class="facts">
+        <dl class="facts full-only">
           <div><dt>レベル（/ 999）</dt><dd id="st-level">—</dd></div>
           <div><dt>会話の記憶</dt><dd id="st-memory">—</dd></div>
           <div class="wide"><dt>職業</dt><dd id="st-profession">—</dd></div>
         </dl>
-        <details class="fold">
+        <details class="fold full-only">
           <summary>くわしい数字</summary>
           <dl class="facts">
             <div><dt>成長段階</dt><dd id="st-stage">—</dd></div>
@@ -428,15 +453,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
           <p class="caption">着せ替えはこの画面の中だけの飾りです。記録にはならず、Claude にも送られません。このタブの中だけに残り、再読み込みしても残ります。タブを閉じたときと、コンソールの新しいアドレスを開いたとき（コンソールを起動し直したときを含みます）は、元に戻ります。絵の案を受け入れると、最初の姿と着せ替えは表示されなくなり、元には戻りません。</p>
         </details>
       </section>
-      <section class="card" id="sec-lean" aria-labelledby="lean-title">
+      <section class="card full-only" id="sec-lean" aria-labelledby="lean-title">
         <h2 id="lean-title">傾き</h2>
         <p class="caption">会話であなたが打った言葉から Claude が読み取った、育ってほしい方向です。学習の題目の選び方にだけ効きます。</p>
         <ul id="lean-subjects" class="chips"><li class="none">未確認</li></ul>
         <p id="lean-words-label" class="caption" hidden>傾きを書いたときに引用された、あなたの言葉:</p>
         <p id="lean-words" class="quote" hidden></p>
-        <button type="button" id="lean-clear" class="place-soft" disabled>傾きを消す（頼む文を置く）</button>
+        <button type="button" id="lean-clear" class="place-soft" disabled>傾きを消して</button>
       </section>
-      <section class="card" id="sec-skills" aria-labelledby="skills-title">
+      <section class="card full-only" id="sec-skills" aria-labelledby="skills-title">
         <h2 id="skills-title">効いているスキル</h2>
         <p class="caption">自分で学んだ知識から作られ、あなたが受け入れた学び方です。調べ方と分野だけを変え、できることは変えません。</p>
         <ul id="skill-list" class="skill-list"><li>未確認</li></ul>
@@ -464,24 +489,29 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       </section>
     </aside>
     <section class="convo" role="main" aria-label="会話">
-      <div class="mode-row">
+      <div id="mode-row" class="mode-row">
         <label class="switch"><input type="checkbox" id="auto-switch" role="switch" disabled><span>確認なし（auto）</span></label>
         <p class="mode-help">確認あり（default）では、Claude Code が「読むだけ」と判断した命令を除き、道具を使う前にここで問われます。auto では Claude Code の分類器が決め、あなたには何も問われません。</p>
         <p id="mode-detail" class="mode-detail">まだ Claude Code からモードの報告がありません。</p>
         <p id="mode-note" class="mode-note" role="status" hidden></p>
       </div>
-      <ol id="log" class="log" role="log" aria-label="会話と道具の記録"><li id="log-empty" class="empty">話しかけてみましょう。下のボタンで、よく使う頼みの文を置けます。</li></ol>
+      <ol id="log" class="log" role="log" aria-label="会話と道具の記録"><li id="log-empty" class="empty">下の欄に書いて話しかけるか、ボタンを押してみましょう。学習させると経験がたまり、レベルが上がります。</li></ol>
       <p id="thinking" class="thinking" role="status" hidden><span id="thinking-art"></span><span id="thinking-text">考えています</span><span class="beads" aria-hidden="true"><span></span><span></span><span></span></span></p>
       <section id="pending" class="pending" aria-labelledby="pending-title" hidden>
         <div class="pending-head"><h2 id="pending-title">確認待ち <span id="pending-count"></span></h2><p class="pending-help">許可すると、ここに表示された入力のまま実行されます。答えるまで待ち続け、時間切れで許可されることはありません。</p></div>
         <div id="pending-list"></div>
       </section>
       <section class="composer" aria-label="会話を送る">
-        <div class="quick" role="group" aria-label="よく使う依頼">
-          <button type="button" class="q" data-place="status" disabled>いまの状態を教えて</button>
-          <button type="button" class="q" data-place="recent" disabled>最近覚えたことを見せて</button>
-          <button type="button" class="q" data-place="learn" disabled>〈話題〉について 1 回学習して</button>
-          <button type="button" class="q" data-place="backup" disabled>バックアップを取って、検証して</button>
+        <div class="quick go" role="group" aria-label="画面の中を移る">
+          <button type="button" id="q-create" class="jump" data-jump="create" hidden>最初の Kairomone を作る欄へ</button>
+          <button type="button" id="q-learn" class="jump" data-jump="learn" hidden>学習の欄へ</button>
+          <button type="button" id="q-wait" class="jump" data-jump="wait" hidden>待っている案へ</button>
+        </div>
+        <div class="quick" role="group" aria-label="いますぐ頼めること">
+          <button type="button" id="q-status" class="q" data-place="status" hidden disabled>いまの状態を教えて</button>
+          <button type="button" id="q-recent" class="q" data-place="recent" hidden disabled>最近覚えたことを見せて</button>
+          <button type="button" id="q-backup" class="q" data-place="backup" hidden disabled>バックアップを取って、検証して</button>
+          <button type="button" id="q-draw" class="q" data-place="draw" hidden disabled>いまの姿の絵の案を描いて見せて</button>
         </div>
         <p id="send-to" class="send-to" role="status">表示する Kairomone を読み込んでいます…</p>
         <label for="message" class="sr">相棒への会話</label>
@@ -497,21 +527,22 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
             <button type="button" id="stop" class="danger" disabled>停止</button>
           </div>
         </div>
-        <p class="hint">よく使う頼みのボタンも、ほかの欄のボタンも、表示している子の名前と識別子を入れた文を置くだけです。送るのはあなたです。<span class="kbd-hint">⌘ / Ctrl + Enter でも送れます。</span></p>
+        <p class="hint">頼みごとの文が書かれたボタンは、押すとその文をすぐ送ります。「〜へ」のボタンは、画面の中を移るだけです。案を受け入れる返事や、選ぶ返事は、ボタンでは送りません。あなたが言葉で書きます。<span class="kbd-hint">⌘ / Ctrl + Enter でも送れます。</span></p>
       </section>
     </section>
     <aside class="side" aria-label="学習と案">
       <section class="card panel" id="sec-wait" aria-labelledby="wait-title">
         <h2 id="wait-title" tabindex="-1">待っている案</h2>
-        <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。ボタンは、その案を見せてと頼む文を入力欄に置くだけです。案を受け入れるかどうかは、あなたが自分の言葉で打ちます。</p>
+        <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。ボタンを押すと、その案を見せてと頼みます。受け入れるかどうかは、見たあとで、あなたが言葉で書きます。</p>
         <ul id="wait-list" class="wait-list"><li>未確認</li></ul>
       </section>
       <section class="card" id="sec-learn" aria-labelledby="learn-title">
         <h2 id="learn-title" tabindex="-1">学習</h2>
+        <label class="learn-topic" for="learn-topic">話題（空のままなら、相棒が自分で選びます）<input type="text" id="learn-topic" maxlength="120" autocomplete="off"></label>
         <div class="learn-row"><label for="learn-cycles">回数</label><input type="number" id="learn-cycles" min="1" max="999" step="1" value="3" inputmode="numeric" autocomplete="off"><button type="button" id="learn-start" class="place-main" disabled>学習を始める</button></div>
         <p id="learn-msg" class="caption" role="status" hidden></p>
         <button type="button" id="learn-stop" class="place-soft" disabled>学習を止める</button>
-        <p class="caption">どちらのボタンも、依頼の文を入力欄に置くだけです。学習が始まるのも止まるのも、あなたがその文を送ってからです。</p>
+        <p class="caption">「学習を始める」を押すと、その回数の学習をすぐ頼みます。「確認なし（auto）」では、問われずに回数を使い、使った回数は戻りません。学習の最中に止めるときは、会話の欄の「中断」で応答を止めてから、「学習を止める」を押します。</p>
         <p class="section">成長の run（あなたが始めた自律学習）</p>
         <div id="st-growth" class="status-badge">未確認</div>
         <dl class="small-facts"><div><dt>この run で使った回数</dt><dd id="st-used">—</dd></div><div><dt>この run の上限</dt><dd id="st-max">—</dd></div><div><dt>残り</dt><dd id="st-remaining">—</dd></div></dl>
@@ -521,55 +552,59 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
         <p class="section">学んだ分野</p>
         <ul id="st-learned" class="chips"><li class="none">未確認</li></ul>
       </section>
-      <section class="card" id="sec-album" aria-labelledby="history-title">
+      <section class="card full-only" id="sec-album" aria-labelledby="history-title">
         <h2 id="history-title">姿のアルバム</h2>
         <p class="caption">受け入れた絵を、受け入れた順に並べています。描いたときのレベルがない古い絵は、成長段階で示します。</p>
         <ol id="history-list" class="history"><li class="note">未確認</li></ol>
       </section>
-      <section class="card panel" id="sec-skill-draft" aria-labelledby="skill-draft-title">
+      <section class="card panel full-only" id="sec-skill-draft" aria-labelledby="skill-draft-title">
         <h2 id="skill-draft-title">スキルの案を頼む</h2>
         <details class="fold">
-          <summary>もとにする知識を選んで、頼む文を置く</summary>
-          <p class="caption">スキルは、この Kairomone が自分の学習で残した知識からだけ作れます。選んだ知識からスキルの案を作ってと頼む文を置きます。案は Claude が作って見せ、効くのはあなたが受け入れてからです。</p>
+          <summary>もとにする知識を選んで頼む</summary>
+          <p class="caption">スキルは、この Kairomone が自分の学習で残した知識からだけ作れます。ボタンを押すと、選んだ知識からスキルの案を作ってと頼みます。案は Claude が作って見せ、効くのはあなたが受け入れてからです。</p>
           <label class="wide">もとにする知識<select id="skill-source" disabled><option value="">未確認</option></select></label>
           <p id="skill-count" class="caption" hidden></p>
-          <button type="button" id="skill-place" class="panel-button" disabled>依頼の文を置く</button>
+          <button type="button" id="skill-place" class="panel-button" disabled>スキルの案を作ってもらう</button>
         </details>
       </section>
-      <section class="card panel" id="sec-export" aria-labelledby="export-title">
+      <section class="card panel full-only" id="sec-export" aria-labelledby="export-title">
         <h2 id="export-title">書き出しの下見</h2>
         <details class="fold">
-          <summary>入れる知識の種類を選んで、頼む文を置く</summary>
-          <p class="caption">表示している Kairomone を書き出す前に、ファイルに入るものを全部見せてと頼む文を置きます。書き出すのは下見のあとです。</p>
+          <summary>入れる知識の種類を選んで頼む</summary>
+          <p class="caption">ボタンを押すと、表示している Kairomone を書き出す前に、ファイルに入るものを全部見せてと頼みます。書き出すのは下見のあとです。</p>
           <fieldset id="export-kinds"><legend>入れる知識の種類</legend>
             <label><input type="checkbox" value="learned" checked>学んだもの</label>
             <label><input type="checkbox" value="owner_written" checked>あなたが書いたもの</label>
             <label><input type="checkbox" value="received">受け取ったもの</label>
             <label><input type="checkbox" value="inherited">受け継いだもの</label>
           </fieldset>
-          <button type="button" id="export-place" class="panel-button" disabled>依頼の文を置く</button>
+          <button type="button" id="export-place" class="panel-button" disabled>下見を見せてもらう</button>
         </details>
       </section>
-      <section class="card panel" id="sec-create" aria-labelledby="create-title">
-        <h2 id="create-title">新しい Kairomone</h2>
-        <details class="fold">
-          <summary>種類や性格を選んで、頼む文を置く</summary>
-          <p class="caption">選んだことを入れた依頼の文を入力欄に置きます。Claude がプロフィールの案を作り、あなたが見てから決めます。職業は最初はなく、育つうちに候補が生まれます。</p>
+      <section class="card panel full-only" id="sec-create" aria-labelledby="create-title">
+        <h2 id="create-title" tabindex="-1">新しい Kairomone</h2>
+        <details id="create-fold" class="fold">
+          <summary>種類や性格を選んで頼む</summary>
+          <p class="caption">ボタンを押すと、選んだことを入れて、新しい Kairomone の案を頼みます。Claude がプロフィールの案を作り、あなたが見てから決めます。職業は最初はなく、育つうちに候補が生まれます。</p>
           <fieldset id="create-kinds"><legend>種類（一つ）</legend></fieldset>
           <fieldset id="create-traits"><legend>性格・好きなこと</legend></fieldset>
           <label class="wide">識別子（英小文字・数字・_ -、空なら Claude に任せる）<input type="text" id="create-id" maxlength="64" autocomplete="off"></label>
           <label class="wide">ほかに伝えたいこと<textarea id="create-free" rows="2" maxlength="2000"></textarea></label>
-          <button type="button" id="create-place" class="panel-button" disabled>依頼の文を置く</button>
+          <button type="button" id="create-place" class="panel-button" disabled>案を作ってもらう</button>
           <p id="create-msg" class="caption" role="status" hidden></p>
         </details>
       </section>
-      <section class="card notes" id="sec-notes" aria-labelledby="notes-title">
+      <section class="card notes full-only" id="sec-notes" aria-labelledby="notes-title">
         <h2 id="notes-title">この画面について</h2>
         <h3>この画面が書かないもの</h3>
         <p>この画面は相棒の記録を自分では書きません。書き込むのは、Claude が Kairomone の道具を使うときだけです。</p>
+        <h3>ボタンが送るもの</h3>
+        <p>頼みごとの文が書かれたボタン（「いまの状態を教えて」「学習を始める」など）は、押すと、表示している子の名前と識別子を入れた頼みごとを、あなたの会話としてすぐ送ります。話題の欄や、新しい Kairomone の欄にあなたが書いた言葉も、その頼みごとの一部として送ります。入力欄に書きかけの文があるときは送らず、その文のあとに置くだけです。画面の並びが変わって頼みごとのボタンが動いたときは、そのあと少しのあいだ（0.4 秒）、頼みごとのボタンが押せなくなります。押し間違いを防ぐためです。案を受け入れる・選ぶ・覚えてよい、という返事を送るボタンはありません。</p>
+        <h3>最初のモード</h3>
+        <p>この画面は「確認なし（auto）」で始まります。道具を使ってよいかは Claude Code の分類器が決め、あなたには問われません。シェルの命令だけでなく、学習の開始と 1 回ごとの回数の消費（使った回数は戻りません）、新しい Kairomone を作ること、傾きを書くこと、絵・プロフィール・スキルの案の受け入れ、職業の選択、会話の記憶、知識をホストへ写すこと、書き出しも、分類器が通せば問われずに行われます。問われるほうがよいときは、起動の命令に <code>--ask</code> を付けるか、会話の欄のスイッチを切ります。Claude Code から返事が来て、それが auto を認めるものでなかったときは、コンソールが「確認あり」を頼み直します。返事が来ないあいだは、何も頼み直されず、会話も送れません。長く続くときは、コンソールを止めて、<code>--ask</code> を付けて起動し直してください。いまのモードは、画面のいちばん上の表示で確かめられます。「確認なし（auto）」か「確認あり（default）」と出ていれば、それがいまのモードです。「モード: 不明」は、Claude Code からまだモードの報告が来ていないという意味です。</p>
         <details class="fold">
           <summary>送る会話の先頭の 1 行</summary>
-          <p>この画面から送る会話には、先頭に、表示している Kairomone の識別子を書いた 1 行（<code>[Kairomone: 識別子]</code>）が必ず付きます。Claude はその行が示す Kairomone として答えます。この行は画面が付けるもので、あなたが打った言葉ではありません。表示する Kairomone を切り替えると、変わるのはこの画面の表示と、この行と置く文に入る識別子だけです。</p>
+          <p>この画面から送る会話には、先頭に、表示している Kairomone の識別子を書いた 1 行（<code>[Kairomone: 識別子]</code>）が必ず付きます。Claude はその行が示す Kairomone として答えます。この行は画面が付けるもので、あなたが打った言葉ではありません。表示する Kairomone を切り替えると、変わるのはこの画面の表示と、この行とボタンが送る文に入る識別子だけです。</p>
         </details>
         <details class="fold">
           <summary>この画面の開き方と止め方</summary>
@@ -591,7 +626,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
             <li>起動時の点検が見るのは Kairomone のパッケージだけです。同じデータの場所にある別の SkillSet は同じサーバーの中で動き、Kairomone の道具を置き換えることができます。</li>
             <li>確認ありでも、Claude Code が「読むだけ」と判断した命令は問われずに実行されます（実行したことはこの画面に出ます）。auto では何も問われません。</li>
             <li>端末のセッションでは、許可の問いに答えるのは Claude が入力できない端末です。この画面はそれより弱い仕組みです。この画面の合言葉は Claude に渡していませんが、あなたと同じ権限で動くプロセスが探せば、読める可能性はあります。<code>--open</code> で開いたときも、ブラウザーが URL を使い切るまでの一瞬は、ブラウザーを開く命令の引数として同じ権限のプロセスから見えます。</li>
-            <li>傾きは、あなたが打った言葉を Claude が読み取って書きます。Kairomone には、あなたの言葉と Claude の言葉や画面が置いた文とを見分けることはできません。読み違えた傾きが動かすのは題目の選び方だけで、ここに表示され、すぐに消せます。</li>
+            <li>傾きは、あなたが打った言葉を Claude が読み取って書きます。Kairomone には、あなたの言葉と、Claude の言葉や画面のボタンが送った文とを見分けることはできません。読み違えた傾きが動かすのは題目の選び方だけで、ここに表示され、すぐに消せます。</li>
           </ul>
         </details>
         <details class="fold">
@@ -606,6 +641,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     <button type="button" class="jump" data-jump="top">先頭へ</button>
   </footer>
 </div>
+</div>
 <script>
 (function () {
   'use strict';
@@ -613,6 +649,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // through textContent, and no permission answer or mode change is sent
   // except from an owner's click.
   var STORE_KEY = 'kairomone-console-session';
+  // The view the owner chose, kept in this tab beside the session: the usual view lays out less of the same page
+  // (design 2026-11-30 U4). Never sent and never recorded.
+  var VIEW_KEY = 'kairomone-console-view';
   var TOKEN = /^[A-Za-z0-9_-]{16,512}$/;
   var ASKING_WORD = 'default';
   var MAX_TEXT_BYTES = 32 * 1024;
@@ -665,25 +704,31 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   var CONN = { idle: '接続していません', live: '接続中', retry: 'コンソールに再接続しています…', ended: 'コンソールは停止しました', lost: '接続は無効です' };
   var MODE_SOURCES = { echo: '切り替えへの応答', status: '状態の報告', init: '応答の開始時の報告' };
   var DECISION_SOURCES = { user_temporary: 'その 1 回だけの許可', user_reject: 'その 1 回の拒否', hook: 'コンソールのゲート', config: 'Claude Code の組み込みの決まり', user_permanent: '保存された規則' };
-  // The text each control places (design 0.8 M2, M12; 0.9 N7). {who} names
-  // the Kairomone the page shows and its identifier; a proposal's text names
-  // its ID and hash. None carries acceptance, choice or consent, and none
-  // names a level a branch opens at: the owner types those (Inv 10).
+  // The text each control sends when pressed (design 0.8 M2, M12; 0.9 N7; 2026-11-30 U3: sent at once, and placed
+  // instead when the box holds the owner's own words). {who} names the Kairomone the page shows and its identifier; a
+  // proposal's text names its ID and hash. None carries acceptance, choice or consent, and none names a level a
+  // branch opens at: the owner types those (Inv 10). Beside {who}, a text is filled only with identifiers, hashes and
+  // numbers, and with what the owner chose or wrote in that control's own fields: never a title, a candidate's name or
+  // other stored text, which a press would send in the owner's name unread.
   var PLACE = {
     status: '{who}のいまの状態を教えて',
     recent: '{who}が最近覚えたことを見せて',
-    learn: '{who}に〈話題〉について 1 回学習させて',
+    learn: '{who}に「{topic}」について {n}回学習させて',
     backup: '{who}のバックアップを取って、検証して',
     learnRun: '{who}、{n}回学習して',
     learnStop: '{who}の学習を止めて',
     leanClear: '{who}の傾きを消して',
-    skillDraft: '{who}の学んだ知識「{title}」（{entry}、sha256: {hash}）から、スキルの案を作って全部見せて',
+    skillDraft: '{who}の学んだ知識（{entry}、sha256: {hash}）から、スキルの案を作って全部見せて',
     proposal: '{who}の{what}の案 {proposal}（中身の sha256: {hash}）を全部見せて',
     drawing: '{who}の絵の案 {proposal}（絵の sha256: {hash}）を見せて',
-    offer: '{who}の職業の候補（offer {offer}）の {n} 番目「{name}」で、学び方がどう変わるか教えて',
+    offer: '{who}の職業の候補（offer {offer}）の {n} 番目で、学び方がどう変わるか教えて',
     create: '新しい Kairomone の案を作って。種類: {kind}。性格・好きなこと: {traits}。識別子: {id}。ほかに: {free}。プロフィールの案を全部見せて',
-    exportPreview: '{who}を書き出す前の下見を見せて。入れる知識の種類: {kinds}'
+    exportPreview: '{who}を書き出す前の下見を見せて。入れる知識の種類: {kinds}',
+    draw: '{who}のいまの姿の絵の案を描いて見せて'
   };
+  // Said when a press found the owner's own words in the box: they are never sent by a button (U3).
+  var HELD_NOTE = '入力欄に書きかけの文があるので、送らずに置きました。確かめてから「送信」を押してください。';
+  var TOPIC_MAX = 120;
   // Every Kairomone tool (design 0.8 M3; 0.9 N2), as the page names it.
   var TOOL_LABELS = {
     kairomone_list: '一覧', kairomone_init: '最初の 1 体を作る（短縮）', kairomone_create: '作る', kairomone_profile: 'プロフィール',
@@ -729,8 +774,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   var WEAR_WORDS = { none: 'なし', flower: '花', star: '星', bow: 'リボン', bell: '鈴', moss: 'こけ', peach: 'もも', sky: 'そら' };
   var WEAR_KEY = 'kairomone-wear:';
   // Where each jump goes: the fixed table; nothing else is a target.
-  var JUMP_TARGETS = { convo: 'message', wait: 'sec-wait', learn: 'sec-learn', record: 'sec-record', top: 'app' };
-  var JUMP_FOCUS = { wait: 'wait-title', learn: 'learn-title', record: 'record-title', top: 'kairomone-name' };
+  var JUMP_TARGETS = { convo: 'message', wait: 'sec-wait', learn: 'sec-learn', record: 'sec-record', top: 'app', create: 'sec-create' };
+  var JUMP_FOCUS = { wait: 'wait-title', learn: 'learn-title', record: 'record-title', top: 'kairomone-name', create: 'create-title' };
   var JUMP_WORDS = { record: '「記録の状態」を見る', wait: '「待っている案」を見る' };
 
   // Plain Japanese for what Kairomone and the console write (design 2026-11-25 §8). A row is
@@ -876,7 +921,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     shown: null, listed: '', names: {}, placed: '', prefix: '', vocab: false, factsOf: null, factsAt: '不明',
     leanOn: false, runLive: null, own: {}, turnOf: null, drawings: {},
     historyOf: null, historyDigest: null, historyAsked: null,
-    figureKey: null, figureKind: null
+    figureKey: null, figureKind: null,
+    // The view, and what the row of what can be done now is read from: the host lists nobody (true only when the
+    // listing was read), how many decisions wait, whether a drawing is due.
+    full: false, noneListed: false, waitTotal: 0, waitMore: false, artDue: false,
+    // seen: where the request buttons stood at the last reading (places). stillAt: until when none of them can be
+    // pressed, because the page has just moved one (settle).
+    seen: '', stillAt: 0, watcher: null
   };
   var tools = new Map();
   var pending = new Map();
@@ -944,15 +995,23 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // asks for nothing, and the sentence says what the switch can do.
   function modeReason() {
     var pending = pendingMode();
-    if (pending) return pending.target === 'auto' ? '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。' : REASONS.mode_unconfirmed;
+    if (pending && pending.target === 'auto') {
+      var waiting = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
+      // The console's own request for auto is its first: no time limit ends it, so the sentence names the owner's way out.
+      return pending.by === 'console' ? waiting + '長く続くときは、コンソールを止めて、--ask を付けて起動し直してください。' : waiting;
+    }
+    if (pending) return REASONS.mode_unconfirmed;
     if (state.modeClosed === 'confirmed') return 'コンソールからの次の知らせを待っています。';
-    if (state.modeClosed === null) return REASONS.mode_unconfirmed;
+    // No request read yet: the page does not know which mode the console asks for first, and names none.
+    if (state.modeClosed === null) return 'モードが確かめられるまで、会話は送れません。';
     if (modeUnsettled()) return 'モードが確かめられるまで、会話は送れません。';
     if (!state.modeKnown) return 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
     return state.modeWord === ASKING_WORD ?
-      'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。' :
+      'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて、--ask を付けて起動し直してください。' :
       'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
   }
+  // A sentence set inside brackets ends once: its own full stop is left out, and the one after the bracket stays.
+  function bare(sentence) { return String(sentence).replace(/。$/, ''); }
   function reasonText(reason) {
     if (reason === 'mode_unconfirmed') return modeReason();
     return has(REASONS, reason) ? REASONS[reason] : '会話を受け付けていません（' + show(reason) + '）。';
@@ -1007,7 +1066,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var head = REFUSED_BEFORE.indexOf(res.status) >= 0 ? lead : unsure;
     var data = obj(res.data), why = typeof data.reason === 'string' ? data.reason : data.error;
     if (typeof why !== 'string' || !why) return head + '（' + res.status + '）。';
-    if (has(REASONS, why)) return head + '（' + REASONS[why] + '）。';
+    if (has(REASONS, why)) return head + '（' + bare(REASONS[why]) + '）。';
     var hit = plainHit(why, ['reason']);
     return hit ? head + '。' + hit.text + '（' + why + '）' : head + '（' + why + '）。';
   }
@@ -1069,7 +1128,30 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     }, function () { return { session: null, why: 'unreachable' }; });
   }
 
+  // The two views of the one page (U4). Reading and writing the choice never reaches the console.
+  function readView() {
+    var kept = null;
+    try { kept = sessionStorage.getItem(VIEW_KEY); } catch (_) { kept = null; }
+    state.full = kept === 'full';
+  }
+  function renderView() {
+    $('view').className = state.full ? 'view' : 'view usual';
+    var button = $('view-toggle');
+    button.textContent = state.full ? 'ふだんの表示' : 'くわしい表示';
+    button.setAttribute('aria-pressed', state.full ? 'true' : 'false');
+  }
+  function setView(full) {
+    state.full = !!full;
+    try {
+      if (state.full) sessionStorage.setItem(VIEW_KEY, 'full');
+      else sessionStorage.removeItem(VIEW_KEY);
+    } catch (_) { /* this tab keeps it in memory */ }
+    renderView();
+  }
+
   function boot() {
+    readView();
+    renderView();
     bind();
     setConn('idle');
     refreshControls();
@@ -1380,7 +1462,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     node.hidden = false;
     node.className = 'pill' + (state.resumed ? ' resumed' : '');
     node.textContent = (state.resumed ? '再開 · ' : '') + 'セッション ID: ' + (state.sessionId || '不明');
-    addLine('line', state.resumed ?
+    addLine(state.resumed ? 'line keep' : 'line', state.resumed ?
       'Claude Code を再開しました（セッション ID: ' + (state.sessionId || '不明') + '）。それまでの会話は Claude の文脈に残っていますが、この画面には表示されません。' :
       'Claude Code を起動しました。', ev.at);
     scheduleStatus(500);
@@ -1440,7 +1522,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       pending && pending.by === 'owner' ? pending.target === 'auto' : (state.modeKnown && state.modeWord !== ASKING_WORD);
     var note = '';
     if (state.consoleStopped) note = '';
-    else if (pending) note = pending.by === 'owner' ? MODE_ACCEPTED : 'コンソールが「確認あり」への切り替えを頼んでいます。';
+    else if (pending) note = pending.by === 'owner' ? MODE_ACCEPTED :
+      pending.target === 'auto' ? 'コンソールが「確認なし（auto）」への切り替えを頼んでいます。' : 'コンソールが「確認あり」への切り替えを頼んでいます。';
     else if (call && call.said) note = call.said;
     else if (call && call.upTo) note = MODE_ACCEPTED;
     else if (call) note = call.mode === 'auto' ? '確認なし（auto）への切り替えを送っています…' : '確認ありへの切り替えを送っています…';
@@ -1717,9 +1800,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
   function handleTurnEnd(ev) {
     state.turnOpen = false;
-    var li = el('li', 'turn-end' + (ev.is_error === true ? ' bad' : ''));
-    var label = '応答の終わり', subtype = str(ev.subtype);
-    if (subtype && subtype !== 'success') {
+    // bad: Claude Code marked it as an error. keep: it did not end as a success (a limit reached, an error subtype),
+    // which the usual view lays out as well: the owner is told that the reply was cut and what they can do.
+    var label = '応答の終わり', subtype = str(ev.subtype), cut = !!subtype && subtype !== 'success';
+    var li = el('li', 'turn-end' + (ev.is_error === true ? ' bad' : cut ? ' keep' : ''));
+    if (cut) {
       var hit = plainHit(subtype, ['turn']);
       label += hit ? ': ' + hit.text + '（' + subtype + '）' : '（' + subtype + '）';
     }
@@ -1734,7 +1819,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
   function handleChildExited(ev) {
     childGone();
-    if (ev.status === 0) addLine('line', 'Claude Code が終了しました（終了の状態: 0）。', ev.at);
+    if (ev.status === 0) addLine('line keep', 'Claude Code が終了しました（終了の状態: 0）。', ev.at);
     else {
       var said = show(ev.status), hit = typeof ev.status === 'string' ? plainHit(ev.status, ['exit']) : null;
       addAlert('Claude Code が終了しました。', null, hit ? hit.text + '（終了の状態: ' + said + '）' : '終了の状態: ' + said, ev.at);
@@ -1761,13 +1846,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     $('auto-switch').disabled = !on || state.childExited || !state.modeKnown || !!waits || modeUnsettled();
     $('status-refresh').disabled = !state.session || state.lost || state.ended;
     document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });
-    document.querySelectorAll('button.place').forEach(function (button) { button.disabled = !open; });
-    $('create-place').disabled = !open;
-    $('export-place').disabled = !open || !state.shown;
-    $('lean-clear').disabled = !open || !state.shown || !state.leanOn;
-    $('learn-start').disabled = !open || !state.shown || state.runLive === true;
-    $('learn-stop').disabled = !open || !state.shown || state.runLive === false;
-    $('skill-place').disabled = !open || !state.shown || !has(state.own, $('skill-source').value);
+    // A press sends (U3): while one message is on its way, no button starts another.
+    // ... and none while the page has just moved a request button (settle).
+    var ready = open && !state.sending && performance.now() >= state.stillAt;
+    if (!ready) document.querySelectorAll('button.q').forEach(function (button) { button.disabled = true; });
+    document.querySelectorAll('button.place').forEach(function (button) { button.disabled = !ready; });
+    $('create-place').disabled = !ready;
+    $('export-place').disabled = !ready || !state.shown;
+    $('lean-clear').disabled = !ready || !state.shown || !state.leanOn;
+    $('learn-start').disabled = !ready || !state.shown || state.runLive === true;
+    $('learn-stop').disabled = !ready || !state.shown || state.runLive === false;
+    $('skill-place').disabled = !ready || !state.shown || !has(state.own, $('skill-source').value);
+    renderNext();
     $('kairomone-select').disabled = !state.session || state.lost || state.ended || $('kairomone-select').options.length < 2;
     var reason = '';
     if (state.lost) reason = REASONS.no_session;
@@ -1792,6 +1882,23 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     document.title = (state.ended ? '（停止しました）' : state.lost ? '（接続は無効）' : pending.size ? '（確認待ち ' + pending.size + '）' : '') +
       state.name + ' · Kairomone コンソール';
   }
+  // What can be done now (design 2026-11-30 §7): each button of the row is in the markup and is shown by what the
+  // last status said. Unknown shows nothing: a button appears only for a fact that was read.
+  function renderNext() {
+    var shown = !!state.shown;
+    // Two rows: the buttons that move the page, and the requests a press sends. A button that sends never stands
+    // where one that moves stood: in its own row the request shown by a fact (a drawing due) comes last, after the
+    // three shown for anyone shown. None of them stops a run: that is the learn card's.
+    $('q-create').hidden = !state.noneListed;
+    $('q-learn').hidden = !shown;
+    $('q-wait').hidden = !(shown && state.waitTotal > 0);
+    $('q-status').hidden = !shown;
+    $('q-recent').hidden = !shown;
+    $('q-backup').hidden = !shown;
+    $('q-draw').hidden = !(shown && state.artDue);
+    var create = state.noneListed ? 'card panel' : 'card panel full-only';
+    if ($('sec-create').className !== create) $('sec-create').className = create;
+  }
   // waits: the sentence says a call of the page's is under way, so a closing that will never show its outcome takes it back.
   function setSendMsg(value, waits) { state.sendWaits = !!waits; var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
   function renderSendTo() {
@@ -1811,7 +1918,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     refreshControls();
     api('POST', '/message', { text: message }).then(function (res) {
       state.sending = false;
-      if (res.status === 202) { if (box.value === value) box.value = ''; }
+      // What was sent is no longer a text a button placed: the same words in the box later are the owner's own.
+      if (res.status === 202) { if (box.value === value) box.value = ''; state.placed = ''; state.prefix = ''; }
       else if (res.status === 409) setSendMsg('送れませんでした: ' + sendRefusal(obj(res.data).reason));
       else if (res.status === 413) setSendMsg('大きすぎて送れません。');
       // A status the console answers before it acts is a refusal; at any other the message may have been taken.
@@ -1834,7 +1942,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     control('/interrupt', {}).then(function (res) {
       var why = obj(res.data).reason;
       if (res.status === 202) setSendMsg('中断を受け付けました。');
-      else if (res.status === 409 && has(INTERRUPT_REFUSED, why)) setSendMsg('中断できませんでした（' + INTERRUPT_REFUSED[why] + '）。');
+      else if (res.status === 409 && has(INTERRUPT_REFUSED, why)) setSendMsg('中断できませんでした（' + bare(INTERRUPT_REFUSED[why]) + '）。');
       else setSendMsg(refusal('中断できませんでした', '中断の頼みがどうなったか分かりません', res));
     }, function () { setSendMsg('コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'); });
   }
@@ -1894,28 +2002,46 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var m = /(?:^|__)(kairomone_[a-z_]+)$/.exec(name);
     return m && has(TOOL_LABELS, m[1]) ? name + '（' + TOOL_LABELS[m[1]] + '）' : name;
   }
-  function who() { return state.shown ? 'Kairomone「' + state.name + '」（識別子: ' + state.shown + '）' : 'Kairomone'; }
+  // The name is stored text and a press sends it unread, so it stays inside its own marks: the marks and control
+  // characters in it become spaces, as in a topic. The identifier after it is what names the individual.
+  function who() {
+    if (!state.shown) return 'Kairomone';
+    var name = String(state.name).replace(/[\u0000-\u001f\u007f「」]/g, ' ').replace(/\s+/g, ' ').trim();
+    return 'Kairomone「' + (name || state.shown) + '」（識別子: ' + state.shown + '）';
+  }
   function fill(template, values) {
     return template.replace(/\{(\w+)\}/g, function (all, key) { return has(values, key) ? String(values[key]) : all; });
   }
-  // Puts text in the box for the owner to read, change and send. What the
-  // owner typed stays; text a button placed and the owner left is replaced.
-  function place(value) {
+  // Puts text in the box. What the owner typed stays; text a button placed and the owner left is replaced.
+  // quiet: the box is not focused (a press that sends must not raise a phone's keyboard).
+  function place(value, quiet) {
     var box = $('message'), current = box.value;
     // What the owner wrote since the last placed text is kept in front of it.
     if (current !== state.placed) state.prefix = current.trim() ? current.replace(/\s+$/, '') : '';
     box.value = state.prefix ? state.prefix + '\n' + value : value;
     state.placed = box.value;
-    if (box.disabled) return;
+    if (box.disabled || quiet) return;
     box.focus();
-    var at = box.value.lastIndexOf('〈話題〉');
-    if (at >= 0) box.setSelectionRange(at, at + '〈話題〉'.length);
-    else box.setSelectionRange(box.value.length, box.value.length);
+    box.setSelectionRange(box.value.length, box.value.length);
   }
-  function placeKey(key, values) {
+  // A request button's press (U3): its text goes at once as the owner's message, through the one send(). What the
+  // owner typed is never sent by a press: with the owner's words in the box, the text is placed after them, the box
+  // is given to the owner, and the sentence beside Send says that it was placed and not sent.
+  function ask(value) {
+    if (state.sending) return;
+    // A press counts on a button that stood still (settle): the buttons are off while one has just moved, and a
+    // press that comes all the same sends nothing.
+    if (performance.now() < state.stillAt) return;
+    var current = $('message').value;
+    var typed = current !== state.placed ? current.trim() !== '' : state.prefix !== '';
+    place(value, !typed);
+    if (typed) { setSendMsg(HELD_NOTE); return; }
+    send();
+  }
+  function askKey(key, values) {
     var all = { who: who() };
     Object.keys(values || {}).forEach(function (k) { all[k] = values[k]; });
-    place(fill(PLACE[key], all));
+    ask(fill(PLACE[key], all));
   }
   function checked(id) {
     return Array.prototype.filter.call($(id).querySelectorAll('input[type=checkbox]'), function (box) { return box.checked; })
@@ -1930,16 +2056,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     }
     msg.hidden = true;
     var kind = $('create-kinds').querySelector('input[type=radio]:checked'), traits = checked('create-traits');
-    placeKey('create', {
+    askKey('create', {
       kind: kind ? kind.getAttribute('data-label') + '（' + kind.value + '）' : 'おまかせ', traits: traits.length ? traits.join('、') : 'おまかせ',
       id: id || 'あなたが決めて', free: $('create-free').value.trim() || 'なし'
     });
   }
   function placeExport() {
     var kinds = checked('export-kinds');
-    placeKey('exportPreview', { kinds: kinds.length ? kinds.map(function (k) { return KIND_WORDS[k] + '（' + k + '）'; }).join('、') : 'なし（知識は入れない）' });
+    askKey('exportPreview', { kinds: kinds.length ? kinds.map(function (k) { return KIND_WORDS[k] + '（' + k + '）'; }).join('、') : 'なし（知識は入れない）' });
   }
-  // N cycles for the Kairomone shown: a whole number the owner chose.
+  // N cycles for the Kairomone shown: a whole number the owner chose, and the topic when the owner wrote one (one
+  // line of the owner's own words, without the marks that close its quotation).
   function placeLearn() {
     var raw = String($('learn-cycles').value).trim(), msg = $('learn-msg');
     var n = /^\d{1,3}$/.test(raw) ? Number(raw) : NaN;
@@ -1948,14 +2075,21 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       msg.hidden = false;
       return;
     }
+    var topic = String($('learn-topic').value).replace(/[\u0000-\u001f\u007f「」]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (Array.from(topic).length > TOPIC_MAX) {
+      msg.textContent = '話題は ' + TOPIC_MAX + ' 文字までで書いてください。';
+      msg.hidden = false;
+      return;
+    }
     msg.hidden = true;
-    placeKey('learnRun', { n: n });
+    if (topic) askKey('learn', { topic: topic, n: n });
+    else askKey('learnRun', { n: n });
   }
   function placeSkill() {
     var key = $('skill-source').value;
     if (!has(state.own, key)) return;
     var entry = state.own[key];
-    placeKey('skillDraft', { title: entry.title, entry: entry.id, hash: entry.sha256 });
+    askKey('skillDraft', { entry: entry.id, hash: entry.sha256 });
   }
 
   // Moves the page to one place in the fixed table, and nowhere else. Scrolling is instant when the
@@ -1965,6 +2099,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (!has(JUMP_TARGETS, key)) return;
     var target = $(JUMP_TARGETS[key]);
     if (!target) return;
+    // A place the usual view does not lay out is shown first; the create card is opened where it is laid out.
+    var away = key === 'record' ? /\bfine\b/.test($('sec-record').className) : key === 'wait' ? /\bnone\b/.test($('sec-wait').className) :
+      key === 'create' && !state.noneListed;
+    if (!state.full && away) setView(true);
+    if (key === 'create') $('create-fold').open = true;
     var calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: key === 'convo' ? 'end' : 'start', behavior: calm ? 'auto' : 'smooth' });
     if (!has(JUMP_FOCUS, key)) return;
@@ -1982,12 +2121,17 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // server sent only the newest drawings and said more wait.
   function setWaitCount(n, more) {
     countButtons.forEach(function (button) { button.textContent = n > 0 ? '案 ' + n + (more ? ' 以上' : '') : '案'; });
+    state.waitTotal = n;
+    state.waitMore = !!more;
+    text('q-wait', '待っている案へ' + (n > 0 ? '（' + n + (more ? ' 以上' : '') + '）' : ''));
   }
   function hideWaitNote() {
     var note = $('wait-note');
     note.textContent = '';
     note.hidden = true;
+    state.artDue = false;
     setWaitCount(0);
+    waitCard(false);
   }
 
   // The stepper: the stage now, those before it, and the one after it. Nothing is marked for a stage the
@@ -2209,6 +2353,46 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 
   // Status follows instance.rb#status (schema version 1) and status.html's rules:
   // unknown is never shown as zero; an integrity pass needs readable and valid.
+  // U3: a press counts on a request button that stood still. The request buttons are the controls a press sends
+  // from: the ones refreshControls turns on and off by `ready`.
+  var ASKER_IDS = ['create-place', 'export-place', 'lean-clear', 'learn-start', 'learn-stop', 'skill-place'];
+  function askers() {
+    var list = Array.prototype.slice.call(document.querySelectorAll('button.q'));
+    return list.concat(Array.prototype.slice.call(document.querySelectorAll('button.place')), ASKER_IDS.map($));
+  }
+  // Where each of them stands in the window now ('-' for one that is not laid out), and for a button of the wait
+  // card the item it asks for: the same place asking for another item is a move as well.
+  function places() {
+    var out = [];
+    askers().forEach(function (button) {
+      if (!button || typeof button.getBoundingClientRect !== 'function') return;
+      var r = button.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) { out.push('-'); return; }
+      out.push([r.left, r.top, r.width, r.height].map(Math.round).join(',') + '=' + (button.getAttribute('data-asks') || ''));
+    });
+    return out.join(' ');
+  }
+  // The owner's own scrolling and resizing move the buttons in the window: the reading follows, and nothing is held.
+  function look() { state.seen = places(); }
+  // Whatever else changed the page (its script drawing an answer, an event or a notice, an image that has loaded):
+  // when a request button stands elsewhere than at the last reading, none of them can be pressed for ARM_MS, the
+  // wait a permission card's buttons keep after they appear. The cause is not asked for: the observer set up in
+  // boot() sees every change to the document, so no list of the page's drawings has to be kept complete.
+  function settle() {
+    var now = places();
+    if (now === state.seen) return;
+    state.seen = now;
+    state.stillAt = performance.now() + ARM_MS;
+    held();
+    setTimeout(held, ARM_MS + 20);
+  }
+  // The buttons are turned off, or on again, as the hold stands. What that itself changes in the document is not
+  // a move of the page's: the observer's pending records are dropped and the reading is taken anew.
+  function held() {
+    refreshControls();
+    if (state.watcher) state.watcher.takeRecords();
+    state.seen = places();
+  }
   function scheduleStatus(ms) {
     if (state.statusTimer) clearTimeout(state.statusTimer);
     state.statusTimer = setTimeout(loadStatus, ms);
@@ -2229,6 +2413,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       renderStatus(res.data);
     }).catch(function () {
       if (!state.statusSeen) { state.statusSeen = true; renderSendTo(); refreshControls(); }
+      // A read that failed: what the record card shows is older than now, or nothing, and the usual view lays it out.
+      recordCard(false);
       if (state.factsOf && state.factsOf === state.shown) {
         text('st-at', '状態を読み込めませんでした。表示は ' + state.factsAt + ' に取得したものです。');
         return;
@@ -2262,6 +2448,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (!state.listed) { var unread = $('kairomone-select'); clear(unread); unread.appendChild(el('option', '', '未確認')); }
       return;
     }
+    // Nobody listed is a fact only of a listing that was read as a list.
+    state.noneListed = Array.isArray(payload.kairomones) && !listed.length;
     var key = listed.map(function (k) { return k.listing_id + '\u0000' + str(k.name); }).join('\u0001');
     state.names = {};
     listed.forEach(function (k) { state.names[k.listing_id] = str(k.name, k.listing_id); });
@@ -2310,10 +2498,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     box.appendChild(el('span', 'hash', value));
     return box;
   }
-  function waitButton(label, onClick) {
+  // A button of the wait card: a press asks for one item by its numbers. The list is drawn anew with every status
+  // answer, so the same place can come to ask for another item: what the button asks for is kept on it (data-asks),
+  // and places() reads it with where the button stands.
+  function waitButton(label, key, values) {
     var button = el('button', 'place', label);
     button.type = 'button';
-    button.addEventListener('click', onClick);
+    button.setAttribute('data-asks', key + ' ' + Object.keys(values).map(function (k) { return values[k]; }).join(' '));
+    button.addEventListener('click', function () { askKey(key, values); });
     return button;
   }
   // A drawing's place in growth: the level its record holds, or for one
@@ -2333,7 +2525,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     return cell;
   }
   // What waits for the owner: drawings as images, profiles, professions and
-  // skills, and the open branch offer. Each button places text naming the ID
+  // skills, and the open branch offer. Each button sends text naming the ID
   // and hash. The drawing shown heads the left column, layered when the server
   // sends the starter's layers; the hero's line counts what waits.
   function renderWaiting(waiting, failed) {
@@ -2360,7 +2552,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       li.appendChild(el('span', '', '絵の案（' + drawnAt(d) + (str(d.form) ? '・' + d.form : '') + '）'));
       if (art.shown === 'starter') li.appendChild(el('p', 'accept-note', worn ? ACCEPT_NOTE : ACCEPT_NOTE_FLAT));
       li.appendChild(hashNote('案 ' + short(d.proposal) + ' · 絵 ' + short(d.sha256)));
-      li.appendChild(waitButton('見せてと頼む文を置く', function () { placeKey('drawing', { proposal: short(d.proposal), hash: short(d.sha256) }); }));
+      li.appendChild(waitButton('見せてもらう', 'drawing', { proposal: short(d.proposal), hash: short(d.sha256) }));
       list.appendChild(li);
       items += 1;
       tally.art += 1;
@@ -2376,9 +2568,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       var li = el('li');
       li.appendChild(el('span', '', PIECE_WORDS[p.kind] + 'の案「' + str(p.name, '名前なし') + '」' + (p.received === true ? '（受け取ったもの）' : '')));
       li.appendChild(hashNote('案 ' + short(p.proposal) + ' · 中身 ' + short(p.sha256)));
-      li.appendChild(waitButton('見せてと頼む文を置く', function () {
-        placeKey('proposal', { what: PIECE_WORDS[p.kind], proposal: short(p.proposal), hash: short(p.sha256) });
-      }));
+      li.appendChild(waitButton('見せてもらう', 'proposal', { what: PIECE_WORDS[p.kind], proposal: short(p.proposal), hash: short(p.sha256) }));
       list.appendChild(li);
       items += 1;
       tally[p.kind] += 1;
@@ -2388,7 +2578,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       var li = el('li');
       li.appendChild(el('span', '', '職業の候補 ' + (i + 1) + '「' + str(obj(c).name, '名前なし') + '」 ' + str(obj(c).description)));
       li.appendChild(hashNote('offer ' + short(offer.offer)));
-      li.appendChild(waitButton('尋ねる文を置く', function () { placeKey('offer', { offer: short(offer.offer), n: i + 1, name: str(obj(c).name) }); }));
+      li.appendChild(waitButton('くわしく聞く', 'offer', { offer: short(offer.offer), n: i + 1 }));
       list.appendChild(li);
       items += 1;
       // Its three candidates are one choice.
@@ -2398,16 +2588,20 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     // waiting only when the server read the host without an error; a failed read that shows nobody is unknown.
     var known = waiting && typeof waiting === 'object' || (!state.shown && !failed);
     if (!items) list.appendChild(el('li', '', known ? '待っている案はありません' : '待っている案を確かめられませんでした'));
+    // A drawing is due, and none waits: read from the same answer, and false when it was not read.
+    state.artDue = art.due === true && tally.art === 0;
     renderWaitNote(tally, known, more);
   }
   // The hero's line: one decision per item the wait card lists, in its words and order. Unknown is said
   // as unknown, never as nothing; more: the drawings counted are the newest only.
   function renderWaitNote(tally, known, more) {
     var note = $('wait-note');
+    // The usual view lays the wait card out unless it is known that nothing waits (waitCard).
     if (!known) {
       note.textContent = '待っている案を確かめられませんでした';
       note.hidden = false;
       setWaitCount(0);
+      waitCard(false);
       return;
     }
     var parts = [], total = 0;
@@ -2420,6 +2614,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     note.textContent = total ? '返事を待っている案があります：' + parts.join('・') : '';
     note.hidden = !total;
     setWaitCount(total, more);
+    waitCard(total === 0);
+  }
+  function waitCard(none) {
+    var cls = none ? 'card panel none' : 'card panel';
+    if ($('sec-wait').className !== cls) $('sec-wait').className = cls;
   }
   // The lean in force: its subjects, and the owner's words the latest change
   // quoted. Not read (null) is unknown; no individual shown is nothing to show.
@@ -2582,6 +2781,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     clear(warn);
     problems.forEach(function (problem) { warnLine(warn, problem[0], problem[1]); });
     warn.hidden = !problems.length;
+    heroAlert(problems.length > 0);
 
     state.statusSeen = true;
     renderWaiting(payload.waiting, typeof payload.error === 'string' && payload.error !== '');
@@ -2596,6 +2796,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     state.factsAt = typeof s.generated_at === 'string' ? clock(s.generated_at) : '不明';
     text('st-at', '取得: ' + state.factsAt);
     refreshControls();
+  }
+  // A hero that holds a warning does not stay at the window's top in the usual view: the warning is never cut or
+  // scrolled inside it.
+  function heroAlert(on) {
+    var cls = on ? 'card hero alert' : 'card hero';
+    if ($('hero').className !== cls) $('hero').className = cls;
+  }
+  // The usual view lays the record card out unless everything in it is known to be fine: the chain verified, no
+  // record pending, the host L0 unchanged, and the facts read by the last status request.
+  function recordCard(fine) {
+    var cls = fine ? 'card fine' : 'card';
+    if ($('sec-record').className !== cls) $('sec-record').className = cls;
   }
   // What waits for one that was not read is unknown, never "nothing": the card and the hero's line say so alike.
   function unknownWaiting() {
@@ -2633,6 +2845,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     text('st-l2', observations.available === true ? count(observations.count) : '—');
     text('st-profession', professionText(s));
     text('st-memory', companion.memory_enabled === true ? 'オン' : companion.memory_enabled === false ? 'オフ' : '未確認');
+    // The usual view's one line of the same facts: the level, the profession, and chat memory only while it is on.
+    var brief = $('st-brief');
+    brief.textContent = validLevel ? 'Lv ' + p.level + '・' + professionText(s) + (companion.memory_enabled === true ? '・会話の記憶オン' : '') : '';
+    brief.hidden = !brief.textContent;
 
     var integrity = obj(s.integrity), label = '未確認', cls = '';
     if (integrity.state === 'readable' && integrity.valid === true) { label = 'ローカルチェーンの検証に合格'; cls = 'good'; }
@@ -2654,6 +2870,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     else if (l0 === 'unavailable') badge('st-l0', '確認できません', 'warning');
     else badge('st-l0', '未確認', '');
     $('st-l0-hint').hidden = l0 !== 'changed';
+    // With nobody shown there is no record to speak of; what could not be read of the host is said in the hero's warning.
+    recordCard(!state.shown || (integrity.state === 'readable' && integrity.valid === true && integrity.pending_count === 0 && l0 === 'unchanged'));
 
     var g = obj(s.autonomy), live = g.live === true;
     state.runLive = g.live === true ? true : g.live === false ? false : null;
@@ -2689,7 +2907,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   function bind() {
     buildStages();
     countButtons = Array.prototype.filter.call(document.querySelectorAll('button.jump'), function (button) {
-      return button.getAttribute('data-jump') === 'wait' && button.id !== 'wait-note';
+      return button.getAttribute('data-jump') === 'wait' && button.id !== 'wait-note' && button.id !== 'q-wait';
     });
     if (countButtons.indexOf($('jump-wait')) < 0) countButtons.push($('jump-wait'));
     document.querySelectorAll('button.jump').forEach(function (button) {
@@ -2697,6 +2915,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     });
     $('wear-reset').addEventListener('click', resetWear);
     $('send').addEventListener('click', send);
+    // An edit makes the box the owner's draft, even if it restores the exact words a button placed.
+    $('message').addEventListener('input', function () { state.placed = ''; state.prefix = ''; });
     $('message').addEventListener('keydown', function (event) {
       if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); send(); }
     });
@@ -2705,8 +2925,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     $('auto-switch').addEventListener('change', toggleMode);
     $('status-refresh').addEventListener('click', function () { scheduleStatus(0); });
     document.querySelectorAll('button.q').forEach(function (button) {
-      button.addEventListener('click', function () { if (has(PLACE, button.getAttribute('data-place'))) placeKey(button.getAttribute('data-place')); });
+      button.addEventListener('click', function () { if (has(PLACE, button.getAttribute('data-place'))) askKey(button.getAttribute('data-place')); });
     });
+    $('view-toggle').addEventListener('click', function () { setView(!state.full); });
     // Switching is the page's own: it changes what is shown and the ID the
     // placed text and every sent message name, and nothing else (Inv 10).
     // Everything that describes the one left is emptied here, before the
@@ -2731,6 +2952,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       showId(id, '');
       clear($('st-warn'));
       $('st-warn').hidden = true;
+      heroAlert(false);
       renderFacts({});
       renderLean({});
       chips('lean-subjects', [], '読み込んでいます…');
@@ -2753,9 +2975,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       refreshControls();
       scheduleStatus(0);
     });
-    $('lean-clear').addEventListener('click', function () { placeKey('leanClear'); });
+    $('lean-clear').addEventListener('click', function () { askKey('leanClear'); });
     $('learn-start').addEventListener('click', placeLearn);
-    $('learn-stop').addEventListener('click', function () { placeKey('learnStop'); });
+    $('learn-stop').addEventListener('click', function () { askKey('learnStop'); });
     $('skill-source').addEventListener('change', refreshControls);
     $('skill-place').addEventListener('click', placeSkill);
     $('create-place').addEventListener('click', placeCreate);
@@ -2770,6 +2992,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     // only the fragment, which loads nothing: load the page again, so the
     // fresh bootstrap is exchanged and leaves the address bar as on a first
     // load, and the page is rebuilt for the new session.
+    // U3: every change the page makes to its document, and an image that has loaded or failed to, is followed by a
+    // reading of where the request buttons stand (settle); the owner's own scrolling and resizing only refresh it
+    // (look). An element's load and error events do not bubble and never reach the window (the DOM gives a document
+    // no parent for a load event), so that listener stands on the document and captures.
+    if (typeof MutationObserver === 'function') {
+      state.watcher = new MutationObserver(settle);
+      state.watcher.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+      document.addEventListener('load', settle, true);
+      document.addEventListener('error', settle, true);
+    }
+    window.addEventListener('scroll', look, true);
+    window.addEventListener('resize', look);
     window.addEventListener('hashchange', function () {
       var raw = location.hash.slice(1);
       if (TOKEN.test(raw)) { location.reload(); return; }

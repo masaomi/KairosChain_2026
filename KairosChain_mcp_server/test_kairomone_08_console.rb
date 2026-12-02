@@ -91,8 +91,13 @@ class Kairomone08ConsoleTest < Minitest::Test
     # §7 Replay, Sentences, Orders and Closing; its §8 also adjusts 6 of the R12 and R13 cases in place, which does not
     # move the count), and 1 for the provisional changes of 2026-11-29
     # (log/kairomone_garden_20261123/provisional_changes_spec_20261129.md, C8: a throw in api()'s success handler reaches
-    # the caller): the property kept is that the logic suite runs completely, every case to its end.
-    assert_equal 90, out.scan(/^PASS: /).length, out
+    # the caller), and 6 for the owner page after the owner's first trial
+    # (log/kairomone_owner_page_20261130/owner_page_usual_view_design_v0.4_20261130.md: the two views, no assistant text
+    # folded, what a press sends, the row of what can be done now, jumps and the hero's warning; that design also
+    # adjusts earlier cases in place, which does not move the count), and 1 for its implementation review round 3
+    # (a refused request's text that the owner edited back to the same words is the owner's draft): the property kept
+    # is that the logic suite runs completely, every case to its end.
+    assert_equal 99, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end
@@ -157,7 +162,9 @@ class Kairomone08ConsoleTest < Minitest::Test
 
   def test_placed_text_names_the_individual_and_never_accepts
     table = place_table
-    assert_equal %w[status recent learn backup learnRun learnStop leanClear skillDraft proposal drawing offer create exportPreview].sort, table.keys.sort
+    # 14 keys since the design of 2026-11-30: `draw` asks for a drawing proposal when one is due. The rule below holds
+    # for it as for every other.
+    assert_equal %w[status recent learn backup learnRun learnStop leanClear skillDraft proposal drawing offer create exportPreview draw].sort, table.keys.sort
     table.each do |key, template|
       refute_match ACCEPTANCE, template, "#{key}: #{template}"
       assert_includes template, '{who}', key unless key == 'create'

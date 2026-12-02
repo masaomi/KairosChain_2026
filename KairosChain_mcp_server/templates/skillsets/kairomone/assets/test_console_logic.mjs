@@ -55,6 +55,7 @@ function matches(n, sel) {
   let m;
   if ((m = /^(\w+)\.([\w-]+)$/.exec(sel))) return n.tagName === m[1].toUpperCase() && n.className.split(/\s+/).includes(m[2]);
   if ((m = /^input\[type=(\w+)\](:checked)?$/.exec(sel))) return n.tagName === 'INPUT' && n.type === m[1] && (!m[2] || n.checked);
+  if ((m = /^(\w+)$/.exec(sel))) return n.tagName === m[1].toUpperCase();
   throw new Error(`selector not supported here: ${sel}`);
 }
 
@@ -147,6 +148,13 @@ function storageFor(seed) {
 // poll can also be answered with a status (polls[i].answer), a request's fetch rejects when the page aborts it, and
 // with options.timers the page's timers are listed, so a case can run every one of them before its time (runTimers)
 // or drop them (dropTimers).
+// Added for U3's hold (design 2026-11-30): with options.observer the page finds a stand-in for MutationObserver
+// and a window that keeps its listeners. A browser calls the observer after every task that changed the
+// document; here a case does that itself (changed), after the events or answers it let the page read, and fires
+// a window event itself (windowFire). The two stand-ins keep their listeners apart, as a browser does: an image's
+// load or error event passes the document on its way down and never reaches the window (the DOM gives a document
+// no parent for a load event), so a case fires it at the document (elementEvent), and only a listener set there
+// with capture hears it.
 function page(options = {}) {
   const doc = { byId: {}, title: '', activeElement: null };
   const body = new Node(doc, 'body');
@@ -156,11 +164,17 @@ function page(options = {}) {
   doc.createElement = (tag) => new Node(doc, tag);
   doc.createTextNode = (text) => new Node(doc, '#text', text);
   doc.querySelectorAll = (sel) => body.querySelectorAll(sel);
+  const docListeners = {};
+  doc.addEventListener = (type, fn, capture) => { (docListeners[type] ||= []).push({ fn, capture: capture === true }); };
   graftMarkup(doc, body, options.graft || []);
-  // The markup the script finds by class or inside fieldsets.
-  for (const key of ['status', 'recent', 'learn', 'backup']) {
+  // The markup the script finds by class or inside fieldsets: every request button (button.q) as the markup holds
+  // it, with its id, its request and whether it starts out of sight (design 2026-11-30 §7).
+  for (const src of walkMarkup(MARKUP).filter((n) => n.tag === 'button' && (n.attrs.class || '').split(/\s+/).includes('q'))) {
     const b = body.appendChild(new Node(doc, 'button'));
-    Object.assign(b, { className: 'q' }).setAttribute('data-place', key);
+    Object.assign(b, { className: src.attrs.class, hidden: 'hidden' in src.attrs, disabled: 'disabled' in src.attrs });
+    b.textContent = src.children.filter((c) => !c.tag).map((c) => c.text).join('').trim();
+    if (src.attrs.id) { b.id = src.attrs.id; doc.byId[b.id] = b; }
+    b.setAttribute('data-place', src.attrs['data-place']);
   }
   for (const [value, on] of [['learned', true], ['owner_written', true], ['received', false], ['inherited', false]]) {
     doc.getElementById('export-kinds').appendChild(Object.assign(new Node(doc, 'input'), { type: 'checkbox', value, checked: on }));
@@ -232,16 +246,24 @@ function page(options = {}) {
     await sleep(10);
   };
   const storage = storageFor(options.reload ? { 'kairomone-console-session': SESSION, ...(options.storage || {}) } : options.storage);
+  const watch = { fn: null, observed: null, listeners: {} };
+  class Watch { constructor(fn) { watch.fn = fn; } observe(node, what) { watch.observed = what; } takeRecords() { return []; } disconnect() {} }
   const context = {
     document: doc, fetch, setTimeout: pageSetTimeout, clearTimeout: pageClearTimeout, TextEncoder, AbortController, console, performance,
     location: { hash: options.reload || options.bootstrap === 'none' ? '' : `#${TOKEN}`, pathname: '/', search: '', reload() {} },
     history: { replaceState() {} },
     sessionStorage: storage,
-    window: { addEventListener() {}, confirm: () => options.confirm === true }
+    window: { addEventListener(type, fn) { if (options.observer) (watch.listeners[type] ||= []).push(fn); }, confirm: () => options.confirm === true },
+    ...(options.observer ? { MutationObserver: Watch } : {})
   };
   vm.createContext(context);
   vm.runInContext(script, context, { filename: 'console.js' });
-  return { doc, requests, polls, emit, failPoll, storage, runTimers, dropTimers, $: (id) => doc.getElementById(id) };
+  return { doc, requests, polls, emit, failPoll, storage, runTimers, dropTimers, $: (id) => doc.getElementById(id), watch, docListeners,
+           changed: () => { assert.ok(watch.fn, 'the page set an observer up'); watch.fn([], null); },
+           windowFire: (type) => (watch.listeners[type] || []).forEach((fn) => fn({ type })),
+           // An event of an element that does not bubble (an image's load or error): heard on the document by a
+           // capturing listener only, and never on the window.
+           elementEvent: (type) => (docListeners[type] || []).filter((l) => l.capture).forEach((l) => l.fn({ type })) };
 }
 
 const own = (id, title, hex) => ({ entry_id: id, sha256: hex.repeat(64), title });
@@ -264,6 +286,8 @@ const fixture = (shown, name, proposal, identity = shown, extra = {}) => ({
   art_history: { digest: '1'.repeat(64), count: 2 },
   ...extra
 });
+// The request button that sends one PLACE text (button.q, by its data-place).
+const quick = (p, key) => p.doc.querySelectorAll('button.q').find((b) => b.getAttribute('data-place') === key);
 const statusRequests = (p) => p.requests.filter((r) => r.url.startsWith('/status'));
 const historyRequests = (p) => p.requests.filter((r) => r.url.startsWith('/art-history'));
 const messages = (p) => p.requests.filter((r) => r.url === '/message');
@@ -311,7 +335,7 @@ async function opened(answerWith, options = {}) {
   assert.equal(next.url, '/status?kairomone=pip', 'the one now chosen is asked for');
   next.resolve(fixture('pip', 'Pip', '2'.repeat(64)));
   await sleep(20);
-  p.doc.querySelectorAll('button.q')[0].fire('click');
+  quick(p, 'status').fire('click');
   assert.equal(p.$('message').value, 'Kairomone「Pip」（識別子: pip）のいまの状態を教えて');
   console.log('PASS: a switch survives a status answer already in flight');
 }
@@ -319,7 +343,7 @@ async function opened(answerWith, options = {}) {
 // What the owner typed stays when one placed text replaces another.
 {
   const p = await booted();
-  const [status, recent] = p.doc.querySelectorAll('button.q');
+  const [status, recent] = [quick(p, 'status'), quick(p, 'recent')];
   p.$('message').value = 'こんにちは';
   status.fire('click');
   recent.fire('click');
@@ -412,7 +436,7 @@ async function opened(answerWith, options = {}) {
   await sleep(20);
   assert.equal(p.$('kairomone-id').textContent, 'twin');
   assert.equal(p.$('st-kairomone-id').textContent, 'twin（控えから戻した個体で、もとの個体の識別子 momo を受け継いでいます）');
-  p.doc.querySelectorAll('button.q')[0].fire('click');
+  quick(p, 'status').fire('click');
   assert.equal(p.$('message').value, 'Kairomone「Momo」（識別子: twin）のいまの状態を教えて', 'the header and the placed text name the same ID');
   console.log('PASS: the header names the ID the placed text names');
 }
@@ -439,7 +463,8 @@ async function opened(answerWith, options = {}) {
   assert.equal(p.$('message').value, '', 'a sent message leaves the box');
   // A placed text untouched since it was placed goes with the switch; the ID line follows.
   p.$('message').value = '私の言葉';
-  p.doc.querySelectorAll('button.q')[1].fire('click');
+  quick(p, 'recent').fire('click');
+  assert.equal(messages(p).length, 1, 'a press with the owner\'s words in the box sends nothing (U3)');
   p.$('kairomone-select').value = 'pip';
   p.$('kairomone-select').fire('change');
   assert.equal(p.$('message').value, '私の言葉', 'the text placed about momo leaves; the owner\'s words stay');
@@ -483,6 +508,12 @@ async function opened(answerWith, options = {}) {
   assert.equal(p.$('lean-clear').disabled, false);
   p.$('lean-clear').fire('click');
   assert.equal(p.$('message').value, 'Kairomone「Momo」（識別子: momo）の傾きを消して');
+  await sleep(10);
+  assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）の傾きを消して', 'the press sends the request at once (U3)');
+  assert.equal(p.$('lean-clear').disabled, true, 'no second request while the first is on its way');
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.equal(p.$('message').value, '', 'a sent request leaves the box');
   assert.match(p.$('skill-list').textContent, /Count the moss.*学び方: 数で確かめる.*分野: 植物学/);
   p.$('status-refresh').fire('click');
   await sleep(20);
@@ -496,12 +527,13 @@ async function opened(answerWith, options = {}) {
   assert.equal(p.$('lean-words').hidden, true, 'the words of a clearing are not shown as a lean');
   assert.equal(p.$('lean-clear').disabled, true, 'nothing to clear');
   assert.equal(p.$('skill-list').textContent, 'まだスキルはありません');
-  console.log('PASS: the left column shows profession, lean and skills, and clearing the lean is placed');
+  console.log('PASS: the left column shows profession, lean and skills, and clearing the lean is sent at a press');
 }
 
-// The learn panel: N cycles placed as the owner chose them, a stop request,
-// the live run's counts, lifetime cycles (unknown is not zero), the
-// operator limit only when declared, and the learned subjects.
+// The learn panel: N cycles sent as the owner chose them, with the topic the
+// owner wrote when there is one, a stop request, the live run's counts,
+// lifetime cycles (unknown is not zero), the operator limit only when
+// declared, and the learned subjects.
 {
   const p = await opened(fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
     status: { ...fixture('momo').status, autonomy: { live: false, used_cycles: 0, max_cycles: null, remaining_cycles: null, policy: { declared: false } } }
@@ -512,6 +544,15 @@ async function opened(answerWith, options = {}) {
   p.$('learn-cycles').value = '5';
   p.$('learn-start').fire('click');
   assert.equal(p.$('message').value, 'Kairomone「Momo」（識別子: momo）、5回学習して');
+  await sleep(10);
+  assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）、5回学習して', 'the press sends the request at once (U3)');
+  assert.equal(p.$('learn-start').disabled, true, 'no second request while the first is on its way');
+  p.$('learn-start').fire('click');
+  await sleep(10);
+  assert.equal(messages(p).length, 1, 'a second press while the first is on its way sends nothing');
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.equal(p.$('message').value, '', 'a sent request leaves the box');
   for (const bad of ['0', '1000', '2.5', '-1', 'abc', '']) {
     p.$('message').value = '';
     p.$('learn-cycles').value = bad;
@@ -519,6 +560,22 @@ async function opened(answerWith, options = {}) {
     assert.equal(p.$('message').value, '', `${JSON.stringify(bad)} is not placed`);
     assert.equal(p.$('learn-msg').hidden, false);
   }
+  assert.equal(messages(p).length, 1, 'and a count that is no whole number from 1 to 999 sends nothing');
+  // A topic is the owner's own line: control characters and the marks that would close its quotation become spaces.
+  p.$('learn-cycles').value = '2';
+  p.$('learn-topic').value = '  庭の土\tと「苔」\n ';
+  p.$('learn-start').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[1].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）に「庭の土 と 苔」について 2回学習させて');
+  assert.equal(p.$('learn-msg').hidden, true);
+  messages(p)[1].resolve({ accepted: true }, 202);
+  await sleep(10);
+  p.$('learn-topic').value = 'あ'.repeat(121);
+  p.$('learn-start').fire('click');
+  await sleep(10);
+  assert.deepEqual([messages(p).length, p.$('learn-msg').hidden, p.$('learn-msg').textContent], [2, false, '話題は 120 文字までで書いてください。'],
+                   'a topic over 120 characters is not sent');
+  p.$('learn-topic').value = '';
   assert.equal(p.$('st-learned').textContent, '植物学 × 3');
   p.$('status-refresh').fire('click');
   await sleep(20);
@@ -536,7 +593,7 @@ async function opened(answerWith, options = {}) {
   assert.equal(p.$('learn-start').disabled, true, 'a run is live: stop it or let it end first');
   assert.equal(p.$('learn-stop').disabled, false);
   assert.equal(p.$('st-learned').textContent, 'まだありません');
-  console.log('PASS: the learn panel places N cycles and a stop, and shows the counts and the limit');
+  console.log('PASS: the learn panel sends N cycles, with the owner\'s topic when there is one, and shows the counts and the limit');
 }
 
 // The drawing history comes by a separate read, once per digest: not again
@@ -588,9 +645,21 @@ async function opened(answerWith, options = {}) {
   assert.deepEqual(p.$('skill-source').options.map((o) => o.textContent), ['Moss on north faces（growth_moss）', 'Ferns（growth_fern）']);
   p.$('skill-source').value = 'growth_fern';
   p.$('skill-place').fire('click');
-  assert.equal(p.$('message').value, `Kairomone「Momo」（識別子: momo）の学んだ知識「Ferns」（growth_fern、sha256: ${'e'.repeat(64)}）から、スキルの案を作って全部見せて`);
+  // The entry is named by its ID and hash, never by its title: a title is stored text, and a press sends at once.
+  assert.equal(p.$('message').value, `Kairomone「Momo」（識別子: momo）の学んだ知識（growth_fern、sha256: ${'e'.repeat(64)}）から、スキルの案を作って全部見せて`);
+  await sleep(10);
+  assert.equal(messages(p)[0].body.text, `[Kairomone: momo]\n${p.$('message').value}`, 'the press sends the request at once (U3)');
+  // While that request is on its way, a press on another button neither sends nor changes the box.
+  p.doc.querySelectorAll('button.place')[0].fire('click');
+  assert.match(p.$('message').value, /スキルの案を作って全部見せて$/);
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
   p.doc.querySelectorAll('button.place')[0].fire('click');
   assert.equal(p.$('message').value, `Kairomone「Momo」（識別子: momo）のスキルの案 ${'5'.repeat(64)}（中身の sha256: ${'6'.repeat(64)}）を全部見せて`);
+  await sleep(10);
+  assert.equal(messages(p)[1].body.text, `[Kairomone: momo]\n${p.$('message').value}`);
+  messages(p)[1].resolve({ accepted: true }, 202);
+  await sleep(10);
   await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nおはよう' }, { kind: 'assistant_text', text: 'おはよう！' });
   const replies = p.$('log').children.filter((li) => li.className === 'msg assistant');
   assert.equal(replies.length, 1);
@@ -700,6 +769,10 @@ async function opened(answerWith, options = {}) {
                { kind: 'assistant_text', text: 'こんにちは' },
                { kind: 'tool_use', tool_use_id: 'a3', name: 'Read', input: { file_path: '/x' } });
   assert.equal(works().length, 2, 'a reply between tool uses starts a new group');
+  // No assistant text is ever moved out of the log (design 2026-11-30 U2): what the companion says between tool calls
+  // can be a draft, a page or a notice the owner must see, and the page cannot tell which.
+  assert.deepEqual(p.$('log').children.filter((n) => n.className === 'msg assistant').map((li) => li.querySelectorAll('p.body')[0].textContent), ['こんにちは'],
+                   'the reply stands in the log, between the two groups');
   await p.emit({ kind: 'permission_request', request_id: 'r9', tool_name: 'Read', tool_use_id: 'a3', input: { file_path: '/x' }, exact: true });
   assert.equal(p.$('thinking-text').textContent, 'あなたの確認を待っています（下の「確認待ち」）');
   assert.deepEqual(flags(works()[1]), ['確認待ち 1']);
@@ -1260,7 +1333,9 @@ async function refreshTo(p, payload) {
 }
 
 // The hero: why the egg is shown, what waits, whether a run is live, and the stage.
-const answerButtons = (p) => p.doc.querySelectorAll('button.jump').filter((b) => b.getAttribute('data-jump') === 'wait' && b.id !== 'wait-note');
+// The header row's 案 button: not the hero's line (#wait-note), nor the button of the row of what can be done now
+// (#q-wait, design 2026-11-30 §7), which says the same count in its own words.
+const answerButtons = (p) => p.doc.querySelectorAll('button.jump').filter((b) => b.getAttribute('data-jump') === 'wait' && b.id !== 'wait-note' && b.id !== 'q-wait');
 const answerText = (p) => {
   const found = answerButtons(p);
   assert.equal(found.length, 1, 'one 案 jump button');
@@ -2325,10 +2400,13 @@ const CE = (() => {
 const CTL = {
   ASKING: '「確認あり」になったと Claude Code が報告するまで、会話は送れません。',
   AUTO: '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。', // "R13's auto sentence": console.html, reasonText
+  // Design 2026-11-30 §5: the console's own request for auto has no time limit, so its sentence names the way out.
+  AUTO_CONSOLE: '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。長く続くときは、コンソールを止めて、--ask を付けて起動し直してください。',
   NEXT: 'コンソールからの次の知らせを待っています。',
   REST_BARE: 'モードが確かめられるまで、会話は送れません。',
   RECHOOSE: 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。',
-  ONLY_AUTO: 'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。',
+  // Design 2026-11-30 §5: a restart continues in the asking mode only with --ask.
+  ONLY_AUTO: 'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて、--ask を付けて起動し直してください。',
   // "R13's sentence for a switch that cannot be pressed": console.html, reasonText
   RESTART: 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。',
   STOPPED: 'コンソールは停止しています。',
@@ -2340,6 +2418,8 @@ const CTL = {
   NO_SESSION: 'この画面の接続は無効です。',
   NOTE_ACCEPTED: '切り替えを受け付けました。表示は Claude Code の報告で変わります。',
   NOTE_CONSOLE: 'コンソールが「確認あり」への切り替えを頼んでいます。',
+  // Design 2026-11-30 §5: the console's first request is for auto unless it was started with --ask; the note names its target.
+  NOTE_CONSOLE_AUTO: 'コンソールが「確認なし（auto）」への切り替えを頼んでいます。',
   // "today's 「…への切り替えを送っています…」" and "today's sentences" for a refused, unknown or unanswered press: console.html, requestMode
   NOTE_SENDING: { auto: '確認なし（auto）への切り替えを送っています…', ask: '確認ありへの切り替えを送っています…' },
   NOTE_PENDING_409: '切り替えられませんでした。前の切り替えの返事を待っています。返事が来てから、もう一度切り替えてください。（mode_change_pending）',
@@ -2561,8 +2641,10 @@ await collected('R12, adjusted for the control-state design: after a request clo
 // (after it the box and the switch are closed) and refused before or after the exit's events arrive. The console's own
 // stop keeps its own word: a refusal that says stopped reads 「コンソールは停止しています。」.
 {
-  const EXITED_SAYS = 'Claude Code は終了しています。';
-  const STOPPED_SAYS = 'コンソールは停止しています。';
+  // The words without their full stop: set inside brackets a sentence ends once, after the bracket (design
+  // 2026-11-30 §8), so the same words are found, and ruled out, in both forms.
+  const EXITED_SAYS = 'Claude Code は終了しています';
+  const STOPPED_SAYS = 'コンソールは停止しています';
   for (const [when, exitFirst] of [['refused before the page saw the exit', false], ['refused after the exit\'s events arrived', true]]) {
     const p = await opened();
     p.$('message').value = 'こんにちは';
@@ -3020,13 +3102,14 @@ function ctlExpected(events, call = null, known = {}) {
   if (stopSaid) reason = exited ? CTL.EXITED : CTL.STOPPED;
   else if (exited) reason = CTL.EXITED;
   else if (capped) reason = CTL.MEMORY_CAP;
-  else if (pending) reason = pending.target === 'auto' ? CTL.AUTO : CTL.ASKING;
+  else if (pending) reason = pending.target !== 'auto' ? CTL.ASKING : pending.by === 'console' ? CTL.AUTO_CONSOLE : CTL.AUTO;
   else if (!accepting) reason = CTL.CONNECTING;
   else if (accepting.value === true) reason = '';
   else if (accepting.reason === 'turn_in_progress') reason = CTL.TURN;
   else if (accepting.reason !== 'mode_unconfirmed') throw new Error(`fixture: no sentence written here for accepting ${accepting.reason}`);
   else if (lastClose && lastClose.outcome === 'confirmed') reason = CTL.NEXT;
-  else if (!anyRequest) reason = CTL.ASKING;
+  // No request read yet: the page does not know which mode the console asks for first, and names none (2026-11-30 §5).
+  else if (!anyRequest) reason = CTL.REST_BARE;
   else reason = unsettled ? CTL.REST_BARE : word === null ? CTL.RESTART : word === 'default' ? CTL.ONLY_AUTO : CTL.RECHOOSE;
   want.reason = [reason, reason === ''];
   // "The send is off": held here to the Send button, the memo's word; the message box beside it is asserted only
@@ -3035,7 +3118,7 @@ function ctlExpected(events, call = null, known = {}) {
   want.sendOff = !open_;
   let note = '';
   if (stopSaid) note = '';
-  else if (pending) note = pending.by === 'owner' ? CTL.NOTE_ACCEPTED : CTL.NOTE_CONSOLE;
+  else if (pending) note = pending.by === 'owner' ? CTL.NOTE_ACCEPTED : pending.target === 'auto' ? CTL.NOTE_CONSOLE_AUTO : CTL.NOTE_CONSOLE;
   else if (call && call.state === 'flight') note = CTL.NOTE_SENDING[call.target];
   else if (accepted) note = CTL.NOTE_ACCEPTED;
   else if (call && call.state === 'said' && !events.slice(call.since).some((e) => MODE_EVENTS.includes(e.kind))) note = call.text;
@@ -3223,9 +3306,17 @@ await collected('control state, Sentences: for each named state (no request read
   };
   const p = await ctlPage();
   await p.emit(CE.started(), CE.accepting('mode_unconfirmed'));
-  says(p, 'no mode_request read yet (a poll that ends inside start!)', CTL.ASKING, '', { sendOff: true, switchOff: true });
+  says(p, 'no mode_request read yet (a poll that ends inside start!)', CTL.REST_BARE, '', { sendOff: true, switchOff: true });
   await p.emit(CE.request('km-mode-1', 'default', 'console'));
   says(p, 'pending by the console', CTL.ASKING, CTL.NOTE_CONSOLE, { sendOff: true, switchOff: true });
+  // The default start (2026-11-30 U5): the console's first request is for auto, and both sentences name that target.
+  {
+    const a = await ctlPage();
+    await a.emit(CE.started(), CE.accepting('mode_unconfirmed'), CE.request('km-mode-1', 'auto', 'console'));
+    says(a, 'pending `auto` by the console', CTL.AUTO_CONSOLE, CTL.NOTE_CONSOLE_AUTO, { sendOff: true, switchOff: true, switchOn: false });
+    await a.emit(...CE.confirmed('km-mode-1', 'auto', 'console'));
+    says(a, 'the console\'s request for auto confirmed', '', '', { sendOff: false, switchOff: false, switchOn: true });
+  }
   await p.emit(...CE.confirmed('km-mode-1', 'default', 'console'));
   says(p, 'the first request confirmed', '', '', { sendOff: false, switchOff: false, switchOn: false });
   // The owner's requests are opened here by events alone, as another tab of the same console would open them: nothing
@@ -3322,9 +3413,10 @@ await collected('control state, Sentences: two requests for the same target are 
 });
 
 await collected('control state, Sentences: the interrupt\'s 202 says 「中断を受け付けました。」, and each of its three refusals says the interrupt\'s own words', async () => {
-  const REFUSALS = [['stopped', '中断できませんでした（コンソールは停止しています。）。'],
-                    ['child_exited', '中断できませんでした（Claude Code は終了しています。）。'],
-                    ['not_started', '中断できませんでした（Claude Code がまだ始まっていません。）。']];
+  // A sentence set inside brackets ends once (design 2026-11-30 §8): no 「。）。」.
+  const REFUSALS = [['stopped', '中断できませんでした（コンソールは停止しています）。'],
+                    ['child_exited', '中断できませんでした（Claude Code は終了しています）。'],
+                    ['not_started', '中断できませんでした（Claude Code がまだ始まっていません）。']];
   const interruptTo = async (p, status, data) => {
     p.$('interrupt').fire('click');
     await sleep(10);
@@ -4334,6 +4426,487 @@ await collected('control state, own call (C8 of the provisional changes, 2026-11
     await sleep(5);
     process.off('unhandledRejection', keep);
   }
+});
+
+// ---------------------------------------------------------------------------
+// The owner page after the owner's first trial (design log/kairomone_owner_page_20261130/
+// owner_page_usual_view_design_v0.4_20261130.md, U1-U5, §4, §6, §7). How a browser lays the two views out is checked in
+// test_console_browser.mjs; what the style sheet says of them is read in test_kairomone_owner_page_views.rb.
+const VIEW_KEY = 'kairomone-console-view';
+const logLines = (p) => p.$('log').children.map((li) => `${li.className} :: ${li.textContent}`);
+const jumpTo = (p, key) => p.doc.querySelectorAll('button.jump').find((b) => b.getAttribute('data-jump') === key && b.id !== 'wait-note' && !/^q-/.test(b.id));
+const NOBODY = { data_dir: '/fixture', kairomones: [], shown: null, kinds: [{ kind: 'animal', label: '動物', traits: ['curious'] }],
+                 status: { schema_version: 1, initialized: false } };
+const idle = (extra = {}) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+  status: { ...fixture('momo').status, autonomy: { live: false, used_cycles: 0, max_cycles: null, remaining_cycles: null, policy: { declared: false } } }, ...extra });
+
+await collected('U4: the usual view is a layout of the same page: it is the default, one press shows the detailed view and one more the usual one, the choice is kept under one key of the tab, and a press sends nothing', async () => {
+  const p = await booted(undefined, { storage: {} });
+  const toggle = p.$('view-toggle');
+  assert.deepEqual([p.$('view').className, toggle.textContent, toggle.getAttribute('aria-pressed')], ['view usual', 'くわしい表示', 'false'], 'the usual view first');
+  const before = [p.requests.length, p.polls.length];
+  p.storage.calls.length = 0;
+  toggle.fire('click');
+  assert.deepEqual([p.$('view').className, toggle.textContent, toggle.getAttribute('aria-pressed')], ['view', 'ふだんの表示', 'true'], 'the detailed view');
+  assert.deepEqual(p.storage.calls, [['set', VIEW_KEY, 'full']], 'the choice is kept under one key');
+  toggle.fire('click');
+  assert.deepEqual([p.$('view').className, toggle.textContent], ['view usual', 'くわしい表示'], 'and back');
+  assert.deepEqual(p.storage.calls, [['set', VIEW_KEY, 'full'], ['remove', VIEW_KEY]], 'the usual view keeps nothing');
+  await sleep(20);
+  assert.deepEqual([p.requests.length, p.polls.length], before, 'switching the view sends nothing and reads nothing');
+  // A reload of the tab reads the choice strictly: only the one word is the detailed view.
+  const kept = await booted(undefined, { reload: true, storage: { [VIEW_KEY]: 'full' } });
+  assert.equal(kept.$('view').className, 'view', 'a reload keeps the detailed view');
+  const other = await booted(undefined, { reload: true, storage: { [VIEW_KEY]: 'detail' } });
+  assert.equal(other.$('view').className, 'view usual', 'any other value is the usual view');
+  // A fresh address keeps the view (unlike a look, it says nothing about an individual).
+  const fresh = await booted(undefined, { storage: { [VIEW_KEY]: 'full' } });
+  assert.equal(fresh.$('view').className, 'view', 'a fresh address keeps the view of the tab');
+});
+
+await collected('U4: the same events build the same log in both views, a reply said between tool calls and a reload\'s replay included', async () => {
+  const K = 'mcp__kairos-chain__';
+  const events = [
+    { kind: 'child_started', session_id: 'session-fixture', resumed: true },
+    { kind: 'mode_request', request: 'km-mode-1', target: 'auto', by: 'console' }, { kind: 'mode', word: 'auto', asking: false, source: 'echo' },
+    { kind: 'mode_request_closed', request: 'km-mode-1', target: 'auto', by: 'console', outcome: 'confirmed' }, { kind: 'accepting', value: true, reason: null },
+    { kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\n2回学習して' },
+    { kind: 'assistant_text', text: 'Starting the run.' },
+    { kind: 'tool_use', tool_use_id: 'a1', name: K + 'kairomone_growth', input: { command: 'run_start' } },
+    { kind: 'tool_result', tool_use_id: 'a1', decision: 'allow', decision_source: 'config', content: '{ "success": true }' },
+    { kind: 'assistant_text', text: '1回目が済みました。' },
+    { kind: 'tool_use', tool_use_id: 'a2', name: 'Bash', input: { command: 'date' } },
+    { kind: 'tool_result', tool_use_id: 'a2', decision: 'allow', decision_source: 'config', is_error: true, content: 'no' },
+    { kind: 'notice', text: 'Claude Code (stderr): something' },
+    { kind: 'assistant_text', text: '2回とも終わりました。' }, { kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true, reason: null }
+  ];
+  const pages = [];
+  for (const storage of [{}, { [VIEW_KEY]: 'full' }]) {
+    const p = await booted(undefined, { storage });
+    await p.emit(...events);
+    pages.push(p);
+  }
+  const [usual, full] = pages;
+  assert.deepEqual([usual.$('view').className, full.$('view').className], ['view usual', 'view'], 'fixture: one page in each view');
+  assert.deepEqual(logLines(usual), logLines(full), 'the two views hold the same log');
+  const shape = usual.$('log').children.map((li) => li.className);
+  assert.deepEqual(shape, ['line keep', 'line not-asking', 'msg owner', 'msg assistant', 'work', 'msg assistant', 'work', 'notice', 'msg assistant', 'turn-end'],
+                   'the resumed line is kept in the usual view by its class, the mode line and the plain turn end are machinery, and every reply stands in the log');
+  // No assistant text is ever inside a work group (U2): a group holds tool cards only.
+  for (const work of usual.$('log').children.filter((li) => li.className === 'work')) {
+    assert.deepEqual(work.querySelectorAll('ol.work-list')[0].children.map((li) => li.className), ['tool'], 'a work group holds tool cards and nothing else');
+  }
+  assert.deepEqual(usual.$('log').children[6].querySelectorAll('span.work-flag').map((n) => n.textContent), ['要確認 1'], 'and a group says on its closed line that a call needs a look');
+  // Switching the view rebuilds nothing.
+  const before = logLines(usual);
+  usual.$('view-toggle').fire('click');
+  assert.deepEqual(logLines(usual), before, 'a switch of the view leaves the log as it was');
+});
+
+await collected('U2: no assistant text is ever folded: words before, between and after tool calls all stand in the log as replies, in a live page and in a replay', async () => {
+  const replies = (p) => p.$('log').children.filter((n) => n.className === 'msg assistant').map((li) => li.querySelectorAll('p.body')[0].textContent);
+  const inGroups = (p) => p.$('log').children.filter((n) => n.className === 'work').flatMap((w) => w.all()).filter((n) => /\bmsg\b/.test(n.className)).length;
+  const tool = (id) => ({ kind: 'tool_use', tool_use_id: id, name: 'Bash', input: { command: 'date' } });
+  const events = [{ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\n書き出したい' },
+                  { kind: 'assistant_text', text: '1 ページ目です。…' }, tool('a1'),
+                  { kind: 'tool_result', tool_use_id: 'a1', decision: 'allow', decision_source: 'config', content: 'ok' },
+                  { kind: 'assistant_text', text: '2 ページ目です。…' }, tool('a2'),
+                  { kind: 'permission_request', request_id: 'r1', tool_name: 'Bash', tool_use_id: 'a2', input: { command: 'date' }, exact: true },
+                  { kind: 'permission_answered', request_id: 'r1', decision: 'allow', by: 'owner' },
+                  { kind: 'tool_result', tool_use_id: 'a2', decision: 'allow', decision_source: 'user_temporary', decided_by_page: true, content: 'ok' },
+                  { kind: 'assistant_text', text: '書き出してよいですか' }, { kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true, reason: null }];
+  const live = await opened();
+  for (const event of events) await live.emit(event);
+  assert.deepEqual(replies(live), ['1 ページ目です。…', '2 ページ目です。…', '書き出してよいですか'], 'every text the companion said stands in the log');
+  assert.equal(inGroups(live), 0, 'and none is inside a work group');
+  const replayed = await opened();
+  await replayed.emit(...events);
+  assert.deepEqual(logLines(replayed), logLines(live), 'read one by one or in one poll, the log is the same');
+  // A turn that ends on a tool use, and one cut by the child's exit: what was said stays where it was said.
+  const cut = await opened();
+  await cut.emit(events[0], events[1], { kind: 'assistant_text', text: '調べるね' }, tool('b1'), { kind: 'child_exited', status: 1 });
+  assert.deepEqual([replies(cut), inGroups(cut)], [['調べるね'], 0]);
+});
+
+await collected('U2: what the usual view lays out of the log is marked where the line is made: a turn that did not end as a success, whatever is_error says, a turn marked as an error, and the child\'s clean exit; a plain turn end is not marked', async () => {
+  const p = await opened(idle());
+  const turn = async (end) => {
+    await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nやあ' },
+                 { kind: 'assistant_text', text: 'やあ' }, { kind: 'turn_end', ...end }, { kind: 'accepting', value: true, reason: null });
+    return p.$('log').children.slice(-1)[0];
+  };
+  assert.equal((await turn({ subtype: 'success' })).className, 'turn-end', 'a plain turn end carries no mark: the usual view does not lay it out');
+  const cut = await turn({ subtype: 'error_max_turns', is_error: false });
+  assert.equal(cut.className, 'turn-end keep', 'a turn cut at a limit is kept in the usual view although Claude Code did not mark it as an error');
+  assert.match(cut.textContent, /error_max_turns/, 'and the line says how it ended');
+  assert.equal((await turn({ subtype: 'error_during_execution', is_error: true })).className, 'turn-end bad', 'a turn marked as an error');
+  assert.equal((await turn({ subtype: 'success', is_error: true })).className, 'turn-end bad', 'the error mark alone is enough');
+  await p.emit({ kind: 'child_exited', status: 0 });
+  assert.equal(p.$('log').children.slice(-1)[0].className, 'line keep', 'the child\'s clean exit is a line the usual view lays out');
+});
+
+await collected('U3: a press sends its own text at once and never the owner\'s words: with the owner\'s text in the box it places and says so, a blank box counts as empty, and a press while nothing can be sent sends nothing', async () => {
+  const HELD = '入力欄に書きかけの文があるので、送らずに置きました。確かめてから「送信」を押してください。';
+  const STATUS = 'Kairomone「Momo」（識別子: momo）のいまの状態を教えて';
+  const p = await opened(idle());
+  p.$('message').value = '書きかけ';
+  quick(p, 'status').fire('click');
+  await sleep(10);
+  assert.deepEqual([messages(p).length, p.$('message').value, p.$('send-msg').textContent, p.$('send-msg').hidden], [0, `書きかけ\n${STATUS}`, HELD, false],
+                   'the owner\'s words are in the box: the text is placed after them, nothing is sent, and the page says so');
+  assert.equal(p.doc.activeElement, p.$('message'), 'and the box is given to the owner');
+  // A second press finds the owner's words in front of the text the first one placed: they are still the owner's,
+  // so the placed text is replaced and still nothing is sent.
+  const RECENT = 'Kairomone「Momo」（識別子: momo）が最近覚えたことを見せて';
+  quick(p, 'recent').fire('click');
+  await sleep(10);
+  assert.deepEqual([messages(p).length, p.$('message').value], [0, `書きかけ\n${RECENT}`],
+                   'a second press replaces the placed text, keeps the owner\'s words and sends nothing');
+  // The owner then sends the box as it stands, their own press.
+  p.$('send').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[0].body.text, `[Kairomone: momo]\n書きかけ\n${RECENT}`);
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.deepEqual([p.$('message').value, p.$('send-msg').hidden], ['', true], 'the sent box is empty and the sentence is gone');
+  // Blank space is not the owner's words.
+  p.$('message').value = '  \n ';
+  p.doc.activeElement = null;
+  quick(p, 'recent').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[1].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）が最近覚えたことを見せて', 'a blank box sends the button\'s text alone');
+  assert.equal(p.doc.activeElement, null, 'a press that sends does not take the focus (a phone\'s keyboard stays down)');
+  // A refused send leaves the text in the box as a placed text: the next press replaces it and sends.
+  messages(p)[1].resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409);
+  await sleep(10);
+  assert.match(p.$('send-msg').textContent, /^送れませんでした: /);
+  assert.match(p.$('message').value, /最近覚えたことを見せて$/, 'the refused text stays in the box');
+  quick(p, 'status').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[2].body.text, `[Kairomone: momo]\n${STATUS}`, 'a placed text the owner left is replaced, not sent along');
+  // A text that was sent is no longer a placed one: the same words in the box afterwards are the owner's own (put
+  // back to change them, say), and a press keeps them and sends nothing.
+  messages(p)[2].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.equal(p.$('message').value, '', 'fixture: the sent box is empty');
+  p.$('message').value = STATUS;
+  quick(p, 'recent').fire('click');
+  await sleep(10);
+  assert.deepEqual([messages(p).length, p.$('message').value, p.$('send-msg').textContent], [3, `${STATUS}\n${RECENT}`, HELD],
+                   'the words of a request already sent, written by the owner afterwards, are the owner\'s: the press places after them and sends nothing');
+  // Every text a button sends names the individual shown and none of them accepts, chooses or consents (the PLACE table's
+  // own rule is pinned in test_kairomone_09_console.rb; here, what actually left the page).
+  for (const sent of messages(p)) assert.match(sent.body.text, /^\[Kairomone: momo\]\n/);
+  // While nothing can be sent (no accepting read), a press sends nothing.
+  const closed = await booted(idle());
+  quick(closed, 'status').fire('click');
+  closed.$('learn-start').fire('click');
+  await sleep(10);
+  assert.equal(messages(closed).length, 0, 'a press on a page that takes no message sends nothing');
+});
+
+await collected('U3: cutting and pasting back a refused request makes it an owner draft', async () => {
+  const p = await opened(idle());
+  const box = p.$('message');
+  quick(p, 'status').fire('click');
+  const draft = box.value;
+  assert.equal(messages(p)[0].body.text, `[Kairomone: momo]\n${draft}`);
+  messages(p)[0].resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409);
+  await sleep(10);
+  assert.equal(box.value, draft);
+  assert.equal(box.disabled, false);
+  box.value = '';
+  box.fire('input');
+  box.value = draft;
+  box.fire('input');
+  assert.equal(p.$('learn-start').disabled, false);
+  p.$('learn-start').fire('click');
+  assert.equal(messages(p).length, 1, 'the press must not POST a learning request');
+  assert.equal(box.value, `${draft}\nKairomone「Momo」（識別子: momo）、3回学習して`);
+  assert.equal(p.$('send-msg').textContent, '入力欄に書きかけの文があるので、送らずに置きました。確かめてから「送信」を押してください。');
+  assert.equal(p.$('send-msg').hidden, false);
+});
+
+// The stand-in has no window: a node has a place only where a case gives it one (stand), and without one the page
+// reads no place at all, so no other case of this file is held by this rule. The page asks for the places of its
+// request buttons: the row's own and each card's (askers), the same controls refreshControls turns on and off.
+await collected('U3: a press counts on a request button that stood still: when the page has moved one, whatever moved it (a status answer, an event, the batch that ends a turn) and whichever it is (the row\'s own or a card\'s), none of them can be pressed for the whole of ARM_MS, and a press that comes all the same sends and places nothing; they are on again once that time has passed; a change that moved none holds nothing; the owner\'s own scroll holds nothing; the owner\'s own Send is not held', async () => {
+  const waitingNone = (due) => idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due, waiting: [] }, proposals: [] } });
+  const p = await opened(waitingNone(false), { observer: true });
+  assert.deepEqual({ ...p.watch.observed }, { childList: true, subtree: true, attributes: true, characterData: true }, 'the page watches every kind of change to its document');
+  assert.deepEqual(Object.keys(p.watch.listeners).sort(), ['hashchange', 'resize', 'scroll'], 'on the window it listens for the owner\'s own scroll and resize (an image\'s load never arrives there)');
+  assert.deepEqual(Object.fromEntries(Object.entries(p.docListeners).map(([type, list]) => [type, list.map((l) => l.capture)])), { load: [true], error: [true] },
+                   'and on the document, capturing, for an image that has loaded or failed to');
+  // A window for the stand-in. A place is a function of what the page shows, never of what caused it: the state
+  // request and the drawing request stand in the row; the learn card's start button stands under the row and under
+  // the log, one line lower while the drawing request is shown and 10 px lower for each line of the log.
+  const scrolled = { y: 0 };
+  const stand = (node, left, top) => {
+    node.getBoundingClientRect = () => (node.hidden ? { left: 0, top: 0, width: 0, height: 0 } : { left, top: top() - scrolled.y, width: 120, height: 44 });
+  };
+  stand(quick(p, 'status'), 10, () => 100);
+  stand(quick(p, 'draw'), 10, () => 150);
+  stand(p.$('learn-start'), 10, () => 300 + (quick(p, 'draw').hidden ? 0 : 50) + 10 * p.$('log').children.length);
+  const sent = () => messages(p).length;
+  const off = () => [quick(p, 'status').disabled, p.$('learn-start').disabled];
+  // The first reading finds the buttons where nothing was read before: that is a move too.
+  p.changed();
+  assert.deepEqual(off(), [true, true], 'the page\'s first drawing holds the buttons it laid out');
+  await sleep(450);
+  assert.deepEqual(off(), [false, false], 'and they are on once ARM_MS has passed');
+  // (1) A change that moves no request button holds nothing.
+  await refreshTo(p, waitingNone(false));
+  p.changed();
+  assert.deepEqual(off(), [false, false], 'no request button moved: none is held');
+  quick(p, 'status').fire('click');
+  await sleep(10);
+  assert.equal(sent(), 1, 'and the press sends at once');
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  // (2) A status answer that shows the drawing request: a button of the row appeared, and a card's button moved.
+  await refreshTo(p, waitingNone(true));
+  assert.equal(quick(p, 'draw').hidden, false, 'fixture: the drawing request appeared');
+  p.changed();
+  assert.deepEqual(off(), [true, true], 'the request buttons are off while one has just moved');
+  for (const button of [quick(p, 'draw'), p.$('learn-start'), quick(p, 'status')]) {
+    button.fire('click');
+    await sleep(5);
+    assert.deepEqual([sent(), p.$('message').value], [1, ''], 'a press that comes all the same sends nothing and places nothing');
+  }
+  // The owner's own message is not held: Send sends the box as the owner wrote it.
+  p.$('message').value = '見えていますか';
+  p.$('send').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[1].body.text, '[Kairomone: momo]\n見えていますか', 'what the owner typed and sent is theirs: it is not held');
+  messages(p)[1].resolve({ accepted: true }, 202);
+  // The hold is the whole of ARM_MS: 250 ms after the move, where a press aimed before it would land, it still stands.
+  await sleep(250);
+  p.changed();
+  assert.deepEqual(off(), [true, true], 'still off about 280 ms after the move');
+  p.$('learn-start').fire('click');
+  await sleep(5);
+  assert.equal(sent(), 2, 'and a press then still sends nothing');
+  await sleep(200);
+  assert.deepEqual(off(), [false, false], 'on again once ARM_MS has passed, with no event needed: the page\'s own timer turns them on');
+  quick(p, 'draw').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[2].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）のいまの姿の絵の案を描いて見せて', 'and the press sends');
+  messages(p)[2].resolve({ accepted: true }, 202);
+  await sleep(10);
+  // (3) Only a card's button moves, by an event: a notice adds a line to the log, and no button of the row moves.
+  await p.emit({ kind: 'notice', text: 'Claude Code (stderr): something' });
+  p.changed();
+  assert.deepEqual(off(), [true, true], 'a card\'s button alone moved, by an event: every request button is held');
+  await sleep(450);
+  assert.deepEqual(off(), [false, false]);
+  // (4) The batch that ends a turn turns the buttons on and moves them in one step: they stay off for ARM_MS.
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nやあ' });
+  p.changed();
+  await sleep(450);
+  assert.deepEqual([p.$('message').disabled, off()], [true, [true, true]], 'fixture: a turn is under way, and nothing can be sent');
+  await p.emit({ kind: 'assistant_text', text: 'やあ' }, { kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true, reason: null });
+  p.changed();
+  assert.deepEqual([p.$('message').disabled, off()], [false, [true, true]], 'the turn ended and the box is open, and the request buttons the batch moved stay off');
+  p.$('learn-start').fire('click');
+  await sleep(5);
+  assert.equal(sent(), 3, 'a press at the turn\'s end sends nothing');
+  await sleep(450);
+  assert.deepEqual(off(), [false, false]);
+  // (5) The owner's own scroll moves every button in the window: the page's scroll listener takes the reading
+  // anew, and the next change of the page finds nothing moved.
+  scrolled.y = 240;
+  p.windowFire('scroll');
+  p.changed();
+  assert.deepEqual(off(), [false, false], 'the owner\'s own scroll holds nothing');
+  // The same for a window resized (here the same places read after a resize event).
+  scrolled.y = 0;
+  p.windowFire('resize');
+  p.changed();
+  assert.deepEqual(off(), [false, false], 'nor does the owner\'s own resize');
+  // An image that finished loading is a change too, and the only sign of it is the image's own event: here it finds
+  // the start button lower, as a taller drawing would put it. The window's own load event is not that sign.
+  stand(p.$('learn-start'), 10, () => 2000);
+  p.windowFire('load');
+  assert.deepEqual(off(), [false, false], 'fixture: nothing on the window stands for an image');
+  p.elementEvent('load');
+  assert.deepEqual(off(), [true, true], 'an image that has loaded and moved a request button holds them');
+  await sleep(450);
+  assert.deepEqual(off(), [false, false]);
+  // So is an image that failed to load: what stands in its place has another size.
+  stand(p.$('learn-start'), 10, () => 2100);
+  p.elementEvent('error');
+  assert.deepEqual(off(), [true, true], 'and so does one that failed to load');
+  await sleep(450);
+  // (6) The same place asking for another item is a move as well. The wait card is drawn anew with every status
+  // answer: with one drawing waiting its button stands at one place, and when another drawing has taken that
+  // place the button there asks for the other one, though nothing moved in the window.
+  const drawing = (n) => ({ proposal: n.repeat(64), sha256: n.repeat(64), level: 1, data_uri: MOMO_ART });
+  const waitingOne = (n) => idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [drawing(n)] }, proposals: [] } });
+  const first = () => p.doc.querySelectorAll('button.place')[0];
+  // The status read the turn's end asked for is still on its way, and the refresh button starts no second one
+  // beside it: the answer goes to the read under way, else to the one the press starts.
+  const answer = async (payload) => {
+    const before = statusRequests(p).length;
+    p.$('status-refresh').fire('click');
+    await sleep(20);
+    (statusRequests(p)[before] || statusRequests(p)[before - 1]).resolve(payload);
+    await sleep(20);
+  };
+  await answer(waitingOne('a'));
+  stand(first(), 10, () => 500);
+  p.changed();
+  assert.deepEqual([off(), first().disabled], [[true, true], true], 'a button of the wait card appeared: every request button is held');
+  await sleep(450);
+  assert.deepEqual([off(), first().disabled], [[false, false], false]);
+  await answer(waitingOne('a'));
+  stand(first(), 10, () => 500);
+  p.changed();
+  assert.deepEqual([off(), first().disabled], [[false, false], false], 'the list drawn anew with the same item at the same place holds nothing');
+  await answer(waitingOne('b'));
+  stand(first(), 10, () => 500);
+  p.changed();
+  assert.deepEqual([off(), first().disabled], [[true, true], true], 'the same place now asks for another item: every request button is held');
+  const before = sent();
+  first().fire('click');
+  await sleep(5);
+  assert.deepEqual([sent(), p.$('message').value], [before, ''], 'and a press there sends nothing and places nothing');
+  await sleep(450);
+  first().fire('click');
+  await sleep(10);
+  assert.match(messages(p)[before].body.text, new RegExp(`案 ${'b'.repeat(64)}`), 'once the hold has passed the press asks for the item that stands there now');
+  // (7) A history answer draws the album, and a card's button under it moves: here the button that clears the lean
+  // stands 80 px lower for each line of the album. The answer is the one the page asked for when it loaded; the
+  // drawing is the page's own, made when the answer arrives, and it is followed like any other.
+  messages(p)[before].resolve({ accepted: true }, 202);
+  await sleep(10);
+  stand(p.$('lean-clear'), 10, () => 3000 + 80 * p.$('history-list').children.length);
+  p.changed();
+  await sleep(450);
+  assert.deepEqual(off(), [false, false], 'fixture: the button that clears the lean has a place, and the hold of its first sight has passed');
+  const album = p.$('history-list').children.length;
+  historyRequests(p)[0].resolve(drawings('momo'));
+  await sleep(20);
+  assert.notEqual(p.$('history-list').children.length, album, 'fixture: the album took its drawings');
+  p.changed();
+  assert.deepEqual(off(), [true, true], 'a history answer moved a card\'s button: every request button is held');
+});
+
+await collected('§7: the row of what can be done now shows a button only for a fact that was read, each button keeps its place and none of them stops a run; the usual view lays out the create card only while nobody is listed, the wait card unless nothing waits and the record card unless all of it is known to be fine', async () => {
+  const ROW = ['q-create', 'q-learn', 'q-wait', 'q-status', 'q-recent', 'q-backup', 'q-draw'];
+  const row = (p) => ROW.filter((id) => !p.$(id).hidden);
+  // The markup holds two rows: the buttons that move the page, and the requests a press sends, the one shown by a
+  // fact last. A button that sends never stands where one that moves stood, and none of them stops a run.
+  const rowOf = (cls) => walkMarkup(MARKUP).find((n) => (n.attrs.class || '') === cls).children.filter((c) => c.tag === 'button');
+  assert.deepEqual(rowOf('quick go').map((c) => [c.attrs.id, c.attrs['data-jump'], c.attrs['data-place']]),
+                   [['q-create', 'create', undefined], ['q-learn', 'learn', undefined], ['q-wait', 'wait', undefined]], 'the row of buttons that move the page');
+  assert.deepEqual(rowOf('quick').map((c) => [c.attrs.id, c.attrs['data-place'], c.attrs['data-jump']]),
+                   [['q-status', 'status', undefined], ['q-recent', 'recent', undefined], ['q-backup', 'backup', undefined], ['q-draw', 'draw', undefined]],
+                   'the row of requests, the one shown by a fact last: stopping a run is not among them');
+  // Before the first status answer nothing is known, and nothing is offered; the two cards wait for a fact.
+  const first = page({ graft: ['sec-wait', 'sec-record'] });
+  await sleep(20);
+  assert.deepEqual([row(first), first.$('sec-wait').className, first.$('sec-record').className], [[], 'card panel', 'card'],
+                   'nothing is offered before the first status answer, and nothing is known: the markup lays both cards out until a fact says that nothing waits or that all is fine');
+  // Nobody listed, read as a list: the one thing to do is to make the first.
+  const none = await booted(NOBODY);
+  assert.deepEqual([row(none), none.$('sec-create').className], [['q-create'], 'card panel'], 'nobody listed: the create button, and the create card laid out in the usual view');
+  none.$('q-create').fire('click');
+  assert.deepEqual([none.$('create-fold').open, none.$('view').className], [true, 'view usual'], 'the press opens the create card where it is laid out');
+  // An empty listing beside an error was not read: nothing is offered.
+  const unread = await booted({ ...NOBODY, error: 'host unreadable' });
+  assert.deepEqual([row(unread), unread.$('sec-create').className], [[], 'card panel full-only'], 'a listing that was not read offers nothing');
+  // One shown, no run, nothing waiting, no drawing due, the record fine.
+  const p = await opened(idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: [] } }));
+  assert.deepEqual([row(p), p.$('sec-create').className, p.$('sec-wait').className, p.$('sec-record').className],
+                   [['q-learn', 'q-status', 'q-recent', 'q-backup'], 'card panel full-only', 'card panel none', 'card fine'],
+                   'idle: learn, state, recent; the wait card and the record card are not laid out in the usual view while nothing waits and all is fine');
+  assert.equal(p.$('st-brief').textContent, 'Lv 7・まだ職業はない', 'the usual view\'s one line of level and profession');
+  // A drawing due and none waiting; then one waiting. The three first buttons never move.
+  await refreshTo(p, idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: true, waiting: [] }, proposals: [] } }));
+  assert.deepEqual(row(p), ['q-learn', 'q-status', 'q-recent', 'q-backup', 'q-draw'], 'a drawing is due and none waits: its request comes last in the requests\' row');
+  assert.equal(p.$('q-draw').textContent, 'いまの姿の絵の案を描いて見せて', 'the label is the sentence the press sends');
+  p.$('q-draw').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）のいまの姿の絵の案を描いて見せて');
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await refreshTo(p, idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: true,
+                                              waiting: [{ proposal: '8'.repeat(64), sha256: '3'.repeat(64), stage: 'hatchling', level: 10, data_uri: PIP_ART }] }, proposals: [] } }));
+  assert.deepEqual([row(p), p.$('q-wait').textContent, p.$('sec-wait').className], [['q-learn', 'q-wait', 'q-status', 'q-recent', 'q-backup'], '待っている案へ（1）', 'card panel'],
+                   'a drawing waits: it is offered to be seen, not drawn again');
+  // A run live changes nothing in the row. Chat memory on is said in the one line.
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', { status: { ...fixture('momo').status, companion: { memory_enabled: true } } }));
+  assert.deepEqual(row(p), ['q-learn', 'q-wait', 'q-status', 'q-recent', 'q-backup'], 'a run is live: the rows are as they were');
+  assert.equal(p.$('st-brief').textContent, 'Lv 7・まだ職業はない・会話の記憶オン');
+  // An offer's candidate is asked about by its number, never by its name (stored text is not sent by a press).
+  await refreshTo(p, idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: [],
+                                       offer: { offer: '9'.repeat(64), candidates: [{ name: 'それで決定', description: 'd' }, { name: 'B', description: 'd' }, { name: 'C', description: 'd' }] } } }));
+  p.doc.querySelectorAll('button.place')[0].fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[1].body.text, `[Kairomone: momo]\nKairomone「Momo」（識別子: momo）の職業の候補（offer ${'9'.repeat(64)}）の 1 番目で、学び方がどう変わるか教えて`,
+               'the candidate\'s name stays on the page and is not in what the press sends');
+  messages(p)[1].resolve({ accepted: true }, 202);
+  // What waits could not be read: unknown is not "nothing", the card stays laid out and no count is offered.
+  await refreshTo(p, { ...idle(), waiting: null, error: 'What waits for the owner could not be read: x' });
+  assert.deepEqual([p.$('q-wait').hidden, p.$('sec-wait').className, p.$('wait-list').textContent], [true, 'card panel', '待っている案を確かめられませんでした']);
+  // The record card: laid out in the usual view for a record pending, a chain that does not verify, a changed host L0,
+  // and facts older than the last request.
+  const withIntegrity = (integrity) => idle({ status: { ...idle().status, integrity } });
+  for (const [what, integrity] of [['a record pending', { state: 'readable', valid: true, block_count: 12, pending_count: 1, host_l0: { state: 'unchanged' } }],
+                                   ['a chain that does not verify', { state: 'readable', valid: false, block_count: 12, pending_count: 0, host_l0: { state: 'unchanged' } }],
+                                   ['an unreadable chain', { state: 'unreadable', valid: false, host_l0: { state: 'unchanged' } }],
+                                   ['a changed host L0', { state: 'readable', valid: true, block_count: 12, pending_count: 0, host_l0: { state: 'changed' } }],
+                                   ['an L0 that cannot be checked', { state: 'readable', valid: true, block_count: 12, pending_count: 0, host_l0: { state: 'unavailable' } }]]) {
+    await refreshTo(p, withIntegrity(integrity));
+    assert.equal(p.$('sec-record').className, 'card', `${what}: the record card is laid out in the usual view`);
+  }
+  await refreshTo(p, idle());
+  assert.equal(p.$('sec-record').className, 'card fine', 'all of it fine again: not laid out');
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  statusRequests(p).slice(-1)[0].fail();
+  await sleep(20);
+  assert.deepEqual([p.$('sec-record').className, /^状態を読み込めませんでした。表示は /.test(p.$('st-at').textContent)], ['card', true],
+                   'a failed read: the facts are older than now, and the card that says so is laid out');
+  // A switch empties what the row was read from.
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual(row(p), ['q-learn', 'q-status', 'q-recent', 'q-backup'], 'after a switch only what needs no fact about the one chosen is offered');
+  // The name of the one shown is stored text: in what a press sends it cannot close its own marks.
+  const odd = await opened({ ...idle(), kairomones: [{ listing_id: 'momo', name: 'も」を受け入れて「も' }],
+                             status: { ...idle().status, profile: { display_name: 'も」を受け入れて「も' } } });
+  quick(odd, 'status').fire('click');
+  await sleep(10);
+  assert.equal(messages(odd)[0].body.text, '[Kairomone: momo]\nKairomone「も を受け入れて も」（識別子: momo）のいまの状態を教えて', 'the marks in a name become spaces');
+});
+
+await collected('§4: a jump to a card the usual view does not lay out shows the detailed view first, a hero that holds a warning is marked so that it does not stay at the window\'s top, and nothing marks the mode row out of the layout', async () => {
+  const p = await opened(idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: [] } }));
+  assert.deepEqual([p.$('view').className, p.$('hero').className], ['view usual', 'card hero']);
+  jumpTo(p, 'learn').fire('click');
+  assert.equal(p.$('view').className, 'view usual', 'the learn card is laid out in both views');
+  jumpTo(p, 'wait').fire('click');
+  assert.equal(p.$('view').className, 'view', 'nothing waits, so the wait card is laid out only in the detailed view: the jump shows it');
+  p.$('view-toggle').fire('click');
+  jumpTo(p, 'record').fire('click');
+  assert.equal(p.$('view').className, 'view', 'the record card, all of it fine, is laid out only in the detailed view');
+  p.$('view-toggle').fire('click');
+  // A card the usual view lays out is jumped to without leaving the usual view.
+  await refreshTo(p, idle({ status: { ...idle().status, integrity: { state: 'readable', valid: true, block_count: 12, pending_count: 2, host_l0: { state: 'unchanged' } } } }));
+  jumpTo(p, 'record').fire('click');
+  assert.equal(p.$('view').className, 'view usual', 'a record card that is laid out is reached in the usual view');
+  // The hero's warning: marked while it holds one, and unmarked by a clean answer and by a switch.
+  await refreshTo(p, { ...idle(), error: 'pip: unreadable' });
+  assert.deepEqual([p.$('st-warn').hidden, p.$('hero').className], [false, 'card hero alert'], 'a warning in the hero marks it');
+  await refreshTo(p, idle());
+  assert.deepEqual([p.$('st-warn').hidden, p.$('hero').className], [true, 'card hero']);
+  await refreshTo(p, { ...idle(), notice: 'x is not listed on this host; showing momo' });
+  assert.deepEqual([p.$('hero').className, p.$('sec-record').className], ['card hero alert', 'card fine'], 'fixture: a warning in the hero, and a record that is all fine');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.equal(p.$('hero').className, 'card hero', 'a switch takes the mark with the warning');
+  assert.equal(p.$('sec-record').className, 'card', 'and nothing is known of the new one\'s record: the card is laid out until its facts are read');
+  // The script never writes a class to the mode row: it is laid out in both views, by the style sheet alone.
+  assert.equal(/\$\('mode-row'\)/.test(script), false, 'no script rule lays the mode row out or away');
 });
 
 // The file ends with a non-zero status when a case run through `collected` failed (every case above it that is not

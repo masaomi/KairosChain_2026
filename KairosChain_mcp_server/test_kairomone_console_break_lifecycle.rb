@@ -722,17 +722,20 @@ class KairomoneConsoleBreakLifecycleTest < Minitest::Test
     wait_until(15, 'the fake to write the injected lines') { File.exist?(path.sub(/\.jsonl\z/, '.done')) }
   end
 
-  def start_console(*args)
+  # start: the flag that chooses the start mode. Every case here was written for a console that starts in the asking
+  # mode, so it is started with --ask (design 2026-11-30 U5: without it the console asks for auto first); the cases
+  # of the default start pass start: nil.
+  def start_console(*args, start: '--ask')
     env = ENV.to_h.merge('HOME' => @home, 'PATH' => "#{@bin}:#{ENV.fetch('PATH', '')}",
                          'KAIROMONE_CONSOLE_CLAUDE' => @fake, 'KAIROS_DATA_DIR' => nil).compact
     entry = File.join(@data, 'skillsets', 'kairomone', 'scripts', 'kairomone_console.rb')
-    console = ConsoleRun.new(env, [RbConfig.ruby, '-I', CORE_LIB, entry, *args], @project)
+    console = ConsoleRun.new(env, [RbConfig.ruby, '-I', CORE_LIB, entry, *[start].compact, *args], @project)
     @consoles << console
     console
   end
 
-  def open_console(*args)
-    console = start_console(*args)
+  def open_console(*args, start: '--ask')
+    console = start_console(*args, start: start)
     urls = console.wait_for_urls(1, timeout: 40)
     flunk "the console printed no start URL:\n#{console.output}" if urls.empty?
     @port = Integer(urls.first[0])

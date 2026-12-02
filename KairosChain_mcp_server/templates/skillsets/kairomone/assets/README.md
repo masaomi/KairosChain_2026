@@ -110,9 +110,32 @@ needed by the runtime or these tests.
 `console.html` is served only by `scripts/kairomone_console.rb`, at `GET /` on
 `127.0.0.1`. Unlike `status.html` it is live: it long-polls the console and
 sends the owner's messages, permission answers and mode changes. It is never
-written to the instance or rendered with data. It writes nothing itself:
-every control places text in the message box for the owner to read, change
-and send, and the hosted session does what that text asks.
+written to the instance or rendered with data. It writes nothing itself: a
+request button sends its text at once as the owner's message (and places it
+instead, for the owner to send, when the message box already holds the
+owner's words), and the hosted session does what that text asks. No button's
+text accepts, chooses or consents; the owner types those.
+
+The page has two views of the same content (design 2026-11-30). The usual
+view, the default, lays out the individual, the conversation and the learn
+card, the wait card unless it is known that nothing waits, and the record
+card unless everything in it is known to be fine (and not while the host
+shows nobody: there is then no record of an individual to be wrong). Before
+the first status answer nothing is known, so both cards are laid out. The
+detailed view lays out everything. The header's button switches; the choice stays in the tab. No
+view leaves out anything the companion says, and a view changes no state:
+both are built from the same events.
+
+In one column the usual view keeps the individual at the window's top while
+the page scrolls, never taller than half the window. It goes back into the
+flow while a permission request waits, while it holds a warning, and in any
+window at most 480px high. Everything under it carries that half window as
+its scroll margin, so whatever a jump, a focus moved by the keyboard or the
+browser brings into view comes to rest below it; while a permission request
+waits there is no margin, so a landing is not pushed down under the held box
+of waiting requests. These rules are written with class selectors only, not
+with `:has()`: WebKit keeps the style of a rule on the root after the
+`:has()` it hangs on stopped matching.
 
 ## Starting it
 
@@ -120,9 +143,19 @@ The owner runs it at a terminal in the project folder, directly or through
 the CLI's `console` subcommand (which runs the same script, given the Ruby
 load path it was given):
 
-    ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console [--open [--detach] | --stop] [--project DIR]
-    ruby .kairos/skillsets/kairomone/scripts/kairomone_console.rb [--project DIR] [--port N] [--resume ID] [--claude PATH] [--open [--detach] | --stop]
+    ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console [--ask] [--open [--detach] | --stop] [--project DIR]
+    ruby .kairos/skillsets/kairomone/scripts/kairomone_console.rb [--project DIR] [--port N] [--resume ID] [--claude PATH] [--ask] [--open [--detach] | --stop]
 
+- The console asks Claude Code for auto mode first, in which Claude Code's
+  own check decides each tool use and the page asks the owner nothing: not
+  for a shell command, and not for a Kairomone call that accepts a proposal,
+  remembers a conversation, copies an entry into the host's L1 or exports.
+  With `--ask` it asks for the asking mode, as every console did before the
+  design of 2026-11-30. No message is
+  accepted until Claude Code has confirmed a mode. When Claude Code answers
+  the request for auto without confirming it, the console asks for the
+  asking mode and says so in a notice. A session resumed with `--resume` is
+  brought to the start mode too. The owner can switch on the page.
 - Without `--open` it stays in the foreground and prints the one-time URL at
   the owner's terminal, as in 0.8; Enter prints a new one (the open page is
   signed out), Ctrl-C stops. Not for Claude Code's `!`: the URL would enter the
@@ -166,13 +199,22 @@ and the owner has no reason to set it.
   its drawing names, stage, level, profession (「まだ職業はない」 when
   `status.profession.current` is null), XP, chat memory, L1 and L2; its lean
   (the subjects in force and the owner's words the latest change quoted, with
-  a control placing the request to clear it); the skills in force; the record
+  a control that sends the request to clear it); the skills in force; the record
   state (integrity, host L0, paths).
 - Centre: the conversation. Each reply is shown with the drawing of the
-  individual its message named; permission requests and the composer with its
-  four quick requests below.
-- Right: the learn panel (a cycle count with 「学習を始める」, a stop control,
-  the live run's used / maximum / remaining, lifetime cycles, the operator
+  individual its message named; permission requests and the composer below,
+  with two rows that are never mixed. The first moves the page and sends
+  nothing, each label ending in へ: 「学習の欄へ」, 「待っている案へ（n）」
+  only while something waits, and, with no individual on the host,
+  「最初の Kairomone を作る欄へ」 alone. The second sends: 「いまの状態を
+  教えて」, 「最近覚えたことを見せて」, 「バックアップを取って、検証して」
+  and, last and only while a drawing is due and none waits, 「いまの姿の
+  絵の案を描いて見せて」. Each row keeps its order, the button shown by a
+  fact last; none of them stops a run. The mode row (the switch and what each mode means) is at
+  the conversation's head in the detailed view and at its foot in the usual
+  one.
+- Right: the learn panel (a topic field, a cycle count with 「学習を始める」, a stop control,
+  the live run's used / maximum / remaining in both views, lifetime cycles, the operator
   limit only when one is declared, learned subjects); the drawing history in
   the order accepted (a drawing absent or failing the check is shown as
   missing, one accepted before 0.9 by its stage); what waits (drawings,
@@ -192,25 +234,59 @@ the individual shown, which the page adds when sending:
 or `[Kairomone: (none shown)]` when the host lists none. The box opens only
 once the first status answer has come, so the line names what the page
 shows. Switching individuals changes only what the page shows and the ID the
-line and the placed texts name; a placed text left untouched since it was
+line and the buttons' texts name; a placed text left untouched since it was
 placed goes with the switch, and what the owner typed stays.
 
-What each control places (`{who}` is `Kairomone「<name>」（識別子: <listing ID>）`;
-none carries acceptance, choice or consent wording or a branch level):
+What each control sends when pressed (`{who}` is `Kairomone「<name>」（識別子: <listing ID>）`;
+none carries acceptance, choice or consent wording or a branch level). Beside
+`{who}`, a text is filled only with identifiers, hashes and numbers and with
+what the owner chose or wrote in that control's own fields: never a title, a
+candidate's name or other stored text, because a press sends it unread. A
+topic is one line; control characters and the marks 「」 in it become spaces.
+The name inside `{who}` is treated the same way, so it cannot close the marks
+it stands in; a name with nothing left is replaced by the listing ID.
+A press sends nothing while the box is closed or another message is on its
+way. When the message box holds anything a button did not place (words typed
+before an earlier placed text included), the press places its text after it,
+sends nothing and says so; the owner then sends the box.
 
-| Control | Placed text |
+A press counts only on a request button that stood still. The page watches
+every change to its document, and every image that finishes loading or fails
+to (a capturing listener on the document: an element's load never reaches the
+window), and after each reads where the request buttons stand and, for a
+button of the wait card, which item it asks for. When one stands elsewhere
+than at the last reading, or asks for another item at the same place (a card
+or a button appeared, went away or changed size, the list of what waits was
+drawn with other items, whatever caused it: an answer, an event, the end of a
+turn, a notice), no request button can be pressed for 400 ms, the wait a
+permission card's buttons keep after they appear. The owner's own scrolling
+and resizing only refresh the reading and hold nothing, and the owner's own
+Send is not held. The reading does not see a change with no change to the
+document, no image event, no scroll and no resize behind it, nor a button
+that did not move but was uncovered by something above it. Nor does it see a
+change in what a button outside the wait card will ask for while that button
+stands still: when the individual shown is no longer listed on the host, the
+next status answer shows the first one listed, with a notice, and a press
+then names that one; and the skill card's select is filled anew with every
+status answer, so it can come to hold another entry. An image's own
+event can come a moment after the frame that first draws its new size
+(measured in Chromium): for that frame a button the picture moved can still
+be pressed.
+
+| Control | Text |
 |---|---|
-| quick: state | `{who}のいまの状態を教えて` |
-| quick: recent | `{who}が最近覚えたことを見せて` |
-| quick: one topic | `{who}に〈話題〉について 1 回学習させて` |
-| quick: backup | `{who}のバックアップを取って、検証して` |
-| 学習を始める (N cycles, 1–999) | `{who}、{N}回学習して` |
+| requests row: state | `{who}のいまの状態を教えて` |
+| requests row: recent | `{who}が最近覚えたことを見せて` |
+| requests row: backup | `{who}のバックアップを取って、検証して` |
+| requests row: drawing (while one is due and none waits) | `{who}のいまの姿の絵の案を描いて見せて` |
+| 学習を始める (N cycles, 1–999), no topic | `{who}、{N}回学習して` |
+| 学習を始める, with a topic (up to 120 characters) | `{who}に「{topic}」について {N}回学習させて` |
 | 学習を止める | `{who}の学習を止めて` |
-| 傾きを消す | `{who}の傾きを消して` |
-| skill draft | `{who}の学んだ知識「{title}」（{entry ID}、sha256: {hash}）から、スキルの案を作って全部見せて` |
+| 傾きを消して | `{who}の傾きを消して` |
+| skill draft | `{who}の学んだ知識（{entry ID}、sha256: {hash}）から、スキルの案を作って全部見せて` |
 | a waiting profile, profession or skill | `{who}の{プロフィール\|職業\|スキル}の案 {proposal}（中身の sha256: {hash}）を全部見せて` |
 | a waiting drawing | `{who}の絵の案 {proposal}（絵の sha256: {hash}）を見せて` |
-| an offer candidate | `{who}の職業の候補（offer {offer}）の {n} 番目「{name}」で、学び方がどう変わるか教えて` |
+| an offer candidate | `{who}の職業の候補（offer {offer}）の {n} 番目で、学び方がどう変わるか教えて` |
 | export preview | `{who}を書き出す前の下見を見せて。入れる知識の種類: {kinds}` |
 | new Kairomone | `新しい Kairomone の案を作って。種類: {kind}。性格・好きなこと: {traits}。識別子: {id}。ほかに: {free}。プロフィールの案を全部見せて` |
 

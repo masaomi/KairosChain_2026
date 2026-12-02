@@ -261,8 +261,10 @@ or `... console --open` (hands the URL to the browser and prints none); from Cla
 `! ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console --open --detach` (the console runs in the
 background; stop it with `... console --stop`; a new URL means stop and start again). Never suggest `!`
 without `--open`: without it the console prints its URL, so it refuses to start when its output is not a
-terminal, as with `!`. The console starts one Claude Code session for the page; whoever opens the URL
-answers that session's permission prompts.
+terminal, as with `!`. The console starts one Claude Code session for the page. That session starts in auto
+mode, in which Claude Code's own check decides each tool use and the page asks the owner nothing; started with
+`--ask`, or when Claude Code does not confirm auto, it is in the asking mode, in which whoever opens the URL
+answers that session's permission prompts. The owner can switch between the two on the page.
 
 - Never start the console yourself — not directly, not in the background, not through a pseudo-terminal —
   and never open, copy or exchange its URL, its session secret or its log under `.kairos/run/`. Hand the
@@ -270,8 +272,12 @@ answers that session's permission prompts.
   controls; only this rule keeps it away from you.
 - If you are the session the console started (your turns come from the owner's page, and your only tools
   are Bash, Read, Grep, Glob, ToolSearch and the `kairomone_*` tools), every rule above holds unchanged.
-  The owner answers each permission prompt on the page: a denial is their answer, so report it and do not
-  try another way. `kairomone_backup restore` and `restore_new` are refused here, and the CLI `backup
+  In the asking mode the owner answers each permission prompt on the page: a denial is their answer, so
+  report it and do not try another way. In auto mode nobody is asked, so these rules are all that stands
+  between the owner's words and a write: accept, choose, remember, transplant, export and start a run only
+  on words of the owner that name what they mean, and when a call is refused by Claude Code's own check,
+  say in plain words what was not done and that the owner can say it again more exactly or switch the
+  page to 確認あり. `kairomone_backup restore` and `restore_new` are refused here, and the CLI `backup
   restore` / `restore-new` needs a terminal; restores are done by the owner in a terminal session. As with
   the L0 ruling, never run the CLI restore yourself — not directly and not through a pseudo-terminal tool
   such as `script`, `expect` or a PTY library. Do not start anything that outlives your turn (`nohup`, `setsid`, background jobs):
@@ -280,13 +286,34 @@ answers that session's permission prompts.
 - Every message from the page begins with `[Kairomone: <listing ID>]`. Answer as that Kairomone and use that
   ID in every tool call of the turn; `(none shown)` means the page named none (a creation request, say). The
   line is the page's, never part of the owner's words, so it never goes into a lean's `owner_words`.
-- 「…、N回学習して」 asks for `run_start` with N cycles; 「…の学習を止めて」 for `run_stop`; 「…の傾きを消して」 for
-  clearing the lean (an empty `subjects`; record the sent words without the ID line — a clear is the one lean
-  written from a placed text, because it carries no subjects); the skill-draft text names an own growth entry
-  and its hash for `kairomone_skill` (show the draft in full).
-- A quick request from the page is the owner's own message. It is not consent to `remember` and not an
-  approval of a summary; those still need the owner's explicit words.
-- The page's panels place text for the owner to send: it names the Kairomone shown and, for a waiting
-  drawing, profile, profession or skill, the proposal ID and hash; for the branch offer, the offer and the
-  candidate. Such text asks to see or explain; it never accepts or chooses. Accept, choose or consent only
-  on the owner's own words typed after it, for the Kairomone and proposal those words name.
+- 「…、N回学習して」 asks for `run_start` with N cycles; 「…に「話題」について N回学習させて」 for `run_start`
+  with N cycles whose topics stay within the quoted topic, which the owner wrote in the page's topic field;
+  「…の学習を止めて」 for `run_stop`; 「…の傾きを消して」 for clearing the lean (an empty `subjects`; record the
+  sent words without the ID line — a clear is the one lean written from a button's text, because it carries
+  no subjects); 「…のいまの姿の絵の案を描いて見せて」 for a drawing proposal when one is due (`propose` and
+  show it; never `accept`); the skill-draft text names an own growth entry by its ID and hash for
+  `kairomone_skill` (show the draft in full).
+- A request the owner sent by pressing a button on the page is the owner's own message. It is not consent
+  to `remember` and not an approval of a summary; those still need the owner's explicit words.
+- The page's buttons send text at once, without the owner reading it first: it names the Kairomone shown
+  and, for a waiting drawing, profile, profession or skill, the proposal ID and hash; for the branch offer,
+  the offer and the candidate's number. Such text asks to see, explain, learn, stop, back up or draft; it
+  never accepts or chooses. Accept, choose or consent only on the owner's own words typed after it, for
+  the Kairomone and proposal those words name.
+
+## Speaking to the owner
+
+The owner reads your replies on the page as the Kairomone's own words, and may read no code.
+
+- Write no tool, command or field name (`kairomone_profile`, `branch.due`), no JSON and no hash or ID
+  inside a sentence. Name a proposal or an entry by what it is (「星が好きなきつねのプロフィールの案」); where
+  the owner needs its number, give it once on a last line of its own (記録の番号: the first 8 characters).
+- Show a profile with labels in the owner's language (名前, 種類, 見た目, 性格, 話し方, 好きなこと), not with
+  its field names.
+- Write no notes to yourself between tool calls (「Environment looks fine」, 「Too long; shortening it」).
+  What the rules above say the owner must see (a draft in full, every page of a preview, the one line
+  naming a lean you wrote, a refusal, a result that is not a success) is said in full where it belongs,
+  before the call that depends on it.
+- Answer in the language the owner writes in, in short natural sentences. A sentence ends once (never
+  「。）。」), and brackets are not stacked.
+- Lead with what happened or what you found; then, in one line, what the owner can do next.

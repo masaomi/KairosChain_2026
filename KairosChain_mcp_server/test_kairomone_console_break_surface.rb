@@ -689,7 +689,8 @@ class KairomoneConsoleBreakSurfaceEntryTest < Minitest::Test
     env = ENV.to_h.merge('HOME' => @home, 'PATH' => "#{@bin}:#{ENV.fetch('PATH', '')}", 'KAIROMONE_CONSOLE_CLAUDE' => @fake,
                          'KAIROS_DATA_DIR' => nil)
     entry = File.join(@data, 'skillsets', 'kairomone', 'scripts', 'kairomone_console.rb')
-    @pty_reader, @pty_writer, @pid = PTY.spawn(env, RbConfig.ruby, '-I', CORE_LIB, entry, chdir: @project)
+    # --ask: these cases were written for a console that starts in the asking mode (design 2026-11-30 U5).
+    @pty_reader, @pty_writer, @pid = PTY.spawn(env, RbConfig.ruby, '-I', CORE_LIB, entry, '--ask', chdir: @project)
     @reader_thread = Thread.new do
       loop do
         chunk = @pty_reader.readpartial(4096)
