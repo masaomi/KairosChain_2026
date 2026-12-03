@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "version": 1,
+  "weights": { "home": 350, "normal": 46, "flat": 84, "rare": 14 },
+  "patterns": [
+    { "id": "p01", "home": "plant" },
+    { "id": "p02", "home": "insect" },
+    { "id": "p03", "home": "imaginary" },
+    { "id": "p04", "home": "animal" },
+    { "id": "p05", "home": "human" },
+    { "id": "p06", "home": "stone" },
+    { "id": "p07", "home": "angel" },
+    { "id": "p08", "home": "monster" },
+    { "id": "p09", "rare": true },
+    { "id": "p10", "rare": true }
+  ]
+}

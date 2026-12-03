@@ -254,7 +254,8 @@ check('empty initialized instance roundtrips with only its entry records') do
     restored = Kairomone::Instance.new(host_root: host, kairomone: 'empty')
     assert restored.status[:integrity][:state] == 'readable'
     types = restored.chain.chain.drop(1).flat_map { |b| b.data.map { |d| JSON.parse(d)['type'] } }
-    assert types == %w[kairomone_identity kairomone_baseline kairomone_profile kairomone_restored], types.inspect
+    # The egg lottery (step one): init's opening block also holds the birth.
+    assert types == %w[kairomone_identity kairomone_baseline kairomone_birth kairomone_profile kairomone_restored], types.inspect
   end
 end
 

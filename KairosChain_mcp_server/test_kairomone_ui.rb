@@ -41,7 +41,11 @@ class TestKairomoneUi < Minitest::Test
     KairosMcp.reset_data_dir!
     @fixture = JSON.parse(File.read(File.join(ASSETS, 'fixtures/status_xss.json')))
     @instance = Kairomone::Instance.new(host_root: @tmpdir)
-    @instance.init(dot_id: 'synthetic_test_dot', display_name: 'Synthetic <script>alert(1)</script> mossling')
+    # The egg lottery (step one): the draw is fixed through its seam (roll 0
+    # of the flat odds draws p01).
+    Object.new.extend(Kairomone08Support).with_draws(roll: 0) do
+      @instance.init(dot_id: 'synthetic_test_dot', display_name: 'Synthetic <script>alert(1)</script> mossling')
+    end
   end
 
   def teardown
@@ -124,7 +128,7 @@ class TestKairomoneUi < Minitest::Test
     assert_empty payload.keys & FULL_STATUS_KEYS, 'no full-status field reaches the page'
     assert_equal 'Synthetic <script>alert(1)</script> mossling', payload['name']
     assert_equal [1, 'egg'], [payload['level'], payload.dig('stage', 'id')]
-    assert_equal({ 'shown' => 'egg', 'data_uri' => Kairomone::Art.data_uri(Kairomone::Art::EGG) }, payload['drawing'])
+    assert_equal({ 'shown' => 'egg', 'data_uri' => Kairomone::Art.data_uri(Kairomone::Birth.egg('p01')) }, payload['drawing'])
     assert_equal({ 'chosen' => false, 'name' => nil, 'lineage' => [] }, payload['profession'])
     assert_equal({ 'lifetime_cycles' => 0, 'learned_sources' => 0, 'own_growth_l1' => 0, 'own_growth_l2' => 0 }, payload['counts'])
     assert_equal [[], [], 0], payload.values_at('drawings', 'cycles', 'withheld')

@@ -64,7 +64,8 @@ class Kairomone08ProfileTest < Minitest::Test
   def test_create_records_the_accepted_profile_and_first_profession
     made = Kairomone::Host.new.create(listing_id: 'fresh', profile: PROFILE, material_kind: 'free_text')
     fresh = Kairomone::Instance.new(host_root: @host, kairomone: 'fresh')
-    assert_equal %w[kairomone_identity kairomone_baseline kairomone_profile], types(fresh), '0.9 creates no profession'
+    # The egg lottery (step one): the opening block also holds the birth.
+    assert_equal %w[kairomone_identity kairomone_baseline kairomone_birth kairomone_profile], types(fresh), '0.9 creates no profession'
     assert_nil made[:profession]
     assert_equal [nil, nil, [], 0], fresh.profession_status.values_at(:current, :name, :lineage, :tier)
     # An individual 0.8 made keeps the profession it was created with.

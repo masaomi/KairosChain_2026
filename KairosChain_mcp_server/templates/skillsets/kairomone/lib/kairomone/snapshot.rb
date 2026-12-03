@@ -127,7 +127,8 @@ module Kairomone
       shown_uri, shown_form = case view[:shown]
                               when 'drawing' then drawing.call(view[:sha256], text, view[:form])
                               when 'starter' then [drawing.call('starter', text, nil).first, nil] # package content, checked like a drawing
-                              else [Art.data_uri(text), nil]
+                              # A birth's egg is read from a file and is checked like a drawing; the built-in egg is a constant.
+                              else text.equal?(Art::EGG) ? [Art.data_uri(text), nil] : [drawing.call('egg', text, nil).first, nil]
                               end
       status = profession_status
       growth = own_growth(ledger)

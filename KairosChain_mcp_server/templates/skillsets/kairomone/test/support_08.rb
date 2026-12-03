@@ -70,6 +70,45 @@ module Kairomone08Support
 
   def types(store) = store.chain.chain.drop(1).flat_map { |b| b.data.map { |d| JSON.parse(d)['type'] } }
 
+  # Fixes the two draws of a birth through their one seam (Birth.pattern_roll
+  # and Birth.value_roll) for the block and counts the calls in @draws; a nil
+  # leaves that draw to chance. Returns the block's value.
+  def with_draws(roll: nil, value: nil)
+    birth = Kairomone::Birth
+    originals = %i[pattern_roll value_roll].to_h { |m| [m, birth.method(m)] }
+    calls = @draws = Hash.new(0)
+    birth.define_singleton_method(:pattern_roll) do |total|
+      calls[:pattern] += 1
+      roll.nil? ? originals[:pattern_roll].call(total) : roll
+    end
+    birth.define_singleton_method(:value_roll) do
+      calls[:value] += 1
+      value.nil? ? originals[:value_roll].call : value
+    end
+    yield
+  ensure
+    originals&.each { |m, original| birth.define_singleton_method(m, original) }
+  end
+
+  # Creations in the block are made as 0.9.1 made them: the draw answers
+  # nothing, so the individual has no birth. Returns the block's value.
+  def birthless
+    original = Kairomone::Birth.method(:draw)
+    Kairomone::Birth.define_singleton_method(:draw) { |_kind| nil }
+    yield
+  ensure
+    Kairomone::Birth.define_singleton_method(:draw, original) if original
+  end
+
+  # The roll at which the shipped odds for this kind draw this pattern.
+  def roll_for(kind, pattern)
+    _name, table = Kairomone::Birth.table(Kairomone::Birth.odds!, kind)
+    table.take_while { |id, _weight| id != pattern }.sum(&:last)
+  end
+
+  # The egg a birth of this pattern shows.
+  def egg_of(pattern) = Kairomone::Birth.egg(pattern) || flunk("no shipped egg #{pattern}")
+
   # The 0.6.1 SkillSet library, from git, for compatibility checks.
   def lib_061
     @@lib_061 ||= begin

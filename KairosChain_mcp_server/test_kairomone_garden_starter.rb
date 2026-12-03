@@ -65,11 +65,18 @@ class KairomoneGardenStarterTest < Minitest::Test
     end
   end
 
+  # Changed for the egg lottery (step one): each test that creates through
+  # Host#create fixes the draw through its seam (roll 0 draws p01 under the
+  # animal and the flat odds) and expects the egg of that birth. Beside each,
+  # an individual made as 0.9.1 made it (birthless) still shows the built-in
+  # egg, as before.
   def test_an_egg_stage_individual_shows_the_egg
-    store = create
+    store = with_draws(roll: 0) { create }
     view = store.art_get
-    assert_equal ['egg', Kairomone::Art::EGG], [view[:shown], view[:svg]]
+    assert_equal ['egg', egg_of('p01')], [view[:shown], view[:svg]]
     assert_nil store.art_material[:starter]
+    plain = birthless { create('plain') }
+    assert_equal ['egg', Kairomone::Art::EGG], plain.art_get.values_at(:shown, :svg), 'without a birth'
   end
 
   def test_a_hatched_individual_shows_its_kinds_starter_until_a_drawing_is_accepted
@@ -98,21 +105,30 @@ class KairomoneGardenStarterTest < Minitest::Test
   end
 
   def test_a_kind_that_ships_no_starter_keeps_the_egg_after_hatching
-    store = create('odd', profile: PROFILE.merge('name' => 'Odd', 'kind' => 'other', 'kind_label' => 'Teapot'))
+    store = with_draws(roll: 0) { create('odd', profile: PROFILE.merge('name' => 'Odd', 'kind' => 'other', 'kind_label' => 'Teapot')) }
     grow_exactly(store, 6)
-    assert_equal ['egg', Kairomone::Art::EGG], store.art_get.values_at(:shown, :svg)
+    assert_equal ['egg', egg_of('p01')], store.art_get.values_at(:shown, :svg)
+    plain = birthless { create('plain', profile: PROFILE.merge('name' => 'Plain', 'kind' => 'other', 'kind_label' => 'Teapot')) }
+    grow_exactly(plain, 6)
+    assert_equal ['egg', Kairomone::Art::EGG], plain.art_get.values_at(:shown, :svg), 'without a birth'
   end
 
   # The kind is the one the profile in force names, and a drawing once accepted ends the starter for good.
   def test_the_starter_follows_the_profile_in_force_and_never_returns_after_a_drawing
-    store = create
+    store = with_draws(roll: 0) { create }
     grow_exactly(store, 5)
     store.accept_profile(proposal: store.propose_profile(fields: PROFILE.merge('kind' => 'insect', 'kind_label' => 'Ladybug'))[:proposal])
     assert_equal Kairomone::Art.starter('insect'), store.art_get[:svg]
 
     sha = store.accept_art(proposal: store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'Mine'), form: FORM)[:proposal])[:sha256]
     File.delete(File.join(store.root, 'art', "#{sha}.svg"))
-    assert_equal ['egg', Kairomone::Art::EGG], store.art_get.values_at(:shown, :svg), 'an accepted drawing that is absent shows the egg, not the starter'
+    assert_equal ['egg', egg_of('p01')], store.art_get.values_at(:shown, :svg), 'an accepted drawing that is absent shows the egg, not the starter'
+
+    plain = birthless { create('plain') }
+    grow_exactly(plain, 5)
+    sha = plain.accept_art(proposal: plain.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'Mine'), form: FORM)[:proposal])[:sha256]
+    File.delete(File.join(plain.root, 'art', "#{sha}.svg"))
+    assert_equal ['egg', Kairomone::Art::EGG], plain.art_get.values_at(:shown, :svg), 'without a birth'
   end
 
   def test_the_console_page_and_the_snapshot_carry_the_starter_as_an_image
