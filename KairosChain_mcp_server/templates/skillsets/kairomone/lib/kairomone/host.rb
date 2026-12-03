@@ -147,7 +147,10 @@ module Kairomone
         name = ComposedText.field!(display_name, 'display_name', Profile::NAME_MAX)
         ComposedText.guard!([name])
         root = assemble(kairomone_id) do |staged|
-          staged.open_new!(identity: kairomone_id, origin: 'create', listing_id: kairomone_id, name: name)
+          # Its profile is the initial one, whose kind has no home pattern:
+          # the flat odds are read.
+          birth = Birth.draw(Profile.initial(name: name, origin: 'create')['kind'])
+          staged.open_new!(identity: kairomone_id, origin: 'create', listing_id: kairomone_id, name: name, birth: birth)
         end
         store = Instance.new(host_root: host_root, root: root)
         { success: true, initialized: true, preserved: false, root: root, profile: store.profile }
@@ -174,7 +177,8 @@ module Kairomone
         end
         root = assemble(listing_id) do |staged|
           staged.open_new!(identity: listing_id, origin: 'create', listing_id: listing_id, profile_piece: piece,
-                           material: { 'material_kind' => material_kind, 'material_sha256' => material_sha256 })
+                           material: { 'material_kind' => material_kind, 'material_sha256' => material_sha256 },
+                           birth: Birth.draw(piece['kind']))
         end
         store = Instance.new(host_root: host_root, root: root)
         { success: true, created: true, kairomone: store.address, profile: store.profile, profession: store.profession_status[:current] }

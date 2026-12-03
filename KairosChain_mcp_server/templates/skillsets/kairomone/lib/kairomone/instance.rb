@@ -185,14 +185,17 @@ module Kairomone
     # An imported individual opens with no profile in force (with_profile:
     # false): its received profile waits as a proposal, and it is shown as an
     # egg under its listing ID (M4).
+    # A creation (Host#init, Host#create) passes the birth it drew, which
+    # joins the same block; no other caller passes one.
     def open_new!(identity:, origin:, listing_id:, name: nil, profile_piece: nil, profession_piece: nil, material: nil, baseline: l0_fingerprints,
-                  with_profile: true, lineage: nil)
+                  with_profile: true, lineage: nil, birth: nil)
       Paths.id!(identity)
       Paths.id!(listing_id)
       STORE_DIRS.each { |dir| Paths.mkdir(root, dir) }
       with_lock { nil } # the instance lock file exists from birth, as 0.6 left it
       records = [{ 'type' => 'kairomone_identity', 'identity' => identity, 'origin' => origin, 'listing_id' => listing_id },
                  { 'type' => 'kairomone_baseline', 'files' => baseline }]
+      records << birth if birth
       records << lineage if lineage
       if with_profile
         sha = write_piece('profile', profile_piece || Profile.initial(name: name, origin: origin))

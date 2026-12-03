@@ -218,25 +218,30 @@ class Kairomone08ArtTest < Minitest::Test
     refute_snapshot_carries(store, FOX)
   end
 
+  # Changed for the egg lottery (step one): the draw is fixed through its
+  # seam, and the page carries the egg of that birth where an egg is shown;
+  # an individual made as 0.9.1 made it (birthless) still carries the
+  # built-in egg.
   def test_a_drawing_that_fails_the_check_now_is_shown_as_the_egg_and_not_given_out
-    store = create
-    good = store.accept_art(proposal: store.propose_art(svg: FOX, form: FORM)[:proposal])[:sha256]
-    crafted = svg('<path d="M0 0"/><script>alert(1)</script>')
-    sha = Digest::SHA256.hexdigest(crafted)
-    store.send(:with_lock) do
-      Kairomone::Paths.write(store.root, "art/#{sha}.svg", crafted)
-      Kairomone::Records.append!(store.chain, [{ 'type' => 'kairomone_art', 'sha256' => sha, 'origin' => 'import', 'stage' => 'egg' }], -> { store.chain })
+    [[with_draws(roll: 0) { create }, egg_of('p01')], [birthless { create('plain') }, Kairomone::Art::EGG]].each do |store, egg|
+      good = store.accept_art(proposal: store.propose_art(svg: FOX, form: FORM)[:proposal])[:sha256]
+      crafted = svg('<path d="M0 0"/><script>alert(1)</script>')
+      sha = Digest::SHA256.hexdigest(crafted)
+      store.send(:with_lock) do
+        Kairomone::Paths.write(store.root, "art/#{sha}.svg", crafted)
+        Kairomone::Records.append!(store.chain, [{ 'type' => 'kairomone_art', 'sha256' => sha, 'origin' => 'import', 'stage' => 'egg' }], -> { store.chain })
+      end
+      shown = store.art_get
+      assert_equal ['drawing', good], shown.values_at(:shown, :sha256), 'the latest drawing that passes is shown'
+      assert_equal sha, shown.dig(:refused, :sha256)
+      error = assert_raises(Kairomone::Error) { store.art_get(sha256: sha) }
+      assert_match(/not given out/, error.message)
+      File.write(File.join(store.root, "art/#{good}.svg"), File.read(File.join(store.root, "art/#{good}.svg")).sub('<title>', '<image href="x"/><title>'))
+      assert_equal ['egg', egg], store.art_get.values_at(:shown, :svg), 'a drawing whose bytes changed is not present'
+      html = File.read(store.status(render_html: true)[:html_path])
+      refute_includes html, Base64.strict_encode64(crafted)
+      assert_includes html, Base64.strict_encode64(egg)
     end
-    shown = store.art_get
-    assert_equal ['drawing', good], shown.values_at(:shown, :sha256), 'the latest drawing that passes is shown'
-    assert_equal sha, shown.dig(:refused, :sha256)
-    error = assert_raises(Kairomone::Error) { store.art_get(sha256: sha) }
-    assert_match(/not given out/, error.message)
-    File.write(File.join(store.root, "art/#{good}.svg"), File.read(File.join(store.root, "art/#{good}.svg")).sub('<title>', '<image href="x"/><title>'))
-    assert_equal 'egg', store.art_get[:shown], 'a drawing whose bytes changed is not present'
-    html = File.read(store.status(render_html: true)[:html_path])
-    refute_includes html, Base64.strict_encode64(crafted)
-    assert_includes html, Base64.strict_encode64(Kairomone::Art::EGG)
   end
 
   def test_drawings_are_listed_by_reference_and_one_that_fails_is_not_accepted

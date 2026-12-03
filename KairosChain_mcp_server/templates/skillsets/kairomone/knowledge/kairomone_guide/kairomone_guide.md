@@ -139,7 +139,7 @@ Stages follow the level: egg (1–4), hatchling (5–19), young (20–99), adult
 
 ## Drawings and transplants
 
-A Kairomone is shown with the built-in egg while it is in the egg stage. Past the egg stage, and until the owner accepts a drawing, it is shown with the starter figure of its kind where the package ships one (the egg otherwise, and for a Kairomone that has had a drawing accepted when none of its accepted drawings can be shown).
+A Kairomone is shown with its egg while it is in the egg stage, until the owner accepts a drawing. Past the egg stage, and until the owner accepts a drawing, it is shown with the starter figure of its kind where the package ships one (the egg otherwise, and for a Kairomone that has had a drawing accepted when none of its accepted drawings can be shown).
 At every tenth level (10, 20, 30 …) a drawing is due: the assistant draws the
 character from `kairomone_art material` — its profile in force, its level,
 profession, skills, learned subjects and the previous drawing, so that each one

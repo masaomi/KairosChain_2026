@@ -23,7 +23,8 @@ class Kairomone08RegistryTest < Minitest::Test
     store.init(dot_id: 'alpha', display_name: 'Alpha')
     assert_equal File.join(File.realpath(@host), 'kairomones', 'alpha'), store.root
     refute File.exist?(File.join(@host, 'kairomone')), '0.8 never creates the legacy slot'
-    assert_equal %w[kairomone_identity kairomone_baseline kairomone_profile], types(store)
+    # The egg lottery (step one): the opening block also holds the birth.
+    assert_equal %w[kairomone_identity kairomone_baseline kairomone_birth kairomone_profile], types(store)
     identity = Kairomone::Records.of_type(store.chain, 'kairomone_identity').first
     assert_equal({ 'type' => 'kairomone_identity', 'identity' => 'alpha', 'origin' => 'create', 'listing_id' => 'alpha' }, identity)
     assert_equal store.send(:l0_fingerprints), Kairomone::Records.of_type(store.chain, 'kairomone_baseline').first['files']

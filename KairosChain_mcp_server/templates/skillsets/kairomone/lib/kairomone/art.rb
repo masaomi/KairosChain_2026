@@ -5,7 +5,7 @@ module Kairomone
   # static vector markup that runs, reacts and refers to nothing outside
   # itself. The check below is an allowlist, run when a drawing is proposed,
   # when it is accepted and each time it leaves (a page, kairomone_art get); a
-  # drawing that fails it then is not given out and the built-in egg is
+  # drawing that fails it then is not given out and the egg is
   # shown. Pages show art only as an image (a data: URI), never as markup.
   # A drawing is due at every milestone (a multiple of ten levels) the drawing
   # shown does not answer yet, and every accepted drawing stays readable in
@@ -46,7 +46,8 @@ module Kairomone
 
     # The built-in egg: shown in the egg stage, after it where no starter
     # figure is (see starter), and in place of an accepted drawing that
-    # cannot be shown. It passes the check itself.
+    # cannot be shown. It passes the check itself. An individual with a birth
+    # shows the shipped egg of its pattern in its place (Birth, egg_text).
     EGG = <<~SVG.strip.freeze
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><title>Kairomone egg</title><ellipse cx="60" cy="130" rx="34" ry="6" fill="#d9d3c3"/><path d="M60 8C32 8 16 52 16 82c0 27 19 44 44 44s44-17 44-44C104 52 88 8 60 8Z" fill="#f6f0df" stroke="#8a7f68" stroke-width="3"/><path d="M28 66l10-8 11 8 11-8 11 8 11-8 10 8" fill="none" stroke="#9cad7e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="46" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><ellipse cx="74" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><path d="M54 98q6 5 12 0" fill="none" stroke="#3d3a33" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="38" cy="98" rx="6" ry="3" fill="#f0b9a8"/><ellipse cx="82" cy="98" rx="6" ry="3" fill="#f0b9a8"/></svg>
     SVG
@@ -443,7 +444,7 @@ module Kairomone
       starter = stage == 'egg' || !Records.of_type(ledger, 'kairomone_art').empty? ? nil : Art.starter(starter_kind(ledger))
       return [view.merge(shown: 'starter'), starter, -1] if starter
 
-      [view, Art::EGG, -1]
+      [view, egg_text(ledger), -1]
     end
 
     # The kind the profile in force names, for the starter figure; nil when
