@@ -66,7 +66,7 @@ module Kairomone
       raise Error, "Refusing to replace #{relative}" if !replace && File.exist?(path)
       temp = "#{path}.tmp-#{SecureRandom.hex(8)}"
       begin
-        File.open(temp, File::WRONLY | File::CREAT | File::EXCL, 0o600) { |f| f.write(content); f.flush; f.fsync }
+        File.open(temp, File::WRONLY | File::CREAT | File::EXCL, 0o600, binmode: true) { |f| f.write(content); f.flush; f.fsync }
         # Writers under the instance lock cannot race this existence check.
         raise Error, "Refusing to replace #{relative}" if !replace && File.exist?(path)
         File.rename(temp, path)
