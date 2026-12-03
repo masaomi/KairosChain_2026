@@ -83,6 +83,7 @@ class KairomoneAuditConsoleRequestIdTest < Minitest::Test
       let m;
       if ((m = /^(\w+)\.([\w-]+)$/.exec(sel))) return n.tagName === m[1].toUpperCase() && n.className.split(/\s+/).includes(m[2]);
       if ((m = /^input\[type=(\w+)\](:checked)?$/.exec(sel))) return n.tagName === 'INPUT' && n.type === m[1] && (!m[2] || n.checked);
+      if ((m = /^(\w+)$/.exec(sel))) return n.tagName === m[1].toUpperCase();
       throw new Error(`selector not supported here: ${sel}`);
     }
 

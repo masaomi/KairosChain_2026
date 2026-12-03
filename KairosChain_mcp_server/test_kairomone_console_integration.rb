@@ -158,6 +158,11 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
         append('modes.jsonl', requested)
         hold_first_echo if @first_mode
         @first_mode = false
+        # A host on which auto cannot be had (design 2026-11-30 U5): the request is answered, and not confirmed.
+        if requested == 'auto' && File.exist?(report('refuse_auto'))
+          emit({ 'type' => 'control_response', 'response' => { 'subtype' => 'error', 'request_id' => request_id, 'error' => 'auto is not available' } })
+          return
+        end
         word = requested == 'manual' ? 'default' : requested.to_s
         changed = word != @mode
         @mode = word
@@ -494,19 +499,22 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
   end
 
   # The fake is found by the PATH as `claude` and named by KAIROMONE_CONSOLE_CLAUDE.
-  def start_console(*args)
+  # start: the flag that chooses the start mode. Every case here was written for a console that starts in the asking
+  # mode, so it is started with --ask (design 2026-11-30 U5: without it the console asks for auto first); the cases
+  # of the default start pass start: nil.
+  def start_console(*args, start: '--ask')
     env = ENV.to_h.merge('HOME' => @home, 'PATH' => "#{@bin}:#{ENV.fetch('PATH', '')}",
                          'KAIROMONE_CONSOLE_CLAUDE' => @fake, 'KAIROS_DATA_DIR' => nil)
     @console_env = env.compact
     entry = File.join(@data, 'skillsets', 'kairomone', 'scripts', 'kairomone_console.rb')
-    console = ConsoleRun.new(env, [RbConfig.ruby, '-I', CORE_LIB, entry, *args], @project)
+    console = ConsoleRun.new(env, [RbConfig.ruby, '-I', CORE_LIB, entry, *[start].compact, *args], @project)
     @consoles << console
     console
   end
 
-  def open_console(*args, hold: false)
+  def open_console(*args, hold: false, start: '--ask')
     hold_first_echo! if hold
-    console = start_console(*args)
+    console = start_console(*args, start: start)
     urls = console.wait_for_urls(1, timeout: hold ? 25 : 40)
     if urls.empty? && hold
       release_first_echo!
@@ -702,7 +710,8 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
       assert_includes code, word
     end
     %w[localStorage document.cookie].each { |word| refute_includes code, word }
-    ['いまの状態を教えて', '最近覚えたことを見せて', '〈話題〉について 1 回学習して', 'バックアップを取って、検証して',
+    # The requests the page offers as buttons (design 2026-11-30 §7: the topic is a field of the learn card now).
+    ['いまの状態を教えて', '最近覚えたことを見せて', 'いまの姿の絵の案を描いて見せて', 'バックアップを取って、検証して',
      'l0 rebaseline'].each { |text| assert_includes html, text }
   end
 
@@ -769,6 +778,61 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
       assert thread.value.success?, "helper (#{mode}) failed: #{err.value}"
       JSON.parse(out.value.lines.last)
     end
+  end
+
+  # Design 2026-11-30 U5: without --ask the console asks Claude Code for auto first, accepts nothing until a mode is
+  # confirmed, and says at its terminal which mode that was.
+  def test_the_default_start_asks_for_auto_and_takes_messages_once_claude_code_confirms_it
+    console = open_console(start: nil)
+    fake = wait_for_fake
+    first = wait_until(20, 'the first line written to the child') { fake_stdin(fake).first }
+    assert_equal({ 'subtype' => 'set_permission_mode', 'mode' => 'auto' }, first['request'], 'the first thing the child reads is the request for auto')
+    assert_includes fake['argv'].each_cons(2).to_a, ['--permission-mode', 'manual'], 'the child itself still starts in the asking mode'
+    take_session!
+    opened = wait_event { |e| e['kind'] == 'mode_request' }
+    assert_equal %w[auto console], opened.values_at('target', 'by')
+    closed = wait_event { |e| e['kind'] == 'mode_request_closed' }
+    assert_equal [opened['request'], 'confirmed'], closed.values_at('request', 'outcome')
+    accepting = wait_accepting
+    assert_operator accepting['seq'], :>, closed['seq'], 'messages are taken only after the confirmation'
+    assert_equal ['auto'], jsonl('modes.jsonl'), 'one request, for auto'
+    assert_empty events_of('notice'), 'a confirmed start says nothing more'
+    wait_until(10, 'the terminal to name the mode') { console.output.include?('Mode: auto (does not ask)') }
+  end
+
+  # Where Claude Code answers the request for auto without confirming it, the console asks for the asking mode and
+  # says so; the session is then the one --ask starts.
+  def test_the_default_start_falls_back_to_the_asking_mode_when_auto_is_not_confirmed
+    File.write(File.join(@reports, 'refuse_auto'), '')
+    console = open_console(start: nil)
+    wait_for_fake
+    take_session!
+    accepting = wait_accepting
+    assert_equal %w[auto manual], jsonl('modes.jsonl'), 'the request for auto, then one for the asking mode'
+    requests = events_of('mode_request')
+    assert_equal [%w[auto console], %w[default console]], requests.map { |e| e.values_at('target', 'by') }
+    assert_equal %w[unconfirmed confirmed], events_of('mode_request_closed').map { |e| e['outcome'] }
+    assert_equal ['Claude Code did not confirm auto mode, so the console asked for the asking mode instead.'], events_of('notice').map { |e| e['text'] },
+                 'the console says what it did, and does not ask the owner to choose again'
+    assert_operator accepting['seq'], :>, events_of('mode_request_closed').last['seq']
+    assert_equal 'default', events_of('mode').last['word']
+    wait_until(10, 'the terminal to name the mode') { console.output.include?('Mode: default (asks before a tool use, except a command Claude Code judges read-only)') }
+  end
+
+  # A session resumed without --ask is brought to the start mode like a new one (design 2026-11-30, section 5): the
+  # first thing the child reads is the request for auto, whatever mode the session was left in.
+  def test_a_resumed_session_is_brought_to_auto_unless_ask
+    open_console('--resume', RESUME_ID, start: nil)
+    fake = wait_for_fake
+    assert_equal RESUME_ID, value_after(fake['argv'], '--resume')
+    first = wait_until(20, 'the first line written to the child') { fake_stdin(fake).first }
+    assert_equal({ 'subtype' => 'set_permission_mode', 'mode' => 'auto' }, first['request'])
+    take_session!
+    started = wait_event { |e| e['kind'] == 'child_started' }
+    assert_equal [true, RESUME_ID], started.values_at('resumed', 'session_id')
+    wait_accepting
+    assert_equal ['auto'], jsonl('modes.jsonl'), 'one request, for auto'
+    assert_equal 'auto', events_of('mode').last['word']
   end
 
   def test_mode_handshake_permissions_and_http_contract

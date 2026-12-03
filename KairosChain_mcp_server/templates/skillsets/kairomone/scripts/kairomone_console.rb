@@ -2,9 +2,11 @@
 # frozen_string_literal: true
 
 # Kairomone console: a page in the owner's browser for talking to a Kairomone
-# through one supervised Claude Code session, with each tool permission
-# answered on the page. The owner starts it at a terminal, in the project
-# folder:
+# through one supervised Claude Code session. It starts that session in auto
+# mode, where Claude Code's own check decides each tool use and the page asks
+# nothing; with --ask, or when Claude Code does not confirm auto, it starts in
+# the asking mode, where each tool permission Claude Code asks for is answered
+# on the page. The owner starts it at a terminal, in the project folder:
 #
 #   ruby .kairos/skillsets/kairomone/scripts/kairomone_console.rb
 #
@@ -56,9 +58,9 @@ BROWSER_ENV = 'KAIROMONE_CONSOLE_BROWSER'
 
 default_claude = ENV.fetch(CLAUDE_ENV, '')
 options = { project: Dir.pwd, project_given: false, port: 0, resume: nil, claude: default_claude.empty? ? 'claude' : default_claude,
-            open: false, detach: false, stop: false }
+            open: false, detach: false, stop: false, ask: false }
 parser = OptionParser.new do |p|
-  p.banner = 'Usage: kairomone_console.rb [--project DIR] [--port N] [--resume SESSION_ID] [--claude PATH] [--open [--detach] | --stop]'
+  p.banner = 'Usage: kairomone_console.rb [--project DIR] [--port N] [--resume SESSION_ID] [--claude PATH] [--ask] [--open [--detach] | --stop]'
   p.separator ''
   p.separator 'Serves the Kairomone console on 127.0.0.1 and supervises one Claude Code session for it.'
   p.separator 'Run it yourself at a terminal; it prints a one-time URL for your browser, or with --open hands it to the browser.'
@@ -68,8 +70,11 @@ parser = OptionParser.new do |p|
     options[:project_given] = true
   end
   p.on('--port N', Integer, 'Port on 127.0.0.1 (default: chosen by the system)') { |v| options[:port] = v }
-  p.on('--resume SESSION_ID', 'Resume this Claude Code session (it is brought back to asking mode first)') { |v| options[:resume] = v }
+  p.on('--resume SESSION_ID', 'Resume this Claude Code session (it is brought to the start mode first: auto, or asking with --ask)') { |v| options[:resume] = v }
   p.on('--claude PATH', "The claude executable (default: $#{CLAUDE_ENV} if set, else claude on PATH)") { |v| options[:claude] = v }
+  p.on('--ask', 'Start in the asking mode: Claude Code asks on the page before a tool use (commands it judges read-only excepted). ' \
+                'Without it the console starts in auto mode (Claude Code\'s own check decides, and the page asks nothing), ' \
+                'or in the asking mode when Claude Code does not confirm auto') { options[:ask] = true }
   p.on('--open', 'Hand the one-time URL to your browser and print only that it opened; stop if the browser cannot be launched') { options[:open] = true }
   p.on('--detach', 'With --open: keep running in the background (stop it with --stop; a new URL means stop and start again)') { options[:detach] = true }
   p.on('--stop', 'Stop the console running for this folder (the process its lock names, only when that is this script)') { options[:stop] = true }
@@ -83,7 +88,7 @@ begin
   parser.parse!(ARGV)
   raise OptionParser::NeedlessArgument, ARGV.join(' ') unless ARGV.empty?
   raise OptionParser::InvalidOption, '--detach is accepted only together with --open' if options[:detach] && !options[:open]
-  if options[:stop] && (options[:open] || options[:detach] || options[:resume] || options[:port] != 0)
+  if options[:stop] && (options[:open] || options[:detach] || options[:resume] || options[:port] != 0 || options[:ask])
     raise OptionParser::InvalidOption, '--stop takes no other option but --project'
   end
 rescue OptionParser::ParseError => e
@@ -204,7 +209,7 @@ log = lambda do |entry|
     say.call("Session: #{entry['session_id']}") if entry['session_id']
   when 'mode'
     word = entry['word']
-    say.call(word == 'default' ? 'Mode: default (asks before each tool use)' : "Mode: #{word || 'unrecognized'} (does not ask)")
+    say.call(word == 'default' ? 'Mode: default (asks before a tool use, except a command Claude Code judges read-only)' : "Mode: #{word || 'unrecognized'} (does not ask)")
   when 'child_exited'
     say.call("Claude Code exited (#{entry['status']}). The page shows what happened; press Ctrl-C here to close the console.") unless state[:stopping]
   end
@@ -299,7 +304,8 @@ begin
     reader.join(2)
     session.child_exited(status)
   end
-  session.start!(resumed: !options[:resume].nil?, session_id: options[:resume])
+  # The start mode is the owner's choice at launch (design 2026-11-30 U1): auto unless --ask.
+  session.start!(resumed: !options[:resume].nil?, session_id: options[:resume], mode: options[:ask] ? 'ask' : 'auto')
   managed = project.managed_policy_paths
   unless managed.empty?
     session.notice("Organization-managed Claude Code settings are present (#{managed.join(', ')}). They bind this session whatever " \

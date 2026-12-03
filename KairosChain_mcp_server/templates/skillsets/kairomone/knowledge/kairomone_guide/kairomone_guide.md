@@ -388,9 +388,15 @@ clear it), the skills in force, the drawing history, lifetime cycles, the
 learned subjects and the operator limit when one is declared, has a learn panel
 (a cycle count with 「学習を始める」 and 「学習を止める」), and starts every message
 it sends with a line `[Kairomone: <listing ID>]` naming the Kairomone shown. It
-never names a branch level. Every panel only places text in the message box; the
-owner reads it, changes it if they like, and sends it. Placed text never
-accepts or chooses: that is typed by the owner. The owner starts it at a terminal, in the
+never names a branch level. Since the owner-page design of 2026-11-30 a request
+button sends its text at once as the owner's message (with the owner's own words
+in the message box it places the text after them and sends nothing; for 0.4 s
+after the page moved a request button none of them can be pressed), the page has
+a usual view (the individual, the conversation, the learn card, and the wait and
+record cards while they hold something for the owner) and a detailed view
+(everything), and the learn panel takes a topic. A button's text never accepts or
+chooses, and holds no stored text beside the individual's name: acceptance is
+typed by the owner. The owner starts it at a terminal, in the
 project folder, from the installed copy under the data directory
 (`<data_dir>/skillsets/kairomone`; the console refuses to start from any other
 copy):
@@ -437,10 +443,14 @@ What the console holds to:
   restore needs a terminal; a shell command that opens a pseudo-terminal can run
   it, and in the asking mode such a command is asked about before it runs,
   unless Claude Code classifies it as read-only.
-- It starts in the asking mode and accepts a message only after Claude Code
-  reports that mode (`default`). The page always shows Claude Code's own word
-  for the mode. Auto is chosen on the page; in auto, Claude Code's classifier
-  decides and nothing asks you.
+- It asks Claude Code for auto first (for the asking mode when started with
+  `--ask`, or when Claude Code answers without confirming auto) and accepts a
+  message only after Claude Code has confirmed a mode. The page shows Claude
+  Code's own word for the mode, and the switch between the two. In auto, Claude
+  Code's classifier decides and nothing asks you: not for a shell command, and
+  not for a Kairomone call that accepts a proposal, chooses a profession,
+  remembers a conversation, copies an entry into the host's L1, exports or
+  spends a learning attempt.
 - Settings files are not read by the session, so no saved allow rule or default
   mode applies; the deny and ask rules you saved for this folder still apply.
   The console carries them from your user settings (`~/.claude/settings.json`,

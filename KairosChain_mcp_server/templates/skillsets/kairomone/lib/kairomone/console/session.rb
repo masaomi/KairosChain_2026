@@ -14,6 +14,8 @@ module Kairomone
     # (a test fake) can never stall the reader or re-enter a half-made change.
     class Session
       ASKING_WORD = 'default'
+      # What the owner calls a mode, and the word Claude Code reports for it.
+      MODE_TARGETS = { 'auto' => 'auto', 'ask' => ASKING_WORD }.freeze
       MESSAGE_LIMIT = 32 * 1024
       DENY_MESSAGES = {
         'owner' => 'The owner denied this in the Kairomone console.',
@@ -64,7 +66,16 @@ module Kairomone
         @log_failed = false
       end
 
-      def start!(resumed: false, session_id: nil)
+      # mode: the mode the console asks Claude Code for first, 'ask' or 'auto'
+      # (design 2026-11-30 U5). Whichever it is, nothing is accepted until
+      # Claude Code has confirmed a mode, and a request for auto that Claude
+      # Code answers without confirming is followed by one for the asking
+      # mode (fall_back_to_asking). When a line of the child read before this
+      # call has already opened a request (an init report with no confirmed
+      # mode asks for the asking mode), that request stands and none is
+      # opened here.
+      def start!(resumed: false, session_id: nil, mode: 'ask')
+        target = MODE_TARGETS[mode] or raise ArgumentError, 'mode must be "ask" or "auto"'
         transaction do
           raise Error, 'The session was already started' if @started
           @started = true
@@ -72,7 +83,7 @@ module Kairomone
           emit('child_started', { 'session_id' => session_id, 'resumed' => resumed ? true : false }.merge(@server ? { 'mcp_server' => @server } : {}))
           record('child_started', 'resumed' => resumed ? true : false, 'session_id' => token(session_id))
           refresh_accepting(force: true)
-          request_mode_change(ASKING_WORD, by: 'console') unless @mode_request || @stopped || @exited
+          request_mode_change(target, by: 'console') unless @mode_request || @stopped || @exited
           true
         end
       end
@@ -122,7 +133,7 @@ module Kairomone
       # inside the change that opened it.
       def request_mode(mode)
         transaction do
-          target = { 'auto' => 'auto', 'ask' => ASKING_WORD }[mode]
+          target = MODE_TARGETS[mode]
           next [:refused, 'invalid_mode'] unless target
           next [:refused, 'stopped'] if @stopped
           next [:refused, 'child_exited'] if @exited
@@ -403,7 +414,7 @@ module Kairomone
           @mode_request = nil
           @confirmed = nil
           record('mode_refused', 'target' => request['target'])
-          notice('Claude Code did not confirm the mode change; choose the mode again.')
+          notice('Claude Code did not confirm the mode change; choose the mode again.') unless fall_back_to_asking(request)
           return
         end
         report_mode(word, 'echo')
@@ -411,7 +422,9 @@ module Kairomone
           close_mode_request('other_word', word)
           @mode_request = nil
           @confirmed = nil
-          notice("Claude Code reported mode #{word} after the console asked for #{request['target']}; messages wait until a mode is confirmed.")
+          unless fall_back_to_asking(request)
+            notice("Claude Code reported mode #{word} after the console asked for #{request['target']}; messages wait until a mode is confirmed.")
+          end
         elsif request['need_status']
           # Back from a mode that does not ask: the status report must agree too.
           request['echoed'] = true
@@ -420,6 +433,21 @@ module Kairomone
           close_mode_request('confirmed')
           @mode_request = nil
         end
+      end
+
+      # Claude Code answered the console's own request for a mode that does
+      # not ask (its first, for auto) without confirming it: the console asks
+      # for the asking mode and says so, rather than leave the session with no
+      # confirmed mode (design 2026-11-30 U5). Only for a request the console
+      # opened: an owner's request that fails is the owner's to make again.
+      # A request Claude Code never answers is not ended here: no time limit
+      # ends a mode request. => whether it asked.
+      def fall_back_to_asking(request)
+        return false unless request['by'] == 'console' && request['target'] != ASKING_WORD && !@stopped && !@exited
+
+        notice("Claude Code did not confirm #{request['target']} mode, so the console asked for the asking mode instead.")
+        request_mode_change(ASKING_WORD, by: 'console')
+        true
       end
 
       # A mode word has at least one letter, number, punctuation mark or symbol: a string of separators, format

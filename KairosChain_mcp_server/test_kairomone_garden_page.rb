@@ -10,8 +10,9 @@
 #     jump buttons name only the fixed targets and no link uses a fragment;
 #   - one column caps the content at 760 px and nothing gives the held box
 #     another containing block; motion stops under reduced motion;
-#   - the consent text, the alerts and the visible statement that buttons only
-#     place text are never folded (Inv 4);
+#   - the consent text, the alerts and the visible statement of what buttons send
+#     (until the design of 2026-11-30: that buttons only place text) are never
+#     folded (Inv 4);
 #   - the plain-Japanese table is two JSON values in a fixed shape, its rows
 #     are the design's, its sentences claim no more than Inv 10 allows, and
 #     the stale-table guard of the fixture still finds every anchor in the
@@ -53,7 +54,8 @@ class KairomoneGardenPageTest < Minitest::Test
     'animal' => [134, 150, 'wag'], 'plant' => [99, 66, 'flutter'], 'insect' => [100, 70, 'flutter'], 'human' => [98, 72, 'flutter'],
     'imaginary' => [167, 104, 'wag'], 'stone' => [104, 68, 'flutter'], 'angel' => [100, 125, 'flap'], 'monster' => [100, 72, 'flutter']
   }.freeze
-  JUMP_TARGETS = %w[convo wait learn record top].freeze
+  # Six since the design of 2026-11-30: the create card, for the row's button shown while the host lists nobody.
+  JUMP_TARGETS = %w[convo wait learn record top create].freeze
   # R4: the console's own notices have a channel of their own.
   CHANNELS = %w[text notice refused reason turn exit tool].freeze
   CLASSES = %w[refusal fault written_pending other].freeze
@@ -281,17 +283,32 @@ class KairomoneGardenPageTest < Minitest::Test
       assert_equal '760px', rule['max-width'], "#{selector} is capped at 760 px in one column"
       assert_equal 'auto', rule['margin-inline'], "#{selector} is centred"
     end
-    held = %w[app layout convo left side]
+    # What a rule's subject can be is read from its last compound: a class one of the held box's ancestors carries
+    # (the view's and the app's state marks among them), an ancestor's id, the root elements, or anything at all
+    # (`*`, or a compound that names no element, class or id of its own).
+    held = %w[view usual app asking layout convo left side]
+    ids = %w[view app]
+    reaches = lambda do |last|
+      bare = last.gsub(/::?[\w-]+(\([^()]*(\([^()]*\)[^()]*)*\))?/, '').gsub(/\[[^\]]*\]/, '')
+      bare.empty? || bare == '*' || bare.match?(/\A(?:html|body)\b/) || ids.any? { |i| bare.match?(/##{i}(?![\w-])/) } ||
+        held.any? { |k| bare.match?(/\.#{k}(?![\w-])/) }
+    end
+    assert reaches.call('*') && reaches.call('#view') && reaches.call('.view.usual') && reaches.call('.app:not(.asking)') && reaches.call(':not(.x)') &&
+           reaches.call('html') && reaches.call('body'), 'the guard reads a rule that reaches an ancestor of the held box'
+    refute reaches.call('.hero') || reaches.call('.pending') || reaches.call('#viewer') || reaches.call('.apple'), 'and no other'
+    seen = []
     all_rules.each do |selectors, body|
       selectors.split(',').map(&:strip).each do |s|
         last = s.split(/\s+|>|\+|~/).reject(&:empty?).last.to_s
-        next unless held.any? { |k| last.match?(/\.#{k}(?![\w-])/) }
+        next unless reaches.call(last)
 
+        seen << s
         %w[transform filter contain will-change].each do |property|
           refute body.key?(property) && body[property] != 'none', "#{s} sets #{property}: the held box would be fixed to it, not to the window"
         end
       end
     end
+    assert_includes seen, '.usual .app:not(.asking) *', 'the rule that gives everything its room is among the rules read'
   end
 
   def test_elements_of_one_layout_are_hidden_in_the_other
@@ -303,18 +320,20 @@ class KairomoneGardenPageTest < Minitest::Test
     refute_equal 'none', declarations(media[three_columns], '.kbd-hint').fetch('display', 'none')
   end
 
-  def test_consent_alerts_and_the_place_only_statement_are_never_folded
+  def test_consent_alerts_and_the_statement_of_what_buttons_send_are_never_folded
     {
       /class="[^"]*\bmode-help\b/ => 'the mode\'s consent text', /class="[^"]*\bpending-help\b/ => 'the waiting requests\' consent text',
-      /id="st-warn"/ => 'the alerts', /<p class="[^"]*\bhint\b/ => 'the statement that buttons only place text', /id="mode-badge"/ => 'the mode',
+      /id="st-warn"/ => 'the alerts', /<p class="[^"]*\bhint\b/ => 'the statement of what buttons send', /id="mode-badge"/ => 'the mode',
       /id="conn"/ => 'the connection', /id="pending"/ => 'the waiting requests', /この画面が書かないもの/ => 'what the page never writes'
     }.each do |needle, what|
       at = markup =~ needle or flunk "#{what} (#{needle.source}) is not in the page"
       refute folded?(at), "#{what} is in view, not folded"
     end
     hint = markup[%r{<p class="[^"]*\bhint\b[^"]*">(.*?)</p>}m, 1].to_s.gsub(/<[^>]+>/, '')
-    assert_match(/置くだけ/, hint, 'it says the buttons only place text')
-    assert_match(/送るのはあなた/, hint, 'and that the owner sends')
+    # Design 2026-11-30 U2, U3: buttons send, so the visible statement says what a press sends and what no button
+    # sends (it said until then that buttons only place text and that the owner sends).
+    assert_match(/押すとその文をすぐ送ります/, hint, 'it says that a request button sends its sentence at once')
+    assert_match(/受け入れる返事や、選ぶ返事は、ボタンでは送りません/, hint, 'and that no button sends an acceptance or a choice')
     refute_match(/左右のパネル/, hint, 'not untrue in one column')
     weak = markup.scan(%r{<summary\b[^>]*>(.*?)</summary>}m).flatten.map { |t| t.gsub(/<[^>]+>/, '') }.find { |t| t.include?('この画面の弱さ') } or
       flunk 'the weaknesses fold has no summary naming it'
