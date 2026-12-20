@@ -6,6 +6,73 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.109.0] - 2026-12-20
+
+### Changed — Kairomone 0.10.0: owner page, eggs, answer buttons, creation drafts, replies in markdown
+
+Kairomone (opt-in SkillSet) moves from 0.9.1 to 0.10.0. It is the first release of the three
+Kairomone changes merged after 3.107.0 and left out of 3.108.0 (the owner page, egg step one, the
+backup fix), and of the fixes after the owner's local check of 2026-12-16. Apart from the gem
+version and this changelog, nothing outside `templates/skillsets/kairomone/` and the
+`test_kairomone*.rb` suites changes in this release. The exchange file format and the backup
+archive version are unchanged.
+
+- **Backups made through the server no longer fail on raw bytes.** `Paths.write` wrote its
+  temporary file in text mode. Inside the MCP server, whose launcher sets the internal encoding,
+  that failed with an encoding error for a host's first backup (the archive key), for a backup,
+  verification or restore of an individual that holds Japanese text, and for a fusion that copies
+  profession pieces. The same operations at a terminal worked. The failure is in 0.9.0 and 0.9.1.
+  Archives made before and after the fix verify and restore with either code.
+- **Owner page: a usual view, and request buttons that send.** The console asks Claude Code for auto
+  mode first unless started with `--ask`, and asks for the asking mode when Claude Code answers
+  without confirming auto. A request button sends its own text at once as the owner's message, and
+  places it after the owner's words instead when the message box holds a draft. The page has a usual
+  view and a detailed view of the same log. When the page itself has moved a request button, none of
+  them can be pressed for 0.4 s.
+- **Eggs.** At creation one of ten pattern eggs is drawn and one birth record is written beside the
+  identity. An individual with a birth is shown with its pattern's egg wherever an egg is shown. An
+  individual made before this release has no birth and is shown with the built-in egg, as before.
+- **Answer buttons.** Accepting a waiting drawing, profile, profession or skill proposal, creating a
+  new Kairomone from its draft, and choosing one of three profession candidates get buttons. An
+  answer button sends fixed words and identifiers only, never a name or the companion's words, and
+  never together with words from the message box. Consent to remember a conversation stays the
+  owner's typed words.
+- **A new Kairomone's drafted profile is a record.** `kairomone_create` gains `command` (`propose`,
+  `create`, `drafts`) and `draft`. `propose` stores the draft and makes nothing. Only the newest
+  draft waits, for a day at most, and none once any individual is made on the host. A call without
+  `command` creates as before.
+- **A press is never silent.** A press on a request or answer button either sends, or says beside
+  that button why it sent nothing; what became of a send is said there too.
+- **Replies keep their form.** A reply is shown with the markdown structure it is written in
+  (headings, lists, tables, quotes, code, emphasis), built from the page's own elements. Nothing in
+  a reply becomes a link, an image or anything that fetches or runs.
+- **Growth is shown when it happens.** A level-up and a transformation are shown over the figure
+  when a status read finds them, each with a short sound the page makes itself. One switch turns the
+  sounds off.
+- **Professions.** When a profession can be chosen the page says so and offers a request for three
+  candidates. When a learning run ends and a branch is due, the companion offers three candidates
+  unasked; nothing takes effect until the owner chooses. The companion is told to give each
+  profession a short name.
+- **The creation panel names traits in Japanese.**
+
+Known limits:
+
+- A press on a button in a list (the wait card, the row under the conversation, the create card) is
+  lost without a word when a status read that changes that list arrives between the press's
+  mouse-down and mouse-up. Pressing again works. A keyboard user loses the focused button whenever
+  such a list changes.
+- After a switch of the individual shown, 「職業を選べるようになりました」 can stay for the individual
+  switched to until its first status read.
+- A transformation held while the page is hidden is played wrongly when a restore lowers the stage
+  before the page is shown again.
+- The page's own explanation says answer buttons stand under the conversation for every proposal of
+  the latest reply. There is one per kind, none for a drawing, and only for the individual shown.
+- After a failed creation the draft keeps waiting, so a cause that lasts repeats the failure at each
+  press until the draft's day ends.
+- The automated page suites ran in Chromium only.
+- The known limits of the owner page and the open design questions of the eggs are recorded with
+  their commits (35cedbb, e3b1c27).
+
 ## [3.108.0] - 2026-12-20
 
 ### Added — the ten propositions of KairosChain as L1 knowledge (English and Japanese)
