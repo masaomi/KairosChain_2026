@@ -13,6 +13,12 @@
 # listing ID shown. Runs without loopback servers or processes; the page's
 # behaviour itself is driven in assets/test_console_logic.mjs. All data is
 # synthetic and confined to temporary hosts.
+#
+# Changed by the fixes after the owner's local check (design
+# log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md, V1,
+# V7): acceptance and choice are the answer buttons' own four texts (ANSWER,
+# identifiers only, never {who}); the page reads whether a profession branch
+# is due, and still no level.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -139,7 +145,15 @@ class Kairomone09ConsoleTest < Minitest::Test
     %w[next_level branch_level opens_at catalog selected_unlocked selection_required templates].each do |key|
       refute_includes text, "\"#{key}\"", key
     end
-    refute_match(/next_level|branch_level|BRANCH_LEVELS|\.branch\b/, script, 'the page reads no branch level, nor anything of the branch but the offer the view hands it')
+    # Design 2026-12-17 V7, §8 (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): the page reads
+    # whether a branch is due (status.profession.branch.due, a boolean) and, as before, the offer the view hands it in
+    # what waits; nothing else of a branch, and no level.
+    refute_match(/next_level|branch_level|BRANCH_LEVELS|opens_at/, script, 'the page reads no branch level')
+    assert_equal ['.branch).due'], script.scan(/\.branch\b\)?(?:\.\w+)?/), 'of the branch, only whether it is due'
+    assert_includes script, 'obj(obj(s.profession).branch).due === true', 'due is the boolean true, or not due'
+    notice = File.read(PAGE)[%r{<p id="branch-note"[^>]*>([^<]*)</p>}, 1] or flunk 'no branch notice in the hero'
+    assert_equal '職業を選べるようになりました', notice
+    refute_match BRANCH_LEVEL, notice, 'the notice names no level'
   end
 
   def test_reading_the_view_and_the_history_writes_nothing
@@ -173,7 +187,8 @@ class Kairomone09ConsoleTest < Minitest::Test
     table.each do |key, template|
       refute_match ACCEPTANCE, template, "#{key}: #{template}"
       refute_match BRANCH_LEVEL, template, "#{key}: #{template}"
-      assert_includes template, '{who}', key unless key == 'create'
+      # The waiting creation draft belongs to the host (design 2026-12-17 V2): its text names its ID, not the one shown.
+      assert_includes template, '{who}', key unless %w[create draftShow].include?(key)
     end
     assert_equal '{who}、{n}回学習して', table['learnRun'], 'N7: 「〈N〉回学習して」 for the individual shown'
     assert_equal '{who}の学習を止めて', table['learnStop']
@@ -181,8 +196,23 @@ class Kairomone09ConsoleTest < Minitest::Test
     # Design 2026-11-30 U3: a press sends its text at once, unread. So beside {who} a text is filled only with
     # identifiers, hashes, numbers, words of the page's own tables, and what the owner chose or wrote in that
     # control's own fields: never a title, a candidate's name or other stored text.
-    allowed = %w[who n topic entry hash proposal what offer kind traits id free kinds]
+    # `draft` since design 2026-12-17 §4: the waiting creation draft, asked for by its ID.
+    allowed = %w[who n topic entry hash proposal what offer kind traits id free kinds draft]
     table.each { |key, template| assert_empty template.scan(/\{(\w+)\}/).flatten - allowed, "#{key} would send stored text: #{template}" }
+    # Design 2026-12-17 V1: an answer text holds fixed words and identifiers only, its own list: never {who} (it carries
+    # the stored name), never a level. Which pattern each must match before a button is made is the page's answerValue.
+    answers = script[/var ANSWER = \{(.*?)\n  \};/m, 1].to_s.scan(/^\s+(\w+): '([^']*)'/).to_h
+    assert_equal %w[choose create drawing proposal], answers.keys.sort
+    answer_allowed = %w[draft id kid proposal what offer n]
+    answers.each do |key, template|
+      assert_empty template.scan(/\{(\w+)\}/).flatten - answer_allowed, "#{key} would send stored text: #{template}"
+      refute_match BRANCH_LEVEL, template, "#{key}: #{template}"
+    end
+    value = script[/function answerValue\(key, value\) \{(.*?)\n  \}/m, 1] or flunk 'no answerValue(key, value)'
+    assert_includes value, "if (key === 'draft' || key === 'proposal' || key === 'offer') return typeof value === 'string' && HEX.test(value);"
+    assert_includes value, "if (key === 'id' || key === 'kid') return typeof value === 'string' && ID.test(value);"
+    assert_includes value, "if (key === 'n') return value === 1 || value === 2 || value === 3;"
+    assert_match(/return false;\s*\z/, value, 'any other value makes no button')
     assert(%w[{entry} {hash}].all? { |k| table['skillDraft'].include?(k) }, 'a skill is asked for from an own growth entry named by its ID and hash')
     assert_equal '{who}に「{topic}」について {n}回学習させて', table['learn'], 'the topic the owner wrote, set in marks'
     assert_includes script, ".replace(/[\\u0000-\\u001f\\u007f「」]/g, ' ')", 'that the topic itself cannot close: they and control characters become spaces'
@@ -196,7 +226,9 @@ class Kairomone09ConsoleTest < Minitest::Test
   def test_every_sent_message_starts_with_the_listing_id_line
     code = script
     assert_equal 1, code.scan(%r{'/message'}).length, 'one place sends a message'
-    sender = code[/function send\(\) \{(.*?)\n  \}/m, 1] or flunk 'no send function'
+    # send() takes the note of the press that sends, if a press does (design 2026-12-17 V3, §5), and an answer's own
+    # text, which never passes through the box (V1).
+    sender = code[/function send\(note, text\) \{(.*?)\n  \}/m, 1] or flunk 'no send function'
     assert_match(/var message = idLine\(\) \+ '\\n' \+ value;/, sender)
     assert_match(/api\('POST', '\/message', \{ text: message \}\)/, sender)
     assert_match(/bytes\(message\) > MAX_TEXT_BYTES/, sender, 'the limit counts the line too')

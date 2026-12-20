@@ -14,6 +14,13 @@
 #   - U3: a request button sends through the one send(), a press with the owner's words in the box places, the row
 #     of what can be done now holds no request that stops a run, and the request buttons are off for the wait of a
 #     permission card after the page moved one of them, whatever moved it (one observer, no list of drawings).
+#   - V3 of the fixes after the owner's local check (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md):
+#     a press is never silent. Every press of a request button reaches one handler; one that cannot send looks so
+#     (aria-disabled, styled as disabled) and says beside itself the first reason that holds.
+#   - V1 and V7 of the same fixes: answer buttons, made in one place, stand after the request buttons of the wait card
+#     and the create card and in the 返事 row that heads the composer, which holds nothing else; an answer's text never
+#     enters the box; the requests' row ends with the request for a due branch's candidates; the visible sentence says
+#     what an answer button sends and that consent to remember is never a button.
 #   - U5: the session asks for the mode it was started with; a request for auto that Claude Code answers without
 #     confirming is followed by one request for the asking mode and a notice of its own, an owner's is not, and the
 #     start script chooses auto unless --ask.
@@ -34,11 +41,13 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
   # What the usual view may take out of the layout, and nothing else.
   USUAL_HIDES = ['.usual #sec-record.fine', '.usual #sec-wait.none', '.usual .full-only', '.usual .hero .eyebrow', '.usual .log>li.line',
                  '.usual .log>li.turn-end', '.usual .wardrobe'].freeze
-  # What is laid out in both views whatever the state (U1, U2): by id, then by class.
+  # What is laid out in both views whatever the state (U1, U2): by id, then by class. The 返事 row, the branch notice
+  # and its request since the fixes after the owner's local check (design 2026-12-17 V1, V7).
   ALWAYS_IDS = %w[view-toggle mode-badge conn gate kairomone-name kairomone-select hero art figure st-name st-form st-stages st-brief st-now
                   wait-note st-warn mode-row auto-switch mode-detail mode-note log thinking pending pending-list message reason send-msg
                   send interrupt stop sec-learn learn-topic learn-cycles learn-start learn-stop learn-msg st-growth st-used st-max st-remaining
-                  st-lifetime st-policy st-learned q-create q-learn q-wait q-status q-recent q-backup q-draw].freeze
+                  st-lifetime st-policy st-learned q-create q-learn q-wait q-status q-recent q-backup q-draw
+                  reply-row branch-note q-offer].freeze
   ALWAYS_CLASSES = %w[mode-help pending-help hint quick composer].freeze
   # Laid out unless a fact says there is nothing in them for the owner: only by the two rules above.
   BY_FACT = { 'sec-wait' => 'none', 'sec-record' => 'fine' }.freeze
@@ -244,33 +253,56 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
   end
 
   def test_a_request_button_sends_through_the_one_send_and_never_the_owners_words
-    ask = script[/function ask\(value\) \{(.*?)\n  \}/m, 1] or flunk 'no ask function'
-    assert_match(/\A\s*if \(state\.sending\) return;/, ask, 'no second request while one is on its way')
+    # Design 2026-12-17 (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md) V3, §10: ask()'s two
+    # returns, silent until then, each write their reason beside the press; HELD_NOTE goes beside the press as well as
+    # beside Send; an answer button never places its text. What is pinned below moved there from those three pins.
+    ask = script[/function ask\(value, note\) \{(.*?)\n  \}/m, 1] or flunk 'no ask(value, note) function'
     assert_match(/var typed = current !== state\.placed \? current\.trim\(\) !== '' : state\.prefix !== '';/, ask,
                  'the owner\'s words are whatever no button placed, the words typed before an earlier placed text included')
-    assert_match(/if \(typed\) \{ setSendMsg\(HELD_NOTE\); return; \}\s*send\(\);\s*\z/, ask, 'with them in the box the press places, says so and sends nothing')
+    # Design 2026-12-17 V1 (the answer buttons' part): an answer's text never enters the box, so with the owner's words
+    # there it sends nothing and says so beside the press, and otherwise send() takes its text as it is, the box left as
+    # it was whatever becomes of the send (it was placed, then sent, until then).
+    assert_match(/if \(isAnswer\(note\)\) \{ if \(typed\) noteSay\(note, ANSWER_HELD, 'held'\); else send\(note, value\); return; \}\s*place\(value, !typed\);/, ask,
+                 'an answer button never places its text: with the owner\'s words in the box it sends nothing and says so beside the press')
+    assert_match(/if \(typed\) \{ setSendMsg\(HELD_NOTE\); noteSay\(note, HELD_NOTE, 'held'\); return; \}\s*send\(note\);\s*\z/, ask,
+                 'with them in the box a request press places, says so beside Send and beside the press, and sends nothing')
     assert_equal 1, script.scan(%r{'/message'}).length, 'one place sends a message'
-    send = script[/function send\(\) \{(.*?)\n  \}/m, 1] or flunk 'no send function'
-    assert_includes send, "if (res.status === 202) { if (box.value === value) box.value = ''; state.placed = ''; state.prefix = ''; }",
-                    'a text that was sent is no longer a placed one'
+    send = script[/function send\(note, text\) \{(.*?)\n  \}/m, 1] or flunk 'no send(note, text) function'
+    assert_includes send, "var box = $('message'), boxed = text === undefined, value = boxed ? box.value : String(text);",
+                    'the box as the owner left it, or an answer\'s own text'
+    assert_includes send, "if (res.status === 202) { if (boxed) { if (box.value === value) box.value = ''; state.placed = ''; state.prefix = ''; } }",
+                    'a text that was sent from the box is no longer a placed one; an answer\'s send leaves the box as it was'
+    # 202 is the message taken, whatever sent it: the sentences for a refusal, and for a status at which the console
+    # may or may not have acted, are reached only at another status (an answer's 202 once fell through to the last).
+    assert_match(/if \(res\.status === 202\) \{ if \(boxed\) \{[^\n]*\} \}\s*else if \(res\.status === 409\)[^\n]*\s*else if \(res\.status === 413\)[^\n]*\s*(?:\/\/[^\n]*\n\s*)*else if \(res\.status !== 403\)/, send,
+                 'no sentence is said of a 202, from the box or from an answer')
+    assert_includes send, "var said = function (words) { setSendMsg(words); noteSay(note, words, 'sent'); };",
+                    'what becomes of a send is said beside Send and in the note of the press that sent it'
+    assert_includes send, 'if (res.status === 202) sentWell(note);', 'a send that succeeds takes its press\'s note'
     refute_match(/placeKey\(/, script, 'no control only places its text any more')
     # A press counts on a request button that stood still. How the hold behaves is driven in the logic and browser
     # tests; what is read here is its shape: one observer of the whole document and no list of drawings, the request
     # buttons being exactly the controls refreshControls turns on and off by `ready`, and `ready` including the hold.
-    assert_match(/\A\s*if \(state\.sending\) return;\s*(?:\/\/[^\n]*\n\s*)*if \(performance\.now\(\) < state\.stillAt\) return;\s*var current/, ask,
-                 'a held press returns before anything is placed or sent')
+    assert_match(/\A\s*(?:\/\/[^\n]*\n\s*)*if \(performance\.now\(\) < state\.stillAt\) \{ noteSay\(note, HOLD_SAID, 'off'\); return; \}\s*if \(state\.sending\) \{ noteSay\(note, ON_ITS_WAY, 'off'\); return; \}\s*var current/, ask,
+                 'a held press, then a press while a message is on its way, returns before anything is placed or sent and says why beside the press, the hold first')
     assert_equal 1, script.scan('state.stillAt = performance.now() + ARM_MS;').length, 'one place holds, by the wait of a permission card'
     refute_match(/\bdrawn\(|MOVED_NOTE|state\.ready\b/, script, 'no bracket around a list of drawings, and no exemption for a drawing made while no button was ready')
     controls = script[/function refreshControls\(\) \{(.*?)\n  \}/m, 1] or flunk 'no refreshControls'
-    assert_includes controls, 'var ready = open && !state.sending && performance.now() >= state.stillAt;', 'the request buttons are off while one has just moved'
-    gated_ids = controls.scan(/\$\('([\w-]+)'\)\.disabled = !ready\b/).flatten
-    gated_classes = controls.scan(/document\.querySelectorAll\('(button\.[\w-]+)'\)\.forEach\(function \(button\) \{ button\.disabled = (?:!ready|true); \}\);/).flatten.uniq
+    # Design 2026-12-17 §5, §10: the request and answer buttons are turned off with aria-disabled, styled as disabled is,
+    # instead of the disabled attribute, so that every press reaches the page; the console out of reach turns them off too.
+    assert_includes controls, 'var ready = open && state.reachable && !state.sending && performance.now() >= state.stillAt;',
+                    'the request buttons are off while one has just moved, and while the console cannot be reached'
+    assert_includes controls, "askers().forEach(function (button) { looksOff(button, !ready || ownCondition(button) !== ''); });",
+                    'every control whose place is read is turned on and off by `ready` (and its own condition), and no other'
+    refute_match(/\.disabled = !ready\b|button\.disabled = (?:!ready|!open|true)\b/, controls, 'and none of them by the disabled attribute')
     asker_ids = script[/var ASKER_IDS = \[(.*?)\];/, 1].to_s.scan(/'([\w-]+)'/).flatten
     askers = script[/function askers\(\) \{(.*?)\n  \}/m, 1] or flunk 'no askers function'
-    assert_equal gated_ids.sort, asker_ids.sort, 'every control refreshControls turns on by `ready` is one whose place is read, and no other'
-    assert_equal %w[button.place button.q], gated_classes.sort
-    assert_equal %w[button.place button.q], askers.scan(/document\.querySelectorAll\('(button\.[\w-]+)'\)/).flatten.sort, 'and so are the row\'s buttons and each card\'s'
+    assert_equal %w[button.answer button.place button.q], askers.scan(/document\.querySelectorAll\('(button\.[\w-]+)'\)/).flatten.sort,
+                 'the row\'s buttons, each card\'s and the answer buttons'
     assert_includes askers, 'ASKER_IDS.map($)'
+    refute_match(/\$\('(?:#{asker_ids.join('|')})'\)\.disabled\b/, script, 'no request button of the cards is turned off by the disabled attribute')
+    needs = script[/var OWN_NEEDS_SHOWN = \[(.*?)\];/, 1].to_s.scan(/'([\w-]+)'/).flatten
+    assert_empty needs - asker_ids, 'a control\'s own condition is one of a request button\'s'
     places = script[/function places\(\) \{(.*?)\n  \}/m, 1] or flunk 'no places function'
     assert_includes places, 'askers().forEach('
     # A place is where a button stands and, for a button of the wait card, the item it asks for: the list is drawn
@@ -278,9 +310,28 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     assert_includes places, "+ '=' + (button.getAttribute('data-asks') || '')"
     wait_button = script[/function waitButton\(label, key, values\) \{(.*?)\n  \}/m, 1] or flunk 'no waitButton(label, key, values)'
     assert_includes wait_button, "button.setAttribute('data-asks', key + ' ' + Object.keys(values).map(function (k) { return values[k]; }).join(' '));"
-    assert_includes wait_button, "button.addEventListener('click', function () { askKey(key, values); });", 'what the button keeps as its item is what its press asks for'
-    assert_equal 3, script.scan(/\bwaitButton\('[^']+', '(?:drawing|proposal|offer)', \{/).length, 'every button of the wait card is made that way'
-    assert_equal 4, script.scan(/\bwaitButton\(/).length
+    assert_includes wait_button, 'onPress(button, function (note) { askKey(key, values, note); });',
+                    'what the button keeps as its item is what its press asks for, through the one handler (its own listener until 2026-12-17)'
+    # Since design 2026-12-17 §4 the create card's request to see the waiting creation draft is made the same way.
+    assert_equal 4, script.scan(/\bwaitButton\('[^']+', '(?:drawing|proposal|offer|draftShow)', \{/).length, 'every request button of the wait card and the draft\'s is made that way'
+    assert_equal 5, script.scan(/\bwaitButton\(/).length
+    # Design 2026-12-17 V1: each item of the wait card gains its answer button after its request button, the draft
+    # likewise; an answer button is made in one place, keeps what it answers as a wait card's button does, sends its
+    # own text through the one handler and ask(), and starts off by its look.
+    answer = script[/function answerButton\(key, values, name\) \{(.*?)\n  \}/m, 1] or flunk 'no answerButton(key, values, name)'
+    assert_includes answer, "if (!keys.every(function (k) { return answerValue(k, values[k]); })) return null;", 'a value that fails its pattern makes no button'
+    assert_includes answer, "button = el('button', 'answer', fill(ANSWER_LABEL[key], shown));", 'its label is set as text'
+    assert_includes answer, "button.setAttribute('data-asks', key + ' ' + keys.map(function (k) { return values[k]; }).join(' '));"
+    assert_includes answer, 'looksOff(button, true);'
+    assert_includes answer, 'onPress(button, function (note) { ask(text, note); });'
+    assert_equal 1, script.scan(/el\('button', 'answer'/).length, 'one place makes an answer button'
+    waiting = script[/function renderWaiting\(waiting, failed\) \{(.*?)\n  \}/m, 1] or flunk 'no renderWaiting'
+    assert_match(/waitButton\('見せてもらう', 'drawing', .*?\n(?:\s*\/\/[^\n]*\n)*\s*var answer = drawn && state\.shown \? answerButton\('drawing', /m, waiting,
+                 'a drawing\'s answer after its request, only where its picture is shown')
+    assert_match(/waitButton\('見せてもらう', 'proposal', .*?\n\s*var answer = state\.shown \? proposalAnswer\(p\) : null;/m, waiting)
+    assert_match(/waitButton\('くわしく聞く', 'offer', .*?\n\s*if \(choices\[i\]\) li\.appendChild\(choices\[i\]\);/m, waiting)
+    draft = script[/function renderDraft\(d\) \{(.*?)\n  \}/m, 1] or flunk 'no renderDraft'
+    assert_match(/waitButton\('見せてもらう', 'draftShow', \{ draft: d\.draft \}\)\);\s*if \(answer\) li\.appendChild\(answer\);/, draft)
     settle = script[/function settle\(\) \{(.*?)\n  \}/m, 1] or flunk 'no settle function'
     assert_match(/var now = places\(\);\s*if \(now === state\.seen\) return;\s*state\.seen = now;\s*state\.stillAt = performance\.now\(\) \+ ARM_MS;\s*held\(\);\s*setTimeout\(held, ARM_MS \+ 20\);/, settle)
     held = script[/function held\(\) \{(.*?)\n  \}/m, 1] or flunk 'no held function'
@@ -302,22 +353,92 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     refute_match(/\blook\(\);/, script, 'no drawing of the page calls look()')
     assert_equal 2, script.scan(/addEventListener\('\w+', look\b/).length
     # Two rows: the buttons that move the page, and the requests a press sends. A button that sends never stands where
-    # one that moves stood, the request shown by a fact comes last in its row, and no request stops a run.
-    rows = nodes.select { |node, _| classes(node).include?('quick') }.map { |node, _| [classes(node), node[2].select { |n| n[0] == 'button' }] }
-    assert_equal [%w[quick go], %w[quick]], rows.map(&:first)
-    moves, sends = rows.map(&:last)
+    # one that moves stood, the requests shown by a fact come last in their row, and no request stops a run. Design
+    # 2026-12-17 (V1, §4 Where, §8): the 返事 row heads the composer above them and holds answer buttons only, which the
+    # script makes (the markup holds none); the request for a due branch's candidates, q-offer, comes last.
+    rows = nodes.select { |node, _| classes(node).include?('quick') }.map { |node, _| [classes(node), node[2].select { |n| n[0] == 'button' }, node] }
+    assert_equal [%w[quick reply], %w[quick go], %w[quick]], rows.map(&:first)
+    replies, moves, sends = rows.map { |row| row[1] }
+    reply_row = rows.first[2]
+    assert_equal ['reply-row', '返事'], reply_row[1].values_at('id', 'aria-label')
+    assert reply_row[1].key?('hidden'), 'the 返事 row takes no room until it holds a button'
+    assert_empty reply_row[2], 'the markup puts nothing in the 返事 row: the script fills it with answer buttons only'
+    assert_empty replies
+    composer = nodes.find { |node, _| classes(node).include?('composer') }&.first or flunk 'no composer'
+    assert_equal reply_row, composer[2].first, 'the 返事 row heads the composer'
+    fill = script[/function renderReplies\(\) \{(.*?)\n  \}/m, 1] or flunk 'no renderReplies'
+    # The row is drawn from the answers alone, and only when that changes it (implementation review 2026-12-18: a button
+    # replaced under a press takes the press with it): the buttons are gathered, then handed to the one place that draws.
+    assert_match(/buttons\.forEach\(function \(button\) \{ if \(button\) fresh\.push\(button\); \}\);/, fill)
+    assert_match(/drawList\(row, fresh\);\s*row\.hidden = !row\.firstChild;/, fill, 'drawn through drawList, which leaves alone what would not change')
+    refute_match(/clear\(row\)|row\.appendChild/, fill, 'the row is neither emptied nor filled outside drawList')
+    assert_equal ['draftAnswer(read.draft)', 'choiceAnswers(read.offer)', 'map(proposalAnswer)'], fill.scan(/draftAnswer\(read\.draft\)|choiceAnswers\(read\.offer\)|map\(proposalAnswer\)/),
+                 'what the row appends is answer buttons, made from the latest read, and nothing else'
     assert_equal [%w[q-create create], %w[q-learn learn], %w[q-wait wait]], moves.map { |b| b[1].values_at('id', 'data-jump') }
     assert(moves.none? { |b| b[1].key?('data-place') || classes(b).include?('q') }, 'no button of the first row sends')
-    assert_equal [%w[q-status status], %w[q-recent recent], %w[q-backup backup], %w[q-draw draw]], sends.map { |b| b[1].values_at('id', 'data-place') }
+    assert_equal [%w[q-status status], %w[q-recent recent], %w[q-backup backup], %w[q-draw draw], %w[q-offer offerAsk]],
+                 sends.map { |b| b[1].values_at('id', 'data-place') }
     assert(sends.none? { |b| b[1].key?('data-jump') }, 'no button of the second row moves the page')
     labels = markup.scan(%r{<button\b[^>]*\bid="(q-[a-z]+)"[^>]*>([^<]*)</button>}).to_h
     %w[q-create q-learn q-wait].each { |id| assert_match(/へ\z/, labels.fetch(id), "#{id} moves the page, and its label says so") }
     assert_equal 'いまの姿の絵の案を描いて見せて', labels.fetch('q-draw'), 'the label is the sentence the press sends'
+    assert_equal '職業の候補を出して', labels.fetch('q-offer')
     # No label, summary or caption still says that a button places text.
     refute_match(/頼む文を置く|依頼の文を置く|文を置くだけ|送るのはあなた/, markup)
     hint = markup[%r{<p class="hint">(.*?)</p>}m, 1].to_s.gsub(/<[^>]+>/, '')
     assert_match(/押すとその文をすぐ送ります/, hint, 'the visible sentence says what a press sends')
-    assert_match(/受け入れる返事や、選ぶ返事は、ボタンでは送りません/, hint, 'and what no button sends')
+    # Design 2026-12-17 V1: answer buttons accept or choose, at once; consent to remember is never a button (until then
+    # the sentence said that no button sent an acceptance or a choice).
+    assert_match(/案を受け入れる・作る・候補を選ぶボタンも、押すとその返事をすぐ送ります/, hint, 'what an answer button sends')
+    assert_match(/会話を覚えてよいという返事は、ボタンでは送りません/, hint, 'and what no button sends')
+  end
+
+  # Design 2026-12-17 V3, §5 (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): a press is never
+  # silent. Its shape as the script and the style sheet hold it; what a press says when is driven in the logic tests.
+  def test_every_press_of_a_request_button_reaches_one_handler_and_a_button_that_cannot_send_looks_so
+    asker_ids = script[/var ASKER_IDS = \[(.*?)\];/, 1].to_s.scan(/'([\w-]+)'/).flatten
+    pressed = script[/function pressed\(button, act\) \{(.*?)\n  \}/m, 1] or flunk 'no pressed(button, act)'
+    assert_match(/\A\s*var note = pressNote\(button\);\s*if \(isOff\(button\)\) \{ noteSay\(note, offWhy\(button\), 'off'\); return; \}\s*act\(note\);\s*\z/, pressed,
+                 'the look decides: a press on a button that looks off sends nothing and says the first reason that holds')
+    assert_includes script, "function onPress(button, act) { button.addEventListener('click', function () { pressed(button, act); }); }"
+    assert_includes script, "function isOff(button) { return button.getAttribute('aria-disabled') === 'true'; }"
+    bind = script[/function bind\(\) \{(.*?)\n  \}\n\n  boot\(\);/m, 1] or flunk 'no bind function'
+    asker_ids.each { |id| assert_includes bind, "onPress($('#{id}'), ", "#{id}: its press goes through the one handler" }
+    refute_match(/\$\('(?:#{asker_ids.join('|')})'\)\.addEventListener\('click'/, script, 'and through no listener of its own')
+    assert_includes bind, "onPress(button, function (note) { if (has(PLACE, button.getAttribute('data-place'))) askKey(button.getAttribute('data-place'), null, note); });",
+                    'the row\'s request buttons too'
+    assert_includes bind, "$('send').addEventListener('click', function () { send(); });", 'the owner\'s own Send passes no note'
+    # The first reason that holds, in the memo's order: the hold, #reason's sentence, the control's own condition, a
+    # message on its way; else the page is settling. The two sentences the memo gives are the page's, as it gives them.
+    reasons = script[/function namedReasons\(button\) \{(.*?)\n  \}/m, 1] or flunk 'no namedReasons(button)'
+    assert_match(/\[performance\.now\(\) < state\.stillAt \? HOLD_SAID : '', \$\('reason'\)\.hidden \? '' : \$\('reason'\)\.textContent, ownCondition\(button\),\s*state\.sending \? ON_ITS_WAY : ''\]/,
+                 reasons)
+    assert_includes script, 'function offWhy(button) { return namedReasons(button)[0] || SETTLING; }'
+    assert_includes script, "var HOLD_SAID = '画面が動いた直後だったので、送りませんでした。いまそこにあるボタンを確かめてください。';"
+    assert_includes script, "var SETTLING = '画面を整えています。少し待ってください。';"
+    controls = script[/function refreshControls\(\) \{(.*?)\n  \}/m, 1] or flunk 'no refreshControls'
+    assert_match(/else if \(state\.consoleStopped\) reason = REASONS\.stopped;\s*else if \(state\.stopping\) reason = REASONS\.stopping;\s*(?:\/\/[^\n]*\n\s*)*else if \(!state\.reachable\) reason = REASONS\.unreachable;/,
+                 controls, '#reason has a sentence for the page stopping the console and for a console out of reach')
+    assert_match(/\$\('reason'\)\.hidden = !reason;\s*sweepNotes\(\);/, controls, 'a note about a button that was off is weighed against the reasons once #reason is written')
+    # Each press's own note: a p.press-note, announced, made with the page's own element and set as text.
+    assert_includes script, "note.node = el('p', 'press-note');"
+    assert_includes script, "note.node.setAttribute('role', 'status');"
+    assert_includes script, 'note.node.textContent = words;'
+    # The look is styled as disabled is, and every request button starts off by its look, never by the attribute.
+    off = rules.select { |media, selector, _| media.nil? && ['button:disabled', 'button[aria-disabled="true"]'].include?(selector) }
+    assert_equal 2, off.length, 'one rule styles both'
+    assert_equal off.first[2], off.last[2]
+    (asker_ids + %w[q-status q-recent q-backup q-draw q-offer]).each do |id|
+      node, = nodes.find { |n, _| n[1]['id'] == id } || flunk("##{id} is not in the page")
+      assert_equal 'true', node[1]['aria-disabled'], "##{id} starts off by its look"
+      refute node[1].key?('disabled'), "##{id} never carries the disabled attribute"
+    end
+    # Jump buttons are never off and are unchanged.
+    jumps = nodes.select { |node, _| node[0] == 'button' && classes(node).include?('jump') }
+    refute_empty jumps
+    jumps.each { |node, _| refute(node[1].key?('aria-disabled') || node[1].key?('disabled'), "#{node[1]['id'] || node[1]['data-jump']} is never off") }
+    jump_button = script[/function jumpButton\(key, label, cls\) \{(.*?)\n  \}/m, 1] or flunk 'no jumpButton'
+    refute_match(/aria-disabled|looksOff|onPress/, jump_button)
   end
 end
 

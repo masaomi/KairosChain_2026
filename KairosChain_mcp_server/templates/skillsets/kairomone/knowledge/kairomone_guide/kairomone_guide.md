@@ -1,7 +1,7 @@
 ---
 name: kairomone_guide
 description: Operate Kairomone FreeTier basic safely through its dedicated canonical providers and explicit tools.
-version: '0.9.1'
+version: '0.10.0'
 layer: L1
 tags: [kairomone, basic, local]
 ---
@@ -27,7 +27,15 @@ intelligence or proven skill. Actual research requires the host assistant.
    no profession: see Profiles and professions below), or with the one-individual
    shorthand `kairomone_init(kairomone_id: "momo", display_name: "Momo")`, which
    gives the host's first Kairomone just a name and is refused while others live
-   here. `kairomone_list` shows the Kairomones the host holds; every tool that acts on
+   here. The assistant first stores the profile it drafted as the host's creation
+   draft (`command: "propose"`: one file under `kairomone-drafts/` in the data
+   directory, which makes nothing) and shows it in full; on the owner's
+   acceptance, typed or pressed as the console page's answer for that draft,
+   `kairomone_create(draft:)` makes exactly the Kairomone it names. Only the
+   newest draft waits, for a day at most, and none waits once any Kairomone is
+   made on the host by any path; a draft that no longer waits is refused, so one
+   draft never makes two (`command: "drafts"` shows the one that waits).
+   `kairomone_list` shows the Kairomones the host holds; every tool that acts on
    one Kairomone takes `kairomone: <listing_id>`, which may be omitted while the
    host lists exactly one. With several, a write without it is refused and a read
    returns the list.
@@ -95,13 +103,19 @@ English and Japanese) and one value each for four habits: sources (primary,
 official, encyclopedic, news, community, mixed), depth (survey, focused, deep),
 reflection (concise, analytical, narrative, questioning) and stance (practical,
 theoretical, critical, creative). A Kairomone starts with no profession. Branch
-levels are internal and never announced: when one is reached, `kairomone_profession
-status` shows a branch as due, and the assistant generates exactly three
-professions from the Kairomone's own profile and material, its lineage and its
-growth (`kairomone_profession material`: learned subjects, skills, its own growth
-entries); the owner picks one or asks for three new ones, and the chosen one
-records its parents, so every Kairomone carries a profession lineage. A
-Kairomone past several branch levels gets its offers one after another. No fixed
+levels are internal and never announced in advance: when one is reached,
+`kairomone_profession status` shows a branch as due, and the assistant generates
+exactly three professions from the Kairomone's own profile and material, its
+lineage and its growth (`kairomone_profession material`: learned subjects,
+skills, its own growth entries); the owner picks one or asks for three new
+ones, and the chosen one records its parents, so every Kairomone carries a
+profession lineage. While a branch is due and no offer waits, the console page
+says that a profession can be chosen now and offers the request
+「職業の候補を出して」; and when the assistant sees a learning run end (by its
+count, the owner's stop, its end time or a refusal), it reads the profession
+status and, if a branch is due, offers three in that turn unasked. An offer
+changes nothing until the owner chooses. A Kairomone past several branch
+levels gets its offers one after another. No fixed
 list is offered: `templates` and `select` are refused, and a Kairomone is created
 without a profession. A 0.6 template selection still reads as its template until
 the next branch. A profession's name and description are display text: status
@@ -394,12 +408,23 @@ in the message box it places the text after them and sends nothing; for 0.4 s
 after the page moved a request button none of them can be pressed), the page has
 a usual view (the individual, the conversation, the learn card, and the wait and
 record cards while they hold something for the owner) and a detailed view
-(everything), and the learn panel takes a topic. A button's text never accepts or
-chooses, and holds no stored text beside the individual's name: acceptance is
-typed by the owner. The owner starts it at a terminal, in the
-project folder, from the installed copy under the data directory
-(`<data_dir>/skillsets/kairomone`; the console refuses to start from any other
-copy):
+(everything), and the learn panel takes a topic. A request button's text never
+accepts or chooses, and holds no stored text beside the individual's name. Since
+the design of 2026-12-17 an answer button sends at once the owner's acceptance
+or choice of exactly one recorded item, in fixed words with identifiers only,
+never a name: the host's waiting creation draft, a waiting drawing, profile,
+profession or skill of the Kairomone shown, or one candidate of its open offer
+(with the owner's own words in the message box it sends nothing and says so).
+Its text is an acceptance only as the whole of a message after the ID line, and
+only for the item and the Kairomone it names; the assistant checks that the item
+still waits before it acts (for a creation draft the tool itself checks). Consent
+to remember a conversation is never a
+button: the owner types it. The creation card shows the creation draft that
+waits, with a request to see it in full and its answer button.
+
+The owner starts the console at a terminal, in the project folder, from the
+installed copy under the data directory (`<data_dir>/skillsets/kairomone`; the
+console refuses to start from any other copy):
 
     ruby .kairos/skillsets/kairomone/scripts/kairomone.rb console
 

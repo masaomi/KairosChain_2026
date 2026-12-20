@@ -12,6 +12,9 @@
 # Kairomone's version becomes 0.9.1 (garden Q16, provisional), so the version
 # is 0.9.1 in the library, skillset.json and the guide's own version line; the
 # gem release, CHANGELOG and version.rb stay out of this run.
+# Changed on 2026-12-20: the version becomes 0.10.0 in the same three places, for
+# the release that first ships the owner page, the eggs and the check fixes
+# (kairos-chain 3.109.0). 0.9.1 stays the name of what 3.105.0 to 3.108.0 shipped.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -86,10 +89,10 @@ class Kairomone08RenameTest < Minitest::Test
     assert_match(/run_status .*first; if this_run\.live is false, report this_run\.ended and ask the owner to end this loop/, recipe)
   end
 
-  def test_the_version_is_0_9_1_everywhere_it_is_stated
-    assert_equal '0.9.1', Kairomone::VERSION
-    assert_equal '0.9.1', JSON.parse(File.read(File.join(PACKAGE, 'skillset.json')))['version']
+  def test_the_version_is_0_10_0_everywhere_it_is_stated
+    assert_equal '0.10.0', Kairomone::VERSION
+    assert_equal '0.10.0', JSON.parse(File.read(File.join(PACKAGE, 'skillset.json')))['version']
     guide = File.read(File.join(PACKAGE, 'knowledge/kairomone_guide/kairomone_guide.md'))
-    assert_match(/^version: '0\.9\.1'$/, guide)
+    assert_match(/^version: '0\.10\.0'$/, guide)
   end
 end

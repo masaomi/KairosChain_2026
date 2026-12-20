@@ -25,6 +25,12 @@ module Kairomone
     REGISTRY = 'kairomones'
     STAGING = 'kairomones/.staging'
     REGISTRY_LOCK = 'kairomones/.registry.lock'
+    # Creation drafts (check fixes 2026-12-17, V2): one file per draft, named
+    # by the sha256 of its bytes. Only the newest waits, for a day at most.
+    DRAFTS = 'kairomone-drafts'
+    DRAFT_FILE = /\A[0-9a-f]{64}\.json\z/
+    DRAFT_WAIT = 24 * 3600
+    DRAFT_LIMIT = 64 * 1024
 
     attr_reader :host_root
 
@@ -185,6 +191,71 @@ module Kairomone
       end
     end
 
+    # kairomone_create propose (check fixes V2): stores a new Kairomone's
+    # drafted profile as a creation draft of this host, which makes nothing.
+    # The fields are judged as creation judges them; a listing ID already
+    # listed is refused under the registry lock, and so is any draft while
+    # host governance disables or locks L2, as every proposal is.
+    def propose_creation(listing_id:, profile:, material_kind: 'none', material_sha256: nil)
+      Paths.id!(listing_id)
+      Profile.material!(material_kind, material_sha256)
+      piece = Profile.build(profile, origin: 'create', material_sha256: material_sha256)
+      ComposedText.guard!(Profile.texts(piece))
+      with_registry_lock do
+        governed!('L2')
+        raise Error, "#{listing_id} is already listed on this host; choose another listing ID" if listed?(listing_id)
+
+        # The draft stored last is the newest, whatever the clock did since
+        # the one before it.
+        at = Time.now.utc.floor(6)
+        newest = creation_drafts.first
+        at = newest[:at] + Rational(1, 1_000_000) if newest && newest[:at] >= at
+        doc = { 'listing_id' => listing_id, 'profile' => profile.transform_keys(&:to_s), 'material_kind' => material_kind,
+                'material_sha256' => material_sha256, 'proposed_at' => at.utc.iso8601(6) }
+        bytes = JSON.pretty_generate(doc) + "\n"
+        sha = Digest::SHA256.hexdigest(bytes)
+        Paths.write(host_root, "#{DRAFTS}/#{sha}.json", bytes)
+        { success: true, draft: sha, listing_id: listing_id, profile: doc['profile'], material_kind: material_kind,
+          material_sha256: material_sha256, proposed_at: doc['proposed_at'],
+          note: 'Show the owner this draft in full, with its record number on a last line. It makes nothing: the Kairomone is made ' \
+                '(kairomone_create with draft) only on their acceptance, typed or pressed, while it waits. Only the newest draft ' \
+                'waits, for a day at most, and none waits once any Kairomone is made on this host.' }
+      end
+    end
+
+    # The creation draft that waits (check fixes V2), or nil: the newest
+    # draft, while it is not older than a day and its listing ID is not
+    # listed. An older draft never waits. The tool and the console view read
+    # it here, without the lock; creating from a draft reads it again under
+    # the registry lock. Reading writes nothing.
+    def waiting_draft
+      newest = creation_drafts.first or return nil
+      return nil if Time.now - newest[:at] > DRAFT_WAIT || listed?(newest[:doc]['listing_id'])
+
+      { 'draft' => newest[:draft] }.merge(newest[:doc].slice('listing_id', 'profile', 'material_kind', 'material_sha256', 'proposed_at'))
+    end
+
+    # kairomone_create from a draft (check fixes V2): the owner's acceptance,
+    # typed or pressed, of the draft that waits. Whether it waits is decided
+    # again under the registry lock; the creation then runs the path every
+    # creation runs, with the draft's fields. Its assembly removes every
+    # draft before the Kairomone is listed, so the same draft never makes a
+    # second one.
+    def create_from_draft(draft:)
+      raise Error, 'draft must be a draft sha256' unless Progression::SHA.match?(draft.to_s)
+
+      with_registry_lock do
+        waiting = waiting_draft
+        unless waiting && waiting['draft'] == draft
+          raise Error, "The creation draft #{draft[0, 8]} does not wait: a Kairomone was made on this host since it was stored, a " \
+                       'newer draft replaced it, it is more than a day old, or its listing ID is listed. Nothing was made; ' \
+                       'kairomone_list shows whether the Kairomone exists.'
+        end
+        create(listing_id: waiting['listing_id'], profile: waiting['profile'], material_kind: waiting['material_kind'],
+               material_sha256: waiting['material_sha256']).merge(draft: draft)
+      end
+    end
+
     # Assembles an individual under kairomones/.staging/<random>/ and lists it
     # as kairomones/<listing_id>/ by one rename. Must be called with the
     # registry lock held. The block receives the staged Instance (and, when no
@@ -208,6 +279,11 @@ module Kairomone
         target = Paths.checked(host_root, "#{REGISTRY}/#{listing_id}")
         raise Error, "#{listing_id} is already listed on this host; nothing was listed" if File.exist?(target) || File.symlink?(target) || listed?(listing_id)
 
+        # No creation draft outlives an individual made on this host, by any
+        # path (check fixes V2): the drafts go before the rename that lists
+        # it, so an assembly that fails there loses them and never leaves one
+        # beside the individual.
+        remove_creation_drafts!
         File.rename(stage, target)
         target
       ensure
@@ -238,6 +314,52 @@ module Kairomone
     end
 
     private
+
+    # Every file under kairomone-drafts/ that reads as a draft, newest first:
+    # [{ draft:, doc:, at: }]. A file whose name is not the sha256 of its
+    # bytes, or that does not hold a listing ID, a profile and a time, is no
+    # draft. A drafts directory that is a link holds none.
+    def creation_drafts
+      dir = File.join(host_root, DRAFTS)
+      return [] unless File.directory?(dir) && !File.symlink?(dir)
+
+      found = Dir.children(dir).sort.filter_map do |name|
+        next unless DRAFT_FILE.match?(name)
+
+        sha = name.delete_suffix('.json')
+        bytes = Paths.read(host_root, "#{DRAFTS}/#{name}", limit: DRAFT_LIMIT)
+        next unless Digest::SHA256.hexdigest(bytes) == sha
+
+        doc = JSON.parse(bytes)
+        next unless doc.is_a?(Hash) && Paths::ID.match?(doc['listing_id'].to_s) && doc['profile'].is_a?(Hash)
+
+        { draft: sha, doc: doc, at: Time.iso8601(doc['proposed_at'].to_s) }
+      rescue Error, JSON::ParserError, ArgumentError, SystemCallError
+        next
+      end
+      found.sort_by { |d| [d[:at], d[:draft]] }.reverse
+    end
+
+    # Called by assemble, under the registry lock: every draft file goes,
+    # the waiting one and any older one alike. A file that does not read as
+    # a draft goes first, then the drafts from the oldest to the newest, so
+    # a removal cut short never leaves an older draft as the only one, to
+    # wait in the newest one's place.
+    def remove_creation_drafts!
+      raise Error, 'Removing creation drafts needs the registry lock' unless @registry_locked
+
+      dir = File.join(host_root, DRAFTS)
+      return unless File.directory?(dir) && !File.symlink?(dir)
+
+      names = Dir.children(dir).select { |name| DRAFT_FILE.match?(name) }
+      aged = creation_drafts.reverse.map { |d| "#{d[:draft]}.json" } & names
+      ((names - aged).sort + aged).each do |name|
+        path = File.join(dir, name)
+        File.delete(path) if File.symlink?(path) || File.file?(path)
+      rescue Errno::ENOENT
+        next
+      end
+    end
 
     def remove_stale_staging!
       staging = Paths.checked(host_root, STAGING)

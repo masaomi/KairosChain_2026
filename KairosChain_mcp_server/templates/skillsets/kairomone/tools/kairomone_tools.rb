@@ -72,14 +72,19 @@ module KairosMcp
         end
 
         class Create < Base
+          # What a draft is given without: it holds the listing ID, the profile and the material (check fixes V2).
+          DRAFT_HOLDS = %w[kairomone profile material_kind material_sha256].freeze
+
           def name; 'kairomone_create'; end
-          def description; 'Make a new Kairomone from the profile the owner accepted in this conversation (creation is their acceptance): show it to the owner in full first. It takes no profession: a new Kairomone has none until it chooses one of the three its first branch offer composes from its own growth. The listing ID becomes its permanent identity.'; end
+          def description; 'Make a new Kairomone, only on the owner\'s acceptance: creation is their acceptance. propose (kairomone: the listing ID, profile, material_kind) stores the drafted profile as this host\'s creation draft and makes nothing; show the draft to the owner in full. Only the newest draft waits, for a day at most, and none waits once any Kairomone is made on this host; drafts shows the one that waits. create (the default when command is absent) makes the Kairomone from the waiting draft (draft: its sha256, given alone) when the owner accepted it, in words typed in this conversation or by pressing the page\'s answer for that draft; a draft that no longer waits is refused, so one draft never makes two. create with kairomone and profile instead makes it from a profile the owner accepted in words typed in this conversation, as before. It takes no profession: a new Kairomone has none until it chooses one of the three its first branch offer composes from its own growth. The listing ID becomes its permanent identity.'; end
           def input_schema
             { type: 'object', properties: {
-              kairomone: { type: 'string', description: 'Listing ID and identity of the new Kairomone' },
-              profile: { type: 'object', description: 'name, kind (a shipped kind or other), kind_label, appearance, personality[], voice, interests[]' },
-              material_kind: { type: 'string', enum: ::Kairomone::Profile::MATERIAL_KINDS }, material_sha256: { type: 'string' }
-            }, required: %w[kairomone profile], additionalProperties: false }
+              command: { type: 'string', enum: %w[propose create drafts], description: 'propose stores a draft and makes nothing; create (the default) makes the Kairomone; drafts shows the draft that waits' },
+              kairomone: { type: 'string', description: 'propose, create: listing ID and identity of the new Kairomone' },
+              profile: { type: 'object', description: 'propose, create: name, kind (a shipped kind or other), kind_label, appearance, personality[], voice, interests[]' },
+              material_kind: { type: 'string', enum: ::Kairomone::Profile::MATERIAL_KINDS }, material_sha256: { type: 'string' },
+              draft: { type: 'string', description: 'create: the sha256 of the creation draft that waits, given alone' }
+            }, additionalProperties: false }
           end
           def call(args)
             output do
@@ -88,8 +93,30 @@ module KairosMcp
                 template = args['profession'].is_a?(Hash) && args['profession'].key?('template')
                 raise ::Kairomone::Error, (template ? 'kairomone_create takes no {template:}. ' : 'kairomone_create takes no profession. ') + ::Kairomone::Profession::SELECTION_GONE
               end
-              ::Kairomone::Host.new.create(listing_id: args['kairomone'], profile: args['profile'],
-                                           material_kind: args.fetch('material_kind', 'none'), material_sha256: args['material_sha256'])
+              host = ::Kairomone::Host.new
+              command = args['command'] || 'create'
+              raise ::Kairomone::Error, 'draft is given only to create' if args.key?('draft') && command != 'create'
+
+              case command
+              when 'propose'
+                host.propose_creation(listing_id: args['kairomone'], profile: args['profile'],
+                                      material_kind: args.fetch('material_kind', 'none'), material_sha256: args['material_sha256'])
+              when 'drafts'
+                waiting = host.waiting_draft
+                { success: true, waiting: waiting,
+                  note: waiting ? 'This creation draft waits. Show it to the owner in full; make it (create with draft) only on their acceptance.' : 'No creation draft waits.' }
+              when 'create'
+                if args.key?('draft')
+                  given = DRAFT_HOLDS.select { |key| args.key?(key) }
+                  raise ::Kairomone::Error, "draft is given alone: the draft holds the listing ID, profile and material, so #{given.join(', ')} is refused" unless given.empty?
+
+                  host.create_from_draft(draft: args['draft'])
+                else
+                  host.create(listing_id: args['kairomone'], profile: args['profile'],
+                              material_kind: args.fetch('material_kind', 'none'), material_sha256: args['material_sha256'])
+                end
+              else raise ::Kairomone::Error, 'Expected propose, create or drafts'
+              end
             end
           end
         end

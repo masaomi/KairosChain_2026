@@ -85,7 +85,7 @@ html{background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-
 body{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
-button:disabled{cursor:not-allowed;opacity:.45}
+button:disabled,button[aria-disabled="true"]{cursor:not-allowed;opacity:.45}
 button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,h1:focus-visible,h2:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -133,6 +133,36 @@ button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-vis
 .to{margin:0 0 4px;font-size:12px;color:var(--muted);font-family:var(--font-mono);overflow-wrap:anywhere}
 .at{font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
 .body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+/* A reply in its markdown form (design 2026-12-17 V4, §6), built of the page's own elements: its headings below the
+   page's own levels, a numbered item showing the number it was written with, a table scrolling sideways in its box. */
+.md>:first-child{margin-top:0}
+.md>:last-child{margin-bottom:0}
+.md p{margin:0 0 8px}
+.md h4,.md h5,.md h6{margin:12px 0 4px;font-size:15px;font-weight:700;line-height:1.4;color:var(--green-dark)}
+.md h4{font-size:17px}
+.md h5{font-size:16px}
+.md hr{margin:10px 0;border:0;border-top:1px solid var(--line)}
+.md blockquote{margin:0 0 8px;padding:2px 0 2px 12px;border-left:3px solid #c5d0b6;color:var(--muted)}
+.md ul,.md ol{margin:0 0 8px;padding-left:1.4em}
+.md ul{list-style-type:disc}
+.md li ul{list-style-type:circle}
+.md li li ul{list-style-type:square}
+.md ol{padding-left:0;list-style:none}
+.md ol>li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:6px}
+.md ol>li>*{grid-column:2}
+.md ol>li>.md-n{grid-column:1;font-variant-numeric:tabular-nums}
+.md li+li{margin-top:2px}
+.md li>p{margin:0 0 4px}
+.md li>ul,.md li>ol{margin:2px 0 4px}
+.md li>:last-child{margin-bottom:0}
+.md pre{margin:0 0 8px}
+.md code{padding:0 3px;border-radius:4px;background:var(--surface-sunk)}
+.md pre code{padding:0;background:none}
+.md-lang{display:block;margin:0 0 4px;font-family:var(--font-sans);color:var(--muted)}
+.md-table{max-width:100%;margin:0 0 8px;overflow-x:auto}
+.md table{border-collapse:collapse;font-size:14px}
+.md th,.md td{min-width:5em;padding:4px 9px;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:normal}
+.md th{background:var(--surface-quiet);font-weight:650}
 .tool{padding:10px 14px;border:1px dashed #c5d0b6;border-radius:var(--radius-xl);background:var(--surface-quiet);font-size:13px}
 .tool-head,.request-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .tool-head .at,.request-top .at{margin-left:auto}
@@ -220,6 +250,7 @@ summary{cursor:pointer;padding:2px 0;font-size:12px;font-weight:650;color:var(--
 .composer{flex:0 0 auto;padding:12px 18px 14px;border-top:1px solid var(--line);background:var(--surface-quiet)}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .quick button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:13px;color:var(--green-dark)}
+.answer{min-width:0;overflow-wrap:anywhere}
 .send-to{margin:0 0 6px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .send-to code{color:var(--ink)}
 textarea{display:block;width:100%;min-height:80px;max-height:36vh;resize:vertical;padding:10px 12px;border:1px solid #c5d0b6;border-radius:var(--radius-lg);background:var(--surface);font-size:15px;line-height:1.55}
@@ -229,15 +260,51 @@ textarea:disabled{background:var(--surface-sunk);color:var(--muted)}
 .composer-text{flex:1 1 220px;min-width:0}
 .reason,.send-msg{margin:0;font-size:12px;color:var(--muted)}
 .send-msg{color:var(--await-soft-ink)}
+.press-note{flex:1 1 100%;margin:4px 0 8px;font-size:12px;color:var(--await-soft-ink);overflow-wrap:anywhere}
 .hint{margin:6px 0 0;font-size:12px;color:var(--muted)}
 .kbd-hint{display:none;margin-left:4px}
 .card{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--shadow-raise)}
 .card>h2{margin:0 0 4px;font-family:var(--font-serif);font-size:var(--text-lg);font-weight:var(--weight-display);line-height:var(--leading-tight)}
 .eyebrow{margin:0 0 4px;font-size:var(--text-eyebrow);font-weight:700;letter-spacing:var(--tracking-eyebrow);color:var(--green)}
 .hero{text-align:center}
-.creature{display:block;width:100%;max-width:220px;height:auto;max-height:260px;object-fit:contain;margin:0 auto 12px;border-radius:var(--radius-lg);background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px;transform-origin:50% 92%;animation:sway var(--motion-sway) var(--ease) infinite}
+.creature{display:block;width:100%;height:auto;max-height:260px;object-fit:contain;margin:0 0 12px;border-radius:var(--radius-lg);background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px;transform-origin:50% 92%;animation:sway var(--motion-sway) var(--ease) infinite}
 .creature.busy{animation:bob var(--motion-busy) var(--ease) infinite}
-.figure{position:relative;width:100%;max-width:220px;aspect-ratio:1/1;margin:0 auto 12px;border-radius:var(--radius-lg);background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px}
+.figure{position:relative;width:100%;aspect-ratio:1/1;margin:0 0 12px;border-radius:var(--radius-lg);background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px}
+/* The figure's column (design 2026-12-17 V5, V6, §7): the figure frame and, beside it, the 効果音 switch. The column
+   takes the place and the width the drawing took; the frame is exactly the box of the drawing shown (its 12px below
+   passes out of the frame), and nothing when none is. Over the drawing lies the layer a growth moment is drawn on: it
+   takes no space and no press, is clipped to the frame, and lies under the held box. */
+.figure-col{width:100%;max-width:220px;margin:0 auto}
+.frame{position:relative}
+.moment{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;border-radius:var(--radius-lg)}
+/* The copy hides the new figure under the frame's own ground until the flash is white, then is gone; the figure in it
+   glows and pulses (the images keep their own colour filters). */
+.moment-copy{position:absolute;inset:0;background:radial-gradient(var(--seed-grid) .65px,transparent .65px) 0 0/18px 18px,var(--surface);animation:moment-veil 1.5s linear 1 both}
+.moment-figure{position:absolute;inset:0;transform-origin:50% 60%;animation:moment-glow 1.5s ease-in-out 1 both}
+.moment-figure>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.moment-flash{position:absolute;inset:0;background:#fff;opacity:0;animation:moment-flash 1.3s ease-out 1.2s 1 both}
+.moment-ring{position:absolute;inset:0}
+.spark{position:absolute;width:16%;aspect-ratio:1/1;opacity:0;background:radial-gradient(circle,#fffdf2 0 22%,#f1cf68 58%,#e0b143);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);transform:translate(-50%,-50%) scale(0);animation:moment-spark 1s ease-out 1.5s 1 both}
+.spark:nth-child(1){left:50%;top:12%}
+.spark:nth-child(2){left:77%;top:23%;animation-delay:1.56s}
+.spark:nth-child(3){left:88%;top:50%;animation-delay:1.62s}
+.spark:nth-child(4){left:77%;top:77%;animation-delay:1.53s}
+.spark:nth-child(5){left:50%;top:88%;animation-delay:1.59s}
+.spark:nth-child(6){left:23%;top:77%;animation-delay:1.65s}
+.spark:nth-child(7){left:12%;top:50%;animation-delay:1.55s}
+.spark:nth-child(8){left:23%;top:23%;animation-delay:1.61s}
+.moment-words{position:absolute;left:4px;right:4px;bottom:4px;margin:0;padding:2px 4px;border-radius:var(--radius-sm);background:rgba(255,254,251,.92);color:var(--green-ink);font-size:12px;font-weight:700;line-height:1.35;text-align:center;overflow-wrap:anywhere;animation:moment-brief 1.8s ease-in-out 1 both}
+.moment.stage .moment-words{animation:moment-after 2.8s ease-in-out 1 both}
+.sound-switch{display:block;min-height:32px;margin:-4px auto 12px;padding:3px 12px;border:1px solid #c5d0b6;border-radius:var(--radius-pill);background:var(--surface);color:var(--muted);font-size:12px;font-weight:650}
+.sound-switch::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border:1.5px solid currentColor;border-radius:50%;vertical-align:1px}
+.sound-switch[aria-pressed="true"]{border-color:var(--green);background:var(--green-pale);color:var(--green-ink)}
+.sound-switch[aria-pressed="true"]::before{background:currentColor}
+@keyframes moment-veil{0%,99%{opacity:1}100%{opacity:0}}
+@keyframes moment-glow{0%{filter:brightness(1) drop-shadow(0 0 0 #fff3c4);transform:scale(1)}20%{transform:scale(1.05)}40%{transform:scale(1)}60%{filter:brightness(1.15) drop-shadow(0 0 6px #fff3c4);transform:scale(1.06)}80%{filter:brightness(1.3) drop-shadow(0 0 10px #fff3c4);transform:scale(1)}100%{filter:brightness(2.2) drop-shadow(0 0 14px #fff);transform:scale(1.03)}}
+@keyframes moment-flash{0%{opacity:0}23%{opacity:1}100%{opacity:0}}
+@keyframes moment-spark{0%{opacity:0;transform:translate(-50%,-50%) scale(0) rotate(0deg)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(45deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(110deg)}}
+@keyframes moment-brief{0%{opacity:0}12%,80%{opacity:1}100%{opacity:0}}
+@keyframes moment-after{0%,50%{opacity:0}58%,92%{opacity:1}100%{opacity:0}}
 .figure .layer,.figure .wear,.figure .sway,.figure .wiggle{position:absolute;inset:0;width:100%;height:100%}
 .figure .layer,.figure .wear{display:block;object-fit:contain}
 .figure .sway{transform-origin:50% 80%;animation:sway var(--motion-sway) var(--ease) infinite}
@@ -262,6 +329,7 @@ textarea:disabled{background:var(--surface-sunk);color:var(--muted)}
 .stage-next{font-size:12px;letter-spacing:var(--tracking-eyebrow);color:var(--green)}
 .now{margin:6px 0 0;font-size:13px;color:var(--green-ink)}
 .wait-note{display:block;width:100%;margin:12px 0 0;padding:8px 12px;border:1px solid var(--green);border-left-width:4px;background:var(--sage);color:var(--green-ink);font-size:14px;text-align:left}
+.branch-note{margin:12px 0 0;padding:8px 12px;border-left:4px solid var(--await);background:var(--await-pale);color:var(--await-ink);font-size:14px;font-weight:650;text-align:left;overflow-wrap:anywhere}
 .warn-box{margin:12px 0 0;padding:10px 12px;border-radius:var(--radius-lg);background:var(--warn-pale);color:var(--warn-ink);font-size:13px;overflow-wrap:anywhere;text-align:left}
 .warn-box p{margin:0}
 .warn-box p+p{margin-top:4px}
@@ -284,7 +352,7 @@ textarea:disabled{background:var(--surface-sunk);color:var(--muted)}
 .chip:has(input:checked){border-color:var(--green);background:var(--green-pale);color:var(--green-ink);font-weight:650}
 .chip:has(input:disabled){opacity:.5;cursor:not-allowed}
 .wear-reset{display:block;width:100%;min-height:44px;margin-top:10px;padding:6px 12px;border:1px solid #c5d0b6;border-radius:var(--radius-sm);background:var(--surface);color:var(--green-dark);font-size:13px}
-.hero:has(#wardrobe[open]) .figure{grid-column:1/-1;grid-row:auto;max-width:220px}
+.hero:has(#wardrobe[open]):has(#figure:not([hidden])) .figure-col{grid-column:1/-1;grid-row:auto;max-width:220px}
 .section{margin:16px 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--green)}
 .status-badge{display:inline-flex;padding:4px 10px;border-radius:var(--radius-pill);background:var(--surface-sunk);font-size:12px;font-weight:650;overflow-wrap:anywhere}
 .status-badge.good{background:var(--green-pale);color:var(--green-ink)}
@@ -368,7 +436,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 /* Every other size, written as the negation of the rule above so that each size takes exactly one of the two:
    one column, in the garden order, the content capped at 760px. The page scrolls, so waiting requests are held
    at the window's lower edge, over the page, across its whole width. */
-@media not all and (min-width:1280px) and (min-height:721px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.top,.layout,.foot{width:100%;max-width:760px;margin-inline:auto;box-sizing:border-box}.gate{width:calc(100% - 24px);max-width:736px;margin-inline:auto}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:var(--shadow-held)}.left,.side{display:contents}.creature,.figure{max-width:180px}.hero{order:1}.convo{order:2}#sec-wait{order:3}#sec-learn{order:4}#sec-album{order:5}#sec-lean{order:6}#sec-skills{order:7}#sec-record{order:8}#sec-skill-draft{order:9}#sec-export{order:10}#sec-create{order:11}#sec-notes{order:12}.jumps{display:flex}.foot{display:flex}.app.asking #message{scroll-margin-bottom:60vh}.usual .app{--hero-room:50vh}.usual .hero{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:10px 14px}.usual .app:not(.asking) .hero:not(.alert){position:sticky;top:0;z-index:5;max-height:var(--hero-room);overflow-y:auto;box-shadow:0 6px 14px rgba(37,62,49,.12)}.usual .app:not(.asking) *{scroll-margin-top:var(--hero-room)}.usual .app:not(.asking) .hero *{scroll-margin-top:0}.usual .hero>*{grid-column:1/-1}.usual .hero>.creature,.usual .hero>.figure{grid-column:1;grid-row:1;max-width:88px;margin:0}.usual .hero:has(#wardrobe[open]) .figure{grid-column:1;grid-row:1;max-width:88px;margin:0}.usual .hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.usual .hero .eyebrow,.usual .wardrobe{display:none}.usual .hero .stages{justify-content:flex-start;margin-top:4px}}
+@media not all and (min-width:1280px) and (min-height:721px){.app{height:auto;min-height:100vh}.app.asking{padding-bottom:60vh}.top,.layout,.foot{width:100%;max-width:760px;margin-inline:auto;box-sizing:border-box}.gate{width:calc(100% - 24px);max-width:736px;margin-inline:auto}.convo{overflow:visible}.layout{grid-template-columns:minmax(0,1fr);padding:0 12px 16px}.log{max-height:62vh;min-height:220px}.pending{position:fixed;left:0;right:0;bottom:0;z-index:10;min-height:0;max-height:60vh;box-shadow:var(--shadow-held)}.left,.side{display:contents}.figure-col{max-width:180px}.hero{order:1}.convo{order:2}#sec-wait{order:3}#sec-learn{order:4}#sec-album{order:5}#sec-lean{order:6}#sec-skills{order:7}#sec-record{order:8}#sec-skill-draft{order:9}#sec-export{order:10}#sec-create{order:11}#sec-notes{order:12}.jumps{display:flex}.foot{display:flex}.app.asking #message{scroll-margin-bottom:60vh}.usual .app{--hero-room:50vh}.usual .hero{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:10px 14px}.usual .app:not(.asking) .hero:not(.alert){position:sticky;top:0;z-index:5;max-height:var(--hero-room);overflow-y:auto;box-shadow:0 6px 14px rgba(37,62,49,.12)}.usual .app:not(.asking) *{scroll-margin-top:var(--hero-room)}.usual .app:not(.asking) .hero *{scroll-margin-top:0}.usual .hero>*{grid-column:1/-1}.usual .hero>.figure-col{grid-column:1;grid-row:1;max-width:88px;margin:0}.usual .hero>.figure-col .creature,.usual .hero>.figure-col .figure{margin:0}.usual .hero>.figure-col .sound-switch{margin:6px auto 0}.usual .hero:has(#wardrobe[open]):has(#figure:not([hidden])) .figure-col{grid-column:1;grid-row:1;max-width:88px;margin:0}.usual .hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.usual .hero .eyebrow,.usual .wardrobe{display:none}.usual .hero .stages{justify-content:flex-start;margin-top:4px}}
 /* A low window (a phone on its side): the usual view's hero is in the flow, so at least half of any window in which it
    stays at the top, 240px or more, is left to the conversation and its controls. Where the hero is at the top, and
    what keeps clear of it, is said by plain class selectors (here and in the one-column block), never by :has():
@@ -376,7 +444,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
    waits nothing may be pushed down under the held box. */
 @media (max-height:480px){.usual .app{--hero-room:0px}.usual .app:not(.asking) .hero:not(.alert){position:static;max-height:none;overflow:visible;box-shadow:var(--shadow-raise)}}
 /* A phone: the hero becomes a compact card, the drawing on the left, its name and stage on the right. */
-@media (max-width:600px){.switcher{flex:1 1 100%}.hero{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-items:start;text-align:left}.hero>*{grid-column:1/-1}.hero>.creature,.hero>.figure{grid-column:1;grid-row:1;max-width:112px;margin:0}.hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.stages{justify-content:flex-start;gap:3px}.stage{flex:1 1 0}}
+@media (max-width:600px){.switcher{flex:1 1 100%}.hero{display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:14px;align-items:start;text-align:left}.hero>*{grid-column:1/-1}.hero>.figure-col{grid-column:1;grid-row:1;max-width:112px;margin:0}.hero>.figure-col .creature,.hero>.figure-col .figure{margin:0}.hero>.figure-col .sound-switch{margin:6px auto 0}.hero>.hero-head{grid-column:2;grid-row:1;min-width:0}.stages{justify-content:flex-start;gap:3px}.stage{flex:1 1 0}}
 @media (max-width:480px){.top{padding:12px}.gate{margin:0 12px 12px}.msg{max-width:100%}.card{padding:16px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -410,8 +478,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   <div class="layout">
     <aside class="left" aria-label="表示している Kairomone">
       <section id="hero" class="card hero" aria-labelledby="st-name">
-        <img id="art" class="creature" alt="" hidden>
-        <div id="figure" class="figure" role="img" aria-label="" hidden></div>
+        <div class="figure-col">
+          <div id="figure-frame" class="frame">
+            <img id="art" class="creature" alt="" hidden>
+            <div id="figure" class="figure" role="img" aria-label="" hidden></div>
+            <div id="moment" class="moment" aria-hidden="true" hidden></div>
+          </div>
+          <button type="button" id="sound-switch" class="sound-switch" aria-pressed="true" hidden>効果音</button>
+          <p id="moment-said" class="sr" role="status"></p>
+        </div>
         <div class="hero-head">
           <p class="eyebrow">あなたの Kairomone</p>
           <h2 id="st-name">Kairomone</h2>
@@ -427,6 +502,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
           <p id="st-now" class="now" hidden></p>
         </div>
         <button type="button" id="wait-note" class="jump wait-note" data-jump="wait" hidden></button>
+        <p id="branch-note" class="branch-note" hidden>職業を選べるようになりました</p>
         <div id="st-warn" class="warn-box" role="alert" hidden></div>
         <dl class="facts full-only">
           <div><dt>レベル（/ 999）</dt><dd id="st-level">—</dd></div>
@@ -459,7 +535,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
         <ul id="lean-subjects" class="chips"><li class="none">未確認</li></ul>
         <p id="lean-words-label" class="caption" hidden>傾きを書いたときに引用された、あなたの言葉:</p>
         <p id="lean-words" class="quote" hidden></p>
-        <button type="button" id="lean-clear" class="place-soft" disabled>傾きを消して</button>
+        <button type="button" id="lean-clear" class="place-soft" aria-disabled="true">傾きを消して</button>
       </section>
       <section class="card full-only" id="sec-skills" aria-labelledby="skills-title">
         <h2 id="skills-title">効いているスキル</h2>
@@ -502,16 +578,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
         <div id="pending-list"></div>
       </section>
       <section class="composer" aria-label="会話を送る">
+        <div id="reply-row" class="quick reply" role="group" aria-label="返事" hidden></div>
         <div class="quick go" role="group" aria-label="画面の中を移る">
           <button type="button" id="q-create" class="jump" data-jump="create" hidden>最初の Kairomone を作る欄へ</button>
           <button type="button" id="q-learn" class="jump" data-jump="learn" hidden>学習の欄へ</button>
           <button type="button" id="q-wait" class="jump" data-jump="wait" hidden>待っている案へ</button>
         </div>
         <div class="quick" role="group" aria-label="いますぐ頼めること">
-          <button type="button" id="q-status" class="q" data-place="status" hidden disabled>いまの状態を教えて</button>
-          <button type="button" id="q-recent" class="q" data-place="recent" hidden disabled>最近覚えたことを見せて</button>
-          <button type="button" id="q-backup" class="q" data-place="backup" hidden disabled>バックアップを取って、検証して</button>
-          <button type="button" id="q-draw" class="q" data-place="draw" hidden disabled>いまの姿の絵の案を描いて見せて</button>
+          <button type="button" id="q-status" class="q" data-place="status" hidden aria-disabled="true">いまの状態を教えて</button>
+          <button type="button" id="q-recent" class="q" data-place="recent" hidden aria-disabled="true">最近覚えたことを見せて</button>
+          <button type="button" id="q-backup" class="q" data-place="backup" hidden aria-disabled="true">バックアップを取って、検証して</button>
+          <button type="button" id="q-draw" class="q" data-place="draw" hidden aria-disabled="true">いまの姿の絵の案を描いて見せて</button>
+          <button type="button" id="q-offer" class="q" data-place="offerAsk" hidden aria-disabled="true">職業の候補を出して</button>
         </div>
         <p id="send-to" class="send-to" role="status">表示する Kairomone を読み込んでいます…</p>
         <label for="message" class="sr">相棒への会話</label>
@@ -527,21 +605,21 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
             <button type="button" id="stop" class="danger" disabled>停止</button>
           </div>
         </div>
-        <p class="hint">頼みごとの文が書かれたボタンは、押すとその文をすぐ送ります。「〜へ」のボタンは、画面の中を移るだけです。案を受け入れる返事や、選ぶ返事は、ボタンでは送りません。あなたが言葉で書きます。<span class="kbd-hint">⌘ / Ctrl + Enter でも送れます。</span></p>
+        <p class="hint">頼みごとの文が書かれたボタンは、押すとその文をすぐ送ります。案を受け入れる・作る・候補を選ぶボタンも、押すとその返事をすぐ送ります（入力欄に書きかけの文があるときは送りません）。「〜へ」のボタンは、画面の中を移るだけです。会話を覚えてよいという返事は、ボタンでは送りません。あなたが言葉で書きます。<span class="kbd-hint">⌘ / Ctrl + Enter でも送れます。</span></p>
       </section>
     </section>
     <aside class="side" aria-label="学習と案">
       <section class="card panel" id="sec-wait" aria-labelledby="wait-title">
         <h2 id="wait-title" tabindex="-1">待っている案</h2>
-        <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。ボタンを押すと、その案を見せてと頼みます。受け入れるかどうかは、見たあとで、あなたが言葉で書きます。</p>
+        <p class="caption">まだ効いていない絵・プロフィール・職業・スキルの案と、職業の候補です。「見せてもらう」「くわしく聞く」は、押すとその案について教えてと頼みます。受け入れるボタンと選ぶボタンは、押すとその返事をすぐ送ります。会話を覚えてよいという返事は、ボタンでは送りません。</p>
         <ul id="wait-list" class="wait-list"><li>未確認</li></ul>
       </section>
       <section class="card" id="sec-learn" aria-labelledby="learn-title">
         <h2 id="learn-title" tabindex="-1">学習</h2>
         <label class="learn-topic" for="learn-topic">話題（空のままなら、相棒が自分で選びます）<input type="text" id="learn-topic" maxlength="120" autocomplete="off"></label>
-        <div class="learn-row"><label for="learn-cycles">回数</label><input type="number" id="learn-cycles" min="1" max="999" step="1" value="3" inputmode="numeric" autocomplete="off"><button type="button" id="learn-start" class="place-main" disabled>学習を始める</button></div>
+        <div class="learn-row"><label for="learn-cycles">回数</label><input type="number" id="learn-cycles" min="1" max="999" step="1" value="3" inputmode="numeric" autocomplete="off"><button type="button" id="learn-start" class="place-main" aria-disabled="true">学習を始める</button></div>
         <p id="learn-msg" class="caption" role="status" hidden></p>
-        <button type="button" id="learn-stop" class="place-soft" disabled>学習を止める</button>
+        <button type="button" id="learn-stop" class="place-soft" aria-disabled="true">学習を止める</button>
         <p class="caption">「学習を始める」を押すと、その回数の学習をすぐ頼みます。「確認なし（auto）」では、問われずに回数を使い、使った回数は戻りません。学習の最中に止めるときは、会話の欄の「中断」で応答を止めてから、「学習を止める」を押します。</p>
         <p class="section">成長の run（あなたが始めた自律学習）</p>
         <div id="st-growth" class="status-badge">未確認</div>
@@ -564,7 +642,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
           <p class="caption">スキルは、この Kairomone が自分の学習で残した知識からだけ作れます。ボタンを押すと、選んだ知識からスキルの案を作ってと頼みます。案は Claude が作って見せ、効くのはあなたが受け入れてからです。</p>
           <label class="wide">もとにする知識<select id="skill-source" disabled><option value="">未確認</option></select></label>
           <p id="skill-count" class="caption" hidden></p>
-          <button type="button" id="skill-place" class="panel-button" disabled>スキルの案を作ってもらう</button>
+          <button type="button" id="skill-place" class="panel-button" aria-disabled="true">スキルの案を作ってもらう</button>
         </details>
       </section>
       <section class="card panel full-only" id="sec-export" aria-labelledby="export-title">
@@ -578,11 +656,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
             <label><input type="checkbox" value="received">受け取ったもの</label>
             <label><input type="checkbox" value="inherited">受け継いだもの</label>
           </fieldset>
-          <button type="button" id="export-place" class="panel-button" disabled>下見を見せてもらう</button>
+          <button type="button" id="export-place" class="panel-button" aria-disabled="true">下見を見せてもらう</button>
         </details>
       </section>
       <section class="card panel full-only" id="sec-create" aria-labelledby="create-title">
         <h2 id="create-title" tabindex="-1">新しい Kairomone</h2>
+        <ul id="create-draft" class="wait-list" hidden></ul>
         <details id="create-fold" class="fold">
           <summary>種類や性格を選んで頼む</summary>
           <p class="caption">ボタンを押すと、選んだことを入れて、新しい Kairomone の案を頼みます。Claude がプロフィールの案を作り、あなたが見てから決めます。職業は最初はなく、育つうちに候補が生まれます。</p>
@@ -590,7 +669,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
           <fieldset id="create-traits"><legend>性格・好きなこと</legend></fieldset>
           <label class="wide">識別子（英小文字・数字・_ -、空なら Claude に任せる）<input type="text" id="create-id" maxlength="64" autocomplete="off"></label>
           <label class="wide">ほかに伝えたいこと<textarea id="create-free" rows="2" maxlength="2000"></textarea></label>
-          <button type="button" id="create-place" class="panel-button" disabled>案を作ってもらう</button>
+          <button type="button" id="create-place" class="panel-button" aria-disabled="true">案を作ってもらう</button>
           <p id="create-msg" class="caption" role="status" hidden></p>
         </details>
       </section>
@@ -599,7 +678,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
         <h3>この画面が書かないもの</h3>
         <p>この画面は相棒の記録を自分では書きません。書き込むのは、Claude が Kairomone の道具を使うときだけです。</p>
         <h3>ボタンが送るもの</h3>
-        <p>頼みごとの文が書かれたボタン（「いまの状態を教えて」「学習を始める」など）は、押すと、表示している子の名前と識別子を入れた頼みごとを、あなたの会話としてすぐ送ります。話題の欄や、新しい Kairomone の欄にあなたが書いた言葉も、その頼みごとの一部として送ります。入力欄に書きかけの文があるときは送らず、その文のあとに置くだけです。画面の並びが変わって頼みごとのボタンが動いたときは、そのあと少しのあいだ（0.4 秒）、頼みごとのボタンが押せなくなります。押し間違いを防ぐためです。案を受け入れる・選ぶ・覚えてよい、という返事を送るボタンはありません。</p>
+        <p>頼みごとの文が書かれたボタン（「いまの状態を教えて」「学習を始める」など）は、押すと、表示している子の名前と識別子を入れた頼みごとを、あなたの会話としてすぐ送ります。話題の欄や、新しい Kairomone の欄にあなたが書いた言葉も、その頼みごとの一部として送ります。入力欄に書きかけの文があるときは送らず、その文のあとに置くだけです。画面の並びが変わって頼みごとのボタンが動いたときは、そのあと少しのあいだ（0.4 秒）、頼みごとのボタンが押せなくなります。押し間違いを防ぐためです。</p>
+        <p>案を受け入れる・作る・候補を選ぶボタン（返事のボタン）は、押すと、その案を受け入れる返事や、その候補を選ぶ返事を、あなたの会話としてすぐ送ります。押したあとに確かめる手順はありません。送る文に入るのは決まった言葉と識別子（候補なら何番目か）だけで、名前や相棒の言葉は入りません。入力欄に書きかけの文があるときは、何も送らず、入力欄にも置かず、そのことをボタンのそばに書きます。返事のボタンは「待っている案」の欄と「新しい Kairomone」の欄に出て、会話の欄のすぐ下にも、相棒の直前の返事で作られた案のぶんだけ出ます。画面が動いた直後に押せないのは、頼みごとのボタンと同じです。会話を覚えてよいという返事を送るボタンはありません。あなたが言葉で書きます。</p>
         <h3>最初のモード</h3>
         <p>この画面は「確認なし（auto）」で始まります。道具を使ってよいかは Claude Code の分類器が決め、あなたには問われません。シェルの命令だけでなく、学習の開始と 1 回ごとの回数の消費（使った回数は戻りません）、新しい Kairomone を作ること、傾きを書くこと、絵・プロフィール・スキルの案の受け入れ、職業の選択、会話の記憶、知識をホストへ写すこと、書き出しも、分類器が通せば問われずに行われます。問われるほうがよいときは、起動の命令に <code>--ask</code> を付けるか、会話の欄のスイッチを切ります。Claude Code から返事が来て、それが auto を認めるものでなかったときは、コンソールが「確認あり」を頼み直します。返事が来ないあいだは、何も頼み直されず、会話も送れません。長く続くときは、コンソールを止めて、<code>--ask</code> を付けて起動し直してください。いまのモードは、画面のいちばん上の表示で確かめられます。「確認なし（auto）」か「確認あり（default）」と出ていれば、それがいまのモードです。「モード: 不明」は、Claude Code からまだモードの報告が来ていないという意味です。</p>
         <details class="fold">
@@ -681,7 +761,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     too_long: '長すぎます（32 KiB まで）。',
     child_exited: 'Claude Code は終了しています。',
     no_session: 'この画面の接続は無効です。',
-    loading_shown: '表示する Kairomone を読み込むまで、会話は送れません（送る会話の先頭に、その識別子が付くためです）。'
+    loading_shown: '表示する Kairomone を読み込むまで、会話は送れません（送る会話の先頭に、その識別子が付くためです）。',
+    // The page's own two off states (design 2026-12-17 V3, §5): its stop on its way, and a console it cannot reach. The
+    // second turns off only the request and answer buttons, so its sentence claims nothing of the box.
+    stopping: 'コンソールの停止を頼んでいるところなので、会話は送れません。',
+    unreachable: 'コンソールに接続できていません。つながり直すのを待っています。'
   };
   var GATES = {
     missing: 'この画面を使うには、コンソールを起動したターミナルに表示された URL を開いてください（ターミナルで Enter を押すと、新しい URL が表示されます）。',
@@ -704,12 +788,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   var CONN = { idle: '接続していません', live: '接続中', retry: 'コンソールに再接続しています…', ended: 'コンソールは停止しました', lost: '接続は無効です' };
   var MODE_SOURCES = { echo: '切り替えへの応答', status: '状態の報告', init: '応答の開始時の報告' };
   var DECISION_SOURCES = { user_temporary: 'その 1 回だけの許可', user_reject: 'その 1 回の拒否', hook: 'コンソールのゲート', config: 'Claude Code の組み込みの決まり', user_permanent: '保存された規則' };
-  // The text each control sends when pressed (design 0.8 M2, M12; 0.9 N7; 2026-11-30 U3: sent at once, and placed
-  // instead when the box holds the owner's own words). {who} names the Kairomone the page shows and its identifier; a
-  // proposal's text names its ID and hash. None carries acceptance, choice or consent, and none names a level a
-  // branch opens at: the owner types those (Inv 10). Beside {who}, a text is filled only with identifiers, hashes and
-  // numbers, and with what the owner chose or wrote in that control's own fields: never a title, a candidate's name or
-  // other stored text, which a press would send in the owner's name unread.
+  // The text each request control sends when pressed (design 0.8 M2, M12; 0.9 N7; 2026-11-30 U3: sent at once, and
+  // placed instead when the box holds the owner's own words). {who} names the Kairomone the page shows and its
+  // identifier; a proposal's text names its ID and hash; the waiting creation draft's, its ID alone (it belongs to the
+  // host). None carries acceptance, choice or consent, and none names a level a branch opens at: acceptance and choice
+  // are the answer buttons' (ANSWER), consent stays typed (Inv 10). Beside {who}, a text is filled only with
+  // identifiers, hashes and numbers, and with what the owner chose or wrote in that control's own fields: never a
+  // title, a candidate's name or other stored text, which a press would send in the owner's name unread.
   var PLACE = {
     status: '{who}のいまの状態を教えて',
     recent: '{who}が最近覚えたことを見せて',
@@ -724,10 +809,51 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     offer: '{who}の職業の候補（offer {offer}）の {n} 番目で、学び方がどう変わるか教えて',
     create: '新しい Kairomone の案を作って。種類: {kind}。性格・好きなこと: {traits}。識別子: {id}。ほかに: {free}。プロフィールの案を全部見せて',
     exportPreview: '{who}を書き出す前の下見を見せて。入れる知識の種類: {kinds}',
-    draw: '{who}のいまの姿の絵の案を描いて見せて'
+    draw: '{who}のいまの姿の絵の案を描いて見せて',
+    draftShow: '新しい Kairomone の案 {draft} を全部見せて',
+    offerAsk: '{who}の職業の候補を出して'
+  };
+  // What an answer button sends (design 2026-12-17 V1, §4): at once, through the one send path with the ID line, the
+  // owner's acceptance or choice of exactly one recorded item, and never placed in the box. A text holds fixed words and
+  // these values only, each matching its pattern or no button is made (answerValue): {draft}, {proposal} and {offer}
+  // the item's ID, {id} the draft's listing ID, {kid} the listing ID shown, {what} a word of PIECE_WORDS, {n} the
+  // candidate's position in the stored offer plus one. Never a name, the companion's words or other stored text.
+  var ANSWER = {
+    create: '新しい Kairomone の案 {draft}（識別子: {id}）を受け入れて作って',
+    drawing: 'Kairomone {kid} の絵の案 {proposal} を受け入れる',
+    proposal: 'Kairomone {kid} の{what}の案 {proposal} を受け入れる',
+    choose: 'Kairomone {kid} の職業の候補（offer {offer}）の {n} 番目を選ぶ'
+  };
+  // What an answer button says, set as text and never sent: the item by its name from the same read with the marks that
+  // could close its quotation made spaces ({name}), the first eight characters of its ID ({short}), and a candidate by
+  // its number. Two labels of one kind agree only if two IDs agree in their first eight characters.
+  var ANSWER_LABEL = {
+    create: 'この案で「{name}」を作る（{short}）',
+    drawing: 'この絵の案を受け入れる（{short}）',
+    proposal: '{what}の案「{name}」を受け入れる（{short}）',
+    choose: '候補 {n}「{name}」を選ぶ'
   };
   // Said when a press found the owner's own words in the box: they are never sent by a button (U3).
   var HELD_NOTE = '入力欄に書きかけの文があるので、送らずに置きました。確かめてから「送信」を押してください。';
+  // A press is never silent (design 2026-12-17 V3, §5). A press on a button that looks off sends nothing and says, in
+  // its own note, the first of these that holds: the hold, the composer's reason (#reason), the control's own condition,
+  // a message on its way; when none does, that the page is still settling. The hold's sentence never asks simply to
+  // press again: what stands under the press now may be another button.
+  var HOLD_SAID = '画面が動いた直後だったので、送りませんでした。いまそこにあるボタンを確かめてください。';
+  var ON_ITS_WAY = 'ひとつ前の会話を送っているところなので、送りませんでした。';
+  var SETTLING = '画面を整えています。少し待ってください。';
+  // A control's own condition, said for the controls that act on the Kairomone shown (nobody shown is said first).
+  var OWN_SAID = {
+    nobody: '表示している Kairomone がいないので、送りませんでした。',
+    noLean: '消す傾きがないので、送りませんでした。',
+    runLive: 'この子はもう学習中なので、送りませんでした。新しく始めるには、先に止めるか、終わるのを待ってください。',
+    noRun: 'いま動いている学習がないので、送りませんでした。',
+    noEntry: 'もとにする知識が選ばれていないので、送りませんでした。'
+  };
+  var OWN_NEEDS_SHOWN = ['export-place', 'lean-clear', 'learn-start', 'learn-stop', 'skill-place'];
+  // An answer button never places its text (V1): with the owner's words in the box its press sends nothing and says so
+  // beside it.
+  var ANSWER_HELD = '入力欄に書きかけの文があるので、この返事は送りませんでした。書きかけの文を送るか消してから、押してください。';
   var TOPIC_MAX = 120;
   // Every Kairomone tool (design 0.8 M3; 0.9 N2), as the page names it.
   var TOOL_LABELS = {
@@ -753,6 +879,34 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
 
   // The five stages, as the stepper names them (vocabulary.rb). The server says which one is now.
   var STAGES = [['egg', '卵'], ['hatchling', '幼体'], ['young', '若者'], ['adult', '成体'], ['legend', '伝説']];
+  // Growth moments (design 2026-12-17 V5, §7), drawn by CSS on the layer over the figure frame. A transformation: the
+  // figure from before the read glows and pulses (1.2 s), a white flash (0.3 s), then the new figure is revealed with a
+  // ring of sparkles (1.0 s), its words staying to the end. A level-up: its words, briefly. Each ends by itself within
+  // three seconds.
+  var STAGE_MS = 2800;
+  var LEVEL_MS = 1800;
+  var SPARKS = 8;
+  // The 効果音 switch (V6): off is kept in this tab under this key; on is the absence of it.
+  var SOUND_KEY = 'kairomone-console-sound';
+  var SOUND_LEVEL = 0.5;
+  // The two motifs (V6, §7), composed for this page; neither transcribes or imitates another work's melody. A part is
+  // one voice: its wave, its level, each note's attack and release (a, r, in seconds) and, for some, a lowpass filter's
+  // cutoff in Hz from the part's first note to the end of its last (cut). A note is [MIDI pitch, start s, length s], or
+  // [pitch, start, length, pitch it glides to]. The level-up's figure (D major: A4 D5 F#5, a dip to E5, then A5 held over
+  // D3 D5 F#5) ends within one second. The transformation's rising sweep (two saws gliding D3 to D5 and A3 to A5 as the
+  // filter opens), its sparkle (E6 A6 F#6 B6 D7) and its resolving chord (D3 D4 A4 D5 with G4 falling to F#4) end
+  // within three.
+  var MOTIFS = {
+    level: [
+      { wave: 'square', gain: 0.05, a: 0.005, r: 0.05, cut: [2600, 2600], notes: [[69, 0, 0.08], [74, 0.08, 0.08], [78, 0.16, 0.08], [76, 0.25, 0.07], [81, 0.33, 0.45]] },
+      { wave: 'triangle', gain: 0.09, a: 0.01, r: 0.08, notes: [[50, 0.33, 0.45], [74, 0.33, 0.45], [78, 0.33, 0.45]] }
+    ],
+    stage: [
+      { wave: 'sawtooth', gain: 0.08, a: 0.9, r: 0.05, cut: [300, 3200], notes: [[50, 0, 1.2, 74], [57, 0, 1.2, 81]] },
+      { wave: 'triangle', gain: 0.08, a: 0.005, r: 0.06, notes: [[88, 1.2, 0.09], [93, 1.26, 0.09], [90, 1.32, 0.09], [95, 1.38, 0.09], [98, 1.44, 0.18]] },
+      { wave: 'triangle', gain: 0.07, a: 0.02, r: 0.15, notes: [[50, 1.55, 1.1], [62, 1.55, 1.1], [69, 1.55, 1.1], [74, 1.55, 1.1], [67, 1.55, 0.35], [66, 1.9, 0.75]] }
+    ]
+  };
   // Why the egg is shown, as the server knows it (art.rb, egg_reason). Without one, today's words.
   var EGG_REASONS = {
     egg_stage: 'まだ卵です',
@@ -927,14 +1081,32 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     full: false, noneListed: false, waitTotal: 0, waitMore: false, artDue: false,
     // seen: where the request buttons stood at the last reading (places). stillAt: until when none of them can be
     // pressed, because the page has just moved one (settle).
-    seen: '', stillAt: 0, watcher: null
+    seen: '', stillAt: 0, watcher: null,
+    // What answer buttons are built from (design 2026-12-17 V1): the latest status read of the one shown that succeeded
+    // ({ draft, proposals, offer }), null after a failed read or a switch. draftWaits: that read named a creation draft
+    // that waits (the create card is then laid out in the usual view). branchDue, offerWaits: a profession branch is due,
+    // an offer waits (V7; the first is never true while the second is).
+    read: null, draftWaits: false, branchDue: false, offerWaits: false
   };
+  // The 返事 row (design 2026-12-17 V1, §4 Where): what the latest turn's own propose and offer calls returned. noting:
+  // the items of the turn under way, by kind and individual, the newest of each (null outside a turn the page started);
+  // made: those of the latest turn once it ended as a success. Read from events alone, so a replay from event 0 rebuilds
+  // them as they were.
+  var replies = { noting: null, made: [] };
+  // Growth moments (design 2026-12-17 V5), in memory only: the last read kept ({ id, level, rank }), the individual a
+  // scene, its sound or a held moment is about (of), the scene's end (timer), and a moment held while the page is hidden
+  // ({ stage, copy }).
+  var growth = { kept: null, of: null, timer: null, held: null };
+  // The sound (V6): the switch; the Web Audio context, made only at the owner's press or key on the page while the switch
+  // is on, or when it is turned on; and the voice of the motif playing ({ out, oscillators }).
+  var sound = { on: true, ctx: null, voice: null };
   var tools = new Map();
   var pending = new Map();
   // The reply images of each individual, so a drawing read later reaches them.
   var avatars = new Map();
   // The layered figure's wear images by "slot:item", the look the owner chose, and the wardrobe's controls.
-  var fig = { wear: {}, look: null };
+  // block: the layered figure shown (layerBlock), which a growth moment copies (figureCopy).
+  var fig = { wear: {}, look: null, block: null };
   var wardrobe = { rows: {}, inputs: {} };
   var stageSlots = [];
   var countButtons = [];
@@ -1152,6 +1324,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   function boot() {
     readView();
     renderView();
+    readSound();
+    renderSound();
     bind();
     setConn('idle');
     refreshControls();
@@ -1412,6 +1586,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // individual's, with its drawing beside them.
   function addOwnerMessage(ev) {
     state.turnOpen = true;
+    // The 返事 row's notes start afresh with each owner message: the reply before it no longer answers (V1, §4 Where).
+    replies.noting = new Map();
+    replies.made = [];
+    renderReplies();
     var li = el('li', 'msg owner'), head = el('p', 'who'), body = show(ev.text), line = ID_LINE.exec(body);
     head.appendChild(el('span', '', 'あなた'));
     head.appendChild(stamp(ev.at));
@@ -1427,6 +1605,460 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     li.appendChild(el('p', 'body', body));
     append(li);
   }
+  // The companion's words keep their markdown form and stay inert (design 2026-12-17 V4, §6). The page builds a reply
+  // from its own elements and sets every piece of text as text: nothing in a reply is parsed as HTML, and nothing in it
+  // becomes a link, an image, a form or anything that fetches or runs. Every character that is not a mark recognised
+  // here is shown, in its order. Blocks, read line by line: fenced code (backticks; its info words shown above it),
+  // ATX headings (as h4 to h6, below the page's own h1 to h3), rules, quotes, bullet and numbered lists nested by
+  // indentation up to three levels (a numbered item shows the number it was written with), pipe tables with a delimiter
+  // row (in a box that scrolls sideways), and paragraphs whose single line breaks stay line breaks. Inline: code spans,
+  // autolinks (their address, as text), backslash escapes, links and images as words（address） in plain text, and
+  // strong and emphasis with asterisks only, around text that begins and ends with a letter, a digit or a CJK
+  // character. Tildes, underscores and everything else, tags included, are text. Each step is linear in the reply's
+  // length, with no regular expression over more than one character but the split into lines; a reply over 64 KiB, or
+  // one the renderer throws on, is shown as written, as before.
+  var MD_MAX = 65536;
+  // How deep the renderer nests: lists and quotes three levels each, strong and emphasis three elements.
+  var MD_LISTS = 3, MD_QUOTES = 3, MD_MARKS = 3;
+  var MD_PUNCT = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~';
+  var MD_STOP = '\\`<*![]()';
+  var MD_LOCAL = '.!#$%&\'*+/=?^_`{|}~-';
+  var MD_WORD = /[\p{L}\p{N}\p{M}]/u;
+  // The CJK blocks with their symbols and punctuation (「」、。 among them) and the fullwidth forms; the ideographic space
+  // (U+3000) is a space, not a CJK character.
+  var MD_CJK = [[0x2E80, 0x2FDF], [0x3001, 0x303F], [0x3040, 0x33FF], [0x3400, 0x4DBF], [0x4E00, 0x9FFF], [0xA960, 0xA97F],
+                [0xAC00, 0xD7FF], [0xF900, 0xFAFF], [0xFE30, 0xFE4F], [0xFF01, 0xFF65], [0x20000, 0x3FFFF]];
+  // => the element a reply is shown in: its markdown form, or the text as written.
+  function replyBody(value) {
+    if (typeof value === 'string' && value.length <= MD_MAX && bytes(value) <= MD_MAX) {
+      try {
+        var box = el('div', 'body md');
+        mdBlocks(value.split(/\r\n|\r|\n/), box, 0, 0);
+        return box;
+      } catch (_) {
+        // What the renderer cannot build is shown as written, below; nothing of the half-built box is kept.
+      }
+    }
+    return el('p', 'body', show(value));
+  }
+  function mdSpace(code) { return code === 32 || code === 9; }
+  function mdBlank(line) {
+    for (var i = 0; i < line.length; i += 1) if (!mdSpace(line.charCodeAt(i))) return false;
+    return true;
+  }
+  // => [columns of the leading spaces and tabs (a tab to the next multiple of four), index of the first other character]
+  function mdIndent(line) {
+    var col = 0, i = 0;
+    for (; i < line.length && mdSpace(line.charCodeAt(i)); i += 1) col += line.charCodeAt(i) === 9 ? 4 - col % 4 : 1;
+    return [col, i];
+  }
+  // The line without its first +cols+ columns of indentation; a tab that would cross that edge stays.
+  function mdStrip(line, cols) {
+    var col = 0, i = 0;
+    while (i < line.length && col < cols) {
+      var code = line.charCodeAt(i), width = code === 9 ? 4 - col % 4 : code === 32 ? 1 : 0;
+      if (!width || col + width > cols) break;
+      col += width;
+      i += 1;
+    }
+    return line.slice(i);
+  }
+  // Spaces and tabs off both ends (+more+: line breaks too), and nothing else.
+  function mdTrim(text, more) {
+    var a = 0, b = text.length;
+    var off = function (code) { return mdSpace(code) || (more === true && code === 10); };
+    while (a < b && off(text.charCodeAt(a))) a += 1;
+    while (b > a && off(text.charCodeAt(b - 1))) b -= 1;
+    return text.slice(a, b);
+  }
+  // An opening fence: up to three spaces, three or more backticks, and info words with no backtick.
+  function mdFence(line) {
+    var at = mdIndent(line), i = at[1], j = i;
+    if (at[0] > 3) return null;
+    while (line.charCodeAt(j) === 96) j += 1;
+    if (j - i < 3 || line.indexOf('`', j) >= 0) return null;
+    return { ticks: j - i, indent: at[0], info: mdTrim(line.slice(j)) };
+  }
+  function mdFenceEnd(line, ticks) {
+    var at = mdIndent(line), i = at[1], j = i;
+    if (at[0] > 3) return false;
+    while (line.charCodeAt(j) === 96) j += 1;
+    return j - i >= ticks && mdBlank(line.slice(j));
+  }
+  // An ATX heading: up to three spaces, one to six #, then a space, a tab or the line's end; a closing run of # after a
+  // space belongs to the mark. => [level, text] or null
+  function mdHeading(line) {
+    var at = mdIndent(line), i = at[1], j = i;
+    if (at[0] > 3) return null;
+    while (line.charCodeAt(j) === 35 && j - i < 7) j += 1;
+    if (j === i || j - i > 6 || (j < line.length && !mdSpace(line.charCodeAt(j)))) return null;
+    var text = mdTrim(line.slice(j)), k = text.length;
+    while (k > 0 && text.charCodeAt(k - 1) === 35) k -= 1;
+    if (k < text.length && (k === 0 || mdSpace(text.charCodeAt(k - 1)))) text = mdTrim(text.slice(0, k));
+    return [j - i, text];
+  }
+  // A rule: up to three spaces, then three or more of one of - and *, spaces and tabs between (underscores are text).
+  function mdRule(line) {
+    var at = mdIndent(line), mark = 0, count = 0;
+    if (at[0] > 3) return false;
+    for (var i = at[1]; i < line.length; i += 1) {
+      var code = line.charCodeAt(i);
+      if (mdSpace(code)) continue;
+      if ((code !== 45 && code !== 42) || (mark && code !== mark)) return false;
+      mark = code;
+      count += 1;
+    }
+    return count >= 3;
+  }
+  function mdQuoted(line) {
+    var at = mdIndent(line);
+    return at[0] <= 3 && line.charCodeAt(at[1]) === 62;
+  }
+  // A list item's first line: up to three spaces, a bullet (-, * or +) or a number of one to nine digits with . or ),
+  // then a space, a tab or the line's end. => { ordered, mark (as written), key (what the next item of the same list
+  // shares), number, content (the column its lines start at), text, empty } or null
+  function mdItem(line) {
+    var at = mdIndent(line), i = at[1], j = i, code = line.charCodeAt(i), bullet = code === 45 || code === 42 || code === 43;
+    if (at[0] > 3) return null;
+    if (bullet) j = i + 1;
+    else {
+      while (j - i < 10 && line.charCodeAt(j) >= 48 && line.charCodeAt(j) <= 57) j += 1;
+      if (j === i || j - i > 9 || (line.charCodeAt(j) !== 46 && line.charCodeAt(j) !== 41)) return null;
+      j += 1;
+    }
+    if (j < line.length && !mdSpace(line.charCodeAt(j))) return null;
+    var end = at[0] + (j - i), col = end, k = j;
+    for (; k < line.length && mdSpace(line.charCodeAt(k)); k += 1) col += line.charCodeAt(k) === 9 ? 4 - col % 4 : 1;
+    // An item's text starts after one to four spaces; after more, one belongs to the mark and the rest to the text.
+    var empty = k >= line.length, wide = !empty && col - end > 4, mark = line.slice(i, j);
+    return { ordered: !bullet, mark: mark, key: bullet ? mark : mark.charAt(mark.length - 1), number: bullet ? 0 : parseInt(mark, 10),
+             content: empty || wide ? end + 1 : col, text: empty ? '' : wide ? line.slice(j + 1) : line.slice(k), empty: empty };
+  }
+  // The cells of a table row, split at every | no backslash escapes; a leading and a trailing | belong to the row, and an
+  // escaped | is a | of its cell, in a code span too. => [cell] or null when the line has no unescaped |
+  function mdCells(line) {
+    var text = mdTrim(line), cells = [], cell = '', pipes = 0, last = false;
+    for (var i = 0; i < text.length; i += 1) {
+      var c = text.charAt(i);
+      last = false;
+      if (c === '\\' && text.charAt(i + 1) === '|') { cell += '|'; i += 1; }
+      else if (c === '\\' && i + 1 < text.length) { cell += c + text.charAt(i + 1); i += 1; }
+      else if (c === '|') { cells.push(cell); cell = ''; pipes += 1; last = true; }
+      else cell += c;
+    }
+    cells.push(cell);
+    if (text.charAt(0) === '|') cells.shift();
+    if (last && cells.length) cells.pop();
+    return pipes && cells.length ? cells.map(function (one) { return mdTrim(one); }) : null;
+  }
+  // => how many cells a delimiter row has (each of -, with a : at either end or none), or 0
+  function mdDelimiter(line) {
+    for (var i = 0; i < line.length; i += 1) if ('|:- \t'.indexOf(line.charAt(i)) < 0) return 0;
+    var cells = mdCells(line);
+    if (!cells) return 0;
+    for (var c = 0; c < cells.length; c += 1) {
+      var one = cells[c], a = one.charAt(0) === ':' ? 1 : 0, b = one.length - (one.length > a && one.charAt(one.length - 1) === ':' ? 1 : 0);
+      if (b <= a) return 0;
+      for (var k = a; k < b; k += 1) if (one.charCodeAt(k) !== 45) return 0;
+    }
+    return cells.length;
+  }
+  // A table starts at line i: up to three spaces, an unescaped |, and next a delimiter row of as many cells.
+  function mdTableAt(lines, i) {
+    if (i + 1 >= lines.length || mdIndent(lines[i])[0] > 3) return false;
+    var count = mdDelimiter(lines[i + 1]), head = count ? mdCells(lines[i]) : null;
+    return !!head && head.length === count;
+  }
+  // The blocks of +lines+ (without the marks of the quotes and list items around them) into +parent+.
+  function mdBlocks(lines, parent, lists, quotes) {
+    var i = 0, fence, head, item;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (mdBlank(line)) i += 1;
+      else if ((fence = mdFence(line))) i = mdCode(lines, i, fence, parent);
+      else if ((head = mdHeading(line))) {
+        parent.appendChild(mdInline(el('h' + Math.min(head[0] + 3, 6)), head[1]));
+        i += 1;
+      } else if (mdRule(line)) {
+        parent.appendChild(el('hr'));
+        i += 1;
+      } else if (quotes < MD_QUOTES && mdQuoted(line)) i = mdQuote(lines, i, parent, lists, quotes);
+      else if (lists < MD_LISTS && (item = mdItem(line))) i = mdList(lines, i, item, parent, lists, quotes);
+      else if (mdTableAt(lines, i)) i = mdTable(lines, i, parent);
+      else i = mdParagraph(lines, i, parent, lists, quotes);
+    }
+  }
+  // A paragraph runs to a blank line or another block's start; a list item starts one only when it has text and, if
+  // numbered, starts at 1. Its single line breaks stay in its text.
+  function mdParagraph(lines, i, parent, lists, quotes) {
+    var from = i, item;
+    for (i += 1; i < lines.length; i += 1) {
+      var line = lines[i];
+      if (mdBlank(line) || mdFence(line) || mdHeading(line) || mdRule(line) || (quotes < MD_QUOTES && mdQuoted(line)) || mdTableAt(lines, i)) break;
+      if (lists < MD_LISTS && (item = mdItem(line)) && !item.empty && (!item.ordered || item.number === 1)) break;
+    }
+    parent.appendChild(mdInline(el('p'), lines.slice(from, i).join('\n')));
+    return i;
+  }
+  // Fenced code to its closing fence or the end; the fence's own indentation is taken off each line.
+  function mdCode(lines, i, fence, parent) {
+    var body = [], j = i + 1, pre = el('pre');
+    for (; j < lines.length && !mdFenceEnd(lines[j], fence.ticks); j += 1) body.push(mdStrip(lines[j], fence.indent));
+    if (fence.info) pre.appendChild(el('span', 'md-lang', fence.info));
+    pre.appendChild(el('code', '', body.join('\n')));
+    parent.appendChild(pre);
+    return Math.min(j + 1, lines.length);
+  }
+  // A quote: its lines without the > and one space after it, read again as blocks.
+  function mdQuote(lines, i, parent, lists, quotes) {
+    var inner = [], quote = el('blockquote');
+    for (; i < lines.length && mdQuoted(lines[i]); i += 1) {
+      var line = lines[i], at = mdIndent(line)[1] + 1;
+      inner.push(line.slice(mdSpace(line.charCodeAt(at)) ? at + 1 : at));
+    }
+    mdBlocks(inner, quote, lists, quotes + 1);
+    parent.appendChild(quote);
+    return i;
+  }
+  // A list: each item's lines are those indented to its text, read again as blocks; a blank line stays in an item
+  // only when a line indented so follows. The next item shares the bullet, or the number's . or ).
+  function mdList(lines, i, item, parent, lists, quotes) {
+    var list = el(item.ordered ? 'ol' : 'ul'), key = item.key;
+    while (item) {
+      var inner = [item.text], j = i + 1, k;
+      while (j < lines.length) {
+        if (mdBlank(lines[j])) {
+          for (k = j; k < lines.length && mdBlank(lines[k]); k += 1) { /* the blank lines */ }
+          if (k >= lines.length || mdIndent(lines[k])[0] < item.content || (item.empty && inner.length === 1)) break;
+          for (; j < k; j += 1) inner.push('');
+        } else if (mdIndent(lines[j])[0] >= item.content) {
+          inner.push(mdStrip(lines[j], item.content));
+          j += 1;
+        } else break;
+      }
+      var li = el('li');
+      if (item.ordered) li.appendChild(el('span', 'md-n', item.mark));
+      mdBlocks(inner, li, lists + 1, quotes);
+      list.appendChild(li);
+      for (k = j; k < lines.length && mdBlank(lines[k]); k += 1) { /* the blank lines */ }
+      item = k < lines.length && !mdRule(lines[k]) ? mdItem(lines[k]) : null;
+      if (item && item.key === key) i = k;
+      else {
+        item = null;
+        i = j;
+      }
+    }
+    parent.appendChild(list);
+    return i;
+  }
+  // A table: its header row, the delimiter row, then every row up to a blank line, another block or a line with no |.
+  function mdTable(lines, i, parent) {
+    var box = el('div', 'md-table'), table = box.appendChild(el('table')), row = table.appendChild(el('thead')).appendChild(el('tr'));
+    var body = null, j = i + 2, cells;
+    var cell = function (tag) { return function (text) { row.appendChild(mdInline(el(tag), text)); }; };
+    mdCells(lines[i]).forEach(cell('th'));
+    for (; j < lines.length; j += 1) {
+      var line = lines[j];
+      cells = mdBlank(line) || mdFence(line) || mdHeading(line) || mdQuoted(line) ? null : mdCells(line);
+      if (!cells) break;
+      if (!body) body = table.appendChild(el('tbody'));
+      row = body.appendChild(el('tr'));
+      cells.forEach(cell('td'));
+    }
+    parent.appendChild(box);
+    return j;
+  }
+  // The inline marks of +text+ into +parent+: three passes over the marks found once.
+  function mdInline(parent, text) {
+    var events = mdLinks(text, mdAtoms(text));
+    mdDraw(parent, events, mdPairs(events));
+    return parent;
+  }
+  // The backtick runs of +s+, each with the next run of the same length, which closes a code span it opens.
+  function mdTicks(s) {
+    var runs = [], at = s.indexOf('`'), last = new Map();
+    while (at >= 0) {
+      var end = at;
+      while (s.charCodeAt(end) === 96) end += 1;
+      runs.push({ start: at, end: end, next: -1 });
+      at = s.indexOf('`', end);
+    }
+    for (var r = runs.length - 1; r >= 0; r -= 1) {
+      var length = runs[r].end - runs[r].start;
+      if (last.has(length)) runs[r].next = last.get(length);
+      last.set(length, r);
+    }
+    return runs;
+  }
+  // A code span's text: one space or line break off each end when both ends have one and the rest is not all such.
+  function mdCodeText(body) {
+    var edge = function (c) { return c === ' ' || c === '\n'; };
+    if (body.length < 2 || !edge(body.charAt(0)) || !edge(body.charAt(body.length - 1))) return body;
+    for (var i = 0; i < body.length; i += 1) if (!edge(body.charAt(i))) return body.slice(1, -1);
+    return body;
+  }
+  // An autolink's address: a scheme of two to 32 letters, digits, +, . or - (a letter first) and a colon, or an e-mail address.
+  function mdAutolink(t) {
+    var colon = t.indexOf(':'), i;
+    if (colon >= 2 && colon <= 32 && /[A-Za-z]/.test(t.charAt(0))) {
+      for (i = 1; i < colon && /[A-Za-z0-9+.\-]/.test(t.charAt(i)); i += 1) { /* the scheme */ }
+      if (i === colon) return true;
+    }
+    var at = t.indexOf('@');
+    if (at < 1 || t.indexOf('@', at + 1) >= 0) return false;
+    for (i = 0; i < at; i += 1) if (!/[A-Za-z0-9]/.test(t.charAt(i)) && MD_LOCAL.indexOf(t.charAt(i)) < 0) return false;
+    return t.slice(at + 1).split('.').every(function (label) {
+      if (!label.length || label.length > 63 || label.charAt(0) === '-' || label.charAt(label.length - 1) === '-') return false;
+      for (var c = 0; c < label.length; c += 1) if (!/[A-Za-z0-9\-]/.test(label.charAt(c))) return false;
+      return true;
+    });
+  }
+  // A letter, a digit or a CJK character: what emphasis must begin and end with.
+  function mdWord(cp) {
+    if (MD_WORD.test(String.fromCodePoint(cp))) return true;
+    for (var r = 0; r < MD_CJK.length; r += 1) if (cp >= MD_CJK[r][0] && cp <= MD_CJK[r][1]) return true;
+    return false;
+  }
+  function mdWordAt(s, i) { return i < s.length && mdWord(s.codePointAt(i)); }
+  function mdWordBefore(s, i) {
+    if (i < 1) return false;
+    var low = s.charCodeAt(i - 1), high = i > 1 ? s.charCodeAt(i - 2) : 0;
+    return mdWord(low >= 0xDC00 && low <= 0xDFFF && high >= 0xD800 && high <= 0xDBFF ? s.codePointAt(i - 2) : low);
+  }
+  // The marks of +s+ in order: text (with escapes, literal backticks and autolinks already text), code spans, runs of
+  // asterisks, and the brackets and parentheses a link may be made of.
+  function mdAtoms(s) {
+    var atoms = [], runs = mdTicks(s), r = 0, text = '', i = 0, n = s.length, j;
+    var flush = function () { if (text) atoms.push({ t: 'text', s: text }); text = ''; };
+    while (i < n) {
+      var c = s.charAt(i);
+      if (MD_STOP.indexOf(c) < 0 || (c === '!' && s.charAt(i + 1) !== '[')) {
+        for (j = i + 1; j < n && MD_STOP.indexOf(s.charAt(j)) < 0; j += 1) { /* plain text */ }
+        text += s.slice(i, j);
+        i = j;
+      } else if (c === '\\') {
+        // A backslash before ASCII punctuation makes it text; any other backslash is text itself.
+        if (i + 1 < n && MD_PUNCT.indexOf(s.charAt(i + 1)) >= 0) {
+          text += s.charAt(i + 1);
+          i += 2;
+        } else {
+          text += c;
+          i += 1;
+        }
+      } else if (c === '`') {
+        while (runs[r].end <= i) r += 1;
+        var run = runs[r];
+        if (run.start === i && run.next >= 0) {
+          flush();
+          atoms.push({ t: 'code', s: mdCodeText(s.slice(run.end, runs[run.next].start)) });
+          i = runs[run.next].end;
+        } else {
+          // A run with no partner, or one whose first backtick was escaped, is text.
+          text += s.slice(i, run.end);
+          i = run.end;
+        }
+      } else if (c === '<') {
+        for (j = i + 1; j < n && s.charCodeAt(j) > 32 && s.charCodeAt(j) !== 127 && s.charAt(j) !== '<' && s.charAt(j) !== '>'; j += 1) { /* the address */ }
+        if (s.charAt(j) === '>' && mdAutolink(s.slice(i + 1, j))) {
+          text += s.slice(i + 1, j);
+          i = j + 1;
+        } else {
+          text += c;
+          i += 1;
+        }
+      } else if (c === '*') {
+        for (j = i; s.charAt(j) === '*'; j += 1) { /* the run */ }
+        flush();
+        // Strong (two asterisks) also closes after a mark such as a colon when a space, a line break or the end follows
+        // the run, as in 「**名前:** ポポ」 (the operator's ruling of 2026-12-18, which changes the design's §6 for strong
+        // only). Emphasis with one asterisk keeps the rule, so */backups/*.json stays as written.
+        var last = i > 0 ? s.charAt(i - 1) : ' ', next = j < n ? s.charAt(j) : '\n';
+        var marked = j - i === 2 && last !== '*' && last !== '\n' && !mdSpace(last.charCodeAt(0)) && (next === '\n' || mdSpace(next.charCodeAt(0)));
+        atoms.push({ t: 'star', n: j - i, open: j - i <= 3 && mdWordAt(s, j), close: j - i <= 3 && (mdWordBefore(s, i) || marked) });
+        i = j;
+      } else {
+        flush();
+        atoms.push({ t: c === '!' ? 'image' : c, at: i });
+        i += c === '!' ? 2 : 1;
+      }
+    }
+    flush();
+    return atoms;
+  }
+  // Links and images: a [ (or ![) and the ] that closes it, brackets taken as pairs, directly followed by a ( and the )
+  // that closes it, the whole inside the words of the link around it if any. The words stay inline and the address
+  // follows them as text in （）; a bracket or parenthesis that makes no link is text.
+  function mdLinks(s, atoms) {
+    var partner = [], brackets = [], parens = [], events = [], links = [], i;
+    for (i = 0; i < atoms.length; i += 1) {
+      var t = atoms[i].t;
+      if (t === '[' || t === 'image') brackets.push(i);
+      else if (t === ']' && brackets.length) partner[brackets.pop()] = i;
+      else if (t === '(') parens.push(i);
+      else if (t === ')' && parens.length) partner[parens.pop()] = i;
+    }
+    for (i = 0; i < atoms.length; i += 1) {
+      var a = atoms[i], end = partner[i], open = end === undefined ? null : atoms[end + 1], close = open ? partner[end + 1] : undefined;
+      var outer = links[links.length - 1];
+      if ((a.t === '[' || a.t === 'image') && open && open.t === '(' && close !== undefined && (!outer || close < outer.end)) {
+        links.push({ end: end, close: close, address: mdTrim(s.slice(open.at + 1, atoms[close].at), true) });
+        events.push({ t: 'enter' });
+      } else if (a.t === ']' && outer && outer.end === i) {
+        events.push({ t: 'exit', s: '（' + outer.address + '）' });
+        links.pop();
+        i = outer.close;
+      } else if (a.t === 'image') events.push({ t: 'text', s: '![' });
+      else if (a.t === '[' || a.t === ']' || a.t === '(' || a.t === ')') events.push({ t: 'text', s: a.t });
+      else events.push(a);
+    }
+    return events;
+  }
+  // Strong and emphasis: a run of one, two or three asterisks that can close takes the nearest opener of its length
+  // within the same words of a link (or outside every link), and the openers between them stay text. => pairs[e], the
+  // other end of the run at e
+  function mdPairs(events) {
+    var pairs = [], stack = [], byLength = [[], [], [], []], floors = [0];
+    var drop = function (height) { while (stack.length > height) byLength[events[stack.pop()].n].pop(); };
+    events.forEach(function (ev, e) {
+      if (ev.t === 'enter') floors.push(stack.length);
+      else if (ev.t === 'exit') drop(floors.pop());
+      else if (ev.t === 'star' && ev.n <= 3) {
+        var same = byLength[ev.n], top = same[same.length - 1];
+        if (ev.close && top && top.height >= floors[floors.length - 1]) {
+          pairs[top.e] = e;
+          pairs[e] = top.e;
+          drop(top.height);
+        } else if (ev.open) {
+          same.push({ e: e, height: stack.length });
+          stack.push(e);
+        }
+      }
+    });
+    return pairs;
+  }
+  // The elements: code, strong and em only, and text set as text. A pair nested deeper than MD_MARKS stays text.
+  function mdDraw(parent, events, pairs) {
+    var nodes = [parent], built = [], text = '';
+    var flush = function () { if (text) nodes[nodes.length - 1].appendChild(document.createTextNode(text)); text = ''; };
+    events.forEach(function (ev, e) {
+      var other = pairs[e], deep = ev.n === 3 ? 2 : 1;
+      if (ev.t === 'text' || ev.t === 'exit') text += ev.s;
+      else if (ev.t === 'code') {
+        flush();
+        nodes[nodes.length - 1].appendChild(el('code', '', ev.s));
+      } else if (ev.t !== 'star') return;
+      else if (other > e && nodes.length - 1 + deep <= MD_MARKS) {
+        flush();
+        built[e] = true;
+        if (ev.n !== 1) nodes.push(nodes[nodes.length - 1].appendChild(el('strong')));
+        if (ev.n !== 2) nodes.push(nodes[nodes.length - 1].appendChild(el('em')));
+      } else if (other < e && built[other]) {
+        flush();
+        nodes.length -= deep;
+      } else text += '*'.repeat(ev.n);
+    });
+    flush();
+  }
   function addReply(ev) {
     var id = state.turnOf, li = el('li', 'msg assistant'), img = el('img', 'avatar'), bubble = el('div', 'bubble'), head = el('p', 'who');
     img.alt = '';
@@ -1440,7 +2072,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (id) nameHeader(from, id, function (name) { return name + '（Claude Code）'; });
     head.appendChild(stamp(ev.at));
     bubble.appendChild(head);
-    bubble.appendChild(el('p', 'body', show(ev.text)));
+    // The companion's words in their markdown form; owner messages, notices, alerts and tool cards stay as written (V4).
+    bubble.appendChild(replyBody(ev.text));
     li.appendChild(img);
     li.appendChild(bubble);
     append(li);
@@ -1548,10 +2181,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var card = tools.get(id);
     if (card) return card;
     var li = el('li', 'tool'), head = el('div', 'tool-head');
+    // call: the call's input as the page received it, which names the command (noteReply).
     card = { li: li, name: name, badge: el('span', 'badge proposed', '提案'), title: el('span', 'tool-name', toolTitle(name)),
              note: el('p', 'tool-note'), input: el('div', 'tool-input'), result: el('div', 'tool-result'),
              resolved: false, awaiting: false, answer: '', noResult: false, refused: false, failed: false, declined: false,
-             deniedBy: null, byPage: false };
+             deniedBy: null, byPage: false, call: undefined };
     head.appendChild(card.badge);
     head.appendChild(card.title);
     head.appendChild(stamp(at));
@@ -1593,6 +2227,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var name = str(ev.name, '（名前なし）');
     var card = toolCard(str(ev.tool_use_id) || 'tool-use:' + ev.seq, name, ev.at);
     card.name = name;
+    card.call = ev.input;
     card.title.textContent = toolTitle(name);
     clear(card.input);
     card.input.appendChild(inputView(name, ev.input, false));
@@ -1668,6 +2303,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     // Without a preceding tool_use the card has no input; the request's input
     // stays here after the pending card is removed.
     if (!card.input.firstChild) card.input.appendChild(inputView(name, ev.input, false));
+    if (card.call === undefined) card.call = ev.input;
     card.awaiting = true;
     renderNote(card);
     var old = pending.get(id);
@@ -1751,6 +2387,31 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (written) return hit && /^P\d+$/.test(hit.id) ? hit : plainFallback('P0');
     return hit || plainFallback('Z9');
   }
+  // The calls whose results the 返事 row notes (design 2026-12-17 V1, §4 Where): a tool, the command its input names,
+  // the field of the result that holds the item's ID, and the kind of item. A creation draft belongs to the host; every
+  // other item names its individual (kairomone.listing_id).
+  var NOTED = {
+    kairomone_create: ['propose', 'draft', 'create'], kairomone_profile: ['propose', 'proposal', 'profile'],
+    kairomone_art: ['propose', 'proposal', 'drawing'], kairomone_skill: ['propose', 'proposal', 'skill'],
+    kairomone_profession: ['offer', 'offer', 'offer']
+  };
+  // What a propose or offer call of the turn under way returned. Read under the gates toolPlain applies to a declined
+  // result (a Kairomone tool of the one server by an admitted name, a body that is one JSON object), from a result that
+  // was neither refused, failed nor declined, and only for its item's ID and individual, each matching its pattern.
+  // Only the newest of each kind and individual is kept. Nothing here is shown: the row is built from the latest read.
+  function noteReply(card, body) {
+    if (!replies.noting || card.refused || card.failed || card.declined) return;
+    var named = TOOL_NAME.exec(card.name);
+    if (!named || state.mcpServer === null || named[1] !== state.mcpServer || !has(TOOL_LABELS, named[2]) || !has(NOTED, named[2])) return;
+    var rule = NOTED[named[2]];
+    if (obj(card.call).command !== rule[0]) return;
+    var said;
+    try { said = JSON.parse(body); } catch (_) { return; }
+    if (!said || typeof said !== 'object' || Array.isArray(said) || said.success !== true) return;
+    var id = said[rule[1]], of = rule[2] === 'create' ? '' : obj(said.kairomone).listing_id;
+    if (typeof id !== 'string' || !HEX.test(id) || (rule[2] !== 'create' && !(typeof of === 'string' && ID.test(of)))) return;
+    replies.noting.set(rule[2] + ' ' + of, { kind: rule[2], id: id, of: of });
+  }
   function handleToolResult(ev) {
     var card = tools.get(str(ev.tool_use_id)) || toolCard(str(ev.tool_use_id) || 'result:' + ev.seq, '（対応する提案が見当たらない結果）', ev.at);
     var decision = ev.decision, source = ev.decision_source, failed = ev.is_error === true;
@@ -1767,6 +2428,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     else if (card.failed) setBadge(card, 'bad', 'エラー');
     else if (card.declined) setBadge(card, 'bad', '要確認');
     else setBadge(card, 'good', '結果');
+    noteReply(card, body);
     renderNote(card);
     var view = card.result, line = el('p', 'decision');
     clear(view);
@@ -1791,6 +2453,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
 
   function handleForeignTurn(ev) {
+    // A turn the page did not start: the 返事 row's notes start afresh, and what follows is noted by no turn of the page's.
+    replies.noting = null;
+    replies.made = [];
+    renderReplies();
     addAlert('このコンソール以外から届いた会話です。コンソールは応答を中断しました。', show(ev.text),
       ev.origin === undefined || ev.origin === null ? '出所の記載はありません。' : '出所: ' + show(ev.origin), ev.at);
   }
@@ -1803,6 +2469,10 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     // bad: Claude Code marked it as an error. keep: it did not end as a success (a limit reached, an error subtype),
     // which the usual view lays out as well: the owner is told that the reply was cut and what they can do.
     var label = '応答の終わり', subtype = str(ev.subtype), cut = !!subtype && subtype !== 'success';
+    // The 返事 row takes what the turn noted only when it ended as a success; any other end leaves it empty (V1).
+    replies.made = replies.noting && subtype === 'success' && ev.is_error !== true ? Array.from(replies.noting.values()) : [];
+    replies.noting = null;
+    renderReplies();
     var li = el('li', 'turn-end' + (ev.is_error === true ? ' bad' : cut ? ' keep' : ''));
     if (cut) {
       var hit = plainHit(subtype, ['turn']);
@@ -1845,18 +2515,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     $('stop').disabled = !on;
     $('auto-switch').disabled = !on || state.childExited || !state.modeKnown || !!waits || modeUnsettled();
     $('status-refresh').disabled = !state.session || state.lost || state.ended;
-    document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });
-    // A press sends (U3): while one message is on its way, no button starts another.
-    // ... and none while the page has just moved a request button (settle).
-    var ready = open && !state.sending && performance.now() >= state.stillAt;
-    if (!ready) document.querySelectorAll('button.q').forEach(function (button) { button.disabled = true; });
-    document.querySelectorAll('button.place').forEach(function (button) { button.disabled = !ready; });
-    $('create-place').disabled = !ready;
-    $('export-place').disabled = !ready || !state.shown;
-    $('lean-clear').disabled = !ready || !state.shown || !state.leanOn;
-    $('learn-start').disabled = !ready || !state.shown || state.runLive === true;
-    $('learn-stop').disabled = !ready || !state.shown || state.runLive === false;
-    $('skill-place').disabled = !ready || !state.shown || !has(state.own, $('skill-source').value);
+    // A press sends (U3): no request or answer button is on while the box is closed, while one message is on its way
+    // (no button starts another), while the page has just moved one of them (settle), or while the console cannot be
+    // reached (V3); nor while the control's own condition keeps it. One that cannot send looks so (aria-disabled) and
+    // still hears its press, which says beside it why it sent nothing (pressed).
+    var ready = open && state.reachable && !state.sending && performance.now() >= state.stillAt;
+    askers().forEach(function (button) { looksOff(button, !ready || ownCondition(button) !== ''); });
     renderNext();
     $('kairomone-select').disabled = !state.session || state.lost || state.ended || $('kairomone-select').options.length < 2;
     var reason = '';
@@ -1865,6 +2529,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     else if (state.ended) reason = REASONS.stopped;
     else if (state.childExited) reason = REASONS.child_exited;
     else if (state.consoleStopped) reason = REASONS.stopped;
+    else if (state.stopping) reason = REASONS.stopping;
+    // What the page last read of the console is older than now while it cannot be reached: that is said before it.
+    else if (!state.reachable) reason = REASONS.unreachable;
     else if (!state.accepting && state.acceptReason === 'memory_cap') reason = REASONS.memory_cap;
     // What the request events say outranks an older accepting: a poll can end inside a change of the session.
     else if (waits) reason = modeReason();
@@ -1872,6 +2539,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     else if (!state.statusSeen) reason = REASONS.loading_shown;
     text('reason', reason);
     $('reason').hidden = !reason;
+    sweepNotes();
     pending.forEach(function (entry) { enableBox(entry.box); });
     $('pending').hidden = pending.size === 0;
     $('app').className = pending.size ? 'app asking' : 'app';
@@ -1887,8 +2555,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   function renderNext() {
     var shown = !!state.shown;
     // Two rows: the buttons that move the page, and the requests a press sends. A button that sends never stands
-    // where one that moves stood: in its own row the request shown by a fact (a drawing due) comes last, after the
-    // three shown for anyone shown. None of them stops a run: that is the learn card's.
+    // where one that moves stood: in its own row the requests shown by a fact (a drawing due, then a profession branch
+    // due: V7) come last, after the three shown for anyone shown. None of them stops a run: that is the learn card's.
+    // (The 返事 row above them holds answer buttons only, and renderReplies draws it.)
     $('q-create').hidden = !state.noneListed;
     $('q-learn').hidden = !shown;
     $('q-wait').hidden = !(shown && state.waitTotal > 0);
@@ -1896,9 +2565,12 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     $('q-recent').hidden = !shown;
     $('q-backup').hidden = !shown;
     $('q-draw').hidden = !(shown && state.artDue);
-    var create = state.noneListed ? 'card panel' : 'card panel full-only';
+    $('q-offer').hidden = !(shown && state.branchDue);
+    var create = createLaidOut() ? 'card panel' : 'card panel full-only';
     if ($('sec-create').className !== create) $('sec-create').className = create;
   }
+  // The usual view lays the create card out while nobody is listed and while a creation draft waits (V1, §4 Where).
+  function createLaidOut() { return state.noneListed || state.draftWaits; }
   // waits: the sentence says a call of the page's is under way, so a closing that will never show its outcome takes it back.
   function setSendMsg(value, waits) { state.sendWaits = !!waits; var node = $('send-msg'); node.textContent = value; node.hidden = !value; }
   function renderSendTo() {
@@ -1906,29 +2578,36 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       '送る会話の先頭に「' + idLine() + '」の 1 行が付きます（表示している Kairomone はいません）。');
   }
 
-  // What is sent is the ID line, then the box as the owner left it.
-  function send() {
-    if ($('send').disabled || state.sending) return;
-    var box = $('message'), value = box.value;
-    if (!value.trim()) { setSendMsg(REASONS.empty); return; }
+  // What is sent is the ID line, then the box as the owner left it, or an answer's own text (text), which never passes
+  // through the box (V1): the box keeps what it held, whatever becomes of the send. note: the note of the press that
+  // sends, if a press does (V3): what becomes of the send is written there as well as beside Send, and never in another
+  // press's note.
+  function send(note, text) {
+    var said = function (words) { setSendMsg(words); noteSay(note, words, 'sent'); };
+    if ($('send').disabled || state.sending) { if (note) noteSay(note, offWhy(note.button), 'off'); return; }
+    var box = $('message'), boxed = text === undefined, value = boxed ? box.value : String(text);
+    if (!value.trim()) { said(REASONS.empty); return; }
     var message = idLine() + '\n' + value;
-    if (bytes(message) > MAX_TEXT_BYTES) { setSendMsg(REASONS.too_long); return; }
+    if (bytes(message) > MAX_TEXT_BYTES) { said(REASONS.too_long); return; }
     state.sending = true;
     setSendMsg('');
     refreshControls();
     api('POST', '/message', { text: message }).then(function (res) {
       state.sending = false;
-      // What was sent is no longer a text a button placed: the same words in the box later are the owner's own.
-      if (res.status === 202) { if (box.value === value) box.value = ''; state.placed = ''; state.prefix = ''; }
-      else if (res.status === 409) setSendMsg('送れませんでした: ' + sendRefusal(obj(res.data).reason));
-      else if (res.status === 413) setSendMsg('大きすぎて送れません。');
+      // 202: the console took the message, from the box or an answer's own text alike, and nothing is said of it. What
+      // was sent from the box is no longer a text a button placed: the same words in the box later are the owner's own.
+      // An answer's text never was in the box, which keeps what it held (V1).
+      if (res.status === 202) { if (boxed) { if (box.value === value) box.value = ''; state.placed = ''; state.prefix = ''; } }
+      else if (res.status === 409) said('送れませんでした: ' + sendRefusal(obj(res.data).reason));
+      else if (res.status === 413) said('大きすぎて送れません。');
       // A status the console answers before it acts is a refusal; at any other the message may have been taken.
-      else if (res.status !== 403) setSendMsg(REFUSED_BEFORE.indexOf(res.status) >= 0 ? '送れませんでした（' + res.status + '）。' :
+      else if (res.status !== 403) said(REFUSED_BEFORE.indexOf(res.status) >= 0 ? '送れませんでした（' + res.status + '）。' :
         '会話が届いたかどうか分かりません（' + res.status + '）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
+      if (res.status === 202) sentWell(note);
       refreshControls();
     }, function () {
       state.sending = false;
-      setSendMsg('コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
+      said('コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
       refreshControls();
     });
   }
@@ -2024,30 +2703,153 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     box.focus();
     box.setSelectionRange(box.value.length, box.value.length);
   }
+  // A press is never silent (design 2026-12-17 V3, §5). Every press of a request or answer button reaches one handler,
+  // pressed(), through the listener onPress() sets: the button's look decides. One that looks off (aria-disabled)
+  // sends nothing and says why in the press's own note; one that looks on runs what it asks for with that note, and
+  // send() writes there what became of the send. Each press has its own note (p.press-note, role=status), placed
+  // right after the pressed button's group; a later press writes its own and never takes over or removes another's.
+  // A note goes at a send that succeeds, at the next press of the same button, and, for a note about a button that
+  // was off, when its reason no longer holds. Jump buttons are never off and have their own listener.
+  // notes: by pressKey(), the latest press's note of each button: { key, button, node, kind, text, placed }.
+  var notes = new Map();
+  function onPress(button, act) { button.addEventListener('click', function () { pressed(button, act); }); }
+  function pressed(button, act) {
+    var note = pressNote(button);
+    if (isOff(button)) { noteSay(note, offWhy(button), 'off'); return; }
+    act(note);
+  }
+  function isOff(button) { return button.getAttribute('aria-disabled') === 'true'; }
+  // The look is set only when it changes: the observer reads every attribute written.
+  function looksOff(button, off) {
+    var word = off ? 'true' : 'false';
+    if (button.getAttribute('aria-disabled') !== word) button.setAttribute('aria-disabled', word);
+  }
+  // The control's own condition that keeps it from sending now, as the owner is told it; '' when none holds.
+  function ownCondition(button) {
+    var id = button.id;
+    if (OWN_NEEDS_SHOWN.indexOf(id) < 0) return '';
+    if (!state.shown) return OWN_SAID.nobody;
+    if (id === 'lean-clear' && !state.leanOn) return OWN_SAID.noLean;
+    if (id === 'learn-start' && state.runLive === true) return OWN_SAID.runLive;
+    if (id === 'learn-stop' && state.runLive === false) return OWN_SAID.noRun;
+    if (id === 'skill-place' && !has(state.own, $('skill-source').value)) return OWN_SAID.noEntry;
+    return '';
+  }
+  // The reasons that hold now for a press on this button to send nothing, in the order they are said.
+  function namedReasons(button) {
+    return [performance.now() < state.stillAt ? HOLD_SAID : '', $('reason').hidden ? '' : $('reason').textContent, ownCondition(button),
+            state.sending ? ON_ITS_WAY : ''].filter(function (why) { return why !== ''; });
+  }
+  function offWhy(button) { return namedReasons(button)[0] || SETTLING; }
+  // A button made anew for the same item (the wait card is drawn anew with every status answer) is the same button: a
+  // button with an id is that id, else the id of the nearest place with one and the item it asks for (data-asks).
+  function pressKey(button) {
+    if (button.id) return button.id;
+    for (var n = button.parentNode; n; n = n.parentNode) {
+      if (typeof n.id === 'string' && n.id) return n.id + ':' + (button.getAttribute('data-asks') || '');
+    }
+    return ':' + (button.getAttribute('data-asks') || '');
+  }
+  // A new press of a button: the last press's note of the same button goes, and this press's note waits for words.
+  function pressNote(button) {
+    var key = pressKey(button);
+    dropNote(key);
+    var note = { key: key, button: button, node: null, kind: '', text: '', placed: false };
+    notes.set(key, note);
+    return note;
+  }
+  // Writes a press's note. A note that has gone (the same button was pressed again, its item is no longer listed)
+  // takes no words: what became of its send is said beside Send alone, never beside another press.
+  function noteSay(note, words, kind) {
+    if (!note || notes.get(note.key) !== note || !words) return;
+    note.kind = kind;
+    note.text = words;
+    if (!note.node) {
+      note.node = el('p', 'press-note');
+      note.node.setAttribute('role', 'status');
+    }
+    note.node.textContent = words;
+    if (!note.placed) { placeNote(note.node, note.button); note.placed = true; }
+  }
+  // Right after the pressed button's group: the row it stands in (a div), the end of the wait card's item it stands in,
+  // else the button itself.
+  function placeNote(node, button) {
+    var parent = button.parentNode;
+    if (!parent) return;
+    if (parent.tagName === 'LI') { parent.appendChild(node); return; }
+    var group = parent.tagName === 'DIV' && parent.parentNode ? parent : button;
+    group.parentNode.insertBefore(node, group.nextSibling);
+  }
+  function dropNote(key) {
+    var note = notes.get(key);
+    notes.delete(key);
+    if (note && note.node && note.node.parentNode) note.node.parentNode.removeChild(note.node);
+  }
+  // A send that went takes its press's note with it, and every note that said a text was placed and not sent: the box
+  // no longer holds a placed text.
+  function sentWell(note) {
+    notes.forEach(function (entry, key) { if (entry === note || entry.kind === 'held') dropNote(key); });
+  }
+  // A note about a button that was off goes once the reason it gave no longer holds (refreshControls, after #reason).
+  // The sentence that the page is still settling named no reason: it goes when the button looks on again, and while the
+  // button still looks off it takes the first reason that has come to hold, so that press is not left without a
+  // sentence (the note's own coming can move the buttons under it, which starts the hold).
+  function sweepNotes() {
+    notes.forEach(function (note, key) {
+      // A note beside a button that is no longer shown (a request a fact showed, when the fact no longer holds) goes
+      // with it, whatever it said.
+      if (note.button.hidden === true) { dropNote(key); return; }
+      if (note.kind !== 'off') return;
+      var named = namedReasons(note.button);
+      if (note.text !== SETTLING) { if (named.indexOf(note.text) < 0) dropNote(key); return; }
+      if (!isOff(note.button)) dropNote(key);
+      else if (named.length) noteSay(note, named[0], 'off');
+    });
+  }
+  // The wait card is drawn anew with every status answer: a press's note stays with the button that asks for the same
+  // item, and goes with an item that is no longer listed.
+  function keepNotes(list) {
+    var here = [];
+    Array.prototype.forEach.call(list.querySelectorAll('button'), function (button) {
+      var key = pressKey(button), note = notes.get(key);
+      here.push(key);
+      if (!note) return;
+      // The very button it was written for (the list was not drawn anew): the note stands where it stood.
+      if (note.button === button && note.node && note.node.parentNode) return;
+      note.button = button;
+      if (note.placed && note.node) placeNote(note.node, button);
+    });
+    notes.forEach(function (note, key) { if (key.indexOf(list.id + ':') === 0 && here.indexOf(key) < 0) dropNote(key); });
+  }
+  function isAnswer(note) { return !!note && /\banswer\b/.test(String(note.button.className)); }
   // A request button's press (U3): its text goes at once as the owner's message, through the one send(). What the
   // owner typed is never sent by a press: with the owner's words in the box, the text is placed after them, the box
-  // is given to the owner, and the sentence beside Send says that it was placed and not sent.
-  function ask(value) {
-    if (state.sending) return;
-    // A press counts on a button that stood still (settle): the buttons are off while one has just moved, and a
-    // press that comes all the same sends nothing.
-    if (performance.now() < state.stillAt) return;
+  // is given to the owner, and the press's note and the sentence beside Send say that it was placed and not sent. An
+  // answer button's text never enters the box (V1): with the owner's words there, its press sends nothing and says so
+  // in its note; otherwise its own text is sent as it is, and a refusal or no answer leaves nothing of it behind for
+  // the owner's later words to join. note: the press's own note.
+  function ask(value, note) {
+    // The look decided that the button was on; what the look may not have caught up with is checked again, and said as
+    // a press on a button that looks off says it, the hold first. A press counts on a button that stood still (settle).
+    if (performance.now() < state.stillAt) { noteSay(note, HOLD_SAID, 'off'); return; }
+    if (state.sending) { noteSay(note, ON_ITS_WAY, 'off'); return; }
     var current = $('message').value;
     var typed = current !== state.placed ? current.trim() !== '' : state.prefix !== '';
+    if (isAnswer(note)) { if (typed) noteSay(note, ANSWER_HELD, 'held'); else send(note, value); return; }
     place(value, !typed);
-    if (typed) { setSendMsg(HELD_NOTE); return; }
-    send();
+    if (typed) { setSendMsg(HELD_NOTE); noteSay(note, HELD_NOTE, 'held'); return; }
+    send(note);
   }
-  function askKey(key, values) {
+  function askKey(key, values, note) {
     var all = { who: who() };
     Object.keys(values || {}).forEach(function (k) { all[k] = values[k]; });
-    ask(fill(PLACE[key], all));
+    ask(fill(PLACE[key], all), note);
   }
   function checked(id) {
     return Array.prototype.filter.call($(id).querySelectorAll('input[type=checkbox]'), function (box) { return box.checked; })
       .map(function (box) { return box.value; });
   }
-  function placeCreate() {
+  function placeCreate(note) {
     var id = $('create-id').value.trim(), msg = $('create-msg');
     if (id && !ID.test(id)) {
       msg.textContent = '識別子は英小文字で始め、英小文字・数字・_ - で 64 文字までです。空にすると Claude に任せます。';
@@ -2059,15 +2861,15 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     askKey('create', {
       kind: kind ? kind.getAttribute('data-label') + '（' + kind.value + '）' : 'おまかせ', traits: traits.length ? traits.join('、') : 'おまかせ',
       id: id || 'あなたが決めて', free: $('create-free').value.trim() || 'なし'
-    });
+    }, note);
   }
-  function placeExport() {
+  function placeExport(note) {
     var kinds = checked('export-kinds');
-    askKey('exportPreview', { kinds: kinds.length ? kinds.map(function (k) { return KIND_WORDS[k] + '（' + k + '）'; }).join('、') : 'なし（知識は入れない）' });
+    askKey('exportPreview', { kinds: kinds.length ? kinds.map(function (k) { return KIND_WORDS[k] + '（' + k + '）'; }).join('、') : 'なし（知識は入れない）' }, note);
   }
   // N cycles for the Kairomone shown: a whole number the owner chose, and the topic when the owner wrote one (one
   // line of the owner's own words, without the marks that close its quotation).
-  function placeLearn() {
+  function placeLearn(note) {
     var raw = String($('learn-cycles').value).trim(), msg = $('learn-msg');
     var n = /^\d{1,3}$/.test(raw) ? Number(raw) : NaN;
     if (!(n >= 1 && n <= LEARN_MAX)) {
@@ -2082,14 +2884,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       return;
     }
     msg.hidden = true;
-    if (topic) askKey('learn', { topic: topic, n: n });
-    else askKey('learnRun', { n: n });
+    if (topic) askKey('learn', { topic: topic, n: n }, note);
+    else askKey('learnRun', { n: n }, note);
   }
-  function placeSkill() {
+  function placeSkill(note) {
     var key = $('skill-source').value;
-    if (!has(state.own, key)) return;
+    if (!has(state.own, key)) { noteSay(note, OWN_SAID.noEntry, 'off'); return; }
     var entry = state.own[key];
-    askKey('skillDraft', { entry: entry.id, hash: entry.sha256 });
+    askKey('skillDraft', { entry: entry.id, hash: entry.sha256 }, note);
   }
 
   // Moves the page to one place in the fixed table, and nowhere else. Scrolling is instant when the
@@ -2101,7 +2903,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (!target) return;
     // A place the usual view does not lay out is shown first; the create card is opened where it is laid out.
     var away = key === 'record' ? /\bfine\b/.test($('sec-record').className) : key === 'wait' ? /\bnone\b/.test($('sec-wait').className) :
-      key === 'create' && !state.noneListed;
+      key === 'create' && !createLaidOut();
     if (!state.full && away) setView(true);
     if (key === 'create') $('create-fold').open = true;
     var calm = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2238,6 +3040,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     state.figureKind = null;
     fig.wear = {};
     fig.look = null;
+    fig.block = null;
     $('wardrobe').hidden = true;
     text('wear-now', '');
   }
@@ -2252,6 +3055,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (!buildFigure(block)) return false;
       state.figureKey = key;
       state.figureKind = block.kind;
+      fig.block = block;
       fig.look = readLook(state.shown);
       buildWardrobe();
     }
@@ -2351,14 +3155,210 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     text('wear-now', 'いま: ' + (worn ? words.concat(WEAR_WORDS[look.tint]).join('・') : '飾りなし'));
   }
 
+  // Growth moments are read, never recorded (design 2026-12-17 V5). Between two status reads of the same individual in
+  // this tab, both with a known level and stage, a later stage is a transformation and otherwise a higher level is a
+  // level-up. A read with no known level or stage clears what was kept; a moment held while the page is hidden stays
+  // held (only a switch, a reload or a read about another individual drops it: endMoment). The first read in a tab,
+  // after a reload or after a switch is neither. => 'stage', 'level' or ''.
+  function growthOf(s) {
+    var p = obj(s.progression), was = growth.kept, stage = str(obj(p.stage).id), rank = -1;
+    var level = Number.isSafeInteger(p.level) && p.level >= 1 && p.level <= 999 && p.level_cap === 999 ? p.level : null;
+    STAGES.forEach(function (one, i) { if (one[0] === stage) rank = i; });
+    if (!state.shown || level === null || rank < 0) { growth.kept = null; return ''; }
+    growth.kept = { id: state.shown, level: level, rank: rank };
+    if (!was || was.id !== state.shown) return '';
+    return rank > was.rank ? 'stage' : level > was.level ? 'level' : '';
+  }
+  // The figure the hero shows, copied before the new read is drawn: the layered starter's layers with the wear in force,
+  // or the flat image, in a figure that glows over a ground that hides the new one (CSS). Every image of the copy takes
+  // its source through setImage. null when nothing is shown.
+  function figureCopy() {
+    var copy = el('div', 'moment-copy'), glow = copy.appendChild(el('div', 'moment-figure')), look = fig.look || defaultLook();
+    function add(uri, cls) {
+      var img = el('img', cls);
+      img.alt = '';
+      if (setImage(img, uri)) glow.appendChild(img);
+    }
+    if (!$('figure').hidden && fig.block) {
+      fig.block.stack.forEach(function (item) { if (item.group === 'still') add(item.uri, 'layer'); });
+      fig.block.stack.forEach(function (item) { if (item.group !== 'still') add(item.uri, 'layer'); });
+      fig.block.wear.forEach(function (item) {
+        var part = item.key.split(':');
+        if (look[part[0]] === part[1]) add(item.uri, 'wear' + (look.tint === 'moss' ? '' : ' tint-' + look.tint));
+      });
+    } else if (!$('art').hidden && state.shown && has(state.drawings, state.shown)) {
+      add(state.drawings[state.shown], '');
+    }
+    return glow.firstChild ? copy : null;
+  }
+  function calmed() { return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function pageHidden() { return document.hidden === true; }
+  // A moment that came with a read is played at once, or held while the page is hidden. Held moments add up into one: a
+  // transformation if any was one, from the figure before the first, in the words of the latest read that grew. The
+  // stage and level that read reached are kept with the held moment, so a later read with no known level leaves it its
+  // words. It plays when the page is next shown.
+  function momentCame(kind, copy) {
+    var held = growth.held, at = growth.kept;
+    growth.of = state.shown;
+    if (pageHidden()) {
+      if (!held) held = growth.held = { stage: false, copy: copy };
+      if (kind === 'stage') held.stage = true;
+      held.rank = at.rank;
+      held.level = at.level;
+      return;
+    }
+    growth.held = null;
+    if (held) playMoment(held.stage || kind === 'stage', held.copy, at);
+    else playMoment(kind === 'stage', copy, at);
+  }
+  function shownAgain() {
+    var held = growth.held;
+    if (pageHidden() || !held) return;
+    growth.held = null;
+    if (growth.of === state.shown) playMoment(held.stage, held.copy, held);
+  }
+  // The words, from the read that grew (at: the stage rank and the level it reached): the stage in the stepper's word,
+  // or the level. They are set on the frame and given to the status region that takes no space; one motif goes with them.
+  function playMoment(stage, copy, at) {
+    var words = stage ? STAGES[at.rank][1] + 'になりました' : 'Lv ' + at.level + ' に上がりました';
+    text('moment-said', words);
+    showScene(stage, words, copy);
+    playMotif(stage ? 'stage' : 'level');
+  }
+  // The scene, on the layer over the figure frame only: for a transformation, the copy of the figure before the read
+  // glowing over the new figure already drawn underneath, the flash and the ring of sparkles, then the words; for a
+  // level-up its words alone; under reduced motion the words alone for either. CSS draws it; the page builds it and
+  // ends it.
+  function showScene(stage, words, copy) {
+    endScene();
+    var layer = $('moment');
+    if (stage && !calmed()) {
+      if (copy) layer.appendChild(copy);
+      layer.appendChild(el('div', 'moment-flash'));
+      var ring = layer.appendChild(el('div', 'moment-ring'));
+      for (var i = 0; i < SPARKS; i += 1) ring.appendChild(el('span', 'spark'));
+    }
+    layer.appendChild(el('p', 'moment-words', words));
+    layer.className = stage ? 'moment stage' : 'moment';
+    layer.hidden = false;
+    growth.timer = setTimeout(endScene, stage ? STAGE_MS : LEVEL_MS);
+  }
+  // A scene ends at its final state, the new figure standing alone: by itself, at a press on the figure, and, with its
+  // sound, at once (endMoment). Nothing is written to the layer that is already empty: the observer reads every write.
+  function endScene() {
+    if (growth.timer) clearTimeout(growth.timer);
+    growth.timer = null;
+    var layer = $('moment');
+    if (!layer.firstChild && layer.hidden) return;
+    clear(layer);
+    layer.hidden = true;
+  }
+  // The switch handler, a reload and a read about another individual end the scene and its sound at once, and drop a
+  // moment held while the page is hidden.
+  function endMoment() {
+    endScene();
+    stopSound();
+    growth.held = null;
+    growth.of = null;
+    text('moment-said', '');
+  }
+
+  // The sounds are the page's own and the owner's to silence (design 2026-12-17 V6). The switch starts on; off is kept
+  // in this tab only.
+  function readSound() {
+    var kept = null;
+    try { kept = sessionStorage.getItem(SOUND_KEY); } catch (_) { kept = null; }
+    sound.on = kept !== 'off';
+  }
+  function renderSound() { $('sound-switch').setAttribute('aria-pressed', sound.on ? 'true' : 'false'); }
+  // Turning the switch off stops a sound that is playing; turning it on is a press, so the context may be made then.
+  function toggleSound() {
+    sound.on = !sound.on;
+    try {
+      if (sound.on) sessionStorage.removeItem(SOUND_KEY);
+      else sessionStorage.setItem(SOUND_KEY, 'off');
+    } catch (_) { /* this tab keeps it in memory */ }
+    renderSound();
+    if (sound.on) wake();
+    else stopSound();
+  }
+  // The owner's press or key on the page, heard on the document before anything else: while the switch is on, the
+  // context is made, or woken, then, and never before. A press on the switch is the switch's own to decide.
+  function wake(event) {
+    if (!sound.on || (event && event.target === $('sound-switch'))) return;
+    var ctx = sound.ctx;
+    if (!ctx || ctx.state === 'closed') {
+      var Made = window.AudioContext || window.webkitAudioContext;
+      if (typeof Made !== 'function') return;
+      try { ctx = sound.ctx = new Made(); } catch (_) { sound.ctx = null; return; }
+    }
+    if (ctx.state !== 'suspended' || typeof ctx.resume !== 'function') return;
+    try {
+      var woke = ctx.resume();
+      if (woke && typeof woke.catch === 'function') woke.catch(function () { /* it stays silent */ });
+    } catch (_) { /* it stays silent */ }
+  }
+  function hz(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+  // One motif per moment, synthesised from its note list with oscillators, gains and filters: nothing is fetched. With
+  // the switch off, or with no running context, a moment is silent. A new motif stops the one before.
+  function playMotif(name) {
+    stopSound();
+    var ctx = sound.ctx;
+    if (!sound.on || !ctx || ctx.state !== 'running' || !has(MOTIFS, name)) return;
+    var voice = sound.voice = { out: null, oscillators: [] };
+    try {
+      var at = ctx.currentTime + 0.03;
+      voice.out = ctx.createGain();
+      voice.out.gain.value = SOUND_LEVEL;
+      voice.out.connect(ctx.destination);
+      MOTIFS[name].forEach(function (part) {
+        var into = voice.out, first = Infinity, last = 0;
+        part.notes.forEach(function (n) { first = Math.min(first, n[1]); last = Math.max(last, n[1] + n[2]); });
+        if (part.cut) {
+          var filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(part.cut[0], at + first);
+          if (part.cut[1] !== part.cut[0]) filter.frequency.exponentialRampToValueAtTime(part.cut[1], at + last);
+          filter.connect(voice.out);
+          into = filter;
+        }
+        part.notes.forEach(function (n) {
+          var osc = ctx.createOscillator(), env = ctx.createGain(), start = at + n[1], end = start + n[2];
+          osc.type = part.wave;
+          osc.frequency.setValueAtTime(hz(n[0]), start);
+          if (n.length > 3) osc.frequency.exponentialRampToValueAtTime(hz(n[3]), end);
+          env.gain.setValueAtTime(0, start);
+          env.gain.linearRampToValueAtTime(part.gain, start + part.a);
+          env.gain.setValueAtTime(part.gain, end);
+          env.gain.linearRampToValueAtTime(0, end + part.r);
+          osc.connect(env);
+          env.connect(into);
+          osc.start(start);
+          osc.stop(end + part.r + 0.02);
+          voice.oscillators.push(osc);
+        });
+      });
+    } catch (_) {
+      stopSound();
+    }
+  }
+  function stopSound() {
+    var voice = sound.voice;
+    sound.voice = null;
+    if (!voice) return;
+    voice.oscillators.forEach(function (osc) { try { osc.stop(); } catch (_) { /* it has stopped */ } });
+    if (voice.out) { try { voice.out.disconnect(); } catch (_) { /* it is apart */ } }
+  }
+
   // Status follows instance.rb#status (schema version 1) and status.html's rules:
   // unknown is never shown as zero; an integrity pass needs readable and valid.
   // U3: a press counts on a request button that stood still. The request buttons are the controls a press sends
-  // from: the ones refreshControls turns on and off by `ready`.
+  // from: the ones refreshControls turns on and off by `ready`, answer buttons among them (V1, V3).
   var ASKER_IDS = ['create-place', 'export-place', 'lean-clear', 'learn-start', 'learn-stop', 'skill-place'];
   function askers() {
     var list = Array.prototype.slice.call(document.querySelectorAll('button.q'));
-    return list.concat(Array.prototype.slice.call(document.querySelectorAll('button.place')), ASKER_IDS.map($));
+    return list.concat(Array.prototype.slice.call(document.querySelectorAll('button.place')),
+      Array.prototype.slice.call(document.querySelectorAll('button.answer')), ASKER_IDS.map($));
   }
   // Where each of them stands in the window now ('-' for one that is not laid out), and for a button of the wait
   // card the item it asks for: the same place asking for another item is a move as well.
@@ -2387,11 +3387,18 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     setTimeout(held, ARM_MS + 20);
   }
   // The buttons are turned off, or on again, as the hold stands. What that itself changes in the document is not
-  // a move of the page's: the observer's pending records are dropped and the reading is taken anew.
+  // a move of the page's: the observer's pending records are dropped and the reading is taken anew. A press's note
+  // that goes with the reason it gave (sweepNotes, V3: the hold's own sentence goes as the hold ends) is a change of
+  // the page's, though, and the dropped records would hide it: when a request button stands elsewhere right after
+  // the refresh than right before it, that is a move, held as any other (the reading from before the refresh is put
+  // back, and settle() finds the move). Only a note's going can do that here, and each goes once, so the hold cannot
+  // feed itself. The two readings are taken around the refresh itself, so the owner's own scrolling is never held.
   function held() {
+    var before = places();
     refreshControls();
     if (state.watcher) state.watcher.takeRecords();
     state.seen = places();
+    if (state.seen !== before) { state.seen = before; settle(); }
   }
   function scheduleStatus(ms) {
     if (state.statusTimer) clearTimeout(state.statusTimer);
@@ -2412,6 +3419,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (state.shown !== asked) { state.statusAgain = true; return; }
       renderStatus(res.data);
     }).catch(function () {
+      // A read that failed builds no answer, and takes away those of the read before it (V1).
+      dropAnswers();
       if (!state.statusSeen) { state.statusSeen = true; renderSendTo(); refreshControls(); }
       // A read that failed: what the record card shows is older than now, or nothing, and the usual view lays it out.
       recordCard(false);
@@ -2472,22 +3481,28 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     state.shown = shown;
     if (shown) $('kairomone-select').value = shown;
   }
+  // The creation panel's starters. A trait comes as its word and its name in the owner's language ({ word, label },
+  // design 2026-12-17 V8), or as the word alone (the shape before it, which is its own name): one box per word, showing
+  // the name, and the name is what the request sends.
   function renderVocab(payload) {
     if (state.vocab || !Array.isArray(payload.kinds)) return;
     state.vocab = true;
-    var traits = [];
+    var words = [], names = [];
     payload.kinds.forEach(function (k) {
       if (!k || !str(k.kind)) return;
       var label = el('label'), box = el('input');
       box.type = 'radio'; box.name = 'create-kind'; box.value = k.kind; box.setAttribute('data-label', str(k.label, k.kind));
       label.appendChild(box); label.appendChild(document.createTextNode(str(k.label, k.kind)));
       $('create-kinds').appendChild(label);
-      (Array.isArray(k.traits) ? k.traits : []).forEach(function (t) { if (typeof t === 'string' && t && traits.indexOf(t) < 0) traits.push(t); });
+      (Array.isArray(k.traits) ? k.traits : []).forEach(function (t) {
+        var word = typeof t === 'string' ? t : str(obj(t).word), name = typeof t === 'string' ? t : str(obj(t).label, word);
+        if (word && words.indexOf(word) < 0) { words.push(word); names.push(name); }
+      });
     });
-    traits.slice(0, 40).forEach(function (t) {
+    names.slice(0, 40).forEach(function (name) {
       var label = el('label'), box = el('input');
-      box.type = 'checkbox'; box.value = t;
-      label.appendChild(box); label.appendChild(document.createTextNode(t));
+      box.type = 'checkbox'; box.value = name;
+      label.appendChild(box); label.appendChild(document.createTextNode(name));
       $('create-traits').appendChild(label);
     });
   }
@@ -2500,13 +3515,145 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   }
   // A button of the wait card: a press asks for one item by its numbers. The list is drawn anew with every status
   // answer, so the same place can come to ask for another item: what the button asks for is kept on it (data-asks),
-  // and places() reads it with where the button stands.
+  // and places() reads it with where the button stands. Its press goes through the one handler (V3); it is made with
+  // the look every request button has now, and refreshControls keeps it.
   function waitButton(label, key, values) {
     var button = el('button', 'place', label);
     button.type = 'button';
     button.setAttribute('data-asks', key + ' ' + Object.keys(values).map(function (k) { return values[k]; }).join(' '));
-    button.addEventListener('click', function () { askKey(key, values); });
+    looksOff(button, true);
+    onPress(button, function (note) { askKey(key, values, note); });
     return button;
+  }
+  // An answer text's values, each by its pattern (V1): the item's ID a hash, a listing ID by the ID pattern, {what} a
+  // word of the page's own table, {n} a candidate's number. Anything else makes no button.
+  function answerValue(key, value) {
+    if (key === 'draft' || key === 'proposal' || key === 'offer') return typeof value === 'string' && HEX.test(value);
+    if (key === 'id' || key === 'kid') return typeof value === 'string' && ID.test(value);
+    if (key === 'what') return Object.keys(PIECE_WORDS).some(function (kind) { return PIECE_WORDS[kind] === value; });
+    if (key === 'n') return value === 1 || value === 2 || value === 3;
+    return false;
+  }
+  // A stored name in a label: the marks that could close its quotation and control characters become spaces, as who()
+  // does for sent text. It is shown, never sent.
+  function labelName(name) {
+    return (typeof name === 'string' ? name : '').replace(/[\u0000-\u001f\u007f-\u009f「」]/g, ' ').replace(/\s+/g, ' ').trim() || '名前なし';
+  }
+  // An answer button (V1): a press sends ANSWER[key] filled with values (each checked, or no button: null), at once and
+  // never placed (ask); its label is ANSWER_LABEL[key] with the item's name and the first eight characters of its ID.
+  // Both come from the latest successful read. What it answers is kept on it (data-asks), so places() reads a change of
+  // item at a place as a move, and the hold holds it as it holds a request button. Its press goes through the one
+  // handler; it is made looking off, and refreshControls keeps its look.
+  function answerButton(key, values, name) {
+    var keys = (ANSWER[key].match(/\{\w+\}/g) || []).map(function (mark) { return mark.slice(1, -1); });
+    if (!keys.every(function (k) { return answerValue(k, values[k]); })) return null;
+    var shown = { name: labelName(name), short: String(values.draft || values.proposal || '').slice(0, 8) };
+    keys.forEach(function (k) { shown[k] = values[k]; });
+    var text = fill(ANSWER[key], values), button = el('button', 'answer', fill(ANSWER_LABEL[key], shown));
+    button.type = 'button';
+    button.setAttribute('data-asks', key + ' ' + keys.map(function (k) { return values[k]; }).join(' '));
+    looksOff(button, true);
+    onPress(button, function (note) { ask(text, note); });
+    return button;
+  }
+  function draftAnswer(d) { return answerButton('create', { draft: d.draft, id: d.id }, d.name); }
+  function proposalAnswer(p) {
+    return has(PIECE_WORDS, p.kind) ? answerButton('proposal', { kid: state.shown, what: PIECE_WORDS[p.kind], proposal: p.proposal }, p.name) : null;
+  }
+  // The open offer's candidates, each by its position in the stored offer (n = index + 1), the first three only.
+  function choiceAnswers(offer) {
+    return (Array.isArray(offer.candidates) ? offer.candidates : []).slice(0, 3).map(function (c, i) {
+      return answerButton('choose', { kid: state.shown, offer: offer.offer, n: i + 1 }, obj(c).name);
+    });
+  }
+  // The host's creation draft as the read names it (V2): its ID, listing ID, name and kind, or null.
+  function creationDraft(value) {
+    var d = obj(value);
+    return HEX.test(str(d.draft)) && ID.test(str(d.listing_id)) ? { draft: d.draft, id: d.listing_id, name: str(d.name), kind: str(d.kind_label) } : null;
+  }
+  // What a successful status read gives answer buttons: the creation draft that waits, the waiting proposals as listed,
+  // and the open offer.
+  function readOf(payload) {
+    var w = obj(payload.waiting);
+    return { draft: creationDraft(payload.creation_draft), proposals: Array.isArray(w.proposals) ? w.proposals.map(obj) : [],
+             offer: w.offer && typeof w.offer === 'object' && !Array.isArray(w.offer) ? w.offer : null };
+  }
+  // The 返事 row (V1, §4 Where): an answer for each item the latest turn made that the latest successful read lists as
+  // waiting, its text and label from that read; an item of another individual than the one shown is not answered here,
+  // a creation draft (the host's) is. A drawing never stands here: it is answered beside its picture in the wait card,
+  // which the row of moves leads to (待っている案へ). Answer buttons only, in a fixed order of kinds.
+  var REPLY_KINDS = ['create', 'profile', 'skill', 'offer'];
+  // What a drawn node is, for telling whether drawing it anew would change anything: every element's tag and class, what
+  // a button asks for, an image's source (read as the attribute the one setter wrote) and words, and every text, in
+  // order. A press's note is no part of it.
+  function drawnAs(node) {
+    if (/(^| )press-note( |$)/.test(String(node.className || ''))) return '';
+    var kids = node.children, out = node.tagName + '.' + (node.className || '') + '[' + (node.getAttribute('data-asks') || '') + ']' +
+      (node.tagName === 'IMG' ? String(node.getAttribute('src')) + '|' + String(node.alt) : '') + (node.hidden === true ? '!' : '');
+    if (!kids || !kids.length) return out + '{' + node.textContent + '}';
+    for (var i = 0; i < kids.length; i += 1) {
+      var kid = drawnAs(kids[i]);
+      if (kid !== '') out += '(' + kid + ')';
+    }
+    return out;
+  }
+  // Draws a list anew only when that changes it (the operator's go of 2026-12-18). What stands is left alone when it is
+  // what would be drawn: a button replaced under a press, or under the keyboard's focus, takes the press with it (the
+  // browser sends no click when the button pressed down on has left the document, even when the same button is put
+  // back), and a status read comes half a second after every turn's end.
+  function drawList(list, fresh) {
+    var stands = Array.prototype.map.call(list.children, drawnAs).filter(function (one) { return one !== ''; });
+    var wanted = fresh.map(drawnAs);
+    if (stands.length === wanted.length && stands.every(function (one, i) { return one === wanted[i]; })) return;
+    clear(list);
+    fresh.forEach(function (node) { list.appendChild(node); });
+  }
+  function renderReplies() {
+    var row = $('reply-row'), read = state.read, fresh = [];
+    if (read) {
+      REPLY_KINDS.forEach(function (kind) {
+        replies.made.forEach(function (item) {
+          if (item.kind !== kind) return;
+          var buttons = [];
+          if (kind === 'create') buttons = read.draft && read.draft.draft === item.id ? [draftAnswer(read.draft)] : [];
+          else if (item.of !== state.shown) buttons = [];
+          else if (kind === 'offer') buttons = read.offer && read.offer.offer === item.id ? choiceAnswers(read.offer) : [];
+          else buttons = read.proposals.filter(function (p) { return p.proposal === item.id && p.kind === kind; }).slice(0, 1).map(proposalAnswer);
+          buttons.forEach(function (button) { if (button) fresh.push(button); });
+        });
+      });
+    }
+    drawList(row, fresh);
+    row.hidden = !row.firstChild;
+    keepNotes(row);
+  }
+  // A failed read and a switch take every answer button away (V1): one stands only while the read it was built from is
+  // the latest read of the individual shown and that read succeeded. The cards keep what else they show, as before.
+  function dropAnswers() {
+    state.read = null;
+    Array.prototype.slice.call(document.querySelectorAll('button.answer')).forEach(function (button) {
+      if (button.parentNode) button.parentNode.removeChild(button);
+    });
+    keepNotes($('wait-list'));
+    keepNotes($('create-draft'));
+    renderReplies();
+  }
+  // The host's creation draft that waits, in the create card (V1, V2): what it is, its record number, a request to see
+  // it in full, and its answer. The card is laid out in the usual view while one waits (renderNext).
+  function renderDraft(d) {
+    var list = $('create-draft'), fresh = [];
+    state.draftWaits = !!d;
+    list.hidden = !d;
+    if (d) {
+      var li = el('li', 'draft'), answer = draftAnswer(d);
+      li.appendChild(el('span', '', '待っている案「' + (d.name || '名前なし') + '」（' + (d.kind ? d.kind + '・' : '') + '識別子: ' + d.id + '）'));
+      li.appendChild(hashNote('案 ' + d.draft));
+      li.appendChild(waitButton('見せてもらう', 'draftShow', { draft: d.draft }));
+      if (answer) li.appendChild(answer);
+      fresh.push(li);
+    }
+    drawList(list, fresh);
+    keepNotes(list);
   }
   // A drawing's place in growth: the level its record holds, or for one
   // accepted before 0.9 the stage its record holds — never an invented level.
@@ -2529,7 +3676,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
   // and hash. The drawing shown heads the left column, layered when the server
   // sends the starter's layers; the hero's line counts what waits.
   function renderWaiting(waiting, failed) {
-    var w = obj(waiting), art = obj(w.art), list = $('wait-list'), items = 0;
+    var w = obj(waiting), art = obj(w.art), list = $('wait-list'), items = 0, fresh = [];
     var tally = { art: 0, profile: 0, profession: 0, skill: 0, offer: 0 };
     var label = state.name + 'の絵' + (art.shown === 'egg' ? '（卵）' : art.shown === 'starter' ? '（この種類の最初の姿）' : '');
     if (setImage($('art'), art.data_uri)) {
@@ -2543,17 +3690,20 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     if (art.shown === 'egg') form.textContent = has(EGG_REASONS, art.egg_reason) ? EGG_REASONS[art.egg_reason] : 'まだ卵の姿です';
     else form.textContent = str(art.form) ? 'いまの姿: ' + art.form : art.shown === 'starter' ? 'この種類の最初の姿です（まだ受け入れた絵はありません）' : '';
     form.hidden = !form.textContent;
-    clear(list);
     (Array.isArray(art.waiting) ? art.waiting : []).forEach(function (d) {
       if (!d) return;
-      var li = el('li', 'drawing'), pair = el('div', 'compare');
-      [compareCell(art.data_uri, 'いまの姿', 'いま'), compareCell(d.data_uri, '絵の案', '案')].forEach(function (cell) { if (cell) pair.appendChild(cell); });
+      var li = el('li', 'drawing'), pair = el('div', 'compare'), drawn = compareCell(d.data_uri, '絵の案', '案');
+      [compareCell(art.data_uri, 'いまの姿', 'いま'), drawn].forEach(function (cell) { if (cell) pair.appendChild(cell); });
       if (pair.firstChild) li.appendChild(pair);
       li.appendChild(el('span', '', '絵の案（' + drawnAt(d) + (str(d.form) ? '・' + d.form : '') + '）'));
       if (art.shown === 'starter') li.appendChild(el('p', 'accept-note', worn ? ACCEPT_NOTE : ACCEPT_NOTE_FLAT));
       li.appendChild(hashNote('案 ' + short(d.proposal) + ' · 絵 ' + short(d.sha256)));
       li.appendChild(waitButton('見せてもらう', 'drawing', { proposal: short(d.proposal), hash: short(d.sha256) }));
-      list.appendChild(li);
+      // Its answer stands in the item, beside its picture and (while the starter is shown) the note on what accepting
+      // ends, and only where the picture is shown (V1).
+      var answer = drawn && state.shown ? answerButton('drawing', { kid: state.shown, proposal: d.proposal }, '') : null;
+      if (answer) li.appendChild(answer);
+      fresh.push(li);
       items += 1;
       tally.art += 1;
     });
@@ -2561,7 +3711,7 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     // a floor, and the list says that it is not all of them.
     var more = art.waiting_more === true && tally.art > 0;
     if (more) {
-      list.appendChild(el('li', 'more', 'ほかにも待っている絵の案があります（ここには新しいものから ' + tally.art + ' 枚だけを出しています）。'));
+      fresh.push(el('li', 'more', 'ほかにも待っている絵の案があります（ここには新しいものから ' + tally.art + ' 枚だけを出しています）。'));
     }
     (Array.isArray(w.proposals) ? w.proposals : []).forEach(function (p) {
       if (!p || !has(PIECE_WORDS, p.kind)) return;
@@ -2569,25 +3719,31 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       li.appendChild(el('span', '', PIECE_WORDS[p.kind] + 'の案「' + str(p.name, '名前なし') + '」' + (p.received === true ? '（受け取ったもの）' : '')));
       li.appendChild(hashNote('案 ' + short(p.proposal) + ' · 中身 ' + short(p.sha256)));
       li.appendChild(waitButton('見せてもらう', 'proposal', { what: PIECE_WORDS[p.kind], proposal: short(p.proposal), hash: short(p.sha256) }));
-      list.appendChild(li);
+      var answer = state.shown ? proposalAnswer(p) : null;
+      if (answer) li.appendChild(answer);
+      fresh.push(li);
       items += 1;
       tally[p.kind] += 1;
     });
-    var offer = obj(w.offer);
+    var offer = obj(w.offer), choices = state.shown ? choiceAnswers(offer) : [];
     (Array.isArray(offer.candidates) ? offer.candidates : []).slice(0, 3).forEach(function (c, i) {
       var li = el('li');
       li.appendChild(el('span', '', '職業の候補 ' + (i + 1) + '「' + str(obj(c).name, '名前なし') + '」 ' + str(obj(c).description)));
       li.appendChild(hashNote('offer ' + short(offer.offer)));
       li.appendChild(waitButton('くわしく聞く', 'offer', { offer: short(offer.offer), n: i + 1 }));
-      list.appendChild(li);
+      if (choices[i]) li.appendChild(choices[i]);
+      fresh.push(li);
       items += 1;
       // Its three candidates are one choice.
       tally.offer = 1;
     });
+    state.offerWaits = tally.offer > 0;
     // A Kairomone shown without its waiting list was not read for it: unknown, not none. Nobody shown is nothing
     // waiting only when the server read the host without an error; a failed read that shows nobody is unknown.
     var known = waiting && typeof waiting === 'object' || (!state.shown && !failed);
-    if (!items) list.appendChild(el('li', '', known ? '待っている案はありません' : '待っている案を確かめられませんでした'));
+    if (!items) fresh.push(el('li', '', known ? '待っている案はありません' : '待っている案を確かめられませんでした'));
+    drawList(list, fresh);
+    keepNotes(list);
     // A drawing is due, and none waits: read from the same answer, and false when it was not read.
     state.artDue = art.due === true && tally.art === 0;
     renderWaitNote(tally, known, more);
@@ -2765,6 +3921,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     var s = valid ? data : {}, profile = obj(s.profile), companion = obj(s.companion), kairomone = obj(s.kairomone);
     renderSwitcher(payload);
     renderVocab(payload);
+    // Growth moments (design 2026-12-17 V5): a read about another individual than the one a scene, its sound or a held
+    // moment is about ends them at once. The read is compared with the one kept; before it is drawn, the figure the hero
+    // shows is copied for a transformation, and for any moment while the page is hidden (moments then add up into one).
+    if (growth.of !== null && growth.of !== state.shown) endMoment();
+    var grew = growthOf(s), copy = grew && !growth.held && (grew === 'stage' || pageHidden()) ? figureCopy() : null;
     var name = str(companion.display_name, str(profile.display_name, str(profile.name, has(state.names, state.shown) ? state.names[state.shown] : str(state.shown, 'Kairomone'))));
     state.name = name;
     text('kairomone-name', name); text('st-name', name);
@@ -2784,7 +3945,11 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     heroAlert(problems.length > 0);
 
     state.statusSeen = true;
+    // This read is now the latest of the one shown, and it succeeded: every answer button is built from it (V1).
+    state.read = readOf(payload);
     renderWaiting(payload.waiting, typeof payload.error === 'string' && payload.error !== '');
+    renderDraft(state.read.draft);
+    renderReplies();
     renderFacts(s);
     renderLean(payload);
     renderSkills(payload);
@@ -2795,6 +3960,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     state.factsOf = valid ? state.shown : null;
     state.factsAt = typeof s.generated_at === 'string' ? clock(s.generated_at) : '不明';
     text('st-at', '取得: ' + state.factsAt);
+    // The new figure is drawn: a moment of this read plays over it (or is held while the page is hidden).
+    if (grew) momentCame(grew, copy);
     refreshControls();
   }
   // A hero that holds a warning does not stay at the window's top in the usual view: the warning is never cut or
@@ -2844,6 +4011,13 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     text('st-l1', knowledge.available === true ? count(knowledge.count) : '—');
     text('st-l2', observations.available === true ? count(observations.count) : '—');
     text('st-profession', professionText(s));
+    // A due branch is said, its level never is (V7): of a branch the page reads only whether it is due, and the offer
+    // from what waits (renderWaiting, read first). Due, with no offer waiting, the hero says so where the waiting line
+    // is, as text, and the requests' row offers 「職業の候補を出して」 (renderNext).
+    state.branchDue = !!state.shown && obj(obj(s.profession).branch).due === true && !state.offerWaits;
+    $('branch-note').hidden = !state.branchDue;
+    // The 効果音 switch stands beside the figure frame while an individual is shown (V6).
+    $('sound-switch').hidden = !state.shown;
     text('st-memory', companion.memory_enabled === true ? 'オン' : companion.memory_enabled === false ? 'オフ' : '未確認');
     // The usual view's one line of the same facts: the level, the profession, and chat memory only while it is on.
     var brief = $('st-brief');
@@ -2914,7 +4088,8 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       button.addEventListener('click', function () { jump(button.getAttribute('data-jump')); });
     });
     $('wear-reset').addEventListener('click', resetWear);
-    $('send').addEventListener('click', send);
+    // The owner's own Send: no press's note (send() takes a note only from a press).
+    $('send').addEventListener('click', function () { send(); });
     // An edit makes the box the owner's draft, even if it restores the exact words a button placed.
     $('message').addEventListener('input', function () { state.placed = ''; state.prefix = ''; });
     $('message').addEventListener('keydown', function (event) {
@@ -2924,8 +4099,9 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
     $('stop').addEventListener('click', stop);
     $('auto-switch').addEventListener('change', toggleMode);
     $('status-refresh').addEventListener('click', function () { scheduleStatus(0); });
+    // Every request button's press goes through the one handler (V3), the wait card's included (waitButton).
     document.querySelectorAll('button.q').forEach(function (button) {
-      button.addEventListener('click', function () { if (has(PLACE, button.getAttribute('data-place'))) askKey(button.getAttribute('data-place')); });
+      onPress(button, function (note) { if (has(PLACE, button.getAttribute('data-place'))) askKey(button.getAttribute('data-place'), null, note); });
     });
     $('view-toggle').addEventListener('click', function () { setView(!state.full); });
     // Switching is the page's own: it changes what is shown and the ID the
@@ -2943,6 +4119,14 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       if (state.placed && box.value === state.placed) { box.value = state.prefix; state.placed = state.prefix; }
       clear($('wait-list'));
       $('wait-list').appendChild(el('li', '', '読み込んでいます…'));
+      // No answer stands for the one chosen until its own read succeeds (V1).
+      dropAnswers();
+      // A press's note says what became of a press made for the one left: none stays.
+      notes.forEach(function (note, key) { dropNote(key); });
+      // A switch ends a scene and its sound at once and drops a held moment; the first read of the one chosen is no
+      // moment (V5).
+      endMoment();
+      growth.kept = null;
       hideWaitNote();
       $('art').hidden = true;
       dropFigure();
@@ -2975,13 +4159,23 @@ code.block{display:block;margin:6px 0 0;padding:9px 11px;background:var(--surfac
       refreshControls();
       scheduleStatus(0);
     });
-    $('lean-clear').addEventListener('click', function () { askKey('leanClear'); });
-    $('learn-start').addEventListener('click', placeLearn);
-    $('learn-stop').addEventListener('click', function () { askKey('learnStop'); });
+    onPress($('lean-clear'), function (note) { askKey('leanClear', null, note); });
+    onPress($('learn-start'), placeLearn);
+    onPress($('learn-stop'), function (note) { askKey('learnStop', null, note); });
     $('skill-source').addEventListener('change', refreshControls);
-    $('skill-place').addEventListener('click', placeSkill);
-    $('create-place').addEventListener('click', placeCreate);
-    $('export-place').addEventListener('click', placeExport);
+    onPress($('skill-place'), placeSkill);
+    onPress($('create-place'), placeCreate);
+    onPress($('export-place'), placeExport);
+    // Growth moments and their sounds (design 2026-12-17 V5, V6): a press on the figure ends a scene at its final state
+    // (the layer takes no press, so the press reaches the frame and nothing else); the 効果音 switch is the owner's; the
+    // owner's first press or key on the page makes the sound's context; a page shown again plays what came while it
+    // was hidden; a reload ends a scene and its sound.
+    $('figure-frame').addEventListener('click', endScene);
+    $('sound-switch').addEventListener('click', toggleSound);
+    document.addEventListener('click', wake, true);
+    document.addEventListener('keydown', wake, true);
+    document.addEventListener('visibilitychange', shownAgain);
+    window.addEventListener('pagehide', endMoment);
     Object.keys(TOOL_LABELS).forEach(function (name) {
       var li = el('li');
       li.appendChild(el('code', '', name));

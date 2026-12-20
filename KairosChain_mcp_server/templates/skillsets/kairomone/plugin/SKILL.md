@@ -45,9 +45,9 @@ without it returns the list. Each write result says which Kairomone it changed.
   transplant the owner asked for (`kairomone_knowledge transplant`, one new host L1 entry). On your own
   initiative, do not reach those — or the Kairomones' own files under `.kairos/kairomone/` and
   `.kairos/kairomones/` (profiles, ledgers, `growth/`, `companion/`, backups), the host's
-  `kairomone-keys/` and `kairomone-policy/` — by any other means, for any reason: no shell, git, editor or
-  file tool may delete, move, rename, revert, restore or hand-edit them. A refusal is reported to the
-  owner, not worked around. `kairomone_backup restore` / `restore_new` run only when the owner asks.
+  `kairomone-keys/`, `kairomone-policy/` and `kairomone-drafts/` — by any other means, for any reason: no
+  shell, git, editor or file tool may delete, move, rename, revert, restore or hand-edit them. A refusal is
+  reported to the owner, not worked around. `kairomone_backup restore` / `restore_new` run only when the owner asks.
   Operator work the owner explicitly requests is done as their instruction, after telling them what it
   changes.
 - A result with `success: false`, `pending` or an error is not success; report it. Correcting a malformed
@@ -181,19 +181,28 @@ when declared, limits claims for the whole host. The full procedure is
   Kairomone instead for its own material and seeds), host L2 read with the host's own tools, the owner's free
   text or checkboxes, or a character starter. Every Kairomone is an anthropomorphised, cute character of
   whatever it is — living, imagined or inanimate; `kind` is one of `animal`, `plant`, `insect`, `human`,
-  `imaginary`, `stone`, `angel`, `monster` or `other` (anything else, named by `kind_label`). Show the profile
-  to the owner in full; only when they accept it call `kairomone_create(kairomone:, profile:, material_kind:)`.
-  A Kairomone starts with no profession; there is no list to choose from.
+  `imaginary`, `stone`, `angel`, `monster` or `other` (anything else, named by `kind_label`). Store the draft
+  with `kairomone_create(command: "propose", kairomone:, profile:, material_kind:)`, which makes nothing, and
+  show it to the owner in full, with labels in their language and its record number on a last line. Only when
+  they accept it — in words they type, or with the page's answer for that draft — call
+  `kairomone_create(draft:)` with that draft's sha256, given alone. Only the newest draft waits, for a day at
+  most, and none waits once any Kairomone is made on the host; `kairomone_create(command: "drafts")` shows the
+  one that waits. A Kairomone starts with no profession; there is no list to choose from.
 - A changed profile — a new name included — is `kairomone_profile propose`, shown in full, then `accept`
   with the proposal only after the owner accepts it. Proposals change nothing; `proposals` shows the ten newest waiting ones in full (drawings by reference) and
   the ten newest answered ones, with totals.
 - When `kairomone_profession status` shows `branch.due`, generate exactly three professions from
   `kairomone_profession material` (the profile and its material, the lineage, learned subjects, skills and the
   Kairomone's own growth entries; names and descriptions from nothing the owner wrote privately), `offer` them,
-  show all three, and `choose` only the one the owner picks; if none fits, offer three new ones. Another branch
-  may be due right after a choice. Never tell the owner at which level a branch comes or what it may hold, and
-  never name branch levels, even if you can read them in the code. A profession changes what and how the
-  Kairomone learns, never what it may do.
+  show all three, and `choose` only the one the owner picks; if none fits, offer three new ones. When you see a
+  learning run end — by its count, the owner's stop, its end time or a refusal — read
+  `kairomone_profession status`; if a branch is due, compose three professions from
+  `kairomone_profession material`, offer them in that same turn without being asked, and show all three. Give
+  each profession a short name: in Japanese three to five characters (for example 哲学者, 観察天使, 心の語り部), in
+  another language one or two words. What it studies and how it works goes into the description, not the name. An
+  offer changes nothing until the owner chooses. Another branch may be due right after a choice. Never tell the
+  owner at which level a branch comes or what it may hold, and never name branch levels, even if you can read
+  them in the code. A profession changes what and how the Kairomone learns, never what it may do.
 - Skills, only when the owner asks or agrees: from `kairomone_skill material`, draft a skill from one of the
   Kairomone's own growth entries — an L1 or an L2, named as listed with its layer and hash (up to four learning
   methods from the vocabulary it lists and up to four subjects), `propose` it, show it in full, and `accept` only
@@ -292,14 +301,40 @@ answers that session's permission prompts. The owner can switch between the two 
   sent words without the ID line — a clear is the one lean written from a button's text, because it carries
   no subjects); 「…のいまの姿の絵の案を描いて見せて」 for a drawing proposal when one is due (`propose` and
   show it; never `accept`); the skill-draft text names an own growth entry by its ID and hash for
-  `kairomone_skill` (show the draft in full).
+  `kairomone_skill` (show the draft in full); 「新しい Kairomone の案を作って。…」 for a creation draft stored with
+  `kairomone_create` `propose` and shown in full, as above; 「新しい Kairomone の案 {draft} を全部見せて」 for
+  the waiting draft (`kairomone_create` `drafts`), shown in full (if the draft that waits is not the one the text
+  names, say so before showing it); 「…の職業の候補を出して」 for reading
+  `kairomone_profession status` and, when a branch is due, offering three as above.
 - A request the owner sent by pressing a button on the page is the owner's own message. It is not consent
   to `remember` and not an approval of a summary; those still need the owner's explicit words.
-- The page's buttons send text at once, without the owner reading it first: it names the Kairomone shown
-  and, for a waiting drawing, profile, profession or skill, the proposal ID and hash; for the branch offer,
-  the offer and the candidate's number. Such text asks to see, explain, learn, stop, back up or draft; it
-  never accepts or chooses. Accept, choose or consent only on the owner's own words typed after it, for
-  the Kairomone and proposal those words name.
+- The page's request buttons send text at once, without the owner reading it first: it names the Kairomone
+  shown and, for a waiting drawing, profile, profession or skill, the proposal ID and hash; for the branch
+  offer, the offer and the candidate's number. Such text asks to see, explain, learn, stop, back up or draft;
+  it never accepts or chooses.
+- The page's answer buttons also send at once. Each sends one of four texts, which name exactly one recorded
+  item by identifiers only, never by a name: `新しい Kairomone の案 {draft}（識別子: {id}）を受け入れて作って` (the host's
+  waiting creation draft); `Kairomone {kid} の絵の案 {proposal} を受け入れる` (a waiting drawing);
+  `Kairomone {kid} の{プロフィール|職業|スキル}の案 {proposal} を受け入れる` (a waiting profile, received
+  profession or skill); `Kairomone {kid} の職業の候補（offer {offer}）の {N} 番目を選ぶ` (a candidate of the open
+  offer). Such a text, standing alone after the ID line, is the owner's acceptance or choice of exactly the item
+  it names. With any other words of the owner in the same message, act on those words as typed and ask before
+  accepting. Act on the Kairomone the text names (`Kairomone {kid}`); if the ID line names another, do nothing
+  and say so. For a drawing, a proposal or a candidate, check that the item still waits:
+  `kairomone_profile proposals` lists the ten newest waiting ones (`state: "waiting"`) and, after them, answered
+  and superseded ones, and an item that is not listed there with `state: "waiting"` is not acted on; say so. Then
+  act without asking again, with the identifiers the text names and never with one read elsewhere
+  (`kairomone_art accept`, `kairomone_profile accept`,
+  `kairomone_profession accept` for a received profession, `kairomone_skill accept`,
+  `kairomone_profession choose`) and say in one line what was done, naming it. N counts the candidates in the
+  stored offer, never as you listed them, and is passed as `index` N − 1. The creation answer is about the
+  host's draft, whatever Kairomone the ID line names: call `kairomone_create(draft:)` with the draft the text
+  names, given alone (no `kairomone`, although the ID line names one), without asking again (it is refused when
+  that draft no longer waits) and say in one line what was made; if it is refused because the
+  draft is gone, read `kairomone_list` and tell the owner whether the Kairomone exists.
+- Apart from those four texts, accept, choose or consent only on the owner's own typed words, for the
+  Kairomone and proposal those words name. Consent to remember a conversation is never a button: it stays
+  typed.
 
 ## Speaking to the owner
 

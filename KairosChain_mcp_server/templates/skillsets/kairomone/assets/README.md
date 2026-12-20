@@ -113,8 +113,14 @@ sends the owner's messages, permission answers and mode changes. It is never
 written to the instance or rendered with data. It writes nothing itself: a
 request button sends its text at once as the owner's message (and places it
 instead, for the owner to send, when the message box already holds the
-owner's words), and the hosted session does what that text asks. No button's
-text accepts, chooses or consents; the owner types those.
+owner's words), and the hosted session does what that text asks. A request
+button's text never accepts or chooses. An answer button (design 2026-12-17)
+sends at once the owner's acceptance or choice of exactly one recorded item —
+the host's waiting creation draft, a waiting drawing, profile, profession or
+skill of the individual shown, or one candidate of its open offer — in fixed
+words with identifiers only, never a name; with the owner's words in the box
+it sends nothing and says so. No button consents to remembering a
+conversation; the owner types that.
 
 The page has two views of the same content (design 2026-11-30). The usual
 view, the default, lays out the individual, the conversation and the learn
@@ -200,16 +206,24 @@ and the owner has no reason to set it.
   `status.profession.current` is null), XP, chat memory, L1 and L2; its lean
   (the subjects in force and the owner's words the latest change quoted, with
   a control that sends the request to clear it); the skills in force; the record
-  state (integrity, host L0, paths).
+  state (integrity, host L0, paths). While a profession branch is due and no
+  offer waits, a line 「職業を選べるようになりました」 (text, never a level).
 - Centre: the conversation. Each reply is shown with the drawing of the
-  individual its message named; permission requests and the composer below,
-  with two rows that are never mixed. The first moves the page and sends
-  nothing, each label ending in へ: 「学習の欄へ」, 「待っている案へ（n）」
+  individual its message named; permission requests and the composer below.
+  The composer is headed by the row 返事, which holds answer buttons only: one
+  for the newest item of each kind the companion's latest reply created for
+  the individual shown, where the latest status read lists it as waiting (a
+  drawing among them is answered in the wait card,
+  beside its picture, reached through 「待っている案へ（n）」); a reply that
+  created nothing leaves it empty. Below it are two rows that are never mixed.
+  The first moves the page and sends nothing, each label ending in へ:
+  「学習の欄へ」, 「待っている案へ（n）」
   only while something waits, and, with no individual on the host,
   「最初の Kairomone を作る欄へ」 alone. The second sends: 「いまの状態を
-  教えて」, 「最近覚えたことを見せて」, 「バックアップを取って、検証して」
-  and, last and only while a drawing is due and none waits, 「いまの姿の
-  絵の案を描いて見せて」. Each row keeps its order, the button shown by a
+  教えて」, 「最近覚えたことを見せて」, 「バックアップを取って、検証して」,
+  only while a drawing is due and none waits, 「いまの姿の絵の案を描いて
+  見せて」, and, last and only while a profession branch is due and no offer
+  waits, 「職業の候補を出して」. Each row keeps its order, the buttons shown by a
   fact last; none of them stops a run. The mode row (the switch and what each mode means) is at
   the conversation's head in the detailed view and at its foot in the usual
   one.
@@ -218,11 +232,15 @@ and the owner has no reason to set it.
   limit only when one is declared, learned subjects); the drawing history in
   the order accepted (a drawing absent or failing the check is shown as
   missing, one accepted before 0.9 by its stage); what waits (drawings,
-  profiles, professions and skills, and the open branch offer); the skills
+  profiles, professions and skills, and the open branch offer's three
+  candidates, each with a request to see it and its answer button, a
+  drawing's beside its picture); the skills
   panel (a request to draft a skill from a named own growth entry); the
-  export preview; the creation panel (kind, traits, ID, free text — no
-  profession); notes. The page never names a branch level or what a branch
-  holds, and offers no fixed profession list.
+  export preview; the creation panel (kind, traits by their Japanese names,
+  ID, free text — no profession — and, while a creation draft waits, that
+  draft with a request to see it in full and its answer button); notes. The
+  page never names a branch level or what a branch holds, and offers no fixed
+  profession list.
 
 ## What the page sends
 
@@ -237,7 +255,7 @@ shows. Switching individuals changes only what the page shows and the ID the
 line and the buttons' texts name; a placed text left untouched since it was
 placed goes with the switch, and what the owner typed stays.
 
-What each control sends when pressed (`{who}` is `Kairomone「<name>」（識別子: <listing ID>）`;
+What each request control sends when pressed (`{who}` is `Kairomone「<name>」（識別子: <listing ID>）`;
 none carries acceptance, choice or consent wording or a branch level). Beside
 `{who}`, a text is filled only with identifiers, hashes and numbers and with
 what the owner chose or wrote in that control's own fields: never a title, a
@@ -250,7 +268,27 @@ way. When the message box holds anything a button did not place (words typed
 before an earlier placed text included), the press places its text after it,
 sends nothing and says so; the owner then sends the box.
 
-A press counts only on a request button that stood still. The page watches
+An answer button sends one of the four answer texts in the table below
+(design 2026-12-17). It holds no `{who}` and no name: only fixed words, the
+item's identifiers taken from the latest status read that succeeded —
+`{draft}`, `{proposal}` and `{offer}` must be 64 hexadecimal digits and `{id}`
+(the drafted listing ID) and `{kid}` (the listing ID shown) listing IDs, or no
+button is made — `{what}` from the fixed words プロフィール, 職業 and スキル, and
+for a candidate its number `{n}` (1–3) in the stored offer. Its label names
+the item from the record (its name with 「」 and control characters made
+spaces, the first eight characters of its ID, a candidate's number) and is
+never sent. An answer button never places its text: with the owner's words in
+the box, a press sends nothing and says so. The companion takes an answer
+text as the owner's acceptance or choice only when it is the whole of a
+message after the ID line, only for the item and the individual it names,
+and only after checking that the item still waits (for the creation answer
+the tool itself checks, under its lock, that the draft still waits); the
+creation answer is about the host's creation draft whatever individual the
+ID line names. No
+text, request or answer, consents to remembering a conversation: the owner
+types that.
+
+A press counts only on a request button (answer buttons included) that stood still. The page watches
 every change to its document, and every image that finishes loading or fails
 to (a capturing listener on the document: an element's load never reaches the
 window), and after each reads where the request buttons stand and, for a
@@ -279,6 +317,7 @@ be pressed.
 | requests row: recent | `{who}が最近覚えたことを見せて` |
 | requests row: backup | `{who}のバックアップを取って、検証して` |
 | requests row: drawing (while one is due and none waits) | `{who}のいまの姿の絵の案を描いて見せて` |
+| requests row: profession (while a branch is due and no offer waits) | `{who}の職業の候補を出して` |
 | 学習を始める (N cycles, 1–999), no topic | `{who}、{N}回学習して` |
 | 学習を始める, with a topic (up to 120 characters) | `{who}に「{topic}」について {N}回学習させて` |
 | 学習を止める | `{who}の学習を止めて` |
@@ -288,7 +327,12 @@ be pressed.
 | a waiting drawing | `{who}の絵の案 {proposal}（絵の sha256: {hash}）を見せて` |
 | an offer candidate | `{who}の職業の候補（offer {offer}）の {n} 番目で、学び方がどう変わるか教えて` |
 | export preview | `{who}を書き出す前の下見を見せて。入れる知識の種類: {kinds}` |
-| new Kairomone | `新しい Kairomone の案を作って。種類: {kind}。性格・好きなこと: {traits}。識別子: {id}。ほかに: {free}。プロフィールの案を全部見せて` |
+| new Kairomone ({traits}: the Japanese names of the traits chosen) | `新しい Kairomone の案を作って。種類: {kind}。性格・好きなこと: {traits}。識別子: {id}。ほかに: {free}。プロフィールの案を全部見せて` |
+| the waiting creation draft | `新しい Kairomone の案 {draft} を全部見せて` |
+| answer: the waiting creation draft | `新しい Kairomone の案 {draft}（識別子: {id}）を受け入れて作って` |
+| answer: a waiting drawing | `Kairomone {kid} の絵の案 {proposal} を受け入れる` |
+| answer: a waiting profile, profession or skill | `Kairomone {kid} の{プロフィール\|職業\|スキル}の案 {proposal} を受け入れる` |
+| answer: an offer candidate | `Kairomone {kid} の職業の候補（offer {offer}）の {n} 番目を選ぶ` |
 
 ## Page contract
 
@@ -332,7 +376,7 @@ any decoding: `<request_id>` below is one path segment, written as
 | `GET /` | — | 200, the page |
 | `POST /session` | header `X-Kairomone-Bootstrap` | 200 `{"session"}`, or 403 (wrong, spent, or older than 10 minutes) |
 | `GET /events?after=<n>` | — | waits up to 25 s; 200 `{"events":[…],"last":<seq>}`, or 403 if the session was revoked while it waited |
-| `GET /status?kairomone=<listing ID>` | — | 200 `{"data_dir","kairomones","shown","kinds","status","waiting","lean","skills","own_growth","own_growth_total","lifetime_cycles","lifetime_unknown","learned_subjects","art_history"}`: every individual the host lists, the one shown (the one named, else the first), its schema-version-1 `status`, and `waiting` — its drawing as a `data:` image with its form, the newest three waiting drawings that pass the art check (`art.waiting_more` is true when more wait), and the profiles, professions and skills waiting for the owner, with their proposal IDs and hashes, and the open branch offer (each candidate's name and description); `lean` `{subjects, owner_words, request_id}`; `skills` in force `{sha256, name, description, methods, focus}`; `own_growth` — the newest 50 own growth entries `{entry_id, sha256, title}`, newest first, of `own_growth_total`; `lifetime_cycles` (null with `lifetime_unknown` `{reason, at_least}` when it cannot be established) and `learned_subjects`; `art_history` `{digest, count}`. No fixed profession list and no branch level. 400 for a malformed ID. An ID the host does not list shows the first listed, with `notice` saying so. Without a listed individual, `shown` is null, `status` says not initialized and the per-individual keys are absent. When what waits cannot be read, `waiting` is null; when the lean, skills and history cannot be read, those keys are null; `error` says why. When the shown individual cannot be read at all, `kairomones` still lists every individual, `shown` and `status` are null and `error` says why |
+| `GET /status?kairomone=<listing ID>` | — | 200 `{"data_dir","kairomones","shown","kinds","creation_draft","status","waiting","lean","skills","own_growth","own_growth_total","lifetime_cycles","lifetime_unknown","learned_subjects","art_history"}`: every individual the host lists, the one shown (the one named, else the first), the starters the creation panel offers (`kinds`: `{kind, label, traits}`, each trait `{word, label}`, its word and its Japanese name), the host's creation draft that waits (`creation_draft` `{draft, listing_id, name, kind_label}`, or null; there whether or not anyone is listed), its schema-version-1 `status`, and `waiting` — its drawing as a `data:` image with its form, the newest three waiting drawings that pass the art check (`art.waiting_more` is true when more wait), and the profiles, professions and skills waiting for the owner, with their proposal IDs and hashes, and the open branch offer (each candidate's name and description); `lean` `{subjects, owner_words, request_id}`; `skills` in force `{sha256, name, description, methods, focus}`; `own_growth` — the newest 50 own growth entries `{entry_id, sha256, title}`, newest first, of `own_growth_total`; `lifetime_cycles` (null with `lifetime_unknown` `{reason, at_least}` when it cannot be established) and `learned_subjects`; `art_history` `{digest, count}`. No fixed profession list and no branch level. 400 for a malformed ID. An ID the host does not list shows the first listed, with `notice` saying so. Without a listed individual, `shown` is null, `status` says not initialized and the per-individual keys are absent. When what waits cannot be read, `waiting` is null; when the lean, skills and history cannot be read, those keys are null; when the creation draft cannot be read, `creation_draft` is null; `error` says why. When the shown individual cannot be read at all, `kairomones` still lists every individual, `shown` and `status` are null and `error` says why |
 | `GET /art-history?kairomone=<listing ID>` | — | 200 `{"shown","digest","drawings"}`: every accepted drawing in the order accepted `{sha256, stage, stage_name, form, level, milestone, present, valid, missing, data_uri}` (`level` and `milestone` only where its record holds them; `data_uri` only for one that passes the art check now), and the digest `/status` names for it. The page reads it once per load and again only when that digest changes. An ID the host does not list: `shown`, `digest` and `drawings` null and `error`. 400 without a well-formed ID |
 | `POST /message` | `{"text"}` | 202 `{"accepted":true}`, or 409 `{"error":"not_accepting","reason"}` |
 | `POST /permission/<request_id>` | `{"decision":"allow"\|"deny"}` | 200, 404 (not pending), 409 `answered` (already answered) or `not_allowable` (an allow for a request with `exact: false`) |

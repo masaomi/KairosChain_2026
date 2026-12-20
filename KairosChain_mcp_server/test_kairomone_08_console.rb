@@ -16,6 +16,11 @@
 # page's placed texts gain the learn, stop, lean, and skill-draft requests;
 # every image source goes through one checked setter. The 0.9 additions
 # themselves are tested in test_kairomone_09_console.rb.
+#
+# Changed by the fixes after the owner's local check (design
+# log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md, V1):
+# the placed texts still carry no acceptance; the answer buttons' four texts
+# (ANSWER) are the acceptances and choices, and name no one by {who}.
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -95,9 +100,31 @@ class Kairomone08ConsoleTest < Minitest::Test
     # (log/kairomone_owner_page_20261130/owner_page_usual_view_design_v0.4_20261130.md: the two views, no assistant text
     # folded, what a press sends, the row of what can be done now, jumps and the hero's warning; that design also
     # adjusts earlier cases in place, which does not move the count), and 1 for its implementation review round 3
-    # (a refused request's text that the owner edited back to the same words is the owner's draft): the property kept
-    # is that the logic suite runs completely, every case to its end.
-    assert_equal 99, out.scan(/^PASS: /).length, out
+    # (a refused request's text that the owner edited back to the same words is the owner's draft), and 8 for the
+    # fixes after the owner's local check (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md: 6
+    # for V3, a press is never silent; 1 for V1's rule that an answer button never places its text; 1 for V8, the
+    # creation panel's trait names; that design also moves earlier cases onto an open page and reads a request
+    # button's look from aria-disabled, which does not move the count), and 10 more for the same design's answer
+    # buttons and branch notice (9 for V1: their texts and labels, their patterns, two labels alike and a name's
+    # marks, the 返事 row, its replay from event 0, a failed read and a switch, the box never taking an answer, the
+    # hold, and the creation draft with nobody listed; 1 for V7's page part; it also adds q-offer to the requests'
+    # row in place, which does not move the count), and 5 more for the same design's V4, the companion's words in
+    # their markdown form (the elements built, hostile words as text, every character in its order, numbered items'
+    # own numbers, and the 64 KiB bound with the fallbacks; two earlier cases now read a reply's body whatever its
+    # tag, which does not move the count), and 11 more for the same design's V5 and V6, growth moments and their sounds
+    # (no moment where none is due, a level-up, a transformation, what ends a scene and its sound, moments held while
+    # the page is hidden, reduced motion, a scene's end, the 効果音 switch, no context before a press, one motif per
+    # moment, and no control moved; the hold's case now also names the moments' own listeners, which does not move the
+    # count), and 2 more from the same design's browser QA, where U3 meets V3 (a press's note that goes as the hold
+    # passes moves the buttons under it, and they are held again; a hold that passes while the owner's own scroll has
+    # not reached the page yet is not started again), and 2 more from the adversarial checks of that implementation
+    # (an answer the console took says nothing beside Send; a press told that the page is still settling keeps a
+    # sentence when its own note starts the hold; the case of moments held while the page is hidden now also reads
+    # that a read with no known level does not drop one, which does not move the count), and 2 more from the
+    # implementation review of 2026-12-18 (a status read that changes nothing replaces no button; a press's note
+    # goes at a switch and with a button no longer shown; three earlier cases read more, which does not move the
+    # count): the property kept is that the logic suite runs completely, every case to its end.
+    assert_equal 139, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end
@@ -160,20 +187,40 @@ class Kairomone08ConsoleTest < Minitest::Test
     assert_equal 200, legacy.send(:status, Req.new({ 'kairomone' => 'pip' }), Res.new).status, 'a reader without an argument still serves'
   end
 
+  # The ANSWER table of the page (design log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md V1, §4):
+  # key => the text an answer button sends.
+  def answer_table
+    body = script[/var ANSWER = \{(.*?)\n  \};/m, 1] or flunk 'the page has no ANSWER table'
+    body.scan(/^\s+(\w+): '([^']*)'/).to_h
+  end
+
   def test_placed_text_names_the_individual_and_never_accepts
     table = place_table
-    # 14 keys since the design of 2026-11-30: `draw` asks for a drawing proposal when one is due. The rule below holds
-    # for it as for every other.
-    assert_equal %w[status recent learn backup learnRun learnStop leanClear skillDraft proposal drawing offer create exportPreview draw].sort, table.keys.sort
+    # 14 keys since the design of 2026-11-30: `draw` asks for a drawing proposal when one is due. 16 since the fixes
+    # after the owner's local check (design 2026-12-17 §4, §8): `draftShow` asks to see the host's waiting creation
+    # draft, and `offerAsk` asks for a due branch's candidates. The rule below holds for them as for every other.
+    assert_equal %w[status recent learn backup learnRun learnStop leanClear skillDraft proposal drawing offer create exportPreview draw
+                    draftShow offerAsk].sort, table.keys.sort
     table.each do |key, template|
       refute_match ACCEPTANCE, template, "#{key}: #{template}"
-      assert_includes template, '{who}', key unless key == 'create'
+      # A creation draft belongs to the host: the text that asks to see it names its ID, not the one shown.
+      assert_includes template, '{who}', key unless %w[create draftShow].include?(key)
     end
     %w[proposal drawing].each { |key| assert(%w[{proposal} {hash}].all? { |k| table[key].include?(k) }, key) }
     assert_includes table['offer'], '{offer}'
+    assert_equal '新しい Kairomone の案 {draft} を全部見せて', table['draftShow']
+    assert_equal '{who}の職業の候補を出して', table['offerAsk']
     # The words filled in come from fixed tables with the same rule.
     words = script[/var KIND_WORDS = \{(.*?)\};/m, 1] + script[/var PIECE_WORDS = \{(.*?)\};/m, 1]
     refute_match ACCEPTANCE, words
+    # V1: acceptance and choice are the answer buttons' own four texts. Each is an acceptance or a choice, and names
+    # the item by identifiers only: never {who}, which carries the stored name.
+    answers = answer_table
+    assert_equal %w[choose create drawing proposal], answers.keys.sort
+    answers.each do |key, template|
+      assert_match ACCEPTANCE, template, "#{key}: #{template}"
+      refute_includes template, '{who}', key
+    end
   end
 
   def test_the_tools_take_what_the_page_offers
