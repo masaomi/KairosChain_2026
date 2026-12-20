@@ -6,6 +6,32 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.108.0] - 2026-12-20
+
+### Added — the ten propositions of KairosChain as L1 knowledge (English and Japanese)
+
+- New L1 entries `kairoschain_ten_propositions` (English) and `kairoschain_ten_propositions_jp`
+  (Japanese). Each holds the generative principle, the Premise (the outermost frame), the three
+  groups, and the titles and statements of the ten propositions. Until now the gem shipped no entry
+  that holds the propositions: L0 `kairos.md` carries a summary of five, and the entry of the nine,
+  `kairoschain_meta_philosophy`, is not part of the gem.
+- The text is the rewrite v0.3 and is still under the author's review, one proposition at a time.
+  Each entry says so at its top and lists the state of every part at its end. The author works on
+  the Japanese text, and the English is a rendering of it. Later releases will carry changes.
+- The entries hold titles and statements only. The source of the rewrite also records, for every
+  proposition, what it does not claim, which mechanism in the code holds it and which does not yet.
+  Those parts describe one installation and one version, and they are not part of the entries.
+- L0 is not changed. How the five propositions of `kairos.md` relate to these ten is not decided.
+- An instance that already holds an entry of the same name keeps its own text when the two differ.
+  When they are identical, the upgrade reports the entry as unchanged.
+
+### Not in this release
+
+- This gem is the content of 3.107.0 plus the two entries above (branch `release/3.108.0`, cut from
+  the 3.107.0 release commit). The Kairomone changes merged on main after 3.107.0 are not in it.
+  The Kairomone SkillSet in this gem is 0.9.1 as shipped in 3.107.0, and those changes will be
+  released under a version of their own.
+
 ## [3.107.0] - 2026-11-30
 
 ### Added — pickup 0.1.0: the receiving half of handoff (opt-in SkillSet)
