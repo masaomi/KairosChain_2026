@@ -94,6 +94,10 @@ class KairomoneAuditConsoleRequestIdTest < Minitest::Test
     doc.createElement = (tag) => new Node(doc, tag);
     doc.createTextNode = (text) => new Node(doc, '#text', text);
     doc.querySelectorAll = (sel) => body.querySelectorAll(sel);
+    // The page now listens on the document itself, whatever the browser offers: for the owner's first press or key
+    // (check fixes 2026-12-17, V6) and for the page being shown again (V5). This stand-in keeps none of them, as its
+    // window keeps none: the cases here fire no such event.
+    doc.addEventListener = () => {};
 
     const posts = [];
     const pageFetch = async (url, init = {}) => {

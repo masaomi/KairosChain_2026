@@ -58,8 +58,9 @@ printf '%s\\n' "$1" >> "$(dirname "$0")/../reports/urls.txt"
 const ASKING = '確認あり（default）';
 const UNKNOWN = 'モード: 不明';
 // The request buttons (button.q) in the order the page holds them, all in the composer's row of requests
-// (design 2026-11-30 §7: state, recent, backup, and a drawing while one is due).
-const QUICK = ['いまの状態を教えて', '最近覚えたことを見せて', 'バックアップを取って、検証して', 'いまの姿の絵の案を描いて見せて'];
+// (design 2026-11-30 §7: state, recent, backup, and a drawing while one is due; design 2026-12-17 §8: last, a due
+// branch's candidates).
+const QUICK = ['いまの状態を教えて', '最近覚えたことを見せて', 'バックアップを取って、検証して', 'いまの姿の絵の案を描いて見せて', '職業の候補を出して'];
 // What a request button sends: the text names the Kairomone the page shows.
 const WHO = 'Kairomone「Console fixture」（識別子: console_dot）';
 const ID_LINE = '[Kairomone: console_dot]';
@@ -120,8 +121,8 @@ Kairomone::Instance.new(host_root: data, kairomone: 'console_dot').accept_art(pr
 `;
 
 // Speaks the stream-json measured on 2026-10-21 (log/kairomone_console_probes_20261021/).
-// Owner messages are scripts: PLAIN <text>, ASKJSON <spec>, ASK2 [<spec>, <spec>],
-// XSS, FOREIGN, HOLD, FAIL, CUT, after the line naming the Kairomone shown that the page
+// Owner messages are scripts: PLAIN <text>, SAY <json string>, RESULT <spec>, ASKJSON <spec>, ASK2 [<spec>, <spec>],
+// XSS, FOREIGN, HOLD, FAIL, CUT, NOECHO, after the line naming the Kairomone shown that the page
 // puts first (0.9 N7; recorded in ../reports/to.jsonl). A spec is {"tool","display_name","description","input","then"}:
 // "then" is asked right after the first is answered, as the CLI does for the next
 // tool use. Files in ../reports switch the k-th mode answer: hold_mode_<k> holds
@@ -261,14 +262,23 @@ class Fake
       finish
     when 'RESULT'
       # A tool use and its result, with no permission asked (as a tool the settings allow): {"tool","input","text"}.
+      # "hold": true keeps the turn open after the result, as HOLD does: an interrupt then ends it as an error.
       spec = JSON.parse(argument)
       id = "toolu_fake_result_#{@n}"
       emit(assistant([{ 'type' => 'tool_use', 'id' => id, 'name' => spec['tool'], 'input' => spec['input'] || {} }]))
       emit(tool_result(id, [{ 'type' => 'text', 'text' => spec['text'] }], 'accept', 'config', false))
-      say('after the result')
-      finish
+      if spec['hold']
+        say('holding the turn open')
+      else
+        say('after the result')
+        finish
+      end
     when 'PLAIN'
       say("ASSISTANT-REPLY: #{argument}")
+      finish
+    when 'SAY'
+      # A reply of exactly the text given as one JSON string (its line breaks and marks as the companion would write them).
+      say(JSON.parse(argument))
       finish
     when 'FAIL'
       # A notice of Claude Code's, then a turn it marks as an error.
@@ -693,10 +703,11 @@ test('the mode badge stays unknown and the message box closed until the CLI echo
     assert.deepEqual(await badge(page), { text: UNKNOWN, cls: 'mode-badge unknown' }, 'unknown before the echo');
     const closed = await page.evaluate(() => ({
       message: document.getElementById('message').disabled, send: document.getElementById('send').disabled,
-      auto: document.getElementById('auto-switch').disabled, quick: Array.from(document.querySelectorAll('button.q')).map((b) => b.disabled),
+      // A request button is turned off by its look, aria-disabled (design 2026-12-17 §5), not by the disabled attribute.
+      auto: document.getElementById('auto-switch').disabled, quick: Array.from(document.querySelectorAll('button.q')).map((b) => b.getAttribute('aria-disabled') === 'true'),
       reason: document.getElementById('reason').textContent,
     }));
-    assert.deepEqual(closed, { message: true, send: true, auto: true, quick: [true, true, true, true], reason: closed.reason });
+    assert.deepEqual(closed, { message: true, send: true, auto: true, quick: [true, true, true, true, true], reason: closed.reason });
     assert.match(closed.reason, /確認あり/, 'the reason names the asking mode');
     await page.keyboard.press('Control+Enter');
     await page.locator('#send').dispatchEvent('click');
@@ -1178,7 +1189,8 @@ test('a request button sends its sentence at once with the ID line, and with the
 // found connection, and each layout.
 const HOLD_MS = 350; // the page's ARM_MS is 400: a frame and the page's own timer lie between a move and a reading
 const SAMPLER = (holdMs) => {
-  const ids = ['q-status', 'q-recent', 'q-backup', 'q-draw', 'learn-start', 'learn-stop', 'lean-clear', 'create-place', 'export-place', 'skill-place'];
+  // q-offer and the answer buttons (design 2026-12-17 V1, V7) are request buttons for the hold as well.
+  const ids = ['q-status', 'q-recent', 'q-backup', 'q-draw', 'q-offer', 'learn-start', 'learn-stop', 'lean-clear', 'create-place', 'export-place', 'skill-place'];
   const last = new Map();
   const log = { moves: [], bad: [], frames: 0, last, movedAt: -Infinity };
   // What the owner's own scrolling and resizing change: the scroll offsets of the node's scrollers, and the window's size.
@@ -1191,7 +1203,8 @@ const SAMPLER = (holdMs) => {
     const t = performance.now();
     log.frames += 1;
     const nodes = ids.map((id) => [id, document.getElementById(id)])
-      .concat(Array.from(document.querySelectorAll('button.place')).map((b, i) => [`place:${i}`, b]));
+      .concat(Array.from(document.querySelectorAll('button.place')).map((b, i) => [`place:${i}`, b]))
+      .concat(Array.from(document.querySelectorAll('button.answer')).map((b, i) => [`answer:${i}`, b]));
     const on = [];
     for (const [key, node] of nodes) {
       if (!node) continue;
@@ -1206,8 +1219,10 @@ const SAMPLER = (holdMs) => {
         log.movedAt = t;
         log.moves.push({ t: Math.round(t), key, from: was ? was.at : null, to: at, on: was ? was.on : false });
       }
-      if (laid && !node.disabled) on.push([key, at]);
-      last.set(key, { at, view, on: laid && !node.disabled });
+      // Off is the button's look, aria-disabled (design 2026-12-17 §5): a press on it reaches the page and sends nothing.
+      const off = node.getAttribute('aria-disabled') === 'true';
+      if (laid && !off) on.push([key, at]);
+      last.set(key, { at, view, on: laid && !off });
     }
     // The rule is one for all of them: whichever button the page moved, none can be pressed for the hold.
     for (const [key, at] of on) if (t - log.movedAt < holdMs) log.bad.push({ t: Math.round(t), key, at, since: Math.round(t - log.movedAt) });
@@ -1330,7 +1345,7 @@ for (const [width, height, columns] of [[1280, 720, 1], [390, 844, 1], [1440, 90
           if (at.textContent === '読み込んでいます…') { reading = true; return; }
           if (!reading) return;
           seen.disconnect();
-          resolve(targets.map((selector) => { const b = document.querySelector(selector); const off = b.disabled; b.click(); return off; }));
+          resolve(targets.map((selector) => { const b = document.querySelector(selector); const off = b.getAttribute('aria-disabled') === 'true'; b.click(); return off; }));
         });
         seen.observe(at, { childList: true, characterData: true, subtree: true });
       }), selectors);
@@ -3006,6 +3021,691 @@ test('R13 as amended, adjusted for the control-state design: while the owner\'s 
     await waitBoxOpen(page);
     assert.deepEqual(await reason(), ['', true], 'once the next report confirms the mode, the composer says nothing');
     assert.deepEqual(await modeRequests(host), ['manual', 'auto', 'auto'], 'fixture: the console asked for the asking mode, then auto twice');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- fixes after the owner's local check (design log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md:
+// V1 and §4 Where, V3 and §5, V4 and §6, V5 and §7, V7, and its §10) ---
+// The properties are the memo's; where they stand on the page (ids, classes) is the page's own.
+
+const HOLD_SAID = '画面が動いた直後だったので、送りませんでした。いまそこにあるボタンを確かめてください。';
+const TURN_SAID = 'Claude が応答しています。終わると次の会話を送れます（「中断」で止められます）。';
+const ANSWER_HELD_SAID = '入力欄に書きかけの文があるので、この返事は送りませんでした。書きかけの文を送るか消してから、押してください。';
+const KC_TOOL = 'mcp__kairos-chain__';
+// Leaves two records waiting on the host, as the companion's two propose calls would: a profile proposal of the one
+// listed, and a creation draft of the host (V2). What each call returned goes to reports/items.json as the tool's
+// text, with the item's ID beside it.
+const ITEMS_RB = String.raw`
+core, pkg, data = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'json'
+require 'kairomone'
+KairosMcp.data_dir = data
+fields = { 'name' => 'ポポ二世', 'kind' => 'animal', 'kind_label' => '子ぎつね', 'appearance' => 'A small round fox',
+           'personality' => %w[curious], 'voice' => 'Soft', 'interests' => %w[stories] }
+proposed = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot').propose_profile(fields: fields)
+drafted = Kairomone::Host.new(host_root: data).propose_creation(listing_id: 'popo', profile: fields.merge('name' => 'ポポ'), material_kind: 'none')
+File.write(File.expand_path('../../reports/items.json', data),
+           JSON.generate('proposal' => proposed[:proposal], 'proposed' => JSON.generate(proposed), 'draft' => drafted[:draft], 'drafted' => JSON.generate(drafted)))
+`;
+// Raises the one listed to at least LEVEL by distinct L1 entries, as learning does, while the console runs. Prints the
+// level reached.
+const GROW_RB = String.raw`
+core, pkg, data, level = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+n = 0
+n += 1 while store.progression_status[:level] < Integer(level) &&
+             store.create_knowledge(id: "grown_#{level}_#{n}", title: "Grown #{level} #{n}", content: "Distinct growth #{level} #{n}")
+abort("fixture: level #{level} not reached") if store.progression_status[:level] < Integer(level)
+print store.progression_status[:level]
+`;
+const growTo = async (host, level) => Number(await rubyStep(host, 'grow.rb', GROW_RB, [String(level)]));
+const statusRead = (page) => waitFor('the status', async () => (await page.locator('#st-at').textContent()).startsWith('取得'));
+// The page reads the status when it starts and again half a second after it has read that Claude Code started. A case
+// that changes what the status says waits for both to be past: no status request for a second, and the last one drawn.
+const statusQuiet = async (page, rec) => {
+  const asked = () => rec.requests.filter((r) => new URL(r.url).pathname === '/status').length;
+  for (let seen = -1; seen !== asked();) {
+    seen = asked();
+    await sleep(1000);
+  }
+  await statusRead(page);
+};
+const refreshStatus = async (page) => {
+  const seen = page.waitForResponse((r) => new URL(r.url()).pathname === '/status', { timeout: 20000 });
+  await page.evaluate(() => document.getElementById('status-refresh').click());
+  await seen;
+};
+const looksOn = (page, selector) => waitFor(`${selector} to look on`, async () => (await page.locator(selector).first().getAttribute('aria-disabled')) === 'false');
+const messagesPosted = (rec) => rec.requests.filter((r) => r.url.endsWith('/message')).map((r) => JSON.parse(r.body).text);
+
+// V3 (§5) in a browser: a press is never silent. A press that lands on a button the page has just moved (U3's hold)
+// sends nothing and says so right beside the pressed button: after the row a row's button stands in, after a button
+// that stands alone, and inside the item for a button of the wait card, an answer button among them. The presses are
+// made in the step the page draws a status answer that shows a button (the drawing request), as an owner's press lands
+// on a page that moved under it. The note goes when the hold has passed, the buttons come back, and a press then sends.
+// => for each selector, whether the button looked off (aria-disabled) when it was pressed
+const pressAsRead = (page, selectors) => page.evaluate((targets) => new Promise((resolve) => {
+  const at = document.getElementById('st-at');
+  let reading = at.textContent === '読み込んでいます…';
+  const seen = new MutationObserver(() => {
+    if (at.textContent === '読み込んでいます…') { reading = true; return; }
+    if (!reading) return;
+    seen.disconnect();
+    resolve(targets.map((selector) => { const b = document.querySelector(selector); const off = b.getAttribute('aria-disabled') === 'true'; b.click(); return off; }));
+  });
+  seen.observe(at, { childList: true, characterData: true, subtree: true });
+}), selectors);
+// => for each pressed button: the notes that stand right after its group (in an item of a list, at the item's end),
+// with where they, the group and the button stand
+const notesBeside = (page, selectors) => page.evaluate((targets) => targets.map((selector) => {
+  const box = (node) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+  const button = document.querySelector(selector), parent = button.parentElement, item = parent.tagName === 'LI';
+  const group = item || parent.tagName === 'DIV' ? parent : button;
+  const found = item ? Array.from(parent.children).filter((n) => n.matches('p.press-note')) :
+    [group.nextElementSibling].filter((n) => n && n.matches('p.press-note'));
+  return { selector, item, group: box(group), button: box(button), last: item ? parent.lastElementChild.matches('p.press-note') : true,
+           notes: found.map((n) => {
+             const r = n.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+             return { text: n.textContent, role: n.getAttribute('role'), ...box(n), inWindow: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth,
+                      onTop: top === n };
+           }) };
+}), selectors);
+
+test('a press within the hold, in a browser at 390x844, 1280x720 and 1440x900: it sends nothing, places nothing, and says so right beside the pressed button (after its row, after the button, in its item of the wait card, an answer button too), never asking simply to press again; the note goes as the hold passes and a press then sends; a press by the pointer on a button that is off for a turn is said beside it as well', { timeout: 240000 }, async () => {
+  await withConsole({ context: { usual: true }, prepare: (host) => rubyStep(host, 'items.rb', ITEMS_RB, []) }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const tweak = { due: false };
+    await page.route((url) => url.pathname === '/status', async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (tweak.due && data.waiting && data.waiting.art) Object.assign(data.waiting.art, { due: true, waiting: [], waiting_more: false });
+      await route.fulfill({ response, json: data });
+    });
+    const PRESSED = ['#q-status', '#learn-start', '#learn-stop', '#wait-list button.place', '#wait-list button.answer'];
+    assert.deepEqual(await page.evaluate((list) => list.map((selector) => document.querySelectorAll(selector).length), PRESSED), [1, 1, 1, 1, 1],
+                     'fixture: one of each button to press, a request and an answer of the wait card among them');
+    for (const [width, height, columns] of [[390, 844, 1], [1280, 720, 1], [1440, 900, 3]]) {
+      const size = `${width}x${height}`;
+      assert.equal(await sized(page, width, height), columns, `fixture: ${columns} column(s) at ${size}`);
+      await page.evaluate(() => document.getElementById('q-status').scrollIntoView({ block: 'center' }));
+      await looksOn(page, '#q-status');
+      await sleep(600); // the page stands still: the next move is the status answer's alone
+      const before = messagesPosted(rec).length, lines = (await userLines(host)).length;
+      // The status answer shows the drawing request, or takes it away: either way a request button moves.
+      tweak.due = !tweak.due;
+      const pressed = pressAsRead(page, PRESSED);
+      await refreshStatus(page);
+      assert.deepEqual(await pressed, [true, true, true, true, true], `every button looked off in the step the page moved one, at ${size}`);
+      const beside = await notesBeside(page, PRESSED);
+      for (const b of beside) {
+        const where = `${b.selector} at ${size}`;
+        // An item of the wait card holds one note for each of its two buttons pressed, at its end.
+        assert.equal(b.notes.length, b.item ? 2 : 1, `${where}: the press left its own note right after its group (${JSON.stringify(b.notes.map((n) => n.text))})`);
+        assert.equal(b.last, true, `${where}: the notes stand at the end of the item`);
+        for (const note of b.notes) {
+          assert.deepEqual([note.text, note.role], [HOLD_SAID, 'status'], `${where}: the note says the page moved under the press, as a status`);
+          assert.doesNotMatch(note.text, /もう一度/, `${where}: it never asks simply to press again`);
+          assert.ok(note.width > 40 && note.height > 8, `${where}: the note is laid out (${JSON.stringify(note)})`);
+          if (b.item) {
+            assert.ok(note.top >= b.button.bottom - 1 && note.bottom <= b.group.bottom + 1 && note.left >= b.group.left - 1 && note.right <= b.group.right + 1,
+                      `${where}: the note stands in the item, under its buttons (${JSON.stringify([note, b.button, b.group])})`);
+          } else {
+            assert.ok(note.top >= b.group.bottom - 1 && note.top - b.group.bottom <= 24 && note.left < b.group.right && note.right > b.group.left,
+                      `${where}: the note stands right under the pressed button's group (${JSON.stringify([note, b.group])})`);
+          }
+        }
+      }
+      // The button the driver brought to the middle of the window: its note is in the window too, and nothing covers it.
+      assert.deepEqual([beside[0].notes[0].inWindow, beside[0].notes[0].onTop], [true, true], `the note beside #q-status is in view at ${size} (${JSON.stringify(beside[0].notes[0])})`);
+      assert.equal(await noSideways(page), true, `no sideways scroll with the notes at ${size}`);
+      await sleep(300);
+      assert.deepEqual([messagesPosted(rec).length, (await userLines(host)).length, await page.inputValue('#message')], [before, lines, ''],
+                       `the presses sent nothing and placed nothing at ${size}`);
+      // The hold passes: its notes go with it, and the buttons come back once they stood still again.
+      await waitFor(`the hold's notes to go at ${size}`, async () => (await page.locator('p.press-note').count()) === 0, { timeout: 5000 });
+      await looksOn(page, '#q-status');
+      assert.deepEqual([messagesPosted(rec).length, await page.inputValue('#message')], [before, ''], `nothing was sent meanwhile at ${size}`);
+    }
+    // And a press on a button that stood still sends at once.
+    await page.click('#q-status');
+    const sent = await waitFor('the child to receive the request', async () => (await userLines(host))[0]);
+    assert.equal(textOfLine(sent), `${ID_LINE}\n${WHO}のいまの状態を教えて`, 'the buttons were on again: the press sent its sentence');
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    await waitBoxOpen(page);
+    // A press by the pointer itself on a button that is off for a turn under way: the page hears it (the button is
+    // turned off by its look, not by the disabled attribute) and says why beside it.
+    assert.equal(await sized(page, 390, 844), 1);
+    await send(page, host, 'HOLD');
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    await sleep(700); // the turn's own move of the rows is past: what holds now is the turn
+    await page.evaluate(() => document.getElementById('q-recent').scrollIntoView({ block: 'center' }));
+    await painted(page);
+    assert.deepEqual(await blocked(page, ['#q-recent']), [], 'fixture: the button is in the window and uncovered');
+    assert.equal(await page.locator('#q-recent').getAttribute('aria-disabled'), 'true', 'fixture: the button looks off for the turn');
+    const at = await page.locator('#q-recent').boundingBox();
+    const posts = messagesPosted(rec).length;
+    await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+    await waitFor('the note beside the pressed button', async () => (await notesBeside(page, ['#q-recent']))[0].notes.length === 1);
+    const turn = (await notesBeside(page, ['#q-recent']))[0];
+    assert.equal(turn.notes[0].text, TURN_SAID, 'the press says the reason that holds: Claude is answering');
+    assert.ok(turn.notes[0].top >= turn.group.bottom - 1 && turn.notes[0].top - turn.group.bottom <= 24, `right under the row the button stands in (${JSON.stringify([turn.notes[0], turn.group])})`);
+    await sleep(300);
+    assert.deepEqual([messagesPosted(rec).length, await page.inputValue('#message')], [posts, ''], 'and sends nothing');
+    await page.click('#interrupt');
+    await waitBoxOpen(page);
+    await waitFor('the note to go with its reason', async () => (await page.locator('p.press-note').count()) === 0, { timeout: 5000 });
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// V5 (§7) in a browser: a growth moment is drawn on a layer over the hero's figure frame only. The layer takes no space
+// and no press, covers no control and moves none, and lies under the held box. Growth is real here: the host gains L1
+// entries while the console runs, and the page learns of it at its next status read.
+// Follows the page frame by frame from now until a moment's layer has been shown and has gone again (or the time runs
+// out), and keeps what it saw for momentSeen: every change of where the laid-out controls stand and of whether the layer
+// is shown; when the layer was shown and went; what it held and how it, the figure frame, the words and the 効果音 switch
+// stood at the first frame it was shown; and which controls it covered. The watch is set up in one step and read in
+// another, so that it stands before the status is read.
+const MOMENT_WATCH = (limitMs) => { window.__moment = new Promise((resolve) => {
+  const started = performance.now();
+  const box = (node) => { const r = node.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v * 10) / 10); };
+  const laid = (node) => { const r = node.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  // Every control laid out, under a name that a card drawn anew keeps: its id, else what it is and asks for.
+  const controls = () => {
+    const seen = new Map(), out = {};
+    for (const node of document.querySelectorAll('button, select, textarea, input, summary')) {
+      if (!laid(node)) continue;
+      const name = node.id ? `#${node.id}` : [node.tagName.toLowerCase(), node.getAttribute('data-asks') || node.getAttribute('data-jump') || node.getAttribute('name') || '',
+                                               node.getAttribute('value') || node.textContent.trim().slice(0, 24)].join(':');
+      const n = (seen.get(name) || 0) + 1;
+      seen.set(name, n);
+      out[n > 1 ? `${name}~${n}` : name] = box(node).join(',');
+    }
+    return out;
+  };
+  const layer = document.getElementById('moment'), sound = document.getElementById('sound-switch');
+  const out = { changes: [], shownAt: null, goneAt: null, frames: 0, first: null, exact: { shown: null, gone: null } };
+  // When the layer was shown and when it went, read at the change itself: a frame can come late after a read is drawn.
+  const hiding = new MutationObserver(() => {
+    const t = performance.now() - started;
+    if (!layer.hidden && out.exact.shown === null) out.exact.shown = t;
+    if (layer.hidden && out.exact.shown !== null && out.exact.gone === null) out.exact.gone = t;
+  });
+  hiding.observe(layer, { attributes: true, attributeFilter: ['hidden'] });
+  let last = null, after = 0;
+  const tick = () => {
+    const t = performance.now() - started, shown = !layer.hidden, now = controls(), places = JSON.stringify(now);
+    out.frames += 1;
+    if (!last || last.shown !== shown || last.places !== places) { last = { t: Math.round(t), shown, places }; out.changes.push(last); }
+    if (shown && out.shownAt === null) {
+      out.shownAt = t;
+      const style = getComputedStyle(layer), words = layer.querySelector('p.moment-words'), l = box(layer);
+      const figure = ['figure', 'art'].map((id) => document.getElementById(id)).find((node) => !node.hidden);
+      out.first = {
+        cls: layer.className, kids: Array.from(layer.children).map((n) => `${n.tagName.toLowerCase()}.${n.className}`),
+        sparks: layer.querySelectorAll('.moment-ring > span.spark').length,
+        copied: Array.from(layer.querySelectorAll('.moment-copy img')).map((img) => /^data:image\/svg\+xml;base64,/.test(img.getAttribute('src') || '')),
+        words: words && words.textContent, wordsBox: words && box(words),
+        said: document.getElementById('moment-said').textContent, saidRole: document.getElementById('moment-said').getAttribute('role'),
+        style: [style.position, style.overflowX, style.overflowY, style.pointerEvents, style.zIndex],
+        layer: l, frame: box(document.getElementById('figure-frame')), figure: figure ? box(figure) : null, sound: laid(sound) ? box(sound) : null,
+        covered: Object.keys(now).filter((name) => {
+          const [left, top, right, bottom] = now[name].split(',').map(Number);
+          return Math.min(right, l[2]) - Math.max(left, l[0]) > 0.5 && Math.min(bottom, l[3]) - Math.max(top, l[1]) > 0.5;
+        }),
+      };
+    }
+    if (!shown && out.shownAt !== null && out.goneAt === null) out.goneAt = t;
+    if (out.goneAt !== null) after += 1;
+    if (after >= 20 || t > limitMs) { hiding.disconnect(); resolve(out); return; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}); };
+const momentSeen = (page) => page.evaluate(() => window.__moment);
+// What every moment that plays with motion allowed must show of its layer, whatever the layout.
+// => where every control stood right before the read that brought the moment (before) and while its layer was shown (during)
+function assertMoment(w, what, { words, stage }) {
+  assert.ok(w.shownAt !== null && w.goneAt !== null && w.first && w.exact.shown !== null && w.exact.gone !== null,
+            `${what}: fixture: the moment's layer was shown and went again (${JSON.stringify({ shownAt: w.shownAt, goneAt: w.goneAt, exact: w.exact, frames: w.frames })})`);
+  const f = w.first, lasted = w.exact.gone - w.exact.shown;
+  assert.deepEqual([f.words, f.said, f.saidRole], [words, words, 'status'], `${what}: its words stand on the layer and in the status region`);
+  assert.equal(f.cls, stage ? 'moment stage' : 'moment', `${what}: the layer's kind`);
+  if (stage) {
+    assert.deepEqual(f.kids, ['div.moment-copy', 'div.moment-flash', 'div.moment-ring', 'p.moment-words'], `${what}: a transformation holds the copy, the flash, the ring and the words`);
+    assert.ok(f.copied.length >= 1 && f.copied.every(Boolean) && f.sparks === 8, `${what}: the copy is the figure from before the read, in data: images, under a ring of eight sparkles (${JSON.stringify([f.copied, f.sparks])})`);
+  } else {
+    assert.deepEqual(f.kids, ['p.moment-words'], `${what}: a level-up is its words only`);
+  }
+  // Over the figure frame only, taking no space and no press, clipped to the frame, below the held box (z-index 10).
+  assert.deepEqual(f.style, ['absolute', 'hidden', 'hidden', 'none', '1'], `${what}: the layer is out of the flow, clipped, takes no press and lies low`);
+  assert.deepEqual(f.layer, f.frame, `${what}: the layer covers the figure frame exactly`);
+  assert.deepEqual(f.frame, f.figure, `${what}: and the frame is the box of the figure shown`);
+  assert.ok(f.wordsBox[0] >= f.layer[0] - 0.5 && f.wordsBox[1] >= f.layer[1] - 0.5 && f.wordsBox[2] <= f.layer[2] + 0.5 && f.wordsBox[3] <= f.layer[3] + 0.5,
+            `${what}: the words are set within the frame (${JSON.stringify([f.wordsBox, f.layer])})`);
+  assert.deepEqual(f.covered, [], `${what}: the layer covers no control`);
+  assert.ok(f.sound, `${what}: the 効果音 switch is laid out beside the frame`);
+  // The scene ends by itself within three seconds (V5), and is a scene, not a blink.
+  assert.ok(lasted <= 3000 && lasted >= 1000, `${what}: the scene ended by itself after ${Math.round(lasted)} ms`);
+  // The layer coming, standing and going moves nothing: from the frame it is first shown to twenty frames after it went,
+  // every control stands where it stood.
+  const from = w.changes.findIndex((c) => c.shown);
+  assert.ok(from > 0, `${what}: fixture: the watch stood before the read that brought the moment (${JSON.stringify(w.changes.map((c) => [c.t, c.shown]))})`);
+  const stood = w.changes.slice(from).map((c) => JSON.parse(c.places));
+  for (const name of ['#q-status', '#q-recent', '#q-backup', '#learn-start', '#sound-switch', '#send', '#interrupt', '#stop', '#message']) {
+    assert.ok(name in stood[0], `${what}: fixture: ${name} is laid out and compared (${Object.keys(stood[0]).join(' ')})`);
+  }
+  for (const [i, places] of stood.entries()) {
+    assert.deepEqual(places, stood[0], `${what}: no control moved while the layer was shown or as it went (change ${i} of ${stood.length}, ${w.changes[from + i].t} ms)`);
+  }
+  return { before: JSON.parse(w.changes[from - 1].places), during: stood[0] };
+}
+// The pixels of a picture that differ from another of the same size (-1 when the sizes differ).
+function pixelsApart(a, b) {
+  if (a.width !== b.width || a.height !== b.height) return -1;
+  let n = 0;
+  for (let y = 0; y < a.height; y += 1) {
+    for (let x = 0; x < a.width; x += 1) {
+      const p = a.pixel(x, y), q = b.pixel(x, y);
+      if (p[0] !== q[0] || p[1] !== q[1] || p[2] !== q[2]) n += 1;
+    }
+  }
+  return n;
+}
+
+test('a growth moment in a browser: a transformation and level-ups, as the host really grows, are drawn on a layer over the figure frame only, which covers no control, moves no request button, 効果音 switch or any other control at 390x844, 1280x720 and 1440x900, in the usual and the detailed view, and ends by itself within three seconds or at a press on the figure; under reduced motion it is its words only; and it lies under the held box', { timeout: 300000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 2 }, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const brief = () => page.locator('#st-brief').textContent();
+    assert.match(await brief(), /^Lv 3・/, 'fixture: the one listed is at level 3, an egg');
+    assert.equal(await page.locator('#art').isVisible(), true, 'fixture: the egg is shown as the flat image');
+    assert.deepEqual(await page.evaluate(() => [document.getElementById('sound-switch').getAttribute('aria-pressed'), document.getElementById('moment').hidden]), ['true', true],
+                     'the 効果音 switch starts on, and no moment plays at the first read');
+    // One moment: the host grows, the page is watched, and the status is read.
+    const moment = async (level) => {
+      const reached = await growTo(host, level);
+      await sleep(500); // the page stands still
+      await page.evaluate(MOMENT_WATCH, 12000);
+      await refreshStatus(page);
+      return { reached, watched: momentSeen(page) };
+    };
+
+    // 1. A phone, the usual view: the egg becomes a hatchling. The read itself redraws the hero (the layered starter in
+    // the egg's place), so the controls are compared from the frame the layer first shows.
+    assert.equal(await sized(page, 390, 844), 1);
+    let m = await moment(5);
+    assert.equal(m.reached, 6, 'fixture: two L1 entries are level 6, a hatchling');
+    assertMoment(await m.watched, 'the transformation on a phone', { words: '幼体になりました', stage: true });
+    await figureShown(page);
+    assert.match(await brief(), /^Lv 6・/);
+    assert.deepEqual(await page.evaluate(() => { const layer = document.getElementById('moment'); return [layer.hidden, layer.children.length]; }), [true, 0],
+                     'the scene ended at its final state: the new figure stands alone, and nothing is left on the layer');
+    assert.equal(await noSideways(page), true, 'no sideways scroll on a phone');
+
+    // 2. A laptop's one column: a level-up. Nothing but the level changes at this read, so the controls stand during the
+    // moment exactly where they stood before the read.
+    assert.equal(await sized(page, 1280, 720), 1);
+    m = await moment(7);
+    assert.equal(m.reached, 8, 'fixture: three L1 entries are level 8');
+    let stood = assertMoment(await m.watched, 'the level-up in a laptop\'s one column', { words: 'Lv 8 に上がりました', stage: false });
+    assert.deepEqual(stood.during, stood.before, 'every request button, the 効果音 switch and every other control stand during the moment where they stood before the read');
+
+    // 3. Three columns: a level-up that a press on the figure ends at once. The press is the pointer's own, at the middle
+    // of the frame: the layer takes no press, so it reaches the figure under it. The level passed is one at which the
+    // first branch opens, and the read says so (V7): the notice in the hero, as text, and the request last in its row.
+    assert.equal(await sized(page, 1440, 900), 3);
+    const frameAt = await page.locator('#figure-frame').boundingBox();
+    const postsBefore = rec.requests.filter((r) => r.method !== 'GET').length;
+    m = await moment(10);
+    assert.equal(m.reached, 11, 'fixture: four L1 entries are level 11');
+    await waitFor('the moment to show', () => page.evaluate(() => !document.getElementById('moment').hidden), { interval: 20, timeout: 10000 });
+    await sleep(300);
+    await page.mouse.click(frameAt.x + frameAt.width / 2, frameAt.y + frameAt.height / 2);
+    const pressed = await m.watched;
+    assert.ok(pressed.exact.shown !== null && pressed.exact.gone !== null && pressed.first, 'fixture: the level-up was shown and went');
+    assert.deepEqual([pressed.first.words, pressed.first.kids, pressed.first.covered], ['Lv 11 に上がりました', ['p.moment-words'], []]);
+    assert.ok(pressed.exact.gone - pressed.exact.shown < 1000, `a press on the figure ends the scene at once, well before it would end by itself (${Math.round(pressed.exact.gone - pressed.exact.shown)} ms)`);
+    const afterPress = pressed.changes.slice(pressed.changes.findIndex((c) => c.shown)).map((c) => c.places);
+    assert.equal(new Set(afterPress).size, 1, 'and neither the layer nor the press moved a control');
+    assert.equal(rec.requests.filter((r) => r.method !== 'GET').length, postsBefore, 'the press is taken from nothing else: nothing was sent');
+    assert.deepEqual(await page.evaluate(() => { const n = document.getElementById('branch-note'); return [n.tagName, n.hidden, n.textContent, n.getBoundingClientRect().height > 0]; }),
+                     ['P', false, '職業を選べるようになりました', true], 'a due branch is said in the hero, as text');
+    assert.deepEqual((await page.evaluate(() => Array.from(document.querySelectorAll('button.q')).filter((b) => !b.hidden).map((b) => b.textContent))).slice(-1), ['職業の候補を出して'],
+                     'and its request stands last in the row of requests');
+
+    // 4. A phone, the detailed view, the wardrobe open: the figure's column spans the hero, with the wardrobe's choices
+    // under it. A level-up moves and covers none of them.
+    assert.equal(await sized(page, 390, 844), 1);
+    await page.click('#view-toggle');
+    assert.equal(await page.locator('#view').getAttribute('class'), 'view', 'fixture: the detailed view');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#wardrobe > summary').click();
+    assert.equal(await page.locator('#wear-head input[type=radio]').first().isVisible(), true, 'fixture: the wardrobe is open under the figure');
+    m = await moment(12);
+    assert.equal(m.reached, 13, 'fixture: five L1 entries are level 13');
+    stood = assertMoment(await m.watched, 'the level-up on a phone, the detailed view with the wardrobe open', { words: 'Lv 13 に上がりました', stage: false });
+    assert.deepEqual(stood.during, stood.before, 'the wardrobe\'s choices and every other control stand where they stood before the read');
+    assert.equal(await noSideways(page), true, 'no sideways scroll on a phone, the branch\'s notice in the hero');
+    await page.click('#view-toggle');
+    assert.equal(await page.locator('#view').getAttribute('class'), 'view usual');
+
+    // 5. Under the held box, in a low window (a phone on its side), the owner asking for less motion. A request waits:
+    // its box is held at the window's lower edge and reaches the figure frame. The hatchling becomes a young one; the
+    // moment is its words only, and they stand in the part of the frame the held box covers. The picture of that part
+    // is the same with the moment as before it. That the picture would show a layer above the box is shown by the driver
+    // lifting the layer over the box for one picture, and taking the lift away.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await sized(page, 844, 390), 1);
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    await sleep(600); // the card's buttons are armed: the box looks as it will
+    const boxes = () => page.evaluate(() => {
+      const r = (id) => { const b = document.getElementById(id).getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, height: b.height }; };
+      return { frame: r('figure-frame'), held: r('pending'), position: getComputedStyle(document.getElementById('pending')).position, z: getComputedStyle(document.getElementById('pending')).zIndex };
+    });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await painted(page);
+    let at = await boxes();
+    // Three quarters of the frame under the box, when the page can be scrolled that far.
+    await page.evaluate((y) => window.scrollTo(0, y), Math.max(0, Math.round(at.frame.top - (at.held.top - at.frame.height / 4))));
+    await painted(page);
+    at = await boxes();
+    assert.deepEqual([at.position, at.z], ['fixed', '10'], 'fixture: the held box is fixed to the window, at z-index 10');
+    const clip = { x: Math.ceil(Math.max(at.frame.left, at.held.left)) + 2, y: Math.ceil(Math.max(at.frame.top, at.held.top)) + 2 };
+    clip.width = Math.floor(Math.min(at.frame.right, at.held.right)) - 2 - clip.x;
+    clip.height = Math.floor(Math.min(at.frame.bottom, at.held.bottom)) - 2 - clip.y;
+    assert.ok(clip.width >= 40 && clip.height >= 30, `fixture: the held box lies over a part of the figure frame (${JSON.stringify({ clip, at })})`);
+    const picture = async () => decodePng(await page.screenshot({ clip }));
+    const without = await picture();
+    assert.equal(pixelsApart(without, await picture()), 0, 'fixture: two pictures of the held box over the frame, nothing playing, are the same');
+    const reached = await growTo(host, 20);
+    assert.equal(reached, 21, 'fixture: eight L1 entries are level 21, a young one');
+    const shown = page.evaluate(() => new Promise((resolve) => {
+      const layer = document.getElementById('moment');
+      const look = () => (layer.hidden ? requestAnimationFrame(look) : resolve(true));
+      look();
+    }));
+    await refreshStatus(page);
+    await shown;
+    const layerNow = () => page.evaluate(() => {
+      const layer = document.getElementById('moment'), words = layer.querySelector('p.moment-words'), r = words && words.getBoundingClientRect();
+      return { shown: !layer.hidden, kids: Array.from(layer.children).map((n) => `${n.tagName.toLowerCase()}.${n.className}`), words: words && words.textContent,
+               motion: words && getComputedStyle(words).animationName, wordsBox: r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+               said: document.getElementById('moment-said').textContent };
+    });
+    const first = await layerNow();
+    assert.deepEqual([first.shown, first.kids, first.words, first.motion, first.said], [true, ['p.moment-words'], '若者になりました', 'none', '若者になりました'],
+                     'under reduced motion the transformation is its words only, and nothing on the layer animates');
+    assert.ok(first.wordsBox.bottom > clip.y + 4 && first.wordsBox.top < clip.y + clip.height && first.wordsBox.right > clip.x && first.wordsBox.left < clip.x + clip.width,
+              `fixture: the words stand in the part of the frame the held box covers (${JSON.stringify({ words: first.wordsBox, clip })})`);
+    const under = await picture();
+    await page.evaluate(() => { document.getElementById('moment').style.zIndex = '20'; });
+    await painted(page);
+    const lifted = await picture();
+    await page.evaluate(() => { document.getElementById('moment').removeAttribute('style'); });
+    await painted(page);
+    const again = await picture();
+    assert.equal((await layerNow()).shown, true, 'fixture: the moment was still on the frame when the last picture was taken');
+    assert.equal(pixelsApart(without, under), 0, 'the held box looks the same with the moment under it: the layer lies under the held box');
+    assert.ok(pixelsApart(without, lifted) > 30, `fixture: lifted above the box by the driver, the moment would show there (${pixelsApart(without, lifted)} pixels differ)`);
+    assert.equal(pixelsApart(without, again), 0, 'and with the lift taken away it is hidden again');
+    await waitFor('the moment to end by itself', async () => !(await layerNow()).shown, { timeout: 5000 });
+    await page.locator(ANSWERS[1]).click();
+    await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// V4 (§6) in a browser: the companion's words keep their markdown form, built of the page's own elements, and stay inert.
+const MD_REPLY = [
+  '## きょうのまとめ',
+  '',
+  '| 項目 | 内容 | 場所 | 回数 |',
+  '|---|---|---|---:|',
+  '| 学習 | **順調**に進みました | ~/kairomone/logs | 3 |',
+  '| バックアップ | `verify` まで終わりました | ~/backups/popo-2026.json | 1 |',
+  '',
+  '3. `~/backups` を確かめる',
+  '4. 3~5 回の学習を続ける',
+  '10. 最後に [記録](https://example.com/a?b=1) を見る',
+  '',
+  '保存先は ~/backups/popo です。*/backups/*.json と ~/.kairos もそのままです。',
+].join('\n');
+
+test('a reply with a heading, a table, a numbered list and paths with ~ keeps its form in a browser: the table scrolls sideways in its own box on a phone (390x844) and the page does not, the numbered items show the numbers they were written with beside their text, every tilde and a path\'s asterisks stay, and a link is text; on a laptop the table needs no scrolling', { timeout: 150000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusRead(page);
+    await send(page, host, `SAY ${JSON.stringify(MD_REPLY)}`);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    const reply = page.locator('#log > li.msg.assistant').last();
+    const body = reply.locator('.bubble > .body');
+    assert.equal(await body.getAttribute('class'), 'body md', 'the reply is shown in its markdown form');
+    const built = await body.evaluate((node) => ({
+      blocks: Array.from(node.children).map((n) => n.tagName.toLowerCase() + (n.className ? `.${n.className}` : '')),
+      heading: Array.from(node.querySelectorAll('h5')).map((n) => n.textContent),
+      head: Array.from(node.querySelectorAll('.md-table thead th')).map((c) => c.textContent),
+      rows: Array.from(node.querySelectorAll('.md-table tbody tr')).map((tr) => Array.from(tr.children).map((c) => `${c.tagName.toLowerCase()}:${c.textContent}`)),
+      // (:scope: the conversation is itself a list, so a bare "ol code" would match the table's code as well)
+      marks: [':scope .md-table strong', ':scope .md-table code', ':scope ol code'].map((selector) => Array.from(node.querySelectorAll(selector)).map((n) => n.textContent).join('|')),
+      numbers: Array.from(node.querySelectorAll('ol > li > span.md-n')).map((n) => n.textContent),
+      items: Array.from(node.querySelectorAll('ol > li')).map((li) => Array.from(li.children).filter((n) => !n.matches('span.md-n')).map((n) => n.textContent).join('|')),
+      last: node.lastElementChild ? node.lastElementChild.textContent : null,
+      made: Array.from(new Set(Array.from(node.querySelectorAll('*')).map((n) => n.tagName.toLowerCase()))).sort(),
+      attributes: Array.from(node.querySelectorAll('*')).flatMap((n) => Array.from(n.attributes).map((a) => a.name)).filter((name) => name !== 'class'),
+    }));
+    assert.deepEqual(built.blocks, ['h5', 'div.md-table', 'ol', 'p'], 'a heading below the page\'s own levels, the table in its box, the list, the paragraph');
+    assert.deepEqual(built.heading, ['きょうのまとめ']);
+    assert.deepEqual(built.head, ['項目', '内容', '場所', '回数']);
+    assert.deepEqual(built.rows, [['td:学習', 'td:順調に進みました', 'td:~/kairomone/logs', 'td:3'], ['td:バックアップ', 'td:verify まで終わりました', 'td:~/backups/popo-2026.json', 'td:1']]);
+    assert.deepEqual(built.marks, ['順調', 'verify', '~/backups'], 'strong and code are the page\'s own elements');
+    assert.deepEqual(built.numbers, ['3.', '4.', '10.'], 'each numbered item shows the number it was written with');
+    assert.deepEqual(built.items, ['~/backups を確かめる', '3~5 回の学習を続ける', '最後に 記録（https://example.com/a?b=1） を見る'], 'a tilde between digits stays, and a link is its words and its address, as text');
+    assert.equal(built.last, '保存先は ~/backups/popo です。*/backups/*.json と ~/.kairos もそのままです。', 'two paths with ~ in one paragraph strike nothing out, and a path\'s asterisks stay');
+    assert.deepEqual(built.made, ['code', 'div', 'h5', 'li', 'ol', 'p', 'span', 'strong', 'table', 'tbody', 'td', 'th', 'thead', 'tr'], 'only these elements are made: no link, image or struck text');
+    assert.deepEqual(built.attributes, [], 'and none carries an attribute but its class');
+
+    const laidOut = () => body.evaluate((node) => {
+      const box = node.querySelector('.md-table'), r = box.getBoundingClientRect(), bubble = node.closest('.bubble').getBoundingClientRect();
+      const cells = Array.from(box.querySelectorAll('thead th')).map((c) => { const q = c.getBoundingClientRect(); return [q.left, q.right]; });
+      return { overflowX: getComputedStyle(box).overflowX, scrollWidth: box.scrollWidth, clientWidth: box.clientWidth, scrollLeft: box.scrollLeft,
+               box: [r.left, r.right], bubble: [bubble.left, bubble.right], cells, pageX: scrollX, vw: innerWidth,
+               numbers: Array.from(node.querySelectorAll('ol > li')).map((li) => {
+                 const n = li.querySelector('span.md-n').getBoundingClientRect(), t = li.querySelector('p').getBoundingClientRect();
+                 return { beside: n.right <= t.left + 1 && n.width > 0, sameRow: Math.abs(n.top - t.top) < 4, inside: t.right <= bubble.right + 0.5 };
+               }) };
+    });
+    // A phone: the table is wider than the reply, and its own box scrolls sideways; the page does not.
+    assert.equal(await sized(page, 390, 844), 1);
+    await body.locator('.md-table').scrollIntoViewIfNeeded();
+    await painted(page);
+    const phone = await laidOut();
+    assert.equal(phone.overflowX, 'auto', 'the table\'s box scrolls sideways');
+    assert.ok(phone.scrollWidth > phone.clientWidth + 20, `fixture: on a phone the table is wider than its box (${JSON.stringify(phone)})`);
+    assert.ok(phone.box[1] <= phone.bubble[1] + 0.5 && phone.bubble[1] <= phone.vw + 0.5, `the box stays inside the reply, and the reply inside the window (${JSON.stringify(phone)})`);
+    assert.ok(phone.cells[3][1] > phone.box[1] + 1, `fixture: the last column is out of sight before the box is scrolled (${JSON.stringify(phone)})`);
+    assert.equal(await noSideways(page), true, 'the page itself does not scroll sideways');
+    assert.deepEqual(phone.numbers, Array(3).fill({ beside: true, sameRow: true, inside: true }), 'each number stands left of its text, on its row, inside the reply');
+    // The owner scrolls the box: a wheel turned sideways over the table.
+    const over = await body.locator('.md-table').boundingBox();
+    assert.equal(await page.evaluate(([x, y]) => { const top = document.elementFromPoint(x, y); return !!(top && top.closest('.md-table')); }, [over.x + over.width / 2, over.y + over.height / 2]), true,
+                 'fixture: the middle of the table is in the window, under the pointer');
+    await page.mouse.move(over.x + over.width / 2, over.y + over.height / 2);
+    await page.mouse.wheel(phone.scrollWidth, 0);
+    await waitFor('the box to scroll to its end', async () => { const now = await laidOut(); return now.scrollLeft > 0 && now.scrollLeft >= now.scrollWidth - now.clientWidth - 1; }, { timeout: 5000 });
+    const scrolled = await laidOut();
+    assert.ok(scrolled.cells[3][1] <= scrolled.box[1] + 1 && scrolled.cells[0][0] < scrolled.box[0], `scrolled, the box shows the last column, the first gone to the left (${JSON.stringify(scrolled)})`);
+    assert.deepEqual([scrolled.pageX, await noSideways(page)], [0, true], 'and the page stayed where it was');
+    // A laptop: the same table fits its reply.
+    for (const [width, height, columns] of [[1280, 720, 1], [1440, 900, 3]]) {
+      assert.equal(await sized(page, width, height), columns);
+      const wide = await laidOut();
+      assert.ok(wide.scrollWidth <= wide.clientWidth + 1, `at ${width}x${height} the table needs no scrolling (${JSON.stringify(wide)})`);
+      assert.deepEqual(wide.numbers, Array(3).fill({ beside: true, sameRow: true, inside: true }), `the numbers stand beside their text at ${width}x${height}`);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// V1 (§4 Where) in a browser, with the real console and its records: the 返事 row under the conversation holds an answer
+// for an item the companion's latest reply created, and for nothing else. The scripted Claude Code reports the tool call
+// and its result as the real one would (the result's text is what the tool returned when the fixture made the record);
+// whether the item waits, its name and its identifiers are read from the host's records by the console's own /status.
+// With it, V8 from the console's own vocabulary: the creation panel, laid out while a draft waits, names its traits in
+// the owner's language.
+test('the 返事 row in a browser, from the console\'s own events and the host\'s records: empty for items that only wait, and after a request the creation panel sent with its traits\' Japanese names; after a successful turn whose propose result named an item, its answer, labelled from the record, laid out at the head of the composer on a phone (390x844) and a laptop; a press sends its fixed words and identifiers at once and never through the box, and with the owner\'s words in the box sends nothing; nothing after an interrupted turn; and a reload builds the row again', { timeout: 240000 }, async () => {
+  await withConsole({ context: { usual: true }, prepare: (host) => rubyStep(host, 'items.rb', ITEMS_RB, []) }, async ({ host, con, context }) => {
+    const items = JSON.parse(await fs.readFile(path.join(host.reports, 'items.json'), 'utf8'));
+    assert.match(items.proposal, /^[0-9a-f]{64}$/, 'fixture: a profile proposal waits');
+    assert.match(items.draft, /^[0-9a-f]{64}$/, 'fixture: a creation draft waits');
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const PROFILE_LABEL = `プロフィールの案「ポポ二世」を受け入れる（${items.proposal.slice(0, 8)}）`;
+    const DRAFT_LABEL = `この案で「ポポ」を作る（${items.draft.slice(0, 8)}）`;
+    const PROFILE_TEXT = `${ID_LINE}\nKairomone console_dot のプロフィールの案 ${items.proposal} を受け入れる`;
+    const DRAFT_TEXT = `${ID_LINE}\n新しい Kairomone の案 ${items.draft}（識別子: popo）を受け入れて作って`;
+    const row = () => page.evaluate(() => {
+      const node = document.getElementById('reply-row');
+      return { hidden: node.hidden, holds: Array.from(node.children).map((b) => `${b.tagName.toLowerCase()}.${b.className}:${b.textContent}`) };
+    });
+    const EMPTY = { hidden: true, holds: [] };
+    let ends = 0;
+    const ended = async () => { ends += 1; await waitFor('the turn to end', async () => (await turnEnds(page)) === ends); await waitBoxOpen(page); };
+    // What the result says of the item beyond its identifiers is not what the row shows: its name here is not the record's.
+    const resultOf = (text) => JSON.stringify({ ...JSON.parse(text), piece: { name: '結果にだけある名前' }, profile: { name: '結果にだけある名前' } });
+    const proposeProfile = (more = {}) => `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_profile`, input: { command: 'propose', kairomone: 'console_dot' }, text: resultOf(items.proposed), ...more })}`;
+    const proposeDraft = (more = {}) => `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: resultOf(items.drafted), ...more })}`;
+
+    // Both items wait and are answered where they are listed; no reply of this session made them, so the row is empty.
+    assert.deepEqual(await page.locator('#wait-list button.answer').allTextContents(), [PROFILE_LABEL], 'the waiting proposal is answered in the wait card');
+    assert.deepEqual(await page.locator('#create-draft button.answer').allTextContents(), [DRAFT_LABEL], 'the waiting creation draft is answered in the create card');
+    assert.equal(await page.locator('#sec-create').isVisible(), true, 'which the usual view lays out while a draft waits');
+    assert.deepEqual(await row(), EMPTY, 'an item that only waits has no answer under the conversation');
+
+    // The creation panel, from the console's own vocabulary (V8): every trait by its name in the owner's language, no
+    // two alike, and the request sends the names. The scripted reply to it creates nothing, so the row stays empty.
+    await page.locator('#create-fold > summary').click();
+    const traits = await page.locator('#create-traits label').allTextContents();
+    assert.ok(traits.length >= 10 && traits.every((name) => name.trim() !== '' && !/[A-Za-z]/.test(name)) && new Set(traits).size === traits.length,
+              `the creation panel names each trait in Japanese, no two alike (${JSON.stringify(traits)})`);
+    assert.equal(await noSideways(page), true, 'no sideways scroll with the creation panel open on a phone');
+    for (const n of [0, 1]) await page.locator('#create-traits input[type=checkbox]').nth(n).check();
+    await looksOn(page, '#create-place');
+    await page.click('#create-place');
+    const asked = await waitFor('the child to receive the creation request', async () => (await userLines(host))[0]);
+    assert.equal(textOfLine(asked), `${ID_LINE}\n新しい Kairomone の案を作って。種類: おまかせ。性格・好きなこと: ${traits[0]}、${traits[1]}。識別子: あなたが決めて。ほかに: なし。プロフィールの案を全部見せて`,
+                 'the creation request sends the names shown');
+    await ended();
+    assert.deepEqual(await row(), EMPTY, 'a reply that created nothing leaves the row empty');
+
+    // A successful turn whose propose result names the proposal: its answer stands in the row, as the record names it.
+    await send(page, host, proposeProfile());
+    await ended();
+    assert.deepEqual(await row(), { hidden: false, holds: [`button.answer:${PROFILE_LABEL}`] }, 'the row holds the answer for the item the reply created, and nothing else');
+    const layout = () => page.evaluate(() => {
+      const node = document.getElementById('reply-row'), composer = node.parentElement;
+      const box = (n) => { const r = n.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, height: r.height }; };
+      const below = Array.from(composer.children).filter((n) => n !== node && n.matches('.quick') && n.getBoundingClientRect().height > 0);
+      return { first: composer.firstElementChild === node, row: box(node), composer: box(composer), below: below.map(box),
+               buttons: Array.from(node.children).map((b) => ({ ...box(b), clipped: b.scrollWidth > b.clientWidth + 1 })) };
+    });
+    const laidOutAt = async (width, height, columns) => {
+      assert.equal(await sized(page, width, height), columns);
+      const l = await layout(), size = `${width}x${height}`;
+      assert.equal(l.first, true, `the row heads the composer at ${size}`);
+      assert.ok(l.below.length === 2 && l.below.every((b) => b.top >= l.row.bottom - 1), `above the row of moves and the row of requests at ${size} (${JSON.stringify(l)})`);
+      assert.ok(l.buttons.length === 1 && l.buttons.every((b) => b.height >= 44 && !b.clipped && b.left >= l.composer.left && b.right <= l.composer.right + 0.5),
+                `its button is at least 44 px high, whole, and inside the composer at ${size} (${JSON.stringify(l)})`);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${size}`);
+    };
+    await laidOutAt(390, 844, 1);
+    await laidOutAt(1440, 900, 3);
+    await laidOutAt(390, 844, 1);
+
+    // The owner's words are in the box: the press sends nothing, leaves the box, and says so beside the row.
+    const answer = page.locator('#reply-row button.answer');
+    await page.fill('#message', '書きかけ');
+    await looksOn(page, '#reply-row button.answer');
+    const posts = messagesPosted(rec).length;
+    await answer.click();
+    await waitFor('the note beside the row', async () => (await page.locator('#reply-row + p.press-note').count()) === 1);
+    assert.equal(await page.locator('#reply-row + p.press-note').textContent(), ANSWER_HELD_SAID);
+    await sleep(300);
+    assert.deepEqual([messagesPosted(rec).length, await page.inputValue('#message')], [posts, '書きかけ'], 'nothing is sent and nothing is placed: an answer never joins the owner\'s words');
+    // The box empty: one press sends the answer at once, its fixed words and identifiers after the ID line, and the box stays empty.
+    await page.fill('#message', '');
+    await looksOn(page, '#reply-row button.answer');
+    const lines = (await userLines(host)).length;
+    await answer.click();
+    const accepted = await waitFor('the child to receive the answer', async () => (await userLines(host))[lines]);
+    assert.equal(textOfLine(accepted), PROFILE_TEXT, 'the ID line, then the answer: identifiers only, no name');
+    assert.deepEqual(messagesPosted(rec).slice(posts), [PROFILE_TEXT], 'one message, sent by the one press');
+    assert.equal(await page.inputValue('#message'), '', 'the answer never passed through the box');
+    // The scripted reply to it creates nothing: the row is empty with it, and the item, which still waits, stays answerable in its card.
+    await ended();
+    assert.deepEqual(await row(), EMPTY, 'a reply that created nothing leaves the row empty');
+    assert.deepEqual(await page.locator('#wait-list button.answer').allTextContents(), [PROFILE_LABEL]);
+
+    // The row holds an answer again; the owner's next message takes it away at once, whatever the turn then brings. That
+    // turn is one the owner interrupts after its propose result arrived: it did not end as a success, so nothing stands
+    // in the row after it either.
+    await send(page, host, proposeProfile());
+    await ended();
+    assert.deepEqual(await row(), { hidden: false, holds: [`button.answer:${PROFILE_LABEL}`] }, 'fixture: the row holds the profile\'s answer again');
+    await send(page, host, proposeDraft({ hold: true }));
+    await waitFor('the result of the propose call', async () => (await page.locator('#log li.tool .badge').last().textContent()) === '結果');
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    assert.deepEqual(await row(), EMPTY, 'the owner\'s next message took the row away, and nothing stands in it while the turn runs');
+    await page.click('#interrupt');
+    ends += 1;
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === ends);
+    assert.equal(await page.locator('#log > li.turn-end.bad').count(), 1, 'fixture: the interrupted turn ended as an error');
+    await waitBoxOpen(page);
+    await statusRead(page);
+    await sleep(900); // the status read that follows a Kairomone tool's result and the turn's end is drawn
+    assert.deepEqual(await row(), EMPTY, 'after an interrupted turn the row is empty, though its result named the draft');
+    assert.deepEqual(await page.locator('#create-draft button.answer').allTextContents(), [DRAFT_LABEL], 'the draft still waits and is answered in its card');
+
+    // The same call in a turn that ends as a success: the draft's answer, which is the host's whoever is shown.
+    await send(page, host, proposeDraft());
+    await ended();
+    assert.deepEqual(await row(), { hidden: false, holds: [`button.answer:${DRAFT_LABEL}`] }, 'the row holds the creation draft\'s answer, named from the record');
+    // The row is read from the session's events: a reload builds it again once the status is read.
+    await page.reload();
+    await waitBoxOpen(page);
+    await waitFor('the row after a reload', async () => !(await row()).hidden);
+    assert.deepEqual(await row(), { hidden: false, holds: [`button.answer:${DRAFT_LABEL}`] }, 'a reload replays the session and the row stands as it did');
+    await looksOn(page, '#reply-row button.answer');
+    const before = (await userLines(host)).length;
+    await page.locator('#reply-row button.answer').click();
+    const made = await waitFor('the child to receive the creation answer', async () => (await userLines(host))[before]);
+    assert.equal(textOfLine(made), DRAFT_TEXT, 'the creation answer names the draft and its listing ID');
+    await ended();
+    assert.deepEqual(await row(), EMPTY);
     await assertCleanPage(page, rec, con.origin);
   });
 });

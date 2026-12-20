@@ -17,8 +17,9 @@ module Kairomone
     # with every status, each layer within Art::LAYER_MAX, because no route
     # serves them by digest; with the egg, the reason it is shown travels
     # instead. Neither is ever in the snapshot. No branch level and no fixed
-    # profession list is ever part of it. Reading only: the console still
-    # writes nothing (Inv 10).
+    # profession list is ever part of it. With every payload, whoever is
+    # shown, goes the host's creation draft that waits (check fixes V2).
+    # Reading only: the console still writes nothing (Inv 10).
     module View
       # The newest own growth entries the skills panel names.
       OWN_GROWTH_SHOWN = 50
@@ -33,9 +34,14 @@ module Kairomone
         listed = host.summaries.map { |s| s.transform_keys(&:to_s) }
         ids = listed.map { |l| l['listing_id'] }
         shown = ids.include?(kairomone) ? kairomone : ids.first
-        base = { 'data_dir' => data_dir, 'kairomones' => listed, 'shown' => shown, 'kinds' => kinds }
+        draft, draft_error = creation_draft(host)
+        base = { 'data_dir' => data_dir, 'kairomones' => listed, 'shown' => shown, 'kinds' => kinds, 'creation_draft' => draft }
         base['notice'] = "#{kairomone} is not listed on this host; showing #{shown || 'none'}" if kairomone && kairomone != shown
-        return base.merge('status' => Instance.new(host_root: data_dir, bind: false).status) if shown.nil?
+        if shown.nil?
+          out = base.merge('status' => Instance.new(host_root: data_dir, bind: false).status)
+          out['error'] = draft_error if draft_error
+          return out
+        end
 
         store = Instance.new(host_root: data_dir, kairomone: shown)
         # The status and the individual's panels read own growth from one
@@ -43,7 +49,7 @@ module Kairomone
         store.sharing_own_growth do
           status = store.status
           out = base.merge('status' => status).merge(growth_counts(status))
-          errors = []
+          errors = draft_error ? [draft_error] : []
           begin
             out['waiting'] = waiting(store, status)
           rescue StandardError => e
@@ -140,12 +146,30 @@ module Kairomone
       # the files their sha256 names, whose presence and validity it holds.
       def history_digest(items) = Digest::SHA256.hexdigest(JSON.generate(items.map { |i| i.except('data_uri') }))
 
+      # The host's creation draft that waits, as the creation card names it
+      # (check fixes V2), read through the one rule the tool reads
+      # (Host#waiting_draft), whether or not anyone is listed: [draft, nil],
+      # [nil, nil] when none waits, or [nil, why] when the drafts cannot be
+      # read.
+      def creation_draft(host)
+        waiting = host.waiting_draft or return [nil, nil]
+        profile = waiting['profile']
+        text = ->(value) { value.is_a?(String) ? value.strip : '' }
+        [{ 'draft' => waiting['draft'], 'listing_id' => waiting['listing_id'], 'name' => text.call(profile['name']),
+           'kind_label' => text.call(profile['kind_label']) }, nil]
+      rescue StandardError => e
+        [nil, "The creation draft could not be read: #{e.message}"]
+      end
+
       # The starters the creation panel offers: kinds, and the traits their
-      # starters name.
+      # starters name, each as its word and its Japanese name (check fixes
+      # V8). A word the vocabulary names no Japanese for is its own name.
       def kinds
+        labels = Vocabulary.load('characters.json')['trait_labels'] || {}
         Vocabulary.characters.map do |k|
+          words = Array(k.dig('starter', 'personality')) + Array(k.dig('starter', 'interests'))
           { 'kind' => k['kind'], 'label' => k.dig('kind_label', 'ja') || k['kind'],
-            'traits' => Array(k.dig('starter', 'personality')) + Array(k.dig('starter', 'interests')) }
+            'traits' => words.map { |word| { 'word' => word, 'label' => labels.dig(word, 'ja') || word } } }
         end
       end
     end

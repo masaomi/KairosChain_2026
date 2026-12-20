@@ -49,14 +49,33 @@ class KairomoneAuditFirstrunGuideCreateTest < Minitest::Test
     assert_empty names - schema_names, 'every argument the guide names is one the tool declares'
   end
 
-  # The neighbouring correct case: the example plugin/SKILL.md gives is one the
-  # tool takes, with the same reading of the text and the same values.
-  def test_the_skill_texts_create_example_makes_a_kairomone_when_called_as_written
-    names, result = call_as_written(SKILL)
-    assert_equal %w[kairomone profile material_kind], names
+  # Every kairomone_create(...) example in a shipped text, in order: its
+  # argument names and the string values the text writes out.
+  def create_examples(path)
+    text = File.read(path, encoding: 'UTF-8').gsub(/\s*\n\s*/, ' ')
+    text.scan(/kairomone_create\(([^)]*)\)/).flatten.map { |call| [call.scan(/([a-z_0-9]+):/).flatten, call.scan(/([a-z_0-9]+): "([^"]*)"/).to_h] }
+  end
+
+  # The neighbouring correct case: the examples plugin/SKILL.md gives are ones
+  # the tool takes, with the same reading of the text and the same values.
+  # Changed for the check fixes of 2026-12-17 (design
+  # log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md, V2):
+  # the companion now stores a draft with propose and makes the Kairomone from
+  # it on the owner's acceptance, so the pin moves from "its first example
+  # makes a Kairomone" to "its propose example, then its draft example, make
+  # one when called as written".
+  def test_the_skill_texts_create_examples_make_a_kairomone_when_called_as_written
+    (propose_names, written), (draft_names, _) = create_examples(SKILL)
+    assert_equal %w[command kairomone profile material_kind], propose_names
+    assert_equal({ 'command' => 'propose' }, written)
+    proposed = tool(:Create, propose_names.to_h { |name| [name, written.fetch(name) { VALUES.fetch(name) }] })
+    assert proposed['success'], proposed['error']
+    assert_empty listing, 'the draft makes nothing'
+    assert_equal %w[draft], draft_names
+    result = tool(:Create, { 'draft' => proposed['draft'] })
     assert result['success'], result['error']
     assert_equal ['momo'], listing
-    assert_empty names - schema_names
+    assert_empty (propose_names + draft_names).uniq - schema_names
     assert_nil result['profession'], 'and it is made without a profession, as the guide says further down'
   end
 end

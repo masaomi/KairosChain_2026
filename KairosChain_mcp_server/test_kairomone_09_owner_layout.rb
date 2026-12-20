@@ -146,8 +146,12 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
     assert_includes script, "$('app').className = pending.size ? 'app asking' : 'app';"
     assert_includes html, '<div class="app" id="app">'
     # What the three-column rule takes away is closed while a request waits: the quick requests are
-    # disabled with the box.
-    assert_includes script, "document.querySelectorAll('button.q').forEach(function (button) { button.disabled = !open; });"
+    # off with the box. Since design 2026-12-17 V3 (§5, §10) a request button is turned off by its look
+    # (aria-disabled, styled as disabled), so that a press on it still says why it sent nothing; it is off
+    # whenever `ready` is false, and `ready` holds only while the box is open.
+    assert_includes script, 'var ready = open && state.reachable && !state.sending && performance.now() >= state.stillAt;'
+    assert_includes script, "askers().forEach(function (button) { looksOff(button, !ready || ownCondition(button) !== ''); });"
+    assert_includes script[/function askers\(\) \{(.*?)\n  \}/m, 1].to_s, "document.querySelectorAll('button.q')", 'the quick requests among them'
   end
 
   def test_a_drawing_cannot_grow_past_its_place

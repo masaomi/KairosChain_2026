@@ -331,9 +331,13 @@ class KairomoneGardenPageTest < Minitest::Test
     end
     hint = markup[%r{<p class="[^"]*\bhint\b[^"]*">(.*?)</p>}m, 1].to_s.gsub(/<[^>]+>/, '')
     # Design 2026-11-30 U2, U3: buttons send, so the visible statement says what a press sends and what no button
-    # sends (it said until then that buttons only place text and that the owner sends).
+    # sends (it said until then that buttons only place text and that the owner sends). Design 2026-12-17 V1
+    # (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): answer buttons accept or choose, at
+    # once; consent to remember is never a button (until then: no button sent an acceptance or a choice).
     assert_match(/押すとその文をすぐ送ります/, hint, 'it says that a request button sends its sentence at once')
-    assert_match(/受け入れる返事や、選ぶ返事は、ボタンでは送りません/, hint, 'and that no button sends an acceptance or a choice')
+    assert_match(/案を受け入れる・作る・候補を選ぶボタンも、押すとその返事をすぐ送ります/, hint, 'that an answer button sends its acceptance or choice at once')
+    assert_match(/会話を覚えてよいという返事は、ボタンでは送りません/, hint, 'and that consent to remember is never a button')
+    refute_match(/受け入れる返事や、選ぶ返事は、ボタンでは送りません/, hint, 'it no longer says that no button accepts or chooses')
     refute_match(/左右のパネル/, hint, 'not untrue in one column')
     weak = markup.scan(%r{<summary\b[^>]*>(.*?)</summary>}m).flatten.map { |t| t.gsub(/<[^>]+>/, '') }.find { |t| t.include?('この画面の弱さ') } or
       flunk 'the weaknesses fold has no summary naming it'
