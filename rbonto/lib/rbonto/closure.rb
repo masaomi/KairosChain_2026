@@ -53,7 +53,8 @@ module Rbonto
   class Closure
     include Queryable
 
-    attr_reader :graph, :conflicts, :incomplete, :diagnostics, :rule_set, :fact_sets, :kernel, :scale, :fired
+    attr_reader :graph, :conflicts, :incomplete, :diagnostics, :rule_set, :fact_sets, :kernel, :scale, :fired, :budget,
+                :spent
 
     def initialize(result, kb:, rule_set:, fact_sets:, datatypes:, budget:)
       @graph = result.graph
@@ -64,6 +65,7 @@ module Rbonto
       @incomplete = result.incomplete
       @diagnostics = result.diagnostics
       @fired = result.fired
+      @spent = result.spent
       @rules = kb.set(rule_set).compiled[:rules].to_h { |r| [r.id, r] }
       @rule_set = rule_set
       @fact_sets = fact_sets.freeze

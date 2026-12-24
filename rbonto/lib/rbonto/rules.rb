@@ -245,6 +245,11 @@ module Rbonto
       if pre.any? { |a| a.flatten.any?(IVar) }
         raise FormError.new("rule #{id}: atoms before List(...) may not use indexed variables", span)
       end
+      # W3C writes LIST[?x, ...] beside an atom that says which list ?x is. A
+      # list no atom names would be every list of the graph at once.
+      unless vars_in(pre.select { |a| a[0] == :t }).include?(body[i][1])
+        raise FormError.new("rule #{id}: the head of List(...) is bound by no atom before it", span)
+      end
 
       [:list, pre, body[i], body[(i + 1)..]]
     end
@@ -252,21 +257,47 @@ module Rbonto
     def vars_in(atoms) = atoms.flat_map { |a| a.drop(1).flatten }.select { |x| x.is_a?(Var) || x.is_a?(IVar) }
 
     # Every variable a rule concludes with, or a built-in reads, must be bound
-    # by a triple pattern, a list, or a generator.
+    # by a triple pattern, a list, or a generator. For a list rule this must
+    # hold in every instance, whatever the length n of the list: an index on
+    # the member stem stays within the members, and an indexed variable of
+    # another stem is bound at every index it is used at.
     def check_safety(rule)
       bound = vars_in((rule.pre + rule.body).select { |a| a[0] == :t })
-      bound += [rule.list[1]] if rule.list
       bound += rule.generate.select { |g| g[0] == :each }.map { |g| g[1] }
-      # A list's member stem binds every index of that stem.
       member = rule.list && rule.list[2]
+      past = vars_in(rule.body + rule.head).grep(IVar).select { |v| v.stem == member && %i[k1 n1].include?(v.index) }
+      unless past.empty?
+        raise FormError.new("rule #{rule.id}: #{past.uniq.map(&:to_s).join(', ')} reads past the last member of the list",
+                            rule.node.span)
+      end
+
       ok = lambda do |v|
-        bound.include?(v) || (v.is_a?(IVar) && (v.stem == member || bound.any? { |b| b.is_a?(IVar) && b.stem == v.stem }))
+        next bound.include?(v) unless v.is_a?(IVar)
+        next true if v.stem == member
+
+        covers?(bound.grep(IVar).select { |b| b.stem == v.stem }.map(&:index), v.index)
       end
       needed = vars_in(rule.head) + vars_in((rule.body + rule.generate).select { |a| a[0] == :holds })
       missing = needed.uniq.reject { |v| ok.call(v) }
       return if missing.empty?
 
       raise FormError.new("rule #{rule.id}: #{missing.map(&:to_s).join(', ')} not bound by any premise", rule.node.span)
+    end
+
+    # Whether variables of one stem bound at the indexes `have` bind the index
+    # `want` in every instance. Over a list of n >= 1 members :k stands for
+    # 1..n, :k1 for 2..n+1, :n1 for n+1, and :i < :j for two members chosen per
+    # instance.
+    def covers?(have, want)
+      case want
+      when :k then have.include?(:k) || (have.include?(1) && have.include?(:k1))
+      when :k1 then have.include?(:k1) || (have.include?(:k) && have.include?(:n1))
+      when 1 then have.include?(1) || have.include?(:k)
+      when :n1 then have.include?(:n1) || have.include?(:k1)
+      when :i then have.include?(:i) || have.include?(:k)
+      when :j then have.include?(:j) || have.include?(:k) || have.include?(:k1)
+      else false
+      end
     end
 
     PAIR_TEXT = "for each 1 ≤ i < j ≤ n"

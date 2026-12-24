@@ -63,17 +63,24 @@ module Rbonto
       :upgraded
     end
 
+    # The index list that holds every match of a pattern (nil means unbound). It
+    # holds only matches unless subject and object are bound without the
+    # predicate, or all three are bound; the caller checks each entry.
+    def candidates(s, p, o)
+      if p
+        if s then @by_ps.fetch([p, s], EMPTY)
+        elsif o then @by_po.fetch([p, o], EMPTY)
+        else @by_p.fetch(p, EMPTY)
+        end
+      elsif s then @by_s.fetch(s, EMPTY)
+      elsif o then @by_o.fetch(o, EMPTY)
+      else @order
+      end
+    end
+
     # Triples matching a pattern; nil means unbound.
     def match(s, p, o)
-      list = if p
-               if s then @by_ps.fetch([p, s], EMPTY)
-               elsif o then @by_po.fetch([p, o], EMPTY)
-               else @by_p.fetch(p, EMPTY)
-               end
-             elsif s then @by_s.fetch(s, EMPTY)
-             elsif o then @by_o.fetch(o, EMPTY)
-             else @order
-             end
+      list = candidates(s, p, o)
       return list if (s.nil? || p) && (o.nil? || (p && s.nil?)) && !(p && s && o)
 
       list.select { |t| (s.nil? || t[0] == s) && (p.nil? || t[1] == p) && (o.nil? || t[2] == o) }

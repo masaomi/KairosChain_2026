@@ -17,6 +17,7 @@ module Rbonto
         yield binding, premises
         return
       end
+      charge(atoms.size + premises.size)
       i = pick(atoms, binding)
       atom = atoms[i]
       rest = atoms[0...i] + atoms[(i + 1)..]
@@ -25,11 +26,23 @@ module Rbonto
         return
       end
       s, p, o = atom.drop(1).map { |x| resolve(x, binding) }
-      each_snapshot(@graph.match(s, p, o)) do |fact|
+      if s && p && o
+        fact = [s, p, o].freeze
+        solve(rest, binding, premises + [fact], &block) if @graph.include?(fact)
+        return
+      end
+      # The index list may hold more than the matches (subject and object bound
+      # without the predicate): unify decides, and every entry tried is a step.
+      each_snapshot(@graph.candidates(s, p, o)) do |fact|
+        charge
         b = unify(atom, fact, binding) or next
         solve(rest, b, premises + [fact], &block)
       end
     end
+
+    # Steps of work. The engine counts them against its budget; a query has its
+    # own limit on answers and counts none.
+    def charge(_steps = 1) = nil
 
     # Index lists only grow; walking the first n entries is a stable snapshot
     # even while a round adds facts.
