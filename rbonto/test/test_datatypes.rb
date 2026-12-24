@@ -90,7 +90,7 @@ class TestDatatypes < Minitest::Test
     end
     refute closure.holds?(triple("#{five}, RDF.type, XSD.negativeInteger"))
     assert closure.diagnostics[:unknown_literal_values].any? { |l| l.datatype == "#{X}date" }
-    assert_equal true, closure.consistent?, "an unknown value is never a conflict"
+    assert_equal true, closure.conflict_free?, "an unknown value is never a conflict"
   end
 
   def test_an_ill_typed_value_under_a_range_is_a_conflict

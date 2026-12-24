@@ -53,7 +53,7 @@ class TestEngine < Minitest::Test
     assert conflict
     assert_equal :provisional, closure.conflict_status(conflict)
     assert closure.holds?(triple("EX.a, RDF.type, EX.E"))
-    assert_equal false, closure.consistent?
+    assert_equal false, closure.conflict_free?
   end
 
   def test_a_list_that_appears_during_the_fixed_point_is_read
@@ -83,20 +83,20 @@ class TestEngine < Minitest::Test
     assert(closure.incomplete.any? { |m| m.include?("list readings capped") })
   end
 
-  def test_a_closure_stopped_by_its_budget_is_never_consistent_or_complete
+  def test_a_closure_stopped_by_its_budget_is_never_conflict_free_or_complete
     out = RbontoTest.standard.load("t", text: facts_text(["T(EX.a, EX.p, EX.b)"]), grant: :confirmed)
     budget = Rbonto::Engine::Budget.new(max_facts: 20, max_iterations: 100, max_list_length: 100, max_list_readings: 4)
     closure = out.kb.reason(facts: ["t"], budget: budget)
     refute closure.complete?
     assert_equal :unknown, closure.consistency
-    refute closure.consistent?
+    refute closure.conflict_free?
     assert(closure.incomplete.any? { |m| m.include?("stopped at 20 facts") })
   end
 
-  def test_a_complete_closure_without_conflicts_is_consistent
+  def test_a_complete_closure_without_conflicts_is_conflict_free
     closure = reason(["T(EX.a, EX.p, EX.b)"])
     assert closure.complete?
-    assert_equal true, closure.consistent?
+    assert_equal true, closure.conflict_free?
   end
   def budget(**over)
     Rbonto::Engine::Budget.new(**Rbonto::Engine::DEFAULT_BUDGET.to_h.merge(over))
@@ -124,7 +124,7 @@ class TestEngine < Minitest::Test
     refute closure.complete?
     assert(closure.incomplete.any? { |m| m.include?("not read to its end") })
     assert_equal :unknown, closure.consistency
-    refute closure.consistent?
+    refute closure.conflict_free?
   end
 
   def test_the_fact_budget_stops_a_rule_in_the_middle

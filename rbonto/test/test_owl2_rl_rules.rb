@@ -165,7 +165,7 @@ class TestOwl2RlRules < Minitest::Test
       assert_operator closure.fired.fetch(id, 0), :>, 0, "#{id} did not fire with the whole pinned set"
       if expected == :conflict
         assert closure.conflicts.any? { |c| c.rule == id }, "#{id} recorded no conflict"
-        assert_equal false, closure.consistent?
+        assert_equal false, closure.conflict_free?
       else
         assert closure.holds?(triple(expected)), "#{id}: #{expected} not derived"
       end

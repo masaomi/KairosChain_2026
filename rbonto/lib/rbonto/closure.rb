@@ -75,16 +75,18 @@ module Rbonto
 
     def complete? = @incomplete.empty?
 
-    # True only when consistency is shown: the closure is complete and holds no
-    # conflict. A stopped closure is never consistent (INV-2).
-    def consistent? = complete? && @conflicts.empty?
+    # True only when the closure is complete and holds no conflict. The word
+    # claims no more than that: such a closure is not thereby consistent under
+    # OWL (design S2-5). A stopped closure is never conflict-free (INV-2).
+    def conflict_free? = complete? && @conflicts.empty?
 
-    # :inconsistent when a conflict was found; :consistent for a complete closure
-    # without one; :unknown when the closure stopped before its fixed point.
+    # :inconsistent when a conflict was found; :conflict_free for a complete
+    # closure without one; :unknown when the closure stopped before its fixed
+    # point.
     def consistency
       return :inconsistent unless @conflicts.empty?
 
-      complete? ? :consistent : :unknown
+      complete? ? :conflict_free : :unknown
     end
 
     def holds?(triple) = @graph.include?(triple)
