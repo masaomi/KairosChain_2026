@@ -56,7 +56,8 @@ out.record[:bound]         # for :bound, the bound that was met
   gives what it used. The counts bound what the engine holds and does for the shapes that were tried; a derived
   fact's witness is counted as work only, and `closure.why` calls itself once for each step of a derivation.
 - `closure.consistency` answers `:inconsistent` (a rule concluded false), `:conflict_free` (complete, no
-  conflict) or `:unknown` (stopped). `:conflict_free` does not claim consistency under OWL.
+  conflict) or `:unknown` (stopped). `:conflict_free` does not claim consistency under OWL. `closure.consistent?`
+  is kept and never answers true: false when a conflict was found, nil otherwise.
 
 Layout:
 

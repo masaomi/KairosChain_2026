@@ -80,6 +80,11 @@ module Rbonto
     # OWL (design S2-5). A stopped closure is never conflict-free (INV-2).
     def conflict_free? = complete? && @conflicts.empty?
 
+    # Never true: the library does not say that a set is consistent under OWL.
+    # false when a conflict was found, nil otherwise. Kept beside conflict_free?
+    # so that a caller of the old name is never told more than the library knows.
+    def consistent? = @conflicts.empty? ? nil : false
+
     # :inconsistent when a conflict was found; :conflict_free for a complete
     # closure without one; :unknown when the closure stopped before its fixed
     # point.

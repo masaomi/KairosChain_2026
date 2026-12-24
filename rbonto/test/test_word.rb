@@ -36,7 +36,9 @@ class TestWord < Minitest::Test
 
   def test_the_three_answers_are_the_only_ones_and_none_claims_consistency
     closure = reason(["T(EX.a, EX.p, EX.b)"])
-    refute_respond_to closure, :consistent?
+    assert_nil closure.consistent?, "the old name is kept and never answers true"
+    with_conflict = reason(["T(EX.C, OWL.disjointWith, EX.D)", "T(EX.a, RDF.type, EX.C)", "T(EX.a, RDF.type, EX.D)"])
+    assert_equal false, with_conflict.consistent?
     refute_equal :consistent, closure.consistency
   end
 
