@@ -90,6 +90,9 @@ module Rbonto
     end
 
     def holds?(triple) = @graph.include?(triple)
+
+    # Whether a datatype is in the datatype map this closure reasoned with.
+    def supported_datatype?(iri) = @dt.supported?(iri)
     def status(triple) = (r = @graph.rank(triple)) && @scale[r]
     def conflict_status(conflict) = @scale[conflict.rank]
     def fact_status(triple) = status(triple)
