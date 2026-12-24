@@ -3,6 +3,7 @@
 require "digest"
 require_relative "node"
 require_relative "reader"
+require_relative "rdfxml"
 require_relative "rules"
 require_relative "datatypes"
 require_relative "engine"
@@ -38,6 +39,8 @@ module Rbonto
   class KnowledgeBase
     SCALE = %i[confirmed provisional contested].freeze
     OPERATIONS = %i[add retract replace set_status evolve].freeze
+    # What a load can read its text as: the library's own DSL, or RDF/XML.
+    SYNTAXES = %i[dsl rdfxml].freeze
 
     # Heads each role admits. Facts enter only as T(...) nodes of a facts set.
     ROLES = {
@@ -88,6 +91,14 @@ module Rbonto
     # writing this text and restores it by loading it under that digest.
     def text(name) = (@sets.fetch(name.to_s).nodes.map(&:to_s).join("\n") + "\n")
 
+    # The triples a fact set declares, in the order of its nodes.
+    def triples(name)
+      set = @sets.fetch(name.to_s)
+      raise ArgumentError, "#{name} is not a fact set" unless set.role == :facts
+
+      set.compiled[:facts].map(&:first)
+    end
+
     # Whether a set is one of the library's pinned sets, at its pinned digest.
     def pinned?(name)
       pin = PINNED[name.to_s]
@@ -101,20 +112,41 @@ module Rbonto
     # after-digest of the last act on it that took effect), nil at its first
     # genesis. The record names it as the load's before-digest, so a sink that
     # keeps the set's line can refuse a load that does not continue it.
-    def load(name, text: nil, path: nil, source: nil, role: :facts, grant: nil, expected: nil)
+    #
+    # `syntax` names what the text is read as. A DSL text carries its own
+    # Evolve node. A text in a syntax that cannot carry one (design S2-4) takes
+    # it from the host: `evolve` names it, as DSL text or as a node, and a load
+    # that names none is refused. `base` is the IRI a document's relative
+    # references resolve against when the document names none. `limits` names
+    # the bounds the reader of an outside syntax works within (RDFXML::Limits);
+    # when the host names none, the reader's defaults are in force.
+    #
+    # The record of a refused RDF/XML load keeps the ground of the refusal
+    # (RDFXML::GROUNDS), with the construct for :outside and the bound for
+    # :bound.
+    def load(name, text: nil, path: nil, source: nil, role: :facts, grant: nil, expected: nil, syntax: :dsl,
+             evolve: nil, base: nil, limits: nil)
       name = name.to_s
       source ||= path ? File.basename(path) : "(string)"
+      outside = { syntax: recordable(syntax), evolve: recordable(evolve), evolve_by: (evolve.nil? ? nil : :host),
+                  base: recordable(base),
+                  limits: limits.is_a?(RDFXML::Limits) ? Node.new(head: :Limits, kwargs: limits.to_h) : recordable(limits) }
       if path && File.size(path) > Reader::MAX_BYTES
+        ground = syntax == :rdfxml ? { ground: :bound, bound: :max_text_bytes } : {}
         return commit({ act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
-                        outcome: :refused, why: "#{source} exceeds #{Reader::MAX_BYTES} bytes" }, self)
+                        outcome: :refused, why: "#{source} exceeds #{Reader::MAX_BYTES} bytes" }.merge(outside, ground),
+                      self)
       end
 
       text = File.read(path, encoding: "UTF-8") if path
       text = text.to_s
       fields = { act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
-                 text_digest: Digest::SHA256.hexdigest(text) }
-      set, why = admit(name, text, source, role, grant, expected)
-      return commit(fields.merge(outcome: :refused, why: why, text: Rbonto.utf8?(text) ? text : nil), self) unless set
+                 text_digest: Digest::SHA256.hexdigest(text) }.merge(outside)
+      set, why, ground = admit(name, text, source, role, grant, expected, syntax, evolve, base, limits)
+      unless set
+        return commit(fields.merge(outcome: :refused, why: why, **ground.to_h,
+                                   text: Rbonto.utf8?(text) ? text : nil), self)
+      end
 
       # Where each node was first written stays in the record (INV-1).
       commit(fields.merge(outcome: :accepted, after: set.digest, nodes: set.nodes, pinned: PINNED.key?(name) || nil,
@@ -223,12 +255,20 @@ module Rbonto
       Outcome.new(kb: next_kb, record: record, effective: record[:outcome] == :accepted, sink: sink)
     end
 
-    def admit(name, text, source, role, grant, expected)
+    # [set, nil, nil], or [nil, why, the ground when a format reader refused
+    # the text: its ground, with the construct it does not carry (a key of its
+    # NOT_CARRIED) or the bound that was met].
+    def admit(name, text, source, role, grant, expected, syntax, evolve, base, limits)
       return [nil, "set #{name} is already loaded; change it by proposal"] if @sets.key?(name)
       return [nil, "unknown role #{role}"] unless ROLES.key?(role)
       return [nil, "grant #{grant} is not on the status scale #{@scale.join(', ')}"] if grant && !@scale.include?(grant)
 
-      nodes = Reader.read(text, source: source)
+      nodes = read_as(syntax, text, source, role, evolve, base, limits)
+      if syntax == :rdfxml && canonical_bytes(nodes) > Reader::MAX_BYTES
+        return [nil, "the canonical text of the set, with the change rule the load names, holds more than " \
+                     "#{Reader::MAX_BYTES} bytes and could not be read back",
+                { ground: :bound, bound: :max_canonical_bytes }]
+      end
       set, why = build(name, role, nodes, source, grant)
       return [nil, why] unless set
 
@@ -239,8 +279,50 @@ module Rbonto
       return [nil, "digest #{set.digest} differs from the expected #{expected}"] if expected && expected != set.digest
 
       [set, nil]
+    rescue RDFXML::Refusal => e
+      [nil, e.message, { ground: e.ground, not_carried: e.not_carried, bound: e.bound }]
     rescue ReadError, FormError, ArgumentError => e
       [nil, e.message]
+    end
+
+    # The bytes of a set's canonical text as `text` writes it: one node to a
+    # line. The reader of canonical text accepts Reader::MAX_BYTES, so a set
+    # within that can be read back (design S2-1).
+    def canonical_bytes(nodes) = nodes.sum { |n| n.to_s.bytesize + 1 }
+
+    # The nodes of a text in the syntax the load names. A DSL text carries its
+    # one Evolve node (INV-4). An outside syntax ends at its reader (S2-1), and
+    # its set receives the Evolve node the host names (S2-4); there is no
+    # default.
+    def read_as(syntax, text, source, role, evolve, base, limits)
+      case syntax
+      when :dsl
+        raise FormError, "a DSL text carries its own Evolve(...); the load names none" unless evolve.nil?
+        raise FormError, "base: is for a syntax with relative references; DSL text has none" unless base.nil?
+        raise FormError, "limits: names the bounds of a reader of an outside syntax; DSL text has its own" unless limits.nil?
+
+        Reader.read(text, source: source)
+      when :rdfxml
+        raise FormError, "an RDF/XML text holds facts; it cannot be loaded as #{role}" unless role == :facts
+        if evolve.nil?
+          raise FormError, "an RDF/XML text cannot carry its change rule; the load names it with evolve:, and none was named"
+        end
+        raise FormError, "limits: names an RDFXML::Limits, got #{limits.class}" unless limits.nil? || limits.is_a?(RDFXML::Limits)
+
+        [named_evolve(evolve)] + RDFXML.read(text, source: source, base: base, limits: limits || RDFXML::DEFAULT_LIMITS)
+      else raise FormError, "unknown syntax #{syntax.inspect}; a load reads #{SYNTAXES.join(' or ')}"
+      end
+    end
+
+    # The Evolve node a host names for a set whose syntax cannot carry one: DSL
+    # text holding that one node, or the node itself.
+    def named_evolve(evolve)
+      nodes = evolve.is_a?(Node) ? [evolve] : Reader.read(evolve.to_s, source: "(evolve named in the load)")
+      unless nodes.size == 1 && nodes.first.head == :Evolve
+        raise FormError, "evolve: names one Evolve(...) node, got #{nodes.map(&:head).join(', ').then { |s| s.empty? ? 'nothing' : s }}"
+      end
+
+      nodes.first
     end
 
     # Nodes -> a compiled set, or [nil, why].
