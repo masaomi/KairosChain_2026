@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 require "tmpdir"
+require "uri"
 
 # Author's tests of the amended load (design S2-1, S2-4): a load names the syntax its text is read as, and for a
 # syntax that cannot carry an Evolve node the host names the node, on the record. For DSL text INV-4 stands.
@@ -160,16 +161,87 @@ class TestLoadSyntax < Minitest::Test
     assert_equal [:accepted, nil, nil, nil], [accepted[:outcome], accepted[:ground], accepted[:bound], accepted[:not_carried]]
   end
 
-  def test_a_file_too_large_to_be_read_is_refused_for_the_bound_before_it_is_opened
+  def test_a_file_too_large_to_be_read_is_refused_for_the_bound_and_its_text_is_not_kept
     Dir.mktmpdir do |dir|
       path = File.join(dir, "large.rdf")
       File.write(path, " " * (Rbonto::Reader::MAX_BYTES + 1))
       record = kb.load("x", path: path, syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :confirmed).record
       assert_equal [:refused, :bound, :max_text_bytes], [record[:outcome], record[:ground], record[:bound]]
       assert_equal "large.rdf exceeds #{Rbonto::Reader::MAX_BYTES} bytes", record[:why]
-      assert_nil record[:text_digest], "the file was not read"
+      assert_nil record[:text_digest]
+      assert_nil record[:text], "what was read of the file is not kept"
       assert_nil kb.load("d", path: path, grant: :confirmed).record[:ground], "the grounds are the RDF/XML reader's"
     end
+  end
+
+  def test_by_path_the_bound_on_the_text_is_the_one_the_host_named
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "x.rdf")
+      File.write(path, RDFXML)
+      tight = Rbonto::RDFXML::Limits.new(max_text_bytes: RDFXML.bytesize - 1)
+      record = kb.load("x", path: path, syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :confirmed, limits: tight).record
+      assert_equal [:refused, :bound, :max_text_bytes], [record[:outcome], record[:ground], record[:bound]]
+      assert_equal "x.rdf exceeds #{RDFXML.bytesize - 1} bytes", record[:why]
+      exact = Rbonto::RDFXML::Limits.new(max_text_bytes: RDFXML.bytesize)
+      out = kb.load("x", path: path, syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :confirmed, limits: exact)
+      assert out.effective, out.record[:why]
+      assert_equal Digest::SHA256.hexdigest(RDFXML), out.record[:text_digest]
+    end
+  end
+
+  # A pipe has no size to ask for: the load reads one byte past the bound and no further.
+  def test_a_path_that_is_no_regular_file_is_read_no_further_than_the_bound
+    skip "no named pipes here" unless File.respond_to?(:mkfifo)
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "pipe.rdf")
+      File.mkfifo(path)
+      written = 0
+      writer = Thread.new do
+        File.open(path, "wb") { |pipe| 4096.times { written += pipe.write("x" * 4096) } }
+      rescue Errno::EPIPE
+        nil
+      end
+      tight = Rbonto::RDFXML::Limits.new(max_text_bytes: 1000)
+      record = kb.load("x", path: path, syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :confirmed, limits: tight).record
+      writer.join(10) or flunk("the writer was left waiting")
+      assert_equal [:refused, :bound, :max_text_bytes, nil], [record[:outcome], record[:ground], record[:bound], record[:text]]
+      assert_operator written, :<, 4096 * 4096, "the pipe was not read to its end"
+    end
+  end
+
+  # A set is a value whatever syntax it arrived in, and what the host names in a load is recorded as it was read.
+  def test_the_nodes_of_a_set_read_from_rdfxml_are_frozen
+    set = load_xml.kb.set("x")
+    assert_predicate set.nodes, :frozen?
+    assert(set.nodes.all?(&:frozen?))
+  end
+
+  def test_a_base_that_is_no_string_of_utf8_is_refused_and_recorded
+    [URI("http://example.org/t"), "http://example.org/\xE9".b, :"http://example.org/t"].each do |base|
+      record = load_xml(RDFXML.sub(' xml:base="http://example.org/t"', ""), base: base).record
+      assert_equal :refused, record[:outcome], base.inspect
+      assert_includes record[:why], "base: names an IRI as a String of UTF-8"
+    end
+  end
+
+  def test_a_change_rule_handed_over_as_a_node_is_taken_by_its_canonical_text
+    node = Rbonto::Reader.read("Evolve(allow: [:add], by: :human)", source: "elsewhere.rb").first
+    out = load_xml(evolve: node)
+    assert out.effective, out.record[:why]
+    assert_equal "(evolve named in the load):1:1", out.kb.set("x").evolve.span.to_s
+    unwritable = Rbonto::Node.new(head: :Evolve, kwargs: { by: ["\xE9".dup.force_encoding("ISO-8859-1").to_sym] })
+    assert_equal :refused, load_xml(evolve: unwritable).record[:outcome]
+  end
+
+  # S2-1: a set's persistence form is its canonical text, whatever syntax it arrived in. A DSL text may be shorter
+  # than its canonical text, which writes a character outside ASCII as an escape.
+  def test_a_dsl_set_whose_canonical_text_could_not_be_read_back_is_refused_too
+    text = facts_text([%(T(EX.a, EX.p, "#{'é' * 1_500_000}"))])
+    assert_operator text.bytesize, :<, Rbonto::Reader::MAX_BYTES
+    record = kb.load("d", text: text, grant: :confirmed).record
+    assert_equal :refused, record[:outcome]
+    assert_includes record[:why], "could not be read back"
+    assert_nil record[:ground], "the grounds are the RDF/XML reader's"
   end
 
   # What a load accepts can be read back (S2-1): the reader of canonical text accepts Reader::MAX_BYTES, and the
@@ -190,7 +262,7 @@ class TestLoadSyntax < Minitest::Test
     assert_includes by_the_reader[:why], "x.rdf:1:"
     by_the_load = load_xml(set[1024]).record
     assert_equal [:refused, :bound, :max_canonical_bytes], [by_the_load[:outcome], by_the_load[:ground], by_the_load[:bound]]
-    assert_equal "the canonical text of the set, with the change rule the load names, holds more than #{max} bytes and could not be read back",
+    assert_equal "the canonical text of the set, with its change rule, holds more than #{max} bytes and could not be read back",
                  by_the_load[:why]
 
     out = load_xml(set[1023])

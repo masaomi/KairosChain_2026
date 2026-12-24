@@ -47,28 +47,37 @@ module Rbonto
       i ? base_path[0..i] + ref_path : ref_path
     end
 
+    # RFC 3986 section 5.2.4, in one pass over the path: the output is kept as a list of segments, so that a
+    # ".." takes one off without copying what stands before it.
     def remove_dot_segments(path)
-      input = path.dup
-      out = +""
-      until input.empty?
-        if input.start_with?("../") then input = input[3..]
-        elsif input.start_with?("./") then input = input[2..]
-        elsif input.start_with?("/./") then input = input[2..]
-        elsif input == "/." then input = "/"
-        elsif input.start_with?("/../")
-          input = input[3..]
-          out = out[0...(out.rindex("/") || 0)]
-        elsif input == "/.."
-          input = "/"
-          out = out[0...(out.rindex("/") || 0)]
-        elsif input == "." || input == ".." then input = +""
-        else
-          j = input.index("/", 1) || input.length
-          out << input[0...j]
-          input = input[j..]
+      start = 0
+      loop do
+        if path[start, 3] == "../" then start += 3
+        elsif path[start, 2] == "./" then start += 2
+        else break
         end
       end
-      out
+      rest = path[start..]
+      return +"" if rest == "." || rest == ".."
+
+      out = []
+      unless rest.start_with?("/") || rest.empty?
+        first = rest.index("/") || rest.length
+        out << rest[0...first]
+        rest = rest[first..]
+      end
+      segments = rest.split("/", -1).drop(1)
+      segments.each_with_index do |segment, i|
+        last = i == segments.size - 1
+        case segment
+        when "." then out << "/" if last
+        when ".."
+          out.pop
+          out << "/" if last
+        else out << "/#{segment}"
+        end
+      end
+      out.join("")
     end
 
     def recompose(scheme, authority, path, query, fragment)

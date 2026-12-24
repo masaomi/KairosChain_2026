@@ -131,14 +131,17 @@ module Rbonto
       outside = { syntax: recordable(syntax), evolve: recordable(evolve), evolve_by: (evolve.nil? ? nil : :host),
                   base: recordable(base),
                   limits: limits.is_a?(RDFXML::Limits) ? Node.new(head: :Limits, kwargs: limits.to_h) : recordable(limits) }
-      if path && File.size(path) > Reader::MAX_BYTES
-        ground = syntax == :rdfxml ? { ground: :bound, bound: :max_text_bytes } : {}
-        return commit({ act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
-                        outcome: :refused, why: "#{source} exceeds #{Reader::MAX_BYTES} bytes" }.merge(outside, ground),
-                      self)
+      if path
+        # One byte past the bound is the most that is read, whatever the path names: a pipe or a device has no
+        # size to ask for beforehand.
+        cap = syntax == :rdfxml && limits.is_a?(RDFXML::Limits) ? limits.max_text_bytes : Reader::MAX_BYTES
+        text = File.open(path, "rb") { |file| file.read(cap + 1) }.to_s.force_encoding(Encoding::UTF_8)
+        if text.bytesize > cap
+          ground = syntax == :rdfxml ? { ground: :bound, bound: :max_text_bytes } : {}
+          return commit({ act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
+                          outcome: :refused, why: "#{source} exceeds #{cap} bytes" }.merge(outside, ground), self)
+        end
       end
-
-      text = File.read(path, encoding: "UTF-8") if path
       text = text.to_s
       fields = { act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
                  text_digest: Digest::SHA256.hexdigest(text) }.merge(outside)
@@ -264,10 +267,12 @@ module Rbonto
       return [nil, "grant #{grant} is not on the status scale #{@scale.join(', ')}"] if grant && !@scale.include?(grant)
 
       nodes = read_as(syntax, text, source, role, evolve, base, limits)
-      if syntax == :rdfxml && canonical_bytes(nodes) > Reader::MAX_BYTES
-        return [nil, "the canonical text of the set, with the change rule the load names, holds more than " \
+      # Whatever syntax a set arrived in, its canonical text is its persistence form (S2-1): a set whose
+      # canonical text the reader of canonical text would refuse is not accepted.
+      if canonical_bytes(nodes) > Reader::MAX_BYTES
+        return [nil, "the canonical text of the set, with its change rule, holds more than " \
                      "#{Reader::MAX_BYTES} bytes and could not be read back",
-                { ground: :bound, bound: :max_canonical_bytes }]
+                (syntax == :rdfxml ? { ground: :bound, bound: :max_canonical_bytes } : nil)]
       end
       set, why = build(name, role, nodes, source, grant)
       return [nil, why] unless set
@@ -308,8 +313,12 @@ module Rbonto
           raise FormError, "an RDF/XML text cannot carry its change rule; the load names it with evolve:, and none was named"
         end
         raise FormError, "limits: names an RDFXML::Limits, got #{limits.class}" unless limits.nil? || limits.is_a?(RDFXML::Limits)
+        unless base.nil? || (base.is_a?(String) && Rbonto.utf8?(base))
+          raise FormError, "base: names an IRI as a String of UTF-8, got #{base.class}"
+        end
 
-        [named_evolve(evolve)] + RDFXML.read(text, source: source, base: base, limits: limits || RDFXML::DEFAULT_LIMITS)
+        base = base.dup.force_encoding(Encoding::UTF_8) if base
+        ([named_evolve(evolve)] + RDFXML.read(text, source: source, base: base, limits: limits || RDFXML::DEFAULT_LIMITS)).freeze
       else raise FormError, "unknown syntax #{syntax.inspect}; a load reads #{SYNTAXES.join(' or ')}"
       end
     end
@@ -317,7 +326,8 @@ module Rbonto
     # The Evolve node a host names for a set whose syntax cannot carry one: DSL
     # text holding that one node, or the node itself.
     def named_evolve(evolve)
-      nodes = evolve.is_a?(Node) ? [evolve] : Reader.read(evolve.to_s, source: "(evolve named in the load)")
+      # A node is taken by its canonical text too, so what the set holds is what that text reads back to.
+      nodes = Reader.read(evolve.to_s, source: "(evolve named in the load)")
       unless nodes.size == 1 && nodes.first.head == :Evolve
         raise FormError, "evolve: names one Evolve(...) node, got #{nodes.map(&:head).join(', ').then { |s| s.empty? ? 'nothing' : s }}"
       end

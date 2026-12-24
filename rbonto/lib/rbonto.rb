@@ -8,7 +8,7 @@
 # The kernel is the only code: reader, store, engine, change interface.
 # Everything else lives in data/ as nodes.
 module Rbonto
-  VERSION = "0.1.0"
+  VERSION = "0.2.0"
   DATA_DIR = File.expand_path("../data", __dir__).freeze
 
   def self.data_path(name) = File.join(DATA_DIR, name)

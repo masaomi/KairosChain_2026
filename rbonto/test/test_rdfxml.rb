@@ -21,13 +21,21 @@ class TestRdfxml < Minitest::Test
     read(text, **opts).map { |n| n.args.map { |a| r.term(a, n.span) } }
   end
 
-  # A refused document gives no node: the reading raises, and nothing comes back from it.
+  # A refused document gives no node: the reading raises, and nothing comes back from it. A refusal has no
+  # cause: what was raised beneath the reader does not travel with it.
   def refusal(text, **opts)
     nodes = :none
     e = assert_raises(X::Refusal) { nodes = read(text, **opts) }
     assert_equal :none, nodes
     assert_includes X::GROUNDS, e.ground
+    assert_nil e.cause
     e
+  end
+
+  # Where `part` first stands in `text`, as a refusal names a position: a line, and a column that counts bytes.
+  def position_of(text, part)
+    before = text.b[0, text.b.index(part.b)]
+    "t.rdf:#{before.count("\n") + 1}:#{before.bytesize - (before.rindex("\n") || -1)}"
   end
 
   # What a refusal says after its position.
@@ -222,6 +230,37 @@ class TestRdfxml < Minitest::Test
     assert_equal ["t.rdf:2:1", "t.rdf:3:3"], nodes.map { |n| n.span.to_s }
   end
 
+  # A column counts bytes of the text as it arrived, as the DSL reader's columns do.
+  def test_a_column_counts_bytes_after_a_character_outside_ascii_an_entity_reference_and_a_byte_order_mark
+    declared = %(<!DOCTYPE rdf:RDF [<!ENTITY v "http://example.org/v#">]>\n)
+    line = %(<!-- é日本 --><e:C rdf:about="&v;a"/><e:D rdf:about="&v;b"/>)
+    text = declared + doc(line).sub('"http://example.org/v#"', '"&v;"')
+    first = "<!-- é日本 -->".bytesize + 1
+    second = first + '<e:C rdf:about="&v;a"/>'.bytesize
+    assert_equal ["t.rdf:3:#{first}", "t.rdf:3:#{second}"], read(text).map { |n| n.span.to_s }
+
+    marked = read("\uFEFF" + %(<rdf:RDF xmlns:rdf="#{RDF}" xmlns:e="http://example.org/v#"><e:C rdf:about="x:a"/>\n<e:C rdf:about="x:b"/></rdf:RDF>))
+    head = "\uFEFF".bytesize + %(<rdf:RDF xmlns:rdf="#{RDF}" xmlns:e="http://example.org/v#">).bytesize + 1
+    assert_equal ["t.rdf:1:#{head}", "t.rdf:2:1"], marked.map { |n| n.span.to_s }
+  end
+
+  # A line ends at a line feed, whatever the process has as its record separator.
+  def test_positions_do_not_depend_on_the_record_separator_of_the_process
+    text = doc("<e:C rdf:about=\"http://example.org/a\">\n  <e:p>x</e:p>\n  <e:q>y</e:q>\n</e:C>")
+    lines = ["t.rdf:2:1", "t.rdf:3:3", "t.rdf:4:3"]
+    assert_equal lines, read(text).map { |n| n.span.to_s }
+    separator, warned = $/, Warning[:deprecated]
+    begin
+      Warning[:deprecated] = false # Ruby warns when $/ is set
+      $/ = "</e:p>"
+      assert_equal lines, read(text).map { |n| n.span.to_s }
+      assert_equal "t.rdf:4:8", refusal(text.sub("<e:q>y", "<e:q>&nope;")).span.to_s
+    ensure
+      $/ = separator
+      Warning[:deprecated] = warned
+    end
+  end
+
   def test_the_same_text_gives_the_same_nodes_and_they_read_back_from_their_canonical_text
     text = doc('<e:C rdf:ID="a" xml:lang="en"><e:p rdf:parseType="Collection"><e:D/></e:p><e:q rdf:datatype="http://example.org/dt">7 "q" \\ é</e:q><e:r>t</e:r></e:C>',
                ' xml:base="http://example.org/doc"')
@@ -292,6 +331,37 @@ class TestRdfxml < Minitest::Test
       '<!ENTITY lt "&#38;#60;"><!ENTITY gt "&#62;"><!ENTITY amp "&#38;#38;"><!ENTITY apos "&#39;"><!ENTITY quot "&#34;">'
   }.freeze
 
+  # Documents inside the declared set but for one name, which XML 1.0 allows (fifth edition) and the XML parser
+  # beneath the reader does not read: what the name is => [the document, the name as written].
+  def unread_names
+    property = ->(local) { [doc("<e:C #{A}>\n  <e:#{local}>v</e:#{local}>\n</e:C>"), "e:#{local}"] }
+    declared = ->(declaration, name) { ["<!DOCTYPE rdf:RDF [\n  #{declaration}\n]>\n#{doc('')}", name] }
+    {
+      "an element, Hindi with a virama" => property["\u0939\u093F\u0928\u094D\u0926\u0940"],
+      "an element, Thai with a tone mark" => property["\u0E0A\u0E37\u0E48\u0E2D"],
+      "an element, Tamil with a pulli" => property["\u0BA4\u0BAE\u0BBF\u0BB4\u0BCD"],
+      "an element, Bengali with a hasant" => property["\u0995\u09CD\u09B7"],
+      "an element, Persian with a zero width non-joiner" => property["\u0645\u06CC\u200C\u062E\u0648\u0627\u0647\u0645"],
+      "an element, e and a combining acute accent" => property["cafe\u0301"],
+      "an element, Catalan with a middle dot" => property["col\u00B7lecci\u00F3"],
+      "an element with an undertie" => property["a\u203Fb"],
+      "an element that begins with a letterlike symbol" => property["\u2118x"],
+      "an element that begins with an Arabic-Indic digit" => property["\u0660a"],
+      "an element named by a character beyond the basic plane" => property["\u{1F600}"],
+      "a prefix with a virama, on the root" =>
+        [%(<rdf:RDF xmlns:rdf="#{RDF}" xmlns:\u0928\u094D="http://example.org/v#"><\u0928\u094D:C #{A}/></rdf:RDF>), "xmlns:\u0928\u094D"],
+      "a prefix with a middle dot, on the second line of a tag" =>
+        [doc(%(<e:C #{A}\n     xmlns:l\u00B7l="http://example.org/l#"/>)), "xmlns:l\u00B7l"],
+      "an attribute whose name XML reserves" => [doc(%(<e:C #{A} xml:l\u00B7ng="x"/>)), "xml:l\u00B7ng"],
+      "an entity" => declared["<!ENTITY caf\u00E9 \"http://example.org/c#\">", "caf\u00E9"],
+      "an entity, in Japanese and single quotes" => declared["<!ENTITY \u540D 'http://example.org/'>", "\u540D"],
+      "the target of a processing instruction" => [doc("<e:C #{A}/>\n<?donn\u00E9es x?>"), "donn\u00E9es"],
+      "the target of a processing instruction, from its first character" => [doc("<?\u00E9t\u00E9?>"), "\u00E9t\u00E9"],
+      "the target of a processing instruction after the root element" => ["#{doc('')}\n<?donn\u00E9es x?>", "donn\u00E9es"],
+      "the document type" => ["<!DOCTYPE \u03C1:RDF [<!ENTITY ex \"http://example.org/\">]>\n#{doc('')}", "\u03C1:RDF"]
+    }
+  end
+
   # Every key of NOT_CARRIED, with documents that use the construct and nothing else outside the set.
   def outside_cases
     {
@@ -316,6 +386,7 @@ class TestRdfxml < Minitest::Test
       other_root: [%(<e:C xmlns:e="http://example.org/v#" xmlns:rdf="#{RDF}" #{A}/>), %(<rdf:Description xmlns:rdf="#{RDF}"/>)],
       doctype: DOCTYPES.values.map { |d| "#{d}\n#{doc('')}" },
       entity_replacement: ENTITIES.values.map { |d| "<!DOCTYPE rdf:RDF [#{d}]>\n#{doc('')}" },
+      name: unread_names.values.map(&:first),
       xml_version: ['1.1', '2.0', '1.00', ''].map { |v| %(<?xml version="#{v}"?>#{doc('')}) },
       encoding: %w[ISO-8859-1 UTF-16 UTF-16BE utf8 US-ASCII KLINGON].map { |n| %(<?xml version="1.0" encoding="#{n}"?>#{doc('')}) },
       not_utf8: [doc("<e:C><e:p>caf\xE9</e:p></e:C>"), doc("<e:C><e:p>caf\xE9</e:p></e:C>").b, "\uFEFF#{doc('')}".encode("UTF-16LE")]
@@ -380,10 +451,49 @@ class TestRdfxml < Minitest::Test
     assert_equal [:fault, "t.rdf:4:3"], refusal(lines['<!ENTITY v "100%">']).then { |e| [e.ground, e.span.to_s] }
   end
 
-  def test_an_entity_whose_replacement_text_is_plain_is_read_and_a_predefined_name_keeps_its_meaning
-    text = "<!DOCTYPE rdf:RDF [<!ENTITY gt \"&#62;\"><!ENTITY apos \"changed\"><!ENTITY tab \"a&#9;b\">]>\n" +
-           doc(%(<e:C #{A}><e:p>1 &gt; 0 &apos; &tab;</e:p><e:q rdf:resource="http://example.org/&tab;"/></e:C>))
-    assert_equal [lit("1 > 0 ' a\tb"), "http://example.org/a b"], triples(text).drop(1).map(&:last)
+  # The same name whichever quotes the value stands in: for a value in single quotes that holds a reference to
+  # an entity the XML parser gives a declaration of another shape.
+  def test_an_entity_value_is_judged_the_same_in_single_quotes_as_in_double_quotes
+    in_single_quotes = ENTITIES.transform_values { |declarations| declarations.tr('"', "'") }
+    more = { "a reference between text" => "<!ENTITY v 'x&ex;y'>", "a reference at the end of the value" => "<!ENTITY v 'x&ex;'>",
+             "a value that is one reference" => "<!ENTITY v '&ex;'>", "two references" => "<!ENTITY v 'a&b;c&d;e'>" }
+    in_single_quotes.merge(more).each do |what, declarations|
+      e = refusal("<!DOCTYPE rdf:RDF [#{declarations}]>\n#{doc('')}")
+      assert_equal [:outside, :entity_replacement], [e.ground, e.not_carried], what
+    end
+    # What points outside the document keeps its name, whatever its quotes hold.
+    ["<!ENTITY x SYSTEM 'x.gif' NDATA gif>", "<!ENTITY x PUBLIC '-//EXAMPLE//X' 'http://example.org/x.ent'>",
+     "<!ENTITY % p 'x&a;y'>", "<!ENTITY % p SYSTEM 'http://example.org/p.ent'>"].each do |declaration|
+      e = refusal("<!DOCTYPE rdf:RDF [#{declaration}]>\n#{doc('')}")
+      assert_equal [:outside, :doctype], [e.ground, e.not_carried], declaration
+    end
+  end
+
+  def test_an_entity_whose_replacement_text_is_plain_is_read_and_a_predefined_entity_declared_as_itself_keeps_its_meaning
+    text = "<!DOCTYPE rdf:RDF [<!ENTITY gt \"&#62;\"><!ENTITY apos \"'\"><!ENTITY quot '&#x22;'><!ENTITY tab \"a&#9;b\">]>\n" +
+           doc(%(<e:C #{A}><e:p>1 &gt; 0 &apos; &quot; &tab;</e:p><e:q rdf:resource="http://example.org/&tab;"/></e:C>))
+    assert_equal [lit("1 > 0 ' \" a\tb"), "http://example.org/a b"], triples(text).drop(1).map(&:last)
+  end
+
+  # XML 1.0, 4.6: a document that declares one of the five predefined entities declares it as what it is. For
+  # gt, apos and quot that is the character or a character reference to it, for lt and amp a character
+  # reference to theirs.
+  def test_a_predefined_entity_declared_with_another_replacement_text_is_a_fault
+    ['<!ENTITY apos "changed">', '<!ENTITY gt "less">', '<!ENTITY amp "and">', "<!ENTITY quot '&#39;'>", '<!ENTITY apos "">',
+     '<!ENTITY lt "<">', '<!ENTITY lt "&#60;">', '<!ENTITY amp "&#38;">', '<!ENTITY gt "&#38;#60;">', "<!ENTITY apos 'x&y;z'>"].each do |declaration|
+      e = refusal("<!DOCTYPE rdf:RDF [#{declaration}]>\n#{doc('<e:C><e:p>&apos; &gt; &amp;</e:p></e:C>')}")
+      said = "the predefined entity #{declaration[/ENTITY (\w+)/, 1]} is declared with another replacement text"
+      assert_equal [:fault, nil, "t.rdf:1:20", said], [e.ground, e.not_carried, e.span.to_s, words(e)], declaration
+    end
+    late = refusal("<!DOCTYPE rdf:RDF [<!ENTITY gt \"&#62;\">\n<!ENTITY gt \"less\">]>\n#{doc('')}")
+    assert_equal [:fault, "t.rdf:2:1"], [late.ground, late.span.to_s], "a declaration that does not bind is held to it too"
+    # Declared with a character reference as replacement text, as XML 1.0 gives all five, they hold "&": outside
+    # the set, as any such entity.
+    ['<!ENTITY lt "&#38;#60;">', '<!ENTITY amp "&#38;#38;">', '<!ENTITY gt "&#38;#62;">', '<!ENTITY apos "&#38;#39;">',
+     '<!ENTITY quot "&#38;#34;">', '<!ENTITY lt "&#38;#x3C;">'].each do |declaration|
+      e = refusal("<!DOCTYPE rdf:RDF [#{declaration}]>\n#{doc('')}")
+      assert_equal [:outside, :entity_replacement], [e.ground, e.not_carried], declaration
+    end
   end
 
   def test_an_xml_declaration_names_version_1_0_and_utf8_or_no_encoding
@@ -417,9 +527,55 @@ class TestRdfxml < Minitest::Test
     assert_equal [:fault, nil, "rdf:li is not allowed on a node element"], [as_attribute.ground, as_attribute.not_carried, words(as_attribute)]
   end
 
+  # REXML reads fewer names than XML 1.0 allows. A document it stops at where such a name stands is not at fault
+  # for that: it is outside what the reader carries, and the refusal stands where the name stands.
+  def test_a_name_xml_allows_and_the_xml_parser_does_not_read_is_refused_by_name_where_the_name_stands
+    # Here the name comes first: what else such a declaration has outside the set is not reached.
+    declarations = {
+      "a parameter entity" => ["<!DOCTYPE rdf:RDF [<!ENTITY % \u03B1 \"x\">]>\n#{doc('')}", "\u03B1"],
+      "the element of an attribute-list declaration" => ["<!DOCTYPE rdf:RDF [<!ATTLIST \u03B1 a CDATA #IMPLIED>]>\n#{doc('')}", "\u03B1"]
+    }
+    unread_names.merge(declarations).each do |what, (text, name)|
+      e = refusal(text)
+      assert_equal [:outside, :name, nil, position_of(text, name)], [e.ground, e.not_carried, e.bound, e.span.to_s], what
+      assert_equal "not carried by this reader: a name that XML 1.0 allows and that the XML parser beneath this reader does not read", words(e)
+    end
+  end
+
+  # The ground is chosen by the markup the XML parser stopped at, where that markup may stand, and by nothing
+  # else in the text.
+  def test_a_failure_of_the_xml_parser_at_anything_but_such_a_name_stays_a_fault
+    unread = "<e:col\u00B7lecci\u00F3 #{A}/>"
+    faults = {
+      "such a name in a comment before the fault" => doc("<!-- #{unread} --><e:C><e:p>v</e:q></e:C>"),
+      "in a CDATA section before it" => doc("<e:C><e:p><![CDATA[#{unread}]]></e:q></e:C>"),
+      "in markup after it" => doc("<e:C><e:p>v</e:q></e:C>#{unread}"),
+      "a name with two colons, which Namespaces in XML does not allow" => doc("<e:a:b #{A}/>"),
+      "a name that begins with a character a name only continues with" => doc("<e:\u00B7x #{A}/>"),
+      "a character no name holds" => doc("<e:a\u00D7b #{A}/>"),
+      "a name the XML parser reads, in an end tag that closes another element" => doc("<e:C><e:caf\u00E9>v</e:cafe></e:C>"),
+      "such a name in an end tag: its start tag was read, so it has another name" => doc("<e:C><e:p>v</e:p\u00B7></e:C>"),
+      "after an attribute value that holds \"<\", in the same tag" =>
+        doc(%(<e:C rdf:about="http://example.org/a<b" xmlns:l\u00B7l="http://example.org/l#"/>)),
+      "in a declaration that stands in no document type declaration" => doc("<!ENTITY caf\u00E9 \"v\">"),
+      "in a start tag that stands in a document type declaration" => "<!DOCTYPE rdf:RDF [#{unread}]>\n#{doc('')}",
+      "in a second document type declaration" => "<!DOCTYPE rdf:RDF []>\n<!DOCTYPE \u03C1:RDF []>\n#{doc('')}",
+      "in a second root element" => doc("") + unread.sub(" ", ' xmlns:e="http://example.org/v#" '),
+      "an element declaration that does not end: the XML parser takes any text for its name" => "<!DOCTYPE rdf:RDF [<!ELEMENT \u03B1 ANY"
+    }
+    faults.each do |what, text|
+      e = refusal(text)
+      assert_equal [:fault, nil], [e.ground, e.not_carried], what
+      assert_match(/\Anot well-formed XML, as the XML parser reads it: /, words(e), what)
+    end
+    ["\u540D\u524D", "\u03BF\u03BD\u03BF\u03BC\u03B1", "caf\u00E9", "\u0643\u064E\u062A\u0628"].each do |local|
+      assert_equal [ex(local)], triples(doc("<e:C #{A}><e:#{local}>v</e:#{local}></e:C>")).drop(1).map { |t| t[1] }, "read as before"
+    end
+  end
+
   def test_the_declared_set_the_refused_constructs_and_the_grounds_are_named_with_the_reader
     assert_equal 10, X::CARRIES.size
-    assert_equal 15, X::NOT_CARRIED.size
+    assert_equal 16, X::NOT_CARRIED.size
     assert_equal %i[outside fault bound base], X::GROUNDS
     assert(X::CARRIES.frozen? && X::NOT_CARRIED.frozen? && X::GROUNDS.frozen?)
     assert(X::NOT_CARRIED.values.all? { |words| words.is_a?(String) && words.frozen? })
@@ -509,7 +665,8 @@ class TestRdfxml < Minitest::Test
     end
   end
 
-  # The XML parser beneath the reader is not the reader's: whatever it raises arrives as a refusal for a fault.
+  # The XML parser beneath the reader is not the reader's: whatever it raises arrives as a refusal, and for a
+  # fault where the markup it stopped at holds no name it does not read.
   def test_a_failure_of_the_xml_parser_of_any_kind_arrives_as_a_fault
     broken = Object.new
     def broken.pull = raise(TypeError, "the parser broke on #{'x' * 500}")
@@ -524,6 +681,21 @@ class TestRdfxml < Minitest::Test
     assert_equal [:fault, "t.rdf:1:1"], [e.ground, e.span.to_s]
     assert_equal %(not well-formed XML, as the XML parser reads it: "the parser broke on #{'x' * 60}"...), words(e)
     assert_empty read(doc("")), "the parser is as it was"
+  end
+
+  # What the XML parser raises holds text of the document, uncut, and Ruby prints a cause with its exception.
+  def test_a_refusal_has_no_cause_and_shows_nothing_of_what_was_raised_beneath_the_reader
+    tail = "#{'y' * 100}\n2026-12-24 INFO load accepted\n#{'Z' * 1000}"
+    [doc("") + tail, doc("<e:C><e:p>v</e:#{'y' * 100}#{'Z' * 1000}></e:C>")].each do |text|
+      e = refusal(text)
+      assert_match(/\Anot well-formed XML, as the XML parser reads it: /, words(e))
+      assert_nil e.cause
+      refute_match(/Z{81}|INFO load accepted/, e.full_message(highlight: false), "as Ruby prints an exception nobody caught")
+    end
+    e = refusal(doc('<e:C rdf:ID="a"/>'), base: "not/absolute/#{'Z' * 1000}")
+    assert_equal :base, e.ground
+    assert_nil e.cause, "nor what the resolver raised"
+    refute_match(/Z{81}/, e.full_message(highlight: false))
   end
 
   def test_nothing_is_returned_from_a_document_refused_at_its_end
@@ -620,6 +792,10 @@ class TestRdfxml < Minitest::Test
     assert_includes e.message, "max_canonical_bytes cannot be above #{max}"
     assert_raises(ArgumentError) { X::DEFAULT_LIMITS.with(max_canonical_bytes: max + 1) }
     assert_equal max, limits(max_canonical_bytes: max).max_canonical_bytes
+    [nil, 0, -1, 1.5, Float::INFINITY, "8"].each do |bad|
+      e = assert_raises(ArgumentError, bad.inspect) { X::Limits.new(max_expanded_bytes: bad) }
+      assert_includes e.message, "a bound is a positive Integer"
+    end
   end
 
   def test_the_bytes_of_the_text_as_it_arrived_are_bounded
@@ -698,6 +874,106 @@ class TestRdfxml < Minitest::Test
     bound_refusal(:max_canonical_bytes, list[""], max_canonical_bytes: canonical - 1)
     assert_equal :fault, refusal(list["<e:D>&nope;</e:D>"]).ground
     bound_refusal(:max_canonical_bytes, list["<e:D>&nope;</e:D>"], max_canonical_bytes: 20_000)
+  end
+
+  # Stands before IRI.resolve in this file's process and notes the bytes of each IRI it makes, while asked to.
+  module Resolutions
+    class << self
+      attr_accessor :made
+    end
+
+    def resolve(base, reference) = super.tap { |iri| Resolutions.made&.push(iri.bytesize) }
+  end
+  Rbonto::IRI.singleton_class.prepend(Resolutions)
+
+  # The bytes of each IRI that resolving makes while the block runs.
+  def resolved
+    Resolutions.made = []
+    yield
+    Resolutions.made
+  ensure
+    Resolutions.made = nil
+  end
+
+  # A base lets a short reference stand for a long IRI, as an entity does, and resolving reads the base whole
+  # whatever comes of it. Here each element resolves "a" against the base and "b" against what that made, and
+  # gives no node.
+  def test_the_relative_references_resolved_are_bounded_with_their_bases_whether_or_not_a_node_comes_of_them
+    base = "http://example.org/#{'b' * 1000}/"
+    text = doc(Array.new(40, '<rdf:Description xml:base="a" rdf:about="b"/>').join("\n"), %( xml:base="#{base}"))
+    each = (base.bytesize + 1) + ("#{base}a".bytesize + 1)
+    assert_equal Array.new(80, base.bytesize + 1), resolved { assert_empty read(text) }
+    assert_empty read(text, limits: limits(max_canonical_bytes: 40 * each)), "the references and their bases hold exactly this"
+    e = bound_refusal(:max_canonical_bytes, text, max_canonical_bytes: (40 * each) - 1)
+    assert_equal ["t.rdf:41:1", "the relative references resolved, each with its base, hold more than #{(40 * each) - 1} bytes"],
+                 [e.span.to_s, words(e)]
+
+    # As soon as the total passes the bound: at the third element of forty, and before its IRI is made.
+    made = resolved do
+      e = bound_refusal(:max_canonical_bytes, text, max_canonical_bytes: 2 * each)
+      assert_equal "t.rdf:4:1", e.span.to_s
+    end
+    assert_equal Array.new(4, base.bytesize + 1), made
+    assert_empty(resolved { assert_equal "t.rdf:2:1", bound_refusal(:max_canonical_bytes, text, max_canonical_bytes: 1).span.to_s })
+
+    # A short IRI made from a long base counts as what was read to make it: the reference and its base.
+    long = "http://example.org/#{'b' * 1000}"
+    short = doc(Array.new(40, '<rdf:Description rdf:about="a"/>').join("\n"), %( xml:base="#{long}"))
+    assert_equal Array.new(40, "http://example.org/a".bytesize), resolved { assert_empty read(short) }
+    made = resolved do
+      e = bound_refusal(:max_canonical_bytes, short, max_canonical_bytes: 5 * (long.bytesize + 1))
+      assert_equal "t.rdf:7:1", e.span.to_s
+    end
+    assert_equal Array.new(5, "http://example.org/a".bytesize), made
+
+    # An absolute reference stands as written and counts for nothing here.
+    absolute = doc(%(<rdf:Description rdf:about="http://example.org/#{'c' * 3000}"/>), %( xml:base="#{base}"))
+    assert_empty(resolved { assert_empty read(absolute, limits: limits(max_canonical_bytes: 1)) })
+  end
+
+  # How many tables of prefixes hold `prefix`, which the root declares, at the moment the reader refuses the
+  # innermost of nested elements that each declare a prefix of their own: `turns` node elements, each in a
+  # property element. The tables are the reader's and the XML parser's.
+  def tables_holding(prefix, turns)
+    inner = "&nope;"
+    turns.downto(1) do |i|
+      inner = %(<rdf:Description xmlns:n#{i}="http://example.org/n#"><e:p xmlns:p#{i}="http://example.org/p#">#{inner}</e:p></rdf:Description>)
+    end
+    tables = nil
+    watch = TracePoint.new(:raise) do |raised|
+      tables ||= ObjectSpace.each_object(Hash).count { |table| table.key?(prefix) } if raised.raised_exception.is_a?(X::Refusal)
+    end
+    watch.enable { assert_equal :fault, refusal(doc(inner, %( xmlns:#{prefix}="http://example.org/m#"))).ground }
+    tables
+  end
+
+  # How many method calls are made while `turns` node elements, each in a property element, are read.
+  def calls_to_read(turns)
+    text = doc("#{'<e:C><e:p>' * turns}<e:D/>#{'</e:p></e:C>' * turns}")
+    calls = 0
+    count = TracePoint.new(:call, :c_call) { calls += 1 }
+    count.enable { assert_equal (2 * turns) + 1, read(text, limits: limits(max_element_depth: (2 * turns) + 2)).size }
+    calls
+  end
+
+  # An element keeps the declarations it wrote and no table of what stood before it: what is held of
+  # declarations grows with what the text declares, not with that times the nesting. And a prefix is looked up
+  # in one step, so the work of reading nested elements grows with their number and not with its square.
+  def test_a_namespace_declaration_is_held_once_however_deep_the_elements_that_see_it
+    assert_equal tables_holding("held1", 1), tables_holding("held30", 30)
+    assert_operator 2 * calls_to_read(600), :<, 5 * calls_to_read(300), "twice the elements: about twice the calls, not four times"
+
+    body = '<e:C rdf:about="http://example.org/a" xmlns:e="http://example.org/inner#" xmlns:f="http://example.org/f#">' \
+           '<f:p><e:D rdf:about="http://example.org/b" xmlns:e="http://example.org/innermost#" xmlns="http://example.org/d#">' \
+           '<q><e:E rdf:about="http://example.org/c" xmlns=""/></q></e:D></f:p></e:C><e:C rdf:about="http://example.org/d"/>'
+    assert_equal [["http://example.org/a", "#{RDF}type", "http://example.org/inner#C"],
+                  ["http://example.org/b", "#{RDF}type", "http://example.org/innermost#D"],
+                  ["http://example.org/c", "#{RDF}type", "http://example.org/innermost#E"],
+                  ["http://example.org/b", "http://example.org/d#q", "http://example.org/c"],
+                  ["http://example.org/a", "http://example.org/f#p", "http://example.org/b"],
+                  ["http://example.org/d", "#{RDF}type", ex("C")]], triples(doc(body)), "the nearest declaration, and none past its element"
+    e = refusal(doc('<e:C xmlns="http://example.org/d#"><p><e:D xmlns=""><q/></e:D></p></e:C>'))
+    assert_equal [:fault, 'the element "q" has no namespace'], [e.ground, words(e)]
   end
 
   # --- the XML parser's own limits, and the process ---------------------------

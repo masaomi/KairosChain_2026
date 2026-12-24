@@ -22,7 +22,9 @@ module Rbonto
   # and character data as written. Namespaces, references, xml:base and xml:lang are resolved here, and so is
   # what REXML lets pass: a second root element, a stray ampersand, a character XML does not allow. Entity
   # references are replaced and counted here, so REXML's own limits on expansion, which are settings of the
-  # process, neither decide what is read nor are changed.
+  # process, neither decide what is read nor are changed. REXML reads fewer names than XML 1.0 allows: a
+  # document it stops at, in markup that holds such a name, is refused by name as outside what this reader
+  # carries.
   module RDFXML
     RDF = NS::RDF
     XML = "http://www.w3.org/XML/1998/namespace"
@@ -56,6 +58,7 @@ module Rbonto
       doctype: "a document type declaration that names an external subset or holds anything but declarations of " \
                "internal general entities",
       entity_replacement: "an entity whose replacement text holds \"<\" or \"&\"",
+      name: "a name that XML 1.0 allows and that the XML parser beneath this reader does not read",
       xml_version: "an XML declaration naming a version other than 1.0",
       encoding: "an XML declaration naming an encoding other than UTF-8",
       not_utf8: "bytes that are not UTF-8"
@@ -67,11 +70,13 @@ module Rbonto
     #   :outside  the first construct outside the declared set that the reader met; `not_carried` is its key in
     #             NOT_CARRIED
     #   :fault    the document is at fault: it is not well-formed XML, or not RDF/XML as the Recommendation
-    #             defines it. A failure of the XML parser, of any kind, arrives as this
+    #             defines it. A failure of the XML parser, of any kind, arrives as this, but for the one that
+    #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read
     #   :bound    a bound was met; `bound` names it, a member of Limits
     #   :base     a relative reference or an rdf:ID with no base in scope
     # The message is in the reader's own fixed words. What it quotes, of the document or of what the XML parser
-    # said, stands in quotes and is cut to QUOTE_LENGTH characters.
+    # said, stands in quotes and is cut to QUOTE_LENGTH characters. A refusal has no cause: what the XML parser
+    # raised, which holds the text of the document, does not travel with it.
     class Refusal < ReadError
       attr_reader :ground, :not_carried, :bound
 
@@ -89,10 +94,15 @@ module Rbonto
     #   max_element_depth    how deep its elements nest
     #   max_canonical_bytes  the bytes of the canonical text of the nodes the reader gives, one node to a line,
     #                        counted as each node is made. Never above Reader::MAX_BYTES, which is what the reader
-    #                        of canonical text accepts: what was read can be read back
+    #                        of canonical text accepts: what was read can be read back. The relative references
+    #                        resolved, each with its base, are held to it too, in a count of their own, whether
+    #                        or not a node comes of them
     Limits = Data.define(:max_text_bytes, :max_expanded_bytes, :max_element_depth, :max_canonical_bytes) do
       def initialize(max_text_bytes: Reader::MAX_BYTES, max_expanded_bytes: Reader::MAX_BYTES,
                      max_element_depth: Reader::MAX_DEPTH, max_canonical_bytes: Reader::MAX_BYTES)
+        [max_text_bytes, max_expanded_bytes, max_element_depth, max_canonical_bytes].each do |n|
+          raise ArgumentError, "a bound is a positive Integer, got #{n.inspect}" unless n.is_a?(Integer) && n.positive?
+        end
         if max_canonical_bytes > Reader::MAX_BYTES
           raise ArgumentError, "max_canonical_bytes cannot be above #{Reader::MAX_BYTES}, the bytes the reader of " \
                                "canonical text accepts"
@@ -108,10 +118,31 @@ module Rbonto
     OLD_TERMS = %w[aboutEach aboutEachPrefix bagID].freeze
     PREDEFINED = { "lt" => "<", "gt" => ">", "amp" => "&", "quot" => '"', "apos" => "'" }.freeze
     NCNAME = Datatypes::PATTERNS.fetch(:ncname)
+    # A name as XML 1.0 has it (fifth edition, productions 4 to 5), and the names REXML's tokenizer reads
+    # (parsers/baseparser.rb): the name of an element or an attribute by Unicode's letters and digits with "_",
+    # "-" and ".", every other name in ASCII. Either is fewer than XML allows.
+    NAME = Datatypes::PATTERNS.fetch(:name)
+    NAME_CHARACTERS = /\G[#{Datatypes::NAME_CHAR}]+/
+    PARSER_QNAME = /\A#{REXML::Parsers::BaseParser::QNAME_STR}\z/
+    PARSER_NAME = /\A#{REXML::Parsers::BaseParser::NAME}\z/
+    # Markup that begins with a name the tokenizer may be the first to meet, up to that name, by where in the
+    # document the tokenizer is. Before the document type declaration and the root element: a start tag, a
+    # processing instruction and that declaration. In its internal subset: the declarations whose name the
+    # tokenizer reads by its pattern. After it, and inside the root element: a start tag and a processing
+    # instruction. After the root element: a processing instruction. Never an end tag, whose name is that of
+    # a start tag before it, nor an element declaration, where the tokenizer takes any text as the name.
+    BEFORE_NAME = {
+      prolog: /\G<(?:\?|!DOCTYPE[ \t\n]+)?/,
+      subset: /\G<!(?:ATTLIST|ENTITY(?:[ \t\n]+%)?)[ \t\n]+/,
+      content: /\G<\??/,
+      epilog: /\G<\?/
+    }.freeze
+    NO_DECLARATIONS = {}.freeze
     LANGUAGE = /\A[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*\z/
     NOT_XML_CHAR = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/
     WHITE_SPACE = /\A[\u0020\u0009\u000D\u000A]*\z/
     CHARACTER_REFERENCE = /&#(?:([0-9]+)|x([0-9A-Fa-f]+));/
+    ONE_CHARACTER_REFERENCE = /\A#{CHARACTER_REFERENCE}\z/
     REFERENCE = /&(?:#([0-9]+)|#x([0-9A-Fa-f]+)|([^;&\s<#]+));|&/
     # A name XML reserves: its prefix begins with "xml", or it has no prefix and begins with it, in any case
     # (the Recommendation, section 6 and 6.1.2). Either way the name as written begins with it.
@@ -123,6 +154,7 @@ module Rbonto
 
     # One reading of one document.
     class Run
+      # An open element. ns: the namespace declarations it wrote itself, prefix => namespace name.
       Frame = Struct.new(:kind, :iri, :subject, :base, :lang, :ns, :span, :text, :child, :items, :attrs, :held)
 
       def initialize(text, source, base, limits)
@@ -139,6 +171,8 @@ module Rbonto
         @grown = 0
         @canonical = 0
         @held = 0
+        @resolved = 0
+        @declared = {}
       end
 
       # REXML's Source drops what it has parsed once that passes 100,000 bytes, and its position starts again
@@ -163,9 +197,10 @@ module Rbonto
         parser = tokenizer
         stack = []
         seen_root = false
+        doctype = nil # nil before a document type declaration, true inside it, false after it
         offset = 0
         loop do
-          event = pull(parser, offset)
+          event = pull(parser, offset, place(doctype, seen_root, stack))
           span = case event[0]
                  when :start_element then element_span(event[1], offset, parser.position)
                  when :text then span_at(offset)
@@ -176,10 +211,13 @@ module Rbonto
           case event[0]
           when :end_document then break
           when :xmldecl then xml_declaration(event, span)
-          when :start_doctype then refuse(:doctype, span) if event[2] || event[3] || event[4]
+          when :start_doctype
+            refuse(:doctype, span) if event[2] || event[3] || event[4]
+            doctype = true
           when :entitydecl then entity_declaration(event, span)
           when :elementdecl, :attlistdecl, :notationdecl, :externalentity then refuse(:doctype, span)
-          when :end_doctype, :comment, :processing_instruction then nil
+          when :end_doctype then doctype = false
+          when :comment, :processing_instruction then nil
           when :start_element
             if stack.empty?
               fault("content after the root element", span) if seen_root
@@ -213,12 +251,15 @@ module Rbonto
         text = @text.dup.force_encoding(Encoding::UTF_8)
         refuse(:not_utf8, start) unless text.valid_encoding?
 
-        # XML 1.0 §2.11: a line end is read as one line feed. Positions are positions in the text so read.
+        # XML 1.0 §2.11: a line end is read as one line feed. Positions are positions in the text so read: a line
+        # and a column that counts bytes, as the DSL reader's does. A byte order mark is passed over and still
+        # counts in the columns of the first line. A line ends at a line feed, whatever the process has in $/.
+        @mark = text.start_with?("\uFEFF") ? "\uFEFF".bytesize : 0
         @text = text.gsub(/\r\n?/, "\n").delete_prefix("\uFEFF")
         @delta = arrived - @text.bytesize
         @line_starts = [0]
         offset = 0
-        @text.each_line do |line|
+        @text.each_line("\n") do |line|
           offset += line.bytesize
           @line_starts << offset if line.end_with?("\n")
         end
@@ -228,7 +269,7 @@ module Rbonto
 
       def span_at(byte_offset)
         line = @line_starts.bsearch_index { |s| s > byte_offset } || @line_starts.size
-        Span.new(source: @source, line: line, column: byte_offset - @line_starts[line - 1] + 1)
+        Span.new(source: @source, line: line, column: byte_offset - @line_starts[line - 1] + 1 + (line == 1 ? @mark : 0))
       end
 
       # Where a declaration, a tag or what the tokenizer stopped at begins: the tokenizer passes over the white
@@ -249,30 +290,88 @@ module Rbonto
       def tokenizer
         REXML::Parsers::BaseParser.new(WholeSource.new(@text))
       rescue StandardError => e
-        parser_failure(e, 0)
+        parser_failure(e, 0, :prolog)
       end
 
-      def pull(parser, offset)
+      def pull(parser, offset, place)
         parser.pull
       rescue StandardError => e
-        parser_failure(e, offset)
+        parser_failure(e, offset, place)
       end
 
-      # A failure of the XML parser, of any kind, is a refusal for a fault of the document. What the parser says
+      # Where in the document the tokenizer is, as BEFORE_NAME names it.
+      def place(doctype, seen_root, stack)
+        if doctype then :subset
+        elsif !seen_root then doctype.nil? ? :prolog : :content
+        else stack.empty? ? :epilog : :content
+        end
+      end
+
+      # A failure of the XML parser is a refusal. Where the markup it stopped at holds a name that XML allows
+      # and the parser does not read, the document is outside what this reader carries and is refused by name,
+      # where that name stands. A failure of any other kind is a fault of the document. What the parser says
       # may hold text of the document, so it is shown as a quotation. The sentence is taken as Exception keeps
       # it: REXML's own to_s adds the text that follows and, to name a line, splits the whole text.
-      def parser_failure(error, offset)
+      def parser_failure(error, offset, place)
+        at = unread_name(offset, place)
+        refuse(:name, span_at(at)) if at
         said = Exception.instance_method(:to_s).bind_call(error)
         fault("not well-formed XML, as the XML parser reads it: #{quote(said)}", token_span(offset))
       end
 
-      def refuse(key, span)
-        raise Refusal.new("not carried by this reader: #{NOT_CARRIED.fetch(key)}", span, ground: :outside, not_carried: key)
+      # Where the first name the tokenizer does not read stands in the markup it stopped at, as a byte offset;
+      # nil when that markup holds none, or is none that may begin at this place. The markup is followed as the
+      # tokenizer follows it: the name of the start tag, of the processing instruction or of the declaration,
+      # then, in a start tag, the name of each attribute, past its value.
+      def unread_name(offset, place)
+        at = @text.byteindex(/[^ \t\n]/, offset) or return
+        @text.byteindex(BEFORE_NAME.fetch(place), at) or return
+        opened = Regexp.last_match[0]
+        at += opened.bytesize
+        attribute = false
+        loop do
+          @text.byteindex(NAME_CHARACTERS, at) or return
+          name = Regexp.last_match[0]
+          return at if unread?(name, opened == "<")
+          # Only a start tag holds more names, and only past a name that was read.
+          return unless opened == "<" && name.match?(PARSER_QNAME)
+
+          at += name.bytesize
+          if attribute
+            @text.byteindex(/\G[ \t\n]*=[ \t\n]*(["'])/, at) or return
+            from = at + Regexp.last_match[0].bytesize
+            at = @text.byteindex(Regexp.last_match[1], from) or return
+            # A "<" in a value is a fault that comes before any name after it, and the tokenizer lets it pass.
+            return if @text.byteslice(from...at).include?("<")
+
+            at += 1
+          end
+          attribute = true
+          at = @text.byteindex(/[^ \t\n]/, at) or return
+        end
       end
 
-      def fault(message, span) = raise(Refusal.new(message, span, ground: :fault))
-      def bound(name, message, span) = raise(Refusal.new(message, span, ground: :bound, bound: name))
-      def no_base(message, span) = raise(Refusal.new(message, span, ground: :base))
+      # A name the tokenizer does not read: XML allows it where it stands, and the tokenizer's pattern for that
+      # place does not take it whole. In a start tag XML allows the name of the element or of an attribute as
+      # Namespaces in XML 1.0 has it (productions 7 to 11): one colon at most, with a name on each side of it.
+      def unread?(name, tag)
+        if tag
+          parts = name.split(":", -1)
+          parts.size <= 2 && parts.all? { |part| part.match?(NCNAME) } && !name.match?(PARSER_QNAME)
+        else
+          name.match?(NAME) && !name.match?(PARSER_NAME)
+        end
+      end
+
+      # A refusal is raised without a cause, also where an error of the XML parser is being handled.
+      def refuse(key, span)
+        raise Refusal.new("not carried by this reader: #{NOT_CARRIED.fetch(key)}", span, ground: :outside, not_carried: key),
+              cause: nil
+      end
+
+      def fault(message, span) = raise(Refusal.new(message, span, ground: :fault), cause: nil)
+      def bound(name, message, span) = raise(Refusal.new(message, span, ground: :bound, bound: name), cause: nil)
+      def no_base(message, span) = raise(Refusal.new(message, span, ground: :base), cause: nil)
 
       # What a message shows of the document: its first QUOTE_LENGTH characters, in quotes, escaped as
       # String#dump escapes, which does not depend on the locale of the process.
@@ -325,16 +424,28 @@ module Rbonto
         refuse(:encoding, span) unless event[2].nil? || event[2].casecmp?("UTF-8")
       end
 
-      # [:entitydecl, name, value] declares an internal general entity. Every other shape (SYSTEM, PUBLIC,
-      # NDATA, a parameter entity) points outside the document or changes how the declarations are read.
+      # [:entitydecl, name, value] declares an internal general entity. So does that with two members more,
+      # which the tokenizer gives for a value in single quotes that holds a reference to an entity: they are
+      # what its pattern kept of the value. Every other shape (SYSTEM, PUBLIC, NDATA, a parameter entity) points
+      # outside the document or changes how the declarations are read.
       # XML 1.0 §4.5: the replacement text is the value with its character references already replaced. One
       # that holds "<" or "&" would bring markup or another reference, and is outside the declared set: so
       # replacing a reference never yields an element or a further reference.
+      # §4.6: a document may declare the five predefined entities, each as what it is. For gt, apos and quot
+      # the replacement text is the character itself or a character reference to it, for lt and amp a
+      # character reference to theirs. A declaration that gives one of the five another replacement text is a
+      # fault of the document.
       def entity_declaration(event, span)
-        refuse(:doctype, span) unless event.size == 3 && event[1].is_a?(String) && event[2].is_a?(String)
-
         name, value = event[1], event[2]
+        internal = name.is_a?(String) && value.is_a?(String) && (event.size == 3 || (event.size == 5 && value.include?("&")))
+        refuse(:doctype, span) unless internal
+
         replacement = value.gsub(CHARACTER_REFERENCE) { character(Regexp.last_match(1), Regexp.last_match(2), span) }
+        if (char = PREDEFINED[name])
+          reference = replacement.match(ONE_CHARACTER_REFERENCE)
+          same = reference ? character(reference[1], reference[2], span) == char : (replacement == char && !char.match?(/[<&]/))
+          fault("the predefined entity #{name} is declared with another replacement text", span) unless same
+        end
         refuse(:entity_replacement, span) if replacement.match?(/[<&]/)
         @entities[name] = replacement unless @entities.key?(name) # §4.2: the first declaration binds
       end
@@ -372,8 +483,9 @@ module Rbonto
       def start_element(qname, raw_attrs, parent, span)
         refuse(:reserved_element, span) if qname.match?(RESERVED_NAME)
         attrs = raw_attrs.transform_values { |v| expand(v, span, attribute: true) }
-        ns = namespaces(parent ? parent.ns : { "xml" => XML }, attrs, span)
-        iri = element_iri(qname, ns, span)
+        ns = declarations(attrs, span)
+        ns.each { |prefix, uri| (@declared[prefix] ||= []) << uri }
+        iri = element_iri(qname, span)
         base = parent ? parent.base : @base
         lang = parent&.lang
         named = {}
@@ -390,7 +502,7 @@ module Rbonto
           if prefix.nil?
             named[[nil, local]] = value
           else
-            uri = ns[prefix] or fault("the prefix #{quote(prefix)} is not declared", span)
+            uri = namespace(prefix) or fault("the prefix #{quote(prefix)} is not declared", span)
             fault("the attribute #{quote("#{uri}#{local}")} is written twice", span) if named.key?([uri, local])
             named[[uri, local]] = value
           end
@@ -403,8 +515,9 @@ module Rbonto
         frame
       end
 
-      def namespaces(inherited, attrs, span)
-        ns = inherited
+      # The namespace declarations an element writes: prefix => namespace name, "" for the default namespace.
+      def declarations(attrs, span)
+        ns = nil
         attrs.each do |name, value|
           prefix = if name == "xmlns" then ""
                    elsif name.start_with?("xmlns:") then name.delete_prefix("xmlns:")
@@ -415,14 +528,29 @@ module Rbonto
           if value.start_with?(RDF) && value != RDF
             fault("a namespace name that extends the RDF namespace: #{quote(value)}", span)
           end
-          ns = ns.merge(prefix => value)
+          (ns ||= {})[prefix] = value
         end
-        ns
+        ns || NO_DECLARATIONS
       end
 
-      def element_iri(qname, ns, span)
+      # The namespace name a prefix stands for where the reader is: its nearest declaration among the open
+      # elements. An element keeps the declarations it wrote and no more, and @declared has, for a prefix, the
+      # namespace names the open elements gave it, the innermost last. So what is held of declarations grows
+      # with what the text declares and not with the nesting, and a lookup is one step however deep it is made.
+      def namespace(prefix) = @declared[prefix]&.last
+
+      # The declarations of an element hold until its end tag.
+      def undeclare(frame)
+        frame.ns.each_key do |prefix|
+          names = @declared[prefix]
+          names.pop
+          @declared.delete(prefix) if names.empty?
+        end
+      end
+
+      def element_iri(qname, span)
         prefix, local = qname.include?(":") ? qname.split(":", 2) : ["", qname]
-        uri = ns[prefix]
+        uri = namespace(prefix)
         fault("the prefix #{quote(prefix)} is not declared", span) if uri.nil? && !prefix.empty?
         fault("the element #{quote(qname)} has no namespace", span) if uri.nil? || uri.empty?
         "#{uri}#{local}"
@@ -537,6 +665,7 @@ module Rbonto
         when :property then end_property(frame, parent)
         when :collection then end_collection(frame, parent)
         end
+        undeclare(frame)
       end
 
       # 7.2.15, 7.2.16, 7.2.21.
@@ -626,14 +755,24 @@ module Rbonto
         iri
       end
 
-      # A reference against the base in scope. An absolute reference stands as written. A relative one, and an
-      # rdf:ID, needs a base, and with none in scope the document is refused: the reader invents no base.
+      # A reference against the base in scope. An absolute reference stands as written, and costs nothing here.
+      # A relative one, and an rdf:ID, needs a base, and with none in scope the document is refused: the reader
+      # invents no base. Resolving reads the base whole, whatever the reference is, and makes an IRI no longer
+      # than the two and a slash: a base lets a short reference stand for a long IRI, as an entity does. So the
+      # bytes of every relative reference resolved and of its base count in a total of their own, before the
+      # IRI is made, and that total is held to the bound on what the reader gives, whether or not a node comes
+      # of the IRI.
       def resolve(base, reference, span, what, written = reference)
         return reference if IRI.absolute?(reference)
 
         if base.nil?
           no_base("#{what}=#{quote(written)} needs a base and none is in scope: the document names none and the " \
                   "load names none", span)
+        end
+        @resolved += base.bytesize + reference.bytesize
+        if @resolved > @limits.max_canonical_bytes
+          bound(:max_canonical_bytes, "the relative references resolved, each with its base, hold more than " \
+                                      "#{@limits.max_canonical_bytes} bytes", span)
         end
         IRI.resolve(base, reference)
       rescue ArgumentError
