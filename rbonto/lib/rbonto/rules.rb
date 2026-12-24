@@ -19,6 +19,10 @@ module Rbonto
   # per instance: W3C's "for each 1 ≤ i ≤ n" / "for each 1 ≤ i < j ≤ n").
   IVar = Data.define(:stem, :index) do
     def to_s = "#{stem}_#{index}"
+
+    # The variable an instance of the rule has in its place at one position of
+    # the list (Rules::INSTANCE_VAR is the form of its name).
+    def at(position) = Var.new(name: :"#{stem}__#{position}")
   end
 
   # Turns DSL values into terms against a prefix table.
@@ -119,6 +123,7 @@ module Rbonto
     BUILTINS = %i[in_value_space not_in_value_space same_value different_value literal supported_datatype].freeze
     DOMAINS = %i[graph_literals rl_datatypes rl_builtin_annotation_properties].freeze
     INDEXED = /\A([a-z][a-z0-9]*)_(k1|k|i|j|1|n1)\z/
+    INSTANCE_VAR = /\A([a-z][a-z0-9]*)__[1-9][0-9]*\z/
 
     def compile(node, resolver, set:)
       raise FormError.new("Rule(\"id\", If(...), Then(...)) expected", node.span) unless node.head == :Rule
@@ -260,15 +265,36 @@ module Rbonto
     # by a triple pattern, a list, or a generator. For a list rule this must
     # hold in every instance, whatever the length n of the list: an index on
     # the member stem stays within the members, and an indexed variable of
-    # another stem is bound at every index it is used at.
+    # another stem is bound at every index it is used at. The atoms before
+    # List(...) are matched on their own, to find the list: a built-in among
+    # them reads only what a triple pattern among them binds. And no variable
+    # an instance keeps has the name the instance gives an indexed one.
     def check_safety(rule)
-      bound = vars_in((rule.pre + rule.body).select { |a| a[0] == :t })
+      early = vars_in(rule.pre.select { |a| a[0] == :t })
+      unfound = vars_in(rule.pre.select { |a| a[0] == :holds }).uniq - early
+      unless unfound.empty?
+        raise FormError.new("rule #{rule.id}: #{unfound.map(&:to_s).join(', ')} is read by a built-in before List(...) " \
+                            "and bound by no atom before it", rule.node.span)
+      end
+
+      bound = early + vars_in(rule.body.select { |a| a[0] == :t })
       bound += rule.generate.select { |g| g[0] == :each }.map { |g| g[1] }
       member = rule.list && rule.list[2]
       past = vars_in(rule.body + rule.head).grep(IVar).select { |v| v.stem == member && %i[k1 n1].include?(v.index) }
       unless past.empty?
         raise FormError.new("rule #{rule.id}: #{past.uniq.map(&:to_s).join(', ')} reads past the last member of the list",
                             rule.node.span)
+      end
+
+      # A variable bound before the list is a term in every instance; any other
+      # stays a variable there, beside those the instance makes (IVar#at).
+      stems = vars_in(rule.body + rule.head).grep(IVar).map(&:stem) - [member]
+      taken = (vars_in(rule.body + rule.head).grep(Var).uniq - early).select do |v|
+        stem = v.name[INSTANCE_VAR, 1] and stems.include?(stem.to_sym)
+      end
+      unless taken.empty?
+        raise FormError.new("rule #{rule.id}: #{taken.map(&:to_s).join(', ')} is a name the instances of the rule give " \
+                            "its indexed variables", rule.node.span)
       end
 
       ok = lambda do |v|

@@ -29,16 +29,20 @@ module Rbonto
   class Engine
     include Matcher
 
-    # Held: facts, conflicts, rule instances, and for each list the cells of a
-    # reading and the readings of a head. Done: rounds, and steps of work. One
-    # step of work is one fact tried against a premise, one premise or
-    # conclusion handled for a rule or one of its instances, one list cell
-    # read, or one combination tried by an axiom schema; the time between two
-    # steps does not grow with the input.
+    # Held: facts, conflicts, rule instances, the premises that instances and
+    # conflicts hold, and for each list the cells of a reading and the readings
+    # of a head. An instance of a list rule holds an atom for every member of
+    # its list, and a conflict holds every premise it rests on, so the two are
+    # counted in premises as well as by item: each atom of an instance built
+    # and each premise of a conflict recorded is one. Done: rounds, and steps
+    # of work. One step of work is one fact tried against a premise, one
+    # premise or conclusion handled for a rule or one of its instances, one
+    # list cell read, or one combination tried by an axiom schema; the time
+    # between two steps does not grow with the input.
     Budget = Data.define(:max_facts, :max_iterations, :max_list_length, :max_list_readings, :max_conflicts,
-                         :max_instances, :max_work) do
+                         :max_instances, :max_work, :max_premises) do
       def initialize(max_facts:, max_iterations:, max_list_length:, max_list_readings:, max_conflicts: 100_000,
-                     max_instances: 100_000, max_work: 1_000_000_000)
+                     max_instances: 100_000, max_work: 1_000_000_000, max_premises: 1_000_000)
         super
       end
     end
@@ -76,6 +80,12 @@ module Rbonto
                else :one
                end]
       end
+      # The atoms of one instance of a list rule: how many of the rule's atoms
+      # are written once per member, and how many once.
+      @atoms = rules.select { |r| r.kind == :list }.to_h do |r|
+        per_member = (r.body + r.head).count { |a| per_member?(a) }
+        [r.id, [per_member, r.body.size + r.head.size - per_member]]
+      end
     end
 
     # facts: [[triple, rank, origin], ...] in declaration order.
@@ -90,6 +100,7 @@ module Rbonto
       @generator_seen = Hash.new { |h, k| h[k] = {} }
       @fired = Hash.new(0)
       @work = 0
+      @held = 0
       iteration = 0
       stopped = catch(:rbonto_budget) do
         facts.each { |t, rank, origin| add(t, rank, origin) }
@@ -117,13 +128,15 @@ module Rbonto
                  diagnostics: @diagnostics.transform_values(&:keys).to_h.freeze, iterations: iteration,
                  fired: @fired.to_h.freeze,
                  spent: { facts: @graph.size, conflicts: @conflicts.size, instances: @instances.size,
-                          rounds: iteration, work: @work }.freeze)
+                          premises: @held, rounds: iteration, work: @work }.freeze)
     end
 
     private
 
-    # One or more steps of work. The count is checked at every step, so no rule
-    # overshoots it.
+    # One or more steps of work. The count is checked once for each charge, not
+    # at each step of it: the closure stops at the charge that passes the
+    # count, so the work it reports is over the count by at most that one
+    # charge.
     def charge(steps = 1)
       @work += steps
       throw :rbonto_budget, "stopped after #{@budget.max_work} steps of work" if @work > @budget.max_work
@@ -190,7 +203,12 @@ module Rbonto
     def fire(rule, head, binding, premises, via)
       @fired[rule.id] += 1
       charge(1 + premises.size)
-      premises = premises.uniq.freeze
+      # The premises once each, in the order they were found, and as a table:
+      # an instance of a list rule has a premise for every member of its list,
+      # so a conclusion is looked up among them, not searched for.
+      among = {}
+      premises.each { |t| among[t] = true }
+      premises = among.keys.freeze
       rank = [premises.map { |t| @graph.rank(t) }.max || 0, @rule_rank].max
       if rule.inconsistent
         record_conflict(rule, premises, rank, via)
@@ -198,7 +216,7 @@ module Rbonto
       end
       head.each do |tpl|
         triple = tpl.drop(1).map { |x| x.is_a?(Var) ? binding.fetch(x) : x }
-        next if premises.include?(triple) # concluding a premise adds nothing
+        next if among.key?(triple) # concluding a premise adds nothing
 
         add(triple, rank, Graph::Origin.derived(rule: rule.id, premises: premises, via: via))
       end
@@ -212,8 +230,16 @@ module Rbonto
       status
     end
 
+    # A conflict is known by its rule, its instance and its premises, in
+    # whatever order they were found. The premises enter its key as a digest of
+    # their keys, each with its length before it, so that a conflict holds no
+    # text that grows with its premises. The conflict whose premises pass the
+    # count of premises is recorded before the closure stops: rule instances
+    # may have used the count up, and a conflict found is not lost to it.
     def record_conflict(rule, premises, rank, via)
-      key = [rule.id, via, premises.map { |t| Terms.triple_key(t) }.sort]
+      digest = Digest::SHA256.new
+      premises.map { |t| Terms.triple_key(t) }.sort.each { |k| digest << "#{k.bytesize}:" << k }
+      key = [rule.id, via, digest.digest]
       old = @conflicts[key]
       return if old && old.rank <= rank
       if old.nil? && @conflicts.size >= @budget.max_conflicts
@@ -221,6 +247,10 @@ module Rbonto
       end
 
       @conflicts[key] = Conflict.new(rule: rule.id, premises: premises, rank: rank, via: via)
+      return if old
+
+      @held += premises.size
+      throw :rbonto_budget, "stopped at #{@budget.max_premises} premises" if @held > @budget.max_premises
     end
 
     # --- axiom schemas over domains (prp-ap, Table 8) -----------------------
@@ -295,11 +325,16 @@ module Rbonto
               @incomplete["rule instances capped at #{@budget.max_instances}"] = true
               next
             end
+            if @held + instance_atoms(rule, members.size) > @budget.max_premises
+              @incomplete["rule instances capped at #{@budget.max_premises} premises"] = true
+              next
+            end
             support = (pre_premises + list_triples).uniq.freeze
             insts = []
             each_instance(rule, b, members, id) do |key, body, head|
               inst = Instance.new(key: key, rule: rule, body: body, head: head, support: support)
               @instances[key] = inst
+              @held += body.size + head.size
               insts << inst
             end
             # The predicates its instances ask about: a round that brings none of
@@ -422,6 +457,17 @@ module Rbonto
       end
     end
 
+    # Whether an atom of a list rule is written once for every member of the
+    # list (W3C's ?c 1 , ..., ?c n ), not once for the instance.
+    def per_member?(atom) = atom.drop(1).flatten.any? { |x| x.is_a?(IVar) && %i[k k1].include?(x.index) }
+
+    # How many atoms the instance rules of one reading of n members hold,
+    # bodies and heads together.
+    def instance_atoms(rule, n)
+      per_member, once = @atoms.fetch(rule.id)
+      instance_count(rule, n) * (per_member * n + once)
+    end
+
     def each_choice(rule, n)
       case @choice.fetch(rule.id)
       when :pair then (1..n).to_a.combination(2) { |i, j| yield({ i: i, j: j }) }
@@ -450,15 +496,14 @@ module Rbonto
                   when :n1 then n + 1
                   else x.index
                   end
-            x.stem == member ? members[idx - 1] : Var.new(name: :"#{x.stem}__#{idx}")
+            x.stem == member ? members[idx - 1] : x.at(idx)
           when Var then binding.fetch(x, x)
           else x
           end
         end
         expand = lambda do |atoms|
           atoms.flat_map do |a|
-            family = a.drop(1).flatten.any? { |x| x.is_a?(IVar) && %i[k k1].include?(x.index) }
-            ks = family ? (1..n).to_a : [nil]
+            ks = per_member?(a) ? (1..n).to_a : [nil]
             ks.map { |k| [a[0], *a.drop(1).map { |x| a[0] == :holds && x.is_a?(Array) ? x.map { |y| sub.call(y, k) } : sub.call(x, k) }] }
           end
         end
