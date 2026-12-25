@@ -39,6 +39,9 @@ module Rbonto
       "an empty property element with rdf:resource, with rdf:nodeID, or with neither (7.2.21)",
       "xml:base and xml:lang (5.3, 6.1.2)",
       "relative IRI references (5.3)",
+      "of XML 1.0: character references, references to the five predefined entities, CDATA sections, and comments " \
+      "and processing instructions, which are passed over",
+      "of Namespaces in XML 1.0: namespace declarations on any element, a default namespace among them",
       "a document type declaration whose internal subset declares internal general entities, the replacement " \
       "text of each holding no \"<\" and no \"&\""
     ].freeze
@@ -71,9 +74,12 @@ module Rbonto
     #             NOT_CARRIED
     #   :fault    the document is at fault: it is not well-formed XML, or not RDF/XML as the Recommendation
     #             defines it. A failure of the XML parser, of any kind, arrives as this, but for the one that
-    #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read
+    #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read. One
+    #             failure of it is not the document's: it takes two attributes with one local name for one when
+    #             their prefixes are declared after them in the tag, or were bound otherwise by an element that
+    #             has ended
     #   :bound    a bound was met; `bound` names it, a member of Limits
-    #   :base     a relative reference or an rdf:ID with no base in scope
+    #   :base     a relative reference or an rdf:ID with no absolute base in scope
     # The message is in the reader's own fixed words. What it quotes, of the document or of what the XML parser
     # said, stands in quotes and is cut to QUOTE_LENGTH characters. A refusal has no cause: what the XML parser
     # raised, which holds the text of the document, does not travel with it.
@@ -249,7 +255,7 @@ module Rbonto
         bound(:max_text_bytes, "the text holds more than #{@limits.max_text_bytes} bytes", start) if arrived > @limits.max_text_bytes
         # The bytes are read as UTF-8, whatever encoding the String says it has.
         text = @text.dup.force_encoding(Encoding::UTF_8)
-        refuse(:not_utf8, start) unless text.valid_encoding?
+        refuse(:not_utf8, not_utf8_at(text)) unless text.valid_encoding?
 
         # XML 1.0 §2.11: a line end is read as one line feed. Positions are positions in the text so read: a line
         # and a column that counts bytes, as the DSL reader's does. A byte order mark is passed over and still
@@ -265,6 +271,15 @@ module Rbonto
         end
         bad = @text.index(NOT_XML_CHAR)
         fault("a character XML does not allow", span_at(@text[0, bad].bytesize)) if bad
+      end
+
+      # Where the first byte that is not UTF-8 stands. What is before it is UTF-8, and its lines are counted as
+      # those of a whole text are.
+      def not_utf8_at(text)
+        read = text.each_line("\n").take_while(&:valid_encoding?).sum(&:bytesize)
+        text.byteslice(read..).each_char { |char| char.valid_encoding? ? read += char.bytesize : break }
+        lines = text.byteslice(0, read).split(/\r\n?|\n/, -1)
+        Span.new(source: @source, line: [lines.size, 1].max, column: lines.last.to_s.bytesize + 1)
       end
 
       def span_at(byte_offset)
@@ -405,9 +420,9 @@ module Rbonto
       end
 
       # The bound on what the reader gives: the bytes of the canonical text of the nodes made, one node to a
-      # line, as the library writes a set. A member of a list that waits for the list's end counts from the
-      # moment it waits, so a text is refused exactly when what it gives passes the bound, and as soon as what
-      # is made and what waits do.
+      # line, as the library writes a set. What waits for an end tag to become part of a node, the name of an
+      # open property element and a member of a list, counts from the moment it waits (hold). So a text is
+      # refused exactly when what it gives passes the bound, and as soon as what is made and what waits do.
       def tally(bytes, span)
         @canonical += bytes
         return unless @canonical + @held > @limits.max_canonical_bytes
@@ -415,6 +430,16 @@ module Rbonto
         bound(:max_canonical_bytes,
               "the canonical text of the nodes read holds more than #{@limits.max_canonical_bytes} bytes", span)
       end
+
+      # The frame of a property element holds what waits for its end tag, where release counts it no more: there
+      # it is counted in the nodes that hold it.
+      def hold(frame, bytes, span)
+        frame.held += bytes
+        @held += bytes
+        tally(0, span)
+      end
+
+      def release(frame) = @held -= frame.held
 
       # --- the XML declaration, entities and references ----------------------
 
@@ -609,34 +634,39 @@ module Rbonto
           fault("rdf:#{name} cannot name a property element", frame.span)
         end
         frame.subject = parent.subject
-        parse_type = frame.attrs[[RDF, "parseType"]]
-        if parse_type
-          only_attributes(frame, %w[parseType ID], "a property element with rdf:parseType")
-          refuse(:parse_type_resource, frame.span) if parse_type == "Resource"
-          refuse(:parse_type_literal, frame.span) if parse_type == "Literal"
-          refuse(:parse_type_other, frame.span) unless parse_type == "Collection"
-          refuse(:reification, frame.span) if frame.attrs.key?([RDF, "ID"])
+        if frame.attrs.key?([RDF, "parseType"])
+          only_attributes(frame, %w[parseType ID], "a property element with rdf:parseType", &method(:beyond_on_property))
           frame.kind = :collection
           frame.items = []
         else
-          only_attributes(frame, %w[resource nodeID datatype ID], "a property element")
           if object_attributes(frame).size > 1
             fault("a property element takes one of rdf:resource, rdf:nodeID and rdf:datatype", frame.span)
           end
-          refuse(:reification, frame.span) if frame.attrs.key?([RDF, "ID"])
+          only_attributes(frame, %w[resource nodeID datatype ID], "a property element", &method(:beyond_on_property))
           frame.kind = :property
         end
+        hold(frame, frame.iri.bytesize, frame.span)
+      end
+
+      # What the Recommendation allows on a property element and this reader does not carry there, by its key in
+      # NOT_CARRIED: rdf:ID, and rdf:parseType with another value than "Collection". nil for what is carried.
+      def beyond_on_property(name, value)
+        return :reification if name == "ID"
+        return if name != "parseType" || value == "Collection"
+
+        { "Resource" => :parse_type_resource, "Literal" => :parse_type_literal }.fetch(value, :parse_type_other)
       end
 
       # The attributes left on an element once the xmlns ones and those XML reserves are gone: the RDF
       # attributes its production allows, and nothing else. A name the Recommendation forbids here (7.2.7) is a
       # fault of the document; an attribute it allows and this reader does not carry, and any attribute without
-      # a prefix, is refused by name, the first of them in the order written.
+      # a prefix, is refused by name, the first of them in the order written. The block says of an attribute the
+      # production allows what this reader does not carry of it.
       def only_attributes(frame, allowed, where)
         not_carried = nil
-        frame.attrs.each_key do |uri, local|
+        frame.attrs.each do |(uri, local), value|
           if uri.nil? then not_carried ||= :unqualified_attribute
-          elsif uri == RDF && allowed.include?(local) then next
+          elsif uri == RDF && allowed.include?(local) then not_carried ||= block_given? ? yield(local, value) : nil
           elsif uri == RDF && (CORE_SYNTAX_TERMS.include?(local) || %w[Description li].include?(local) || OLD_TERMS.include?(local))
             fault("rdf:#{local} is not allowed on #{where}", frame.span)
           elsif frame.attrs.key?([RDF, "parseType"])
@@ -670,6 +700,7 @@ module Rbonto
 
       # 7.2.15, 7.2.16, 7.2.21.
       def end_property(frame, parent)
+        release(frame)
         a = frame.attrs
         object =
           if frame.child then frame.child
@@ -686,20 +717,15 @@ module Rbonto
         emit(parent.subject, iri_node(frame.iri), object, frame.span)
       end
 
-      # A member of a list waits for the list's end, where its rdf:first triple is made. Its canonical text
-      # counts against the bound from now, so what waits is bounded as what is given.
+      # A member of a list waits for the list's end, where its rdf:first triple is made.
       def member(list, frame)
-        bytes = Canonical.text(frame.subject).bytesize
         list.items << frame.subject
-        list.held += bytes
-        @held += bytes
-        tally(0, frame.span)
+        hold(list, Canonical.text(frame.subject).bytesize, frame.span)
       end
 
-      # 7.2.19: one list cell for each member, in document order. The members no longer wait: each is counted
-      # in the triple that holds it.
+      # 7.2.19: one list cell for each member, in document order.
       def end_collection(frame, parent)
-        @held -= frame.held
+        release(frame)
         cells = frame.items.map { fresh_blank }
         emit(parent.subject, iri_node(frame.iri), cells.first || iri_node(V::NIL), frame.span)
         cells.each_with_index do |cell, i|

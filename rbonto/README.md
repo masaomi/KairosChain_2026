@@ -27,7 +27,7 @@ the load; a load that names none is refused, and there is no default:
 ```ruby
 out = kb.load("prov", path: "prov-o.owl", syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :provisional)
 out.record[:why]           # when refused: what was wrong and where
-out.record[:ground]        # and on which ground: :outside, :fault, :bound or :base
+out.record[:ground]        # when its reader refused it, the ground: :outside, :fault, :bound or :base
 out.record[:not_carried]   # for :outside, the construct the reader does not carry
 out.record[:bound]         # for :bound, the bound that was met
 ```
@@ -37,12 +37,18 @@ out.record[:bound]         # for :bound, the bound that was met
 - The RDF/XML reader carries a declared part of RDF 1.1 XML Syntax and of XML beneath it
   (`Rbonto::RDFXML::CARRIES`) and refuses the rest by name (`NOT_CARRIED`). It returns a whole document or a
   refusal, never a part; it fetches nothing, follows no import and changes no setting of the process. A refusal
-  says its ground: a construct outside the declared set (`:outside`), a fault of the document (`:fault`), a bound
-  that was met (`:bound`), or a relative reference with no base in scope (`:base`). A relative reference resolves
-  against `xml:base` or the `base:` the load names.
+  of the reader says its ground: a construct outside the declared set (`:outside`), a fault of the document
+  (`:fault`), a bound that was met (`:bound`), or a relative reference with no absolute base in scope (`:base`). A
+  load refused before or after its reader, for want of a change rule or for another digest than expected, has no
+  ground. A relative reference resolves against `xml:base` or the `base:` the load names.
+- The XML parser beneath the reader takes two attributes with one local name for one, and the document is refused as
+  a fault that it does not have, when their prefixes are declared after them in the tag or were bound otherwise by an
+  element that has ended.
+- The record of a refused load gives back what was offered: `:text`, or `:text_base64` when the bytes are not UTF-8.
 - The reader works within four bounds (`Rbonto::RDFXML::Limits`, named in the load with `limits:`): the bytes of
   the text as it arrived, the bytes after its entity references are replaced, the nesting of its elements, and
-  the canonical text of what the reader gives. They act while the text is read. When a load names none, the
+  the canonical text of what the reader gives, to which the relative references it resolves are held as well, in a
+  count of their own. They act while the text is read. When a load names none, the
   defaults are in force (8 MiB, 8 MiB, 64 levels, 8 MiB). The last cannot be set above what the reader of
   canonical text accepts, so a set a load accepts can be read back.
 - The bounds are sizes. The time spent on a text within them is not bounded, and how the XML parser (REXML) and
@@ -69,5 +75,5 @@ Layout:
 - `harness/` — W3C's test cases and real files, run as a host would run them, with the reports of those runs
   (`harness/README.md`). The cases are W3C's and stay outside this repository.
 
-Ruby 3.4 with its default gem Prism 1.5 and its bundled gems minitest and REXML; no other dependency, no network.
+Ruby 3.4 with its default gem Prism 1.5 and its bundled gems minitest and REXML 3.4; no other dependency, no network.
 Name and publication are undecided; the licence is to be MIT.

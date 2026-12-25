@@ -183,6 +183,8 @@ class TestRdfxml < Minitest::Test
   def test_the_default_namespace_names_elements_and_not_attributes
     text = %(<rdf:RDF xmlns:rdf="#{RDF}" xmlns="http://example.org/v#"><C rdf:about="http://example.org/a"><p>x</p></C></rdf:RDF>)
     assert_equal [["http://example.org/a", "#{RDF}type", ex("C")], ["http://example.org/a", ex("p"), lit("x")]], triples(text)
+    e = refusal(%(<RDF xmlns="#{RDF}"><Description about="http://example.org/a"/></RDF>))
+    assert_equal :unqualified_attribute, e.not_carried, "about is no rdf:about, whatever the default namespace is"
   end
 
   def test_a_namespace_declared_on_an_inner_element_holds_inside_it
@@ -290,8 +292,10 @@ class TestRdfxml < Minitest::Test
   end
 
   def test_an_attribute_value_reads_a_line_end_as_a_space_and_keeps_a_referenced_one
-    body = "<rdf:Description rdf:about=\"http://example.org/a\"><e:p rdf:resource=\"http://example.org/x\ty&#10;z\"/></rdf:Description>"
-    assert_equal "http://example.org/x y\nz", triples(doc(body)).first.last
+    ["\t", "\n", "\r", "\r\n"].each do |written|
+      body = "<rdf:Description #{A}><e:p rdf:resource=\"http://example.org/x#{written}y&#10;z\"/></rdf:Description>"
+      assert_equal "http://example.org/x y\nz", triples(doc(body)).first.last, written.inspect
+    end
   end
 
   def test_the_bytes_are_read_as_utf8_whatever_the_string_says_and_the_string_is_left_as_it_was
@@ -299,6 +303,15 @@ class TestRdfxml < Minitest::Test
     assert_equal [lit("café")], triples(text).map(&:last)
     assert_equal Encoding::BINARY, text.encoding
     assert_equal [lit("café")], triples("\uFEFF#{text.dup.force_encoding('UTF-8')}").map(&:last), "a byte order mark is passed over"
+  end
+
+  # The place of the first byte that is not UTF-8, by the lines and the columns of the text as it arrived.
+  def test_bytes_that_are_not_utf8_are_refused_where_the_first_of_them_stands
+    { "caf\xE9" => "t.rdf:1:4", "a\nb\r\nc\rd\xFFe\xFE" => "t.rdf:4:2", "\uFEFF\xC3" => "t.rdf:1:4", "\n\xE3\x81" => "t.rdf:2:1",
+      "\u65E5\u672C\xFF" => "t.rdf:1:7" }.each do |text, place|
+      e = refusal(text.dup.force_encoding(Encoding::BINARY))
+      assert_equal [:outside, :not_utf8, place], [e.ground, e.not_carried, e.span.to_s], text.inspect
+    end
   end
 
   # --- outside the declared set: refused by name -----------------------------
@@ -415,6 +428,12 @@ class TestRdfxml < Minitest::Test
     assert_equal [:property_attribute, "t.rdf:2:1"], [e.not_carried, e.span.to_s]
     assert_equal :unqualified_attribute, refusal(doc(%(<e:C #{A} other="v" e:p="v"/>))).not_carried
     assert_equal :property_attribute, refusal(doc(%(<e:C #{A} e:p="v" other="v"/>))).not_carried
+    { 'rdf:ID="s" e:q="v"' => :reification, 'e:q="v" rdf:ID="s"' => :property_attribute,
+      'rdf:ID="s" resource="x"' => :reification, 'resource="x" rdf:ID="s"' => :unqualified_attribute,
+      'rdf:ID="s" rdf:parseType="Resource"' => :reification, 'rdf:parseType="Resource" rdf:ID="s"' => :parse_type_resource,
+      'other="v" rdf:parseType="Literal"' => :unqualified_attribute }.each do |written, key|
+      assert_equal key, refusal(doc("<e:C><e:p #{written}/></e:C>")).not_carried, written
+    end
     later = refusal(doc(%(<e:C #{A}><e:q>v</e:q>\n<e:r rdf:parseType="Resource"/>\n<e:s e:p="v"/></e:C>)))
     assert_equal [:parse_type_resource, "t.rdf:3:1"], [later.not_carried, later.span.to_s]
   end
@@ -574,7 +593,7 @@ class TestRdfxml < Minitest::Test
   end
 
   def test_the_declared_set_the_refused_constructs_and_the_grounds_are_named_with_the_reader
-    assert_equal 10, X::CARRIES.size
+    assert_equal 12, X::CARRIES.size
     assert_equal 16, X::NOT_CARRIED.size
     assert_equal %i[outside fault bound base], X::GROUNDS
     assert(X::CARRIES.frozen? && X::NOT_CARRIED.frozen? && X::GROUNDS.frozen?)
@@ -594,7 +613,7 @@ class TestRdfxml < Minitest::Test
     "rdf:Description cannot name a property element" => '<e:C><rdf:Description>v</rdf:Description></e:C>',
     "rdf:li cannot name a node element" => "<rdf:li/>",
     "a property element holds one node element" => "<e:C><e:p><e:D/><e:D/></e:p></e:C>",
-    "text beside a node element" => "<e:C><e:p>v<e:D/></e:p></e:C>",
+    "text beside a node element" => ["<e:C><e:p>v<e:D/></e:p></e:C>", "<e:C><e:p><e:D/>v</e:p></e:C>"],
     "text where an element is expected" => "<e:C>stray</e:C>",
     "a property element with rdf:resource holds no text" => '<e:C><e:p rdf:resource="http://example.org/a">v</e:p></e:C>',
     "a property element that holds a node element takes no rdf:resource" => '<e:C><e:p rdf:resource="http://example.org/a"><e:D/></e:p></e:C>',
@@ -610,11 +629,13 @@ class TestRdfxml < Minitest::Test
   }.freeze
 
   def test_a_document_at_fault_is_refused_with_what_is_wrong_and_where
-    FAULTS.each do |said, body|
-      e = refusal(doc(body), base: "http://example.org/doc")
-      assert_equal [:fault, nil, nil], [e.ground, e.not_carried, e.bound], body
-      assert_equal said, words(e)
-      assert_match(/\At\.rdf:\d+:\d+: /, e.message)
+    FAULTS.each do |said, bodies|
+      Array(bodies).each do |body|
+        e = refusal(doc(body), base: "http://example.org/doc")
+        assert_equal [:fault, nil, nil], [e.ground, e.not_carried, e.bound], body
+        assert_equal said, words(e)
+        assert_match(/\At\.rdf:\d+:\d+: /, e.message)
+      end
     end
   end
 
@@ -767,9 +788,13 @@ class TestRdfxml < Minitest::Test
       secret = File.join(dir, "secret.txt")
       File.write(secret, "canary")
       text = "<!DOCTYPE rdf:RDF [<!ENTITY x SYSTEM \"file://#{secret}\">]>\n#{doc('<e:C><e:p>&x;</e:p></e:C>')}"
-      e = refusal(text)
+      opened = []
+      watch = TracePoint.new(:c_call) { |t| opened << t.method_id if t.self.is_a?(IO) || [IO, File].include?(t.self) }
+      e = watch.enable { refusal(text) }
       assert_equal :doctype, e.not_carried
-      refute_includes e.message, "canary"
+      assert_empty opened - %i[basename extname], "no method of IO or File is called while the document is read"
+      watch.enable { File.read(secret) }
+      refute_empty opened, "what the watch would have seen"
     end
   end
 
@@ -836,6 +861,12 @@ class TestRdfxml < Minitest::Test
     bound_refusal(:max_expanded_bytes, "#{plain}\n", max_expanded_bytes: plain.bytesize)
   end
 
+  def test_a_plain_text_is_refused_for_the_bound_on_the_replaced_text_before_what_follows_is_read
+    text = doc("<e:C #{A}><e:p>#{'v' * 500}</e:p></e:C>" * 40 + "<e:C>&nope;</e:C>")
+    assert_equal :fault, refusal(text).ground
+    bound_refusal(:max_expanded_bytes, text, max_expanded_bytes: text.bytesize / 2)
+  end
+
   def test_the_nesting_of_elements_is_bounded
     nest = ->(turns) { (1..turns).reduce("<e:D/>") { |inner, _| "<e:C><e:p>#{inner}</e:p></e:C>" } }
     assert_equal 7, read(doc(nest[3]), limits: limits(max_element_depth: 8)).size, "rdf:RDF, three turns of two, and e:D: eight deep"
@@ -874,6 +905,27 @@ class TestRdfxml < Minitest::Test
     bound_refusal(:max_canonical_bytes, list[""], max_canonical_bytes: canonical - 1)
     assert_equal :fault, refusal(list["<e:D>&nope;</e:D>"]).ground
     bound_refusal(:max_canonical_bytes, list["<e:D>&nope;</e:D>"], max_canonical_bytes: 20_000)
+    # The same with members written as whole IRIs, for which nothing is resolved, and with no typed node behind
+    # them, whose triple would bring the count to a check of its own.
+    whole = (1..30).map { |i| %(<rdf:Description rdf:about="http://example.org/#{'b' * 1000}/m#{i}"/>) }.join
+    waiting = doc(%(<e:C #{A}><e:all rdf:parseType="Collection">#{whole}<rdf:Description>&nope;</rdf:Description></e:all></e:C>))
+    assert_equal :fault, refusal(waiting).ground
+    bound_refusal(:max_canonical_bytes, waiting, max_canonical_bytes: 20_000)
+  end
+
+  # The triple of a property element is made at its end tag. Its name waits until then, and counts while it waits.
+  def test_the_names_of_open_property_elements_count_against_the_bound_while_they_wait
+    levels = 20
+    nest = lambda do |inner|
+      %(<rdf:RDF xmlns:rdf="#{RDF}" xmlns:l="http://example.org/#{'n' * 2000}#">#{'<rdf:Description><l:p>' * levels}#{inner}) +
+        "#{'</l:p></rdf:Description>' * levels}</rdf:RDF>"
+    end
+    nodes = read(nest["v"])
+    canonical = nodes.sum { |n| n.to_s.bytesize + 1 }
+    assert_equal levels, read(nest["v"], limits: limits(max_canonical_bytes: canonical)).size
+    bound_refusal(:max_canonical_bytes, nest["v"], max_canonical_bytes: canonical - 1)
+    assert_equal :fault, refusal(nest["&nope;"]).ground, "no triple is made before the fault"
+    bound_refusal(:max_canonical_bytes, nest["&nope;"], max_canonical_bytes: canonical / 2)
   end
 
   # Stands before IRI.resolve in this file's process and notes the bytes of each IRI it makes, while asked to.
