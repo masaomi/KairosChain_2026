@@ -85,6 +85,25 @@ class TestHarnessInstruments < Minitest::Test
     ["_:a,b", "_:-x", "_:a."].each { |label| assert_raises(H::NTriples::Error, label) { H::NTriples.read("#{label} <urn:p> <urn:o> .") } }
   end
 
+  # The first and the last character of each range the grammar gives, and those just outside it (RDF 1.1 N-Triples,
+  # section 7: PN_CHARS_BASE for the first character of a label, PN_CHARS for a later one).
+  def test_a_label_is_of_the_characters_the_grammar_gives
+    reads = lambda do |label|
+      H::NTriples.read("_:#{label} <urn:p> <urn:o> .") == [[blank(label, "nt"), "urn:p", "urn:o"]]
+    rescue H::NTriples::Error
+      false
+    end
+    char = ->(code) { [code].pack("U") }
+    base = [[0x41, 0x5A], [0x61, 0x7A], [0xC0, 0xD6], [0xD8, 0xF6], [0xF8, 0x2FF], [0x370, 0x37D], [0x37F, 0x1FFF], [0x200C, 0x200D],
+            [0x2070, 0x218F], [0x2C00, 0x2FEF], [0x3001, 0xD7FF], [0xF900, 0xFDCF], [0xFDF0, 0xFFFD], [0x10000, 0xEFFFF]]
+    base.flatten.each { |code| assert reads[char[code]], format("U+%04X begins a label", code) }
+    base.flat_map { |first, last| [first - 1, last + 1] }.grep_v(0xD800..0xDFFF).each { |code| refute reads[char[code]], format("U+%04X begins none", code) }
+    later = [0x2D, 0xB7, 0x300, 0x36F, 0x203F, 0x2040]
+    assert_equal [[false, true]], later.map { |code| [reads[char[code]], reads["a#{char[code]}"]] }.uniq, "only after the first"
+    [0x2C, 0xAA, 0xB5, 0xB6, 0xB8, 0x203E, 0x2041].each { |code| refute reads["a#{char[code]}b"], format("U+%04X stands in none", code) }
+    assert_equal [true] * 4, ["_", ":", "0", "9.a"].map(&reads)
+  end
+
   def test_an_escape_that_names_no_character_is_an_error_that_names_the_line
     ['"\\uD800"', '"\\U00110000"', '<http://example.org/\\uDFFF>', '"1"^^<http://example.org/\\UFFFFFFFF>'].each do |term|
       e = assert_raises(H::NTriples::Error, term) { H::NTriples.read("# one\n<urn:s> <urn:p> #{term} .") }

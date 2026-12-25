@@ -149,7 +149,10 @@ module Rbonto
          "True whatever was derived: #{cases_named(result.owl.select { |r| entailment_by_conflict?(r) })}", ""]
       end
 
-      def entailment_by_conflict?(run) = run.conflicts.to_i.positive? && run.outcomes.any? { |o| o.question == :entailment }
+      # A case that is Error for its input is none of them, though its closure holds a conflict.
+      def entailment_by_conflict?(run)
+        run.conflicts.to_i.positive? && run.outcomes.any? { |o| o.question == :entailment && o.result == "True" }
+      end
 
       # How many, and which.
       def cases_named(runs) = "#{runs.size}#{runs.empty? ? '' : " (#{runs.map { |r| id(r.case.identifier) }.sort.join(', ')})"}"

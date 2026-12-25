@@ -39,12 +39,14 @@ out.record[:bound]         # for :bound, the bound that was met
   refusal, never a part; it fetches nothing, follows no import and changes no setting of the process. A refusal
   of the reader says its ground: a construct outside the declared set (`:outside`), a fault of the document
   (`:fault`), a bound that was met (`:bound`), or a relative reference with no absolute base in scope (`:base`). A
-  load refused before or after its reader, for want of a change rule or for another digest than expected, has no
-  ground. A relative reference resolves against `xml:base` or the `base:` the load names.
-- The XML parser beneath the reader takes two attributes with one local name for one, and the document is refused as
-  a fault that it does not have, when their prefixes are declared after them in the tag or were bound otherwise by an
-  element that has ended.
+  load refused before or after its reader has a ground only when it is refused for its size (`:bound`): for want of a
+  change rule, or for another digest than expected, it has none. A relative reference resolves against `xml:base` or
+  the `base:` the load names.
+- The XML parser beneath the reader takes two attributes with one local name, one of which may have no prefix, for
+  one, and the document is refused as a fault that it does not have, when a prefix of theirs is declared after them in
+  the tag or was bound otherwise by an element that has ended.
 - The record of a refused load gives back what was offered: `:text`, or `:text_base64` when the bytes are not UTF-8.
+  Of a file past the bound on its size, which is not read to its end, it gives back neither.
 - The reader works within four bounds (`Rbonto::RDFXML::Limits`, named in the load with `limits:`): the bytes of
   the text as it arrived, the bytes after its entity references are replaced, the nesting of its elements, and
   the canonical text of what the reader gives, to which the relative references it resolves are held as well, in a

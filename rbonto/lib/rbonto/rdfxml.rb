@@ -75,9 +75,9 @@ module Rbonto
     #   :fault    the document is at fault: it is not well-formed XML, or not RDF/XML as the Recommendation
     #             defines it. A failure of the XML parser, of any kind, arrives as this, but for the one that
     #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read. One
-    #             failure of it is not the document's: it takes two attributes with one local name for one when
-    #             their prefixes are declared after them in the tag, or were bound otherwise by an element that
-    #             has ended
+    #             failure of it is not the document's: it takes two attributes with one local name, one of which
+    #             may have no prefix, for one when a prefix of theirs is declared after them in the tag, or was
+    #             bound otherwise by an element that has ended
     #   :bound    a bound was met; `bound` names it, a member of Limits
     #   :base     a relative reference or an rdf:ID with no absolute base in scope
     # The message is in the reader's own fixed words. What it quotes, of the document or of what the XML parser

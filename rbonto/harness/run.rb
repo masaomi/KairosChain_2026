@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # The harness beside the tests (design S2-5): runs W3C's test cases and reads real files as a host of the library
-# would, and writes what was observed. It is not part of the library, and nothing it reads is in the repository:
-# every source is a file outside it, read only at the sha256 named here or in the committed list of digests.
+# would, and writes what was observed. It is not part of the library. No file of W3C's and no real file it reads is
+# in the repository: each is read from outside it, and only at the sha256 named here or in the committed list of
+# digests.
 #
 #   ruby -Ilib harness/run.rb --owl <2009_11_owl-test_profile-RL.rdf> \
 #        --rdfxml <dir of the extracted RDF/XML test cases> \

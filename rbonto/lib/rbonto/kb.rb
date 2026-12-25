@@ -124,8 +124,11 @@ module Rbonto
     #
     # The record of a load whose text the RDF/XML reader refused keeps the
     # ground of the refusal (RDFXML::GROUNDS), with the construct for :outside
-    # and the bound for :bound. Of every refused load it keeps the text as it
-    # was offered, or its bytes in base64 when they are not UTF-8.
+    # and the bound for :bound; an RDF/XML text the load itself refuses for its
+    # size has the ground :bound too. Of a refused load the record keeps the text
+    # as it was offered, or its bytes in base64 when they are not UTF-8. Of a
+    # file past the bound on its size, which is not read to its end, it keeps
+    # neither.
     def load(name, text: nil, path: nil, source: nil, role: :facts, grant: nil, expected: nil, syntax: :dsl,
              evolve: nil, base: nil, limits: nil)
       # The host's Strings are copied: they may change after the load, and a set may not.

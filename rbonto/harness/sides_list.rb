@@ -82,7 +82,8 @@ module Rbonto
         end
 
         given = out.lines.map { |line| line.delete_prefix(before.b) }
-        listed = File.binread(list).lines
+        text = File.binread(list)
+        listed = text.lines
         differing = (0...[given.size, listed.size].max).reject { |i| given[i] == listed[i] }
         unless differing.empty?
           i = differing.first
@@ -90,7 +91,7 @@ module Rbonto
                           "#{Harness.count(differing.size, 'line')} differ, the first is line #{i + 1} (the list: " \
                           "#{shown(listed[i])}; the walker: #{shown(given[i])})"
         end
-        { list_sha256: Digest::SHA256.hexdigest(File.binread(list)), walker_sha256: Digest::SHA256.hexdigest(File.binread(walker)),
+        { list_sha256: Digest::SHA256.hexdigest(text), walker_sha256: Digest::SHA256.hexdigest(File.binread(walker)),
           documents: documents.size }
       end
 

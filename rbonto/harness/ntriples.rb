@@ -16,8 +16,12 @@ module Rbonto
       ESCAPES = { "t" => "\t", "b" => "\b", "n" => "\n", "r" => "\r", "f" => "\f", '"' => '"', "'" => "'",
                   "\\" => "\\" }.freeze
       IRIREF = /<((?:[^\u0000-\u0020<>"{}|^`\\]|\\u\h{4}|\\U\h{8})*)>/
-      # BLANK_NODE_LABEL: letters, digits, "_" and ":", then also ".", "-" and combining marks, with no "." at the end.
-      BLANK = /_:([\p{L}\p{Nd}_:](?:[\p{L}\p{Nd}\p{M}_:.\u00B7-]*[\p{L}\p{Nd}\p{M}_:\u00B7-])?)/
+      # The characters of a label as the grammar has them (RDF 1.1 N-Triples, section 7: PN_CHARS_U, PN_CHARS and
+      # BLANK_NODE_LABEL): the first is of PN_CHARS_U or a digit, and the last is no ".".
+      PN_CHARS_U = '_:A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u02FF\u0370-\u037D\u037F-\u1FFF\u200C\u200D\u2070-\u218F' \
+                   '\u2C00-\u2FEF\u3001-\uD7FF\uF900-\uFDCF\uFDF0-\uFFFD\u{10000}-\u{EFFFF}'
+      PN_CHARS = "#{PN_CHARS_U}#{'\-0-9\u00B7\u0300-\u036F\u203F\u2040'}"
+      BLANK = /_:([#{PN_CHARS_U}0-9](?:[#{PN_CHARS}.]*[#{PN_CHARS}])?)/
       STRING = /"((?:[^"\\\n\r]|\\[tbnrf"'\\]|\\u\h{4}|\\U\h{8})*)"/
       LANG = /@([A-Za-z]+(?:-[A-Za-z0-9]+)*)/
 

@@ -52,13 +52,16 @@ class TestRdfxmlSides < Minitest::Test
             "id_on_property_element" => "`rdf:ID` on a property element", "parse_type_literal" => '`rdf:parseType="Literal"`',
             "parse_type_resource" => '`rdf:parseType="Resource"`', "other_root" => "a root other than `rdf:RDF`" }.freeze
 
+  # The suite names a document that must be refused error..., and no other so.
   def test_the_counts_the_readme_gives_are_the_list_s
     readme = File.read(File.join(SIDES, "README.md")).gsub(/\s+/, " ")
     by_construct = ROWS.select { |_, side,| side == "outside" }.group_by { |_, _, c| c }.transform_values(&:size)
-    all = readme[/Over all 169 documents: of the 128 that must be read, (\d+) are inside and (\d+) outside; of the 41 that must be refused, (\d+) are inside and (\d+) outside/]
-    counts = all.scan(/(\d+) are inside and (\d+) outside/).map { |pair| pair.map(&:to_i) }
+    refuse, read = ROWS.partition { |path,| File.basename(path).start_with?("error") }.map { |rows| [rows.size, rows.map { |row| row[1] }.tally] }
 
-    assert_equal ROWS.map { |row| row[1] }.tally.values_at("inside", "outside"), counts.transpose.map(&:sum)
+    assert_includes readme, "Of the #{read[0]} documents that must be read, #{read[1]['inside']} are inside and #{read[1]['outside']} outside; " \
+                            "of the #{refuse[0]} that must be refused, #{refuse[1]['inside']} are inside and #{refuse[1]['outside']} outside; none is unreadable."
+    assert_includes readme, "is `outside` (the #{refuse[1]['outside']} of the #{refuse[0]} above)."
+    refute_includes ROWS.map { |row| row[1] }, "unreadable"
     assert_equal WORDS.keys.sort, by_construct.keys.sort
     WORDS.each { |name, words| assert_includes readme, "#{words} #{by_construct[name]}", name }
   end

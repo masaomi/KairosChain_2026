@@ -29,16 +29,15 @@ harness. Its own account of what it had seen:
 
 ## What the list says
 
-Over the 162 cases the suite's manifest lists outside comments: of the 122 documents that must be read, 72 are
-inside and 50 outside; of the 40 that must be refused, 34 are inside and 6 outside; none is unreadable. Over all 169
-documents: of the 128 that must be read, 72 are inside and 56 outside; of the 41 that must be refused, 34 are inside
-and 7 outside. First constructs outside the set, over the 169: a property attribute 26,
+Of the 128 documents that must be read, 72 are inside and 56 outside; of the 41 that must be refused, 34 are inside
+and 7 outside; none is unreadable. (The suite's manifest comments out 7 of the 169. The counts over the 162 cases it
+lists are in the report of each run.) First constructs outside the set, over the 169: a property attribute 26,
 `rdf:li` as a property element 13, `rdf:ID` on a property element 10, `rdf:parseType="Literal"` 9,
 `rdf:parseType="Resource"` 4, a root other than `rdf:RDF` 1.
 
 A document's side follows from the constructs it uses, whether or not it is faulty. So a document that is wrong
 with constructs of the set alone is `inside`, and a document that has a fault and a construct outside the set is
-`outside` (six of the 40).
+`outside` (the 7 of the 41 above).
 
 ## Readings the walker's author settled
 
