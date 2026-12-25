@@ -6,6 +6,28 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.111.0] - 2026-12-25
+
+### Changed — compaction_handoff 0.3.0: after a compaction, the handoff is checked against the transcript
+
+compaction_handoff (opt-in SkillSet) moves from 0.2.0 to 0.3.0. Apart from the gem version and this changelog, nothing outside
+`templates/skillsets/compaction_handoff/` changes. The request for a handoff, the compaction and the read-back work as before, and
+`mod/` is unchanged.
+
+- **A check after the compaction.** The notice that names the handoff now also gives a command, `hooks/crosscheck.rb`. It reads the
+  transcript on disk, without a model, and says for the quotes, paths, ids and longer numbers of the handoff and the summary in whose
+  words each occurs. It lists what the operator said between the two compactions, with how much of each statement the handoff has word
+  for word. It gives no verdict and writes nothing. The session writes what the handoff lacks or misstates into a separate L2 entry
+  (`<tag>_check_…`, `kind: check`), and later notices name that entry beside the handoff.
+- **Answers given through a hook are not the operator's.** The stand-in of an agent run answers question dialogs from a hook. The report
+  keeps those answers apart from what the operator said.
+- **Decisions in the operator's own words.** The request for a handoff now also asks for what the operator decided, quoted whole in
+  double curly quotes or corner brackets, with the reason given. The check reads no other quotes.
+
+**After the upgrade.** A session that asks before running commands will ask for this one after its first compaction, so a session left
+unattended waits there. To let it run, allow `Bash(ruby <data dir>/skillsets/compaction_handoff/hooks/crosscheck.rb:*)`, with the data
+directory written out in full. The guide (`compaction_handoff_guide`) says what the check looks at and what it does not.
+
 ## [3.110.0] - 2026-12-25
 
 ### Changed — Kairomone 0.11.0: replies as they are written, acts of its own, points for what is new, memories, a picture library
