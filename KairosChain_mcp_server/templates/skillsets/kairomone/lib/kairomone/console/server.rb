@@ -322,7 +322,10 @@ module Kairomone
       end
 
       # ?kairomone=<listing ID> names the individual the page shows; switching
-      # is the page's own state, so the console holds none (M12).
+      # is the page's own state, so the console holds none (M12). The creation
+      # draft a read names is told to the scheduler, which holds the boxes the
+      # page draws beside it (Scheduler#draft_seen); the answer is the same
+      # whatever comes of that.
       def status(req, res)
         shown = req.query['kairomone']&.to_s
         raise BadRequest if shown && !Kairomone::Paths::ID.match?(shown)
@@ -331,7 +334,14 @@ module Kairomone
         rescue StandardError
           return reply(res, 500, 'error' => 'status_unavailable')
         end
+        seen(body['creation_draft']) if body.is_a?(Hash)
         reply(res, 200, body)
+      end
+
+      def seen(draft)
+        @scheduler&.draft_seen(draft)
+      rescue StandardError
+        nil
       end
 
       # ?kairomone=<listing ID> names the individual whose drawing history the
@@ -398,12 +408,16 @@ module Kairomone
         reply(res, 409, 'error' => 'refused', 'reason' => Array(result)[1])
       end
 
-      # POST /acts {"act", "kairomone", "on"}: the owner's switch for one act of one Kairomone. 202 carries the number of
-      # the acts event that shows it.
+      # POST /acts {"act", "kairomone", "on"}: the owner's switch for one act of one Kairomone.
+      # POST /acts {"act", "draft", "on"}: their tick in one box beside the creation draft that waits, named by its
+      # sha256. It is refused as no_draft when the console holds no boxes for that draft (it holds none once Claude
+      # Code has exited), and as turn_in_progress while a turn is open, so that the ticks stay as they stood when
+      # the owner's message was taken. Exactly one of kairomone and draft is given. 202 carries the number of the
+      # acts event that shows the change.
       def acts(data, res)
         return reply(res, 404, 'error' => 'not_found') unless @scheduler
 
-        result = @scheduler.set(act: data['act'], kairomone: data['kairomone'], on: data['on'])
+        result = @scheduler.set(act: data['act'], kairomone: data['kairomone'], draft: data['draft'], on: data['on'])
         return reply(res, 202, 'sent' => true, 'seq' => result) if result.is_a?(Integer)
         reply(res, 409, 'error' => 'refused', 'reason' => Array(result)[1])
       end

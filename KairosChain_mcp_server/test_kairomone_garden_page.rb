@@ -86,6 +86,12 @@ class KairomoneGardenPageTest < Minitest::Test
     'M3' => %w[text refusal], 'M5' => %w[text refusal], 'M7' => %w[text refusal],
     # The walk's and the diary's refusals (update of 2026-12-24).
     'W1' => %w[text refusal], 'W2' => %w[text refusal], 'W3' => %w[text refusal], 'W4' => %w[text refusal], 'W5' => %w[text refusal],
+    # What the free and the paid column refuse (additions of 2026-12-24): a second walk of the day where the column binds
+    # every walk, and the four refusals of a week's reflection.
+    'W6' => %w[text refusal], 'W7' => %w[text refusal], 'W8' => %w[text refusal], 'W9' => %w[text refusal], 'W10' => %w[text refusal],
+    # The fifth refusal of a week's reflection, which the library gives beyond the four of the note: a week named that is
+    # still to come (added at the closing of the additions).
+    'W11' => %w[text refusal],
     'O1' => %w[text other], 'O2' => %w[text other],
     'Z1' => %w[tool refusal], 'Z2' => %w[tool refusal], 'Z3' => %w[tool refusal]
   }.freeze
@@ -452,12 +458,25 @@ class KairomoneGardenPageTest < Minitest::Test
 
   def test_the_rows_and_fallback_lines_are_the_designs_in_its_order
     # 100 since the update of 2026-12-24: S1 and S2 of the skills, and W1-W5, a walk's three refusals and the diary's
-    # two, all of the text channel.
-    assert_equal 100, ROWS.length, 'the design keeps 93 rows (R6 removed K3a), and the update of 2026-12-24 adds the skills\' 2 and the walk\'s and diary\'s 5'
-    assert_equal ROWS.keys, plain.map(&:first), 'the 100 rows, in the order matching takes them'
+    # two, all of the text channel. 105 since the additions of the same day (100 and 57 text rows until then): W6, the
+    # walk a column refuses, and W7-W10, the four refusals of a week's reflection; without a row of its own each would
+    # be read as the catch-all sentence that something went wrong. 106 and 63 text rows since the closing of those
+    # additions (105 and 62 until then): W11, the refusal the library gives beyond the note's four when the week named is
+    # still to come (a made-up name, or a clock that went back), so that every refusal of a week's reflection has its row.
+    assert_equal 106, ROWS.length, 'the design keeps 93 rows (R6 removed K3a), and the update of 2026-12-24 adds the skills\' 2, the walk\'s and diary\'s 5 and the columns\' 6'
+    assert_equal ROWS.keys, plain.map(&:first), 'the 106 rows, in the order matching takes them'
     plain.each { |id, channel, _pattern, klass, _japanese, jump| assert_equal ROWS[id], [channel, klass, jump].compact, id }
-    assert_equal({ 'text' => 57, 'notice' => 20, 'refused' => 7, 'reason' => 8, 'turn' => 4, 'exit' => 1, 'tool' => 3 },
-                 plain.map { |r| r[1] }.tally, 'the channel counts R4 gives')
+    assert_equal({ 'text' => 63, 'notice' => 20, 'refused' => 7, 'reason' => 8, 'turn' => 4, 'exit' => 1, 'tool' => 3 },
+                 plain.map { |r| r[1] }.tally, 'the channel counts R4 gives, with the rows added since')
+    # Each of the six is anchored at the beginning of the refusal as the library words it (the fixture holds each whole;
+    # that each is the sentence the library raises is held in test_kairomone_shipped_rules.rb).
+    { 'W6' => "^This Kairomone has taken today's walk; on this host's plan it walks once a day",
+      'W7' => "^A week's reflection is not part of this host's plan", 'W8' => "^This week's reflection is already written",
+      'W9' => '^This week has fewer than two diary entries', 'W10' => '^That week is over', 'W11' => '^That week has not begun' }.each do |id, pattern|
+      assert_equal pattern, plain.find { |r| r[0] == id }[2], id
+      sample = fixture.fetch('samples').find { |s| s['row'] == id } or flunk "no sample for #{id}"
+      assert_match Regexp.new(pattern), sample['text'], "#{id}: its sample is the refusal it reads"
+    end
     assert_equal ROWS.keys.grep(/\AN\d+\z/) - ['N30'], plain.select { |r| r[1] == 'notice' }.map(&:first),
                  'the notice channel is the console\'s own notices, N1-N24 (N30 is a Kairomone message)'
     refute_includes plain.map(&:first), 'K3a', 'none is a valid listing ID: no row says nobody is shown'

@@ -38,7 +38,7 @@ module Kairomone
       }.freeze
       # The turns the console may start by itself (Scheduler). Their text begins with a marker that names the act and the
       # individual; a page message begins with its ID line, `[Kairomone: `, so neither can be taken for the other.
-      CONSOLE_ACTS = %w[greet diary walk learn].freeze
+      CONSOLE_ACTS = %w[greet diary week walk learn].freeze
       # The bracketed end is how Claude Code names a variant of a model: claude-opus-5-6[1m].
       LOG_TOKEN = /\A[\w.:-]{1,128}(?:\[[\w.-]{1,16}\])?\z/
       # How deep a stream line may nest and still be read. The gate reads a
@@ -171,8 +171,10 @@ module Kairomone
           next [:refused, reason] if reason
           @act = { 'act' => act, 'kairomone' => kairomone, 'text' => text, 'until' => @clock.call + limit, 'over' => false }
           record('console_turn', 'act' => act, 'kairomone' => token(kairomone))
-          # A signal's words are the same each time. One that an interrupt took before its echo is long settled when the
-          # next comes; left here, it would take the echo of this one, which would then count as unanswered for ever.
+          # A signal's words are the same each time (a greeting's within one part of the day: Scheduler.signal). One
+          # that an interrupt took before its echo is long settled when the next comes; left here, it would take the
+          # echo of this one, which would then count as unanswered for ever. A greeting of another part of the day has
+          # other words, so the one before it stays: the echo of this one passes it over and says so (consume_replay).
           @unreplayed.reject! { |m| m['cancellable'] && m['text'] == text }
           say(text, act: true) { emit('console_turn', 'act' => act, 'kairomone' => kairomone, 'text' => text) }
         end

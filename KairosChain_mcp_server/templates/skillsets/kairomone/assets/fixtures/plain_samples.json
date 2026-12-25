@@ -866,6 +866,42 @@
       "source": "lib/kairomone/diary.rb:88"
     },
     {
+      "row": "W6",
+      "subject": "tool_error",
+      "text": "This Kairomone has taken today's walk; on this host's plan it walks once a day. The walk did not start.",
+      "source": "lib/kairomone/walk.rb, Instance#walk_start (a column that binds every walk, lib/kairomone/plan.rb)"
+    },
+    {
+      "row": "W7",
+      "subject": "tool_error",
+      "text": "A week's reflection is not part of this host's plan; nothing was written",
+      "source": "lib/kairomone/diary.rb, Instance#diary_write with span week (a column without a week's reflection)"
+    },
+    {
+      "row": "W8",
+      "subject": "tool_error",
+      "text": "This week's reflection is already written; a Kairomone writes one a week",
+      "source": "lib/kairomone/diary.rb, Instance#diary_write with span week"
+    },
+    {
+      "row": "W9",
+      "subject": "tool_error",
+      "text": "This week has fewer than two diary entries; a week's reflection needs two or more",
+      "source": "lib/kairomone/diary.rb, Instance#diary_write with span week"
+    },
+    {
+      "row": "W10",
+      "subject": "tool_error",
+      "text": "That week is over; a week's reflection is written in its own week",
+      "source": "lib/kairomone/diary.rb, Instance#diary_write with span week"
+    },
+    {
+      "row": "W11",
+      "subject": "tool_error",
+      "text": "That week has not begun; a week's reflection is written in its own week",
+      "source": "lib/kairomone/diary.rb, Instance#diary_write with span week (a week named that is still to come)"
+    },
+    {
       "row": "O1",
       "subject": "tool_error",
       "text": "Backups are unencrypted and may contain private user-authored text. The archived L0 baseline is kept; host L0 is not installed or modified.",

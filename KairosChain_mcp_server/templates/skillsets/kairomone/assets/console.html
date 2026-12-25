@@ -272,7 +272,14 @@ button+.caption,button+[hidden]+.caption,.learn-row+.caption,.learn-row+[hidden]
 .send-to code{color:var(--ink)}
 textarea{display:block;width:100%;min-height:80px;max-height:36vh;resize:vertical;padding:10px 12px;border:1px solid #c5d0b6;border-radius:var(--radius-lg);background:var(--surface);font-size:15px;line-height:1.55}
 textarea:disabled{background:var(--surface-sunk);color:var(--muted)}
-#message,#reply-row{scroll-margin-bottom:12px}
+#message,#reply-row,#reply-says{scroll-margin-bottom:12px}
+/* What the boxes of the waiting creation draft start (2026-12-24), said in a line of its own under the 返事 row, where
+   that draft is answered. The row holds answer buttons only. The line stands only while the row holds that draft's
+   answer and no other (the script, renderSays): its button names the draft the sentence is about. It keeps close to
+   the row, as that row's small print: in a small laptop's window every pixel of the composer is one the conversation
+   gives up. */
+.reply-says{margin:0 0 6px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.reply:not([hidden])+.reply-says{margin-top:-4px}
 .composer-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px}
 .composer-text{flex:1 1 220px;min-width:0}
 .reason,.send-msg{margin:0;font-size:12px;color:var(--muted)}
@@ -536,6 +543,20 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
 .memory-text{margin:0 0 8px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .find-note,.find-from,.find-about{flex:1 1 100%;margin:0;overflow-wrap:anywhere}
 .find-from,.find-about{font-size:12px;color:var(--muted)}
+/* The boxes of a waiting creation draft (2026-12-24): which of greeting, diary and walk the new Kairomone starts with.
+   They and the sentences under them take the item's whole width, over its two buttons. What the boxes are for takes a
+   line of its own, so the three stand side by side at every width. A box's words are as high as a switch's, so a finger
+   finds each of the three; the card's own rule for a label (.panel label) is outweighed here. Why the boxes cannot be
+   pressed while a turn is open is said in their own row, on a line of its own under them: its coming and going moves
+   what stands under the boxes and never the boxes. */
+.birth{flex:1 1 100%;min-width:0}
+.birth-row{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+.birth-lead{flex:1 1 100%;font-weight:650}
+.birth .switch{gap:8px;margin:0;font-size:14px;font-weight:650}
+.birth .switch input{accent-color:var(--green)}
+.birth .caption{margin:2px 0 0}
+.birth .caption+.caption{margin-top:6px}
+.birth .birth-turn{flex:1 1 100%;margin-bottom:4px}
 .learn-more{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);font-size:13px;color:var(--green-dark)}
 .accept-note.no-wear{display:none}
 .tool-list li{font-size:12px}
@@ -600,6 +621,9 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
    where all rows together would push Send, Interrupt and Stop below the window (up to 859px high with a walk's four
    answers and every request due). */
 @media (min-width:1280px) and (min-height:721px) and (max-height:859px){.reply:not([hidden])~.quick:not(.go){display:none}}
+/* The same windows while a request waits: the line under the 返事 row is laid out exactly when the row is, so what takes
+   the row away for the request (.asking .quick, above) takes the line with it. */
+@media (min-width:1280px) and (min-height:721px){.asking .reply-says{display:none}}
 /* Every other size, written as the negation of the rule above so that each size takes exactly one of the two:
    one column, in the garden order, the content capped at 760px. The page scrolls, so waiting requests are held
    at the window's lower edge, over the page, across its whole width. */
@@ -613,8 +637,8 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
    Interrupt and Stop in it and what became of a press on them, so that the two can be pressed and the outcome read at
    every size, wherever the page and the box are scrolled. */
 @media not all and (min-width:1280px) and (min-height:721px){.pending{padding-top:0}.pending-top{position:sticky;top:0;z-index:1;margin:0 -18px 2px;padding:4px 18px;background:var(--await-pale)}.pending-head{flex-wrap:nowrap;align-items:center;margin:0}.held-turn{display:flex;gap:8px;margin-left:auto}.held-msg{display:block;margin:2px 0;font-size:12px;color:var(--await-ink);overflow-wrap:anywhere}.column-hint{display:inline}}
-/* While the page's own move to the conversation brings its controls under the pointer (carriedHold), no press reaches any
-   of them. The held box and a picture shown large lie still over the page (a press on the layer must not go through it to
+/* While a move of the page's own brings its controls under the pointer (carriedHold), no press reaches any of
+   them. The held box and a picture shown large lie still over the page (a press on the layer must not go through it to
    an answer button), and a request button hears its press and says why it sent nothing. */
 .app[data-moving="true"]{pointer-events:none}
 .app[data-moving="true"] :is(.pending,.zoom,button.q,button.place,button.answer,#create-place,#every-start,#export-place,#lean-clear,#learn-start,#learn-stop,#skill-place,#walk-now){pointer-events:auto}
@@ -775,6 +799,7 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
       </section>
       <section class="composer" aria-label="メッセージを送る">
         <div id="reply-row" class="quick reply" role="group" aria-label="返事" hidden></div>
+        <p id="reply-says" class="reply-says" role="status" hidden></p>
         <div class="quick go" role="group" aria-label="画面の中を移る">
           <button type="button" id="q-create" class="jump" data-jump="create" hidden>最初の Kairomone を作る欄へ</button>
           <button type="button" id="q-learn" class="jump" data-jump="learn" hidden>学習の欄へ</button>
@@ -820,10 +845,10 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
         <p class="caption">「学習を始める」を押すと、その回数の学習をすぐ頼みます。「確認なし（auto）」では、そのつど確認せずに回数を使います。使った回数は戻りません。学習の最中に止めるときは、会話の欄の「中断」で応答を止めてから、「学習を止める」を押します。</p>
         <details id="acts" class="acts">
           <summary>自分からすること</summary>
-          <p id="acts-note" class="caption">ここにある動きは、コンソールが動いているあいだだけ動き、あなたの Claude の利用枠を使います。スイッチをオンにしても、すぐに始まるとは限りません。会話が10分ほど静かになるのを待ち、動きと動きのあいだも30分ほどあけます。ただし、コンソールを起動してからまだ何も話していないときは、画面を開いてすぐにあいさつすることがあります。</p>
-          <div id="act-greet-row"><label class="switch"><input type="checkbox" id="act-greet" role="switch" disabled><span>あいさつと質問</span></label><p class="caption">1日1回、この画面を開いているときに話しかけます。「確認あり」のときは、先に許可を求めることがあります。</p><p id="act-greet-said" class="caption">未確認</p></div>
-          <div id="act-diary-row"><label class="switch"><input type="checkbox" id="act-diary" role="switch" disabled><span>日記</span></label><p class="caption">1日1回、この画面を開いているときに、新しく学んだことがあれば書きます。「確認なし（auto）」のときだけです。</p><p id="act-diary-said" class="caption">未確認</p></div>
-          <div id="act-walk-row"><label class="switch"><input type="checkbox" id="act-walk" role="switch" disabled><span>散歩</span></label><p class="caption">1日1回、この画面を開いているときに出かけて、見つけたものを持ち帰ります。「確認なし（auto）」のときだけです。前のおみやげが返事を待っているあいだは、自分からは出かけません。下のボタンで行かせると、前のおみやげは、新しいおみやげに替わります。</p><p id="act-walk-said" class="caption">未確認</p>
+          <p id="acts-note" class="caption">ここにある動きは、コンソールが動いているあいだだけ動き、あなたの Claude の利用枠を使います。この子を作るときに「新しい Kairomone」の欄でチェックを入れてあったものは、最初からオンになっています。スイッチをオンにしても、すぐに始まるとは限りません。会話が10分ほど静かになるのを待ち、動きと動きのあいだも30分ほどあけます。ただし、コンソールを起動してからまだ何も話していないときは、画面を開いてすぐにあいさつすることがあります。</p>
+          <div id="act-greet-row"><label class="switch"><input type="checkbox" id="act-greet" role="switch" disabled><span>あいさつと質問</span></label><p class="caption"><span id="act-greet-often"></span>この画面を開いているときに話しかけます。「確認あり」のときは、先に許可を求めることがあります。</p><p id="act-greet-said" class="caption">未確認</p></div>
+          <div id="act-diary-row"><label class="switch"><input type="checkbox" id="act-diary" role="switch" disabled><span>日記</span></label><p class="caption"><span id="act-diary-often"></span>この画面を開いているときに、新しく学んだことがあれば書きます。「確認なし（auto）」のときだけです。<span id="act-diary-week"></span></p><p id="act-diary-said" class="caption">未確認</p></div>
+          <div id="act-walk-row"><label class="switch"><input type="checkbox" id="act-walk" role="switch" disabled><span>散歩</span></label><p class="caption"><span id="act-walk-often"></span>この画面を開いているときに出かけて、見つけたものを持ち帰ります。「確認なし（auto）」のときだけです。前のおみやげが返事を待っているあいだは、自分からは出かけません。下のボタンで行かせると、前のおみやげは、新しいおみやげに替わります。<span id="act-walk-asked"></span></p><p id="act-walk-said" class="caption">未確認</p>
             <button type="button" id="walk-now" class="place-soft" aria-disabled="true">いま散歩に行かせる</button></div>
           <p id="acts-msg" class="caption" role="status" hidden></p>
           <p class="section">一日のうちに何度か学習する</p>
@@ -854,7 +879,7 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
       </section>
       <section class="card full-only" id="sec-diary" aria-labelledby="diary-title">
         <h2 id="diary-title">日記</h2>
-        <p class="caption">自分の学習やできごとをもとに、この Kairomone が書いた日記です。1 日に 1 つまでで、経験値は増えません。会話の中身は書かない決まりです。</p>
+        <p class="caption">自分の学習やできごとをもとに、この Kairomone が書いた日記です。1 日に 1 つまでで、経験値は増えません。会話の中身は書かない決まりです。<span id="diary-week-said"></span></p>
         <ul id="diary-list" class="diary-list"><li>未確認</li></ul>
         <details id="diary-older" class="fold" hidden>
           <summary>前の日記</summary>
@@ -992,7 +1017,7 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   var POKE_MS = 110, SPIN_STEP_PX = 12, SPIN_STEPS = 18, SPIN_BACK_MS = 320;
   // How long after a press ends its click may still come (a touch's comes in a task of its own) before it is lost.
   var LANDED_MS = 50;
-  // The page moves itself to the conversation after a press (carry): for this long a scroll may be that move's own.
+  // The page moves itself after a press (carriedTo): for this long a scroll may be that move's own.
   var CARRY_MS = 2000;
   // The style sheet's own condition for three columns; every other size is one column.
   var THREE_COLUMNS = '(min-width:1280px) and (min-height:721px)';
@@ -1149,7 +1174,60 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   // What a Kairomone does by itself (「自分からすること」): the acts with a switch, their names, and what the console says of
   // them. The console decides when one starts (console/scheduler.rb); the page shows only what its acts event said.
   var SWITCHED_ACTS = ['greet', 'diary', 'walk'];
-  var ACT_NAMES = { greet: 'あいさつ', diary: '日記', walk: '散歩', learn: '学習' };
+  // week: the week's reflection, which comes on a signal of its own and has no switch (it follows the diary's).
+  var ACT_NAMES = { greet: 'あいさつ', diary: '日記', walk: '散歩', learn: '学習', week: '週のふりかえり' };
+  // How often a day, as the console's column in use has it (its acts event's plan; the one table is
+  // lib/kairomone/plan.rb). The page holds no number of its own: these words are filled from the event, and before
+  // one, or with a plan the page could not read whole, the captions name no number.
+  var OFTEN_ONCE = '1日1回', OFTEN_MORE = '1日{n}回まで', OFTEN_PARTS = '1日3回まで（朝・昼・夜に1回ずつ）', OFTEN_APART = '前の散歩から{h}時間以上あけて、';
+  // The week's reflection comes by itself only on a Saturday or Sunday of a week that has two diary entries or more
+  // (lib/kairomone/diary.rb): the two captions say that condition, so that a week with one entry is not left waiting
+  // for one. The card's caption holds on request as well, on any day.
+  var WEEK_TOO = '土曜か日曜には、その週の日記が2つ以上あれば、週のふりかえりも書きます。';
+  // The diary card's own caption counts with spaces, as its neighbours do.
+  var WEEK_IN_CARD = '週のふりかえりは、その週の日記が 2 つ以上あるときに、週に 1 つ書きます。';
+  // A walk the owner asks for is one of the day's in both columns, by the Kairomone's own record of the walks that
+  // began (which the console asks before every walk of its own): only whether it is refused once the day's walks are
+  // used differs.
+  var ASKED_BOUND = 'あなたが頼んだ散歩も、この回数に数えます。回数を使ったあとは、頼んでも出かけません。';
+  var ASKED_FREE = 'あなたが頼んだ散歩も、この回数に数えます。回数を使ったあとでも、頼めば出かけます。';
+  // The boxes of a waiting creation draft (additions of 2026-12-24): which of the three acts the new Kairomone starts
+  // switched on. The console holds the ticks and names them in its acts event (birth); the page shows them for the draft
+  // that event names and posts one tick at a press. The choice is never part of a message. The sentences are read before
+  // a first Kairomone exists, so they say what each act is, when it runs and where it is switched later.
+  var BIRTH_LEAD = '受け入れると、自分からすること:';
+  var BIRTH_WHAT = 'あいさつは、相棒のほうから話しかけること。日記は、学んだことを相棒が自分で書くこと。散歩は、外のページを見に出かけて、見つけたものを持ち帰ることです。';
+  // An act comes only for the Kairomone a page shows, and after a second birth the page goes on showing the first one.
+  // So the sentence names the one shown, not only an open page (the second fix pass of 2026-12-24, N3): the ticked acts
+  // of a second Kairomone would otherwise be waited for until the owner happens to choose it.
+  var BIRTH_WHEN = 'どれも、コンソールが動いていて、この画面にその子を表示しているあいだだけ動き、あなたの Claude の利用枠を使います。';
+  // The switches' own captions say this of the diary and the walk. Here it is read before the owner accepts, in the
+  // asking mode too, where a ticked diary or walk would otherwise be waited for.
+  var BIRTH_AUTO = '日記と散歩は、「確認なし（auto）」のときだけ動きます。';
+  var BIRTH_COUNTS = '回数は、あいさつが{greet}、日記が{diary}、散歩が{walk}です。', BIRTH_ALL_ONCE = '回数は、どれも1日1回です。';
+  // The fold's switches are those of the Kairomone shown, and after a second birth the page goes on showing the first
+  // one: the sentence names the step in between.
+  var BIRTH_LATER = 'あとからは、その子を表示して、学習の欄の「自分からすること」で切り替えられます。';
+  // Why no box can be pressed while a turn is open (the fix pass of 2026-12-24, T1): the ticks that count at a birth
+  // are those that stood when the owner's message was taken, so the console takes none from then until that turn has
+  // ended. The sentence stands in the boxes' own row for that time.
+  var BIRTH_TURN = '返事の途中はチェックを変えられません。返事が終わってから選んでください。';
+  // Under the 返事 row, while it holds the draft's answer alone: what the ticks the boxes show now would start, and where
+  // they are changed. Short enough for one line of the conversation's column in three columns, where every line of the
+  // composer is one the conversation gives up (a small laptop's window leaves it about 220 px).
+  var SAYS_ON = '受け入れると、{acts}がオンになります。「新しい Kairomone」の欄で選べます。';
+  var SAYS_NONE = '受け入れても、自分からすることはオンになりません。「新しい Kairomone」の欄で選べます。';
+  // What became of a press on a box, said beside the boxes. no_draft: the console holds no boxes for the draft named.
+  // turn_in_progress: a turn was open at the console, which the page did not know yet when the box was pressed.
+  var BOX_REFUSED = {
+    no_draft: 'この案は、新しい案に替わったか、もう待っていないので、チェックを変えられませんでした。',
+    turn_in_progress: '返事の途中だったので、チェックを変えられませんでした。返事が終わってから選んでください。',
+    broken: '合図の仕組みが止まっているので、チェックを変えられませんでした。コンソールを起動し直すと戻ります。',
+    stopped: 'コンソールは停止しています。'
+  };
+  var BOX_UNSURE = 'コンソールから返事がありませんでした。チェックが変わったかどうかは分かりません。表示が変わるか確かめてください。';
+  // For this long after the page itself showed the 返事 row, the line under it that comes late is brought in after it.
+  var SAYS_MS = 3000;
   var ACT_REFUSED = {
     unwritable: '設定を保存できないので、オンにできませんでした。',
     broken: '合図の仕組みが止まっているので、オンにできませんでした。コンソールを起動し直すと戻ります。',
@@ -1391,6 +1469,12 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     ["W3","text","^(The operator policy|The host claim counter) .+\\. The walk did not start\\.$","refusal","このホストの運用上の決まりにより、散歩には出ませんでした。理由は原文を見てください。"],
     ["W4","text","^Today's diary entry is already written","refusal","今日の日記はもう書いてあります。日記は 1 日に 1 つだけです。"],
     ["W5","text","^No room for a diary entry","refusal","学習のための場所を残しておくため、日記はこれ以上書けません。学習は続けられます。"],
+    ["W6","text","^This Kairomone has taken today's walk; on this host's plan it walks once a day","refusal","今日の散歩はもう済んでいます。このホストでは、散歩は 1 日 1 回までです。今回は出かけていません。"],
+    ["W7","text","^A week's reflection is not part of this host's plan","refusal","このホストでは、週のふりかえりは書かない決まりです。何も書いていません。"],
+    ["W8","text","^This week's reflection is already written","refusal","今週のふりかえりは、もう書いてあります。週のふりかえりは 1 週間に 1 つだけです。"],
+    ["W9","text","^This week has fewer than two diary entries","refusal","今週の日記がまだ 2 つありません。週のふりかえりは、その週の日記が 2 つ以上あるときに書けます。"],
+    ["W10","text","^That week is over","refusal","その週はもう終わっています。週のふりかえりは、その週のうちに書きます。"],
+    ["W11","text","^That week has not begun","refusal","その週はまだ始まっていません。週のふりかえりは、その週のうちに書きます。"],
     ["O1","text","^Backups are unencrypted and may contain private","other","バックアップは暗号化されておらず、あなたが書いた私的な文章が入っていることがあります。置き場所に気をつけてください。"],
     ["O2","text","^(L1 and L2 are read through dedicated canonical providers|The chain check is local consistency)","other","（説明）この確認は、この機械の中での食い違いを見るだけで、だれかが本物だと保証するものではありません。"],
     ["Z1","tool","^(Expected (fields: |(companion )?[a-z_]+(, [a-z_]+)* or [a-z_]+$)|Unexpected (\\w+ )?(fields|input fields)|Unknown (growth command|direction preset)|Invalid companion command|Arguments must be an object|Give \\S+ |\\S+ is required$|Name the new Kairomone|A (profile|profession|skill) is an object$|subjects: |Give kairomone or instance|Pages after the first|Offer exactly three|The three professions need|An offer holds exactly three|Each entry is \\{|Entry IDs repeat|entries is a list|heads must give|No companion settings supplied|source is \\{)","refusal","Claude が道具に、知らない命令か、足りない・余分な項目を渡したので、断られました。Claude はこの答えを受け取っていて、頼み方を直せます。"],
@@ -1447,8 +1531,11 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     choices: { model: null, effort: null }, choiceOpen: null, choosing: false, chooseReason: 'connecting', choiceSaid: '', choiceCall: null,
     // What the console said last of the acts it starts by itself (its acts event, whole), the page's own POST /acts until
     // it has settled (as choiceCall), and the act whose turn is under way. typedAt: the last change of the box by the
-    // owner. askAgain: ends the open poll and asks anew at once.
-    acts: null, actCall: null, actOpen: null, typedAt: null, saidTyping: false, askAgain: null,
+    // owner. askAgain: ends the open poll and asks anew at once. boxCall: the page's own POST /acts for one box of the
+    // waiting creation draft ({ act, draft, on, upTo, said }), until it has settled or what it was told has gone.
+    // birthWait: until when, at the latest, that draft's answers wait for the console's word on its boxes after a turn's
+    // end, and birthTimer the timer that writes their look again at that time (birthWaits).
+    acts: null, actCall: null, boxCall: null, actOpen: null, typedAt: null, saidTyping: false, askAgain: null, birthWait: 0, birthTimer: null,
     sessionId: null, resumed: false, name: 'Kairomone', mcpServer: null,
     statusTimer: null, statusBusy: false, statusAgain: false, statusSeen: false,
     shown: null, listed: null, names: {}, placed: '', prefix: '', vocab: false, factsOf: null, factsAt: '不明',
@@ -1464,10 +1551,11 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     // pressed, because the page has just moved one (settle).
     // touched: how often the owner has pressed, typed or turned the wheel (send).
     seen: '', stillAt: 0, watcher: null, touched: 0,
-    // carried: until when the page's own move to the conversation is under way (carry); carriedAt: where the composer
-    // stood at the last reading of that move, and movedOn the timer that ends its hold (carriedHold). down: the press on
-    // a request button that has begun and not ended (pressBegan).
-    carried: 0, carriedAt: null, movedOn: null, down: null,
+    // carried: until when a move of the page's own may be under way (carriedTo); carriedAt: where the composer
+    // stood at the last reading of that move, and movedOn the timer that ends its hold (carriedHold). brief: a button
+    // asked for that move, and moveOver the timer that ends such a one (overSoon). down: the press on a request button
+    // that has begun and not ended (pressBegan).
+    carried: 0, carriedAt: null, movedOn: null, brief: false, moveOver: null, down: null,
     // The pair in the held box's head: where it stood at the last reading, until when it cannot be pressed because the
     // box has just brought it there (heldStood), and whether what is said beside Send is said in the box too.
     heldSeen: '-', heldAt: 0, heldSays: false,
@@ -1475,8 +1563,10 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     // ({ draft, proposals, offer }), null after a failed read or a switch. draftWaits: that read named a creation draft
     // that waits (the create card is then laid out in the usual view). follows: the owner sent a message and has touched
     // nothing since, so the answers its turn brings are to be brought into view (showReplies). branchDue, offerWaits: a profession branch is due,
-    // an offer waits (V7; the first is never true while the second is).
-    read: null, draftWaits: false, follows: false, branchDue: false, offerWaits: false,
+    // an offer waits (V7; the first is never true while the second is). draftId: the creation draft the create card
+    // lists, which stays through a failed read as its item does. rowShown: the page has just shown the 返事 row to an
+    // owner who had touched nothing ({ touched, until }): the line under it that comes late is brought in after it (showSaid).
+    read: null, draftWaits: false, draftId: null, follows: false, rowShown: null, branchDue: false, offerWaits: false,
     // The topic 「もっと学ぶ」 put in the learn card's field (wantTopic), '' when none did.
     topicFrom: ''
   };
@@ -1790,6 +1880,7 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     closeDraft();
     if (modeUnsettled()) state.modeCall = null;
     state.actCall = null;
+    state.boxCall = null;
     // The same for a change of the model or the effort: the select goes back to the value last confirmed.
     if (state.choiceCall && !state.choiceCall.said) state.choiceCall = null;
     state.choiceOpen = null;
@@ -1890,7 +1981,9 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     if (state.modeCall && state.modeCall.upTo && state.after >= state.modeCall.upTo) state.modeCall = null;
     if (state.choiceCall && state.choiceCall.upTo && state.after >= state.choiceCall.upTo) state.choiceCall = null;
     if (state.actCall && state.actCall.upTo && state.after >= state.actCall.upTo) state.actCall = null;
+    if (state.boxCall && state.boxCall.upTo && state.after >= state.boxCall.upTo) state.boxCall = null;
     refreshControls();
+    showSaid();
     toEnd();
   }
   // The log follows its newest entry until the owner scrolls it up and leaves its end FOLLOW_SLACK (the 120 px ingest
@@ -2910,6 +3003,15 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     var said = call && call.said ? call.said : acts && has(ACTS_TROUBLE, acts.trouble) ? ACTS_TROUBLE[acts.trouble] : '';
     put('acts-msg', said);
     $('acts-msg').hidden = !said;
+    // How often a day, in the column the console uses: each caption's number, what a walk the owner asks for counts as,
+    // and the week's reflection where the column has one, which the diary card's own caption says as well.
+    var day = acts ? acts.plan : null, often = function (n) { return oftenSaid(n) + '、'; };
+    put('act-greet-often', !day ? '' : day.greet === 3 ? OFTEN_PARTS + '、' : often(day.greet));
+    put('act-diary-often', day ? often(day.diary) : '');
+    put('act-diary-week', day && day.week ? WEEK_TOO : '');
+    put('act-walk-often', !day ? '' : often(day.walk) + (day.walk > 1 && day.apart > 0 ? fill(OFTEN_APART, { h: day.apart }) : ''));
+    put('act-walk-asked', !day ? '' : day.asked ? ASKED_BOUND : ASKED_FREE);
+    put('diary-week-said', day && day.week ? WEEK_IN_CARD : '');
     var plan = acts && acts.learn, words = plan ? planWords(plan) : '';
     put('every-state', words);
     $('every-state').hidden = !words;
@@ -3255,10 +3357,31 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   function handleConsoleTurnOver(ev) {
     addLine('line keep', 'コンソールの合図（' + actName(ev.act) + '）が決めた時間を過ぎたので、止めました。', ev.at);
   }
+  // The boxes the console holds for a creation draft (its acts event's birth), each part checked: the draft's ID, the
+  // listing ID it would get, and a tick for each of the three acts. Anything else is no entry: no box is drawn.
+  function birthOf(value) {
+    var entry = obj(value), ticks = obj(entry.acts);
+    if (!HEX.test(str(entry.draft)) || !ID.test(str(entry.kairomone))) return null;
+    if (!SWITCHED_ACTS.every(function (act) { return ticks[act] === true || ticks[act] === false; })) return null;
+    return { draft: entry.draft, kairomone: entry.kairomone, acts: { greet: ticks.greet, diary: ticks.diary, walk: ticks.walk } };
+  }
+  // How often a day in the console's column in use (its acts event's plan), read whole or not at all: each number a
+  // small whole number, each yes or no exactly that. Without it the captions name no number.
+  function planOf(value) {
+    var plan = obj(value), greet = obj(plan.greet), diary = obj(plan.diary), walk = obj(plan.walk);
+    var small = function (n, least) { return Number.isSafeInteger(n) && n >= least && n <= 24; };
+    var yesNo = function (v) { return v === true || v === false; };
+    if ((plan.row !== 'free' && plan.row !== 'paid') || !small(greet.a_day, 1) || !small(diary.a_day, 1) || !yesNo(diary.week) ||
+        !small(walk.a_day, 1) || !small(walk.apart_hours, 0) || !yesNo(walk.binds_asked)) return null;
+    return { greet: greet.a_day, diary: diary.a_day, week: diary.week, walk: walk.a_day, apart: walk.apart_hours, asked: walk.binds_asked };
+  }
   function handleActs(ev) {
     state.acts = { offered: Array.isArray(ev.offered) ? ev.offered : [], kairomones: obj(ev.kairomones),
-                   learn: ev.learn && typeof ev.learn === 'object' ? ev.learn : null, trouble: str(ev.trouble) };
+                   learn: ev.learn && typeof ev.learn === 'object' ? ev.learn : null, trouble: str(ev.trouble),
+                   birth: birthOf(ev.birth), plan: planOf(ev.plan) };
     if (state.actCall && state.actCall.said) state.actCall = null;
+    // The console's newer word on the boxes of the same draft outranks what a press on one of them was told.
+    if (state.boxCall && state.boxCall.said && state.acts.birth && state.acts.birth.draft === state.boxCall.draft) state.boxCall = null;
     // The signals end with the run, or with its time: what the page says of the run is read again.
     if (state.acts.learn && state.acts.learn.state === 'ended') scheduleStatus(500);
   }
@@ -3310,7 +3433,17 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     tools.forEach(function (card) {
       if (!card.resolved && !card.noResult) { card.noResult = true; renderNote(card); }
     });
-    scheduleStatus(500);
+    // A creation draft waits and the console, which could hold boxes for it, holds none: it took none while the turn
+    // was open, and takes them at the first status read after it. That read goes at once, for the draft's answer may
+    // stand in the 返事 row from this moment (drawn above, from a read made inside the turn). And the draft's answers
+    // wait for the console's word on the boxes (birthWaits): the hold of an answer just drawn is over after 0.4 s, and a
+    // status read takes longer than that for a Kairomone with a few hundred entries, so that both answers looked on
+    // before the boxes came, and a Kairomone made by a press there started with no switch. A read that is still on
+    // its way at this moment may have reached the console inside the turn, when it takes no boxes, and may be the one
+    // that first lists the draft: the wait begins for it too, and a read made after the turn follows it.
+    var asks = birthDue() || state.statusBusy;
+    if (asks) birthWaitUntil(performance.now() + BIRTH_WAIT_MS);
+    scheduleStatus(asks ? 0 : 500);
   }
   function handleChildExited(ev) {
     childGone();
@@ -3337,11 +3470,13 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     renderMode();
     renderChoices();
     renderActs();
+    renderBirth();
     // A request of the console's own turn does not wait for ever: it is denied with that turn.
     put('pending-help', state.actOpen === null ? PENDING_WAITS : PENDING_ENDS);
     var on = live(), waits = pendingMode(), open = on && !state.childExited && state.accepting && state.statusSeen && !waits;
     $('message').disabled = !open;
-    $('send').disabled = !open || state.sending;
+    // Typed words can accept the waiting draft: Send waits for a tick on its way, as the draft's answers do (ownCondition).
+    $('send').disabled = !open || state.sending || boxAsked();
     $('interrupt').disabled = !on || state.childExited;
     $('stop').disabled = !on;
     var arming = performance.now() < state.heldAt;
@@ -3394,7 +3529,9 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     // where one that moves stood: in its own row the requests shown by a fact (a drawing due, then a profession branch
     // due: V7) come last, after the three shown for anyone shown. None of them stops a run: that is the learn card's.
     // (The 返事 row above them holds answer buttons only, and renderReplies draws it.)
-    // While a creation draft waits it is answered, not asked for again: the hero's waiting line leads to it.
+    // While a creation draft waits it is answered, not asked for again: the hero's waiting line leads to it, whoever
+    // is listed, for as long as nothing else waits (renderWaitNote). With something else waiting that line leads to
+    // the wait card, and no button leads to the draft's card, which the usual view lays out while the draft waits.
     $('q-create').hidden = !state.noneListed || state.draftWaits;
     renderNobody();
     $('q-learn').hidden = !shown;
@@ -3468,8 +3605,10 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   // press's note.
   function send(note, text) {
     var said = function (words) { setSendMsg(words); noteSay(note, words, 'sent'); };
-    if ($('send').disabled || state.sending) { if (note) noteSay(note, offWhy(note.button), 'off'); return; }
     var box = $('message'), boxed = text === undefined, value = boxed ? box.value : String(text);
+    // The owner's own Send waits for all that its button waits for. A press of another button (note) was held by that
+    // button's look, and needs no more than that a message can be sent at all.
+    if ((note ? box : $('send')).disabled || state.sending) { if (note) noteSay(note, offWhy(note.button), 'off'); return; }
     if (!value.trim()) { said(REASONS.empty); return; }
     var message = idLine() + '\n' + value;
     if (bytes(message) > MAX_TEXT_BYTES) { said(REASONS.too_long); return; }
@@ -3503,18 +3642,32 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   // In one column a message the console has taken, wherever it was sent from, moves the view to the end of the
   // conversation: what comes of it, and the button that answers a draft, stand there, and the hero held at the window's
   // top covers the log of an owner who had just written in the box. A refusal moves nothing, its note stands beside the
-  // press. The move is the page's own, so what it brings under the pointer is held like anything else the page moved: for
-  // as long as it may last a scroll is followed by settle() (carriedOn), not only by look().
+  // press.
   function carry() {
     if (typeof window.matchMedia !== 'function' || window.matchMedia(THREE_COLUMNS).matches) return;
     state.follows = true;
-    carriedTo(function () { jump('convo'); });
+    carriedTo(function () { goTo('convo'); });
   }
-  function carriedTo(move) {
+  // Every move of the page's own goes through here: to the place a button names (jump), to the conversation once a
+  // message is taken (carry), and to the 返事 row (bringIn). What it brings under the pointer is held like anything else
+  // the page moved: for as long as it may last a scroll is followed by settle() (carriedOn), not only by look(). It may
+  // last CARRY_MS, because the log can grow as the view comes to its end. The move a button asked for (brief) is over
+  // sooner (overSoon): what is scrolled after that is the owner's.
+  function carriedTo(move, brief) {
+    state.brief = brief === true;
     state.carried = performance.now() + CARRY_MS;
     state.carriedAt = null;
     move();
     settle();
+    overSoon();
+  }
+  // Such a move is over when no scroll has come for ARM_MS, counted from the press or from its last one, and none comes in
+  // the frame after that: a page that was busy meanwhile hears of its scrolling only then.
+  function overSoon() {
+    clearTimeout(state.moveOver);
+    var mine = state.moveOver = !state.brief ? null : setTimeout(function () {
+      requestAnimationFrame(function () { if (state.moveOver === mine) state.carried = 0; });
+    }, ARM_MS);
   }
   // What came of it can be an answer to give: it stands in the row under the log, which the reply has meanwhile pushed
   // under the window's lower edge in a low window. It is brought in once, as the turn's items are read, unless the owner
@@ -3525,8 +3678,25 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     // A turn can be over before the first move is: where the row stands is read when that has ended (carriedHold).
     if ($('app').getAttribute('data-moving') === 'true') return;
     state.follows = false;
-    if (typeof row.scrollIntoView !== 'function' || row.getBoundingClientRect().bottom <= window.innerHeight) return;
-    carriedTo(function () { row.scrollIntoView({ block: 'nearest', behavior: calmed() ? 'auto' : 'smooth' }); });
+    state.rowShown = { touched: state.touched, until: performance.now() + SAYS_MS };
+    bringIn();
+  }
+  // The row comes with the line under it that says what the draft's boxes start, where that line is laid out: the
+  // lower end of the two is what is brought into the window.
+  function bringIn() {
+    var row = $('reply-row'), line = $('reply-says'), last = line.hidden ? row : line;
+    if (typeof last.scrollIntoView !== 'function' || last.getBoundingClientRect().bottom <= window.innerHeight) return;
+    carriedTo(function () { last.scrollIntoView({ block: 'nearest', behavior: calmed() ? 'auto' : 'smooth' }); });
+  }
+  // That line is the acts event's, which can come after the status answer that drew the row: within SAYS_MS of the row
+  // being shown, to an owner who has touched nothing since, the line is brought in after it, once.
+  function showSaid() {
+    var kept = state.rowShown;
+    if (!kept) return;
+    if (kept.touched !== state.touched || performance.now() >= kept.until) { state.rowShown = null; return; }
+    if (state.turnOpen || $('reply-row').hidden || $('reply-says').hidden || $('app').getAttribute('data-moving') === 'true') return;
+    state.rowShown = null;
+    bringIn();
   }
   // What the move brings is more than request buttons: Interrupt, Stop, the mode and the two selects act at a press too.
   // While the move is under way and for ARM_MS after the composer last moved (the log can grow as the move ends), no
@@ -3539,9 +3709,13 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     state.carriedAt = at;
     $('app').setAttribute('data-moving', 'true');
     clearTimeout(state.movedOn);
-    state.movedOn = setTimeout(function () { $('app').setAttribute('data-moving', 'false'); showReplies(); }, ARM_MS);
+    state.movedOn = setTimeout(function () { $('app').setAttribute('data-moving', 'false'); showReplies(); showSaid(); }, ARM_MS);
   }
-  function carriedOn() { if (performance.now() < state.carried) settle(); }
+  function carriedOn() {
+    if (performance.now() >= state.carried) return;
+    settle();
+    overSoon();
+  }
   // A refused send's reason: the page's own words for its own word, else the plain sentence with the word.
   function sendRefusal(reason) {
     var hit = typeof reason === 'string' && !has(REASONS, reason) ? plainHit(reason, ['reason']) : null;
@@ -3676,6 +3850,13 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   // The control's own condition that keeps it from sending now, as the owner is told it; '' when none holds.
   function ownCondition(button) {
     var id = button.id;
+    // The answers to a waiting creation draft, in the 返事 row and in the card (the third fix pass of 2026-12-24). They
+    // are held while the page's call for one of the draft's boxes has not settled: an acceptance that the console took
+    // before that tick started the new Kairomone with the ticks from before the press, though the box showed the
+    // press. And after a turn's end they are held until the console has said which boxes it holds (birthWaits). Neither
+    // has a sentence of its own. Such a press is told that the page is settling, as a press is where no reason is
+    // named, and where its note moves the buttons the hold's sentence takes that one's place (sweepNotes).
+    if (String(button.getAttribute('data-asks')).indexOf('create ') === 0 && (boxAsked() || birthWaits())) return SETTLING;
     if (OWN_NEEDS_SHOWN.indexOf(id) < 0) return '';
     if (!state.shown) return OWN_SAID.nobody;
     if (id === 'lean-clear' && !state.leanOn) return OWN_SAID.noLean;
@@ -3976,8 +4157,11 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
 
   // Moves the page to one place in the fixed table, and nowhere else. Scrolling is instant when the
   // owner asks for less motion. The text box is brought above any held request but not focused: focus
-  // would raise a phone's keyboard. Other places take focus on their heading.
-  function jump(key) {
+  // would raise a phone's keyboard. Other places take focus on their heading. The move is the page's own although a
+  // press began it (jump, carriedTo): a second press at the same place is meant for the button that has just scrolled
+  // away, and must not reach an answer, 「学習を始める」 or the mode, which the move can bring there.
+  function jump(key) { carriedTo(function () { goTo(key); }, true); }
+  function goTo(key) {
     if (!has(JUMP_TARGETS, key)) return;
     var target = $(JUMP_TARGETS[key]);
     if (!target) return;
@@ -4791,6 +4975,10 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     }).then(function () {
       state.statusBusy = false;
       if (state.statusAgain) { state.statusAgain = false; scheduleStatus(0); }
+      // This read is over and no other is asked for: the console's word on a waiting draft's boxes, where it has one,
+      // comes with this answer or right after it. The draft's answers wait for it as long as a button is held after a
+      // move, counted from now, and never longer than the wait they began with (birthWaits).
+      else if (!state.statusTimer && performance.now() < state.birthWait) birthWaitUntil(Math.min(state.birthWait, performance.now() + ARM_MS));
     });
   }
   function badge(id, label, cls) { var node = $(id); node.textContent = label; node.className = 'status-badge' + (cls ? ' ' + cls : ''); }
@@ -4981,9 +5169,10 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
   var REPLY_KINDS = ['create', 'profile', 'skill', 'offer', 'walk'];
   // What a drawn node is, for telling whether drawing it anew would change anything: every element's tag and class, what
   // a button asks for, an image's source (read as the attribute the one setter wrote) and words, and every text, in
-  // order. A press's note is no part of it, nor the start of an ID that tells an item from others of its kind.
+  // order. A press's note is no part of it, nor the start of an ID that tells an item from others of its kind, nor the
+  // boxes of a creation draft, which the acts event puts into the item that stands (renderBirth).
   function drawnAs(node) {
-    if (/(^| )(press-note|id-mark)( |$)/.test(String(node.className || ''))) return '';
+    if (/(^| )(press-note|id-mark|birth)( |$)/.test(String(node.className || ''))) return '';
     var kids = node.children, out = node.tagName + '.' + (node.className || '') + '[' + (node.getAttribute('data-asks') || '') + ']' +
       (node.tagName === 'IMG' ? String(node.getAttribute('src')) + '|' + String(node.alt) : '') + (node.hidden === true ? '!' : '');
     if (!kids || !kids.length) return out + '{' + node.textContent + '}';
@@ -5035,6 +5224,8 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     drawList(row, fresh);
     row.hidden = !row.firstChild;
     keepNotes(row);
+    // The line under the row stands by what the row holds: it is written anew with every drawing of the row.
+    renderSays();
   }
   // A failed read and a switch take every answer button away (V1): one stands only while the read it was built from is
   // the latest read of the individual shown and that read succeeded. The cards keep what else they show, as before.
@@ -5067,6 +5258,187 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     }
     drawList(list, fresh);
     keepNotes(list);
+    // What a press on a box was told is about the draft it was pressed for: it goes with that draft's item. A call that
+    // has not settled yet stays, whatever draft the card lists now: the console takes one tick at a time, so no box is
+    // on until that call has settled (renderBirth).
+    state.draftId = d ? d.draft : null;
+    if (state.boxCall && state.boxCall.said && state.boxCall.draft !== state.draftId) state.boxCall = null;
+  }
+  // The boxes of the waiting creation draft (additions of 2026-12-24, B1 to B5): greeting, diary and walk, each with a
+  // tick that says whether a Kairomone made from this draft on this page starts with that act switched on. They are the
+  // host's draft's and not the shown individual's: they work on a host that lists nobody, where the first one is made.
+  //
+  // The page promises only what the console holds. The row stands in the draft's item only while the console's last acts
+  // event names that draft as held (birth) and says of no trouble, and its ticks are that event's. The row is
+  // the event's alone: it comes into the item that stands, changes and goes at a refresh, with no status read, and it is
+  // no part of what drawList compares (drawnAs), so neither the row nor a tick ever draws the item's two buttons anew (a
+  // button replaced under a press takes the press with it). Its coming moves those buttons down, which the hold reads
+  // as it reads any move; the boxes come to stand where a button stood, so they are off through the same hold.
+  //
+  // Between a status answer that names a draft and the acts event that follows it no box is drawn yet. The console
+  // takes the boxes as it answers a status read between turns, so its event comes with that answer, and an answer
+  // button drawn from that answer is held for ARM_MS, as everything the page has just put somewhere is: the event comes
+  // within that. The answer to a draft stored in a turn is another matter. It is drawn at that turn's end, from a read
+  // made inside the turn, when the console took no boxes, and the event comes only with a status read made after the
+  // turn, which can take longer than that hold. So the status is read at once then, and the draft's answers wait for
+  // the console's word (handleTurnEnd, birthWaits). An event that comes later still is accepted, and the row's coming
+  // holds the buttons once more.
+  //
+  // While a turn is open (as the page knows it: state.turnOpen) no box can be pressed, and a sentence in the boxes' row
+  // says why (the fix pass of 2026-12-24, T1): the ticks that count at a birth are those that stood when the owner's
+  // message was taken, and the console refuses a tick from then until that turn has ended. The sentence comes and goes
+  // with the turn. It stands under the boxes, so it moves the item's two buttons and never a box, and the hold reads
+  // that move as any other.
+  // item: the draft's item the row stands in now, null while it stands in none.
+  var birth = { node: null, item: null, row: null, turn: null, what: null, counts: null, msg: null, boxes: {}, labels: {} };
+  // The entry the console holds for the draft this page lists, or null. A scheduler in trouble adopts nothing (its
+  // event then names no entry either), so nothing is promised beside the sentence that says the trouble.
+  function birthHeld() {
+    var acts = state.acts, entry = acts && !acts.trouble ? acts.birth : null;
+    return entry && entry.draft === state.draftId ? entry : null;
+  }
+  // A draft waits whose boxes the console could hold and does not: its acts event says of no trouble and names no entry
+  // for that draft. The console takes them at a status read between turns. (With no acts event the console starts no
+  // act and holds no box, and in trouble it takes none: no read would bring any.)
+  function birthDue() { return state.draftWaits && !!state.acts && !state.acts.trouble && !birthHeld(); }
+  // After a turn's end the two answers to such a draft wait for the console's word on its boxes (the third fix pass of
+  // 2026-12-24). The wait begins at the turn's end (handleTurnEnd). It is over when the console's event names the
+  // draft's boxes, or ARM_MS after a status read was answered with no other asked for (loadStatus: that read could
+  // have brought the word), and after BIRTH_WAIT_MS at the latest, so that a console that says nothing does not keep
+  // the answers off for good. Only the answer buttons wait (ownCondition). A typed acceptance is not held: while the
+  // page shows no box it has promised nothing. birthWaitUntil sets the wait's end and has the buttons' look written
+  // again once it has passed, as the page does after any hold.
+  var BIRTH_WAIT_MS = 5000;
+  function birthWaits() { return birthDue() && performance.now() < state.birthWait; }
+  function birthWaitUntil(at) {
+    state.birthWait = at;
+    clearTimeout(state.birthTimer);
+    state.birthTimer = setTimeout(refreshControls, Math.max(at - performance.now(), 0) + 20);
+  }
+  function oftenSaid(n) { return n === 1 ? OFTEN_ONCE : fill(OFTEN_MORE, { n: n }); }
+  // The column's numbers for the three, in one sentence; '' without a plan the page read whole.
+  function birthCounts(plan) {
+    if (!plan) return '';
+    if (plan.greet === 1 && plan.diary === 1 && plan.walk === 1 && !plan.week) return BIRTH_ALL_ONCE;
+    return fill(BIRTH_COUNTS, { greet: oftenSaid(plan.greet), diary: oftenSaid(plan.diary) + (plan.week ? 'と' + ACT_NAMES.week : ''), walk: oftenSaid(plan.walk) });
+  }
+  // A box's tick as the page shows it: the console's word, and for the one box a call of the page is under way for,
+  // what was pressed, until that call has settled. The box and the line under the 返事 row both read it here, so the
+  // two never say different things of one act.
+  function birthTick(entry, act) {
+    var call = state.boxCall;
+    return call && !call.said && call.draft === entry.draft && call.act === act ? call.on : entry.acts[act];
+  }
+  // The line under the 返事 row: which of the acts this console offers the ticks shown now would start.
+  function birthSays(entry) {
+    var on = SWITCHED_ACTS.filter(function (act) { return birthTick(entry, act) && state.acts.offered.indexOf(act) >= 0; }).map(function (act) { return ACT_NAMES[act]; });
+    return on.length ? fill(SAYS_ON, { acts: on.join('・') }) : SAYS_NONE;
+  }
+  // That line stands only while the 返事 row holds the creation answer of the draft whose boxes the console holds and
+  // no other answer, and no turn is open (the fix pass of 2026-12-24, L1). The one button above it names the draft, so
+  // the sentence has its subject. Under an answer to anything else it would read as that answer's small print, also
+  // with the creation answer beside it (a profile's and a skill's label end in the sentence's own verb). Alone under
+  // an empty row it would name nothing, and during a turn nothing can be accepted. Written at every refresh and with
+  // every drawing of the row (renderReplies), and only where something changes: the hold reads every write.
+  function renderSays() {
+    var entry = birthHeld(), line = $('reply-says'), answers = $('reply-row').children;
+    var answered = !!entry && !state.turnOpen && answers.length === 1 &&
+      String(answers[0].getAttribute('data-asks')).indexOf('create ' + entry.draft + ' ') === 0;
+    var says = answered ? birthSays(entry) : '';
+    if (line.textContent !== says) line.textContent = says;
+    if (line.hidden !== !says) line.hidden = !says;
+  }
+  // Made once: the row with its three boxes and why they are off during a turn, what the three are, when they run and
+  // how often, and what became of a press.
+  function buildBirth() {
+    var node = el('div', 'birth'), row = el('div', 'birth-row'), lead = el('span', 'birth-lead', BIRTH_LEAD);
+    lead.id = 'birth-lead';
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', lead.id);
+    row.appendChild(lead);
+    SWITCHED_ACTS.forEach(function (act) {
+      var label = el('label', 'switch'), box = el('input');
+      box.type = 'checkbox';
+      box.disabled = true;
+      box.setAttribute('data-act', act);
+      box.addEventListener('change', function () { requestBox(act, box.checked); });
+      label.appendChild(box);
+      label.appendChild(el('span', '', ACT_NAMES[act]));
+      row.appendChild(label);
+      birth.boxes[act] = box;
+      birth.labels[act] = label;
+    });
+    birth.turn = row.appendChild(el('p', 'caption birth-turn', BIRTH_TURN));
+    birth.turn.hidden = true;
+    node.appendChild(row);
+    birth.what = node.appendChild(el('p', 'caption', BIRTH_WHAT));
+    birth.counts = node.appendChild(el('p', 'caption'));
+    birth.msg = node.appendChild(el('p', 'caption'));
+    birth.msg.setAttribute('role', 'status');
+    birth.row = row;
+    birth.node = node;
+  }
+  // Written at every refresh, as the switches are, and only where something changes: the hold reads every write.
+  function renderBirth() {
+    // The draft's item is the list's first element: a text node that came to stand before it is not the item.
+    var entry = birthHeld(), call = state.boxCall, item = $('create-draft').firstElementChild;
+    var set = function (node, words) { if (node.textContent !== words) node.textContent = words; };
+    var hide = function (node, hidden) { if (node.hidden !== hidden) node.hidden = hidden; };
+    renderSays();
+    // What a press was told stays where the boxes stood, also once the console holds none for this draft.
+    var said = call && call.said && call.draft === state.draftId ? call.said : '';
+    if (!item || (!entry && !said)) {
+      if (birth.item && birth.node.parentNode === birth.item) birth.item.removeChild(birth.node);
+      birth.item = null;
+      return;
+    }
+    if (!birth.node) buildBirth();
+    // Over the item's two buttons. An item drawn anew (the read after one that failed) takes the row as it stands.
+    if (birth.item !== item) { item.insertBefore(birth.node, item.querySelector('button')); birth.item = item; }
+    var on = live() && !state.childExited, calling = !!call && !call.said, moved = performance.now() < state.stillAt;
+    // A turn is open, as far as the page knows: the console takes no tick until it has ended (T1).
+    var turn = state.turnOpen;
+    SWITCHED_ACTS.forEach(function (act) {
+      var box = birth.boxes[act], ticked = !!entry && birthTick(entry, act);
+      // While one call of the page is unsettled all three are off: the console takes one tick at a time.
+      var off = !entry || !on || calling || moved;
+      if (box.checked !== ticked) box.checked = ticked;
+      // And through an open turn none is on.
+      if (box.disabled !== (off || turn)) box.disabled = off || turn;
+      hide(birth.labels[act], !entry || state.acts.offered.indexOf(act) < 0);
+    });
+    hide(birth.row, !entry);
+    hide(birth.turn, !entry || !turn);
+    hide(birth.what, !entry);
+    hide(birth.counts, !entry);
+    if (entry) set(birth.counts, BIRTH_WHEN + BIRTH_AUTO + birthCounts(state.acts.plan) + BIRTH_LATER);
+    set(birth.msg, said);
+    hide(birth.msg, !said);
+  }
+  // The page's call for one box is under way: not answered, or taken and its event not read yet.
+  function boxAsked() { return !!state.boxCall && !state.boxCall.said; }
+  // The page's own call for one tick, as requestAct's: it names the draft, never an individual, says nothing to Claude
+  // Code and is no part of any message. Unlike a switch it does not work while a reply is being made: the console takes
+  // a tick only between turns (T1), the boxes are off while the page knows of an open turn, and a press that reaches
+  // the console in one all the same is refused and said beside the boxes (BOX_REFUSED). A refusal that says the console
+  // holds no boxes for this draft means that what the card lists is older than the console's word: it is read again.
+  function requestBox(act, on) {
+    var entry = birthHeld();
+    if (!entry || boxAsked()) { refreshControls(); return; }
+    var call = state.boxCall = { act: act, draft: entry.draft, on: on, upTo: 0, said: '' };
+    refreshControls();
+    control('/acts', { act: act, draft: entry.draft, on: on }).then(function (res) {
+      var data = obj(res.data), seq = data.seq;
+      if (res.status === 202) call.upTo = Number.isSafeInteger(seq) && seq > state.after ? seq : 0;
+      else call.said = res.status === 409 && has(BOX_REFUSED, data.reason) ? BOX_REFUSED[data.reason] :
+        refusal('チェックを変えられませんでした', 'チェックの変更がどうなったか分かりません', res);
+      if (state.boxCall === call && !call.upTo && !call.said) state.boxCall = null;
+      if (res.status === 409 && data.reason === 'no_draft') scheduleStatus(0);
+      refreshControls();
+    }, function () {
+      if (state.boxCall === call) call.said = BOX_UNSURE;
+      refreshControls();
+    });
   }
   // A drawing's place in growth: the level its record holds, or for one
   // accepted before 0.9 the stage its record holds — never an invented level.
@@ -5253,6 +5625,7 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     // The usual view lays the wait card out unless it is known that nothing waits (waitCard).
     if (!known) {
       note.textContent = '待っている案を確かめられませんでした';
+      note.setAttribute('data-jump', 'wait');
       note.hidden = false;
       setWaitCount(0);
       waitCard(false);
@@ -5266,8 +5639,12 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
       parts.push(kind[1] + 'が ' + n + ' 件' + (kind[0] === 'art' && more ? '以上' : ''));
       total += n;
     });
-    // On a host with nobody only a creation draft can wait. It stands in the create card, so the line leads there.
-    var first = !total && state.noneListed && !!obj(state.read).draft;
+    // A creation draft that waits alone stands in the create card and not in the wait card, so the line speaks of it
+    // and leads there. That holds on a host with nobody, where nothing else can wait, and with somebody listed as well
+    // (the second fix pass of 2026-12-24, N4): the line under the 返事 row names that card, which in one column lies
+    // some windows below it, and nothing else on the first screen led to it. While something of the one shown waits
+    // too, the line counts that and leads to the wait card, as before.
+    var first = !total && !!obj(state.read).draft;
     var lead = total ? '返事を待っている案: ' : first ? '新しい Kairomone の案が、あなたの返事を待っています' : '';
     // Written only when it changes: a press on one of its pieces would be lost with the piece.
     if (note.textContent !== lead + parts.join('、')) {
@@ -5413,9 +5790,12 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
     else return;
     more.hidden = false;
   }
+  // A week's reflection (span: week) stands among the days' entries by the day it was written, under its own name,
+  // whatever the column in use says now: one that was written stays listed.
   function diaryItem(e) {
     var li = el('li'), day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(e.date));
-    li.appendChild(el('strong', '', day ? Number(day[1]) + '年' + Number(day[2]) + '月' + Number(day[3]) + '日' : '日付の記録なし'));
+    var when = day ? Number(day[1]) + '年' + Number(day[2]) + '月' + Number(day[3]) + '日' : '日付の記録なし';
+    li.appendChild(el('strong', '', e.span === 'week' ? when + '\u3000' + ACT_NAMES.week : when));
     li.appendChild(el('p', '', str(e.text)));
     return li;
   }
@@ -5920,7 +6300,7 @@ button.cell{padding:0;border:0;background:none;cursor:zoom-in;user-select:none}
       document.addEventListener('load', settle, true);
       document.addEventListener('error', settle, true);
     }
-    // The page's own move to the conversation is read first (carriedOn): what it moved is held, then the reading is new.
+    // A move of the page's own is read first (carriedOn): what it moved is held, then the reading is new.
     window.addEventListener('scroll', carriedOn, true);
     ['wheel', 'pointerdown', 'keydown'].forEach(function (type) {
       // A wheel ends the page's own move: what scrolls after it is the owner's, and holds nothing.

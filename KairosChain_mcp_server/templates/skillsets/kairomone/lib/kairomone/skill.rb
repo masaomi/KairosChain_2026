@@ -38,11 +38,10 @@ module Kairomone
 
     module_function
 
-    # The row of CAPS in use: a host that serves a free plan starts its
-    # KairosChain server and console with KAIROMONE_SKILL_ROW=free; nothing
-    # in this package sets it, and without it (or with any other word) the
-    # paid row holds.
-    def row = ENV['KAIROMONE_SKILL_ROW'] == 'free' ? 'free' : 'paid'
+    # The row of CAPS in use: the column the acts' table reads too (Plan.row),
+    # so one word of the host chooses both. Nothing here reads the
+    # environment.
+    def row = Plan.row
 
     # How many skills may be accepted at once at this level.
     def cap(level) = CAPS.fetch(Vocabulary.stage(level)['id']).fetch(row)

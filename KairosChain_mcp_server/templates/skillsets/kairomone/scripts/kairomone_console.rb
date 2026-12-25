@@ -248,7 +248,9 @@ rescue StandardError => e
   { 'data_dir' => project.data_dir, 'kairomones' => listed, 'shown' => nil, 'status' => nil, 'error' => e.message }
 end
 art_reader = ->(kairomone) { Kairomone::Console::View.art_history(project.data_dir, kairomone) }
-# What starts the console's own turns: the acts the owner switched on, and the next cycles of the learning they asked for.
+# What starts the console's own turns: the acts whose switch is on (by the owner's press, or from birth by the boxes they
+# left ticked beside the creation draft on the page), as often a day as the column in use gives (Kairomone::Plan), and the
+# next cycles of the learning they asked for. It also holds those boxes: where the page shows them, it has them from here.
 scheduler = Kairomone::Console::Scheduler.new(
   session: session, path: project.acts_path, log: log, **Kairomone::Console::Scheduler.reads(project.data_dir)
 )

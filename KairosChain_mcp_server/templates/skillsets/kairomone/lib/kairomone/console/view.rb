@@ -100,18 +100,22 @@ module Kairomone
         { 'shown' => kairomone, 'digest' => history_digest(drawings), 'drawings' => drawings }
       end
 
-      # What the Scheduler asks before a diary or a walk of its own: a diary, whether today's entry is written and
-      # whether something was learned since the last one (what diary_material would list for it); a walk, whether finds
-      # wait for the owner and when the last one began. What cannot be read raises.
-      def today(data_dir, kairomone, act)
+      # What the Scheduler asks before an act of its own, at the time it looks (now): a diary, whether today's entry is
+      # written and whether something was learned since the last one (what diary_material would list for it); a week's
+      # reflection, whether one is due by the library's own calendar; a walk, whether finds wait for the owner and
+      # whether the column leaves a walk of its own at that time (Instance#walk_room). What cannot be read raises, and
+      # so does an act this read does not know: the answer for a walk is given for a walk alone, and the Scheduler
+      # starts nothing on a read that raises.
+      def today(data_dir, kairomone, act, now = Time.now)
         store = Instance.new(host_root: data_dir, kairomone: kairomone)
-        if act == 'diary'
+        case act
+        when 'diary'
           material = store.diary_material
-          return { 'written' => material[:written_today], 'learned' => material[:events].any? { |e| e['kind'] == 'learned' } }
+          { 'written' => material[:written_today], 'learned' => material[:events].any? { |e| e['kind'] == 'learned' } }
+        when 'week' then { 'due' => store.diary_material(span: 'week')[:due] == true }
+        when 'walk' then { 'waits' => !store.walks[:waiting].nil?, 'own' => store.walk_room(now)[:own] }
+        else raise ArgumentError, 'act must be "diary", "week" or "walk"'
         end
-        walks = store.walks
-        last = walks[:walks].first
-        { 'waits' => !walks[:waiting].nil?, 'last' => last && Time.iso8601(last[:at]) }
       end
 
       def waiting(store, status)

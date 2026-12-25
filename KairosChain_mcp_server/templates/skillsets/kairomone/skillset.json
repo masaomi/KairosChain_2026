@@ -2,7 +2,7 @@
   "name": "kairomone",
   "version": "0.10.0",
   "min_core_version": "3.92.0",
-  "description": "Kairomone: single-owner companions — any number per host — that grow through owned L1/L2 and owner-started, evidence-backed growth runs, driven by the host assistant over MCP. Signed backups restore as new listed individuals. Drawings the owner accepts are checked static SVG shown only as images; an entry the owner names can be copied into the host L1 through its canonical knowledge path. Portable companion settings, bounded retrieval and consent-gated chat summaries. An owner-started loopback console page relays one supervised Claude Code session with per-request permission answers. No L0 changes and no built-in LLM; while the console runs it can signal the next cycle of an owner-started run and the acts the owner switched on.",
+  "description": "Kairomone: single-owner companions — any number per host — that grow through owned L1/L2 and owner-started, evidence-backed growth runs, driven by the host assistant over MCP. Signed backups restore as new listed individuals. Drawings the owner accepts are checked static SVG shown only as images; an entry the owner names can be copied into the host L1 through its canonical knowledge path. Portable companion settings, bounded retrieval and consent-gated chat summaries. An owner-started loopback console page relays one supervised Claude Code session with per-request permission answers. No L0 changes and no built-in LLM; while the console runs it can signal the next cycle of an owner-started run and the acts whose switch is on, by the owner's press or from birth by the boxes they left ticked on their page.",
   "author": "Kairomone contributors",
   "layer": "L1",
   "depends_on": [],

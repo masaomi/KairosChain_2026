@@ -52,12 +52,13 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
   LOW = '(min-width:1280px) and (min-height:721px) and (max-height:800px)'
   # What is laid out in both views whatever the state of the one shown (U1, U2): by id, then by class. The 返事 row, the branch notice
   # and its request since the fixes after the owner's local check (design 2026-12-17 V1, V7); 「自分からすること」, one
-  # closed line of the learn card, since 2026-12-24.
+  # closed line of the learn card, since 2026-12-24; the line under the 返事 row (reply-says) since the additions of
+  # the same day.
   ALWAYS_IDS = %w[view-toggle mode-badge conn gate kairomone-name kairomone-select hero art figure st-name st-form st-first st-stages st-brief st-next st-progress st-now
                   wait-note st-warn mode-row auto-switch mode-detail mode-note log thinking pending pending-list message reason send-msg
                   send interrupt stop sec-learn learn-topic learn-cycles learn-start learn-stop learn-msg st-growth st-used st-max st-remaining
                   st-lifetime st-policy st-learned q-create q-learn q-wait q-status q-recent q-backup q-draw
-                  reply-row branch-note q-offer acts thinking-topic st-topic].freeze
+                  reply-row reply-says branch-note q-offer acts thinking-topic st-topic].freeze
   ALWAYS_CLASSES = %w[mode-help pending-help hint quick composer].freeze
   # Laid out unless a fact says there is nothing in them for the owner: only by the two rules above.
   BY_FACT = { 'sec-wait' => 'none', 'sec-record' => 'fine' }.freeze
@@ -518,6 +519,54 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     # the sentence said that no button sent an acceptance or a choice).
     assert_match(/頼みごとのボタンと返事のボタンは、押すとその文をすぐ送ります/, hint, 'what an answer button sends')
     assert_match(/会話を覚えてよいという返事は、ボタンでは送りません/, hint, 'and what no button sends')
+  end
+
+  # The two additions of 2026-12-24 (log/kairomone_update_20261224/design/ADDITIONS.md), as the page's own text holds
+  # them: the boxes of a waiting creation draft are the console's (drawn from its acts event at every refresh, posted
+  # as one tick, no part of any message), they never draw the item's two buttons anew, and the line that says what
+  # they start is an element of its own right after the 返事 row. What a press does, and where a browser puts the boxes
+  # and the line, is driven in the two page suites.
+  def test_the_drafts_boxes_post_one_tick_and_the_line_under_the_reply_row_is_an_element_of_its_own
+    composer = nodes.find { |node, _| classes(node).include?('composer') }&.first or flunk 'no composer'
+    first, second = composer[2].first(2)
+    assert_equal %w[reply-row reply-says], [first[1]['id'], second[1]['id']], 'the line is the element right after the 返事 row'
+    assert_equal ['p', %w[reply-says], 'status', true, []], [second[0], classes(second), second[1]['role'], second[1].key?('hidden'), second[2]],
+                 'a paragraph of its own, announced, which takes no room until the script gives it words'
+    controls = script[/function refreshControls\(\) \{(.*?)\n  \}/m, 1] or flunk 'no refreshControls'
+    assert_match(/renderActs\(\);\s*renderBirth\(\);/, controls, 'the boxes are written at every refresh, as the switches are')
+    drawn = script[/function drawnAs\(node\) \{(.*?)\n  \}/m, 1] or flunk 'no drawnAs'
+    assert_includes drawn, "if (/(^| )(press-note|id-mark|birth)( |$)/.test(String(node.className || ''))) return '';",
+                    'the row of boxes is no part of an item as drawList compares it, so it never draws the item\'s buttons anew'
+    held = script[/function birthHeld\(\) \{(.*?)\n  \}/m, 1] or flunk 'no birthHeld'
+    assert_includes held, 'acts && !acts.trouble ? acts.birth : null', 'no entry is read from an event that says of a trouble'
+    assert_includes held, 'entry.draft === state.draftId', 'and only the entry for the draft the card lists'
+    # One tick, named by the draft: all that a box posts, and never through the one place that sends a message.
+    box = script[/function requestBox\(act, on\) \{(.*?)\n  \}/m, 1] or flunk 'no requestBox'
+    assert_includes box, "control('/acts', { act: act, draft: entry.draft, on: on })"
+    assert_equal 2, script.scan("control('/acts',").length, 'two places post to /acts: a switch of one Kairomone, and a box of the draft'
+    # (birthTick and renderSays came with the fix pass of 2026-12-24: the tick a box shows, and the line under the 返事
+    # row, which is written with every drawing of that row.)
+    %w[requestBox renderBirth buildBirth birthSays birthCounts birthTick renderSays].each do |name|
+      body = script[/  function #{name}\([^)]*\) \{(.*?)\n  \}/m, 1] or flunk "no #{name}"
+      refute_match(%r{\bask\(|askKey\(|\bsend\(|\bplace\(|'/message'}, body, "#{name}: nothing of the boxes is ever part of a message")
+    end
+    # The fix pass of 2026-12-24 (L1): the line stands by what the 返事 row holds, so the one place that draws the row
+    # writes it, and every refresh does (through renderBirth).
+    replies = script[/function renderReplies\(\) \{(.*?)\n  \}/m, 1] or flunk 'no renderReplies'
+    assert_match(/keepNotes\(row\);.*?renderSays\(\);\s*\z/m, replies, 'the row\'s drawing ends by writing the line under it')
+    assert_includes script[/function renderBirth\(\) \{(.*?)\n  \}/m, 1], 'renderSays();', 'and so does every refresh'
+    assert_equal '新しい Kairomone の案 {draft}（識別子: {id}）を受け入れて作って', script[/var ANSWER = \{.*?create: '([^']*)'/m, 1],
+                 'the acceptance stays the fixed sentence with its two identifiers'
+    # Each box is a checkbox in a label of the switches' class, whose 44px no rule of the boxes changes.
+    build = script[/function buildBirth\(\) \{(.*?)\n  \}/m, 1] or flunk 'no buildBirth'
+    assert_includes build, "var label = el('label', 'switch'), box = el('input');"
+    assert_includes build, "box.type = 'checkbox';"
+    assert_equal '44px', rules.find { |media, selector, _| media.nil? && selector == '.switch' }[2]['min-height']
+    boxes = rules.select { |_, selector, _| selector.include?('.birth') }
+    refute_empty boxes
+    boxes.each { |_, selector, body| refute body.key?('min-height'), "#{selector} sets no other height" }
+    assert_equal ['(min-width:1280px) and (min-height:721px)'], rules.select { |_, selector, body| selector.include?('.reply-says') && body['display'] == 'none' }.map(&:first),
+                 'the line leaves the layout only where the 返事 row does for a waiting request: in three columns'
   end
 
   # Design 2026-12-17 V3, §5 (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): a press is never

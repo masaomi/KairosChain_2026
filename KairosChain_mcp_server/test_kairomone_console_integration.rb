@@ -853,7 +853,15 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
   # given up after two seconds, where the page's own last 25.
   def test_a_greeting_switched_on_comes_once_and_not_again_after_a_restart
     acts_file = File.join(@data, 'run', 'kairomone_console_acts.json')
-    signal = "[Kairomone console: greet console_dot]\n\nコンソールからの合図です。持ち主の言葉ではありません。持ち主に短く話しかけてください。"
+    # Changed 2026-12-24 (additions, C4): the greeting's signal ends with the part of the day by the console's own
+    # clock, so it is one of three texts.
+    # Changed in the second fix pass of 2026-12-24 (N2): which of the three is expected is read from this process's
+    # clock before and after the wait for the greeting, so only the text of that part of the day passes (two texts
+    # when the wait crosses seven, eleven or seventeen o'clock). Until then any of the three passed, also from a
+    # console that named the wrong part.
+    signals = { 'morning' => '朝', 'midday' => '昼', 'night' => '夜' }.transform_values do |part|
+      "[Kairomone console: greet console_dot]\n\nコンソールからの合図です。持ち主の言葉ではありません。持ち主に短く話しかけてください。いまは#{part}です。"
+    end
     greeted = -> { events_of('console_turn').map { |e| e.values_at('act', 'kairomone') } }
     poll = -> { request(:get, "/events?after=#{@last}&kairomone=console_dot", read_timeout: 2) rescue nil } # rubocop:disable Style/RescueModifier
     watch = lambda do |seconds|
@@ -869,14 +877,19 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
     wait_accepting
     first = wait_event { |e| e['kind'] == 'acts' }
     assert_equal [{}, nil, nil], first.values_at('kairomones', 'learn', 'trouble')
+    # The real console says the numbers of the column its process was started in, and holds no boxes while no draft waits.
+    assert_equal [Kairomone::Plan.numbers, true, nil], [first['plan'], first.key?('birth'), first['birth']]
     refute File.exist?(acts_file)
     res = request(:post, '/acts', body: { 'act' => 'greet', 'kairomone' => 'console_dot', 'on' => true })
     assert_equal '202', res.code, res.body
     seq = JSON.parse(res.body)['seq']
     assert_equal true, wait_event { |e| e['seq'] == seq }.dig('kairomones', 'console_dot', 'greet', 'on')
+    parts = [Kairomone::Plan.part(Time.now)]
     watch.call(40)
+    parts << Kairomone::Plan.part(Time.now)
     assert_equal [%w[greet console_dot]], greeted.call
-    assert_includes fake_stdin(fake).select { |l| l['type'] == 'user' }.map { |l| text_of(l.dig('message', 'content')) }, signal
+    written = fake_stdin(fake).select { |l| l['type'] == 'user' }.map { |l| text_of(l.dig('message', 'content')) }
+    assert_equal 1, (written & signals.values_at(*parts.uniq)).length, "#{parts.uniq.inspect}: #{written.inspect}"
     ended = wait_event { |e| e['kind'] == 'turn_end' }
     wait_accepting(ended['seq'])
     assert_empty events_of('foreign_turn')
@@ -1179,6 +1192,59 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
     assert_equal '202', request(:post, '/message', body: { 'text' => 'EXIT 7' }).code
     wait_event { |e| e['kind'] == 'child_exited' }
     assert_equal '409', request(:post, '/message', body: { 'text' => 'PLAIN OWNER-MARKER-11' }).code
+  end
+
+  # This test's own process acting on the throwaway host, as a terminal session would.
+  def on_host
+    KairosMcp.data_dir = @data
+    yield Kairomone::Host.new(host_root: @data)
+  ensure
+    KairosMcp.reset_data_dir!
+  end
+
+  # Added in the fix pass of 2026-12-24 (C2, C4), with a real console process and its own look every two seconds. Claude Code
+  # exits in the owner's turn while the console holds the boxes of a waiting creation draft. Nothing can be accepted on
+  # that page until the console is started again, so the console says by an acts event of its own that it holds no
+  # boxes, takes no tick and no boxes after that, and a Kairomone made from the draft later by another process starts
+  # with no switch. (Until the fix the session went on counting the turn that died as open: the boxes stayed on the
+  # page, and that Kairomone took their ticks.) What the console holds is read from its events alone.
+  def test_after_claude_code_has_exited_the_console_holds_no_boxes_and_a_later_creation_takes_no_switch
+    profile = { 'name' => 'Popo', 'kind' => 'animal', 'kind_label' => 'Fox', 'appearance' => 'A small round fox',
+                'personality' => %w[curious], 'voice' => 'Soft', 'interests' => %w[stories] }
+    console = open_console(start: nil)
+    wait_for_fake
+    take_session!
+    wait_accepting
+    sha = on_host { |host| host.propose_creation(listing_id: 'popo', profile: profile, material_kind: 'none')[:draft] }
+    assert_equal '200', request(:get, '/status').code
+    held = wait_event { |e| e['kind'] == 'acts' && e['birth'] }
+    assert_equal [sha, 'popo'], held['birth'].values_at('draft', 'kairomone')
+    res = request(:post, '/acts', body: { 'act' => 'walk', 'draft' => sha, 'on' => false })
+    assert_equal '202', res.code, res.body
+    unticked = JSON.parse(res.body)['seq']
+    assert_equal({ 'greet' => true, 'diary' => true, 'walk' => false }, wait_event { |e| e['seq'] == unticked }.dig('birth', 'acts'))
+
+    assert_equal '202', request(:post, '/message', body: { 'text' => 'EXIT 7' }).code
+    gone = wait_event { |e| e['kind'] == 'child_exited' }
+    told = wait_event { |e| e['kind'] == 'acts' && e['seq'] > gone['seq'] }
+    assert_equal [true, nil, nil], [told.key?('birth'), told['birth'], told['trouble']], 'the next look says that no boxes are held'
+    res = request(:post, '/acts', body: { 'act' => 'walk', 'draft' => sha, 'on' => true })
+    assert_equal ['409', 'no_draft'], [res.code, JSON.parse(res.body)['reason']], 'no tick is taken'
+    assert_equal sha, JSON.parse(request(:get, '/status').body).dig('creation_draft', 'draft'), 'fixture: the draft still waits on the host'
+
+    assert on_host { |host| host.create_from_draft(draft: sha) }[:created]
+    # Three of the console's looks: it would have adopted at the first.
+    deadline = monotonic + 6
+    fetch_events(1) while monotonic < deadline
+    later = events_of('acts').select { |e| e['seq'] > told['seq'] }
+    assert_empty later, 'no boxes were taken by the status read, and nothing changed when the Kairomone was listed'
+    # The console still runs and lists it: a switch pressed now is the only one it has.
+    res = request(:post, '/acts', body: { 'act' => 'greet', 'kairomone' => 'popo', 'on' => true })
+    assert_equal '202', res.code, res.body
+    pressed = JSON.parse(res.body)['seq']
+    assert_equal({ 'greet' => { 'on' => true, 'last' => nil } }, wait_event { |e| e['seq'] == pressed }.dig('kairomones', 'popo'), 'no switch from its birth')
+    assert_equal '202', request(:post, '/stop', body: {}).code
+    refute_nil console.wait_exit(25), 'the console ends'
   end
 
   def test_an_install_edited_after_recording_refuses_to_start

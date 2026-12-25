@@ -160,9 +160,24 @@ class Kairomone08ConsoleTest < Minitest::Test
     # what a growth scene copies and what an ornament covers; the switch between an accepted drawing and the figure),
     # and 2 more from the fixes of what is laid out where, 2026-12-24 (which figure is shown and whether it is borrowed;
     # what an empty host shows first), and 1 more from the last polish of 2026-12-24 (a waiting creation draft says what
-    # it would hatch as; sixteen earlier cases read what that polish changed, which does not move the count): the
-    # property kept is that the logic suite runs completely, every case to its end.
-    assert_equal 214, out.scan(/^PASS: /).length, out
+    # it would hatch as; sixteen earlier cases read what that polish changed, which does not move the count), and 6
+    # more from the two additions of 2026-12-24 (log/kairomone_update_20261224/design/ADDITIONS.md: the boxes of a
+    # waiting creation draft on a host that lists nobody, drawn only for what the console holds; a box's press posts one
+    # tick and is no part of a message; the card's sentences and the line under the 返事 row; that line brought into
+    # view with its row; the captions' numbers from the console's column; a week's reflection in the diary card), and
+    # 7 more from the fix pass on those additions, 2026-12-24, one case each: the boxes off while a turn is open, the
+    # line under the 返事 row only under the draft's creation answer, the status read at once at the end of a turn that
+    # stored a draft, a call for one box kept until it has settled, the draft's item as the list's first element, the
+    # diary's refusal of a week without its span read as an argument refusal, and no box and no line once Claude Code
+    # has exited. Five earlier cases read what that pass changed, which does not move the count. And 1 more from the
+    # second fix pass, 2026-12-24: the hero's waiting line speaks of a creation draft that waits alone also where
+    # somebody is listed, and leads to its card. Four earlier cases read more in that pass (the card's sentence about
+    # when the three run, and four lines of the page that no case held), which does not move the count. And 3 more
+    # from the third fix pass, 2026-12-24, one case each: after a turn's end the two answers to a waiting creation
+    # draft wait for the console's word on its boxes (the wait and its three ends), which status read can end that
+    # wait, and both answers held while a tick is on its way to the console. The property kept is that the logic
+    # suite runs completely, every case to its end.
+    assert_equal 232, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
   end

@@ -132,7 +132,10 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
 
     asking = media[three]
     assert_equal 'none', declarations(asking, '.asking .quick')['display'], 'the quick requests are closed with the box'
-    assert_equal 1, asking.scan('display:none').length, 'nothing but the quick requests is removed from the page'
+    # Two since the additions of 2026-12-24 (one until then): the line under the 返事 row, which says what the boxes of the
+    # waiting creation draft start, is laid out exactly when that row is, and the row is one of the quick rows.
+    assert_equal 'none', declarations(asking, '.asking .reply-says')['display'], 'the line under the 返事 row goes with its row'
+    assert_equal 2, asking.scan('display:none').length, 'nothing but the quick requests and that line is removed from the page'
     assert_equal declarations(top, '.sr'), declarations(asking, '.asking .send-to'),
                  'the line naming who a message goes to leaves sight the way .sr does: it stays for assistive technology'
     assert_empty asking.scan(/\.asking \.mode-help/), 'the mode\'s explanation stays in view'

@@ -21,6 +21,7 @@ module Kairomone
 end
 
 require_relative 'kairomone/paths'
+require_relative 'kairomone/plan'
 require_relative 'kairomone/ledger'
 require_relative 'kairomone/host'
 require_relative 'kairomone/instance'

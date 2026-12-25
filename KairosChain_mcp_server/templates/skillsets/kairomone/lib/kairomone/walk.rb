@@ -16,6 +16,14 @@ module Kairomone
   # On the ledger a walk is kairomone_walk records: start, finds, keep, close.
   # proposal_sha256 is on the record that ends the waiting and on no other,
   # because every reader takes that field as "this proposal was answered".
+  #
+  # How many walks a day is the column's (Plan::ACTS, provisional): the start
+  # records of the acts' day are the count, whoever started them and from
+  # which session. Where the column binds every walk (the free one), a
+  # further walk of the day is refused here, so one asked for on the page or
+  # in a terminal session is bound too; where it does not (the paid one),
+  # nothing is refused here, and the numbers bind only the walks the console
+  # signals, which asks walk_room first.
   module Walk
     KIND = 'walk'
     FIND = 'find' # the entry_kind of a kept find's identity record
@@ -35,6 +43,14 @@ module Kairomone
 
     module_function
 
+    # What a walk past the column's number is refused with. The page's table of
+    # plain sentences matches its beginning (console.html, PLAIN).
+    def refusal(a_day)
+      return "This Kairomone has taken today's walk; on this host's plan it walks once a day. The walk did not start." if a_day == 1
+
+      "This Kairomone has taken today's walks; on this host's plan it walks #{a_day} times a day. The walk did not start."
+    end
+
     # The waiting item as it is stored, and only that shape, under a notice of
     # this package's own.
     def shape?(doc, walk)
@@ -47,8 +63,12 @@ module Kairomone
   class Instance
     # Starts a walk: takes the one count, and returns where to wander from and
     # the limits. A start repeated soon, before the walk brought anything back,
-    # returns that walk and takes no count. Host L0 is not asked about: nothing
-    # a walk finds is kept without the owner, as with observe.
+    # returns that walk and takes no count. Where the column binds every walk
+    # and today's are taken, the newest of today's is returned in the same way
+    # at any age while it is still out, and once it has brought its finds or
+    # is closed the start is refused: before the count at the operator policy,
+    # which is never given back. Host L0 is not asked about: nothing a walk
+    # finds is kept without the owner, as with observe.
     def walk_start(owner_words: nil)
       unless owner_words.nil?
         ComposedText.field!(owner_words, 'owner_words', Walk::WORDS_MAX)
@@ -62,9 +82,16 @@ module Kairomone
         walks = walk_states(ledger)
         now = walk_now.getutc
         open = walks.values.last
-        if open && open[:sha].nil? && open[:closed].nil? && walk_age(open, now)&.between?(0, Walk::RETRY_SECONDS)
+        room = walk_room_of(walks, now)
+        out = open && open[:sha].nil? && open[:closed].nil?
+        # room[:asked] with today's walks taken: today's walk has brought nothing and the ledger's newest is still out
+        # (walk_room_of). After a clock set back that one may be a start still to come, or one begun in hours that
+        # were lived twice: it is handed back all the same.
+        if out && (walk_age(open, now)&.between?(0, Walk::RETRY_SECONDS) || (Plan.walks_taken?(room[:taken]) && room[:asked]))
           next walk_terms(ledger, open[:walk], walks).merge(preserved: true)
         end
+        raise Error, Walk.refusal(room[:a_day]) unless room[:asked]
+
         if entry_ids("context/#{L2_SESSION}", optional: true).length + Walk::FINDS_MAX > MAX_ENTRIES
           raise Error, "Observation limit reached; a walk needs room for #{Walk::FINDS_MAX} finds"
         end
@@ -194,9 +221,23 @@ module Kairomone
       end
     end
 
-    # The newest walks with their finds, and the one that waits. finds is nil
-    # for a walk whose stored finds cannot be read: unknown, not none. kept
-    # names the finds whose entry is there, as waiting does.
+    # What the column in use leaves of walks at a time (the walk's own clock
+    # unless one is given): { row:, a_day:, taken:, last_at:, asked:, own: }.
+    # taken: the walks that began on the acts' day of that time; last_at: when
+    # the last one began, whatever its day; asked: whether one the owner asks
+    # for may start; own: whether one it takes by itself may. Reading only, and
+    # no read raises here: with a ledger that cannot be read the numbers are
+    # nil and nothing may start.
+    def walk_room(now = walk_now)
+      walk_room_at(chain, now)
+    rescue StandardError
+      Plan.walk_room(taken: nil, last: nil, out: false, now: now)
+    end
+
+    # The newest walks with their finds, the one that waits, and what the
+    # column leaves now (room). finds is nil for a walk whose stored finds
+    # cannot be read: unknown, not none. kept names the finds whose entry is
+    # there, as waiting does.
     def walks
       ensure_initialized!
       ledger = chain
@@ -213,7 +254,7 @@ module Kairomone
         kept = state[:kept].keys.select { |i| present.include?("#{state[:walk]}_#{i}") }
         { walk: state[:walk], at: state[:at], state: name, finds: state[:sha] ? doc && doc['finds'] : [], kept: kept.sort }
       end
-      { success: true, waiting: waits, walks: items, notice: TRANSPLANT_NOTICE, kairomone: address }
+      { success: true, waiting: waits, walks: items, room: walk_room_at(ledger, walk_now), notice: TRANSPLANT_NOTICE, kairomone: address }
     end
 
     private
@@ -305,10 +346,50 @@ module Kairomone
       end
     end
 
-    def walk_age(state, now)
-      now - Time.iso8601(state[:at])
+    # When a walk began, or nil for a start record whose time cannot be read.
+    def walk_began(state)
+      Time.iso8601(state[:at])
     rescue ArgumentError
       nil
+    end
+
+    def walk_age(state, now)
+      began = walk_began(state)
+      began && now - began
+    end
+
+    # With a ledger that cannot be read nothing is known, and nothing may start.
+    def walk_room_at(ledger, now)
+      return Plan.walk_room(taken: nil, last: nil, out: false, now: now) unless %i[absent readable].include?(ledger.load_state)
+
+      walk_room_of(walk_states(ledger), now)
+    end
+
+    # The room the column leaves at a time, from the ledger's walks. A start
+    # whose time cannot be read, or lies after that time (the clock was set
+    # back since), says nothing: it is no walk of today and not the walk
+    # before, and it is not the one asked whether today's walk is still out.
+    # out: the newest of today's starts that say something has brought
+    # nothing, and the ledger's newest walk is still out. Those two are one
+    # walk unless the ledger's newest says nothing, or began in hours that
+    # were lived twice after the clock was set back and belongs to the acts'
+    # day before. That is why the newest of today's is asked and not the
+    # newest start of all. Today's walk can then take no finds any more
+    # (walk_finds takes them from the ledger's newest alone), so walk_start
+    # hands the ledger's newest back for it, and only while that one is out:
+    # nothing is handed back that cannot bring its finds, and no second walk
+    # of the day starts in its place.
+    def walk_room_of(walks, now)
+      began = walks.values.filter_map do |state|
+        at = walk_began(state)
+        [state, at] if at && at <= now
+      end
+      today = Plan.day(now)
+      todays = began.select { |_state, at| Plan.day(at) == today }
+      newest = todays.last&.first
+      still = ->(state) { !state.nil? && state[:sha].nil? && state[:closed].nil? }
+      out = still.call(newest) && still.call(walks.values.last)
+      Plan.walk_room(taken: todays.length, last: began.map(&:last).max, out: out, now: now)
     end
 
     # What a started walk is given: where to begin, what it brought before, and

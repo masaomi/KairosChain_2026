@@ -45,12 +45,14 @@ class KairomoneSkillGrowthTest < Minitest::Test
     payload['waiting']['proposals'].select { |p| p['kind'] == 'skill' }
   end
 
+  # Changed 2026-12-24 (additions, C1): the skills' row is the column of the acts' table, under its one name
+  # KAIROMONE_PLAN_ROW; the name KAIROMONE_SKILL_ROW, never released, is gone.
   def with_row(word)
-    before = ENV.fetch('KAIROMONE_SKILL_ROW', nil)
-    ENV['KAIROMONE_SKILL_ROW'] = word
+    before = ENV.fetch('KAIROMONE_PLAN_ROW', nil)
+    ENV['KAIROMONE_PLAN_ROW'] = word
     yield
   ensure
-    ENV['KAIROMONE_SKILL_ROW'] = before
+    ENV['KAIROMONE_PLAN_ROW'] = before
   end
 
   # The page's table of plain-Japanese sentences, and the one it says for a refusal at the limit.
@@ -230,8 +232,17 @@ class KairomoneSkillGrowthTest < Minitest::Test
     with_row('free') { assert_equal [1, 2, 3, 5, 8], STAGES.map { |s| Kairomone::Skill.cap(at(s)) } }
     assert_equal [true, true, true, true, false], STAGES.map { |s| Kairomone::Skill.cap_grows?(at(s)) }
     assert_equal false, Kairomone::Skill.cap_grows?(Kairomone::Progression::LEVEL_CAP)
-    names = Dir[File.join(PACKAGE, '{lib,tools,scripts}/**/*.rb')].select { |f| File.read(f).include?("ENV['KAIROMONE_SKILL_ROW']") }
-    assert_equal ['skill.rb'], names.map { |f| File.basename(f) }, 'one function reads the row'
+    # Changed 2026-12-24 (additions, C1): the one function that reads the row is Plan.row, for skills and acts alike.
+    # Changed in the second fix pass of 2026-12-24 (N2): each file is kept under its path below the package. Under its
+    # bare name lib/kairomone.rb and scripts/kairomone.rb were one entry, and a second reader of the row in
+    # lib/kairomone.rb passed every suite.
+    code = Dir[File.join(PACKAGE, '{lib,tools,scripts}/**/*.rb')].to_h { |f| [f.delete_prefix("#{PACKAGE}/"), File.read(f)] }
+    assert_equal %w[lib/kairomone.rb scripts/kairomone.rb], code.keys.select { |name| File.basename(name) == 'kairomone.rb' }.sort, 'fixture: both files of that name are read'
+    assert_equal ['lib/kairomone/plan.rb'], code.select { |_name, text| text.match?(/KAIROMONE_PLAN_ROW|ENV\[ENV_NAME\]/) }.keys, 'one function reads the row'
+    assert_empty code.select { |_name, text| text.include?('KAIROMONE_SKILL_ROW') }.keys, 'the old name is gone'
+    assert_empty code.reject { |name, _text| name == 'lib/kairomone/plan.rb' }.select { |_name, text| text.match?(/ENV\[[^\]]*ROW/) }.keys
+    with_row('free') { assert_equal %w[free free], [Kairomone::Skill.row, Kairomone::Plan.row] }
+    assert_equal %w[paid paid], [Kairomone::Skill.row, Kairomone::Plan.row], 'the same column for both'
   end
 
   def test_the_limit_stops_only_an_accept_and_follows_the_stage

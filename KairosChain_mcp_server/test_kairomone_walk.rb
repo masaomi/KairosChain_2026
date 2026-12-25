@@ -101,6 +101,285 @@ class KairomoneWalkTest < Minitest::Test
     assert_nil store.status[:error]
   end
 
+  # --- how many walks a day: the column's (additions of 2026-12-24, C5 and C6) -----------------------------
+
+  # The column in use is the environment's (Plan.row); the suites run with it cleared, which is the paid column.
+  def with_row(word)
+    before = ENV.fetch('KAIROMONE_PLAN_ROW', nil)
+    ENV['KAIROMONE_PLAN_ROW'] = word
+    yield
+  ensure
+    ENV['KAIROMONE_PLAN_ROW'] = before
+  end
+
+  # Sets the walk's own clock.
+  def at(store, time)
+    store.define_singleton_method(:walk_now) { time }
+    store
+  end
+
+  REFUSAL = "This Kairomone has taken today's walk; on this host's plan it walks once a day. The walk did not start."
+
+  def test_the_free_column_gives_one_walk_a_day_whoever_asks_and_refuses_the_next_before_anything_is_counted
+    policy!(9)
+    store = create
+    noon = Time.new(2031, 2, 6, 12, 0, 0)
+    with_row('free') do
+      at(store, noon)
+      assert_equal({ row: 'free', a_day: 1, taken: 0, last_at: nil, asked: true, own: true }, store.walks[:room])
+      first = store.walk_start[:walk]
+      assert_equal [1, { row: 'free', a_day: 1, taken: 1, last_at: noon.getutc.iso8601, asked: true, own: false }], [counted, store.walks[:room]],
+                   'while it is still out it is handed back, so asking for it is no second walk'
+      # Still out: returned at any age, at no second count, as the retry branch does.
+      [600, 5 * 3600].each do |later|
+        again = at(store, noon + later).walk_start
+        assert_equal [first, true, 1], [again[:walk], again[:preserved], counted], later.to_s
+      end
+      store.walk_finds(walk: first, finds: FINDS)
+      before = [blocks(store), counted]
+      assert_equal false, store.walks[:room][:asked], 'once it has brought its finds'
+      error = assert_raises(Kairomone::Error) { store.walk_start(owner_words: '散歩に行ってきて') }
+      assert_equal REFUSAL, error.message
+      assert_equal before, [blocks(store), counted], 'refused before the count at the operator policy, and nothing is recorded'
+      # The acts' day begins at seven: a quarter to seven is still that day, a quarter past is the next.
+      assert_raises(Kairomone::Error) { at(store, Time.new(2031, 2, 7, 6, 45, 0)).walk_start }
+      at(store, Time.new(2031, 2, 7, 7, 15, 0))
+      assert_equal [0, true, true], store.walks[:room].values_at(:taken, :asked, :own)
+      second = store.walk_start[:walk]
+      refute_equal first, second
+      assert_equal 2, counted
+      # Added in the third fix pass of 2026-12-24: with an earlier day's walk on the ledger, today's is the one handed back
+      # while it is still out, past the retry window too. Until then every such case had one start on the ledger, and a
+      # room that asked the oldest start whether today's walk is out passed every suite.
+      again = at(store, Time.new(2031, 2, 7, 8, 30, 0)).walk_start
+      assert_equal [second, true, 2], [again[:walk], again[:preserved], counted], 'the newest of the starts, not the oldest'
+      # A walk that ended with nothing was the walk of the day too.
+      store.walk_close(walk: second)
+      error = assert_raises(Kairomone::Error) { at(store, Time.new(2031, 2, 7, 9, 0, 0)).walk_start }
+      assert_equal REFUSAL, error.message
+      assert_equal [1, false, false, 2], [*store.walks[:room].values_at(:taken, :asked, :own), counted]
+    end
+    assert_equal REFUSAL, Kairomone::Walk.refusal(Kairomone::Plan::ACTS['walk']['free'][:a_day]), 'the words are those of the table\'s number'
+    # The same record under the paid column: nothing is refused.
+    assert at(store, Time.new(2031, 2, 7, 9, 0, 0)).walk_start[:success]
+  end
+
+  # The tool is how a walk asked for on the page or in a terminal session reaches the library, so it is bound too. The
+  # tool's own store has the real clock: nothing is asserted in the instant the acts' day changes under the test.
+  def test_a_walk_asked_for_through_the_tool_is_bound_by_the_free_column_too
+    policy!(9)
+    store = create
+    with_row('free') do
+      day = Kairomone::Plan.day(Time.now)
+      first = tool('Growth', { 'command' => 'walk_start', 'owner_words' => '散歩に行ってきて' })
+      assert_equal [true, 1], [first['success'], counted]
+      assert_equal [1, true, false], tool('Growth', { 'command' => 'walks' })['room'].values_at('taken', 'asked', 'own')
+      store.walk_finds(walk: first['walk'], finds: FINDS)
+      refused = tool('Growth', { 'command' => 'walk_start', 'owner_words' => 'もう一回、散歩に行ってきて' })
+      room = tool('Growth', { 'command' => 'walks' })['room']
+      skip 'the acts\' day changed while this ran' unless Kairomone::Plan.day(Time.now) == day
+      assert_equal [false, REFUSAL, 1], [refused['success'], refused['error'], counted], 'said in plain words, and no count was taken'
+      assert_equal({ 'row' => 'free', 'a_day' => 1, 'taken' => 1, 'last_at' => room['last_at'], 'asked' => false, 'own' => false }, room)
+    end
+  end
+
+  # A walk left out on an earlier day is no walk of today: as before, a new one starts, and the old one takes no finds.
+  def test_in_the_free_column_a_walk_left_out_on_an_earlier_day_does_not_stand_for_todays
+    store = create
+    with_row('free') do
+      old = at(store, Time.new(2031, 2, 6, 12, 0, 0)).walk_start[:walk]
+      at(store, Time.new(2031, 2, 7, 12, 0, 0))
+      assert_equal [0, true], store.walks[:room].values_at(:taken, :asked)
+      new = store.walk_start
+      refute_equal old, new[:walk]
+      assert_equal false, new[:preserved]
+      # And a start repeated soon is the same walk in this column as in the other.
+      again = at(store, Time.new(2031, 2, 7, 12, 10, 0)).walk_start
+      assert_equal [new[:walk], true], again.values_at(:walk, :preserved)
+    end
+  end
+
+  # After the clock was set back the ledger's newest start may lie after the time asked about, and one of another hand
+  # may have a time that cannot be read. Such a start says nothing (C5), so whether today's walk is still out goes by
+  # the newest of today's starts that do say something. What is handed back for it is the ledger's newest all the same:
+  # walk_finds takes finds from no other walk. Two mutations: ask the ledger's newest start, whatever its time says,
+  # whether today's walk is out. Call today's walk out while the ledger's newest has brought its finds.
+  def test_after_the_clock_was_set_back_a_start_still_to_come_does_not_decide_whether_todays_walk_is_out
+    policy!(9)
+    morning, noon, next_day = Time.new(2031, 2, 6, 10, 0, 0), Time.new(2031, 2, 6, 12, 0, 0), Time.new(2031, 2, 7, 10, 0, 0)
+    with_row('free') do
+      store = create
+      left = at(store, morning).walk_start[:walk]
+      ahead = at(store, next_day).walk_start[:walk]
+      # Back on the 6th: its walk has brought nothing, and the walk of the 7th is still to come.
+      at(store, noon)
+      assert_equal [1, morning.getutc.iso8601, true, false], store.walks[:room].values_at(:taken, :last_at, :asked, :own), 'the owner is not refused'
+      again = store.walk_start
+      assert_equal [ahead, true, 2], [again[:walk], again[:preserved], counted], 'handed back at no further count: the one walk that can still bring finds'
+      assert_match(/\ANo walk of this Kairomone is open/, assert_raises(Kairomone::Error) { store.walk_finds(walk: left, finds: FINDS) }.message,
+                   'the older one takes none, which is why it is not the one handed back')
+      assert store.walk_finds(walk: ahead, finds: FINDS)[:success]
+      assert_equal [1, false], store.walks[:room].values_at(:taken, :asked), 'once the finds are there'
+      assert_equal REFUSAL, assert_raises(Kairomone::Error) { store.walk_start }.message
+      assert_equal 2, counted
+
+      # Today's walk has brought its finds: a start still to come, though out, is not handed back in its place.
+      done = create('pip')
+      done.walk_finds(walk: at(done, morning).walk_start[:walk], finds: FINDS)
+      at(done, next_day).walk_start
+      assert_equal [1, false], at(done, noon).walks[:room].values_at(:taken, :asked)
+      assert_equal REFUSAL, assert_raises(Kairomone::Error) { done.walk_start }.message
+
+      # Today's walk has brought nothing, and the start still to come has its finds: nothing can be handed back, and no
+      # second walk of the day starts.
+      over = create('twin')
+      at(over, morning).walk_start
+      over.walk_finds(walk: at(over, next_day).walk_start[:walk], finds: FINDS)
+      before = [blocks(over), counted]
+      assert_equal [1, false], at(over, noon).walks[:room].values_at(:taken, :asked)
+      assert_equal REFUSAL, assert_raises(Kairomone::Error) { over.walk_start }.message
+      assert_equal before, [blocks(over), counted], 'nothing is recorded or counted'
+
+      # A start whose time cannot be read, after today's walk: the same as one still to come.
+      unread = create('late')
+      at(unread, morning).walk_start
+      planted = 'walk_20310206t110000z_00000001'
+      Kairomone::Records.append!(unread.chain, [{ 'type' => 'kairomone_walk', 'action' => 'start', 'walk' => planted, 'at' => 'x' }], -> { unread.chain })
+      before = counted
+      assert_equal [1, true], at(unread, noon).walks[:room].values_at(:taken, :asked)
+      assert_equal [planted, true, before], [*unread.walk_start.values_at(:walk, :preserved), counted]
+    end
+  end
+
+  # Added in the third fix pass of 2026-12-24 (E3), this case and the two after it. After the clock was set back a walk can
+  # begin in hours that are lived twice. Its start says something once those hours have passed, and where they belong
+  # to the acts' day before it is no walk of today. Whether today's walk is still out goes by the newest of today's
+  # starts, not by the newest start of all. Here across the start of the acts' day: a walk at half past seven, the
+  # clock back an hour, a walk at half past six. (Until this pass the owner was refused from the moment the first start
+  # had come again, although today's walk had brought nothing and the ledger's newest was still out and took finds.)
+  def test_a_walk_begun_in_hours_that_were_lived_twice_is_handed_back_while_it_is_out_and_refused_once_it_has_its_finds
+    policy!(9)
+    with_row('free') do
+      store = create
+      at(store, Time.new(2031, 2, 7, 7, 30, 0)).walk_start
+      lived = at(store, Time.new(2031, 2, 7, 6, 30, 0)).walk_start[:walk]
+      before = counted
+      at(store, Time.new(2031, 2, 7, 7, 40, 0))
+      assert_equal [1, true, false], store.walks[:room].values_at(:taken, :asked, :own), 'the first start has come again, and both walks are out'
+      again = store.walk_start
+      assert_equal [lived, true, before], [again[:walk], again[:preserved], counted], 'handed back at no count: the one walk that can still bring finds'
+      store.walk_finds(walk: lived, finds: FINDS)
+      recorded = blocks(store)
+      assert_equal false, store.walks[:room][:asked], 'once it has brought its finds'
+      assert_equal REFUSAL, assert_raises(Kairomone::Error) { store.walk_start }.message
+      assert_equal [recorded, before], [blocks(store), counted], 'nothing is recorded or counted'
+
+      # Today's walk had brought its finds before the clock went back: the walk begun in the hours lived twice, though
+      # out, is not handed back in its place. It is today's starts that are asked, not the newest start of all.
+      done = create('pip')
+      done.walk_finds(walk: at(done, Time.new(2031, 2, 7, 7, 30, 0)).walk_start[:walk], finds: FINDS)
+      at(done, Time.new(2031, 2, 7, 6, 30, 0)).walk_start
+      before = [blocks(done), counted]
+      assert_equal [1, false], at(done, Time.new(2031, 2, 7, 7, 40, 0)).walks[:room].values_at(:taken, :asked)
+      assert_equal REFUSAL, assert_raises(Kairomone::Error) { done.walk_start }.message
+      assert_equal before, [blocks(done), counted], 'nothing is recorded or counted'
+    end
+  end
+
+  # The same inside the retry window, where walk_start hands a walk back by its age: the room says what walk_start does
+  # (C6). A walk at 07:01, the clock back, a walk at 06:58, asked at 07:05 and at 07:20. (Until this pass the room said
+  # no at 07:05 while walk_start handed the walk back, and at 07:20 the owner was refused.)
+  def test_inside_the_retry_window_the_room_says_what_walk_start_does_for_a_walk_begun_in_hours_lived_twice
+    policy!(9)
+    with_row('free') do
+      store = create
+      at(store, Time.new(2031, 2, 7, 7, 1, 0)).walk_start
+      back = at(store, Time.new(2031, 2, 7, 6, 58, 0)).walk_start[:walk]
+      before = counted
+      [Time.new(2031, 2, 7, 7, 5, 0), Time.new(2031, 2, 7, 7, 20, 0)].each do |time|
+        at(store, time)
+        assert_equal [1, true, false], store.walks[:room].values_at(:taken, :asked, :own), time.to_s
+        assert_equal [back, true, before], [*store.walk_start.values_at(:walk, :preserved), counted], time.to_s
+      end
+    end
+  end
+
+  # Two starts on one acts' day, the clock set back an hour inside it: the newest of today's is the one the ledger took
+  # last, and not the first. A walk at ten brings its finds, the clock is back at nine and a second walk starts, and
+  # at eleven both are walks of today.
+  def test_of_two_starts_on_one_day_the_one_the_ledger_took_last_says_whether_todays_walk_is_out
+    policy!(9)
+    with_row('free') do
+      store = create
+      store.walk_finds(walk: at(store, Time.new(2031, 2, 6, 10, 0, 0)).walk_start[:walk], finds: FINDS)
+      late = at(store, Time.new(2031, 2, 6, 9, 0, 0)).walk_start[:walk]
+      before = counted
+      at(store, Time.new(2031, 2, 6, 11, 0, 0))
+      assert_equal [2, true], store.walks[:room].values_at(:taken, :asked)
+      assert_equal [late, true, before], [*store.walk_start.values_at(:walk, :preserved), counted]
+      store.walk_finds(walk: late, finds: FINDS.first(1))
+      assert_equal REFUSAL, assert_raises(Kairomone::Error) { store.walk_start }.message
+    end
+  end
+
+  def test_the_paid_column_refuses_no_walk_and_says_when_one_of_its_own_may_start
+    store = create
+    day = Time.new(2031, 2, 6, 8, 0, 0)
+    assert_equal({ row: 'paid', a_day: 3, taken: 0, last_at: nil, asked: true, own: true }, at(store, day).walks[:room])
+    5.times do |i|
+      began = day + (i * 3600)
+      walk = at(store, began).walk_start
+      assert_equal false, walk[:preserved], "walk #{i + 1} of the day, an hour after the one before"
+      store.walk_close(walk: walk[:walk])
+      assert_equal [i + 1, began.getutc.iso8601, true], store.walks[:room].values_at(:taken, :last_at, :asked)
+    end
+    # One of its own: fewer than three that day, and three hours after the last, whoever asked for that one.
+    store = create('twin')
+    began = [day, day + (3 * 3600), day + (6 * 3600)]
+    at(store, began[0])
+    store.walk_close(walk: store.walk_start[:walk])
+    assert_equal [false, false, true], [1, (3 * 3600) - 1, 3 * 3600].map { |later| store.walk_room(began[0] + later)[:own] }, 'by the time it is asked about'
+    began[1..].each { |time| store.walk_close(walk: at(store, time).walk_start[:walk]) }
+    assert_equal [3, false], store.walk_room(began[2] + (4 * 3600)).values_at(:taken, :own), 'three were taken that day'
+    assert_equal [0, true], store.walk_room(Time.new(2031, 2, 7, 7, 0, 0)).values_at(:taken, :own), 'the next day, and more than three hours later'
+    # The walk before lies on the day before: three hours hold across seven in the morning.
+    late = create('late')
+    at(late, Time.new(2031, 2, 6, 6, 30, 0))
+    late.walk_close(walk: late.walk_start[:walk])
+    assert_equal [0, false], late.walk_room(Time.new(2031, 2, 6, 7, 30, 0)).values_at(:taken, :own)
+    assert_equal [0, true], late.walk_room(Time.new(2031, 2, 6, 9, 30, 0)).values_at(:taken, :own)
+  end
+
+  # No read raises on a start record whose time says nothing, and a ledger that cannot be read leaves nothing.
+  def test_the_room_reads_only_what_it_can_and_an_unreadable_ledger_leaves_nothing
+    store = create
+    noon = Time.new(2031, 2, 6, 12, 0, 0)
+    at(store, noon)
+    store.walk_close(walk: store.walk_start[:walk])
+    ['walk_20310206t110000z_00000001', 'walk_20310206t110000z_00000002', 'walk_20310206t110000z_00000003'].zip(['x', nil, (noon + 3600).getutc.iso8601]).each do |id, time|
+      Kairomone::Records.append!(store.chain, [{ 'type' => 'kairomone_walk', 'action' => 'start', 'walk' => id, 'at' => time }.compact], -> { store.chain })
+    end
+    assert_equal [1, noon.getutc.iso8601], store.walk_room(noon + 60).values_at(:taken, :last_at), 'a time that cannot be read, none, and one still to come say nothing'
+    assert_equal [2, (noon + 3600).getutc.iso8601], store.walk_room(noon + 7200).values_at(:taken, :last_at), 'once its time has come it is a walk like any other'
+    assert_equal [0, nil, true, true], store.walk_room(noon - 60).values_at(:taken, :last_at, :asked, :own), 'asked about a time before them all'
+    with_row('free') { assert_equal [1, false, false], store.walk_room(noon + 60).values_at(:taken, :asked, :own) }
+  end
+
+  def test_with_a_ledger_that_cannot_be_read_the_room_is_unknown_and_nothing_may_start
+    legacy = KairomoneLegacyFixture.slot!(@host, dot_id: 'old_one', display_name: 'Old one')
+    legacy.observe(id: 'note', title: 'Note', content: 'Body')
+    File.write(File.join(legacy.root, 'storage/blockchain.json'), '{broken')
+    broken = Kairomone::Instance.new(host_root: @host, root: legacy.root)
+    %w[free paid].each do |row|
+      with_row(row) do
+        assert_equal [nil, nil, false, false], broken.walk_room.values_at(:taken, :last_at, :asked, :own), row
+        assert_equal [nil, false], broken.walks[:room].values_at(:taken, :own), row
+      end
+    end
+    broken.define_singleton_method(:chain) { raise Kairomone::Error, 'fixture: no ledger at all' }
+    assert_equal [nil, false, false], broken.walk_room.values_at(:taken, :asked, :own), 'and it never raises'
+  end
+
   # Of walks still open only the newest can end as one that found nothing.
   def test_an_older_open_walk_is_not_closed_as_empty
     store = create

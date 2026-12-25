@@ -237,7 +237,19 @@ and the owner has no reason to set it.
   rest go; a drawing is answered in the wait card alone,
   beside its picture, reached through 「待っている案へ（n）」); a reply that
   created nothing leaves it empty, except in a turn the console started, which
-  takes nothing out of the row. Below it are two rows that are never mixed.
+  takes nothing out of the row. Right after the row stands one line of its own
+  (`#reply-says`), only while the row holds the creation answer of the draft
+  whose boxes the console holds and no other answer ("Turns the console starts"): the button above
+  it names the draft, so the sentence has its subject. It says which of a
+  greeting, a diary and a walk come on when that draft is accepted, or that none
+  does, and that the card 「新しい Kairomone」 is where to choose (its words leave
+  "on this page" unsaid, so that it takes one line in a small laptop's window),
+  and it follows the ticks. In every other state it is hidden: the row holds
+  other answers, the row is empty, a turn is open, no boxes are held. Where the
+  layout takes the row away for a waiting request (three columns), the line goes
+  with it. When the page itself brings the row into view, the lower end of the
+  two is what it brings in, also when the line is drawn up to three seconds
+  after that move, to an owner who has touched nothing since. Below it are two rows that are never mixed.
   The first moves the page and sends nothing, each label ending in へ:
   「学習の欄へ」, 「待っている案へ（n）」
   only while something waits, and, with no individual on the host,
@@ -259,9 +271,14 @@ and the owner has no reason to set it.
   column, name the card where the first one is made; while a creation draft waits
   there the sentence sends the owner to the draft instead. On such a host that card
   comes first in the right column (in one column right after the conversation)
-  with its fold open, the usual view leaves out the learn card and the row of
-  stages, and the line for what waits speaks of a waiting creation draft and
-  leads to it. The conversation follows
+  with its fold open, and the usual view leaves out the learn card and the row of
+  stages. The left column's line for what waits speaks of a waiting creation draft
+  and leads to that card whenever such a draft waits and nothing else does: on a
+  host with nobody, and with somebody listed too (update of 2026-12-24), where
+  the line under the 返事 row names that card and nothing else in the first screen
+  led to it. While something of the individual shown waits as well, the line
+  counts that and leads to the wait card, as before, and says nothing of the
+  draft. The conversation follows
   its newest line until the owner scrolls away from the end or opens a detail
   in it, however many are opened and closed after it, and again once the owner
   scrolls to the end or sends a message. A scroll of less than 120 px still
@@ -274,11 +291,14 @@ and the owner has no reason to set it.
   (while the line on the left cannot tell whether the cycle goes on, this one does not call its topic learned now),
   lifetime cycles, the operator
   limit only when one is declared, learned subjects, and one closed fold 「自分からすること」
-  with the switches for a greeting, a diary and a walk of the one shown, a walk now, and learning at
+  with the switches for a greeting, a diary and a walk of the one shown, each under a caption that says how often a day
+  in the column in use (filled from the `acts` event's `plan`; before an event, or with a plan the page cannot read
+  whole, no number is named), a walk now, and learning at
   intervals: every how many minutes, how many times, until when, what is planned and how to stop it, which names the one to show first when the signals are another one's); the drawing history in
   the order accepted (a drawing absent or failing the check is shown as
   missing, one accepted before 0.9 by its stage); the diary (`#sec-diary`, the
-  detailed view only: the newest three entries, the earlier ones in a fold);
+  detailed view only: the newest three entries, the earlier ones in a fold; a
+  week's reflection stands among them under its date followed by 週のふりかえり);
   what waits (drawings,
   profiles, professions and skills, and the open branch offer's three
   candidates, each with a request to see it and its answer button, a
@@ -299,7 +319,13 @@ and the owner has no reason to set it.
   with its time and first words, its text in a fold and a delete button); the creation panel (kind, traits by their Japanese names,
   ID, free text — no profession — and, while a creation draft waits, that
   draft with the figure it would hatch as, or that it would borrow one, a request
-  to see it in full and its answer button); notes. The
+  to see it in full and its answer button; over those two buttons, and only
+  while the console's latest `acts` event names that draft in `birth`, the row
+  「受け入れると、自分からすること:」 with a box each for あいさつ, 日記 and 散歩, and
+  under it what the three are, that they run only while the console runs and this
+  page shows that Kairomone, and use the owner's Claude plan, that the diary and the walk run in
+  「確認なし（auto）」 only, how often a day each, and that each can be switched later under
+  「自分からすること」 in the learn card once that Kairomone is the one shown); notes. The
   page never names a branch level or what a branch holds, and offers no fixed
   profession list.
 
@@ -394,6 +420,17 @@ owner wrote there stays) and moves to that card, where 「学習を始める」 
 ordinary request. When another individual is shown, by a switch or by a status
 read, a topic the owner has not edited is cleared.
 
+A box beside the waiting creation draft (update of 2026-12-24) is neither a
+request nor an answer button, and sends no message: a press posts one tick to
+`POST /acts`, naming the draft by its sha256 and never an individual. No tick
+is taken from the moment a message is accepted until its turn has ended, so that
+the ticks at a birth are those that stood when the owner's message was taken:
+for that time the boxes are off, and a sentence beside them says why. The choice is the console's to hold and is
+no part of the creation answer's text, of any message or of a tool call, so no
+model stands between the owner's tick and the switch ("Turns the console
+starts"). Its boxes belong to the host's draft and not to the individual shown:
+they work on a host that lists nobody, where the first one is made.
+
 In one column a message, from the box or from a press, moves the view to the
 end of the conversation once the console has taken it (202), because the reply
 and an answer to a new draft stand there. When its turn then brings answers and
@@ -403,7 +440,10 @@ the message was sent: the console's answer can come after the page has read the
 message among the events. While a turn runs, the row of Send, Interrupt and Stop rests at the
 window's lower edge. A refused or unanswered press moves nothing:
 its note stands beside it. Either move is the page's own, so the buttons it
-brings are held like any others the page moves (below). Interrupt, Stop, the
+brings are held like any others the page moves (below), and so is the move of a
+button that leads to another place of the page: a second press at the same place
+reaches nothing that move has brought there until the page has stood still for
+400 ms, and what is scrolled after that is the owner's. Interrupt, Stop, the
 mode and the two selects come with it and act at a press too, so until 400 ms
 after the composer last moved the pointer reaches nothing of the page but the
 request buttons, which say why they send nothing, the held box and a picture
@@ -514,14 +554,14 @@ any decoding: `<request_id>` below is one path segment, written as
 | `GET /` | — | 200, the page |
 | `POST /session` | header `X-Kairomone-Bootstrap` | 200 `{"session"}`, or 403 (wrong, spent, or older than 10 minutes) |
 | `GET /events?after=<n>&draft=<rev>` | — (optional `&kairomone=<listing ID>`: the one the page shows; `&typing=1`: its owner is typing) | waits up to 25 s; 200 `{"events":[…],"last":<seq>}`, or 403 if the session was revoked while it waited. With `draft` (the revision of the unfinished reply last read, 0 at first), the answer also carries `"draft":{"rev":<n>,"text":<the reply so far, or null>}` when there is another one; a change of the draft alone is answered after at least 0.1 s, and an answer that names no draft has no news of one. Without `draft` nothing is said of it |
-| `GET /status?kairomone=<listing ID>` | — | 200 `{"data_dir","kairomones","shown","kinds","creation_draft","status","waiting","lean","skills","own_growth","own_growth_total","lifetime_cycles","lifetime_unknown","learned_subjects","art_history","memories","diary_older"}`: every individual the host lists, the one shown (the one named, else the first), the starters the creation panel offers (`kinds`: `{kind, label, traits}`, each trait `{word, label}`, its word and its Japanese name), the host's creation draft that waits (`creation_draft` `{draft, listing_id, name, kind_label, figure}`, or null; there whether or not anyone is listed; `figure` is the name `{ja, en}` of the figure it would hatch as, null when it would borrow another one of its kind, and absent where the picture library is off or has none of that kind), its schema-version-1 `status`, and `waiting` — its drawing as a `data:` image with its form, the newest three waiting drawings that pass the art check (`art.waiting_more` is true when more wait), and the profiles, professions and skills waiting for the owner, with their names, descriptions (`""` for a profile), proposal IDs and hashes (`unasked` is true for a skill the Kairomone proposed by itself), and the open branch offer (each candidate's name and description); `lean` `{subjects, owner_words, request_id}`; `skills` in force `{sha256, name, description, methods, focus}`, with `status.skills` `{cap, accepted, in_force, more_next_stage}` beside them (each null when the ledger cannot be read); `own_growth` — the newest 50 own growth entries `{entry_id, sha256, title}`, newest first, of `own_growth_total`; `lifetime_cycles` (null with `lifetime_unknown` `{reason, at_least}` when it cannot be established) and `learned_subjects`; `art_history` `{digest, count}`; `memories` `{count, list}` — the saved conversation summaries, the newest 50 in `list` as `{request_id, at, state, text}` (`text` null when it cannot be read, `state` `reserved` when a save or a deletion stopped halfway). Inside `status`, `walk` is the walk whose finds wait (`{walk, proposal, found_at, left, finds: [{index, title, note, url, kept}], notice}`, `notice` saying that the finds are text from outside, or null for none; the key is absent when the status broke off before it) and `diary` is `{count, written_today, entries}` with the newest three entries `{id, date, text}`; `diary_older` holds the entries before those, newest first, 30 with them. No fixed profession list and no branch level. 400 for a malformed ID. An ID the host does not list shows the first listed, with `notice` saying so. Without a listed individual, `shown` is null, `status` says not initialized and the per-individual keys are absent. When what waits cannot be read, `waiting` is null; when the lean, skills and history cannot be read, those keys are null; when the memories cannot be read, `memories` is null; when the diary cannot, `diary_older` is null; when the creation draft cannot be read, `creation_draft` is null; `error` says why. When the shown individual cannot be read at all, `kairomones` still lists every individual, `shown` and `status` are null and `error` says why |
+| `GET /status?kairomone=<listing ID>` | — | 200 `{"data_dir","kairomones","shown","kinds","creation_draft","status","waiting","lean","skills","own_growth","own_growth_total","lifetime_cycles","lifetime_unknown","learned_subjects","art_history","memories","diary_older"}`: every individual the host lists, the one shown (the one named, else the first), the starters the creation panel offers (`kinds`: `{kind, label, traits}`, each trait `{word, label}`, its word and its Japanese name), the host's creation draft that waits (`creation_draft` `{draft, listing_id, name, kind_label, figure}`, or null; there whether or not anyone is listed; `figure` is the name `{ja, en}` of the figure it would hatch as, null when it would borrow another one of its kind, and absent where the picture library is off or has none of that kind), its schema-version-1 `status`, and `waiting` — its drawing as a `data:` image with its form, the newest three waiting drawings that pass the art check (`art.waiting_more` is true when more wait), and the profiles, professions and skills waiting for the owner, with their names, descriptions (`""` for a profile), proposal IDs and hashes (`unasked` is true for a skill the Kairomone proposed by itself), and the open branch offer (each candidate's name and description); `lean` `{subjects, owner_words, request_id}`; `skills` in force `{sha256, name, description, methods, focus}`, with `status.skills` `{cap, accepted, in_force, more_next_stage}` beside them (each null when the ledger cannot be read); `own_growth` — the newest 50 own growth entries `{entry_id, sha256, title}`, newest first, of `own_growth_total`; `lifetime_cycles` (null with `lifetime_unknown` `{reason, at_least}` when it cannot be established) and `learned_subjects`; `art_history` `{digest, count}`; `memories` `{count, list}` — the saved conversation summaries, the newest 50 in `list` as `{request_id, at, state, text}` (`text` null when it cannot be read, `state` `reserved` when a save or a deletion stopped halfway). Inside `status`, `walk` is the walk whose finds wait (`{walk, proposal, found_at, left, finds: [{index, title, note, url, kept}], notice}`, `notice` saying that the finds are text from outside, or null for none; the key is absent when the status broke off before it) and `diary` is `{count, written_today, entries}` with the newest three entries `{id, date, span, text}` (`span` is `day`, or `week` for a week's reflection, which also carries `week` as `2026-W52`, counts in `count` and is never the entry `written_today` speaks of); `diary_older` holds the entries before those in the same shape, newest first, 30 with them. No fixed profession list and no branch level. 400 for a malformed ID. An ID the host does not list shows the first listed, with `notice` saying so. Without a listed individual, `shown` is null, `status` says not initialized and the per-individual keys are absent. When what waits cannot be read, `waiting` is null; when the lean, skills and history cannot be read, those keys are null; when the memories cannot be read, `memories` is null; when the diary cannot, `diary_older` is null; when the creation draft cannot be read, `creation_draft` is null; `error` says why. When the shown individual cannot be read at all, `kairomones` still lists every individual, `shown` and `status` are null and `error` says why. After a read that succeeded, the console hands the `creation_draft` it answers with to its scheduler (`Scheduler#draft_seen`), which may then hold the boxes of that draft ("Turns the console starts"); the answer is the same whatever comes of that |
 | `GET /art-history?kairomone=<listing ID>` | — | 200 `{"shown","digest","drawings"}`: every accepted drawing in the order accepted `{sha256, stage, stage_name, form, level, milestone, present, valid, missing, data_uri}` (`level` and `milestone` only where its record holds them; `data_uri` only for one that passes the art check now), and the digest `/status` names for it. The page reads it once per load and again only when that digest changes. An ID the host does not list: `shown`, `digest` and `drawings` null and `error`. 400 without a well-formed ID |
 | `POST /message` | `{"text"}` | 202 `{"accepted":true}`, or 409 `{"error":"not_accepting","reason"}` |
 | `POST /permission/<request_id>` | `{"decision":"allow"\|"deny"}` | 200, 404 (not pending), 409 `answered` (already answered) or `not_allowable` (an allow for a request with `exact: false`) |
 | `POST /mode` | `{"mode":"auto"\|"ask"}` | 202 `{"sent":true,"seq":<n>}`: this call opened a mode request and handed it to the writer; `n` is the number of the `mode_request` event it opened, and no other answer carries one. Or 409 `{"error":"refused","reason"}` |
 | `POST /model` | `{"model":"opus"\|"fable"\|"sonnet"\|"haiku"}` | 202 `{"sent":true,"seq":<n>}`: this call opened a change of the model and handed it to the writer; `n` is the number of the `choice_request` event it opened. Only the word is read. Or 409 `{"error":"refused","reason"}` |
 | `POST /effort` | `{"effort":"low"\|"medium"\|"high"\|"xhigh"\|"max"}` | the same for the effort |
-| `POST /acts` | `{"act","kairomone","on"}` | the owner's switch for one act (`greet`, `diary`, `walk`; `learn` takes `false` only and ends the signals). 202 `{"sent":true,"seq":<n>}`: `n` is the number of the `acts` event that shows it. Or 409 `{"error":"refused","reason"}` with `invalid_act`, `invalid_kairomone`, `invalid_value`, `unwritable` (it could not be kept, so it stays off), `broken` or `stopped`. It works during a turn. 404 from a console without signals |
+| `POST /acts` | `{"act","kairomone","on"}` or `{"act","draft","on"}` | with `kairomone`, the owner's switch for one act of that individual (`greet`, `diary`, `walk`; `learn` takes `false` only and ends the signals); with `draft`, the sha256 of the creation draft that waits, their tick in one box beside that draft (`greet`, `diary`, `walk`). Exactly one of the two is given. 202 `{"sent":true,"seq":<n>}`: `n` is the number of the `acts` event that shows it. Or 409 `{"error":"refused","reason"}` with `invalid_act`, `invalid_kairomone` (also for both or neither of `kairomone` and `draft`), `invalid_value`, `no_draft` (the console holds no boxes for the draft named, and it holds none once Claude Code has exited. A press after the end of the owner's turn first has that turn's birth settled, so it gets this answer when the turn made the Kairomone), `turn_in_progress` (a box, from the moment the session has accepted a message until its turn has ended: the ticks that count at a birth are those that stood when the owner's message was taken), `unwritable` (it could not be kept, so it stays off), `broken` or `stopped`. A switch is taken during a turn, a box is not. 404 from a console without signals |
 | `POST /interrupt` | `{}` | 202 `{"sent":true}`: an interrupt was handed to the writer. Or 409 `{"error":"refused","reason"}` with `stopped`, `child_exited` or `not_started` (the first that holds, in that order): nothing was handed over |
 | `POST /stop` | `{}` | 202 `{"stopping":true}`: the session is stopped, by this call or already (a repeated stop is answered the same); pending requests are denied and the console ends |
 
@@ -539,7 +579,7 @@ reason}`, `owner_message {text}`, `assistant_text {text}`, `tool_use
 tool_name, display_name, description, input, exact}`, `permission_answered {request_id,
 decision, by}`, `tool_result {tool_use_id, is_error, content, decision,
 decision_source, decided_by_page}`, `foreign_turn {text, origin}`, `console_turn {act, kairomone, text}`,
-`console_turn_over {act, kairomone}`, `acts {offered, kairomones, learn, trouble}` (below), `turn_end
+`console_turn_over {act, kairomone}`, `acts {offered, kairomones, learn, trouble, birth, plan}` (below), `turn_end
 {subtype, is_error, interrupted_by}`, `mode_mismatch {expected, reported}`, `mode_request {request, target, by}` and
 `mode_request_closed {request, target, by, outcome, word}` (below), `choice {what, word, source, resolved}`,
 `choice_request {request, what, target}`, `choice_request_closed {request, what, target, outcome, value}` and
@@ -599,29 +639,138 @@ for), `other_value` (it named another, which is the value the page then shows),
 ### Turns the console starts
 
 While it runs, the console can start a turn by itself (`lib/kairomone/console/scheduler.rb`): a greeting, a
-diary entry or a walk of the individual a page shows, each at most once a day and only when the owner has
-switched it on, and the next cycle of a learning run the owner asked for with 「この間隔で学習を頼む」. The text is
+diary entry, a week's reflection or a walk of the individual a page shows, only while its switch is on and as often
+a day as the column in use gives (below), and the next cycle of a learning run the owner asked for with
+「この間隔で学習を頼む」. A switch comes on only by the owner: by their press on it, or at a birth, by the boxes they left
+ticked beside the creation draft on their page (below). The week's reflection has no switch of its own and follows
+the diary's. The text is
 
     [Kairomone console: <act> <listing ID>]
 
     コンソールからの合図です。持ち主の言葉ではありません。<one fixed sentence>
 
+`<act>` is `greet`, `diary`, `week`, `walk` or `learn`, and the sentence `持ち主に短く話しかけてください。`,
+`今日の日記を書いてください。`, `今週のふりかえりを書いてください。`, `散歩に行ってください。` or
+`いま動いている学習を、1回だけ進めてください。`. A greeting's is followed by the part of the day at the time of the signal,
+so that three greetings of a day are not three times the same: `いまは朝です。` from 7, `いまは昼です。` from 11,
+`いまは夜です。` from 17 until 7 the next morning, by local hours and in both columns.
+
 It is reported as `console_turn`, never as `owner_message`; the page heads it 「コンソールの合図（…）」 and shows the
 text behind a disclosure. A message of the page always begins with its ID line, so neither can be taken for the
 other. None starts while a turn runs, a change of the mode, the model or the effort or a permission request is
-open, within a minute (ten for the acts of a day) of the last thing said or finished, or while a page says that its
-owner is typing. Two acts of a day lie at least half an hour apart, counted over all Kairomones of the host. Each has a time limit: then `console_turn_over` is reported, the turn is interrupted, and what it
+open, within a minute (ten for the acts of a day) of the last thing said or finished, while a page says that its
+owner is typing, or while the owner's answer to the boxes of a creation draft still waits for the look after its turn
+(below). Two acts of a day lie at least half an hour apart, counted over all Kairomones of the host. Each has a time limit: then `console_turn_over` is reported, the turn is interrupted, and what it
 asked is denied (`by: "act_limit"`), as is anything it left open at its end. A learning signal is given only while at
-least 15 minutes are left before the end time. A walk signal comes
-only when the individual's ledger holds no walk of that day, whoever asked for it and in what words, and no finds wait
-for the owner's answer; a diary signal only when today's entry is not written and something was learned since the last one.
+least 15 minutes are left before the end time.
+
+How often an act of a day comes stands in one table with a free and a paid column (`Kairomone::Plan::ACTS`,
+`lib/kairomone/plan.rb`; the numbers are provisional). The column in use is `free` when the process was started with
+`KAIROMONE_PLAN_ROW=free` and `paid` in every other case; nothing in the package sets that variable, and the skills'
+limits read the same column (`Plan.row`). A host that serves the free column sets it for its KairosChain server and
+for its console alike: the console brakes the signals, the server refuses the walk. A day of the acts begins at
+seven in the morning, local time (`Plan.day`).
+
+| Act | free | paid | A signal comes only when |
+|---|---|---|---|
+| `greet` | one on a day | one in each of three parts of the day: from 7, from 11, from 17 until 7 | no greeting was signalled in this window yet, by the kept time of the last one alone |
+| `diary` | one on a day | one on a day | today's entry is not written and something was learned since the last one; auto mode |
+| `week` | none | one on a day | the diary's switch is on and the library says that a reflection is due (`diary_material` with `span: "week"`: from seven o'clock on Saturday morning to the end of Sunday by the diary clock's own calendar, two daily entries or more in that week, none written for it); auto mode |
+| `walk` | one on a day | three on a day, at least three hours after the last | no finds wait for the owner's answer, and both counts below leave a walk of its own; auto mode |
+
+Walks are counted twice, and a walk signal comes only when both counts leave one. The library's
+(`Instance#walk_room`, which `walks` hands out as `room` `{row, a_day, taken, last_at, asked, own}`): the walks that
+began on that day by the individual's own ledger, whoever asked for them and from which session, and when the last
+one began; `own` says whether one of its own may start now, `asked` whether one the owner asks for may. The
+scheduler's own: its walk signals of that day and nothing else, whatever came of them. So a signal that started no
+walk (a refused start, a turn that failed) is not repeated at once. A press of 「いま散歩に行かせる」, which the
+scheduler knows by the page's sentence as the whole of an accepted message after the ID line ("What the page
+sends"), is no signal and is not in that count, whether it comes before the day's first signal or after it. The
+scheduler keeps the time of the press as the walk's `last`, whether or not a walk began: the page shows it under the
+walk's switch (「前回」), and the half hour between two acts and the column's hours before the next walk of its own
+are counted from it. A walk the owner asked for that began is one of the day's by the ledger, which the scheduler
+asks before every signal of its own, and a press that started no walk costs no walk in either column. In the free
+column the library itself refuses a further walk of the day, whoever asks and from which session (`walk_start`:
+`This Kairomone has taken today's walk; on this host's plan it walks once a day. The walk did not start.`), before
+anything is counted at the operator policy, and hands back today's walk while it is still out. In the paid column it
+refuses none for their number: three a day and three hours apart bind only the walks the console signals, and a walk
+the owner asks for is one of the three once it has begun, by the ledger. In either column it still refuses one when the
+ledger cannot be read, when there is no room for the finds, or when an operator policy does.
+
+A Kairomone made from the creation draft on the owner's page starts with those of `greet`, `diary` and `walk`
+switched on whose boxes stood ticked beside that draft; the boxes start ticked (`Scheduler::BIRTH`; with `false` no
+boxes are held, the page draws none and every Kairomone starts with no switch). The scheduler holds at most one
+entry, for the draft taken last, and one set of ticks, in memory only:
+
+- `GET /status`, after a read that succeeded, hands it the creation draft the answer names (`draft_seen`). It takes
+  the boxes of that draft only between turns (no turn open, the session not stopped, Claude Code not exited, nothing
+  in `trouble`), so that they stand on the page before the owner answers the draft, and only when its own read of the
+  host names the same draft and does not list that draft's ID. The two reads are not one instant: a birth by another
+  session can fall between them, and a draft that waits beside its listed ID is the older read. Anything else takes
+  no boxes. Between turns, an answer that names a draft other than the held one first has the held one settled by a
+  look of its own, which asks as the looks of the clock do (below) and is not counted: the entry does not go at it
+  for no draft waiting, and the owner's answer does not lapse at it for its turn having ended. That look may adopt,
+  let the boxes go and send an `acts` event, also when the named draft is then not taken: a Kairomone made from the
+  held draft in the turn that has just ended still gets its ticks. A newer draft that takes the entry keeps the ticks.
+- `POST /acts` with `draft` changes one tick (above), and none from the moment the session has accepted a message
+  until its turn has ended (`Session#turn_open?`): the ticks that count at a birth are those that stood when the
+  owner's message was taken. A press that comes after the end of that message's turn and before the look that settles
+  it first has the turn's birth settled, by a look that is not counted either, with the ticks that stood. It is then
+  answered as any press is: `no_draft` when a Kairomone was made and the boxes went, and taken when the turn made
+  none. Where that look cannot read, that turn is not settled yet, and the press is refused as during it
+  (`turn_in_progress`).
+- At every look of its clock, while it holds an entry, it reads first whether that draft still waits and then whom
+  the host lists, because a birth deletes its draft before it lists the Kairomone. It asks in this order, and the
+  first that holds decides:
+  - The draft's listing ID is listed: a Kairomone was made. This is asked before whether the draft waits, because the
+    two reads are not one instant, and a draft never waits while its ID is listed. It gets the ticks as its three
+    switches (`on` as ticked, `last` null, saved in the switch file) only when a message of the page was taken after
+    the boxes were announced and the ID is found listed while that message's turn is open or at the look after its
+    end. The scheduler sees that the ID came to be listed, not who listed it: another session, `kairomone_create`
+    without a draft, `kairomone_init` or a restore under that ID takes the ticks too when it lists it in that time
+    (known and accepted: reading the model's own tool call would put a model into the path the boxes keep free of
+    one). Listed at any other time it gets no switch from its birth: in the turn that stored its draft, in a turn the
+    console started, before the owner's message. Either way the entry goes and the ticks are three again.
+  - Somebody else is listed who was not at the look before: every draft went with that birth, so the entry goes and
+    the ticks are three again.
+  - The draft still waits: nothing changes. No look that keeps the entry sets the ticks back to three.
+  - Another draft waits in its place: the entry goes at that look, and the ticks stay for the draft that follows.
+  - No draft waits, at two looks in a row: the entry goes and the ticks stay.
+- The owner's answer to the boxes stands from their message until a look whose reads began after its turn had ended,
+  so what was made in the turn is still found by the look after its end. Claude Code having exited counts as no turn
+  open. While the answer still waits for that look (a look could not read, or the turn ended while it read), the
+  scheduler starts no turn of its own.
+- A read that fails changes nothing, and the look is made again. If the switches cannot be saved at a birth, every
+  switch is turned off and `trouble` is `unwritable`. A restart of the console forgets the ticks.
+
+The page promises only what the console holds: it draws the boxes for the draft the latest `acts` event names in
+`birth`, with that event's ticks, and none for an event without `birth`, with another draft or with `trouble`. The
+row of boxes comes, changes and goes at an `acts` event, with no status read, and never draws the item's two buttons
+anew. While one call of the page for a tick is unsettled, all three boxes are off, and so are the draft's answers and
+Send, because typed words can accept the draft too. The boxes are off as well while a turn
+is open, with one sentence beside them that says why (`返事の途中はチェックを変えられません。返事が終わってから選んでください。`),
+and through every hold of the request buttons (400 ms after the page moved one, "What the page
+sends"): the row's own coming moves the item's two buttons down. Once Claude Code has exited the console's event
+names no `birth`, so the page draws no box: nothing can be accepted there until the console is started again. What
+became of a press that was refused or got no answer is said beside the boxes (for `turn_in_progress`:
+`返事の途中だったので、チェックを変えられませんでした。返事が終わってから選んでください。`); after `no_draft` the page reads the
+status again.
 
 `acts` carries the whole state, on every change and once at the start: `offered` (the acts with a switch here),
 `kairomones` `{<listing ID>: {<act>: {on, last}}}` (none listed: off), `learn` (null, or `{kairomone, every, cycles, end_at,
 state, why, next_at, signals, unread}`; `state` `armed`, `live` or `ended`; `next_at` null when no signal comes any more; `why`
-one of `owner`, `time`, `count`, `run_ended`, `no_run`, `no_progress`, `restarted`, `exited`, `error`), and `trouble` (null,
-`unreadable`, `unwritable` or `error`: then every switch is off, and with `error` the learning signals have stopped too). The switches and last times are kept in
-`.kairos/run/kairomone_console_acts.json`.
+one of `owner`, `time`, `count`, `run_ended`, `no_run`, `no_progress`, `restarted`, `exited`, `error`), `trouble` (null,
+`unreadable`, `unwritable` or `error`: then every switch is off, and with `error` the learning signals have stopped too),
+`birth` (null, or `{draft, kairomone, acts: {greet, diary, walk}}`: the sha256 of the creation draft whose boxes the
+console holds, the listing ID it would make and the three ticks; null also while `trouble` is set, and once Claude
+Code has exited, which the page learns by an `acts` event at the scheduler's next look at the latest) and `plan`, the
+numbers of the column in use as the page says them (`{row, greet: {a_day}, diary: {a_day, week}, walk: {a_day,
+apart_hours, binds_asked}}`: `row` is `free` or `paid`, `week` whether the column has a week's reflection, `binds_asked`
+whether a walk the owner asks for is bound too). The switches and last times are kept in
+`.kairos/run/kairomone_console_acts.json` (schema 1). Beside `on` and `last` this build keeps, each optional when the
+file is read: under `walk` the day of its count and the count (`day`, `count`), under `diary` the time of the last
+signal for a week's reflection (`week`). A file written before there were any loads as it is: it keeps no count, so
+the `last` of its walk is read as one walk of the day it lies on. The ticks of the boxes are in no file.
 
 Values the page should expect:
 
