@@ -6,6 +6,117 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.110.0] - 2026-12-25
+
+### Changed — Kairomone 0.11.0: replies as they are written, acts of its own, points for what is new, memories, a picture library
+
+Kairomone (opt-in SkillSet) moves from 0.10.0 to 0.11.0. Apart from the gem version and this changelog, nothing outside
+`templates/skillsets/kairomone/` and the `test_kairomone*.rb` suites changes. The exchange file format and the backup
+archive version are unchanged. Individuals of 0.10.0 open as they are: they keep their level, look, memory switch and skills.
+
+- **A reply appears while it is written.** The console starts Claude Code with `--include-partial-messages` and hands the
+  page the unfinished text beside the event log. The finished message still decides the words, and it takes the same place
+  on the page. What Claude Code thinks and what it hands to a tool are never shown as a reply. The owner's own Interrupt
+  ends a turn with a quiet line, no longer with a red one and a warning about a turn from outside.
+- **Model and effort on the page.** `--model` and `--effort` set what a console session starts on (by default `opus` and
+  `low`), and the page changes either between turns. It shows the value Claude Code confirmed, and 不明 until there is one.
+- **What a Kairomone does by itself.** A greeting, a diary entry and a walk, each with a switch under 「自分からすること」.
+  Where a creation draft waits in the card 「新しい Kairomone」, the page shows three ticked boxes above the card's button. A
+  Kairomone made from that draft by an answer given on the page starts with the acts whose boxes were left ticked, and the
+  owner unticks what they do not want. The ticks are the console's own: no model reads or sets them, the ones that count
+  are those that stood when the owner's message was taken (no box can be changed while a reply is being made), and a
+  console restart shows three ticks again. A second Kairomone gets its acts only once the page shows it. A Kairomone made in a terminal session, with
+  no console running, or by import, fusion or restore starts with every switch off, and those that live already keep their
+  switches. An act comes at least half an hour after the last such act of any Kairomone of the host, only while the console
+  runs and a page showing that Kairomone is open, and never while a turn runs or the owner is typing. The diary and the walk
+  come only in the mode that asks nobody. The conversation shows such a turn as a signal from the console, never as the
+  owner's words, and nothing is accepted, chosen, remembered or made because of it.
+- **How often a day.** One table (`lib/kairomone/plan.rb`) with a free and a paid column says it. Greeting: once a day, or
+  once in each of three parts of the day (from 7, 11 and 17 o'clock), and the signal names the part. Diary: one entry a day,
+  in the paid column with a week's reflection. Walk: once a day, or three a day by itself with three hours between them.
+  The paid column holds unless the KairosChain server and the console are started with `KAIROMONE_PLAN_ROW=free`. Nothing
+  in the package sets that variable, and the skills' table reads the same column. In the free column the library refuses a
+  second walk of a day, whoever asks. In the paid column a walk the owner asks for is never refused and counts as one of
+  the day's once it has begun, and a press of the page's walk button that starts no walk costs none. A day of acts begins
+  at seven in the morning. The page says the numbers of the column in use.
+- **A week's reflection** (paid column). From seven on Saturday morning to the end of Sunday, in a week with two daily
+  entries or more, a Kairomone writes a few sentences about its week from those entries and that week's events. It follows the diary's switch, can be
+  asked for in words on any day (「今週のふりかえりを書いて」), is listed in the diary card under 週のふりかえり, and earns nothing.
+  `diary_material` and `diary_write` take `span: "week"`.
+- **Learning through the day.** The owner sets how often, how many times and until when, in one request. It is one run, which
+  the owner starts; the console gives the signal for each next cycle and starts no run.
+- **Diary and walks.** A diary entry is written from the ledger and the Kairomone's own learning, at most one daily entry a
+  day, and earns nothing. A walk brings back one to three finds with their addresses; none becomes an entry until the owner keeps it.
+  Only the newest walk waits, and the companion says before a new one that finds still unanswered would be let go.
+- **Points for what is new.** An entry's points are decided once, when it is written, by how much of its text and how many
+  of its sources the Kairomone already holds: 100, 50 or 0 for a learned entry, 20, 10 or 0 for an observation. Entries
+  written before this release keep their 50 and 10, and no level goes down. A kept conversation summary earns 5 points, at
+  most once a day. The page shows a bar to the next level.
+- **Conversation memories can be seen and deleted.** `kairomone_companion` gains `memories` and `forget`, and the detailed
+  view a card that lists the saved summaries. A Kairomone made from now on starts with its memory switch on; a conversation
+  is still kept only when the owner agrees in typed words and approves the text.
+- **Skills it proposes itself.** After a learning run ends, a Kairomone may propose one learning skill unasked, if a place is
+  free. How many skills may be accepted at once now grows with the stage (2, 4, 8, 12, 16 on one's own machine). One that
+  already has more keeps them all.
+- **A picture library.** Each new Kairomone gets one of 128 figures and one of 60 eggs, with six faces, a legend stage and an
+  item for its profession (40 items). The kind label of the accepted profile chooses the figure when it names one; with any
+  other word a figure of the same kind is borrowed by chance, and the page says so with the draft already. The egg is always chance.
+  The choice is written in the birth record. Individuals that live already, and imported or fused ones, keep the shipped
+  figure of their kind. When a drawing is accepted, a new one can still be shown as its figure (「絵」「姿」).
+- **The figure answers.** It can be turned by dragging, rocks when pressed, and hops once at a fresh reply.
+- **A press is not lost any more.** An unchanged item of a list keeps its button when the page reads the status again, so a
+  press and the keyboard focus survive. A press the page did take away is said near the place that is looked at. While a turn
+  runs, Interrupt and Stop stay inside the window, and a waiting request carries its own pair in one column.
+- **A second press does not reach what the page has just brought there.** A button that leads to another place of the page
+  scrolls it. In 0.10.0 a second press at the same place, a quarter of a second to a second later, could start a learning
+  of three cycles or ask for the mode that asks nobody, because that button had come to stand under the pointer. What such
+  a move brings is held now for 0.4 s after the page stands still, as after every other move of the page's own.
+- **The page.** The first screen of an empty host says how to make a Kairomone and puts that card first. A drawing that waits
+  can be opened large. The topic of a learning in progress is named. The conversation follows a new reply, except while the
+  owner reads further up or in an opened detail. Asking and answering buttons differ in colour. The row with the mode, the
+  model and the effort is low again. In a low window of three columns (a small laptop's) the conversation has 247 px of height at
+  1280 x 721, 136 before.
+- **Words.** The page's Japanese was gone through once more: 学習 for run, ターミナル for 端末, 記録帳 for チェーン,
+  使っているスキル for 効いているスキル, メッセージ for one sent message.
+- **Creation drafts.** Storing a new draft deletes the earlier ones. The restore summary at the terminal names a Kairomone by
+  its own name and writes out padding and control characters in stored text. The three terminal confirmations carry a
+  Japanese line beside each English one.
+- **A transformation is no longer covered.** In 0.10.0 the ground of the scene hid the new figure until the scene ended.
+- **SKILL.md.** A profession asked for in words is answered: professions grow out of what was learned, and the companion
+  offers to learn more in that direction. An offered candidate named in words is chosen as before. The steps of exchange and
+  fusion moved to the guide.
+
+Fixed from the known limits of 3.109.0: the lost press, the wrong transformation after a restore, the untrue sentence about
+answer buttons, the select left waiting on a closed page. The second one listed there (the notice on professions that stays after a
+switch) did not exist: the notice goes at once.
+
+Known limits:
+
+- 0.10.0 opens, backs up and restores an individual written by this release. It shows a diary entry as an observation, a walk
+  that waits as one proposal it cannot answer, and there an entry edited by hand would count.
+- Whether an entry is new is judged by its words and its sources. The same thing said in other words can count as new.
+- Finds nobody answers hold back the walks a Kairomone goes on by itself, without a limit in time.
+- Among the animals of the 128 figures there is no cat and no fox; a Kairomone of these borrows another animal's figure.
+- The boxes of a creation draft live in the console's memory. A restart forgets an untick. The console goes by the
+  listing alone: whatever comes to be listed under the waiting draft's ID while a turn begun on the page is open, also by
+  another session, takes the ticks that stand on the page.
+- A greeting before seven in the morning says 夜, and a page first opened at half past six can be greeted on each side of
+  seven.
+- A status read of the page takes about one and a half milliseconds for each knowledge entry of the Kairomone shown. With
+  a few hundred entries the answers to a creation draft come on about a second after a turn's end, once its boxes stand.
+- After the system clock is set back by hand, the half hour between two acts can be shorter once.
+- In the paid column the three acts together use about three to four and a half times what one learning cycle uses, on a
+  day on which all of them run (an estimate from a rehearsal with a small model).
+- `KAIROMONE_PLAN_ROW` reaches the server through the environment Claude Code hands on. That was read in Claude Code's
+  documentation and not tried.
+- Signals for learning through the day do not continue after a console restart; the page says how to go on.
+- What a console turn may do is a rule in SKILL.md, not a technical block.
+- An export preview or a fusion plan made before a walk or a diary entry has to be made again.
+- The page's browser suite is written for Chromium. All of it but one case was also run in WebKit 27.2, on a changed copy, where
+  two cases fail now and then. Firefox 162 was looked at in 29 scenes, without the suite. No real Safari and no real phone.
+- When a turn ends, the strip under the conversation goes and the text slides down by about 62 px.
+- On a phone a level-up's words cover the small figure for about two seconds.
+
 ## [3.109.0] - 2026-12-20
 
 ### Changed — Kairomone 0.10.0: owner page, eggs, answer buttons, creation drafts, replies in markdown
