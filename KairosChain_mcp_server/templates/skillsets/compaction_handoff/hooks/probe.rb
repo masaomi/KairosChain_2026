@@ -13,14 +13,11 @@ require_relative 'common'
 H = CompactionHandoffHook
 
 module CompactionHandoffProbe
-  # Names put into a prompt the session reads as the operator's: only plain
-  # names; anything else is withheld (an L2 writer chooses its entry's name).
-  PLAIN_NAME = /\A[A-Za-z0-9_.\-]{1,160}\z/
-
   module_function
 
+  # These texts are prompts the session reads as the operator's.
   def shown(name)
-    PLAIN_NAME.match?(name.to_s) ? name.to_s : '(an entry whose name has unusual characters)'
+    H.shown(name)
   end
 
   def entry_json(entry)
@@ -63,8 +60,8 @@ module CompactionHandoffProbe
   def readback_text(cfg, sid, handoff, near = [])
     if handoff
       "This session (#{sid}) was compacted right after your handoff. Read it first: #{shown(handoff[:name])} " \
-        "(L2 session #{shown(handoff[:session])}). #{H::NOTES_FRAME} Then decide from those notes how to " \
-        'continue. ' \
+        "(L2 session #{shown(handoff[:session])}). #{H::NOTES_FRAME} Then do the check the compaction notice " \
+        'describes, if it gives one, and close it as it says; after that decide from both how to continue. ' \
         'Background work it mentions, such as a peer_message watch, may still be running: check before ' \
         'starting it again.'
     else
