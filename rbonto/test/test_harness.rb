@@ -718,6 +718,12 @@ class TestHarness < Minitest::Test
         assert_equal [1, "The harness run stopped, and wrote no whole report: something stands at #{out} already, and a report is a new file\n"],
                      stopped_run(["--out", out], sources), "said before an input is looked for"
       end
+      begin
+        loud, $VERBOSE = $VERBOSE, nil
+        assert_match(/\AThe harness run stopped, /, stopped_run(["--out", older], sources).last, "said also where Ruby's warnings are off")
+      ensure
+        $VERBOSE = loud
+      end
       assert_equal ["an older report", false], [File.read(older), File.exist?(File.join(dir, "nowhere.md"))]
 
       out = File.join(dir, "report.md")

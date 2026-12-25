@@ -90,7 +90,8 @@ module Rbonto
       end
       0
     rescue RunError, OptionParser::ParseError, SystemCallError => e
-      warn "The harness run stopped, and wrote no whole report: #{e.message}"
+      # Not with warn, which says nothing where Ruby's warnings are off.
+      $stderr.puts "The harness run stopped, and wrote no whole report: #{e.message}"
       1
     end
 
