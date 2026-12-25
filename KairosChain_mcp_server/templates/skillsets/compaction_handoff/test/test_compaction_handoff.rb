@@ -87,6 +87,13 @@ class TestCompactionHandoff < Minitest::Test
     JSON.parse(File.read(File.join(@data, 'storage', 'compaction_handoff', 'sessions', "#{@sid}.json")))
   end
 
+  # They are joined with names and paths in whatever encoding the environment gives.
+  def test_the_writing_rules_are_plain_ascii_and_say_which_quotes_are_read
+    out, = Open3.capture2('ruby', '-e', "require '#{File.join(ROOT, 'hooks', 'common.rb')}'; print CompactionHandoffHook.handoff_rules('t', '#{@sid}').join")
+    assert out.ascii_only?, out
+    assert_includes out, 'quoted whole in double curly quotes or corner brackets'
+  end
+
   def save_handoff(name: "compaction_handoff_#{@sid[0, 8]}_202611011200", sid: @sid, at: nil)
     fm = { 'name' => name, 'description' => 'handoff' }
     fm['compaction_handoff_session'] = sid if sid
@@ -397,6 +404,7 @@ class TestCompactionHandoff < Minitest::Test
     ctx = context_of(turn.first)
     rule = j['request_text'].lines.find { |l| l.start_with?('Name the entry') }
     assert_includes ctx, rule.chomp
+    [j['request_text'], ctx].each { |t| assert_includes t, "in the operator's own words quoted whole" }
   end
 
   def test_probe_counts_a_handoff_as_fresh_only_at_or_after_since

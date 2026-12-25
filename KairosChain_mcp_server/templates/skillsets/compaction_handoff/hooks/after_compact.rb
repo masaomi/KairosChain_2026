@@ -20,10 +20,30 @@ def describe(entry, ended_start)
   "#{entry[:name]} (L2 session #{entry[:session]}, written #{entry[:written_at].iso8601}#{earlier})"
 end
 
+# A check entry is worth writing only if whoever reads the handoff is sent to it.
+def corrections(manager, dir, cfg, sid, handoff)
+  found = H.checks(manager, dir, cfg[:tag], sid, handoff)
+  return '' if found.empty?
+
+  " Read with it what a check added or corrected: #{found.map { |c| "#{H.shown(c[:name])} (L2 session #{H.shown(c[:session])}#{'; its frontmatter cannot be read' if c[:unreadable]})" }.join(', ')}."
+rescue StandardError => e
+  warn "compaction_handoff: #{e.class}: #{e.message[0, 200]}"
+  ' Whether a check entry corrects it could not be read; look for one whose `checks:` names it.'
+end
+
+# The notice must reach the session whatever happens to the check (INV-17);
+# the same holds for corrections above.
+def check_request(cfg, sid, dir, transcript, handoff)
+  H.check_text(cfg[:tag], sid, dir, transcript, handoff)
+rescue StandardError => e
+  warn "compaction_handoff: #{e.class}: #{e.message[0, 200]}"
+  'The command to check the handoff against the transcript could not be built; the handoff is unchecked.'
+end
+
 def undetermined(sid)
   "[compaction_handoff] This session (#{sid}) was compacted, but the hook could not tell whether a handoff " \
     "was saved. Handoffs of this session carry `#{H::FRONTMATTER_KEY}: #{sid}` in their frontmatter and are " \
-    "not marked `kind: fallback`; look only for those. #{FRAME}"
+    "not marked `kind: fallback` or `kind: check`; look only for those. #{FRAME}"
 end
 
 notice = nil
@@ -51,7 +71,7 @@ begin
     fallback = H.fallbacks(manager, dir, cfg[:tag], sid).first
     lines = ["[compaction_handoff] This session (#{sid}) was just compacted."]
     lines << if found.first
-               "Read your handoff first: #{describe(found.first, ended_start)}. #{FRAME}"
+               "Read your handoff first: #{describe(found.first, ended_start)}.#{corrections(manager, dir, cfg, sid, found.first)} #{FRAME}"
              else
                "No handoff of this session was found under #{H.handoff_prefix(cfg[:tag], sid)}*; rely on the summary above."
              end
@@ -62,6 +82,10 @@ begin
              else
                'No fallback record of this session was found.'
              end
+    # Only a handoff of the cycle that just ended describes what was compacted.
+    if found.first && ended_start && found.first[:written_at] >= ended_start
+      lines << check_request(cfg, sid, dir, input['transcript_path'].to_s, found.first)
+    end
     notice = lines.join("\n")
   end
 rescue StandardError, ScriptError => e
