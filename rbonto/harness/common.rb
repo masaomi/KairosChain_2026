@@ -16,8 +16,9 @@ module Rbonto
       def to_s = "#{error_class}: #{message} (raised at #{where})"
     end
 
-    # A load that was refused, as its record keeps it. ground, not_carried and bound are the reader's
-    # (RDFXML::GROUNDS); ground is nil when the load refused the text for another reason than its reader's.
+    # A load that was refused, as its record keeps it. ground, not_carried and bound are those of the reader
+    # (RDFXML::GROUNDS), and the load gives them for a size it refuses itself too, so a report says that something was
+    # refused and on which ground, and not by whom. ground is nil when the load refused for any other reason of its own.
     # position: the line and column the refusal names, nil when it names none.
     Refused = Data.define(:ground, :not_carried, :bound, :position, :message) do
       def to_s

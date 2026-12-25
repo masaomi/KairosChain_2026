@@ -155,7 +155,7 @@ class TestHarnessSides < Minitest::Test
     assert_equal 9, disagreements.size
     refused = disagreements.find { |l| l.start_with?("- in-refused") }
     assert_includes refused, "- in-refused (must be read; listed inside): refused, and the list has it inside the declared set and W3C says " \
-                             "it must be read. The reader's refusal: ground :outside (property_attribute) at line 1, column "
+                             "it must be read. The refusal: ground :outside (property_attribute) at line 1, column "
     assert_match(/ at line 1, column \d+: not carried by this reader: a property attribute \(7\.2\.25\)\z/, refused, "its ground and its position")
     assert_includes disagreements, "- out-read (must be read; listed outside, by the walker's `li`): read (1 triple), and the list has it outside the declared set, by li"
     assert_includes disagreements, "- un-read (must be read; listed unreadable): read (1 triple), and the list has it unreadable"
@@ -164,12 +164,25 @@ class TestHarnessSides < Minitest::Test
                     "### Comparisons left undecided\n\n- in-blank (must be read; listed inside): the comparison of the two graphs stopped after 1 step"
   end
 
-  def test_the_report_says_whose_refusal_a_disagreement_comes_from
+  # The load refuses for reasons of its own too, and for a size on the ground its reader has for one. What is known of a
+  # refusal is its ground, and not who refused.
+  def test_the_report_gives_the_refusal_behind_a_disagreement_and_lays_it_to_no_one
     run = outcomes["in-refused"]
     by_load = H::Refused.new(ground: nil, not_carried: nil, bound: nil, position: nil, message: "no change rule")
     said = [run, run.with(refused: by_load)].map { |r| H::Report.rdfxml_section([r]).join("\n")[/^### Disagreements\n\n- .*$/] }
-    assert_match(/it must be read\. The reader's refusal: ground :outside \(property_attribute\) at line 1, /, said.first)
-    assert_match(/it must be read\. The load's refusal: no ground of a reader: no change rule\z/, said.last)
+    assert_match(/it must be read\. The refusal: ground :outside \(property_attribute\) at line 1, /, said.first)
+    assert_match(/it must be read\. The refusal: no ground of a reader: no change rule\z/, said.last)
+  end
+
+  def test_of_the_triples_that_one_graph_lacks_two_are_shown_and_the_rest_counted
+    graph = ->(n, p) { (1..n).map { |i| ["http://example.org/#{i}", "http://example.org/#{p}", "http://example.org/o"] } }
+    entry = H::Sides::Entry.new(side: :inside, construct: nil)
+    said = ->(got, want) { H::RdfxmlCases.when_read(:must_read, entry, got, want, 10).last }
+    line = ->(label, i, p) { "#{label}: T(<http://example.org/#{i}>, <http://example.org/#{p}>, <http://example.org/o>)" }
+    assert_equal "read 5 triples, W3C gives 2; #{line['only read', 1, 'x']}; #{line['only read', 2, 'x']}; only read: 3 more; " \
+                 "#{line['only expected', 1, 'y']}; #{line['only expected', 2, 'y']}", said[graph[5, "x"], graph[2, "y"]]
+    b = ->(*ids) { ids.map { |i| [Rbonto::Blank.new(id: i), "http://example.org/p", "http://example.org/o"] } }
+    assert_equal "read 1 triple, W3C gives 2", said[b["x"], b["y", "z"]], "with blank nodes there may be none to show"
   end
 
   def test_the_report_names_apart_another_ground_and_another_construct_and_every_refusal_by_its_ground
@@ -260,7 +273,12 @@ class TestHarnessSides < Minitest::Test
       { "a line cut inside its digest" => "#{'a' * 40}\n", "a line with no path" => "#{'a' * 64}\n", "a file named twice" => good,
         "a line that is no text" => "#{'a' * 64}  ok/\xFF.rdf\n" }.each do |what, line|
         File.write(suite[:digests], good + line)
-        assert_raises(H::RdfxmlCases::SourceError, what) { H::RdfxmlCases.digests(suite[:digests]) }
+        [Encoding::UTF_8, Encoding::BINARY].each do |host|
+          was, Encoding.default_external = Encoding.default_external, host
+          assert_raises(H::RdfxmlCases::SourceError, "#{what}, #{host}") { H::RdfxmlCases.digests(suite[:digests]) }
+        ensure
+          Encoding.default_external = was
+        end
       end
     end
   end

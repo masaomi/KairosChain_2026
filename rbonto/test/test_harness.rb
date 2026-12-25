@@ -120,11 +120,11 @@ class TestHarness < Minitest::Test
     end
     refused = outcome(runs["refused"], CON)
     assert_equal ["Error", :not_shown], [refused.result, refused.group]
-    assert_match(/\Aa reader refused the premise: ground :outside \(property_attribute\) at line 1, column \d+: not carried by this reader: a property attribute/,
+    assert_match(/\Athe premise was refused: ground :outside \(property_attribute\) at line 1, column \d+: not carried by this reader: a property attribute/,
                  refused.observed)
     assert_equal ["Error", "a text value has a datatype outside the supported map: <http://example.org/dt>"],
                  [outcome(runs["datatype"], CON).result, outcome(runs["datatype"], CON).observed]
-    assert_match(/\Aa reader refused the conclusion: ground :fault at line 1, column 1: /, outcome(runs["asked"], POS).observed)
+    assert_match(/\Athe conclusion was refused: ground :fault at line 1, column 1: /, outcome(runs["asked"], POS).observed)
     assert_equal ["Error", :not_shown], said(runs["asked-dt"], NEG), "a datatype outside the map in the document asked about"
     assert_equal ["Error", "the case gives no RDF/XML of the conclusion"], [outcome(runs["nothing"], POS).result, outcome(runs["nothing"], POS).observed]
 
@@ -154,6 +154,11 @@ class TestHarness < Minitest::Test
     assert_equal ["Error", :not_shown], said(cut, POS)
     assert_equal "whether the conclusion is derived is not known: triples without a blank node: none; triples that hold one: 1, " \
                  "and the search for an assignment was cut short after 0 steps; the closure holds 1 conflict, by cax-dw", outcome(cut, POS).observed
+    early = run_cases(owl_case("early", [POS, NEG], docs), budget: budget(max_iterations: 1))["early"]
+    assert_equal [["Error", :not_shown]] * 2, [POS, NEG].map { |t| said(early, t) }, "a closure that stopped shows nothing by what it lacks, with a conflict too"
+    assert_equal [1, "stopped after 1 rounds"], [early.conflicts.size, early.stopped]
+    many = run_cases(owl_case("many", [CON], premise(CLASH + (1..11).map { |i| %(<e:C rdf:ID="x#{i}"/><e:D rdf:about="#x#{i}"/>) }.join)))["many"]
+    assert_equal [11, "and 2 more, not listed"], [many.conflicts.size, many.conflicts.last], "ten of the twelve are named"
     both = run_cases(owl_case("both", [POS], concluding('<e:D rdf:about="#a"/>', CLASH)))["both"]
     assert_equal ["True", :reached], said(both, POS)
     assert_equal ["the conclusion is derived: triples without a blank node: 1, all in the closure; triples that hold one: none; the closure holds " \
@@ -167,6 +172,9 @@ class TestHarness < Minitest::Test
     failed = ->(asked, cases, **opts) { run_cases(*cases, kb: Mute.new(standard, :nothing, inside: asked), **opts).values.map { |r| [r.outcomes.map(&:result), r.failure&.message] } }
     %i[graph conflicts complete?].each { |asked| assert_equal [[["Error"], "no #{asked}"]] * 4, failed.call(asked, cases), "each case fails, and the next is run" }
     assert_equal [[["Error"], "no incomplete"]], failed.call(:incomplete, [owl_case("inc", [INC], premise(CLASH))], budget: budget(max_iterations: 1))
+    one = Mute.new(standard, :nothing, inside: :graph, where: ->(closure) { !closure.conflicts.empty? })
+    assert_equal [["Unknown", nil], ["Error", "no graph"], ["Error", nil], ["True", nil]],
+                 run_cases(*cases, kb: one).values.map { |r| [r.outcomes.first.result, r.failure&.message] }, "only the second closes with a conflict, and only it fails"
   end
 
   # The report prints the rows in order, and the first that applies gives the word.
@@ -215,7 +223,7 @@ class TestHarness < Minitest::Test
     needs_a_base = '<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:e="http://example.org/h#"><e:C rdf:about="rel"/></rdf:RDF>'
     refused = outcome(run_cases(with, extra: node.call(needs_a_base))["imp"], POS)
     assert_equal "Error", refused.result
-    assert_match(/\Aa reader refused the imported document 1: ground :base at line 1, column \d+: /, refused.observed)
+    assert_match(/\Athe imported document 1 was refused: ground :base at line 1, column \d+: /, refused.observed)
   end
 
   def test_a_case_marked_for_the_direct_semantics_only_is_run_and_counted_apart
@@ -304,7 +312,7 @@ class TestHarness < Minitest::Test
 
   def test_a_manifest_the_reader_refuses_is_an_error_of_the_run
     e = assert_raises(H::OwlCases::SourceError) { H::OwlCases.cases_of('<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><x') }
-    assert_match(/\Athe reader refused the manifest: ground :fault at line 1, column \d+: not well-formed XML/, e.message)
+    assert_match(/\Athe manifest was refused: ground :fault at line 1, column \d+: not well-formed XML/, e.message)
   end
 
   def test_the_counts_taken_from_a_manifest_are_held_against_the_expected_ones
@@ -357,9 +365,10 @@ class TestHarness < Minitest::Test
                           "a rule set that derived nothing would fill it."
     assert_includes text, "- The counts of the types overlap: a case can have two types, so the rows add up to more than the 6 cases."
     assert_includes text, "The rows are tried in order, and the first that applies gives the word:\n\n| | Observed | W3C's word |\n|---|---|---|\n" \
-                          "| 1 | a reader refused an input"
-    rows = text.lines.grep(/\A\| \d \| /).map { |l| l.split(" | ").last.delete(" |\n") }
-    assert_equal %w[Error Error True Error Unknown], rows, "the table that maps what was observed to W3C's word, in order"
+                          "| 1 | an input was refused"
+    rows = text.lines.grep(/\A\| \d \| /)
+    assert_equal %w[Error Error True Error Unknown], rows.map { |l| l.split(" | ").last.delete(" |\n") }, "the table that maps what was observed to W3C's word, in order"
+    assert_includes File.read(File.expand_path("../harness/README.md", __dir__)), "| | Observed | W3C's word |\n|---|---|---|\n#{rows.join}\n", "the README gives the same rows"
     assert_includes text, "False is never returned and \"consistent\" is never said"
     refute_match(/\d\s*%|pass rate|passed|\bagrees\b/i, text, "no rate, and no group named as agreement")
   end
@@ -374,7 +383,7 @@ class TestHarness < Minitest::Test
     assert_includes text, "| consistency, False | 1 | — | Unknown 0 | True 0 | — | Error 1 |"
     assert_includes text, "| inconsistency, True | 1 | True 0 | — | — | Unknown 0 | Error 1 |"
     assert_includes text, "### A MUST NOT broken\n\n- n-bad (negative entailment; W3C's status: none stated; True): the non-conclusion is derived: "
-    %w[p-err n-err c-err i-err].each { |name| assert_match(/^- #{name} \(.*; Error\): a reader refused the /, text[/^### Not shown$.*?(?=^### )/m]) }
+    %w[p-err n-err c-err i-err].each { |name| assert_match(/^- #{name} \(.*; Error\): the [a-z-]+ was refused: /, text[/^### Not shown$.*?(?=^### )/m]) }
   end
 
   def test_the_report_names_every_case_outside_the_first_group_with_w3c_s_status_and_what_was_missing
@@ -421,6 +430,7 @@ class TestHarness < Minitest::Test
       assert_equal [0, ""], [status, err]
       text = File.read(out)
       assert text.end_with?("\n#{H::Report::LAST_LINE}\n"), "a text without the last line is not a whole report"
+      assert_includes File.read(File.expand_path("../harness/README.md", __dir__)).gsub(/\s+/, " "), "its last line says so: \"#{H::Report::LAST_LINE}\""
       assert_includes text, "- Commit and date, as the command line gave them: abc123, 2026-12-24."
       assert_equal ["What the run ran under", "What is provisional", "What the run found, in counts", "OWL 2 test cases of the RL profile",
                     "Failures the library does not name", "Refusals among the documents read whole", "Round trip of canonical text",
@@ -456,7 +466,7 @@ class TestHarness < Minitest::Test
       assert_includes text, "refused on another ground than :outside: 1, of which 0 are documents that must be read"
       assert_includes text, "- RDF/XML cases where the reader names another construct than the walker: 0"
       assert_includes text, "- real files whose counts of text values differ from the design's: 1"
-      assert_includes text, "The reader refused none of the 13 documents embedded in the OWL manifest (7 premises, 4 conclusions, 1 non-conclusions, " \
+      assert_includes text, "Refused: none of the 13 documents embedded in the OWL manifest (7 premises, 4 conclusions, 1 non-conclusions, " \
                             "1 input ontologies), nor the manifest, `tiny.rdf` or `plain.rdf`. The harness named no base for any of them"
       assert_includes text, "Checked: 19 sets: the manifest, 13 documents embedded in it, 2 real files, and the 3 documents of W3C's RDF/XML " \
                             "cases that the reader read.\n\nAll 19 read back at the same digest."
@@ -512,7 +522,7 @@ class TestHarness < Minitest::Test
     assert_equal ["the embedded document #{documents[1].name}", "the RDF/XML case ok-2", "the real file plain.rdf", "the round trip of #{documents[3].name}"],
                  failures.scan(/^- (.*): IOError: fell over \(raised at lib\/x\.rb:1\)$/).flatten
     refusals = text[/^## Refusals among the documents read whole$.*?(?=^## )/m]
-    assert_match(/^The reader refused 1 among the 13 documents embedded in the OWL manifest \(.*\), the manifest, `tiny\.rdf` or `plain\.rdf`\. /, refusals)
+    assert_match(/^Refused: 1 among the 13 documents embedded in the OWL manifest \(.*\), the manifest, `tiny\.rdf` or `plain\.rdf`\. /, refusals)
     assert_includes refusals, "\n- #{documents[0].name}: ground :outside (entity_replacement) at line 1, column 1: no good\n"
     assert_match(/ no good\n\n1 of them were neither read nor refused: /, refusals)
     assert_includes refusals, "The 11 embedded documents that were read gave #{documents.filter_map(&:triples).sum} triples in all."
@@ -565,7 +575,7 @@ class TestHarness < Minitest::Test
       assert_includes said.call(round_trip: trip.with(same: false, **went)), "- Round trip: the canonical text did not read back at the same digest (#{why}). A defect."
     end
     assert_equal "- Reasoning: the library failed in a way it does not name after 2.5 s, IOError: fell over (raised at lib/x.rb:1).", said.call(reasoned: false, failure: failure).last
-    assert_equal [file, "- Not read: the reader refused it after 0.125 s, ground :fault at line 1, column 1: no good. A defect."],
+    assert_equal [file, "- Not read: refused after 0.125 s, ground :fault at line 1, column 1: no good. A defect."],
                  said.call(read: false, triples: nil, refused: refusal)
   end
 
@@ -589,7 +599,7 @@ class TestHarness < Minitest::Test
       result = H::Result.new(ran_under: { real: {} }, manifest: nil, documents: [], owl: [], rdfxml: [], real: [refused])
       assert_includes H::Report.documents_section(result).join("\n"),
                       "Each refusal is a defect:\n\n- `tiny.rdf`: ground :outside (property_attribute) at line 1, column"
-      assert_includes H::Report.real_section([refused], {}).join("\n"), "- Not read: the reader refused it after"
+      assert_includes H::Report.real_section([refused], {}).join("\n"), "- Not read: refused after"
     end
   end
 
@@ -603,16 +613,17 @@ class TestHarness < Minitest::Test
     end
   end
 
-  # A knowledge base, or a closure, that raises when it is asked for one thing.
+  # A knowledge base, or a closure, that raises when it is asked for one thing. inside: what its closures raise on;
+  # where: which of them do.
   class Mute < SimpleDelegator
-    def initialize(of, what, inside: nil)
+    def initialize(of, what, inside: nil, where: ->(_) { true })
       super(of)
       define_singleton_method(what) { |*| ::Kernel.raise ::IOError, "no #{what}" } unless inside
-      @what, @inside = what, inside
+      @what, @inside, @where = what, inside, where
     end
 
-    def load(...) = __getobj__.load(...).then { |out| out.with(kb: Mute.new(out.kb, @what, inside: @inside)) }
-    def reason(...) = __getobj__.reason(...).then { |closure| @inside ? Mute.new(closure, @inside) : closure }
+    def load(...) = __getobj__.load(...).then { |out| out.with(kb: Mute.new(out.kb, @what, inside: @inside, where: @where)) }
+    def reason(...) = __getobj__.reason(...).then { |closure| @inside && @where.call(closure) ? Mute.new(closure, @inside) : closure }
   end
 
   def test_a_real_file_that_was_read_is_said_to_be_read_when_the_library_raises_after_the_load
@@ -691,20 +702,19 @@ class TestHarness < Minitest::Test
       refute File.exist?(out)
       status, err = stopped_run(HarnessWorld.argv(paths, out: dir), sources)
       assert_equal 1, status, "a place no report can be written to is an error that is named too"
-      assert_match(/\AThe harness run stopped, and no report was written: /, err)
+      assert_match(/\AThe harness run stopped: Is a directory /, err)
     end
   end
 
-  def test_a_report_that_cannot_be_written_to_its_end_leaves_the_one_that_was_there
+  def test_a_run_that_cannot_write_its_report_to_the_end_says_how_to_tell
     whole_run do |dir, paths, sources|
-      FileUtils.mkdir_p(File.join(dir, "reports"))
-      out = File.join(dir, "reports", "report.md")
-      File.write(out, "an older report")
+      out = File.join(dir, "report.md")
       write = File.method(:write)
       full = ->(path, text) { write.call(path, text[0, 100]).then { raise Errno::ENOSPC, "the disk" } }
       status, err = File.stub(:write, full) { stopped_run(HarnessWorld.argv(paths, out: out), sources) }
-      assert_equal [1, "The harness run stopped, and no report was written: No space left on device - the disk\n"], [status, err]
-      assert_equal [["report.md"], "an older report"], [Dir.children(File.dirname(out)), File.read(out)]
+      assert_equal [1, "The harness run stopped: No space left on device - the disk. Where a report was being written, what stands there is not whole: " \
+                       "a whole one ends with \"#{H::Report::LAST_LINE}\"\n"], [status, err]
+      refute_includes File.read(out), H::Report::LAST_LINE
     end
   end
 

@@ -76,22 +76,22 @@ module Rbonto
       end.parse(argv)
 
       text = Report.render(run(opts, sources: sources))
-      # The report is written once, when every part has run to its end: a run that stops leaves none.
-      opts[:out] ? write_whole(opts[:out], text) : puts(text)
+      # The report is written once, when every part has run to its end: a run that stops before that writes none.
+      if opts[:out]
+        FileUtils.mkdir_p(File.dirname(opts[:out]))
+        File.write(opts[:out], text)
+      else
+        puts text
+      end
       0
-    rescue RunError, OptionParser::ParseError, SystemCallError => e
+    rescue RunError, OptionParser::ParseError => e
       warn "The harness run stopped, and no report was written: #{e.message}"
       1
-    end
-
-    # Written beside its place and moved there whole: where a write fails, what was there before stays.
-    def write_whole(path, text)
-      FileUtils.mkdir_p(File.dirname(path))
-      part = "#{path}.part"
-      File.write(part, text)
-      File.rename(part, path)
-    ensure
-      FileUtils.rm_f(part) if part
+    rescue SystemCallError => e
+      # It may have come from the writing, which begins by emptying the file.
+      warn "The harness run stopped: #{e.message}. Where a report was being written, what stands there is not whole: " \
+           "a whole one ends with \"#{Report::LAST_LINE}\""
+      1
     end
 
     # paths: { owl:, rdfxml:, real: [...], commit:, date: }. Everything that can be an error of the run is met

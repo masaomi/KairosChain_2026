@@ -138,7 +138,7 @@ module Rbonto
          "- disagreements between the reader and W3C's RDF/XML cases: #{result.rdfxml.count { |r| r.outcome == :disagrees }}; " \
          "comparisons of graphs left undecided: #{result.rdfxml.count { |r| r.outcome == :undecided }}", "",
          "Differences that are named below and are not disagreements:", "",
-         "- RDF/XML cases listed outside the declared set that the reader refused on another ground than :outside: " \
+         "- RDF/XML cases listed outside the declared set that were refused on another ground than :outside: " \
          "#{other_ground.size}, of which #{other_ground.count { |r| r.case.kind == :must_read }} are documents that must be " \
          "read (for those it is a wrong ground)",
          "- RDF/XML cases where the reader names another construct than the walker: #{result.rdfxml.count(&:other_construct?)}",
@@ -153,7 +153,7 @@ module Rbonto
       def over_a_conflict(runs)
         of = runs.select { |r| r.conflicts&.any? && r.outcomes.any? { |o| o.question == :entailment } }
         ["- cases that ask for an entailment and whose premise closed with a conflict: #{of.size}. An inconsistent premise entails any " \
-         "document. The library derives nothing from a conflict, so the word of such a case is that of what was derived"] +
+         "document. The library derives nothing from a conflict, and no entailment here has its word from one"] +
           of.sort_by { |r| r.case.identifier }.map { |r| "  - #{id(r.case.identifier)}: #{r.conflicts.join('; ')}" }
       end
 
@@ -268,10 +268,10 @@ module Rbonto
                   result.real.select(&:refused).map { |m| ["`#{m.name}`", m.refused] }
         lines = ["## Refusals among the documents read whole", ""]
         if refused.empty?
-          lines << "The reader refused none of the #{embedded}, nor the manifest, #{files}. The harness named no base for " \
+          lines << "Refused: none of the #{embedded}, nor the manifest, #{files}. The harness named no base for " \
                    "any of them, and none was refused for want of one."
         else
-          lines << "The reader refused #{refused.size} among the #{embedded}, the manifest, #{files}. The harness named " \
+          lines << "Refused: #{refused.size} among the #{embedded}, the manifest, #{files}. The harness named " \
                    "no base for any of them. Each refusal is a defect:" << ""
           refused.each { |name, refusal| lines << "- #{name}: #{refusal}" }
         end
@@ -332,14 +332,14 @@ module Rbonto
           "- Listed unreadable, must be refused: a refusal for a fault agrees, and so does a refusal for a name the XML " \
           "parser does not read (the walker shares that parser). Listed unreadable, must be read: it disagrees, for " \
           "nothing shows that the document and not the parser is at fault." <<
-          "- A refusal by the load that is not its reader's disagrees, on whatever side the document is listed." <<
+          "- A refusal that has no ground of a reader disagrees, on whatever side the document is listed." <<
           "- A disagreement is a defect. An undecided comparison is neither agreement nor disagreement."
         bad = runs.select { |r| r.outcome == :disagrees }
         lines << "" << "### Disagreements" << ""
         lines << "None." if bad.empty?
         bad.each do |r|
-          whose = r.refused && (r.refused.ground ? ". The reader's refusal: #{r.refused}" : ". The load's refusal: #{r.refused}")
-          lines << "- #{case_name(r)}: #{r.detail}#{whose}#{r.failure ? ": #{r.failure}" : ''}"
+          refusal = r.refused && ". The refusal: #{r.refused}"
+          lines << "- #{case_name(r)}: #{r.detail}#{refusal}#{r.failure ? ": #{r.failure}" : ''}"
         end
         undecided = runs.select { |r| r.outcome == :undecided }
         lines << "" << "### Comparisons left undecided" << ""
@@ -357,7 +357,7 @@ module Rbonto
         of = runs.select(&:other_ground?)
         wrong = of.count { |r| r.case.kind == :must_read }
         lines = ["", "### Refused as listed outside, on another ground than :outside", "",
-                 "The list has these documents outside the declared set, and the reader refused them, but not as outside " \
+                 "The list has these documents outside the declared set, and they were refused, but not as outside " \
                  "the set. For a document that must be read that is a wrong ground, since W3C says the document has no " \
                  "fault: #{wrong} of the #{of.size} below. A document that must be refused has a fault, and may be refused " \
                  "for it before the construct outside the set is met.", ""]
@@ -416,7 +416,7 @@ module Rbonto
       end
 
       def not_measured(m)
-        return "- Not read: the reader refused it after #{seconds(m.read_seconds)}, #{m.refused}. A defect." if m.refused
+        return "- Not read: refused after #{seconds(m.read_seconds)}, #{m.refused}. A defect." if m.refused
 
         "- #{m.read ? 'Read, and not measured' : 'Not read'}: the library failed in a way it does not name, #{m.failure}."
       end

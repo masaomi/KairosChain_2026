@@ -67,8 +67,8 @@ module Rbonto
       # RDF graphs, which is the RDF-Based Semantics, so such a case is run, named and counted apart.
       # failure: the LibraryFailure of a case in which the library failed in a way it does not name.
       # Of the closure, kept whatever word the case got (S2-5), and nil where there was none: facts, how many it
-      # holds; stopped, why it stopped before its fixed point, nil too when it is complete; conflicts, a line for
-      # each it holds, as conflict_lines cuts them.
+      # holds; stopped, why it stopped before its fixed point, nil too when it is complete; conflicts, the lines that
+      # conflict_lines gives for them: one for each of the first ten, and one that counts the rest.
       Run = Data.define(:case, :outcomes, :seconds, :note, :applicable, :failure, :facts, :stopped, :conflicts) do
         def initialize(failure: nil, facts: nil, stopped: nil, conflicts: nil, **rest) = super
       end
@@ -76,7 +76,7 @@ module Rbonto
       # What was observed -> W3C's word. The rows are tried in order and the first that applies gives the word.
       # Printed in the report (S2-5).
       RESULT_TABLE = [
-        ["a reader refused an input: the premise, an imported document, or the document asked about; or the case gives " \
+        ["an input was refused: the premise, an imported document, or the document asked about; or the case gives " \
          "no RDF/XML of an imported document or of the document asked about", "Error"],
         ["a text value of an input has a datatype outside the supported map", "Error"],
         ["the conclusion asked about is derived; or, where consistency is asked, the closure holds a conflict", "True"],
@@ -120,7 +120,7 @@ module Rbonto
           KnowledgeBase.new(sink: MemorySink.new).load("manifest", text: text, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE)
         end
         raise SourceError, "the library failed while it read the manifest: #{out}" if out.is_a?(LibraryFailure)
-        raise SourceError, "the reader refused the manifest: #{Harness.refused(out.record, SOURCE)}" unless out.effective
+        raise SourceError, "the manifest was refused: #{Harness.refused(out.record, SOURCE)}" unless out.effective
 
         triples = out.kb.triples("manifest")
         by_s = {}
@@ -188,7 +188,7 @@ module Rbonto
         end
       end
 
-      # Every document the manifest embeds, read alone: whether the reader refused it, and whether the
+      # Every document the manifest embeds, read alone: whether it was refused, and whether the
       # canonical text of its set reads back at the same digest. The harness names no base for any of them.
       def read_documents(documents)
         documents.map do |d|
@@ -251,7 +251,7 @@ module Rbonto
           break refused = "the case gives no RDF/XML of #{which}" if text.nil?
 
           out = kb.load(name, text: text, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE, grant: kb.scale.first)
-          break refused = "a reader refused #{which}: #{Harness.refused(out.record, SOURCE)}" unless out.effective
+          break refused = "#{which} was refused: #{Harness.refused(out.record, SOURCE)}" unless out.effective
 
           kb = out.kb
           sets << name
@@ -295,7 +295,7 @@ module Rbonto
         return outcome(type, "Error", "the case gives no RDF/XML of the #{word}") if text.nil?
 
         side = KnowledgeBase.new(sink: MemorySink.new).load("asked", text: text, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE)
-        return outcome(type, "Error", "a reader refused the #{word}: #{Harness.refused(side.record, SOURCE)}") unless side.effective
+        return outcome(type, "Error", "the #{word} was refused: #{Harness.refused(side.record, SOURCE)}") unless side.effective
 
         asked = side.kb.triples("asked").uniq
         bad = unsupported(closure, sets.flat_map { |s| kb.triples(s) } + asked)
