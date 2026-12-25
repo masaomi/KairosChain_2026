@@ -8,7 +8,7 @@
 # The kernel is the only code: reader, store, engine, change interface.
 # Everything else lives in data/ as nodes.
 module Rbonto
-  VERSION = "0.1.0"
+  VERSION = "0.2.0"
   DATA_DIR = File.expand_path("../data", __dir__).freeze
 
   def self.data_path(name) = File.join(DATA_DIR, name)
@@ -18,6 +18,8 @@ require_relative "rbonto/node"
 require_relative "rbonto/terms"
 require_relative "rbonto/reader"
 require_relative "rbonto/datatypes"
+require_relative "rbonto/iri"
+require_relative "rbonto/rdfxml"
 require_relative "rbonto/graph"
 require_relative "rbonto/rules"
 require_relative "rbonto/matcher"

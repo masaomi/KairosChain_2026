@@ -53,7 +53,8 @@ module Rbonto
   class Closure
     include Queryable
 
-    attr_reader :graph, :conflicts, :incomplete, :diagnostics, :rule_set, :fact_sets, :kernel, :scale, :fired
+    attr_reader :graph, :conflicts, :incomplete, :diagnostics, :rule_set, :fact_sets, :kernel, :scale, :fired, :budget,
+                :spent
 
     def initialize(result, kb:, rule_set:, fact_sets:, datatypes:, budget:)
       @graph = result.graph
@@ -64,6 +65,7 @@ module Rbonto
       @incomplete = result.incomplete
       @diagnostics = result.diagnostics
       @fired = result.fired
+      @spent = result.spent
       @rules = kb.set(rule_set).compiled[:rules].to_h { |r| [r.id, r] }
       @rule_set = rule_set
       @fact_sets = fact_sets.freeze
@@ -73,19 +75,29 @@ module Rbonto
 
     def complete? = @incomplete.empty?
 
-    # True only when consistency is shown: the closure is complete and holds no
-    # conflict. A stopped closure is never consistent (INV-2).
-    def consistent? = complete? && @conflicts.empty?
+    # True only when the closure is complete and holds no conflict. The word
+    # claims no more than that: such a closure is not thereby consistent under
+    # OWL (design S2-5). A stopped closure is never conflict-free (INV-2).
+    def conflict_free? = complete? && @conflicts.empty?
 
-    # :inconsistent when a conflict was found; :consistent for a complete closure
-    # without one; :unknown when the closure stopped before its fixed point.
+    # Never true: the library does not say that a set is consistent under OWL.
+    # false when a conflict was found, nil otherwise. Kept beside conflict_free?
+    # so that a caller of the old name is never told more than the library knows.
+    def consistent? = @conflicts.empty? ? nil : false
+
+    # :inconsistent when a conflict was found; :conflict_free for a complete
+    # closure without one; :unknown when the closure is not complete: it stopped
+    # before its fixed point, or it left something out (`incomplete` says what).
     def consistency
       return :inconsistent unless @conflicts.empty?
 
-      complete? ? :consistent : :unknown
+      complete? ? :conflict_free : :unknown
     end
 
     def holds?(triple) = @graph.include?(triple)
+
+    # Whether a datatype is in the datatype map this closure reasoned with.
+    def supported_datatype?(iri) = @dt.supported?(iri)
     def status(triple) = (r = @graph.rank(triple)) && @scale[r]
     def conflict_status(conflict) = @scale[conflict.rank]
     def fact_status(triple) = status(triple)
