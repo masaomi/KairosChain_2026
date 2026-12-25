@@ -22,7 +22,8 @@ module Rbonto
       # read: whether the reader read the file; refused: its refusal when it did not. canonical_bytes: the bytes
       # of the canonical text of the set. imports: the IRIs the file states with owl:imports; the harness hands
       # over no document for any of them. failure: the LibraryFailure when the library failed in a way it does
-      # not name, while it read or while it reasoned. A field that was not measured is nil.
+      # not name, while it read, while the set was measured or while it reasoned. A field that was not measured
+      # is nil.
       Measurement = Data.define(*FIELDS) do
         def initialize(**given) = super(**FIELDS.to_h { |f| [f, nil] }, **given)
       end
@@ -43,24 +44,28 @@ module Rbonto
         return Measurement.new(**m, failure: out) if out.is_a?(LibraryFailure)
         return Measurement.new(**m, refused: Harness.refused(out.record, SOURCE)) unless out.effective
 
+        m[:read] = true
         read = Harness.guard { m.merge(what_was_read(out.kb, m[:name])) }
         return Measurement.new(**m, failure: read) if read.is_a?(LibraryFailure)
         return Measurement.new(**read) unless reason
 
         t0 = Harness.clock
-        closure = Harness.guard { out.kb.reason(facts: ["file"], budget: budget) }
-        seconds = Harness.clock - t0
-        return Measurement.new(**read, reason_seconds: seconds, failure: closure) if closure.is_a?(LibraryFailure)
+        reasoned = Harness.guard { what_reasoning_gave(out.kb.reason(facts: ["file"], budget: budget)) }
+        read[:reason_seconds] = Harness.clock - t0
+        return Measurement.new(**read, failure: reasoned) if reasoned.is_a?(LibraryFailure)
 
-        Measurement.new(**read, reasoned: true, facts: closure.graph.size, conflicts: closure.conflicts.size,
-                                complete: closure.complete?, stopped_by: closure.incomplete, reason_seconds: seconds,
-                                spent: closure.spent)
+        Measurement.new(**read, **reasoned)
+      end
+
+      def what_reasoning_gave(closure)
+        { reasoned: true, facts: closure.graph.size, conflicts: closure.conflicts.size, complete: closure.complete?,
+          stopped_by: closure.incomplete, spent: closure.spent }
       end
 
       def what_was_read(kb, name)
         triples = kb.triples("file")
         texts = triples.map(&:last).grep(Literal)
-        { read: true, triples: triples.size, distinct_triples: triples.uniq.size, text_values: texts.size,
+        { triples: triples.size, distinct_triples: triples.uniq.size, text_values: texts.size,
           distinct_text_values: texts.uniq.size, canonical_bytes: kb.text("file").bytesize,
           imports: triples.select { |t| t[1] == IMPORTS }.map { |t| Harness.bounded(Terms.show(t[2]), 120) }.uniq,
           round_trip: RoundTrip.of_set(kb, "file", name: name) }

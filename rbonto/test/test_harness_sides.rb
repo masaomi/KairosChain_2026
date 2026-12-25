@@ -9,8 +9,9 @@ require_relative "../harness/report"
 
 # Author's tests of the measurement of the RDF/XML reader (design §5 step 2): a case's side of the declared set
 # comes from a list of sides and never from the reader's refusal. Every suite, document, expected graph and list
-# of sides below was written by the author for the test; none is W3C's, and no test reads a file the harness
-# run reads. The walker of harness/sides is run on the author's documents only.
+# of sides below was written by the author for the test; none is W3C's. Of what a harness run reads, one test
+# reads the committed list of sides, and none a file from outside the repository. The walker of harness/sides is
+# run on the author's documents only.
 class TestHarnessSides < Minitest::Test
   include HarnessWorld
 
@@ -21,7 +22,7 @@ class TestHarnessSides < Minitest::Test
   ATTR = '<e:C rdf:about="http://example.org/a" e:p="v"/>'
   FAULT = '<e:C rdf:about="http://example.org/a" rdf:nodeID="b"/>'
   LI = '<rdf:Bag><rdf:li rdf:aboutEach="x"/></rdf:Bag>'
-  ID_AND_RESOURCE = '<e:C rdf:about="http://example.org/a"><e:p rdf:ID="s" rdf:parseType="Resource"/></e:C>'
+  RESOURCE = '<e:C rdf:about="http://example.org/a"><e:p rdf:parseType="Resource"/></e:C>'
   BROKEN = %(<rdf:RDF xmlns:rdf="#{RDFNS}" xmlns:e="#{E}"><e:C).freeze
 
   # One row for each outcome of the table: the side is the test's own, written to meet each branch, and is not
@@ -38,7 +39,7 @@ class TestHarnessSides < Minitest::Test
     error_row("in-other", LI, "inside\t-"),
     error_row("in-read", READ, "inside\t-"),
     eval_row("out-refused", ATTR, "outside\tproperty_attribute"),
-    eval_row("out-construct", ID_AND_RESOURCE, "outside\tid_on_property_element"),
+    eval_row("out-construct", RESOURCE, "outside\tid_on_property_element"),
     eval_row("out-fault", FAULT, "outside\tproperty_attribute"),
     eval_row("out-read", READ, "outside\tli"),
     error_row("out-errrefused", LI, "outside\tli"),
@@ -107,20 +108,31 @@ class TestHarnessSides < Minitest::Test
     refute runs["out-fault"].other_construct?, "a refusal that names no construct is another ground, not another construct"
   end
 
-  # The walker shares the XML parser with the reader: a name that parser does not read makes a document
-  # unreadable to the walker, and the reader refuses it by that name.
-  def test_listed_unreadable_a_refusal_for_a_name_the_xml_parser_does_not_read_agrees_too
-    refused = ->(key) { H::Refused.new(ground: :outside, not_carried: key, bound: nil, position: nil, message: "") }
-    assert_equal [:name], H::Sides::READER_ONLY
-    assert_equal :agrees, H::RdfxmlCases.when_refused(:must_read, :unreadable, refused[:name]).first
-    assert_equal :agrees, H::RdfxmlCases.when_refused(:must_refuse, :unreadable, refused[:name]).first
-    assert_equal :disagrees, H::RdfxmlCases.when_refused(:must_read, :unreadable, refused[:li]).first
+  # A load can refuse a text for a reason of its own, before its reader has read it or after. That says nothing of
+  # the reader, on whatever side the document is listed.
+  def test_a_refusal_that_is_not_the_reader_s_disagrees_on_every_side
+    refused = H::Refused.new(ground: nil, not_carried: nil, bound: nil, position: nil, message: "")
+    %i[must_read must_refuse].product(%i[inside outside unreadable]).each do |kind, side|
+      assert_equal [:disagrees, "refused by the load for a reason that is not its reader's"],
+                   H::RdfxmlCases.when_refused(kind, side, refused), "#{kind} #{side}"
+    end
   end
 
-  def test_listed_unreadable_a_refusal_for_a_fault_agrees_and_anything_else_disagrees
+  # The walker shares the XML parser with the reader: a name that parser does not read makes a document
+  # unreadable to the walker, and the reader refuses it by that name. For a document that must be read that is no
+  # agreement: the parser may be what is wrong.
+  def test_listed_unreadable_a_refusal_for_a_name_the_xml_parser_does_not_read_agrees_where_w3c_wants_one
+    refused = ->(key) { H::Refused.new(ground: :outside, not_carried: key, bound: nil, position: nil, message: "") }
+    assert_equal [:name], H::Sides::READER_ONLY
+    assert_equal :agrees, H::RdfxmlCases.when_refused(:must_refuse, :unreadable, refused[:name]).first
+    assert_equal :disagrees, H::RdfxmlCases.when_refused(:must_refuse, :unreadable, refused[:li]).first
+    assert_equal :disagrees, H::RdfxmlCases.when_refused(:must_read, :unreadable, refused[:name]).first
+  end
+
+  def test_listed_unreadable_a_refusal_for_a_fault_agrees_where_w3c_wants_one_and_anything_else_disagrees
     runs = outcomes
     assert_equal [:agrees, :fault], [runs["un-fault"].outcome, runs["un-fault"].refused.ground]
-    assert_equal [:agrees, "refused for a fault, as the list has it unreadable"], [runs["un-evalfault"].outcome, runs["un-evalfault"].detail]
+    assert_equal [:disagrees, "refused, and W3C says it must be read; the list has it unreadable"], [runs["un-evalfault"].outcome, runs["un-evalfault"].detail]
     assert_equal [:disagrees, :outside], [runs["un-other"].outcome, runs["un-other"].refused.ground]
     assert_equal [:disagrees, "read (1 triple), and the list has it unreadable"], [runs["un-read"].outcome, runs["un-read"].detail]
   end
@@ -136,11 +148,11 @@ class TestHarnessSides < Minitest::Test
     text = H::Report.rdfxml_section(outcomes.values).join("\n")
     assert_includes text, "| a document that must be read | 10 | 4 | 4 | 2 |\n| a document that must be refused | 8 | 3 | 3 | 2 |"
     assert_includes text, "| Kind | cases | agrees | refused as listed outside | disagrees | comparison undecided |\n|---|---|---|---|---|---|\n" \
-                          "| a document that must be read | 10 | 3 | 3 | 4 | 0 |\n| a document that must be refused | 8 | 2 | 2 | 4 | — |"
+                          "| a document that must be read | 10 | 2 | 3 | 5 | 0 |\n| a document that must be refused | 8 | 2 | 2 | 4 | — |"
     assert_includes text, "taken from the list of sides, which a walker that is not the reader made, and never from the reader's refusal"
     assert_includes text, "The base the harness named for a document is the address the suite's README gives it: `#{HOME}` followed by its path."
     disagreements = text[/^### Disagreements\n\n(.*?)\n\n### /m, 1].lines.map(&:chomp)
-    assert_equal 8, disagreements.size
+    assert_equal 9, disagreements.size
     refused = disagreements.find { |l| l.start_with?("- in-refused") }
     assert_includes refused, "- in-refused (must be read; listed inside): refused, and the list has it inside the declared set and W3C says " \
                              "it must be read. The reader's refusal: ground :outside (property_attribute) at line 1, column "
@@ -236,6 +248,11 @@ class TestHarnessSides < Minitest::Test
       e = assert_raises(H::RdfxmlCases::SourceError) { H::RdfxmlCases.read_file(suite[:dir], "bad/error004.rdf", digests) }
       assert_includes e.message, "the input bad/error004.rdf is absent"
       assert_raises(H::RdfxmlCases::SourceError) { H::RdfxmlCases.digests(File.join(dir, "no-list.sha256")) }
+      good = "#{'a' * 64}  ok/one.rdf\n"
+      { "a line cut inside its digest" => "#{'a' * 40}\n", "a line with no path" => "#{'a' * 64}\n", "a file named twice" => good }.each do |what, line|
+        File.write(suite[:digests], good + line)
+        assert_raises(H::RdfxmlCases::SourceError, what) { H::RdfxmlCases.digests(suite[:digests]) }
+      end
     end
   end
 

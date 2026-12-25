@@ -58,7 +58,7 @@ module Rbonto
       def ran_under_section(u)
         pairs = ->(h) { h.map { |k, v| "#{k} #{v}" }.join(", ") }
         ["## What the run ran under", "",
-         "- Commit: #{u[:commit]}. Date, as the command line gave it: #{u[:date]}.",
+         "- Commit and date, as the command line gave them: #{u[:commit]}, #{u[:date]}.",
          "- Kernel #{u[:kernel]}, Ruby #{u[:ruby]}, REXML #{u[:rexml]}, Prism #{u[:prism]}.",
          "- Budget of every closure#{u[:default_budget] ? ', the default of the library' : ''}: #{pairs.call(u[:budget])}.",
          "- Bounds of the reader: #{pairs.call(u[:limits])}. The harness names none in its loads, so these are the " \
@@ -69,13 +69,14 @@ module Rbonto
          "- Times were measured on one machine, in this one run. They are not a benchmark. The time the XML parser, or the " \
          "reader itself, spends on a text within the bounds is not measured as such: a time to read is given for the real " \
          "files only.", "",
-         "Every input was read from outside the repository and accepted only at its sha256:", "",
+         "Every file of W3C's and every real file was read from outside the repository and accepted only at its sha256:", "",
          "- `#{u[:owl][:name]}` (#{u[:owl][:from]}): `#{u[:owl][:sha256]}`",
          "- the files of #{u[:suite][:from]}: #{u[:suite][:files]} files, each at the sha256 that the harness's list " \
          "`#{u[:suite][:list]}` names for it. That list has sha256 `#{u[:suite][:list_sha256]}`, and the suite's " \
          "`manifest.ttl` has `#{u[:suite][:manifest_sha256]}`. The archive itself (sha256 `#{u[:suite][:archive_sha256]}`, " \
          "as the design records it) is not read by the harness.",
-         *u[:real].map { |name, source| "- `#{name}` (#{source[:from]}): `#{source[:sha256]}`" },
+         *u[:real].map { |name, source| "- `#{name}` (#{source[:from]}): `#{source[:sha256]}`" }, "",
+         "What says on which side a case falls is the repository's own. It was held to no sha256; these are the ones it had:", "",
          "- the list of sides `#{u[:sides][:list]}`: `#{u[:sides][:list_sha256]}`; its walker `#{u[:sides][:walker]}`: " \
          "`#{u[:sides][:walker_sha256]}`. This run ran the walker over the #{u[:sides][:documents]} documents of the suite " \
          "and found the list to be what the walker gives. Who wrote the two, and what that context had seen, is in " \
@@ -92,8 +93,9 @@ module Rbonto
          "- P1, the real files as a measurement: the section \"Real files\".",
          "- P2, the declared set of the reader, and W3C's RDF/XML cases as a measurement of it: the section on those " \
          "cases, and every refusal for a construct outside the declared set (ground :outside) in this report.",
-         "- P3, the library's word for a complete closure with no conflict, `:conflict_free`: wherever this report " \
-         "says \"complete, no conflict\".",
+         "- P3, the library's word for a complete closure with no conflict, `:conflict_free`: nothing. The harness " \
+         "does not ask for that word; where this report says \"complete, no conflict\" it read the closure's conflicts " \
+         "and whether it stopped.",
          "- P4, the list of sides: on which side of the declared set each RDF/XML case falls, and so every count of " \
          "that section.",
          "- P5, the entity rule (an entity whose replacement text holds \"<\" or \"&\" is refused by name): it is part " \
@@ -140,8 +142,17 @@ module Rbonto
          "read (for those it is a wrong ground)",
          "- RDF/XML cases where the reader names another construct than the walker: #{result.rdfxml.count(&:other_construct?)}",
          "- real files whose counts of text values differ from the design's: " \
-         "#{result.real.count { |m| text_values_differ?(m, result.ran_under[:real][m.name]) }}", ""]
+         "#{result.real.count { |m| text_values_differ?(m, result.ran_under[:real][m.name]) }}", "",
+         "What the words alone do not show:", "",
+         "- closures of OWL cases that stopped before their fixed point: #{cases_named(result.owl.select(&:stopped))}",
+         "- OWL cases that ask for an entailment and whose premise closed with a conflict, which answers the question with " \
+         "True whatever was derived: #{cases_named(result.owl.select { |r| entailment_by_conflict?(r) })}", ""]
       end
+
+      def entailment_by_conflict?(run) = run.conflicts.to_i.positive? && run.outcomes.any? { |o| o.question == :entailment }
+
+      # How many, and which.
+      def cases_named(runs) = "#{runs.size}#{runs.empty? ? '' : " (#{runs.map { |r| id(r.case.identifier) }.sort.join(', ')})"}"
 
       # --- OWL 2 RL test cases ---------------------------------------------------
 
@@ -258,6 +269,9 @@ module Rbonto
                    "no base for any of them. Each refusal is a defect:" << ""
           refused.each { |name, refusal| lines << "- #{name}: #{refusal}" }
         end
+        read = result.documents.filter_map(&:triples)
+        lines << "" << "The #{read.size} embedded documents that were read gave #{read.sum} triples in all. Nothing here holds that number " \
+                       "against another: a change of it between two runs is a change of what the reader gives."
         failed = result.documents.count(&:failure) + result.real.count { |m| m.failure && !m.read }
         lines << "" << "#{failed} of them were neither read nor refused: the library failed in a way it does not name." if failed.positive?
         lines << ""
@@ -309,8 +323,10 @@ module Rbonto
           ":fault). A refusal on another ground, or a reading, disagrees." <<
           "- Listed outside, either kind: a refusal agrees with the list and is counted apart, as \"refused as listed " \
           "outside\", because W3C's own ground did not decide the case. A reading disagrees." <<
-          "- Listed unreadable: a refusal for a fault agrees, and so does a refusal for a name the XML parser does not " \
-          "read (the walker shares that parser)." <<
+          "- Listed unreadable, must be refused: a refusal for a fault agrees, and so does a refusal for a name the XML " \
+          "parser does not read (the walker shares that parser). Listed unreadable, must be read: it disagrees, for " \
+          "nothing shows that the document and not the parser is at fault." <<
+          "- A refusal by the load that is not its reader's disagrees, on whatever side the document is listed." <<
           "- A disagreement is a defect. An undecided comparison is neither agreement nor disagreement."
         bad = runs.select { |r| r.outcome == :disagrees }
         lines << "" << "### Disagreements" << ""
@@ -334,8 +350,8 @@ module Rbonto
         lines = ["", "### Refused as listed outside, on another ground than :outside", "",
                  "The list has these documents outside the declared set, and the reader refused them, but not as outside " \
                  "the set. For a document that must be read that is a wrong ground, since W3C says the document has no " \
-                 "fault: #{wrong} of the #{of.size} below. A document that must be refused has a fault as well as a " \
-                 "construct outside the set, and the reader met the fault first.", ""]
+                 "fault: #{wrong} of the #{of.size} below. A document that must be refused has a fault, and may be refused " \
+                 "for it before the construct outside the set is met.", ""]
         lines << "None." if of.empty?
         of.each { |r| lines << "- #{case_name(r)}: #{r.refused}" }
         lines
@@ -385,15 +401,15 @@ module Rbonto
                  "want of one. The harness handed over no document for an `owl:imports`.", ""]
         measurements.each do |m|
           lines << "### #{m.name}" << "" << "- #{m.bytes} bytes; sha256 `#{m.sha256}`."
-          lines.concat(m.read ? what_was_read(m, sources[m.name], bound) : [not_read(m)]) << ""
+          lines.concat(m.triples ? what_was_read(m, sources[m.name], bound) : [not_measured(m)]) << ""
         end
         lines
       end
 
-      def not_read(m)
+      def not_measured(m)
         return "- Not read: the reader refused it after #{seconds(m.read_seconds)}, #{m.refused}. A defect." if m.refused
 
-        "- Not read: the library failed in a way it does not name, #{m.failure}."
+        "- #{m.read ? 'Read, and not measured' : 'Not read'}: the library failed in a way it does not name, #{m.failure}."
       end
 
       def what_was_read(m, source, bound)

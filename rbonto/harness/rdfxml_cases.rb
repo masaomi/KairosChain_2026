@@ -50,12 +50,17 @@ module Rbonto
 
       # sha256 by relative path, from the committed list ("<sha256>  <path>" per line).
       def digests(list_path)
-        raise SourceError, "the list of digests #{File.basename(list_path)} is absent" unless File.file?(list_path)
+        name = File.basename(list_path)
+        raise SourceError, "the list of digests #{name} is absent" unless File.file?(list_path)
 
-        File.readlines(list_path, chomp: true).reject { |l| l.empty? || l.start_with?("#") }.to_h do |line|
-          sha, path = line.split(/\s+/, 2)
-          [path, sha]
+        lines = File.readlines(list_path, chomp: true).reject { |l| l.empty? || l.start_with?("#") }
+        list = lines.to_h do |line|
+          well = line.match(/\A(\h{64})\s+(\S.*)\z/) or raise SourceError, "the list of digests #{name} has a line that is no digest and path"
+          [well[2], well[1]]
         end
+        raise SourceError, "the list of digests #{name} names a file twice" unless list.size == lines.size
+
+        list
       end
 
       def read_file(dir, relative, digests)
@@ -153,12 +158,16 @@ module Rbonto
       # The outcome of a document that was refused, by the side the list gives it.
       def when_refused(kind, side, refused)
         ground = refused.ground
+        return [:disagrees, "refused by the load for a reason that is not its reader's"] if ground.nil?
+
         case side
         when :outside then [:listed_outside, "refused, as the list has it outside the declared set"]
         when :unreadable
           # The walker could not walk the document. The reader, on the same XML parser, calls that a fault, or
-          # names the one construct the walker cannot see (Sides::READER_ONLY).
-          if ground == :fault then [:agrees, "refused for a fault, as the list has it unreadable"]
+          # names the one construct the walker cannot see (Sides::READER_ONLY). Where W3C says the document must
+          # be read, neither says anything for the reader: the parser they share may be what is wrong.
+          if kind == :must_read then [:disagrees, "refused, and W3C says it must be read; the list has it unreadable"]
+          elsif ground == :fault then [:agrees, "refused for a fault, as the list has it unreadable"]
           elsif ground == :outside && Sides::READER_ONLY.include?(refused.not_carried)
             [:agrees, "refused for a construct the XML parser does not read, as the list has it unreadable"]
           else [:disagrees, "refused on another ground than a fault, and the list has it unreadable"]

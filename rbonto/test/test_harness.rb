@@ -2,6 +2,7 @@
 
 require_relative "test_helper"
 require "delegate"
+require "minitest/mock"
 require "tmpdir"
 require_relative "fixtures/harness_world"
 require_relative "../harness/run"
@@ -71,8 +72,9 @@ class TestHarness < Minitest::Test
     o = outcome(runs["none"], POS)
     assert_equal ["Unknown", :not_shown], [o.result, o.group]
     assert_equal "complete, the conclusion is not derived: triples without a blank node: 1, all in the closure; " \
-                 "triples that hold one: 2, of which 2 without an assignment", o.observed
-    assert_equal ["no assignment: T(_:asked#g:1, rdf:type, <#{E}Z>)", "no assignment: T(_:asked#g:1, <#{E}p>, <http://example.org/h#a>)"], o.detail
+                 "triples that hold one: 2, of which 2 in groups that no one assignment puts in the closure", o.observed
+    assert_equal ["with no one assignment for its group: T(_:asked#g:1, rdf:type, <#{E}Z>)",
+                  "with no one assignment for its group: T(_:asked#g:1, <#{E}p>, <http://example.org/h#a>)"], o.detail
   end
 
   def test_a_non_conclusion_not_derived_is_nothing_found_against_w3c_and_one_derived_breaks_a_must_not
@@ -101,8 +103,19 @@ class TestHarness < Minitest::Test
       owl_case("datatype", [CON], premise(odd)),
       owl_case("asked", [POS], { rdfXmlPremiseOntology: ontology(SUB), rdfXmlConclusionOntology: "<not-rdf/>" }),
       owl_case("asked-dt", [NEG], not_concluding(odd)),
-      owl_case("nothing", [POS], premise)
+      owl_case("nothing", [POS], premise),
+      owl_case("premise-dt", [POS], concluding('<e:D rdf:about="#a"/>', SUB + odd)),
+      owl_case("import-dt", [CON], premise.merge(importedOntology: "http://example.org/case/odd")),
+      owl_case("import-none", [CON, POS], concluding('<e:D rdf:about="#a"/>').merge(importedOntology: "http://example.org/case/none")),
+      extra: %(<owl:Thing rdf:about="http://example.org/case/odd"><test:rdfXmlInputOntology>#{esc(ontology(odd))}</test:rdfXmlInputOntology></owl:Thing>) +
+             '<owl:Thing rdf:about="http://example.org/case/none"/>'
     )
+    outside_the_map = ["Error", "a text value has a datatype outside the supported map: <http://example.org/dt>"]
+    assert_equal outside_the_map, outcome(runs["premise-dt"], POS).then { |o| [o.result, o.observed] }, "in the premise of an entailment, though its conclusion is derived"
+    assert_equal outside_the_map, outcome(runs["import-dt"], CON).then { |o| [o.result, o.observed] }, "in an imported document"
+    [CON, POS].each do |type|
+      assert_equal ["Error", "the case gives no RDF/XML of the imported document 1"], outcome(runs["import-none"], type).then { |o| [o.result, o.observed] }
+    end
     refused = outcome(runs["refused"], CON)
     assert_equal ["Error", :not_shown], [refused.result, refused.group]
     assert_match(/\Aa reader refused the premise: ground :outside \(property_attribute\) at line 1, column \d+: not carried by this reader: a property attribute/,
@@ -111,13 +124,29 @@ class TestHarness < Minitest::Test
                  [outcome(runs["datatype"], CON).result, outcome(runs["datatype"], CON).observed]
     assert_match(/\Aa reader refused the conclusion: ground :fault at line 1, column 1: /, outcome(runs["asked"], POS).observed)
     assert_equal ["Error", :not_shown], said(runs["asked-dt"], NEG), "a datatype outside the map in the document asked about"
-    assert_equal ["Error", "the case gives no conclusion in RDF/XML"], [outcome(runs["nothing"], POS).result, outcome(runs["nothing"], POS).observed]
+    assert_equal ["Error", "the case gives no RDF/XML of the conclusion"], [outcome(runs["nothing"], POS).result, outcome(runs["nothing"], POS).observed]
 
     stopped = run_cases(owl_case("stop", [CON, POS, NEG], concluding('<e:Z rdf:about="#a"/>').merge(rdfXmlNonConclusionOntology: ontology('<e:Z rdf:about="#a"/>'))),
                         budget: budget(max_facts: 10))["stop"]
     assert_equal [["Error", :not_shown]] * 3, [CON, POS, NEG].map { |t| said(stopped, t) }
     assert_equal "the closure stopped before its fixed point: stopped at 10 facts", outcome(stopped, CON).observed
     assert_includes outcome(stopped, NEG).observed, "in what it holds, the non-conclusion is not derived"
+    assert_equal ["stopped at 10 facts", 0], [stopped.stopped, stopped.conflicts], "kept with the case, whatever its words"
+  end
+
+  # An inconsistent premise entails any document, so W3C's word for the question is True, whatever is asked. The
+  # library derives no such thing; the outcome says that a conflict and no derivation is behind the word.
+  def test_an_entailment_over_a_premise_that_closes_with_a_conflict_is_true_and_says_why
+    absent = '<e:Z rdf:about="#a"/>'
+    docs = concluding(absent, CLASH).merge(rdfXmlNonConclusionOntology: ontology(absent))
+    run = run_cases(owl_case("clash", [POS, NEG], docs))["clash"]
+    assert_equal [["True", :reached], ["True", :breaks_must_not]], [POS, NEG].map { |t| said(run, t) }
+    assert_equal "1 conflict, by cax-dw: an inconsistent premise entails any document. The non-conclusion itself is not derived: " \
+                 "triples without a blank node: 1, of which 1 absent; triples that hold one: none", outcome(run, NEG).observed
+    assert_match(/\Acax-dw, from T\(/, outcome(run, NEG).detail.first)
+    assert_equal [1, nil], [run.conflicts, run.stopped]
+    derived = run_cases(owl_case("both", [POS], concluding('<e:D rdf:about="#a"/>', CLASH)))["both"]
+    assert_match(/\Athe conclusion is derived: /, outcome(derived, POS).observed, "what is derived is said to be derived")
   end
 
   # The report prints the rows in order, and the first that applies gives the word.
@@ -129,10 +158,12 @@ class TestHarness < Minitest::Test
     one_round = run_cases(owl_case("conflict-and-stop", [INC, CON], premise(CLASH)), budget: budget(max_iterations: 1))["conflict-and-stop"]
     assert_equal ["True", :reached], said(one_round, INC), "a conflict comes before a closure that stopped"
     assert_equal ["True", :breaks_must_not], said(one_round, CON)
+    assert_equal "stopped after 1 rounds", one_round.stopped, "it did stop"
 
     lines = SUB + (1..40).map { |i| %(<e:C rdf:ID="x#{i}"/>) }.join
     part = run_cases(owl_case("part", [POS], concluding('<e:C rdf:about="#a"/>', lines)), budget: budget(max_facts: 150))["part"]
     assert_equal ["True", :reached], said(part, POS), "what was derived before a closure stopped is still derived"
+    assert_equal "stopped at 150 facts", part.stopped, "it did stop"
   end
 
   def test_a_search_for_an_assignment_that_is_cut_short_is_an_error_and_never_not_derived
@@ -207,8 +238,9 @@ class TestHarness < Minitest::Test
     kb = Failing.new(Rbonto::KnowledgeBase.standard(sink: Rbonto::MemorySink.new))
     runs = run_cases(owl_case("before", [POS], concluding('<e:D rdf:about="#a"/>')),
                      owl_case("broken", [POS, CON], concluding('<e:D rdf:about="#a"/>', "#{SUB}<e:explode rdf:about=\"#a\"/>"), status: "Approved"),
-                     owl_case("after", [INC], premise(CLASH)), kb: kb)
-    assert_equal [["True", :reached], ["True", :reached]], [said(runs["before"], POS), said(runs["after"], INC)], "one failure does not end the run"
+                     owl_case("carries-on", [INC], premise(CLASH)), kb: kb)
+    assert_equal %w[before broken carries-on], runs.keys, "the order they are run in"
+    assert_equal [["True", :reached], ["True", :reached]], [said(runs["before"], POS), said(runs["carries-on"], INC)], "one failure does not end the run"
     broken = runs["broken"]
     assert_equal [["Error", :not_shown]] * 2, [POS, CON].map { |t| said(broken, t) }
     assert_equal "NotImplementedError", broken.failure.error_class
@@ -311,6 +343,19 @@ class TestHarness < Minitest::Test
     refute_match(/\d\s*%|pass rate|passed|\bagrees\b/i, text, "no rate, and no group named as agreement")
   end
 
+  def test_the_report_counts_an_error_and_a_broken_must_not_of_every_type_that_can_have_one
+    refused = '<e:C rdf:about="#a" e:p="v"/>'
+    text = owl_report(owl_case("p-err", [POS], concluding(refused)), owl_case("n-err", [NEG], not_concluding(refused)),
+                      owl_case("c-err", [CON], premise(refused)), owl_case("i-err", [INC], premise(refused)),
+                      owl_case("n-bad", [NEG], not_concluding('<e:D rdf:about="#a"/>')))
+    assert_includes text, "| positive entailment, True | 1 | True 0 | — | — | Unknown 0 | Error 1 |"
+    assert_includes text, "| negative entailment, False | 2 | — | Unknown 0 | True 1 | — | Error 1 |"
+    assert_includes text, "| consistency, False | 1 | — | Unknown 0 | True 0 | — | Error 1 |"
+    assert_includes text, "| inconsistency, True | 1 | True 0 | — | — | Unknown 0 | Error 1 |"
+    assert_includes text, "### A MUST NOT broken\n\n- n-bad (negative entailment; W3C's status: none stated; True): the non-conclusion is derived: "
+    %w[p-err n-err c-err i-err].each { |name| assert_match(/^- #{name} \(.*; Error\): a reader refused the /, text[/^### Not shown$.*?(?=^### )/m]) }
+  end
+
   def test_the_report_names_every_case_outside_the_first_group_with_w3c_s_status_and_what_was_missing
     text = H::Report.owl_section(H::OwlCases.run(H::OwlCases.cases_of(owl_manifest))).join("\n")
     assert_includes text, "### A MUST NOT broken\n\n- con (consistency; W3C's status: proposed; True): 1 conflict, by cax-dw\n  - cax-dw, from T("
@@ -355,7 +400,11 @@ class TestHarness < Minitest::Test
       assert_equal [0, ""], [status, err]
       text = File.read(out)
       assert text.end_with?("\n#{H::Report::LAST_LINE}\n"), "a text without the last line is not a whole report"
-      assert_includes text, "- Commit: abc123. Date, as the command line gave it: 2026-12-24."
+      assert_includes text, "- Commit and date, as the command line gave them: abc123, 2026-12-24."
+      assert_equal ["What the run ran under", "What is provisional", "What the run found, in counts", "OWL 2 test cases of the RL profile",
+                    "Failures the library does not name", "Refusals among the documents read whole", "Round trip of canonical text",
+                    "W3C's RDF/XML syntax test cases, as a measurement of the reader (provisional: P2, P4)",
+                    "Real files, read end to end (measurements; provisional: P1)"], text.scan(/^## (.*)$/).flatten, "every section, in its place"
       assert_includes text, "- Kernel #{Rbonto::VERSION}, Ruby #{RUBY_VERSION}, REXML #{REXML::VERSION}, Prism #{Prism::VERSION}."
       assert_includes text, "- Budget of every closure, the default of the library: max_facts 1000000, max_iterations 10000,"
       assert_includes text, "- Bounds of the reader: max_text_bytes 8388608, max_expanded_bytes 8388608, max_element_depth 64, max_canonical_bytes 8388608."
@@ -388,6 +437,52 @@ class TestHarness < Minitest::Test
       assert_includes text, "Checked: 19 sets: the manifest, 13 documents embedded in it, 2 real files, and the 3 documents of W3C's RDF/XML " \
                             "cases that the reader read.\n\nAll 19 read back at the same digest."
     end
+  end
+
+  # A run in which something went wrong everywhere: every count of the report that can be other than zero is, and
+  # what is counted is named where the report says it is.
+  def test_every_count_of_the_report_moves_and_what_it_counts_is_named
+    failure = H::LibraryFailure.new(error_class: "IOError", message: "fell over", where: "lib/x.rb:1")
+    refusal = H::Refused.new(ground: :fault, not_carried: nil, bound: nil, position: "line 1, column 1", message: "no good")
+    text = whole_run do |_, paths, sources|
+      good = H.run(paths, sources: sources)
+      refused, failed, lost, *rest = good.documents
+      documents = [refused.with(refused: refusal, triples: nil, round_trip: nil), failed.with(failure: failure, triples: nil, round_trip: nil),
+                   lost.with(round_trip: lost.round_trip.with(same: false, detail: "another digest")), *rest]
+      owl = good.owl.map do |r|
+        case r.case.identifier
+        when "direct" then r.with(outcomes: [r.outcomes.first.with(result: "True", group: :breaks_must_not)])
+        when "inc" then r.with(stopped: "stopped at 5 conflicts")
+        when "neg" then r.with(conflicts: 2)
+        else r
+        end
+      end
+      undecided, raised, *others = good.rdfxml
+      rdfxml = [undecided.with(outcome: :undecided, detail: "stopped after 5 steps"), raised.with(outcome: :disagrees, refused: nil, failure: failure), *others]
+      tiny, plain = good.real
+      real = [tiny.with(complete: false, stopped_by: ["stopped at 10 facts"], conflicts: 3), plain.with(failure: failure, reasoned: false)]
+      H::Report.render(good.with(documents: documents, owl: owl, rdfxml: rdfxml, real: real))
+    end
+    assert_includes text, "- a MUST NOT broken: 1, and 1 among the cases marked for the Direct Semantics only"
+    assert_includes text, "- failures the library does not name: 3"
+    assert_includes text, "tiny.rdf and plain.rdf: 1\n"
+    assert_includes text, "- canonical texts that did not read back at the same digest: 1 of 17 checked"
+    assert_includes text, "cases: 3; comparisons of graphs left undecided: 1"
+    assert_includes text, "- closures of OWL cases that stopped before their fixed point: 1 (inc)"
+    assert_includes text, "- OWL cases that ask for an entailment and whose premise closed with a conflict, which answers the question with True whatever was derived: 1 (neg)"
+    failures = text[/^## Failures the library does not name$.*?(?=^## )/m]
+    assert_equal 3, failures.scan("IOError: fell over (raised at lib/x.rb:1)").size
+    ["the embedded document ", "the RDF/XML case ok-2: ", "the real file plain.rdf: "].each { |what| assert_includes failures, "- #{what}" }
+    refusals = text[/^## Refusals among the documents read whole$.*?(?=^## )/m]
+    assert_includes refusals, "The reader refused 1 among the 13 documents"
+    assert_includes refusals, "1 of them were neither read nor refused"
+    assert_match(/The 11 embedded documents that were read gave \d+ triples in all\./, refusals)
+    trips = text[/^## Round trip of canonical text$.*?(?=^## )/m]
+    assert_match(/1 of the 17 did not read back at the same digest\. Each is a defect:\n\n- .*: another digest$/, trips)
+    assert_includes text, "### Comparisons left undecided\n\n- ok-1 (must be read; listed inside): stopped after 5 steps"
+    assert_includes text, "facts and 3 conflicts in"
+    assert_includes text, "the closure stopped (stopped at 10 facts)"
+    assert_includes text, "- Reasoning: the library failed in a way it does not name after"
   end
 
   def test_a_real_file_is_reported_as_measured_beside_the_bound_and_the_counts_of_the_design
@@ -444,6 +539,45 @@ class TestHarness < Minitest::Test
     end
   end
 
+  # A knowledge base, or a closure, that raises when it is asked for one thing.
+  class Mute < SimpleDelegator
+    def initialize(of, what, inside: nil)
+      super(of)
+      define_singleton_method(what) { |*| ::Kernel.raise ::IOError, "no #{what}" } unless inside
+      @what, @inside = what, inside
+    end
+
+    def load(...) = __getobj__.load(...).then { |out| out.with(kb: Mute.new(out.kb, @what, inside: @inside)) }
+    def reason(...) = __getobj__.reason(...).then { |closure| @inside ? Mute.new(closure, @inside) : closure }
+  end
+
+  def test_a_real_file_that_was_read_is_said_to_be_read_when_the_library_raises_after_the_load
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "tiny.rdf")
+      File.write(path, ontology(SUB))
+      standard = Rbonto::KnowledgeBase.standard(sink: Rbonto::MemorySink.new)
+      unmeasured = H::RealFiles.measure(path, sha256: sha(path), kb: Mute.new(standard, :text))
+      assert_equal [true, nil, false, "no text"], [unmeasured.read, unmeasured.triples, unmeasured.reasoned, unmeasured.failure.message]
+      assert_includes H::Report.real_section([unmeasured], {}).join("\n"), "- Read, and not measured: the library failed in a way it does not name, IOError: no text"
+      %i[graph conflicts complete? incomplete spent].each do |asked|
+        m = H::RealFiles.measure(path, sha256: sha(path), kb: Mute.new(standard, :nothing, inside: asked))
+        assert_equal [true, 3, false, "no #{asked}"], [m.read, m.triples, m.reasoned, m.failure.message], "a figure of the closure that cannot be had"
+      end
+    end
+  end
+
+  def test_a_real_file_whose_closure_stops_or_holds_a_conflict_is_reported_so
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "tiny.rdf")
+      File.write(path, ontology(CLASH))
+      whole = H::RealFiles.measure(path, sha256: sha(path))
+      stopped = H::RealFiles.measure(path, sha256: sha(path), budget: budget(max_facts: 10))
+      assert_equal [[true, 1], [false, 0]], [whole, stopped].map { |m| [m.complete, m.conflicts] }
+      assert_match(/ and 1 conflict in .*; the closure completed\. /, H::Report.reasoning(whole))
+      assert_match(/ and 0 conflicts in .*; the closure stopped \(stopped at 10 facts\)\. /, H::Report.reasoning(stopped))
+    end
+  end
+
   # --- an error of the run ---------------------------------------------------------------
 
   def stopped_run(argv, sources)
@@ -484,7 +618,15 @@ class TestHarness < Minitest::Test
       status, err = stopped_run(argv.each_slice(2).reject { |_, value| value == paths[:real].first }.flatten, sources)
       assert_equal 1, status
       assert_includes err, "the input tiny.rdf is absent: no path was given for it (--real)"
+      File.write(paths[:real].last, File.binread("#{paths[:real].last}.kept"))
+      { ["--real", paths[:real].first] => "the input tiny.rdf was given 2 times",
+        ["--real", paths[:owl]] => "no digest is named for owl-manifest.rdf" }.each do |more, said|
+        assert_equal [1, "The harness run stopped, and no report was written: #{said}\n"], stopped_run(argv + more, sources)
+      end
       refute File.exist?(out)
+      status, err = stopped_run(HarnessWorld.argv(paths, out: dir), sources)
+      assert_equal 1, status, "a place no report can be written to is an error that is named too"
+      assert_match(/\AThe harness run stopped, and no report was written: /, err)
     end
   end
 
@@ -493,13 +635,20 @@ class TestHarness < Minitest::Test
       sink = Rbonto::MemorySink.new
       kb = Rbonto::KnowledgeBase.standard(sink: sink)
       pinned = sink.records.size
+      # None of the four parts of a run that load a case or a document may have begun.
+      early = ->(*, **) { flunk "a case was run before the counts were held against the design's" }
+      stopping = lambda do |other|
+        H::OwlCases.stub(:run, early) do
+          H::OwlCases.stub(:read_documents, early) do
+            H::RdfxmlCases.stub(:run, early) { H::RealFiles.stub(:measure, early) { assert_raises(H::RunError) { H.run(paths, sources: other, kb: kb) } } }
+          end
+        end
+      end
       other = sources.merge(owl_manifest: sources[:owl_manifest].merge(counts: OWL_COUNTS.merge(cases: 91)))
-      e = assert_raises(H::RunError) { H.run(paths, sources: other, kb: kb) }
-      assert_equal "the manifest gives other counts than the design's §8: cases: 8, not 91", e.message
+      assert_equal "the manifest gives other counts than the design's §8: cases: 8, not 91", stopping.call(other).message
       other = sources.merge(rdfxml_cases: sources[:rdfxml_cases].merge(counts: { listed: 162, must_read: 122, must_refuse: 40 }))
-      e = assert_raises(H::RunError) { H.run(paths, sources: other, kb: kb) }
-      assert_equal "the suite's manifest gives other counts than the design's §8: listed 7, not 162; must_read 3, not 122; must_refuse 4, not 40", e.message
-      assert_equal pinned, sink.records.size, "no case was loaded"
+      assert_equal "the suite's manifest gives other counts than the design's §8: listed 7, not 162; must_read 3, not 122; must_refuse 4, not 40",
+                   stopping.call(other).message
       assert_equal 1, stopped_run(HarnessWorld.argv(paths), other).first
 
       H.run(paths, sources: sources, kb: kb)
@@ -525,6 +674,10 @@ class TestHarness < Minitest::Test
     assert_equal [[513, 314], [97, 95]], %w[prov-o.owl skos.rdf].map { |f| s[:real][f][:walker].values_at(:text_values, :distinct_text_values) }
     assert_equal %w[rdfxml_cases.sha256 sides_suite.tsv rdfxml_sides.rb], %i[digests sides walker].map { |k| File.basename(s[:rdfxml_cases][k]) }
     assert_equal 298, H::RdfxmlCases.digests(s[:rdfxml_cases][:digests]).size
+    # The digests of the design's §8, as the README gives them to whoever fetches the files.
+    readme = File.read(File.expand_path("../harness/README.md", __dir__))
+    { "2009_11_owl-test_profile-RL.rdf" => s[:owl_manifest][:sha256], "prov-o.owl" => s[:real]["prov-o.owl"][:sha256],
+      "skos.rdf" => s[:real]["skos.rdf"][:sha256] }.each { |name, sha256| assert_match(/^\| `#{Regexp.escape(name)}`.* \| `#{sha256}` \|$/, readme) }
     here = [Dir.home, File.expand_path("..", __dir__), Dir.tmpdir, "/Users/", "/private/"]
     (Dir[File.expand_path("../harness/*.{rb,md}", __dir__)] + Dir[File.expand_path("../harness/reports/*", __dir__)]).each do |file|
       text = File.read(file)

@@ -66,16 +66,22 @@ module Rbonto
       # applicable: false for a case W3C marks for the Direct Semantics only. The library applies the rules to
       # RDF graphs, which is the RDF-Based Semantics, so such a case is run, named and counted apart.
       # failure: the LibraryFailure of a case in which the library failed in a way it does not name.
-      Run = Data.define(:case, :outcomes, :facts, :seconds, :note, :applicable, :failure)
+      # stopped: why the closure stopped before its fixed point, nil when it is complete. conflicts: how many it
+      # holds. Both are kept whatever word the case got (S2-5), and are nil where there was no closure.
+      Run = Data.define(:case, :outcomes, :facts, :seconds, :note, :applicable, :failure, :stopped, :conflicts) do
+        def initialize(stopped: nil, conflicts: nil, **rest) = super
+      end
 
       # What was observed -> W3C's word. The rows are tried in order and the first that applies gives the word.
       # Printed in the report (S2-5).
       RESULT_TABLE = [
-        ["a reader refused an input: the premise, an imported document, or the document asked about", "Error"],
+        ["a reader refused an input, or the case gives no RDF/XML of it: the premise, an imported document, or the " \
+         "document asked about", "Error"],
         ["a text value of an input has a datatype outside the supported map", "Error"],
-        ["the conclusion asked about is derived; or, where consistency is asked, the closure holds a conflict", "True"],
+        ["the conclusion asked about is derived; or the closure holds a conflict: an inconsistent premise entails " \
+         "any document, the inconsistent ontology among them", "True"],
         ["the closure stopped before its fixed point; or the search for an assignment of the blank nodes asked " \
-         "about was cut short", "Error"],
+         "about was cut short before anything asked about was found missing", "Error"],
         ["the closure is complete, and no row above applies", "Unknown"]
       ].freeze
       RESULT_NOTE = "False is never returned and \"consistent\" is never said: the harness does not establish " \
@@ -225,7 +231,9 @@ module Rbonto
           outcomes = c.types.map { |type| outcome(type, "Error", "the library failed in a way it does not name", []) }
           return Run.new(case: c, outcomes: outcomes, facts: nil, seconds: seconds, note: note, applicable: applicable, failure: observed)
         end
-        Run.new(case: c, outcomes: observed.first, facts: observed.last, seconds: seconds, note: note, applicable: applicable, failure: nil)
+        outcomes, closure = observed
+        Run.new(case: c, outcomes: outcomes, facts: closure&.graph&.size, seconds: seconds, note: note, applicable: applicable, failure: nil,
+                stopped: (stopped(closure) unless closure.nil? || closure.complete?), conflicts: closure&.conflicts&.size)
       end
 
       def not_run_reason(c)
@@ -235,19 +243,19 @@ module Rbonto
         "no entailment or consistency type"
       end
 
-      # [outcomes, the facts of the closure]. The premise and each document the case imports are loaded as
+      # [outcomes, the closure]. The premise and each document the case imports are loaded as
       # sets of one status, each handed over as a load of its own; the harness names no base for them.
       def observe(c, kb, budget, max_steps)
         sets = []
         refused = nil
         documents = [["premise", c.premise]] + c.imports.each_with_index.map { |(_, text), i| ["import#{i + 1}", text] }
         documents.each do |name, text|
-          out = kb.load(name, text: text.to_s, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE, grant: kb.scale.first)
-          unless out.effective
-            which = name == "premise" ? "the premise" : "the imported document #{name.delete_prefix('import')}"
-            refused = "a reader refused #{which}: #{Harness.refused(out.record, SOURCE)}"
-            break
-          end
+          which = name == "premise" ? "the premise" : "the imported document #{name.delete_prefix('import')}"
+          break refused = "the case gives no RDF/XML of #{which}" if text.nil?
+
+          out = kb.load(name, text: text, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE, grant: kb.scale.first)
+          break refused = "a reader refused #{which}: #{Harness.refused(out.record, SOURCE)}" unless out.effective
+
           kb = out.kb
           sets << name
         end
@@ -260,7 +268,7 @@ module Rbonto
             end
           outcome(type, result, observed, detail)
         end
-        [outcomes, closure&.graph&.size]
+        [outcomes, closure]
       end
 
       def outcome(type, result, observed, detail)
@@ -272,10 +280,7 @@ module Rbonto
       def consistency(kb, closure, sets)
         bad = unsupported(closure, sets.flat_map { |s| kb.triples(s) })
         return ["Error", "a text value has a datatype outside the supported map: #{bad}", []] if bad
-        unless closure.conflicts.empty?
-          rules = closure.conflicts.map(&:rule).uniq.sort
-          return ["True", "#{Harness.count(closure.conflicts.size, 'conflict')}, by #{rules.join(', ')}", conflict_lines(closure.conflicts)]
-        end
+        return ["True", conflicts_of(closure), conflict_lines(closure.conflicts)] unless closure.conflicts.empty?
         return ["Error", "the closure stopped before its fixed point: #{stopped(closure)}", []] unless closure.complete?
 
         ["Unknown", "complete, no conflict", []]
@@ -287,7 +292,7 @@ module Rbonto
         positive = type.start_with?("Positive")
         word = positive ? "conclusion" : "non-conclusion"
         text = positive ? c.conclusion : c.nonconclusion
-        return ["Error", "the case gives no #{word} in RDF/XML", []] if text.nil?
+        return ["Error", "the case gives no RDF/XML of the #{word}", []] if text.nil?
 
         side = KnowledgeBase.new(sink: MemorySink.new).load("asked", text: text, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE)
         return ["Error", "a reader refused the #{word}: #{Harness.refused(side.record, SOURCE)}", []] unless side.effective
@@ -302,12 +307,16 @@ module Rbonto
         if absent.empty? && search.verdict == :found
           return ["True", "the #{word} is derived: #{what_was_asked(ground, open, absent, search)}", triple_lines(asked, "derived: ")]
         end
+        unless closure.conflicts.empty?
+          return ["True", "#{conflicts_of(closure)}: an inconsistent premise entails any document. The #{word} itself is not derived: " \
+                          "#{what_was_asked(ground, open, absent, search)}", conflict_lines(closure.conflicts)]
+        end
         # With every triple that can be looked up present, a search that was cut short leaves the question open.
         if absent.empty? && search.verdict == :cut_short
           return ["Error", "whether the #{word} is derived is not known: #{what_was_asked(ground, open, absent, search)}", []]
         end
 
-        lines = triple_lines(absent, "absent: ") + triple_lines(search.unplaced, "no assignment: ")
+        lines = triple_lines(absent, "absent: ") + triple_lines(search.unplaced, "with no one assignment for its group: ")
         said = "the #{word} is not derived: #{what_was_asked(ground, open, absent, search)}"
         return ["Error", "the closure stopped before its fixed point: #{stopped(closure)}; in what it holds, #{said}", lines] unless closure.complete?
 
@@ -325,7 +334,7 @@ module Rbonto
         with = case search.verdict
                when :found then "#{open.size}, all in the closure under one assignment of its #{Harness.count(blanks(open), 'blank node')}"
                when :cut_short then "#{open.size}, and the search for an assignment was cut short after #{Harness.count(search.steps, 'step')}"
-               else "#{open.size}, of which #{search.unplaced.size} without an assignment"
+               else "#{open.size}, of which #{search.unplaced.size} in groups that no one assignment puts in the closure"
                end
         "triples without a blank node: #{without}; triples that hold one: #{open.empty? ? 'none' : with}"
       end
@@ -346,6 +355,10 @@ module Rbonto
       end
 
       def stopped(closure) = Harness.bounded(closure.incomplete.join("; "))
+
+      def conflicts_of(closure)
+        "#{Harness.count(closure.conflicts.size, 'conflict')}, by #{closure.conflicts.map(&:rule).uniq.sort.join(', ')}"
+      end
 
       # The datatypes outside the supported map among the text values of the triples, or nil when there is none.
       def unsupported(closure, triples)

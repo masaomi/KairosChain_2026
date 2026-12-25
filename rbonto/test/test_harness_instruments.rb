@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "minitest/mock"
 require_relative "../harness/common"
 require_relative "../harness/ntriples"
 require_relative "../harness/graph_compare"
@@ -9,8 +10,9 @@ require_relative "../harness/round_trip"
 
 # Author's tests of the instruments the harness judges with (design §5 step 2, §9): the reader of N-Triples, the
 # comparison of graphs, the search for an assignment of blank nodes, and the round trip of canonical text. An
-# instrument that could not fail would show nothing, so each is shown to report a difference of one term, one
-# language tag, one datatype and one missing triple. Every graph and text below was written by the author for
+# instrument that could not fail would show nothing, so the first two are shown to report a difference of one
+# term, one language tag, one datatype and one missing triple, and the others the differences they are asked
+# for. Every graph and text below was written by the author for
 # the test; none is W3C's.
 class TestHarnessInstruments < Minitest::Test
   H = Rbonto::Harness
@@ -72,6 +74,39 @@ class TestHarnessInstruments < Minitest::Test
                  "a language tag in another case and a blank node under another label are the same graph"
   end
 
+  # The lines end, and a term ends, where the grammar of N-Triples has it.
+  def test_a_line_ends_at_a_carriage_return_too_and_a_label_ends_before_a_comment
+    line = "<http://example.org/a> <http://example.org/p> <http://example.org/b> ."
+    triple = [iri("a"), iri("p"), iri("b")]
+    ["# c\r#{line}\r", "#{line} # c\r#{line}\n", "\r\n#{line}\r\n"].zip([1, 2, 1]).each { |text, n| assert_equal [triple] * n, H::NTriples.read(text), text.inspect }
+    assert_includes assert_raises(H::NTriples::Error) { H::NTriples.read("#{line}\r\n#{line}\rno\n") }.message, "line 3"
+    assert_equal [[blank("a", "nt"), "urn:p", blank("a", "nt")]], H::NTriples.read("_:a <urn:p> _:a.#note.")
+    assert_equal [[blank("a.b-c", "nt"), "urn:p", blank("1", "nt")]], H::NTriples.read("_:a.b-c <urn:p> _:1 .")
+    ["_:a,b", "_:-x", "_:a."].each { |label| assert_raises(H::NTriples::Error, label) { H::NTriples.read("#{label} <urn:p> <urn:o> .") } }
+  end
+
+  def test_an_escape_that_names_no_character_is_an_error_that_names_the_line
+    ['"\\uD800"', '"\\U00110000"', '<http://example.org/\\uDFFF>', '"1"^^<http://example.org/\\UFFFFFFFF>'].each do |term|
+      e = assert_raises(H::NTriples::Error, term) { H::NTriples.read("# one\n<urn:s> <urn:p> #{term} .") }
+      assert_equal "line 2: an escape that names no character", e.message
+    end
+    assert_equal lit("\u{1F600}"), H::NTriples.read('<urn:s> <urn:p> "\\U0001F600" .').first.last
+  end
+
+  # W3C's graph and the reader's are of one class of text values. Were that class to lose something, both graphs
+  # would lose it, and they would look the same: so each value is held against its line.
+  def test_a_class_of_text_values_that_loses_something_is_noticed_on_reading_w3c_s_graph
+    whole = Rbonto::Literal.method(:new)
+    { "a language tag" => ->(lexical:, datatype: Rbonto::V::XSD_STRING, lang: nil) { whole.call(lexical: lexical, datatype: lang ? Rbonto::V::LANG_STRING : datatype) },
+      "a datatype" => ->(lexical:, datatype: nil, lang: nil) { whole.call(lexical: lexical, lang: lang) },
+      "a character" => ->(lexical:, **rest) { whole.call(lexical: lexical.chop, **rest) } }.each do |lost, losing|
+      Rbonto::Literal.stub(:new, losing) do
+        e = assert_raises(H::NTriples::Error, lost) { H::NTriples.read(NT) }
+        assert_match(/\Aline [23]: the library's text value does not hold what the line gives\z/, e.message)
+      end
+    end
+  end
+
   # --- the comparison of graphs ---------------------------------------------------
 
   def test_graphs_are_compared_up_to_the_names_of_blank_nodes
@@ -90,8 +125,27 @@ class TestHarnessInstruments < Minitest::Test
   def test_ground_differences_are_named_and_duplicates_do_not_count
     r = H::GraphCompare.compare([%w[a p b], %w[a p b]], [%w[a p b]])
     assert_equal :same, r.verdict
+    twice = [[blank(:x), "p", "o"], [blank(:x), "p", "o"]]
+    [[twice, twice.first(1)], [twice.first(1), twice]].each { |one, other| assert_equal :same, H::GraphCompare.compare(one, other).verdict, "nor with a blank node" }
     r = H::GraphCompare.compare([%w[a p b]], [%w[a p c]])
     assert_equal [:different, [%w[a p b]], [%w[a p c]]], [r.verdict, r.only_in_first, r.only_in_second]
+  end
+
+  # Colours do not settle these, and the first choice of the search is wrong for some order of the labels: it has to
+  # go back, and to free what it had taken.
+  def test_the_search_goes_back_and_frees_the_names_it_had_taken
+    edges = ->(scope, pairs) { pairs.map { |a, b| [blank(a, scope), "p", blank(b, scope)] } }
+    pairs = [[0, 1], [2, 3], [4, 5]]
+    [0, 1, 2, 3, 4, 5].permutation.first(200).each do |to|
+      other = edges["b", pairs.map { |a, b| [to[a], to[b]] }]
+      assert_equal :same, H::GraphCompare.compare(edges["a", pairs], other).verdict, to.inspect
+    end
+    assert_equal :same, H::GraphCompare.compare(edges["a", [[3, 2], [4, 0]]], edges["b", [[1, 2], [4, 3]]]).verdict
+    # A ring of three and one of four: a node of the one taken for a node of the other shows only where the ring closes.
+    rings = [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 6], [6, 3]]
+    (0..6).each do |shift|
+      assert_equal :same, H::GraphCompare.compare(edges["a", rings], edges["b", rings.rotate(shift)]).verdict, "beginning at the triple #{shift}"
+    end
   end
 
   # A graph with blank nodes, and the same graph under other labels and in another order.

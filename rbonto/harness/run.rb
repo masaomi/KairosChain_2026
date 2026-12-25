@@ -83,7 +83,7 @@ module Rbonto
         puts text
       end
       0
-    rescue RunError, OptionParser::ParseError => e
+    rescue RunError, OptionParser::ParseError, SystemCallError => e
       warn "The harness run stopped, and no report was written: #{e.message}"
       1
     end
