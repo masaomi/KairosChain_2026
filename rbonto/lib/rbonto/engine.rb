@@ -381,19 +381,23 @@ module Rbonto
     # path is copied and no product of branches is built, so the walk holds at
     # most one list's length of cells however the graph branches. A way that
     # never reaches rdf:nil gives no reading. Where a cell of a reading also
-    # leads back to itself, the list can be read at every length: it is read
-    # without its rounds, and the closure is not complete. Nor is it when a walk
-    # goes beyond the budget's length or step bound and stops.
+    # leads back to itself there is no longest reading: the list is read without
+    # its rounds, and the closure does not count as complete, also where the
+    # rounds would add nothing, as under a rule that asks only which members a
+    # list has. Nor does it when a walk goes beyond the budget's length or step
+    # bound and stops.
     def list_readings(head)
       out = []
-      met_again = {} # the cells some way led back to
       steps = 0
       max_steps = @budget.max_list_length * @budget.max_list_readings
       path = []    # [rdf:first triple, rdf:rest triple] of each cell above the current one
-      on_path = {} # the cells above the current one
+      on_path = {} # the frames of the cells above the current one, by cell
       # A frame is one cell: its node, its rdf:first and rdf:rest triples, how
-      # many of each there were when the cell was reached, the next pair to take.
-      frames = [[head, nil, nil, 0, 0, 0]]
+      # many of each there were when the cell was reached, the next pair to take,
+      # whether a reading went through it, whether a way led back to it. Where a
+      # cell of a reading lies on a round, some frame has both: the round, walked
+      # from that cell on the reading's own path, comes back to a cell of the path.
+      frames = [[head, nil, nil, 0, 0, 0, false, false]]
       until frames.empty?
         frame = frames.last
         node = frame[0]
@@ -405,6 +409,7 @@ module Rbonto
             end
             out << [path.map { |f, _| f[2] }, path.flat_map { |f, r| [f, r] }]
             leave(frames, path)
+            frames.each { |cell| see_round(cell, 6) }
             next
           end
           steps += 1
@@ -417,7 +422,7 @@ module Rbonto
           rests = @graph.match(node, V::REST, nil)
           if on_path.key?(node) || firsts.empty? || rests.empty?
             @diagnostics[:ill_formed_lists][head] = true
-            met_again[node] = true if on_path.key?(node)
+            see_round(on_path[node], 7) if on_path.key?(node)
             leave(frames, path)
             next
           end
@@ -425,7 +430,7 @@ module Rbonto
           frame[2] = rests
           frame[3] = firsts.size
           frame[4] = rests.size
-          on_path[node] = true
+          on_path[node] = frame
         end
         i = frame[5]
         if i >= frame[3] * frame[4]
@@ -437,12 +442,15 @@ module Rbonto
         f = frame[1][i / frame[4]]
         r = frame[2][i % frame[4]]
         path << [f, r]
-        frames << [r[2], nil, nil, 0, 0, 0]
-      end
-      if !met_again.empty? && out.any? { |_, triples| triples.any? { |t| met_again.key?(t[0]) } }
-        @incomplete["a list that leads back into itself was read without its rounds"] = true
+        frames << [r[2], nil, nil, 0, 0, 0, false, false]
       end
       out
+    end
+
+    # Notes on a frame of the list walk that a reading went through its cell (6) or that a way led back to it (7).
+    def see_round(frame, which)
+      frame[which] = true
+      @incomplete["a list that leads back into itself was read without its rounds"] = true if frame[6] && frame[7]
     end
 
     # Step back from a cell to the one it was reached from.

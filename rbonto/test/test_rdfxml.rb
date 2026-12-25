@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
+require "open3"
+require "rbconfig"
 require "tmpdir"
 
 # Author's tests of the RDF/XML reader (design S2-1). They say what the author meant the reader to do; whether it
@@ -308,10 +310,31 @@ class TestRdfxml < Minitest::Test
   # The place of the first byte that is not UTF-8, by the lines and the columns of the text as it arrived.
   def test_bytes_that_are_not_utf8_are_refused_where_the_first_of_them_stands
     { "caf\xE9" => "t.rdf:1:4", "a\nb\r\nc\rd\xFFe\xFE" => "t.rdf:4:2", "\uFEFF\xC3" => "t.rdf:1:4", "\n\xE3\x81" => "t.rdf:2:1",
-      "\u65E5\u672C\xFF" => "t.rdf:1:7" }.each do |text, place|
+      "\u65E5\u672C\xFF" => "t.rdf:1:7", "\xFF\xFE<\x00" => "t.rdf:1:1" }.each do |text, place|
       e = refusal(text.dup.force_encoding(Encoding::BINARY))
       assert_equal [:outside, :not_utf8, place], [e.ground, e.not_carried, e.span.to_s], text.inspect
     end
+  end
+
+  # A text can have as many lines as bytes, and none of them is kept: two million Strings held at once take more than
+  # a thousand pages of the heap. In a process of its own, whose heap has no room left over from another test.
+  def test_the_lines_before_a_byte_that_is_not_utf8_are_counted_and_not_kept
+    script = <<~'RUBY'
+      require "rbonto"
+      text = "#{"\n" * 2_000_000}\xFF".b
+      GC.start
+      before = GC.stat(:total_allocated_pages)
+      begin
+        Rbonto::RDFXML.read(text, source: "t")
+      rescue Rbonto::RDFXML::Refusal => e
+        print e.span, " ", GC.stat(:total_allocated_pages) - before
+      end
+    RUBY
+    out, status = Open3.capture2e(RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-e", script)
+    assert status.success?, out
+    place, pages = out.split
+    assert_equal "t:2000001:1", place
+    assert_operator pages.to_i, :<, 200
   end
 
   # --- outside the declared set: refused by name -----------------------------
@@ -431,9 +454,11 @@ class TestRdfxml < Minitest::Test
     { 'rdf:ID="s" e:q="v"' => :reification, 'e:q="v" rdf:ID="s"' => :property_attribute,
       'rdf:ID="s" resource="x"' => :reification, 'resource="x" rdf:ID="s"' => :unqualified_attribute,
       'rdf:ID="s" rdf:parseType="Resource"' => :reification, 'rdf:parseType="Resource" rdf:ID="s"' => :parse_type_resource,
-      'other="v" rdf:parseType="Literal"' => :unqualified_attribute }.each do |written, key|
+      'other="v" rdf:parseType="Literal"' => :unqualified_attribute, 'rdf:resource="x" rdf:nodeID="y" rdf:ID="s"' => :reification,
+      'rdf:resource="x" rdf:nodeID="y" e:q="v"' => :property_attribute }.each do |written, key|
       assert_equal key, refusal(doc("<e:C><e:p #{written}/></e:C>")).not_carried, written
     end
+    assert_equal :property_attribute, refusal(doc('<e:C rdf:about="x" rdf:nodeID="y" e:q="v"/>')).not_carried, "as on a node element"
     later = refusal(doc(%(<e:C #{A}><e:q>v</e:q>\n<e:r rdf:parseType="Resource"/>\n<e:s e:p="v"/></e:C>)))
     assert_equal [:parse_type_resource, "t.rdf:3:1"], [later.not_carried, later.span.to_s]
   end
@@ -593,11 +618,40 @@ class TestRdfxml < Minitest::Test
   end
 
   def test_the_declared_set_the_refused_constructs_and_the_grounds_are_named_with_the_reader
-    assert_equal 12, X::CARRIES.size
     assert_equal 16, X::NOT_CARRIED.size
     assert_equal %i[outside fault bound base], X::GROUNDS
     assert(X::CARRIES.frozen? && X::NOT_CARRIED.frozen? && X::GROUNDS.frozen?)
     assert(X::NOT_CARRIED.values.all? { |words| words.is_a?(String) && words.frozen? })
+  end
+
+  # For each entry of the declared set, by the words it begins with, a document of what it names and what is read of it.
+  # Nothing here says that no other construct is read: outside_cases has the ones that are not.
+  def test_every_entry_of_the_declared_set_names_something_that_is_read
+    a = "http://example.org/a"
+    b = "http://example.org/b"
+    text = ->(value) { [[a, ex("p"), lit(value)]] }
+    said = ->(body) { doc("<rdf:Description #{A}>#{body}</rdf:Description>") }
+    xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n#{said['<e:p>&#65;&#x42;&amp;&lt;<![CDATA[<c>]]><!-- no --><?no pi?></e:p>']}"
+    { "rdf:RDF as the root" => [doc(""), []],
+      "node elements, typed" => [doc("<e:C #{A}/>"), [[a, RDF + "type", ex("C")]]],
+      "rdf:about, rdf:ID and rdf:nodeID on a node" => [doc('<rdf:Description xml:base="http://example.org/d" rdf:ID="i"><e:p rdf:nodeID="n"/></rdf:Description>'),
+                                                       [["http://example.org/d#i", ex("p"), blank("n")]]],
+      "a property element holding one node" => [said["<e:p><rdf:Description rdf:about=\"#{b}\"/></e:p>"], [[a, ex("p"), b]]],
+      "a property element holding text" => [said['<e:p rdf:datatype="http://example.org/t">v</e:p>'], [[a, ex("p"), lit("v", datatype: "http://example.org/t")]]],
+      'rdf:parseType="Collection"' => [said['<e:p rdf:parseType="Collection"/>'], [[a, ex("p"), RDF + "nil"]]],
+      "an empty property element" => [said["<e:p rdf:resource=\"#{b}\"/>"], [[a, ex("p"), b]]],
+      "xml:base and xml:lang" => [said['<e:p xml:lang="en" xml:space="preserve" xml:id="i">v</e:p>'], [[a, ex("p"), lit("v", lang: "en")]]],
+      "relative IRI references" => [said['<e:p xml:base="http://example.org/x/y" rdf:resource="../b"/>'], [[a, ex("p"), b]]],
+      "of XML 1.0: an XML declaration that names version 1.0 and UTF-8" => [xml, text["AB&<<c>"]],
+      "of Namespaces in XML 1.0" => [said['<p xmlns="http://example.org/v#">v</p>'], text["v"]],
+      "a document type declaration" => ["<!DOCTYPE rdf:RDF [<!ENTITY v \"v\">]>#{said['<e:p>&v;</e:p>']}", text["v"]]
+    }.then do |entries|
+      assert_equal entries.size, X::CARRIES.size
+      entries.zip(X::CARRIES).each do |(begins, (document, given)), entry|
+        assert entry.start_with?(begins), "#{entry} begins with #{begins}"
+        assert_equal given, triples(document), entry
+      end
+    end
   end
 
   # --- documents at fault: refused, never read in part ------------------------
@@ -789,12 +843,15 @@ class TestRdfxml < Minitest::Test
       File.write(secret, "canary")
       text = "<!DOCTYPE rdf:RDF [<!ENTITY x SYSTEM \"file://#{secret}\">]>\n#{doc('<e:C><e:p>&x;</e:p></e:C>')}"
       opened = []
-      watch = TracePoint.new(:c_call) { |t| opened << t.method_id if t.self.is_a?(IO) || [IO, File].include?(t.self) }
+      watch = TracePoint.new(:c_call) { |t| opened << t.method_id if t.method_id == :open || t.self.is_a?(IO) || [IO, File, Dir].include?(t.self) }
       e = watch.enable { refusal(text) }
       assert_equal :doctype, e.not_carried
-      assert_empty opened - %i[basename extname], "no method of IO or File is called while the document is read"
-      watch.enable { File.read(secret) }
-      refute_empty opened, "what the watch would have seen"
+      assert_empty opened - %i[basename extname], "no method of IO, File or Dir is called while the document is read, and no open"
+      { read: -> { File.read(secret) }, open: -> { open(secret, &:read) }, children: -> { Dir.children(dir) } }.each do |name, reading|
+        opened.clear
+        watch.enable(&reading)
+        assert_includes opened, name, "what the watch would have seen"
+      end
     end
   end
 
@@ -916,16 +973,18 @@ class TestRdfxml < Minitest::Test
   # The triple of a property element is made at its end tag. Its name waits until then, and counts while it waits.
   def test_the_names_of_open_property_elements_count_against_the_bound_while_they_wait
     levels = 20
-    nest = lambda do |inner|
-      %(<rdf:RDF xmlns:rdf="#{RDF}" xmlns:l="http://example.org/#{'n' * 2000}#">#{'<rdf:Description><l:p>' * levels}#{inner}) +
-        "#{'</l:p></rdf:Description>' * levels}</rdf:RDF>"
+    { "<l:p>" => "v", '<l:p rdf:parseType="Collection">' => "" }.each do |tag, inmost|
+      nest = lambda do |inner|
+        %(<rdf:RDF xmlns:rdf="#{RDF}" xmlns:l="http://example.org/#{'n' * 2000}#">#{"<rdf:Description>#{tag}" * levels}#{inner}) +
+          "#{'</l:p></rdf:Description>' * levels}</rdf:RDF>"
+      end
+      nodes = read(nest[inmost])
+      canonical = nodes.sum { |n| n.to_s.bytesize + 1 }
+      assert_equal nodes.size, read(nest[inmost], limits: limits(max_canonical_bytes: canonical)).size, tag
+      bound_refusal(:max_canonical_bytes, nest[inmost], max_canonical_bytes: canonical - 1)
+      assert_equal :fault, refusal(nest["&nope;"]).ground, "no triple is made before the fault"
+      bound_refusal(:max_canonical_bytes, nest["&nope;"], max_canonical_bytes: canonical / 2)
     end
-    nodes = read(nest["v"])
-    canonical = nodes.sum { |n| n.to_s.bytesize + 1 }
-    assert_equal levels, read(nest["v"], limits: limits(max_canonical_bytes: canonical)).size
-    bound_refusal(:max_canonical_bytes, nest["v"], max_canonical_bytes: canonical - 1)
-    assert_equal :fault, refusal(nest["&nope;"]).ground, "no triple is made before the fault"
-    bound_refusal(:max_canonical_bytes, nest["&nope;"], max_canonical_bytes: canonical / 2)
   end
 
   # Stands before IRI.resolve in this file's process and notes the bytes of each IRI it makes, while asked to.

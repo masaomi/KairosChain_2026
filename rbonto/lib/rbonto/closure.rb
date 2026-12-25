@@ -86,8 +86,8 @@ module Rbonto
     def consistent? = @conflicts.empty? ? nil : false
 
     # :inconsistent when a conflict was found; :conflict_free for a complete
-    # closure without one; :unknown when the closure stopped before its fixed
-    # point.
+    # closure without one; :unknown when the closure is not complete: it stopped
+    # before its fixed point, or it left something out (`incomplete` says what).
     def consistency
       return :inconsistent unless @conflicts.empty?
 

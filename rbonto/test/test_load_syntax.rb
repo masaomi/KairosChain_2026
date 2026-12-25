@@ -106,6 +106,15 @@ class TestLoadSyntax < Minitest::Test
     end
   end
 
+  def test_the_name_a_proposal_was_given_is_copied_too
+    name = +"d"
+    out = kb.load("d", text: facts_text(["T(EX.a, EX.p, EX.b)"], evolve: "Evolve(allow: :all)"), grant: :confirmed).kb
+            .propose(name, :add, node: Rbonto::Reader.read(%(T("urn:a", "urn:p", "urn:b"))).first)
+    assert out.effective, out.record[:why]
+    name.replace("other")
+    assert_equal "d", out.kb.set("d").name
+  end
+
   def test_a_dsl_text_carries_its_own_change_rule_and_a_load_that_names_another_is_refused
     out = kb.load("d", text: facts_text(["T(EX.a, EX.p, EX.b)"]), evolve: "Evolve(allow: :all)", grant: :confirmed)
     assert_equal :refused, out.record[:outcome]
@@ -226,8 +235,9 @@ class TestLoadSyntax < Minitest::Test
     end
   end
 
-  # A bound says how much may be read. A bound larger than any text there will be takes no room for itself.
-  def test_a_bound_far_above_the_file_costs_nothing
+  # A bound says how much may be read. One larger than any text there will be, or than any length the system takes, is
+  # no error.
+  def test_a_bound_far_above_the_file_is_no_error
     Dir.mktmpdir do |dir|
       path = File.join(dir, "x.rdf")
       File.write(path, RDFXML)

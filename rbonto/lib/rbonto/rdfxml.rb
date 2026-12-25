@@ -37,10 +37,11 @@ module Rbonto
       "a property element holding text, with or without rdf:datatype (7.2.16)",
       "rdf:parseType=\"Collection\" (7.2.19)",
       "an empty property element with rdf:resource, with rdf:nodeID, or with neither (7.2.21)",
-      "xml:base and xml:lang (5.3, 6.1.2)",
+      "xml:base and xml:lang (5.3, 6.1.2), any other attribute whose name XML reserves being passed over",
       "relative IRI references (5.3)",
-      "of XML 1.0: character references, references to the five predefined entities, CDATA sections, and comments " \
-      "and processing instructions, which are passed over",
+      "of XML 1.0: an XML declaration that names version 1.0 and UTF-8 or no encoding, character references, " \
+      "references to the five predefined entities, CDATA sections, and comments and processing instructions, which " \
+      "are passed over (the XML parser takes a processing instruction inside a document type declaration for a fault)",
       "of Namespaces in XML 1.0: namespace declarations on any element, a default namespace among them",
       "a document type declaration whose internal subset declares internal general entities, the replacement " \
       "text of each holding no \"<\" and no \"&\""
@@ -74,10 +75,12 @@ module Rbonto
     #             NOT_CARRIED
     #   :fault    the document is at fault: it is not well-formed XML, or not RDF/XML as the Recommendation
     #             defines it. A failure of the XML parser, of any kind, arrives as this, but for the one that
-    #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read. One
-    #             failure of it is not the document's: it takes two attributes with one local name, one of which
-    #             may have no prefix, for one when a prefix of theirs is declared after them in the tag, or was
-    #             bound otherwise by an element that has ended
+    #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read. Some
+    #             failures of it are not the document's. It takes two attributes with one local name, one of
+    #             which may have no prefix, for one when a prefix of theirs is declared after them in the tag, or
+    #             was bound otherwise by an element that has ended. And inside a document type declaration it
+    #             stops at a processing instruction, and at a name outside ASCII in a notation, after NDATA, as
+    #             an attribute or a value of an ATTLIST declaration, or in a reference inside an entity's value
     #   :bound    a bound was met; `bound` names it, a member of Limits
     #   :base     a relative reference or an rdf:ID with no absolute base in scope
     # The message is in the reader's own fixed words. What it quotes, of the document or of what the XML parser
@@ -274,12 +277,14 @@ module Rbonto
       end
 
       # Where the first byte that is not UTF-8 stands. What is before it is UTF-8, and its lines are counted as
-      # those of a whole text are.
+      # those of a whole text are. None of them is kept: a text can have as many as it has bytes.
       def not_utf8_at(text)
-        read = text.each_line("\n").take_while(&:valid_encoding?).sum(&:bytesize)
+        read = 0
+        text.each_line("\n") { |line| line.valid_encoding? ? read += line.bytesize : break }
         text.byteslice(read..).each_char { |char| char.valid_encoding? ? read += char.bytesize : break }
-        lines = text.byteslice(0, read).split(/\r\n?|\n/, -1)
-        Span.new(source: @source, line: [lines.size, 1].max, column: lines.last.to_s.bytesize + 1)
+        before = text.byteslice(0, read)
+        line_end = [before.byterindex("\n"), before.byterindex("\r")].compact.max || -1
+        Span.new(source: @source, line: before.gsub(/\r\n?/, "\n").count("\n") + 1, column: read - line_end)
       end
 
       def span_at(byte_offset)
@@ -420,9 +425,10 @@ module Rbonto
       end
 
       # The bound on what the reader gives: the bytes of the canonical text of the nodes made, one node to a
-      # line, as the library writes a set. What waits for an end tag to become part of a node, the name of an
-      # open property element and a member of a list, counts from the moment it waits (hold). So a text is
-      # refused exactly when what it gives passes the bound, and as soon as what is made and what waits do.
+      # line, as the library writes a set. The name of an open property element and a member of a list wait for an
+      # end tag to become part of a node, and count from the moment they wait (hold). The text of an open property
+      # element counts from its end tag on; until then max_expanded_bytes bounds it. A text is refused exactly when
+      # what it gives passes the bound.
       def tally(bytes, span)
         @canonical += bytes
         return unless @canonical + @held > @limits.max_canonical_bytes
@@ -639,10 +645,10 @@ module Rbonto
           frame.kind = :collection
           frame.items = []
         else
+          only_attributes(frame, %w[resource nodeID datatype ID], "a property element", &method(:beyond_on_property))
           if object_attributes(frame).size > 1
             fault("a property element takes one of rdf:resource, rdf:nodeID and rdf:datatype", frame.span)
           end
-          only_attributes(frame, %w[resource nodeID datatype ID], "a property element", &method(:beyond_on_property))
           frame.kind = :property
         end
         hold(frame, frame.iri.bytesize, frame.span)
@@ -781,7 +787,8 @@ module Rbonto
         iri
       end
 
-      # A reference against the base in scope. An absolute reference stands as written, and costs nothing here.
+      # A reference against the base in scope. An absolute reference stands as written, dot segments and all: 5.3 is
+      # of relative ones, and RDF compares IRIs as strings. It costs nothing here.
       # A relative one, and an rdf:ID, needs a base, and with none in scope the document is refused: the reader
       # invents no base. Resolving reads the base whole, whatever the reference is, and makes an IRI no longer
       # than the two and a slash: a base lets a short reference stand for a long IRI, as an entity does. So the

@@ -123,8 +123,9 @@ module Rbonto
     BUILTINS = %i[in_value_space not_in_value_space same_value different_value literal supported_datatype].freeze
     DOMAINS = %i[graph_literals rl_datatypes rl_builtin_annotation_properties].freeze
     INDEXED = /\A([a-z][a-z0-9]*)_(k1|k|i|j|1|n1)\z/
-    ENDS_LIKE_INDEXED = /_(k1|k|i|j|1|n1)\z/
     INSTANCE_VAR = /\A([a-z][a-z0-9]*)__[1-9][0-9]*\z/
+    # What looks like an index of W3C's rule texts, u_2 and u_n among them, which no variable of a rule can have.
+    ENDS_LIKE_INDEXED = /_(k1|k|i|j|n1|n|[0-9]+)\z/
 
     def compile(node, resolver, set:)
       raise FormError.new("Rule(\"id\", If(...), Then(...)) expected", node.span) unless node.head == :Rule
@@ -167,8 +168,9 @@ module Rbonto
     def var_or_term(value, span, resolver, has_list)
       if value.is_a?(Var)
         m = INDEXED.match(value.name.to_s)
-        if has_list && !m && value.name.to_s.match?(ENDS_LIKE_INDEXED)
-          raise FormError.new("#{value.name} ends like an indexed variable, whose stem is small letters and digits, a letter first", span)
+        if has_list && !m && value.name.to_s.match?(ENDS_LIKE_INDEXED) && !value.name.to_s.match?(INSTANCE_VAR)
+          raise FormError.new("#{value.name} ends like an indexed variable; one is a stem of small letters and digits, a letter " \
+                              "first, with _1, _i, _j, _k, _k1 or _n1", span)
         end
         return value unless has_list && m
 

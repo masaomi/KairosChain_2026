@@ -170,7 +170,7 @@ module Rbonto
     # `node` is the node to add, the replacement, the new Evolve node, or (for
     # retract and set_status) the node concerned; `old` is the node replaced.
     def propose(name, op, node: nil, old: nil, status: nil, role: nil, reason: nil, against: nil)
-      name = name.to_s
+      name = Rbonto.deep_freeze(name.to_s) # as in load: the changed set keeps it
       fields = { act: :proposal, set: name, op: recordable(op), node: recordable(node), old: recordable(old),
                  status: recordable(status), attested_role: recordable(role), reason: reason.to_s,
                  against: recordable(against), node_span: node.is_a?(Node) ? node.span&.to_s : nil }
