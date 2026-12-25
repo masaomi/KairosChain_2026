@@ -379,14 +379,14 @@ module Rbonto
     # Every way of reading an RDF list from its head: [members, triples], in the
     # order of the graph's index. A depth-first walk that keeps one path: no
     # path is copied and no product of branches is built, so the walk holds at
-    # most one list's length of cells however the graph branches. A list that
-    # never reaches rdf:nil gives no reading. One that reaches it and also leads
-    # back into itself can be read at every length: it is read without its
-    # rounds, and the closure is not complete. Nor is it when a walk goes beyond
-    # the budget's length or step bound and stops.
+    # most one list's length of cells however the graph branches. A way that
+    # never reaches rdf:nil gives no reading. Where a cell of a reading also
+    # leads back to itself, the list can be read at every length: it is read
+    # without its rounds, and the closure is not complete. Nor is it when a walk
+    # goes beyond the budget's length or step bound and stops.
     def list_readings(head)
       out = []
-      leads_back = false
+      met_again = {} # the cells some way led back to
       steps = 0
       max_steps = @budget.max_list_length * @budget.max_list_readings
       path = []    # [rdf:first triple, rdf:rest triple] of each cell above the current one
@@ -417,7 +417,7 @@ module Rbonto
           rests = @graph.match(node, V::REST, nil)
           if on_path.key?(node) || firsts.empty? || rests.empty?
             @diagnostics[:ill_formed_lists][head] = true
-            leads_back ||= on_path.key?(node)
+            met_again[node] = true if on_path.key?(node)
             leave(frames, path)
             next
           end
@@ -439,7 +439,9 @@ module Rbonto
         path << [f, r]
         frames << [r[2], nil, nil, 0, 0, 0]
       end
-      @incomplete["a list that leads back into itself was read without its rounds"] = true if leads_back && !out.empty?
+      if !met_again.empty? && out.any? { |_, triples| triples.any? { |t| met_again.key?(t[0]) } }
+        @incomplete["a list that leads back into itself was read without its rounds"] = true
+      end
       out
     end
 

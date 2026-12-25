@@ -210,16 +210,21 @@ class TestBounds < Minitest::Test
     assert_equal [ex("A"), ex("B"), ex("D")].sort, (members & [ex("A"), ex("B"), ex("D")]).sort, "scm-uni over the four readings"
   end
 
-  # A cell that leads both to the end of its list and back to itself makes a list of every length: the rule has an
-  # instance for each, and no closure holds them all. One that leads only back to itself makes no list.
+  # A cell of a reading that also leads back to itself makes a list of every length: the rule has an instance for
+  # each, and no closure holds them all. A way that goes round and never comes to the end makes no list: nothing is
+  # missing for it, neither alone nor beside a way that ends.
   def test_a_list_that_can_be_read_round_and_round_leaves_the_closure_incomplete
-    chain = ["T(EX.P, OWL.propertyChainAxiom, EX.l)", "T(EX.l, RDF.first, EX.p)", "T(EX.l, RDF.rest, EX.l)", "T(EX.a, EX.p, EX.b)", "T(EX.b, EX.p, EX.c)"]
-    round = reason(chain + ["T(EX.l, RDF.rest, RDF.nil)"])
-    refute round.complete?
-    assert_equal :unknown, round.consistency
-    assert_includes round.incomplete, "a list that leads back into itself was read without its rounds"
-    assert round.holds?(triple("EX.a, EX.P, EX.b")), "the reading that ends at once"
-    assert reason(chain).complete?, "no way to the end: no list"
+    without_rounds = ["a list that leads back into itself was read without its rounds"]
+    [["the head leads back to itself", { "l" => %w[EX.l RDF.nil] }, without_rounds, "b"],
+     ["the head is met again over another cell", { "l" => %w[EX.m RDF.nil], "m" => %w[EX.l] }, without_rounds, "b"],
+     ["a later cell leads back to itself", { "l" => %w[EX.m], "m" => %w[RDF.nil EX.m] }, without_rounds, "c"],
+     ["no way to the end", { "l" => %w[EX.l] }, [], nil],
+     ["a way that ends, and beside it one that never does", { "l" => %w[EX.m RDF.nil], "m" => %w[EX.m] }, [], "b"]].each do |what, cells, why, reached|
+      lines = cells.flat_map { |cell, rests| ["T(EX.#{cell}, RDF.first, EX.p)"] + rests.map { |rest| "T(EX.#{cell}, RDF.rest, #{rest})" } }
+      closure = reason(["T(EX.P, OWL.propertyChainAxiom, EX.l)", "T(EX.a, EX.p, EX.b)", "T(EX.b, EX.p, EX.c)"] + lines)
+      assert_equal [why, why.empty?, why.empty? ? :conflict_free : :unknown], [closure.incomplete, closure.complete?, closure.consistency], what
+      assert_equal [reached && ex(reached)].compact, closure.graph.triples.select { |t| t[0] == ex("a") && t[1] == ex("P") }.map(&:last), what
+    end
   end
 
   # --- finding 4: rule instances are built once and counted ------------------
@@ -353,11 +358,28 @@ class TestBounds < Minitest::Test
   def test_a_variable_that_stands_twice_in_a_premise_stands_for_one_term
     lines = ["T(EX.p, RDF.type, OWL.IrreflexiveProperty)", "T(EX.a, EX.p, EX.b)"]
     assert_empty reason(lines).conflicts
-    found = reason(lines + ["T(EX.c, EX.p, EX.c)", "T(EX.d, EX.p, EX.e)"]).conflicts
-    assert_equal [["prp-irp", [ex("c"), ex("p"), ex("c")]]], found.map { |c| [c.rule, c.premises.last] }
+    { "a fact of the first round" => ["EX.p"], "a fact a later round adds" => ["EX.q", "T(EX.q, RDFS.subPropertyOf, EX.p)"] }.each do |what, (said, *axiom)|
+      found = reason(lines + axiom + ["T(EX.c, #{said}, EX.c)", "T(EX.d, #{said}, EX.e)"]).conflicts
+      assert_equal [["prp-irp", [triple("EX.c, EX.p, EX.c"), triple("EX.p, RDF.type, OWL.IrreflexiveProperty")].sort]],
+                   found.map { |c| [c.rule, c.premises.sort] }, what
+    end
   end
 
-  # Every premise is tried against what the last round added, not the first alone: here the first never changes.
+  # In a later round every premise is tried against what the round before added: here each of three in turn is the
+  # one that comes late.
+  def test_each_premise_of_a_rule_can_be_the_one_that_a_later_round_adds
+    out = rules_load('Rule("r", If(T(x, EX.p1, y), T(y, EX.p2, z), T(z, EX.p3, w)), Then(T(x, EX.r, w)))',
+                     *(1..3).map { |i| %(Rule("late#{i}", If(T(x, EX.q#{i}, y)), Then(T(x, EX.p#{i}, y)))) })
+    assert out.effective, out.record[:why]
+    (1..3).each do |late|
+      lines = (1..3).map { |i| "T(EX.a#{i}, EX.#{i == late ? 'q' : 'p'}#{i}, EX.a#{i + 1})" }
+      closure = reason_with(lines, Rbonto::Engine::DEFAULT_BUDGET, rules: "r", kb: out.kb)
+      assert closure.complete?
+      assert closure.holds?(triple("EX.a1, EX.r, EX.a4")), "premise #{late} comes late"
+    end
+  end
+
+  # One step more is found in each round, from what the round before found.
   def test_a_chain_longer_than_two_steps_is_closed_whole
     n = 7
     closure = reason((1...n).map { |i| "T(EX.a#{i}, EX.p, EX.a#{i + 1})" } + ["T(EX.p, RDF.type, OWL.TransitiveProperty)"])
