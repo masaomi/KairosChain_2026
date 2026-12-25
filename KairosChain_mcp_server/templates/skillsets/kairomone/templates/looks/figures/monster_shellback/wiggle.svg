@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_shellback wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M122 142 C131 147 140 150 148 149.5 C152.5 149.2 155.5 147 157.5 143.5 L165.5 149 C162 156.5 154 161 145 160.5 C135.5 160 126.5 157 119 151 Z" fill="#8db7ab" stroke="#658c80"/>
+  <g transform="translate(161.5 146) rotate(28)">
+    <path d="M-8 3 C-8 -5.5 -5 -11.5 0 -11.5 C5 -11.5 8 -5.5 8 3 C5 7 -5 7 -8 3 Z" fill="#edd3a8" stroke="#98704f"/>
+    <path d="M-4.2 -2 Q-3.6 -6 -1 -7.8" fill="none" stroke="#faedd2" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

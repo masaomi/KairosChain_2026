@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_dragonfly adult</title>
+<g id="insect_dragonfly_adult_smoky_tips" fill="#5d8ba7" opacity="0.42">
+  <path transform="translate(90 99) scale(-1 1) rotate(-48)" d="M65 -8.9 C81.5 -9.8 91.2 -5.8 90.6 1 C89.6 7.2 76 9.6 62 8.3 C66 3 68.5 -3 65 -8.9 Z"/>
+  <path transform="translate(110 99) rotate(-46)" d="M65 -8.9 C81.5 -9.8 91.2 -5.8 90.6 1 C89.6 7.2 76 9.6 62 8.3 C66 3 68.5 -3 65 -8.9 Z"/>
+  <path transform="translate(89 102) scale(-1 1) rotate(-11)" d="M50 -7.6 C60 -7.8 67.2 -4.4 66.6 1 C65.8 6.2 57 8.4 48 8 C51.5 3 53 -3 50 -7.6 Z"/>
+  <path transform="translate(111 102) rotate(-12)" d="M50 -7.6 C60 -7.8 67.2 -4.4 66.6 1 C65.8 6.2 57 8.4 48 8 C51.5 3 53 -3 50 -7.6 Z"/>
+</g>
+<g id="insect_dragonfly_adult_wing_spots" fill="#e6bf80">
+  <path transform="translate(90 99) scale(-1 1) rotate(-48)" d="M67.6 -8.9 C72 -9.2 76 -8.9 79.4 -8 C82 -7 81.2 -2.2 78.4 -2.6 C75 -3.2 71.4 -3.4 68 -3.2 C65 -3.2 64.8 -8.7 67.6 -8.9 Z"/>
+  <path transform="translate(110 99) rotate(-46)" d="M67.6 -8.9 C72 -9.2 76 -8.9 79.4 -8 C82 -7 81.2 -2.2 78.4 -2.6 C75 -3.2 71.4 -3.4 68 -3.2 C65 -3.2 64.8 -8.7 67.6 -8.9 Z"/>
+  <path transform="translate(89 102) scale(-1 1) rotate(-11)" d="M47.6 -7.5 C51 -7.7 54.6 -7.3 57.4 -6.4 C59.8 -5.4 59 -1.2 56.6 -1.6 C53.6 -2.2 50.8 -2.4 48 -2.2 C45.4 -2.2 45.2 -7.3 47.6 -7.5 Z"/>
+  <path transform="translate(111 102) rotate(-12)" d="M47.6 -7.5 C51 -7.7 54.6 -7.3 57.4 -6.4 C59.8 -5.4 59 -1.2 56.6 -1.6 C53.6 -2.2 50.8 -2.4 48 -2.2 C45.4 -2.2 45.2 -7.3 47.6 -7.5 Z"/>
+</g>
+<g id="insect_dragonfly_adult_crown_ruff" fill="#f6ead0" stroke="#5f8c8a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M84.3 63.9 Q86 57.6 82.5 52.3 Q78.8 53.6 77.5 57.5 Q75.6 52.2 70.1 49.9 Q67.2 54.2 67.8 59.5 Q63.4 55.6 57.1 56.2 Q56 61.4 58.7 65 Q54 63.4 49.3 65.8 Q51.2 71.6 58.1 74.2 A21 17.5 -32 0 1 84.3 63.9 Z"/>
+  <path transform="translate(200 0) scale(-1 1)" d="M84.3 63.9 Q86 57.6 82.5 52.3 Q78.8 53.6 77.5 57.5 Q75.6 52.2 70.1 49.9 Q67.2 54.2 67.8 59.5 Q63.4 55.6 57.1 56.2 Q56 61.4 58.7 65 Q54 63.4 49.3 65.8 Q51.2 71.6 58.1 74.2 A21 17.5 -32 0 1 84.3 63.9 Z"/>
+</g>
+</svg>

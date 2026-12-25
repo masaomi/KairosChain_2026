@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_wavy_sailor legend back</title>
+<defs>
+  <linearGradient id="human_wavy_sailor_legend_back_cloth" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f7efdf"/>
+    <stop offset="1" stop-color="#e9dcc5"/>
+  </linearGradient>
+  <linearGradient id="human_wavy_sailor_legend_back_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#9c7a62"/>
+    <stop offset="1" stop-color="#b8957a"/>
+  </linearGradient>
+  <radialGradient id="human_wavy_sailor_legend_back_glow">
+    <stop offset="0" stop-color="#e8bd6a" stop-opacity="0.7"/>
+    <stop offset="1" stop-color="#e8bd6a" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="human_wavy_sailor_legend_back_sailclip">
+    <path d="M128 17 C160 26 189.5 70 189.5 122 C168 128 146 129 128 126 Z"/>
+  </clipPath>
+</defs>
+<g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_wavy_sailor_legend_back_boat">
+    <path d="M70 140 L189 138 C188 149 183 157 176 161 L70 161 Z" fill="#7589a4" stroke="#5f738d"/>
+    <path d="M122.5 10.5 C115 9.5 110 13.5 101 13 C108 16.5 115 18.5 122.5 19 Z" fill="#dd9a8a" stroke="#b0705f" stroke-width="2"/>
+    <rect x="121.5" y="10" width="4.8" height="130" rx="2.4" fill="#b8957a" stroke="#9c7a62" stroke-width="2"/>
+    <path d="M128 129 L187 126.5" fill="none" stroke="#9c7a62" stroke-width="4"/>
+    <path d="M128 17 C160 26 189.5 70 189.5 122 C168 128 146 129 128 126 Z" fill="url(#human_wavy_sailor_legend_back_cloth)"/>
+    <g clip-path="url(#human_wavy_sailor_legend_back_sailclip)" fill="#8ba0b9" opacity="0.6">
+      <path d="M124 36 Q150 43 194 37 L194 47 Q150 53 124 46 Z"/>
+      <path d="M124 98 Q156 105 194 97 L194 107 Q156 115 124 108 Z"/>
+    </g>
+    <path d="M128 17 C160 26 189.5 70 189.5 122 C168 128 146 129 128 126 Z" fill="none" stroke="#b09a7e"/>
+  </g>
+  <g id="human_wavy_sailor_legend_back_lighthouse">
+    <circle cx="27" cy="35" r="19" fill="url(#human_wavy_sailor_legend_back_glow)"/>
+    <path d="M18.5 47 L35.5 47 L42.5 160 L11.5 160 Z" fill="url(#human_wavy_sailor_legend_back_cloth)"/>
+    <path d="M17.6 61 Q27 64.5 36.4 61 L37.6 79 Q27 82.5 16.4 79 Z" fill="#dd9a8a" opacity="0.75"/>
+    <path d="M15.3 98 Q27 101.5 38.7 98 L39.8 116 Q27 119.5 14.2 116 Z" fill="#dd9a8a" opacity="0.75"/>
+    <path d="M18.5 47 L35.5 47 L42.5 160 L11.5 160 Z" fill="none" stroke="#b09a7e"/>
+    <path d="M21 94 L21 88.5 C21 83 28 83 28 88.5 L28 94 Z" fill="#e8bd6a" stroke="#a8803f" stroke-width="1.8"/>
+    <rect x="20" y="28" width="14" height="14" rx="2" fill="#e8bd6a" stroke="#a8803f" stroke-width="2"/>
+    <path d="M25 31.5 L25 37.5" fill="none" stroke="#f7efdf" stroke-width="3"/>
+    <rect x="14.5" y="41.5" width="25" height="5.6" rx="2.8" fill="#8ba0b9" stroke="#5f738d" stroke-width="2"/>
+    <path d="M17 28.5 C18.5 20 22.5 16 27 16 C31.5 16 35.5 20 37 28.5 Z" fill="#dd9a8a" stroke="#b0705f"/>
+    <circle cx="27" cy="13.5" r="2.2" fill="#dd9a8a" stroke="#b0705f" stroke-width="1.8"/>
+  </g>
+  <g id="human_wavy_sailor_legend_back_sea">
+    <path d="M10 158 C16 151 24 151 31 155 C38 150 47 150 54 155 L146 155 C153 150 161 150 168 155 C175 151 184 151 190 158 C189 170 150 179 100 179 C50 179 11 170 10 158 Z" fill="#b9ccdc" stroke="#8ba0b9"/>
+    <path d="M19 163 Q25 160 32 163 M168 163 Q175 160 181 163 M60 176 Q72 173.6 84 176 M124 175.5 Q134 173.2 144 174.5" fill="none" stroke="#f7efdf" stroke-width="2" opacity="0.8"/>
+    <ellipse cx="101" cy="165.5" rx="58" ry="7.6" fill="#e9dcc5"/>
+    <ellipse cx="101" cy="165" rx="47" ry="5" fill="#b09a7e" opacity="0.4"/>
+  </g>
+  <g id="human_wavy_sailor_legend_back_tail" stroke="#74584a" stroke-width="2.8">
+    <path d="M150 72 C168 74 178 90 175 106 C172 120 170 130 174 137 C177 142 183 142 187 138 C186 149 174 155 165 149 C155 141 154 122 159 108 L148 96 Z" fill="url(#human_wavy_sailor_legend_back_hair)"/>
+    <path d="M169 110 C165 122 163 134 170 143" fill="none" stroke="#ebe4dd" stroke-width="3.2" opacity="0.85"/>
+    <path d="M163 117 C160 126 160 135 164 142" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+</g>
+</svg>

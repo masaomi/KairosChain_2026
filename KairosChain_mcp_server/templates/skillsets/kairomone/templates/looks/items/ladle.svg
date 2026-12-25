@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>ladle</title>
+<defs>
+  <linearGradient id="items_6_ladle_bowl" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#8d8074"/>
+    <stop offset="1" stop-color="#bfb4a5"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(36 100 100)" stroke="#8a6044">
+    <path d="M97.1 87 C95.5 83.5 92.2 80.5 92.2 73.6 C92.2 67.6 95.6 63.6 100 63.6 C104.4 63.6 107.8 67.6 107.8 73.6 C107.8 80.5 104.5 83.5 102.9 87 L103.4 116.6 C103.4 121.4 96.6 121.4 96.6 116.6 Z" fill="#d8b184"/>
+    <ellipse cx="100" cy="73.6" rx="4" ry="5.6" fill="#bc8f63" stroke="none"/>
+  </g>
+  <g stroke="#76665b">
+    <g transform="rotate(-36 100 100)">
+      <path d="M94.6 84 C95.8 88 96.3 91 96.3 95 L96.1 111 C94.4 114 94.8 122 100 122 C105.2 122 105.6 114 103.9 111 L103.7 95 C103.7 91 104.2 88 105.4 84 Z" fill="#cdc3b5"/>
+      <circle cx="100" cy="116.2" r="1.9" fill="#76665b" stroke="none"/>
+    </g>
+    <g transform="rotate(-12 87 75.6)">
+      <path d="M74 75.6 C74 87 79.5 94 87 94 C94.5 94 100 87 100 75.6 Z" fill="#cdc3b5"/>
+      <path d="M79.2 85.8 Q80.6 88.8 83.4 90.2" fill="none" stroke="#f5e9d9" stroke-width="2.2"/>
+      <ellipse cx="87" cy="75.6" rx="13" ry="7.6" fill="#f5e9d9"/>
+      <ellipse cx="87" cy="75.9" rx="10.1" ry="4.8" fill="url(#items_6_ladle_bowl)" stroke="none"/>
+      <path d="M77.3 74.6 A10.1 4.8 0 1 0 96.7 74.6 Q87 71.9 77.3 74.6 Z" fill="#d4804f" stroke="none"/>
+      <g fill="#f0b982" stroke="none">
+        <ellipse cx="83.6" cy="76.4" rx="2.4" ry="1.6"/>
+        <ellipse cx="90.8" cy="77.4" rx="1.9" ry="1.3"/>
+      </g>
+    </g>
+  </g>
+</g>
+</svg>

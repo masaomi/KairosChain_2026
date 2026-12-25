@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_amber body</title>
+<defs>
+  <linearGradient id="stone_amber_body_fill" gradientUnits="userSpaceOnUse" x1="79" y1="31" x2="131" y2="152">
+    <stop offset="0" stop-color="#f4c97f"/>
+    <stop offset="0.55" stop-color="#ecb873"/>
+    <stop offset="1" stop-color="#d08f52"/>
+  </linearGradient>
+  <radialGradient id="stone_amber_body_glow">
+    <stop offset="0" stop-color="#fde6ae" stop-opacity="0.9"/>
+    <stop offset="0.55" stop-color="#fde6ae" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#fde6ae" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g stroke="#ab7642" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 98 C50 98 39 105 37.5 116 C37 121 37.5 127 42 130 C48 133 54 130 60 126 Z" fill="#dfa664"/>
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#c98d52"/>
+  <ellipse cx="120" cy="157" rx="12" ry="8" fill="#c98d52"/>
+  <path d="M100 158 C71 158 48 147 48 119 C48 93 67 80 82 66 C92 56.5 95 41 108.5 32.2 C113 29.4 118 32.4 115.8 37 C113.4 41.6 106 43 107.4 51.5 C110 67 152 84 152 119 C152 147 129 158 100 158 Z" fill="url(#stone_amber_body_fill)"/>
+</g>
+<ellipse cx="100" cy="103" rx="43" ry="37" fill="url(#stone_amber_body_glow)"/>
+<path d="M95 103.5 C105.8 109.5 111.8 95 115 82 C102.2 86.2 88.2 93.2 95 103.5 Z" fill="#d08f52" opacity="0.25"/>
+<g stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+  <path d="M92 99.5 C102.8 105.5 108.8 91 112 78 C99.2 82.2 85.2 89.2 92 99.5 Z" fill="#a3ad72"/>
+  <path d="M92 99.5 Q98 91 112 78 C99.2 82.2 85.2 89.2 92 99.5 Z" fill="#c2c98d"/>
+  <path d="M92 99.5 C102.8 105.5 108.8 91 112 78 C99.2 82.2 85.2 89.2 92 99.5 Z" fill="none" stroke="#7d8653" stroke-width="2"/>
+  <path d="M106.5 84 Q98 91 92 99.5 Q89.6 102.6 85.8 105.2" fill="none" stroke="#7d8653" stroke-width="2"/>
+</g>
+<g fill="#fff3d4" opacity="0.8">
+  <circle cx="125.5" cy="92" r="2.3"/>
+  <circle cx="120.5" cy="99.5" r="1.5"/>
+  <circle cx="87" cy="77" r="1.5"/>
+</g>
+<g fill="none" stroke="#fff3d4" stroke-linecap="round">
+  <path d="M63.5 95 Q67 86 75.6 79" stroke-width="4.2"/>
+  <path d="M100.2 46 Q102.4 41.4 106.4 38" stroke-width="2.4" opacity="0.85"/>
+  <path d="M140.8 135 Q137.5 142 130 146" stroke-width="2.6" opacity="0.5"/>
+</g>
+<g fill="#f0a9a0" opacity="0.7">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

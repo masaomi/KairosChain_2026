@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_moonhalo wiggle</title>
+<defs>
+  <linearGradient id="angel_moonhalo_wiggle_wing" x1="20%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#e3eff5"/>
+    <stop offset="1" stop-color="#bfd6e4"/>
+  </linearGradient>
+</defs>
+<g stroke="#86a3b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_moonhalo_wiggle_left">
+    <path d="M66 100 C53 92 41 81 28 79 C22 79 21 85 23 91 C25 97 29 101 34 102 C29 103 28 108 31 112 C34 116 39 117 43 116 C40 118 41 123 45 125 C51 129 60 128 67 124 Z" fill="url(#angel_moonhalo_wiggle_wing)"/>
+    <path d="M57 104 C48 102 39 96 32 88 M57 114 C50 113 44 111 39 108" fill="none" stroke-width="2.4" opacity="0.55"/>
+  </g>
+  <g id="angel_moonhalo_wiggle_right" transform="translate(200 0) scale(-1 1)">
+    <path d="M66 100 C53 92 41 81 28 79 C22 79 21 85 23 91 C25 97 29 101 34 102 C29 103 28 108 31 112 C34 116 39 117 43 116 C40 118 41 123 45 125 C51 129 60 128 67 124 Z" fill="url(#angel_moonhalo_wiggle_wing)"/>
+    <path d="M57 104 C48 102 39 96 32 88 M57 114 C50 113 44 111 39 108" fill="none" stroke-width="2.4" opacity="0.55"/>
+  </g>
+</g>
+</svg>

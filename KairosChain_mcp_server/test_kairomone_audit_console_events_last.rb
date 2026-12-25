@@ -53,6 +53,15 @@ class KairomoneAuditConsoleEventsLastTest < Minitest::Test
       list
     end
 
+    # The read of a page that asks for the reply being written as well (2026-12-24), stepped into in the same way.
+    def events_and_draft(seq)
+      read = @session.events_and_draft(seq)
+      step = @after_next_read
+      @after_next_read = nil
+      step&.call
+      read
+    end
+
     def method_missing(name, ...) = @session.public_send(name, ...)
     def respond_to_missing?(name, include_private = false) = @session.respond_to?(name, include_private)
   end
@@ -79,7 +88,7 @@ class KairomoneAuditConsoleEventsLastTest < Minitest::Test
   def http(req) = Net::HTTP.start('127.0.0.1', @server.port) { |h| h.request(req) }
 
   def poll(after)
-    req = Net::HTTP::Get.new("/events?after=#{after}")
+    req = Net::HTTP::Get.new("/events?after=#{after}#{@query}")
     req['X-Kairomone-Session'] = @page_session
     res = http(req)
     assert_equal '200', res.code, res.body
@@ -107,6 +116,12 @@ class KairomoneAuditConsoleEventsLastTest < Minitest::Test
     more, answers = follow(caught_up, 2)
     assert_includes more.map { |e| e['text'] }, 'EMITTED-BETWEEN-POLLS', answers.join('; ')
     assert_equal (1..@session.last_seq).to_a, (received + more).map { |e| e['seq'] }
+  end
+
+  # The same with the draft asked for, as the shipped page asks since 2026-12-24.
+  def test_an_event_emitted_while_an_empty_poll_that_asks_for_the_draft_is_answered_is_received_by_the_next
+    @query = '&draft=0'
+    test_defect_an_event_emitted_while_an_empty_poll_is_answered_is_never_received
   end
 
   def test_defect_an_event_emitted_while_an_empty_poll_is_answered_is_never_received

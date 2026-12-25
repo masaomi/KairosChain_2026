@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_obsidian adult</title>
+<defs>
+  <linearGradient id="stone_obsidian_adult_flake_right" x1="92%" y1="4%" x2="28%" y2="96%">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.28" stop-color="#dcaa84"/>
+    <stop offset="0.62" stop-color="#7c7691"/>
+    <stop offset="1" stop-color="#645f78"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_adult_flake_left" x1="8%" y1="4%" x2="72%" y2="96%">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.28" stop-color="#dcaa84"/>
+    <stop offset="0.62" stop-color="#7c7691"/>
+    <stop offset="1" stop-color="#645f78"/>
+  </linearGradient>
+</defs>
+<g stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="stone_obsidian_adult_crest" d="M87.3 59.1 L85.2 45.4 Q84.6 41.6 87 38.8 L98.4 27 Q101.8 24 102.8 28.4 Q105 39.6 102.2 49.3 Q96.2 54.4 87.3 59.1 Z" fill="url(#stone_obsidian_adult_flake_right)"/>
+  <path id="stone_obsidian_adult_shoulder_right" d="M142.4 80.5 L146.4 74 Q148 71.6 151 71.2 L162.4 70 Q166.4 69.8 164.9 73.4 Q159.4 86.8 147.6 93.8 Z" fill="url(#stone_obsidian_adult_flake_right)"/>
+  <path id="stone_obsidian_adult_shoulder_left" d="M58.2 84.6 L54 78 Q52.4 75.6 49.4 75.2 L37.4 74 Q33.4 73.8 34.9 77.4 Q40.4 90.6 52 97.2 Z" fill="url(#stone_obsidian_adult_flake_left)"/>
+</g>
+<g fill="#4f4a61" opacity="0.3">
+  <path d="M101 26 Q102.4 26.6 102.8 28.4 Q105 39.6 102.2 49.3 Q99.6 51.6 96.4 53.7 Q94.4 38.6 101 26 Z"/>
+  <path d="M164.6 70.2 Q166 70.9 164.9 73.4 Q159.4 86.8 147.6 93.8 L145.1 87.5 Q153.4 76.6 164.6 70.2 Z"/>
+  <path d="M35.2 74.4 Q33.9 75 34.9 77.4 Q40.4 90.6 52 97.2 L55.3 90.5 Q46.6 80 35.2 74.4 Z"/>
+</g>
+<g fill="none" stroke-linecap="round">
+  <path d="M99.4 31.4 Q95.4 40.6 96.4 50.4" stroke="#f4f1f8" stroke-width="1.6" opacity="0.55"/>
+  <path d="M88.8 48.6 L88.3 45 Q88 42.4 89.8 40.6" stroke="#f4f1f8" stroke-width="2.2" opacity="0.75"/>
+  <path d="M104.6 67 Q110 82.6 128.4 85.8" stroke="#d2a3b4" stroke-width="2.6" opacity="0.9"/>
+</g>
+</svg>

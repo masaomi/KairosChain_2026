@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_otter young</title>
+<defs>
+  <linearGradient id="animal_otter_young_fur" x1="33.1%" y1="58.1%" x2="252.2%" y2="442.6%">
+    <stop offset="0" stop-color="#d3b398"/>
+    <stop offset="1" stop-color="#a98670"/>
+  </linearGradient>
+</defs>
+<g id="animal_otter_young_cowlick" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M80.6 53.2 C79 50 76.6 47.6 73 46.2 C78 41.2 85.4 40.4 91 43.4 C91.4 40 90 36.8 86.8 34.2 C97.4 33.4 108.4 39.6 109.6 50.7 L109 56 Q95 59 82 57.6 Z" fill="url(#animal_otter_young_fur)"/>
+  <path d="M94.6 38.8 Q99.4 39.6 102.4 43.4" fill="none" stroke="#edd9c4" stroke-width="2.6"/>
+  <path d="M91 43.4 C91.2 45.6 90.6 47.6 89.4 49.4" fill="none" stroke="#a98670" stroke-width="2.2"/>
+  <path d="M80.6 53.2 C79 50 76.6 47.6 73 46.2 C78 41.2 85.4 40.4 91 43.4 C91.4 40 90 36.8 86.8 34.2 C97.4 33.4 108.4 39.6 109.6 50.7" fill="none" stroke="#836656" stroke-width="2.8"/>
+</g>
+</svg>

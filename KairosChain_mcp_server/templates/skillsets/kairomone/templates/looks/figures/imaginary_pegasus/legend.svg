@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_pegasus legend</title>
+<defs>
+  <linearGradient id="imaginary_pegasus_legend_crest_fill" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#fbe6d2"/>
+    <stop offset="1" stop-color="#f3cfb4"/>
+  </linearGradient>
+  <linearGradient id="imaginary_pegasus_legend_lock_fill" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#f3cfb4"/>
+    <stop offset="1" stop-color="#fbe6d2"/>
+  </linearGradient>
+</defs>
+<g stroke="#b57c6d" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_pegasus_legend_crest">
+    <path d="M97 34 C94 21 105 11 125 12 C120 15 119 18 121 21 C127 26 129 35 124 45.2 C122.5 41.6 120.4 38.4 118 36 C117 33 118 31 122 29 C114 25 103 26 97 34 Z" fill="url(#imaginary_pegasus_legend_crest_fill)" stroke-width="2.8"/>
+    <path d="M105 22 Q110 18 115 19" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <g id="imaginary_pegasus_legend_long_lock">
+    <path d="M162.4 99.6 C171 110 172 126 163 138 C161 133 159 130 156 129 C155 137 151 142 144 143.5 C147 136 146 128 143 121 C150 118 153 113 153 106 C156 107 158 109 160 113 C162 108.6 162.7 104 162.4 99.6 Z" fill="url(#imaginary_pegasus_legend_lock_fill)" stroke-width="2.8"/>
+    <path d="M160 113 Q163 120 162 128 M152 117 Q153 124 151 131" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary kirin young</title>
+<defs>
+  <linearGradient id="imaginary_kirin_young_maneFill" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#f2cdb4"/>
+    <stop offset="1" stop-color="#dc9f88"/>
+  </linearGradient>
+  <linearGradient id="imaginary_kirin_young_hornFill" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f3e4c0"/>
+    <stop offset="1" stop-color="#dcc08c"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_kirin_young_scales" fill="#86b09c" fill-opacity="0.4" stroke="#86b09c" stroke-width="2">
+    <path d="M82 87 q0 7 4.5 7 q4.5 0 4.5 -7"/>
+    <path d="M109 87 q0 7 4.5 7 q4.5 0 4.5 -7"/>
+  </g>
+  <g id="imaginary_kirin_young_mane">
+    <path d="M104 57 C122 43 143 47 151 61 Q157 65 165 62 C164 71 160 75 156 77 C160 86 160 94 158 99 Q162 103 169 102 C164 111 153 112 146 104 C141 98 140 88 134 83 C124 79 114 78 103 70 Z" fill="url(#imaginary_kirin_young_maneFill)" stroke="#b1776a"/>
+    <path d="M119 61 C129 56 139 60 145 69 M117 70 Q126 71 133 75 M150 101 Q152 105 156 106" fill="none" stroke="#b1776a" stroke-width="2.2" opacity="0.55"/>
+  </g>
+  <g id="imaginary_kirin_young_ear">
+    <path d="M140 90 C144 80 160 73 173 78 C171 92 156 101 144 97 Q139 95 140 90 Z" fill="#a9cbb8" stroke="#6d9585"/>
+    <path d="M148 90 C152 84 160 80 167 82 C164 90 156 94 149 93 Z" fill="#f0a9a0" opacity="0.55"/>
+  </g>
+  <g id="imaginary_kirin_young_horn">
+    <path d="M93.5 68.8 C95 64 95 61 94 57.8 C85.5 55.5 77.8 48 77.5 36 C81 43.5 87.5 48.5 95.3 50 C95 42 96.8 34.5 101.5 28 C101.5 33 101.7 37 102.7 41.5 C107.5 41.2 113.5 39.5 117 35.5 C117 42 111 46.8 103.8 48.2 C103.5 56 105 63 106.5 68.8 Q100 72.5 93.5 68.8 Z" fill="url(#imaginary_kirin_young_hornFill)" stroke="#a98d61"/>
+    <path d="M98 64 Q100 65.5 102.5 64 M98 58.5 Q100 60 102 58.5" fill="none" stroke="#a98d61" stroke-width="2" opacity="0.55"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_laurel legend_back</title>
+<defs>
+  <linearGradient id="angel_laurel_legend_back_feather" x1="50%" y1="100%" x2="50%" y2="0%">
+    <stop offset="0.4" stop-color="#b9c8d0"/>
+    <stop offset="0.95" stop-color="#d9e2e5"/>
+  </linearGradient>
+</defs>
+<g fill="url(#angel_laurel_legend_back_feather)" stroke="#97a3a8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_laurel_legend_back_left">
+    <g transform="translate(72 124) rotate(-136)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(72 124) rotate(-118)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(72 124) rotate(-100)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-60)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-46)"><path d="M0 0C-6 -22 -12 -41 -11 -60C-10 -71 -4 -75 1 -75C8 -75 12 -69 11 -58C10 -37 6 -19 0 0Z"/><path d="M-7 -60C-6 -68 -3 -71 1 -71C5 -71 8 -67 7 -57" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-33)"><path d="M0 0C-6 -27 -12 -50 -11 -73C-10 -86 -4 -91 1 -91C8 -91 12 -84 11 -70C10 -45 6 -23 0 0Z"/><path d="M-7 -73C-6 -83 -3 -87 1 -87C5 -87 8 -82 7 -69" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-20)"><path d="M0 0C-6 -29 -12 -53 -11 -78C-10 -92 -4 -97 1 -97C8 -97 12 -89 11 -75C10 -48 6 -24 0 0Z"/><path d="M-7 -78C-6 -88 -3 -93 1 -93C5 -93 8 -87 7 -74" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-7.5)"><path d="M0 0C-6 -27 -12 -50 -11 -73C-10 -86 -4 -91 1 -91C8 -91 12 -84 11 -70C10 -45 6 -23 0 0Z"/><path d="M-7 -73C-6 -83 -3 -87 1 -87C5 -87 8 -82 7 -69" fill="none" stroke="#fbf9f4"/></g>
+  </g>
+  <g id="angel_laurel_legend_back_right" transform="translate(200 0) scale(-1 1)">
+    <g transform="translate(72 124) rotate(-136)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(72 124) rotate(-118)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(72 124) rotate(-100)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-60)"><path d="M0 0C-6 -19 -12 -34 -11 -50C-10 -59 -4 -62 1 -62C8 -62 12 -57 11 -48C10 -31 6 -15 0 0Z"/><path d="M-7 -50C-6 -56 -3 -58 1 -58C5 -58 8 -55 7 -47" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-46)"><path d="M0 0C-6 -22 -12 -41 -11 -60C-10 -71 -4 -75 1 -75C8 -75 12 -69 11 -58C10 -37 6 -19 0 0Z"/><path d="M-7 -60C-6 -68 -3 -71 1 -71C5 -71 8 -67 7 -57" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-33)"><path d="M0 0C-6 -27 -12 -50 -11 -73C-10 -86 -4 -91 1 -91C8 -91 12 -84 11 -70C10 -45 6 -23 0 0Z"/><path d="M-7 -73C-6 -83 -3 -87 1 -87C5 -87 8 -82 7 -69" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-20)"><path d="M0 0C-6 -29 -12 -53 -11 -78C-10 -92 -4 -97 1 -97C8 -97 12 -89 11 -75C10 -48 6 -24 0 0Z"/><path d="M-7 -78C-6 -88 -3 -93 1 -93C5 -93 8 -87 7 -74" fill="none" stroke="#fbf9f4"/></g>
+    <g transform="translate(66 104) rotate(-7.5)"><path d="M0 0C-6 -27 -12 -50 -11 -73C-10 -86 -4 -91 1 -91C8 -91 12 -84 11 -70C10 -45 6 -23 0 0Z"/><path d="M-7 -73C-6 -83 -3 -87 1 -87C5 -87 8 -82 7 -69" fill="none" stroke="#fbf9f4"/></g>
+  </g>
+</g>
+<g id="angel_laurel_legend_back_rings" transform="rotate(-6 100 34)" fill="none">
+  <ellipse cx="100" cy="34" rx="39" ry="22" stroke="#b1905a" stroke-width="4.6"/>
+  <ellipse cx="100" cy="34" rx="39" ry="22" stroke="#ecd193" stroke-width="1.6"/>
+  <ellipse cx="100" cy="34" rx="30" ry="15" stroke="#b1905a" stroke-width="6"/>
+  <ellipse cx="100" cy="34" rx="30" ry="15" stroke="#ecd193" stroke-width="2.2"/>
+</g>
+</svg>

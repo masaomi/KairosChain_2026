@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_thundercloud adult</title>
+<defs>
+  <linearGradient id="imaginary_thundercloud_adult_bolt" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#f8e2a4"/>
+    <stop offset="1" stop-color="#e6bd6e"/>
+  </linearGradient>
+  <linearGradient id="imaginary_thundercloud_adult_puff" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e6ecf6"/>
+    <stop offset="1" stop-color="#b1bcd5"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+  <path id="imaginary_thundercloud_adult_spark" d="M104 13 L91.5 30 L98 30 L94 47 L102 47 L110 25 L103.4 25 Z" fill="url(#imaginary_thundercloud_adult_bolt)" stroke="#b48f56"/>
+  <g fill="url(#imaginary_thundercloud_adult_puff)" stroke="#69748f">
+    <path id="imaginary_thundercloud_adult_crest_front" d="M88 51 A5 5 0 0 1 92 43 A6 6 0 0 1 102 43 A5 5 0 0 1 106 51 A6 6 0 0 1 97 54 A6 6 0 0 1 88 51 Z"/>
+    <path id="imaginary_thundercloud_adult_mane_left" d="M36 98 A6 6 0 0 1 35 88 A7.5 7.5 0 0 1 46 82 A7 7 0 0 1 54 90 A7 7 0 0 1 49 100 A8 8 0 0 1 36 98 Z"/>
+    <path id="imaginary_thundercloud_adult_mane_right" d="M148 94 A6 6 0 0 0 149 84 A7.5 7.5 0 0 0 138 78 A7 7 0 0 0 130 86 A7 7 0 0 0 135 96 A8 8 0 0 0 148 94 Z"/>
+  </g>
+  <g fill="none" stroke="#7d88a8" stroke-width="2.4">
+    <path d="M41 93 Q42 88.5 46.5 89.5"/>
+    <path d="M143 89 Q142 84.5 137.5 85.5"/>
+  </g>
+</g>
+</svg>

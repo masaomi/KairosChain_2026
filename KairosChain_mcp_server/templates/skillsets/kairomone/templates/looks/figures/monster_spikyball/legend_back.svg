@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_spikyball legend_back</title>
+<defs>
+  <linearGradient id="monster_spikyball_legend_back_fill" gradientUnits="userSpaceOnUse" x1="100" y1="60" x2="100" y2="24">
+    <stop offset="0" stop-color="#68998c"/>
+    <stop offset="1" stop-color="#7db3a4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-92 100 105) translate(0 6)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(92 100 105) translate(0 6)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(-67 100 105)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(67 100 105)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(-41 100 105)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(41 100 105)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(-15 100 105) translate(0 4)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+  <g transform="rotate(15 100 105) translate(0 4)">
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66 Z" fill="url(#monster_spikyball_legend_back_fill)"/>
+    <path d="M90.5 24 C93 16.3 96.2 11 100 11 C103.8 11 107 16.3 109.5 24 Q100 28.6 90.5 24 Z" fill="#f4d0a6"/>
+    <path d="M88.9 29.6 Q100 34.8 111.1 29.6 L112.1 33.6 Q100 38.9 87.9 33.6 Z" fill="#e5b26d"/>
+    <path d="M83 66 C85 44 90.5 11 100 11 C109.5 11 115 44 117 66" fill="none" stroke="#5b8a7f"/>
+  </g>
+</g>
+</svg>

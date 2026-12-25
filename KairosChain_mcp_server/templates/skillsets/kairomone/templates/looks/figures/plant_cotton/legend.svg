@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_cotton legend</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_cotton_legend_mane">
+    <path d="M38 94 A8 8 0 0 1 36 79 A9 9 0 0 1 52 74 A8.6 8.6 0 0 1 60 88 Q50 99 38 94 Z" fill="#fbf5e8" stroke="#b39f88"/>
+    <path d="M42 89 Q46 85 50 89" fill="none" stroke="#d3c3ac" stroke-width="2.4"/>
+    <path d="M162 94 A8 8 0 0 0 164 79 A9 9 0 0 0 148 74 A8.6 8.6 0 0 0 140 88 Q150 99 162 94 Z" fill="#fbf5e8" stroke="#b39f88"/>
+    <path d="M147 86 Q152 81 157 86" fill="none" stroke="#d3c3ac" stroke-width="2.4"/>
+  </g>
+  <g id="plant_cotton_legend_bloom" transform="translate(54 72) rotate(-14)">
+    <g fill="#eec3b4" stroke="#c79d76" stroke-width="2.4">
+      <path d="M0 0 C-8 -3 -8 -12 0 -12.5 C8 -12 8 -3 0 0 Z"/>
+      <path d="M0 0 C-8 -3 -8 -12 0 -12.5 C8 -12 8 -3 0 0 Z" transform="rotate(72)"/>
+      <path d="M0 0 C-8 -3 -8 -12 0 -12.5 C8 -12 8 -3 0 0 Z" transform="rotate(144)"/>
+      <path d="M0 0 C-8 -3 -8 -12 0 -12.5 C8 -12 8 -3 0 0 Z" transform="rotate(216)"/>
+      <path d="M0 0 C-8 -3 -8 -12 0 -12.5 C8 -12 8 -3 0 0 Z" transform="rotate(288)"/>
+    </g>
+    <circle cx="0" cy="0" r="3.4" fill="#f9ecc8" stroke="#cda65c" stroke-width="2"/>
+  </g>
+</g>
+</svg>

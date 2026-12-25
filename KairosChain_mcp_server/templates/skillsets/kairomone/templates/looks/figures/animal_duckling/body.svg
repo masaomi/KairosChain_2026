@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling body</title>
+<defs>
+  <linearGradient id="animal_duckling_body_down" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f9e4a2"/>
+    <stop offset="1" stop-color="#e7bd68"/>
+  </linearGradient>
+  <radialGradient id="animal_duckling_body_face">
+    <stop offset="0" stop-color="#fcefc6"/>
+    <stop offset="0.6" stop-color="#fcefc6" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#fcefc6" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="animal_duckling_body_bill" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f4bf87"/>
+    <stop offset="1" stop-color="#e79f62"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#e79f62" stroke="#b87346">
+    <path d="M69 153 C66 157 61 159.5 61 162.8 C61 165.6 65 166.2 68 164.6 C70.5 167.4 76 167.4 78.5 164.8 C81 167.4 86.5 167.4 88.5 164.6 C92 166 95 165 94.5 162 C94 159 90.5 157 89 153 Z"/>
+    <path d="M131 153 C134 157 139 159.5 139 162.8 C139 165.6 135 166.2 132 164.6 C129.5 167.4 124 167.4 121.5 164.8 C119 167.4 113.5 167.4 111.5 164.6 C108 166 105 165 105.5 162 C106 159 109.5 157 111 153 Z"/>
+  </g>
+  <g fill="#edcb80" stroke="#b1874b">
+    <path d="M58 110 C46 111 34 118 30 128 C28.5 135 32 140 40 141 L58 141 Z"/>
+    <path d="M144 115 C151 112 160 105.5 166.5 101 C170 99 172.5 101.5 171 105 C174 106.5 173.5 110.5 170 112.5 C171.5 116 169 119.5 165 120.5 C164.5 125 159.5 129 153.5 131.5 C150 133 147 133.5 144 133.5 Z"/>
+  </g>
+  <path d="M157 113 Q162 111.5 165.5 108.5 M156 121 Q160 120.2 163 117.5" fill="none" stroke="#cda25c" stroke-width="2.4"/>
+  <path d="M52 124 C52.5 117 50 110 50.5 102 C52 80 67 65 87 61 C82 58 78 54 77.5 49.5 C77.4 47.3 79.3 46.6 81 47.5 C86 49.5 90 52 92.5 55 C91 49 93 43 98.5 39.5 C100.6 38.3 102.5 39.8 102 42 C101.2 46.5 102.5 50.5 105 54.5 C107.5 51 111 48.6 115.5 48 C117.6 47.8 118.8 49.6 117.8 51.5 C116.3 55 114.8 58 113 61 C133 65 148 80 149.5 102 C150 110 147.5 117 148 124 C152 130 154 137 151 143 C146 153.5 125 157 100 157 C75 157 54 153.5 49 143 C46 137 48 130 52 124 Z" fill="url(#animal_duckling_body_down)" stroke="#b1874b"/>
+  <path d="M62 92 Q66 78 78 71" fill="none" stroke="#fff5d4" stroke-width="4"/>
+  <path d="M142 139 Q141.5 145.5 135.5 148" fill="none" stroke="#cda25c" stroke-width="2.6"/>
+</g>
+<ellipse cx="100" cy="123" rx="45" ry="27" fill="url(#animal_duckling_body_face)"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="127" rx="7" ry="4"/><ellipse cx="133" cy="127" rx="7" ry="4"/>
+</g>
+<path d="M91 119.5 Q100 115.5 109 119.5 C113 121.5 118 124 118 128.5 C118 134 109 136.5 100 136.5 C91 136.5 82 134 82 128.5 C82 124 87 121.5 91 119.5 Z" fill="url(#animal_duckling_body_bill)" stroke="#b87346" stroke-width="2.6" stroke-linejoin="round"/>
+<g fill="#b87346">
+  <ellipse cx="96.4" cy="122.2" rx="1.1" ry="1.4"/><ellipse cx="103.6" cy="122.2" rx="1.1" ry="1.4"/>
+</g>
+</svg>

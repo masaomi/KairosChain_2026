@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_succulent legend back</title>
+<defs>
+  <linearGradient id="plant_succulent_legend_back_rear" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#85b19f"/>
+    <stop offset="0.8" stop-color="#85b19f"/>
+    <stop offset="1" stop-color="#e0a19f"/>
+  </linearGradient>
+  <linearGradient id="plant_succulent_legend_back_leaf" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#85b19f"/>
+    <stop offset="0.52" stop-color="#85b19f"/>
+    <stop offset="0.76" stop-color="#b7d8c6"/>
+    <stop offset="0.9" stop-color="#e0a19f"/>
+    <stop offset="1" stop-color="#f2c979"/>
+  </linearGradient>
+</defs>
+<g id="plant_succulent_legend_back_rear_ring" transform="translate(100 80)" fill="url(#plant_succulent_legend_back_rear)" stroke="#6f8f82" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="rotate(-16)" d="M0 0 C-14 -10 -23 -34 -18 -49 Q-13 -61 0 -70 Q13 -61 18 -49 C23 -34 14 -10 0 0 Z"/>
+  <path transform="rotate(16)" d="M0 0 C-14 -10 -23 -34 -18 -49 Q-13 -61 0 -70 Q13 -61 18 -49 C23 -34 14 -10 0 0 Z"/>
+  <path transform="rotate(-47)" d="M0 0 C-14 -12 -25 -43 -20 -61 Q-15 -76 0 -88 Q15 -76 20 -61 C25 -43 14 -12 0 0 Z"/>
+  <path transform="rotate(47)" d="M0 0 C-14 -12 -25 -43 -20 -61 Q-15 -76 0 -88 Q15 -76 20 -61 C25 -43 14 -12 0 0 Z"/>
+  <path transform="rotate(-78)" d="M0 0 C-14 -12 -25 -43 -20 -61 Q-15 -76 0 -88 Q15 -76 20 -61 C25 -43 14 -12 0 0 Z"/>
+  <path transform="rotate(78)" d="M0 0 C-14 -12 -25 -43 -20 -61 Q-15 -76 0 -88 Q15 -76 20 -61 C25 -43 14 -12 0 0 Z"/>
+  <path transform="rotate(-104)" d="M0 0 C-14 -11 -24 -40 -19 -56 Q-14 -70 0 -80 Q14 -70 19 -56 C24 -40 14 -11 0 0 Z"/>
+  <path transform="rotate(104)" d="M0 0 C-14 -11 -24 -40 -19 -56 Q-14 -70 0 -80 Q14 -70 19 -56 C24 -40 14 -11 0 0 Z"/>
+</g>
+<g id="plant_succulent_legend_back_great_ring" transform="translate(100 80)" fill="url(#plant_succulent_legend_back_leaf)" stroke="#6f8f82" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 C-14 -10 -23 -34 -18 -49 Q-13 -61 0 -70 Q13 -61 18 -49 C23 -34 14 -10 0 0 Z"/>
+  <path transform="rotate(-32)" d="M0 0 C-14 -11 -24 -40 -19 -56 Q-14 -70 0 -80 Q14 -70 19 -56 C24 -40 14 -11 0 0 Z"/>
+  <path transform="rotate(32)" d="M0 0 C-14 -11 -24 -40 -19 -56 Q-14 -70 0 -80 Q14 -70 19 -56 C24 -40 14 -11 0 0 Z"/>
+  <path transform="rotate(-62)" d="M0 0 C-14 -12 -25 -46 -20 -66 Q-15 -82 0 -94 Q15 -82 20 -66 C25 -46 14 -12 0 0 Z"/>
+  <path transform="rotate(62)" d="M0 0 C-14 -12 -25 -46 -20 -66 Q-15 -82 0 -94 Q15 -82 20 -66 C25 -46 14 -12 0 0 Z"/>
+  <path transform="rotate(-92)" d="M0 0 C-14 -12 -25 -43 -20 -61 Q-15 -76 0 -88 Q15 -76 20 -61 C25 -43 14 -12 0 0 Z"/>
+  <path transform="rotate(92)" d="M0 0 C-14 -12 -25 -43 -20 -61 Q-15 -76 0 -88 Q15 -76 20 -61 C25 -43 14 -12 0 0 Z"/>
+</g>
+<g transform="translate(100 80)" fill="none" stroke="#f1f7e4" stroke-width="3" stroke-linecap="round" opacity="0.75">
+  <path transform="rotate(-62)" d="M14 -62 Q13 -71 8.5 -78"/>
+  <path transform="rotate(62)" d="M-14 -62 Q-13 -71 -8.5 -78"/>
+  <path transform="rotate(-92)" d="M14 -58 Q13 -66 8.5 -73"/>
+  <path transform="rotate(92)" d="M-14 -58 Q-13 -66 -8.5 -73"/>
+</g>
+</svg>

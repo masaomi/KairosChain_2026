@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_coily_stripes wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M157 125 Q154.5 118 157.5 114.5 Q160.5 113 161.8 117 Q163 110.5 168 111 C174 112.5 174.5 121 171 126 Q168 131 163 132 Z" fill="#875741" stroke="#5f3d31"/>
+  <ellipse cx="166.5" cy="119.5" rx="3.6" ry="4.6" transform="rotate(20 166.5 119.5)" fill="#c08c6e" opacity="0.7"/>
+  <path d="M134 132 Q147 129 155.5 121.5 Q161 126.5 164 134 Q155 144 138 148 Z" fill="#f3dfae"/>
+  <path d="M151.9 124.5 Q157 131 157.9 139.3" fill="none" stroke="#6fa59c" stroke-width="4.2" stroke-linecap="butt"/>
+  <path d="M134 132 Q147 129 155.5 121.5 Q161 126.5 164 134 Q155 144 138 148 Z" fill="none" stroke="#4f7d76"/>
+</g>
+</svg>

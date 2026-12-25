@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_pigtails legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_pigtails_legend_silver_locks" fill="#ece6e1" stroke="#9f5d49" stroke-width="1.6">
+    <path d="M102.5 66 C100.5 76.5 96 82.5 90 86.5 C90 83 90.8 80 92 77 C95 74.5 96.5 72 97.5 66 Z"/>
+    <path d="M108 70 C115 77 126 82 138 83 C129 78 121 73.5 115 68.5 Z"/>
+    <ellipse cx="100" cy="60.5" rx="6.8" ry="5.2" stroke-width="2.6"/>
+  </g>
+  <path d="M98 58.3 H101.5" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <g id="human_pigtails_legend_embroidery">
+    <path d="M94 156.5 C90 156 87 153 86 149" fill="none" stroke="#67836f" stroke-width="1.8"/>
+    <path d="M90 155 C90 151.5 93 150 96 150.5 C96 153.5 93.5 155.5 90 155 Z" fill="#d6e3d4" stroke="#67836f" stroke-width="1.4"/>
+    <g fill="#f6ecd8" stroke="#b59d7f" stroke-width="1.4">
+      <circle cx="86" cy="144.7" r="2.2"/>
+      <circle cx="88.7" cy="146.6" r="2.2"/>
+      <circle cx="87.6" cy="149.8" r="2.2"/>
+      <circle cx="84.4" cy="149.8" r="2.2"/>
+      <circle cx="83.3" cy="146.6" r="2.2"/>
+    </g>
+    <circle cx="86" cy="147.5" r="2" fill="#ecc873"/>
+  </g>
+</g>
+</svg>

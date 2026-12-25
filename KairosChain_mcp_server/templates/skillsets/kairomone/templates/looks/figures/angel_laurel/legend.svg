@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_laurel legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_laurel_legend_temples" fill="none" stroke="#d3ccc6" stroke-width="2.6">
+    <path d="M54.5 97 C51.8 99.5 51.6 103.2 54 105.3 M64.5 93.5 C60.5 95.5 57.6 99.5 57.8 104.2"/>
+    <path d="M146 97 C148.1 99.5 148.2 103 146 105.3 M138 92.5 C141 93.6 143.2 96.6 143.3 100.8"/>
+  </g>
+  <path id="angel_laurel_legend_streaks" d="M94 76 C91 80 91 86 94 91 M82 81 C78.5 84.5 77 89 78.5 93.5 M107 77 C111 81 113 86 112.5 91.5 M119 81 C124 84.5 128.5 89 130 94" fill="none" stroke="#d3ccc6" stroke-width="3"/>
+  <path id="angel_laurel_legend_leaf_edges" d="M46.5 85 Q39.6 79.6 42.8 70.5 M53 76 Q48.8 69 54 57.5 M65 68 Q61.8 60 71.4 51 M153.5 85 Q160.4 79.6 157.2 70.5 M147 76 Q151.2 69 146 57.5 M135 68 Q138.2 60 128.6 51" fill="none" stroke="#dfe6d3" stroke-width="2.6"/>
+  <path id="angel_laurel_legend_hem" d="M63 153.4 Q69 156.6 78 153.6 Q89 157.4 100 154 Q111 157.6 122 153.6 Q131 157 139 152.6" fill="none" stroke="#b4c495" stroke-width="2.8"/>
+  <g id="angel_laurel_legend_bough" stroke="#6c8058" stroke-width="2.6">
+    <path d="M157 123 C164 126 170 138 170.5 156" fill="none"/>
+    <g fill="#dfe6d3">
+      <path d="M162 127 Q162.2 137.2 152 138 Q151.8 127.8 162 127 Z"/>
+      <path d="M169.5 145 Q167 155 157 153 Q159.5 143 169.5 145 Z"/>
+      <path d="M165 131 Q168.7 120 180 123 Q176.3 134 165 131 Z"/>
+      <path d="M169.5 143 Q175.4 132.8 186 138 Q180 148.2 169.5 143 Z"/>
+      <path d="M170.5 156 Q181 162.7 176 174 Q165.5 167.3 170.5 156 Z"/>
+    </g>
+    <path d="M168.5 129.2 L175 125.6 M173.5 141.6 L181 139.3 M171.8 160.5 L174.3 168.5 M159.3 130 L155.3 134.6 M166 147.3 L161 150.5" fill="none" stroke="#95aa7a" stroke-width="2"/>
+  </g>
+  <g id="angel_laurel_legend_berries" fill="#ecd193" stroke="#b1905a" stroke-width="2.4">
+    <circle cx="167" cy="136.5" r="3"/><circle cx="171" cy="151.5" r="3"/>
+  </g>
+</g>
+</svg>

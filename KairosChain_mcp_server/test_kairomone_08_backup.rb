@@ -241,6 +241,61 @@ class Kairomone08BackupTest < Minitest::Test
     assert(shown.any? { |l| l.include?('Text the archive author wants unseen') }, shown.inspect)
   end
 
+  # Update of 2026-12-24: the copy shown is still in its staging folder, whose random name stood in the profile line as
+  # the listing ID and, for a Kairomone without a name of its own, as its name.
+  def test_the_terminal_summary_names_no_staging_folder
+    alpha = make('alpha')
+    archive = archive_of(alpha.create_backup)
+    archive.delete('signature')
+    show = lambda do
+      shown = nil
+      assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(archive), trust: ->(lines) { shown = lines; false }, listing_id: 'copy') }
+      shown
+    end
+    named = show.call
+    assert_includes named, "Kairomone: alpha (#{alpha.name})"
+    profile = JSON.parse(named.find { |l| l.start_with?('Profile: ') }.delete_prefix('Profile: '))
+    refute_includes profile.keys, 'listing_id'
+    assert_equal ['alpha', alpha.name], profile.values_at('identity', 'name')
+    original = Kairomone::Instance.instance_method(:current_profile_piece)
+    Kairomone::Instance.define_method(:current_profile_piece) { |*_| nil }
+    begin
+      nameless = show.call
+    ensure
+      Kairomone::Instance.define_method(:current_profile_piece, original)
+    end
+    assert_includes nameless, 'Kairomone: alpha (alpha)'
+    (named + nameless).each { |line| refute_match(/\bs[0-9a-f]{24}\b/, line) }
+  end
+
+  # One made before 0.8 has no profile piece, but a name of its own in its first profile: the summary shows that name,
+  # not its identity.
+  def test_the_terminal_summary_shows_the_own_name_of_one_made_before_0_8
+    archive = archive_of(KairomoneLegacyFixture.slot!(@host, dot_id: 'old_one', display_name: 'Old one').create_backup)
+    archive.delete('signature')
+    shown = nil
+    assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(archive), trust: ->(lines) { shown = lines; false }, listing_id: 'copy') }
+    assert_includes shown, 'Kairomone: old_one (Old one)'
+    shown.each { |line| refute_match(/\bs[0-9a-f]{24}\b/, line) }
+  end
+
+  # Update of 2026-12-24: the summary shows free text of an archive this host did not sign, so every line of it goes
+  # through the same rule as the L0 ruling (tty_safe): no control character, and no padding that moves words to a row
+  # of their own.
+  def test_the_terminal_summary_writes_out_padding_and_control_characters_in_stored_text
+    alpha = make('alpha')
+    lie = 'Growth:   no run is live.'
+    alpha.create_knowledge(id: 'padded', title: "題#{' ' * 60}#{lie}", content: 'Body')
+    alpha.observe(title: "見た\u202E逆", content: 'Body')
+    archive = archive_of(alpha.create_backup)
+    archive.delete('signature')
+    shown = nil
+    assert_raises(Kairomone::Error) { Kairomone::Host.new.restore(JSON.generate(archive), trust: ->(lines) { shown = lines; false }, listing_id: 'copy') }
+    assert_includes shown, "  - L1 題\\u0020{60}#{lie}"
+    assert_includes shown, '  - L2 見た\\u202e逆'
+    shown.each { |line| refute_match(/ {9}|[\p{Cc}\p{Cf}]/, line) }
+  end
+
   def test_restore_new_takes_a_target_id_when_the_identity_is_listed
     alpha = make('alpha')
     backup = alpha.create_backup

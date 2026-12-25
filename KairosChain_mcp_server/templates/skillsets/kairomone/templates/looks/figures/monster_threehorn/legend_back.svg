@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_threehorn legend back</title>
+<defs>
+  <radialGradient id="monster_threehorn_legend_back_fur" gradientUnits="userSpaceOnUse" cx="100" cy="114" r="92">
+    <stop offset="0.6" stop-color="#6c9d93"/>
+    <stop offset="0.78" stop-color="#93c0b4"/>
+    <stop offset="0.98" stop-color="#e8eeec"/>
+  </radialGradient>
+</defs>
+<path d="M100 90 L136 78 C160 66 180 78 186 100 Q180 104 173 103.500 C182 110 188 119 188.500 131 Q184 132.500 179 130 C185 138 186 149 181.500 159 Q176 158 172 154 C172 161 168 166 160 168 Q148 167 140 158 L60 158 Q52 167 40 168 C32 166 28 161 28 154 Q24 158 18.500 159 C14 149 15 138 21 130 Q16 132.500 11.500 131 C12 119 18 110 27 103.500 Q20 104 14 100 C20 78 40 66 64 78 Z" fill="url(#monster_threehorn_legend_back_fur)" stroke="#57857b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#e8eeec" stroke-width="2.4" stroke-linecap="round">
+  <path d="M163 106 Q172 111 177 119"/>
+  <path d="M37 106 Q28 111 23 119"/>
+  <path d="M25 135 Q22 142 23 149"/>
+  <path d="M35 147 Q34 154 38 160"/>
+</g>
+</svg>

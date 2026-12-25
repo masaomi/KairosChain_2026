@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_cloudseat young</title>
+<defs>
+  <linearGradient id="angel_cloudseat_young_hair" gradientUnits="userSpaceOnUse" x1="80" y1="63.2" x2="89.2" y2="116.6">
+    <stop offset="0" stop-color="#a2775f"/>
+    <stop offset="1" stop-color="#7d5645"/>
+  </linearGradient>
+</defs>
+<g stroke="#b89f87" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_cloudseat_young_wing_right">
+    <path d="M158 86 C155 77 157 66 164 62 A6.3 6.3 0 0 1 172.3 69 A8.4 8.4 0 0 1 170.5 83.5 L162 88 Z" fill="#f5ead7"/>
+    <path d="M172.3 69 Q168 70.5 166 74" fill="none" stroke-width="2.2"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5 L156 94 Z" fill="#fbf3e5" stroke="none"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5" fill="none"/>
+    <path d="M169.5 89.5 Q164 89.5 160 92.5" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="angel_cloudseat_young_wing_left" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M158 86 C155 77 157 66 164 62 A6.3 6.3 0 0 1 172.3 69 A8.4 8.4 0 0 1 170.5 83.5 L162 88 Z" fill="#f5ead7"/>
+    <path d="M172.3 69 Q168 70.5 166 74" fill="none" stroke-width="2.2"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5 L156 94 Z" fill="#fbf3e5" stroke="none"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5" fill="none"/>
+    <path d="M169.5 89.5 Q164 89.5 160 92.5" fill="none" stroke-width="2.2"/>
+  </g>
+</g>
+<g id="angel_cloudseat_young_curls" stroke="#5f4034" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M63.2 83 A8 8 0 0 0 50.2 87.6 A7.4 7.4 0 0 0 51.2 100.8 L53.2 101 L58.8 97 L63.2 86 Z" fill="url(#angel_cloudseat_young_hair)" stroke="none"/>
+  <path d="M136.8 83 A8 8 0 0 1 149.8 87.6 A7.4 7.4 0 0 1 148.8 100.8 L146.8 101 L141.2 97 L136.8 86 Z" fill="url(#angel_cloudseat_young_hair)" stroke="none"/>
+  <path d="M63.2 83 A8 8 0 0 0 50.2 87.6 A7.4 7.4 0 0 0 51.2 100.8 M136.8 83 A8 8 0 0 1 149.8 87.6 A7.4 7.4 0 0 1 148.8 100.8" fill="none" stroke-width="2.8"/>
+  <path d="M51.5 90.5 A6 6 0 0 0 58 94.5 M148.5 90.5 A6 6 0 0 1 142 94.5" fill="none" stroke-width="2.2"/>
+</g>
+</svg>

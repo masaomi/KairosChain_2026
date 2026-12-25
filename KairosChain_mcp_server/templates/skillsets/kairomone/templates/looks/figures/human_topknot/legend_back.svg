@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_topknot legend back</title>
+<defs>
+  <linearGradient id="human_topknot_legend_back_hair" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#857073"/>
+    <stop offset="0.4" stop-color="#a58e8c"/>
+    <stop offset="0.9" stop-color="#cdc0bc"/>
+  </linearGradient>
+</defs>
+<g id="human_topknot_legend_back_long_hair" stroke="#635257" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112 24 C130 6 160 8 174 32 C189 58 190 96 186 126 C183 150 188 162 180 172 C170 183 140 182 112 177 C86 172 62 184 38 182 C18 180 8 166 14 146 C18 158 28 163 42 160 C56 157 62 150 70 144 L140 120 C152 112 158 100 159 84 C160 60 146 34 112 24 Z" fill="url(#human_topknot_legend_back_hair)"/>
+  <path d="M173 44 C182 70 181 104 177 132 C175 150 178 160 170 168" fill="none" stroke-width="2.2" opacity="0.4"/>
+  <path d="M168 148 C167 160 160 170 146 174" fill="none" stroke-width="2.2" opacity="0.35"/>
+  <path d="M20 162 C27 172 40 175 56 174" fill="none" stroke-width="2.2" opacity="0.4"/>
+  <path d="M153 17 Q163 22 169 32" fill="none" stroke="#f9f0df" stroke-width="3.4" opacity="0.45"/>
+</g>
+<g id="human_topknot_legend_back_long_ribbon" stroke="#b67a6d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94 46 C76 40 60 18 38 20 C14 22 8 48 14 68 C18 82 16 92 12 104 L20 101 L26 108 C32 92 32 80 28 66 C23 48 28 34 40 34 C58 35 72 52 94 56 Z" fill="#e3a696"/>
+  <path d="M40 27 C22 28 17 46 21 66 Q23 75 23 83" fill="none" stroke-width="2.2" opacity="0.45"/>
+  <path d="M17 93.600 Q23 91.500 28 94.400" fill="none" stroke="#d8b36c" stroke-width="3"/>
+</g>
+<g id="human_topknot_legend_back_left_sleeve" stroke="#7483a6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M46 146 Q41 158 40 171 Q56 177 73 170 Q67 158 66 146" fill="#a3b3d1"/>
+  <path d="M42.500 166 Q56 171.500 69 165.400" fill="none" stroke="#d8b36c" stroke-width="2.800"/>
+</g>
+</svg>

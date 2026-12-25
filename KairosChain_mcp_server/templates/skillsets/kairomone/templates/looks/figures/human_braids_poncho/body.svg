@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_braids_poncho body</title>
+<defs>
+  <linearGradient id="human_braids_poncho_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c4936d"/>
+    <stop offset="1" stop-color="#a5714f"/>
+  </linearGradient>
+  <linearGradient id="human_braids_poncho_body_hair" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#665d5a"/>
+    <stop offset="1" stop-color="#4a4341"/>
+  </linearGradient>
+  <linearGradient id="human_braids_poncho_body_cloth" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0cf92"/>
+    <stop offset="1" stop-color="#dba966"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#c97a66" stroke="#95544a">
+    <ellipse cx="81" cy="159" rx="12" ry="7.5"/>
+    <ellipse cx="119" cy="159" rx="12" ry="7.5"/>
+  </g>
+  <g fill="#a5714f" stroke="#774c38">
+    <ellipse cx="48.5" cy="124.5" rx="13" ry="6.6" transform="rotate(25 48.5 124.5)"/>
+    <ellipse cx="150" cy="127" rx="11.5" ry="6.6" transform="rotate(10 150 127)"/>
+  </g>
+  <g fill="none">
+    <path d="M50 150.4v2.6M57.1 150.9v2.6M64.3 151.4v2.6M71.4 151.8v2.6M78.6 152.1v2.6M85.7 152.3v2.6M92.9 152.5v2.6M100 152.5v2.6M107.1 152.5v2.6M114.3 152.3v2.6M121.4 152.1v2.6M128.6 151.8v2.6M135.7 151.4v2.6M142.9 150.9v2.6M150 150.4v2.6" stroke="#a87a45" stroke-width="4.8"/>
+    <path d="M50 150.4v2.6M57.1 150.9v2.6M64.3 151.4v2.6M71.4 151.8v2.6M78.6 152.1v2.6M85.7 152.3v2.6M92.9 152.5v2.6M100 152.5v2.6M107.1 152.5v2.6M114.3 152.3v2.6M121.4 152.1v2.6M128.6 151.8v2.6M135.7 151.4v2.6M142.9 150.9v2.6M150 150.4v2.6" stroke="#f0cf92" stroke-width="2"/>
+  </g>
+  <path d="M66 112 C56 119 50 134.5 46 150 Q100 155 154 150 C150 134.5 144 119 134 112 Z" fill="url(#human_braids_poncho_body_cloth)"/>
+  <g fill="none" stroke-linecap="butt">
+    <path d="M73 120 Q69 136 66.5 151 M127 120 Q131 136 133.5 151" stroke="#c97a66" stroke-width="7.4"/>
+    <path d="M66 116 Q61 134 58.5 150.5 M79 122 Q76 138 74.5 151.5 M134 116 Q139 134 141.5 150.5 M121 122 Q124 138 125.5 151.5" stroke="#7fa9a0" stroke-width="2.4"/>
+  </g>
+  <path d="M70.3 130.2l2.2 2.8-2.2 2.8-2.2-2.8z M68.9 137.2l2.2 2.8-2.2 2.8-2.2-2.8z M67.5 144.2l2.2 2.8-2.2 2.8-2.2-2.8z M129.7 130.2l2.2 2.8-2.2 2.8-2.2-2.8z M131.1 137.2l2.2 2.8-2.2 2.8-2.2-2.8z M132.5 144.2l2.2 2.8-2.2 2.8-2.2-2.8z" fill="#fbf0d9"/>
+  <path d="M66 112 C56 119 50 134.5 46 150 Q100 155 154 150 C150 134.5 144 119 134 112" fill="none" stroke="#a87a45"/>
+  <path d="M50.5 91 C50.5 122 71 130 100 130 C129 130 149.5 122 149.5 91 C149.5 61 128 41 100 41 C72 41 50.5 61 50.5 91 Z" fill="url(#human_braids_poncho_body_skin)" stroke="#774c38"/>
+  <path d="M53.5 112 C45 99 43.5 74 57 56 C67 42.5 83 35 100 35 C117 35 133 42.5 143 56 C156.5 74 155 99 146.5 112 C145.5 102 141.5 94 134.5 88.5 C124 80.5 107 80 100 69 C93 80 76 80.5 65.5 88.5 C58.5 94 54.5 102 53.5 112 Z" fill="url(#human_braids_poncho_body_hair)" stroke="#37312f"/>
+  <path d="M93 50 Q74 58 63 78 M107 50 Q126 58 137 78" fill="none" stroke="#37312f" stroke-width="2" opacity="0.55"/>
+  <path d="M100 71 Q99.2 57 100 43" fill="none" stroke="#a5714f" stroke-width="2.2"/>
+  <path d="M61 71 Q66 58 77 51" fill="none" stroke="#948985" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="68" cy="116.5" rx="6.8" ry="3.9"/><ellipse cx="132" cy="116.5" rx="6.8" ry="3.9"/>
+</g>
+</svg>

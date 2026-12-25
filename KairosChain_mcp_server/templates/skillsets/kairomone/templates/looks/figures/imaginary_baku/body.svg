@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_baku body</title>
+<defs>
+  <linearGradient id="imaginary_baku_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b9c2e3"/>
+    <stop offset="1" stop-color="#8791c1"/>
+  </linearGradient>
+  <linearGradient id="imaginary_baku_body_belly" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.4" stop-color="#f4ecdd"/>
+    <stop offset="1" stop-color="#e5dada"/>
+  </linearGradient>
+  <linearGradient id="imaginary_baku_body_trunk" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b9c2e3" stop-opacity="0"/>
+    <stop offset="0.4" stop-color="#b9c2e3"/>
+    <stop offset="1" stop-color="#8791c1"/>
+  </linearGradient>
+</defs>
+<g stroke="#6d74a2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M93.5 64 C91 55 95 48 101 48.3 C107.5 48.7 107.5 56.3 102.8 56.2 C103 59 104.5 61.8 107 64 Z" fill="#dccfec"/>
+  <path d="M102.8 56.2 C99.4 56.2 98.8 52.6 101.6 52.4" fill="none" stroke-width="2.2"/>
+  <g transform="rotate(-24 68 57)">
+    <ellipse cx="68" cy="57" rx="13.5" ry="21" fill="url(#imaginary_baku_body_skin)"/>
+    <ellipse cx="68" cy="60" rx="6.8" ry="11" fill="#dda9b1" stroke="none"/>
+    <path d="M58 46 A12.1 19.6 0 0 1 78 46 Q68 52 58 46 Z" fill="#f4ecdd" stroke="none"/>
+  </g>
+  <g transform="rotate(24 132 57)">
+    <ellipse cx="132" cy="57" rx="13.5" ry="21" fill="url(#imaginary_baku_body_skin)"/>
+    <ellipse cx="132" cy="60" rx="6.8" ry="11" fill="#dda9b1" stroke="none"/>
+    <path d="M122 46 A12.1 19.6 0 0 1 142 46 Q132 52 122 46 Z" fill="#f4ecdd" stroke="none"/>
+  </g>
+  <ellipse cx="80" cy="157" rx="13" ry="8" fill="#8089ba"/>
+  <ellipse cx="120" cy="157" rx="13" ry="8" fill="#8089ba"/>
+  <path d="M76.5 161 V163 M83.5 161 V163 M116.5 161 V163 M123.5 161 V163" fill="none" stroke-width="2.2"/>
+  <path d="M100 60 C122 60 138 74 144 94 C148 107 153 119 152 132 C151 150 128 158 100 158 C72 158 49 150 48 132 C47 119 52 107 56 94 C62 74 78 60 100 60 Z" fill="url(#imaginary_baku_body_skin)" stroke="none"/>
+  <path d="M82 156.6 C71 149 70 133 77 126 C82.5 120.8 91 119 100 119 C109 119 117.5 120.8 123 126 C130 133 129 149 118 156.6 Q100 159.4 82 156.6 Z" fill="url(#imaginary_baku_body_belly)" stroke="none"/>
+  <g fill="none" stroke="#f4ecdd">
+    <path d="M92 93.5 Q89.6 89.5 90 85 A9 9 0 0 1 108 85 A6 6 0 0 1 96 85 A3 3 0 0 1 102 85" stroke-width="3.2"/>
+    <path d="M134.5 146.5 Q132.6 141.5 133.8 137 A6.2 6.2 0 0 1 146.2 137 A3.9 3.9 0 0 1 138.4 137 A1.6 1.6 0 0 1 141.6 137" stroke-width="2.8"/>
+  </g>
+  <path d="M65.5 89 Q69.5 79.5 78.5 74.5" fill="none" stroke="#dfe4f6" stroke-width="4"/>
+  <path d="M100 60 C122 60 138 74 144 94 C148 107 153 119 152 132 C151 150 128 158 100 158 C72 158 49 150 48 132 C47 119 52 107 56 94 C62 74 78 60 100 60 Z" fill="none"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="65.5" cy="122" rx="7" ry="4"/><ellipse cx="134.5" cy="122" rx="7" ry="4"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 100.5 C89.2 104.5 88.8 108 89 111.5 C89.4 120.5 94.8 128.6 103 128.6 C109.2 128.6 114.2 125 115.2 119.6 C116 114.9 110.8 111.6 106.8 114.4 C104.4 116.6 101.4 116 101.4 112.4 C101.4 108.4 103.2 104.5 104.6 100.5" fill="url(#imaginary_baku_body_trunk)" stroke="#6d74a2" stroke-width="2.8"/>
+  <path d="M90.8 108 Q93.6 109.8 96.8 109 M91.4 114.5 Q94.4 116.4 97.6 115.4" fill="none" stroke="#7982b1" stroke-width="2.2"/>
+</g>
+<g transform="rotate(32 111 117.1)">
+  <ellipse cx="111" cy="117.1" rx="3.4" ry="1.9" fill="#dda9b1"/>
+  <circle cx="109.6" cy="117.1" r="0.8" fill="#6d74a2"/><circle cx="112.4" cy="117.1" r="0.8" fill="#6d74a2"/>
+</g>
+</svg>

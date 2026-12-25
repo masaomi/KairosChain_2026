@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite wiggle</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_wiggle_trail" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.2" stop-color="#e7c684" stop-opacity="0.95"/>
+    <stop offset="0.55" stop-color="#f5e0a8" stop-opacity="0.85"/>
+    <stop offset="0.82" stop-color="#f5e0a8" stop-opacity="0.45"/>
+    <stop offset="1" stop-color="#fdf4d9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="imaginary_starsprite_wiggle_core" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.2" stop-color="#fdf4d9" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#fdf4d9" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g fill="url(#imaginary_starsprite_wiggle_trail)">
+  <path d="M110 94 C112 64 138 42 184 29 C168 50 161 68 160 94 Z" opacity="0.4"/>
+  <path d="M115 94 C117 68 140 47 180 32 C163 52 156 69 154 94 Z" opacity="0.45"/>
+  <path d="M121 94 C123 72 143 52 176 35 C158 55 150 71 148 94 Z" opacity="0.55"/>
+</g>
+<path d="M128 92 C130 75 145 57 168 41 C152 60 143 74 140 92 Z" fill="url(#imaginary_starsprite_wiggle_core)"/>
+<g fill="#e7c684">
+  <path d="M175 47 Q176 51 180 52 Q176 53 175 57 Q174 53 170 52 Q174 51 175 47 Z" opacity="0.9"/>
+  <circle cx="183" cy="41" r="1.5" opacity="0.7"/>
+  <circle cx="168" cy="66" r="1.8" opacity="0.8"/>
+  <circle cx="142" cy="41" r="1.5" opacity="0.7"/>
+</g>
+</svg>

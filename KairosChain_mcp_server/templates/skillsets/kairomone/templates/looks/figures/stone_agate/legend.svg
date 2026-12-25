@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_agate legend</title>
+<g id="stone_agate_legend_pebble" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M98.4 20.6 C98.2 16 101 12.6 105.4 12.4 C110 12.2 112.4 15.6 112 19.8 C111.6 24.4 109 26.6 105 26.6 C101 26.6 98.6 24.6 98.4 20.6 Z" fill="#e8efea"/>
+  <g fill="none">
+    <path d="M99.4 21.4 Q105 24 111 20.4" stroke="#e2bc74" stroke-width="2.4"/>
+    <path d="M101.8 17.6 Q102.8 15.6 105 15.2" stroke="#ffffff" stroke-width="2"/>
+    <path d="M98.4 20.6 C98.2 16 101 12.6 105.4 12.4 C110 12.2 112.4 15.6 112 19.8 C111.6 24.4 109 26.6 105 26.6 C101 26.6 98.6 24.6 98.4 20.6 Z" stroke="#86756e" stroke-width="2.8"/>
+  </g>
+</g>
+<g id="stone_agate_legend_seam" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M154.6 114 Q150 115.4 148.6 119 Q147.4 123.4 142 125.6 M147.6 121.6 Q149 127 145.6 132.6" stroke="#86756e" stroke-width="3.6" opacity="0.3"/>
+  <path d="M154.6 114 Q150 115.4 148.6 119 Q147.4 123.4 142 125.6 M147.6 121.6 Q149 127 145.6 132.6" stroke="#e2bc74" stroke-width="2.2"/>
+</g>
+<g id="stone_agate_legend_moss" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M126 167 C122.5 162 126 156.6 131.4 157.6 C132.6 151 141 149.4 144.6 154 C147.6 147.6 157.4 147.8 159.4 154 C165.6 151.6 171.4 156.4 169.4 161.4 C173.4 164 171.6 168.6 167 168.6 L130 168.6 C128 168.6 126.8 168 126 167 Z" fill="#a9ba8b" stroke="#75866a" stroke-width="2.8"/>
+  <path d="M135.2 156.6 Q136.8 154.2 139.8 154.6 M149.6 153.4 Q151.6 151.4 154.6 152.4 M163 157 Q165.4 156.8 166 159" fill="none" stroke="#fbf1e2" stroke-width="2" opacity="0.55"/>
+</g>
+<g id="stone_agate_legend_blooms">
+  <g fill="#fbf1e2">
+    <circle cx="126.5" cy="67.6" r="2.1"/>
+    <circle cx="129.2" cy="69.6" r="2.1"/>
+    <circle cx="128.2" cy="72.8" r="2.1"/>
+    <circle cx="124.8" cy="72.8" r="2.1"/>
+    <circle cx="123.8" cy="69.6" r="2.1"/>
+    <circle cx="142.5" cy="158.2" r="2.3"/>
+    <circle cx="145.5" cy="160.4" r="2.3"/>
+    <circle cx="144.4" cy="164" r="2.3"/>
+    <circle cx="140.6" cy="164" r="2.3"/>
+    <circle cx="139.5" cy="160.4" r="2.3"/>
+    <circle cx="158" cy="157.8" r="2"/>
+    <circle cx="160.6" cy="159.7" r="2"/>
+    <circle cx="159.6" cy="162.8" r="2"/>
+    <circle cx="156.4" cy="162.8" r="2"/>
+    <circle cx="155.4" cy="159.7" r="2"/>
+  </g>
+  <g fill="#e2bc74">
+    <circle cx="126.5" cy="70.5" r="1.7"/>
+    <circle cx="142.5" cy="161.4" r="1.9"/>
+    <circle cx="158" cy="160.6" r="1.6"/>
+  </g>
+</g>
+</svg>

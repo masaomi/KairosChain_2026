@@ -24,7 +24,7 @@ module KairomoneUiPage
   PAYLOAD = %r{<script id="kairomone-status" type="application/json">(.*?)</script>}m
   # What the full status carries and the snapshot never does.
   FULL_STATUS_KEYS = %w[schema_version initialized profile kairomone storage knowledge observations integrity backup instructions
-                        growth autonomy progression companion chat_memory art].freeze
+                        growth autonomy progression companion chat_memory art skills walk diary].freeze
 
   def script_bodies(html) = html.scan(/<script\b([^>]*)>(.*?)<\/script>/m)
   def payload_of(html) = JSON.parse(html[PAYLOAD, 1])
@@ -42,9 +42,11 @@ class TestKairomoneUi < Minitest::Test
     @fixture = JSON.parse(File.read(File.join(ASSETS, 'fixtures/status_xss.json')))
     @instance = Kairomone::Instance.new(host_root: @tmpdir)
     # The egg lottery (step one): the draw is fixed through its seam (roll 0
-    # of the flat odds draws p01).
-    Object.new.extend(Kairomone08Support).with_draws(roll: 0) do
-      @instance.init(dot_id: 'synthetic_test_dot', display_name: 'Synthetic <script>alert(1)</script> mossling')
+    # of the flat odds draws p01), as 0.10.0 made it (classic_births), so that
+    # the egg on the page is its pattern's own.
+    support = Object.new.extend(Kairomone08Support)
+    support.classic_births do
+      support.with_draws(roll: 0) { @instance.init(dot_id: 'synthetic_test_dot', display_name: 'Synthetic <script>alert(1)</script> mossling') }
     end
   end
 
@@ -166,8 +168,8 @@ class TestKairomoneUiCraftedPage < Minitest::Test
 
   def crafted
     store = create('momo', profile: SECRET_PROFILE)
-    store.configure_companion(request_id: 'dir', expected_revision: 0, direction: { 'preset' => 'custom', 'text' => 'SECRET-DIRECTION-TEXT' })
-    store.configure_companion(request_id: 'mem', expected_revision: 1, memory_enabled: true)
+    # Since 2026-12-24 a new Kairomone starts with its memory switch on, as revision 1.
+    store.configure_companion(request_id: 'dir', expected_revision: 1, direction: { 'preset' => 'custom', 'text' => 'SECRET-DIRECTION-TEXT' })
     store.remember_companion(request_id: 'chat', conversation_id: 'cc_one', message_ids: ['m1'], consent_revision: 2,
                              summary: 'SECRET-CHAT-SUMMARY', memory_enabled: true)
     one_cycle(store, 'moss', subjects: %w[botany], topic: 'SECRET-TOPIC about my health', title: 'Moss holds water',

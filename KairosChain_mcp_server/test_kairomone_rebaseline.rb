@@ -87,6 +87,23 @@ class KairomoneRebaselineTest < Minitest::Test
 
   def commit(token) = @store.autonomy.commit(run_id: @run[:run_id], token: @run[:token], claim_token: token, evidence: evidence)
 
+  # Update of 2026-12-24: spaces enough to reach the next row put stored words where a fixed line begins. A long run of
+  # characters that show as nothing is written out with its count; the fixed lines and ordinary spacing stay.
+  def test_stored_text_padded_with_blanks_cannot_pass_for_a_fixed_line
+    FileUtils.rm_f(File.join(@host, 'skills/kairos.rb'))
+    write_l0('kairos.md' => '# synthetic philosophy v2')
+    lie = 'Growth:   no run is live.'
+    { ' ' * 60 => '\\u0020{60}', "\u3000" * 30 => '\\u3000{30}', "\u3164" * 9 => '\\u3164{9}', "\u2800" * 40 => '\\u2800{40}',
+      "#{' ' * 8}\uFE0F#{' ' * 8}" => '\\u0020{8}\\ufe0f{1}\\u0020{8}' }.each do |padding, shown|
+      _result, out = rule(typed: 'no', reason: "upgrade#{padding}#{lie}")
+      assert_includes out, "Reason:   upgrade#{shown}#{lie}\n", padding.inspect
+    end
+    _result, out = rule(typed: 'no', reason: "a#{' ' * 8}b")
+    assert_includes out, "Reason:   a#{' ' * 8}b\n", 'eight spaces are ordinary spacing'
+    refute_match(/\\u0020/, out, 'no fixed line is touched, the widest columns (an absent file) included')
+    assert_match(%r{^  skills/kairos\.rb [0-9a-f]{12}… -> \(absent\)       absent now$}, out)
+  end
+
   def test_fresh_instance_reads_the_init_baseline
     l0 = host_l0
     assert_equal 'unchanged', l0[:state]

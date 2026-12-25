@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_rhinobeetle legend</title>
+<g stroke="#7f584e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_rhinobeetle_legend_horn_left">
+    <path d="M83.7 54.7 C78 52.4 73 53.4 67.6 52.2 C57.6 50.8 48.2 47.4 44.6 39.6 C42.4 34.4 47.6 30.6 51.6 33.4 C55.6 35.6 61 36 66.4 35.6 C66 31 65.4 27 66.4 22.8 C67.6 17.8 74.6 17.6 75.8 22.4 C79.4 31 84 43 89.4 48.9 Q85.4 50.6 83.7 54.7 Z" fill="#f3cf83"/>
+    <path d="M70.4 24.6 Q70.2 32 73.4 39.4 M49.4 38 Q52.4 41 57 42" fill="none" stroke="#fff6dc" stroke-width="2.6"/>
+  </g>
+  <g id="insect_rhinobeetle_legend_horn_right" transform="matrix(-1 0 0 1 200.6 -2)">
+    <path d="M83.7 54.7 C78 52.4 73 53.4 67.6 52.2 C57.6 50.8 48.2 47.4 44.6 39.6 C42.4 34.4 47.6 30.6 51.6 33.4 C55.6 35.6 61 36 66.4 35.6 C66 31 65.4 27 66.4 22.8 C67.6 17.8 74.6 17.6 75.8 22.4 C79.4 31 84 43 89.4 48.9 Q85.4 50.6 83.7 54.7 Z" fill="#f3cf83"/>
+    <path d="M70.4 24.6 Q70.2 32 73.4 39.4 M49.4 38 Q52.4 41 57 42" fill="none" stroke="#fff6dc" stroke-width="2.6"/>
+  </g>
+  <g id="insect_rhinobeetle_legend_horn_ring">
+    <path d="M93.4 62 Q100.2 64.8 107.1 61.2 L107.5 66.4 Q100.2 70.2 93.1 67.4 Z" fill="#f3cf83" stroke-width="2.4"/>
+    <path d="M96.8 65.9 Q98.2 66.4 99.8 66.4" fill="none" stroke="#fff6dc" stroke-width="1.8"/>
+  </g>
+  <path id="insect_rhinobeetle_legend_brow_inlay" d="M100 105 V98 C97.4 95.4 95.6 90.4 94.4 85.4 M100 98 C102.6 95.4 104.4 90.4 105.6 85.4" fill="none" stroke="#f3cf83" stroke-width="2.8"/>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_griffin wiggle</title>
+<defs>
+  <linearGradient id="imaginary_griffin_wiggle_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eac38a"/>
+    <stop offset="1" stop-color="#cc9a62"/>
+  </linearGradient>
+  <linearGradient id="imaginary_griffin_wiggle_tuft" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c3a186"/>
+    <stop offset="1" stop-color="#a17d65"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M128 146 C142 161 163.5 165.5 168.5 148 Q170 142 168.5 136 L162 137 Q163.2 142 161.5 146 C158 154.5 147 151 135 138 Z" fill="url(#imaginary_griffin_wiggle_fur)" stroke="#a5794f"/>
+  <path d="M158.5 138.5 C153 131.5 154.5 121.5 165 113.5 Q167.5 112.3 167.7 115 Q167.6 118.5 169 121.3 Q171.5 119.6 173 121.5 C175.3 128 173 137.5 166.5 140.2 Q162 141.5 158.5 138.5 Z" fill="url(#imaginary_griffin_wiggle_tuft)" stroke="#80624e"/>
+  <path d="M163 133 Q161.5 126.5 165.5 121" fill="none" stroke="#80624e" stroke-width="2.2" opacity="0.6"/>
+</g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_curls_overalls legend</title>
+<defs>
+  <linearGradient id="human_curls_overalls_legend_silver" gradientUnits="userSpaceOnUse" x1="88" y1="34" x2="110" y2="72">
+    <stop offset="0" stop-color="#d3cad2"/>
+    <stop offset="1" stop-color="#aea3ad"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="human_curls_overalls_legend_streak" d="M76.7 71.6 A12 12 0 0 1 86 62.5 A7.6 7.6 0 0 1 91 50.5 A7.8 7.8 0 0 1 102.5 44 A7.2 7.2 0 0 1 107 33 A8 8 0 0 1 120 29.5 A7 7 0 0 1 115.5 41 A7.8 7.8 0 0 1 105 50 A6.5 6.5 0 0 1 97 56 A8 8 0 0 1 95.5 69.4" fill="url(#human_curls_overalls_legend_silver)" stroke="#342d35"/>
+  <path d="M77.6 72.6 Q86.5 71.3 95.8 70.4" fill="none" stroke="#a3604f" stroke-width="2.6"/>
+  <g fill="none" stroke="#8d818a" stroke-width="2.2">
+    <path d="M85.5 67 Q87.5 65 90.5 65.2"/>
+    <path d="M92.5 56.5 Q93.5 51.5 98.5 50.5"/>
+    <path d="M107.5 43 Q108 37 113.5 35"/>
+  </g>
+  <g id="human_curls_overalls_legend_temples" fill="#aea3ad" stroke="#342d35">
+    <path d="M71 88 A11 11 0 0 1 57 101.5 A7.6 7.6 0 0 1 45.5 94.5"/>
+    <path d="M156.5 92 A9.2 9.2 0 0 1 143.5 101.5 A10 10 0 0 1 134 88.5"/>
+  </g>
+  <g fill="none" stroke="#d3cad2" stroke-width="2">
+    <path d="M58.5 96.8 Q63.5 96.6 65.6 92.8"/>
+    <path d="M139.4 93.2 Q141.4 96.8 146 97"/>
+  </g>
+  <g id="human_curls_overalls_legend_embroidery" fill="#dc947f">
+    <circle cx="69" cy="157.9" r="1.9"/>
+    <circle cx="78.5" cy="158" r="1.9"/>
+    <circle cx="88" cy="157.6" r="1.9"/>
+    <circle cx="112" cy="157.6" r="1.9"/>
+    <circle cx="121.5" cy="158" r="1.9"/>
+    <circle cx="131" cy="157.9" r="1.9"/>
+  </g>
+  <g fill="#f7e9c8">
+    <circle cx="69" cy="157.9" r="0.7"/>
+    <circle cx="78.5" cy="158" r="0.7"/>
+    <circle cx="88" cy="157.6" r="0.7"/>
+    <circle cx="112" cy="157.6" r="0.7"/>
+    <circle cx="121.5" cy="158" r="0.7"/>
+    <circle cx="131" cy="157.9" r="0.7"/>
+  </g>
+</g>
+</svg>

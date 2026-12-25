@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_caterpillar legend back</title>
+<defs>
+  <radialGradient id="insect_caterpillar_legend_back_wingfill" gradientUnits="userSpaceOnUse" cx="100" cy="90" r="105">
+    <stop offset="0.35" stop-color="#ecca8a"/>
+    <stop offset="0.95" stop-color="#f5e2c1"/>
+  </radialGradient>
+  <linearGradient id="insect_caterpillar_legend_back_segment" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#bdcf95"/>
+    <stop offset="1" stop-color="#a6c088"/>
+  </linearGradient>
+  <radialGradient id="insect_caterpillar_legend_back_glow">
+    <stop offset="0" stop-color="#ffe68c"/>
+    <stop offset="0.45" stop-color="#ffe68c" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#ffe68c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="insect_caterpillar_legend_back_wings" fill="url(#insect_caterpillar_legend_back_wingfill)" stroke="#b08e5b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92 66 C91 42 80 11 52 10 C25 9 10 26 10.5 48 C11 62 14 74 21 82 C9 88 8 110 18 120 C30 131 50 124 60 108 Z"/>
+  <path d="M108 66 C109 42 120 11 148 10 C175 9 190 26 189.5 48 C189 62 186 74 179 82 C191 88 192 110 182 120 C170 131 150 124 140 108 Z"/>
+</g>
+<g id="insect_caterpillar_legend_back_patches" fill="#e2a78f">
+  <ellipse cx="31" cy="32" rx="8.5" ry="12" transform="rotate(-38 31 32)"/>
+  <ellipse cx="169" cy="32" rx="8.5" ry="12" transform="rotate(38 169 32)"/>
+  <circle cx="24" cy="111" r="5"/>
+  <circle cx="176" cy="111" r="5"/>
+</g>
+<ellipse cx="100" cy="176" rx="82" ry="12" fill="#dfe0d0"/>
+<g id="insect_caterpillar_legend_back_coil" stroke="#71875f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#94ac79">
+    <ellipse cx="34" cy="170" rx="8" ry="5.5"/>
+    <ellipse cx="166" cy="170" rx="8" ry="5.5"/>
+    <ellipse cx="57" cy="178" rx="8.5" ry="5.5"/>
+    <ellipse cx="143" cy="178" rx="8.5" ry="5.5"/>
+    <ellipse cx="87" cy="181" rx="8.5" ry="5.5"/>
+    <ellipse cx="113" cy="181" rx="8.5" ry="5.5"/>
+  </g>
+  <ellipse cx="34" cy="156" rx="16" ry="15" fill="url(#insect_caterpillar_legend_back_segment)"/>
+  <ellipse cx="166" cy="156" rx="16" ry="15" fill="url(#insect_caterpillar_legend_back_segment)"/>
+  <ellipse cx="58" cy="163" rx="19" ry="16" fill="url(#insect_caterpillar_legend_back_segment)"/>
+  <ellipse cx="142" cy="163" rx="19" ry="16" fill="url(#insect_caterpillar_legend_back_segment)"/>
+  <ellipse cx="100" cy="166" rx="32" ry="16" fill="url(#insect_caterpillar_legend_back_segment)"/>
+</g>
+<g id="insect_caterpillar_legend_back_halos" fill="url(#insect_caterpillar_legend_back_glow)">
+  <circle cx="30" cy="157" r="9.5"/>
+  <circle cx="170" cy="157" r="9.5"/>
+  <circle cx="54" cy="170" r="9.5"/>
+  <circle cx="146" cy="170" r="9.5"/>
+  <ellipse cx="100" cy="175" rx="12" ry="9"/>
+</g>
+<g id="insect_caterpillar_legend_back_lights" fill="#fffbe0">
+  <circle cx="30" cy="157" r="3.4"/>
+  <circle cx="170" cy="157" r="3.4"/>
+  <circle cx="54" cy="170" r="3.6"/>
+  <circle cx="146" cy="170" r="3.6"/>
+  <ellipse cx="100" cy="175" rx="4.6" ry="3.6"/>
+</g>
+</svg>

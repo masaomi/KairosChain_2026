@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human mohawk vest young</title>
+<defs>
+  <linearGradient id="human_mohawk_vest_young_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#a07e69"/>
+    <stop offset="1" stop-color="#7d5e4f"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_mohawk_vest_young_tuft">
+    <path d="M84 83 C74 75 71 61 75 49 Q76 46 79 48 Q83 51 85.5 55 C87 43 94 35 106 32 Q109 31.5 108.5 34.5 Q108 40 110 46 Q115 41 122 42 Q125 42.5 125 45.5 C127 59 123.5 75 116 83 Q108 89 100 86 Q92 89 84 83 Z" fill="url(#human_mohawk_vest_young_hair)" stroke="#5f483e"/>
+    <path d="M93 77 Q88.5 65 93 52 M108 77 Q113.5 66 112 54" fill="none" stroke="#c09c82" stroke-width="2.4"/>
+  </g>
+  <g id="human_mohawk_vest_young_pocket">
+    <path d="M121.5 148 H136 L135 153.5 Q128.5 156.5 122.5 154 Z" fill="#d9937e" stroke="#a8685a" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary kirin legend back</title>
+<defs>
+  <linearGradient id="imaginary_kirin_legend_back_mane" x1="20%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#fbe9dc"/>
+    <stop offset="1" stop-color="#f2cdb4"/>
+  </linearGradient>
+  <linearGradient id="imaginary_kirin_legend_back_cloud" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#eef6ea"/>
+    <stop offset="1" stop-color="#d9eadf"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_kirin_legend_back_calf_left">
+    <path d="M26 50 q-3 -5 -8 -3.5 q1 6 8 7 Z M42 50 q3 -5 8 -3.5 q-1 6 -8 7 Z" fill="#dcc08c" stroke="#a98d61"/>
+    <path d="M24 64 C21 48 27 42 34 42 C41 42 47 48 44 64 Z" fill="#f3e4c0" stroke="#a98d61"/>
+    <path d="M30 44 q2 -5 7 -4 q3 1 6 -1 q0 6 -5 7 q-5 1 -8 -2 Z" fill="#dc9f88" stroke="#b1776a" stroke-width="2"/>
+    <path d="M31.6 44 q0.4 -5.5 2.2 -9.5 q2 4 2.6 9.5 q-2.4 1.4 -4.8 0 Z" fill="#f3e4c0" stroke="#a98d61" stroke-width="2"/>
+    <g fill="#f0a9a0" opacity="0.7"><ellipse cx="26.8" cy="56.3" rx="2" ry="1.3"/><ellipse cx="41.2" cy="56.3" rx="2" ry="1.3"/></g>
+    <g fill="#3d3a33"><ellipse cx="29.5" cy="53" rx="1.6" ry="2.2"/><ellipse cx="38.5" cy="53" rx="1.6" ry="2.2"/></g>
+    <g fill="#ffffff"><circle cx="29.1" cy="52.2" r="0.6"/><circle cx="38.1" cy="52.2" r="0.6"/></g>
+    <path d="M32.2 55.3 q1.8 2 3.6 0" fill="none" stroke="#3d3a33" stroke-width="1.4"/>
+  </g>
+  <g id="imaginary_kirin_legend_back_calf_right">
+    <path d="M157 33 q-3 -5 -8 -3.5 q1 6 8 7 Z M173 33 q3 -5 8 -3.5 q-1 6 -8 7 Z" fill="#a9cbb8" stroke="#6d9585"/>
+    <path d="M155 48 C152 31 158 25 165 25 C172 25 178 31 175 48 Z" fill="#eef6ea" stroke="#6d9585"/>
+    <path d="M161 27 q2 -5 7 -4 q3 1 6 -1 q0 6 -5 7 q-5 1 -8 -2 Z" fill="#dc9f88" stroke="#b1776a" stroke-width="2"/>
+    <path d="M162.6 27 q0.4 -5.5 2.2 -9.5 q2 4 2.6 9.5 q-2.4 1.4 -4.8 0 Z" fill="#f3e4c0" stroke="#a98d61" stroke-width="2"/>
+    <g fill="#f0a9a0" opacity="0.7"><ellipse cx="157.8" cy="39.3" rx="2" ry="1.3"/><ellipse cx="172.2" cy="39.3" rx="2" ry="1.3"/></g>
+    <g fill="#3d3a33"><ellipse cx="160.5" cy="36" rx="1.6" ry="2.2"/><ellipse cx="169.5" cy="36" rx="1.6" ry="2.2"/></g>
+    <g fill="#ffffff"><circle cx="160.1" cy="35.2" r="0.6"/><circle cx="169.1" cy="35.2" r="0.6"/></g>
+    <path d="M163.2 38.3 q1.8 2 3.6 0" fill="none" stroke="#3d3a33" stroke-width="1.4"/>
+  </g>
+  <g id="imaginary_kirin_legend_back_great_mane" stroke="#d0a092" stroke-width="2.8">
+    <path d="M100 70 C88 50 66 47 54 55 C44 62 32 62 22 57 Q14 53 12 42 C7 60 10 76 20 86 Q15 90 10 90 C16 102 32 110 58 108 Z" fill="url(#imaginary_kirin_legend_back_mane)"/>
+    <path d="M104 72 C112 48 130 34 146 40 C156 44 168 47 178 42 Q186 38 188 27 C191 48 189 64 181 76 Q186 80 190 79 C191 100 188 118 182 130 Q186 133 190 132 C188 148 176 160 156 160 C146 160 136 154 130 146 Z" fill="url(#imaginary_kirin_legend_back_mane)"/>
+    <path d="M17 60 Q16 69 22 76 M62 58 Q53 61 46 67 M182 52 Q182 60 178 67 M184 90 Q185 105 180 117 M181 139 Q177 147 169 151" fill="none" stroke-width="2.2" opacity="0.6"/>
+  </g>
+  <g id="imaginary_kirin_legend_back_cloud_step">
+    <path d="M24 186 C8 186 7 168 22 167 C23 155 42 152 49 161 C70 154 130 154 151 161 C158 152 177 155 178 167 C193 168 192 186 176 186 Q100 189 24 186 Z" fill="url(#imaginary_kirin_legend_back_cloud)" stroke="#86b09c" stroke-width="2.6"/>
+    <path d="M22 167 C32 166 37 174 31 178 C27 180 24 176 27 174 M46 178 H60" fill="none" stroke="#86b09c" opacity="0.65"/>
+    <ellipse cx="100" cy="167" rx="46" ry="4.5" fill="#9cc0ad" opacity="0.45"/>
+  </g>
+</g>
+</svg>

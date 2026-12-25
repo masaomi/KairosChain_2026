@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_ammonite legend back</title>
+<defs>
+  <linearGradient id="stone_ammonite_legend_back_shell" x1="20%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f7eacb"/>
+    <stop offset="0.6" stop-color="#e3cda4"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="165" rx="84" ry="6" fill="#dadedc"/>
+<g id="stone_ammonite_legend_back_whorl" fill="none" stroke="#9b8058" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M136 44 L129.8 40.9 Q126.5 27.2 116.5 26.9 Q108.7 14.7 98 18 Q86.6 9.5 76.8 16.8 Q63.5 12.7 56 23.3 Q42.4 23.5 38.2 36.2 Q25.5 40.4 25.3 54 Q14.3 61.3 17.8 74.5 Q9 84.3 15.5 96 Q9.5 107.7 18.8 117.2 Q15.8 130.1 27 136 Q28 149 40 151.5 Q45.5 162.5 57.5 163 Q68 167.5 80 164 Q101 167.5 122 164 Q134 167.5 146 164 Q157 167.5 167 165 L172 129 Q160 134 148 132 L130 60 Z" fill="url(#stone_ammonite_legend_back_shell)" stroke-width="2.8"/>
+  <path d="M122 47 Q112 30.6 94 32 A65 65 0 0 0 34 96 Q34 112 41 124 L100 124 Z" fill="#c4a677" stroke="none" opacity="0.42"/>
+  <path d="M115.6 30.6L114.6 33M98 22Q96.8 24.5 96.9 27M77.8 20.7Q77.9 24.6 79.9 28.4M58 26.7Q59.4 31 62.5 34.5M41.1 39.1Q43.6 43.4 47.8 45.8M28.7 56Q32 59.4 36.5 60.5M21.7 75.6Q25.6 77.8 29.9 77.8M19.5 96Q23.6 97 28 96M22.7 116.2Q26.8 116.2 30.4 114.1M30.2 134.2L33 132.6M43 148.6Q46 146.6 48 143.6M59.6 159.4Q61.8 157 62.5 154M148 160.6Q146.6 155 148.4 149.6" stroke="#c4a677" stroke-width="2.6"/>
+  <path d="M91.5 19.5Q87.5 17.4 83 19.2M70.5 20.4Q66.5 20 62.8 23M51.6 29.4Q48 30 45.4 33.2M35.4 43.8Q32.6 45.2 31.2 49M25 61.6Q22.6 64 22.4 68" stroke="#f8f1e0" stroke-width="2.6"/>
+</g>
+<g id="stone_ammonite_legend_back_seam" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M122 47 Q112 30.6 94 32 A65 65 0 0 0 34 96 Q34 112 41 124" stroke="#8fe6d6" stroke-width="9.5" opacity="0.35"/>
+  <path d="M122 47 Q112 30.6 94 32 A65 65 0 0 0 34 96 Q34 112 41 124" stroke="#5cc4b5" stroke-width="4.2"/>
+  <path d="M122 47 Q112 30.6 94 32 A65 65 0 0 0 34 96 Q34 112 41 124" stroke="#e6fff4" stroke-width="1.9"/>
+</g>
+<g id="stone_ammonite_legend_back_mouth" stroke="#9b8058" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M161 132 Q167 132.4 172.3 128.9 L179.7 164.1 Q173 167.2 167 165 Q156 150 161 132 Z" fill="#f8f1e0" stroke-width="2.8"/>
+  <ellipse cx="176" cy="146.5" rx="8" ry="18" transform="rotate(-12 176 146.5)" fill="#c4a677" stroke-width="2.8"/>
+  <g stroke="none">
+    <ellipse cx="176.4" cy="146.7" rx="5.6" ry="14.6" transform="rotate(-12 176.4 146.7)" fill="#8fe6d6" opacity="0.6"/>
+    <ellipse cx="176.8" cy="147" rx="3.4" ry="10.4" transform="rotate(-12 176.8 147)" fill="#8fe6d6"/>
+    <ellipse cx="177.1" cy="147.2" rx="1.7" ry="6.4" transform="rotate(-12 177.1 147.2)" fill="#e6fff4"/>
+  </g>
+</g>
+<g id="stone_ammonite_legend_back_moss" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17 166 C13 160 18 154 24 156 C26 149 35 149 37 155 C43 152 50 156 48 161 C54 162 54 167.4 50 168 L22 168 C19 168.4 17.6 167.6 17 166 Z" fill="#adbd8e" stroke="#7b8c63" stroke-width="2.6"/>
+  <path d="M20.6 160.4 L22.2 159.4 M29.4 154.8 L31.8 154.4 M41 157.6 L43 157.8" stroke="#cbd8ac" stroke-width="2.4"/>
+  <g fill="#7b8c63" opacity="0.5">
+    <circle cx="27" cy="162.6" r="1"/><circle cx="35.4" cy="160.4" r="1"/><circle cx="43.4" cy="163.8" r="0.9"/>
+  </g>
+</g>
+</svg>

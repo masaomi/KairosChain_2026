@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary kirin wiggle</title>
+<defs>
+  <linearGradient id="imaginary_kirin_wiggle_tuft" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f2cdb4"/>
+    <stop offset="1" stop-color="#dc9f88"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M128 132 C142 140 151 141 156 135 L163 142 C155 152 142 151 128 145 Z" fill="#a9cbb8" stroke="#6d9585"/>
+  <path d="M155 138 C150 128 157 121 162 114 C164 118 165 120 166 122 Q170 120 173 115 C179 126 177 141 165 144 Q158 144 155 138 Z" fill="url(#imaginary_kirin_wiggle_tuft)" stroke="#b1776a"/>
+  <path d="M162 137 Q160 131 163 126 M168 137 Q171 133 171 128" fill="none" stroke="#b1776a" stroke-width="2.2" opacity="0.55"/>
+</g>
+</svg>

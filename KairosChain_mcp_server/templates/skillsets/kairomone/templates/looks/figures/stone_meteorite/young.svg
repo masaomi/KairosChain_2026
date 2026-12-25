@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_meteorite young</title>
+<g id="stone_meteorite_young_right_nugget" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M118 62 L119 48 Q120 44 124 43 L130 44 Q133 45 134 49 L136 69 Q126 74 118 62 Z" fill="#dfe3df"/>
+  <path d="M127 43.500 L128.500 69.500 Q132 71 136 69 L134 49 Q133 45 130 44 Z" fill="#b4bcbb"/>
+  <path d="M118 62 L119 48 Q120 44 124 43 L130 44 Q133 45 134 49 L136 69 Q126 74 118 62 Z" fill="none" stroke="#7d8786" stroke-width="2.800"/>
+  <path d="M123 49 L122.500 57" fill="none" stroke="#ffffff" stroke-width="2"/>
+</g>
+<g id="stone_meteorite_young_left_nugget" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56 80 L52 67 Q52 63 56 61 L63 57 Q67 56 69 59 L75 69 Q69 82 56 80 Z" fill="#dfe3df"/>
+  <path d="M61 65 L66 78 Q72 75 75 69 L69 59 Q67 56 63 57 Z" fill="#b4bcbb"/>
+  <path d="M56 80 L52 67 Q52 63 56 61 L63 57 Q67 56 69 59 L75 69 Q69 82 56 80 Z" fill="none" stroke="#7d8786" stroke-width="2.800"/>
+  <path d="M56 67 L58.500 74" fill="none" stroke="#ffffff" stroke-width="2"/>
+</g>
+</svg>

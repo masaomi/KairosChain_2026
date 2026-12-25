@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_ammonite adult</title>
+<g id="stone_ammonite_adult_whorl" fill="none" stroke="#9b8058" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M156.6 82.8 L164.7 85.7 L161.4 91.6 L154.2 87.2 Z" fill="#e3cda4" stroke="none"/>
+  <path d="M165.8 87.2 Q172.4 80.8 169 72.7 Q171.9 63.6 164.9 57.9 Q163.1 48.1 153.8 46.2 Q147.4 38.1 138 40.9 L140.2 55 C146.7 56.2 152 60.4 154.8 65.9 C157.5 71.4 157.4 77.7 154.9 82.8" fill="#e3cda4" stroke-width="2.8"/>
+  <path d="M163.3 86.2Q159.6 87 156.4 86M166.4 73Q163.1 75.6 159.6 76.2M162.7 59.4Q160.8 63.4 157.8 65.7M152.6 48.6Q152.8 53.2 151.1 56.9" stroke="#c4a677" stroke-width="2.4"/>
+  <path d="M159.6 56.9L156.6 54M148.2 47.9L144.6 46.9" stroke="#f7eacb" stroke-width="2.4"/>
+  <path d="M138 40.9 Q131 41.8 124.6 38.4 L130.8 56.5 Q135.2 54 140.2 55 Q141.9 47.5 138 40.9 Z" fill="#f8f1e0" stroke-width="2.8"/>
+  <ellipse cx="127.7" cy="47.5" rx="4.2" ry="9.5" transform="rotate(-19 127.7 47.5)" fill="#c4a677" stroke-width="2.6"/>
+</g>
+<g id="stone_ammonite_adult_fern" transform="translate(66 57) rotate(-24)" fill="none" stroke="#7b8c63" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#adbd8e" stroke-width="2">
+    <path d="M0 -8 C1.6 -12.6 6.4 -14.4 10 -12.8 C8.8 -8.6 4.4 -6.4 0 -8 Z"/>
+    <path d="M0 -8 C-1.6 -12.6 -6.4 -14.4 -10 -12.8 C-8.8 -8.6 -4.4 -6.4 0 -8 Z"/>
+    <path d="M0 -14 C1.4 -18.2 5 -19.8 8.2 -18.6 C7.2 -14.8 3.8 -12.8 0 -14 Z"/>
+    <path d="M0 -14 C-1.4 -18.2 -5 -19.8 -8.2 -18.6 C-7.2 -14.8 -3.8 -12.8 0 -14 Z"/>
+    <path d="M0 -19.6 C1.2 -23 3.4 -24.4 6 -23.4 C5.4 -20.4 3 -18.6 0 -19.6 Z"/>
+    <path d="M0 -19.6 C-1.2 -23 -3.4 -24.4 -6 -23.4 C-5.4 -20.4 -3 -18.6 0 -19.6 Z"/>
+    <path d="M0 -23.4 C-2.8 -25.6 -2.4 -28.8 0 -31 C2.4 -28.8 2.8 -25.6 0 -23.4 Z"/>
+  </g>
+  <path d="M0 2 L0 -23.4" stroke-width="2.4"/>
+</g>
+<g id="stone_ammonite_adult_moss" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50.6 82.4 C48.6 78 51 70.6 54.2 65.8 C55.6 63.4 57.2 61.6 59 59.8 L71.8 47.4 C75.6 43.8 80 41 83.6 41.6 C87 42.4 87 47 84 49 C87.4 53 86 58.8 82 60 C82.4 66.8 76.6 71.6 70.6 70 C69.6 75.4 63.4 77 60.4 74 C60.4 79.6 53.4 86 50.6 82.4 Z" fill="#adbd8e" stroke="#7b8c63" stroke-width="2.6"/>
+  <path d="M56.8 67.8 L58.4 65.6 M67 56.6 L68.8 54.8 M77.6 47.6 L79.6 46.4 M75.4 62.4 L75.8 62.4 M65.4 69 L65.8 69 M54.6 76.4 L54.8 76" stroke="#cbd8ac" stroke-width="2.4"/>
+  <g fill="#7b8c63" opacity="0.5">
+    <circle cx="62.6" cy="63.6" r="1"/><circle cx="73" cy="55" r="1"/><circle cx="80" cy="53.6" r="0.9"/>
+    <circle cx="70.2" cy="63.8" r="0.9"/><circle cx="57.4" cy="73" r="1"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_ninetail body</title>
+<defs>
+  <linearGradient id="imaginary_ninetail_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bfc5e3"/>
+    <stop offset="1" stop-color="#9097c1"/>
+  </linearGradient>
+</defs>
+<g stroke="#6e75a0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#868dba"/>
+  <ellipse cx="120" cy="157" rx="12" ry="8" fill="#868dba"/>
+  <path d="M62 84 Q53 57 60 37 Q64 30 87 66 Q100 61.5 113 66 Q136 30 140 37 Q147 57 138 84 C139.9 88 141.2 92.5 142 97 C142.8 101.5 143.7 106 144.2 110.5 C144.8 115.7 145 121 145 126 C145 146 129 158 100 158 C71 158 55 146 55 126 C55 121 55.2 115.7 55.8 110.5 C56.3 106 57.2 101.5 58 97 C58.8 92.5 60.1 88 62 84 Z" fill="url(#imaginary_ninetail_body_fur)"/>
+  <path d="M64.5 76 Q58.5 60 62.5 46 Q71.5 53 79 66.5 Q71 70 64.5 76 Z M135.5 76 Q141.5 60 137.5 46 Q128.5 53 121 66.5 Q129 70 135.5 76 Z" fill="#d9a5a4" stroke="none"/>
+  <path d="M64 94.5 C66.5 103.5 73 106.5 80 106.5 C88 106.5 94 110 97.5 114.5 Q100 117.5 102.5 114.5 C106 110 112 106.5 120 106.5 C127 106.5 133.5 103.5 136 94.5 C138.5 100 141.1 106 141.8 112 C144 131 138 146 122 153 Q100 157.5 78 153 C62 146 56 131 58.2 112 C58.9 106 61.5 100 64 94.5 Z" fill="#f8ecd8" stroke="none"/>
+  <path d="M70 90 Q73 82 82 77.5" fill="none" stroke="#e3e7f5" stroke-width="4"/>
+</g>
+<g id="imaginary_ninetail_body_marks" fill="#de8f72">
+  <path d="M101 78 C101.5 83.5 108 87 107.5 94 C107.2 98.8 103.8 101.5 99.8 101.5 C95.3 101.5 92 98.3 92.2 93.8 C92.3 91 93.3 89.2 94.6 87.2 C95 89 95.8 90 97 90.5 C97.2 86 101 83.5 101 78 Z"/>
+  <path d="M78.5 92 C79.2 94.8 82.6 96.6 82.4 99.4 C82.3 101.4 80.8 102.6 79 102.6 C77.1 102.6 75.8 101.3 75.9 99.4 C76 97 78.6 95.4 78.5 92 Z"/>
+  <path d="M121.5 92 C120.8 94.8 117.4 96.6 117.6 99.4 C117.7 101.4 119.2 102.6 121 102.6 C122.9 102.6 124.2 101.3 124.1 99.4 C124 97 121.4 95.4 121.5 92 Z"/>
+  <path d="M100.5 89.5 C101 92 103.6 93.2 103.4 96 C103.3 98 101.9 99.2 100 99.2 C98 99.2 96.7 97.8 96.9 96 C97.1 93.6 100 92.6 100.5 89.5 Z" fill="#fde3b3"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68.5" cy="127" rx="7" ry="4"/><ellipse cx="131.5" cy="127" rx="7" ry="4"/>
+</g>
+<g id="imaginary_ninetail_body_right_arm" stroke="#6e75a0" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M133.5 139 C135.5 133.8 144.5 133.6 151 136.2 C157.5 138.8 160.4 143.8 158 147.6 C155.4 151.4 149 150.8 143 148.4 C137.4 146.2 131.8 143.6 133.5 139 Z" fill="#a9b0d6" stroke-width="2.8"/>
+  <path d="M156 142.5 Q153.5 141.6 151.5 142.2 M154.4 147 Q152.2 145.6 150 145.8" fill="none" stroke-width="1.8"/>
+</g>
+</svg>

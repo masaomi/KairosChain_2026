@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_choir legend</title>
+<defs>
+  <linearGradient id="angel_choir_legend_alb" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#e9dac6"/>
+    <stop offset="0.6" stop-color="#fbf3e4"/>
+  </linearGradient>
+</defs>
+<g id="angel_choir_legend_long_robe" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="85" cy="173" rx="10" ry="5" fill="#b9828a" stroke="#98656f"/>
+  <ellipse cx="115" cy="173" rx="10" ry="5" fill="#b9828a" stroke="#98656f"/>
+  <path d="M67 160 C66 165 64 169 62 172 Q100 179 138 172 C136 169 134 165 133 160 Q100 162.400 67 160 Z" fill="url(#angel_choir_legend_alb)"/>
+  <path d="M83 163.500 L82 168 M100 164.500 V169 M117 163.500 L118 168" fill="none" stroke="#b39c88" stroke-width="2" opacity="0.6"/>
+  <path d="M66 169.600 Q100 175.600 134 169.600" fill="none" stroke="#ecd08a" stroke-width="2.6"/>
+  <path d="M67 160.500 C66 165 64 169 62 172 Q100 179 138 172 C136 169 134 165 133 160.500" fill="none" stroke="#b39c88"/>
+</g>
+<g stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<g id="angel_choir_legend_singer_left" transform="translate(21 169.500) scale(0.78)">
+  <path d="M-8 13 C-12 8 -18 8 -17.500 13 C-19 17 -15 21 -8 20 Z M8 13 C12 8 18 8 17.500 13 C19 17 15 21 8 20 Z" fill="#fafaf6" stroke="#9fa6b0"/>
+  <path d="M-8 25 a3.600 2.300 0 0 0 7.200 0 Z M0.800 25 a3.600 2.300 0 0 0 7.200 0 Z" fill="#b9828a" stroke="#98656f"/>
+  <path d="M-8 8 C-10 14 -12 19 -12 23 Q0 27 12 23 C12 19 10 14 8 8 Z" fill="#e6c0bf" stroke="#98656f"/>
+  <path d="M0 11 L-7 8 C-13 10 -14 16 -9.500 18 C-5 19.500 0 17.500 0 14 C0 17.500 5 19.500 9.500 18 C14 16 13 10 7 8 Z" fill="#fbf3e4" stroke="#b39c88"/>
+  <ellipse cy="19" rx="3.400" ry="2.500" fill="#f9e0cc" stroke="#bd8c76" stroke-width="2"/>
+  <ellipse rx="12" ry="10.500" fill="#f9e0cc" stroke="#bd8c76"/>
+  <path d="M-12 3 C-15 0 -15 -5 -12 -7 C-12 -12 -6 -14 -3 -12.500 C0 -15 6 -14 8 -11.500 C13 -11 15 -5 13 -2 C14 0 13.500 2 12 3 C10 1 9 -1 8 -3 C4 -1 1 -3 0 -5 C-2 -1 -7 -1 -9 -2 C-10 0 -11 2 -12 3 Z" fill="#d9ab7c" stroke="#a47a58"/>
+  <g transform="translate(0 -15) rotate(-8)" fill="none">
+    <ellipse rx="7.200" ry="2.600" stroke="#b5935a" stroke-width="4.200"/>
+    <ellipse rx="7.200" ry="2.600" stroke="#ecd08a" stroke-width="1.800"/>
+  </g>
+  <path d="M-6.500 3 Q-4.700 1 -3 3 M3 3 Q4.700 1 6.500 3" fill="none" stroke="#3d3a33" stroke-width="1.600"/>
+  <ellipse cy="6.200" rx="1.500" ry="1.900" fill="#3d3a33"/>
+  <g fill="#f0a9a0" opacity="0.6"><ellipse cx="-7.800" cy="6" rx="2" ry="1.300"/><ellipse cx="7.800" cy="6" rx="2" ry="1.300"/></g>
+</g>
+<g id="angel_choir_legend_singer_right" transform="translate(179 169.500) scale(0.78)">
+  <path d="M-8 13 C-12 8 -18 8 -17.500 13 C-19 17 -15 21 -8 20 Z M8 13 C12 8 18 8 17.500 13 C19 17 15 21 8 20 Z" fill="#fafaf6" stroke="#9fa6b0"/>
+  <path d="M-8 25 a3.600 2.300 0 0 0 7.200 0 Z M0.800 25 a3.600 2.300 0 0 0 7.200 0 Z" fill="#b9828a" stroke="#98656f"/>
+  <path d="M-8 8 C-10 14 -12 19 -12 23 Q0 27 12 23 C12 19 10 14 8 8 Z" fill="#e6c0bf" stroke="#98656f"/>
+  <path d="M0 11 L-7 8 C-13 10 -14 16 -9.500 18 C-5 19.500 0 17.500 0 14 C0 17.500 5 19.500 9.500 18 C14 16 13 10 7 8 Z" fill="#fbf3e4" stroke="#b39c88"/>
+  <ellipse cy="19" rx="3.400" ry="2.500" fill="#f9e0cc" stroke="#bd8c76" stroke-width="2"/>
+  <ellipse rx="12" ry="10.500" fill="#f9e0cc" stroke="#bd8c76"/>
+  <path d="M12 3 C15 0 15 -5 12 -7 C12 -12 6 -14 3 -12.500 C0 -15 -6 -14 -8 -11.500 C-13 -11 -15 -5 -13 -2 C-14 0 -13.500 2 -12 3 C-10 1 -9 -1 -8 -3 C-4 -1 -1 -3 0 -5 C2 -1 7 -1 9 -2 C10 0 11 2 12 3 Z" fill="#efcf9f" stroke="#a47a58"/>
+  <g transform="translate(0 -15) rotate(8)" fill="none">
+    <ellipse rx="7.200" ry="2.600" stroke="#b5935a" stroke-width="4.200"/>
+    <ellipse rx="7.200" ry="2.600" stroke="#ecd08a" stroke-width="1.800"/>
+  </g>
+  <g fill="#3d3a33"><ellipse cx="-4.700" cy="2.600" rx="1.600" ry="2.100"/><ellipse cx="4.700" cy="2.600" rx="1.600" ry="2.100"/></g>
+  <g fill="#ffffff"><circle cx="-5.100" cy="1.900" r="0.650"/><circle cx="4.300" cy="1.900" r="0.650"/></g>
+  <path d="M-1.900 5.600 Q0 7.800 1.900 5.600" fill="none" stroke="#3d3a33" stroke-width="1.500"/>
+  <g fill="#f0a9a0" opacity="0.6"><ellipse cx="-7.800" cy="6" rx="2" ry="1.300"/><ellipse cx="7.800" cy="6" rx="2" ry="1.300"/></g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_coily_stripes young</title>
+<g id="human_coily_stripes_young_crown">
+  <path d="M60 55 A7.5 7.5 0 0 1 62 44 A7.5 7.5 0 0 1 71 36 A7.5 7.5 0 0 1 82 31.5 A7.5 7.5 0 0 1 94 29.5 A7.5 7.5 0 0 1 106 29.5 A7.5 7.5 0 0 1 118 31.5 A7.5 7.5 0 0 1 129 36 A7.5 7.5 0 0 1 138 44 A7.5 7.5 0 0 1 140 55 L133 55.5 L126 51 L112 48.5 L88 48.5 L74 51 L67 55.5 Z" fill="#5f4b45"/>
+  <path d="M60 55 A7.5 7.5 0 0 1 62 44 A7.5 7.5 0 0 1 71 36 A7.5 7.5 0 0 1 82 31.5 A7.5 7.5 0 0 1 94 29.5 A7.5 7.5 0 0 1 106 29.5 A7.5 7.5 0 0 1 118 31.5 A7.5 7.5 0 0 1 129 36 A7.5 7.5 0 0 1 138 44 A7.5 7.5 0 0 1 140 55" fill="none" stroke="#453530" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="none" stroke="#87706a" stroke-width="2.2" stroke-linecap="round">
+    <path d="M67 47 a3.8 3.8 0 1 1 3.6 4"/>
+    <path d="M79 41 a3.8 3.8 0 1 1 3.6 4"/>
+    <path d="M96 37 a3.8 3.8 0 1 1 3.6 4"/>
+    <path d="M112 42 a3.8 3.8 0 1 1 3.6 4"/>
+    <path d="M127 45 a3.8 3.8 0 1 1 3.6 4"/>
+  </g>
+</g>
+<path id="human_coily_stripes_young_pocket" d="M112.5 144 L126 141.8 L127.3 150.5 Q127.5 152.5 125.6 152.9 L116 154.5 Q114 154.7 113.7 152.8 Z" fill="#d99a78" stroke="#a96f55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

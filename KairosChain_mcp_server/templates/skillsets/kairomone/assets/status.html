@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PkvIVpqfR2F9S1IRsbmzSS+ktIFlgY5rrlnjhdMl/Pc='; style-src 'sha256-tjGxy3s6f+HwrVMAGo2iUjiOAveFGYrkONs+yMdY12E='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LuNnakQI1b9VXnrz7641l4VNjyOle3DCym2ulVHNofM='; style-src 'sha256-tjGxy3s6f+HwrVMAGo2iUjiOAveFGYrkONs+yMdY12E='; img-src data:; connect-src 'none'; font-src 'none'; object-src 'none'; media-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title>Kairomone · スナップショット</title>
@@ -50,7 +50,7 @@
         <p class="standing"><strong id="hero-stage">—</strong><span id="hero-level">—</span></p>
         <ol id="stages" class="stages"></ol>
         <p class="measure" data-i18n="measure">レベルは、この個体が保存した記録の量をはかります。能力や気持ちをはかるものではありません。</p>
-        <p class="tag"><span class="seed" aria-hidden="true"></span><span data-i18n="snapshotTag">ひとつの時点の写し · 同期されません</span><span data-i18n="generated">書き出し</span><time id="generated-at">—</time></p>
+        <p class="tag"><span class="seed" aria-hidden="true"></span><span data-i18n="snapshotTag">書き出した時点の写し · あとから変わりません</span><span data-i18n="generated">書き出し</span><time id="generated-at">—</time></p>
       </div>
       <figure class="portrait">
         <div class="halo"><img id="hero-image" alt="" hidden><span id="hero-placeholder" class="placeholder" aria-hidden="true"><svg viewBox="0 0 120 140"><ellipse cx="60" cy="130" rx="34" ry="6" fill="#dedfd3"/><path d="M60 8C32 8 16 52 16 82c0 27 19 44 44 44s44-17 44-44C104 52 88 8 60 8Z" fill="#f7f8f0" stroke="#616e58" stroke-width="3" stroke-dasharray="6 6"/></svg></span></div>
@@ -103,61 +103,61 @@
     ja: {
       pageTitle: 'スナップショット', brandSub: '記録の写し', eyebrow: '記録の庭 · 観察のための写し',
       measure: 'レベルは、この個体が保存した記録の量をはかります。能力や気持ちをはかるものではありません。',
-      snapshotTag: 'ひとつの時点の写し · 同期されません', generated: '書き出し：', level: 'レベル', stageUnknown: '段階は不明',
+      snapshotTag: '書き出した時点の写し · あとから変わりません', generated: '書き出し：', level: 'レベル', stageUnknown: '段階は不明',
       stagesLabel: '段階', stageNames: ['卵', '幼体', '若者', '成体', '伝説'],
-      drawingAlt: '承認された絵', eggAlt: 'まだ絵のない卵', eggCaption: 'まだ絵はなく、卵の姿です', starterAlt: 'この種類の最初の姿', starterCaption: 'この種類の最初の姿です（まだ受け入れた絵はありません）', drawingWithheld: 'この絵は公開の点検で除かれました', noImage: '絵を表示できません',
-      eggStageCaption: 'まだ卵の段階です', eggNoStarterCaption: 'まだ受け入れた絵がなく、この子の最初の姿も表示できないので、卵の絵で表しています',
-      eggRefusedAlt: '受け入れた絵の代わりに出している卵', eggRefusedCaption: '受け入れた絵を表示できないので、代わりに卵の絵を出しています', starterWithheld: 'この種類の最初の姿は公開の点検で除かれました',
-      historyTitle: '絵の移り変わり', historyCaption: '持ち主が承認した絵を、承認した順に並べています。最後がいちばん新しい絵です（新しいものから30枚まで）。',
-      historyEmpty: 'まだ絵はありません。いまは卵の姿です。', historyEmptyStarter: 'まだ受け入れた絵はありません。いまは、この種類の最初の姿です。', missing: '見つからない', whenUnknown: '時期の記録なし',
+      drawingAlt: '受け入れた絵', eggAlt: 'まだ絵のない卵', eggCaption: 'まだ絵はなく、卵の姿です', starterAlt: 'この種類の姿', starterCaption: 'この種類の姿です（まだ受け入れた絵はありません）', drawingWithheld: 'この絵は公開の点検で除かれました', noImage: '絵を表示できません',
+      eggStageCaption: 'まだ卵の段階です', eggNoStarterCaption: 'まだ受け入れた絵がなく、この種類の姿も表示できないので、卵の絵で表しています',
+      eggRefusedAlt: '受け入れた絵の代わりに出している卵', eggRefusedCaption: '受け入れた絵を表示できないので、代わりに卵の絵を出しています', starterWithheld: 'この種類の姿は公開の点検で除かれました',
+      historyTitle: '絵の移り変わり', historyCaption: '持ち主が受け入れた絵を、受け入れた順に並べています。最後がいちばん新しい絵です（新しいものから30枚まで）。',
+      historyEmpty: 'まだ絵はありません。いまは卵の姿です。', historyEmptyStarter: 'まだ受け入れた絵はありません。いまは、この種類の姿です。', missing: '見つからない', whenUnknown: '時期の記録なし',
       statsTitle: '数で見る', lifetimeLabel: 'これまでの学習', cyclesUnit: '回', lifetimeNote: '学んだ知識がいまも残っている回だけを数えます', lifetimeUnknown: 'この時点では数えられませんでした',
       sourcesLabel: '学んだ出どころ', sourcesUnit: '件', sourcesNote: '重なりを除いた、公開のアドレスの数',
       l1Label: '自分で学んだ知識（L1）', l2Label: '自分の観察（L2）', entriesUnit: '件', ownNote: '自分の学習が書き、いまも記録と一致するもの',
       professionTitle: '職業', noProfession: 'まだ職業はない', professionWithheld: '職業の名前は公開の点検で除かれました',
       lineageLabel: '系譜（近い順）', lineageEmpty: '系譜はありません', professionNote: '職業は、何をどう学ぶかを変えます。できることや権限は変えません。',
-      cyclesTitle: '学習で得たこと', cyclesCaption: 'この個体が自分の学習で得た内容だけを、新しい順に載せています。学習の依頼や題目は載せていません。',
+      cyclesTitle: '学習で得たこと', cyclesCaption: 'この個体が自分の学習で得た内容だけを、新しい順に載せています。学習の依頼や話題は載せていません。',
       cyclesEmpty: 'まだ学習の記録はありません。', cyclesMore: '新しい {n} 件を表示しています（全 {m} 件）。',
       noSubjects: '分野の記録なし', untitled: '無題の学習', finding: '見つけたこと', readSynthesis: '学んだ内容を読む', sources: '出どころ', noSources: '出どころの記録なし',
-      withheld: '公開の点検（資格情報とローカルのパス）に合わなかった {n} 件の文字や絵を、このページから除きました。',
+      withheld: '公開の点検（パスワードなどの秘密と、ファイルの場所）を通らなかった文字や絵 {n} 件を、このページから除きました。',
       aboutTitle: 'この写しについて', showsTitle: '載っているもの',
-      shows1: '名前、承認された絵、レベルと段階、職業の名前と系譜、学習の回数。',
+      shows1: '名前、受け入れた絵、レベルと段階、職業の名前と系譜、学習の回数。',
       shows2: '自分の学習ごとに得たこと：知識の題名とまとめ、見つけたこと、学んだ分野、出どころのアドレス。',
       hidesTitle: '載っていないもの',
-      hides1: '学習の依頼とその題目、持ち主が決めた方向や傾き、会話。',
-      hides2: '持ち主が書いた記録や受け取った記録、スキルの元、承認を待っている提案、ローカルのパスや秘密。',
+      hides1: '学習の依頼とその話題、持ち主が決めた方向や傾き、会話。',
+      hides2: '持ち主が書いた記録や受け取った記録、スキルのもと、返事を待っている案、ファイルの場所や秘密。',
       promisesTitle: '約束',
-      promise1: 'ひとつの時点の写しです。個体がこの先育っても、このファイルは変わりません（同期されません）。',
+      promise1: '書き出した時点の写しです。この個体がこの先育っても、このファイルは変わりません。',
       promise2: '外部との通信はしません。外のものを読み込まず、ボタンは言語の切り替えだけです。',
       promise3: '出どころとまとめは、個体が取得した公開の内容を要約したものです。このファイルを受け取った人は、誰でも読めます。',
-      promise4: '書き出すときに資格情報とローカルのパスを点検しますが、私的な事柄をすべて見分けられるわけではありません。',
+      promise4: '書き出すときに、秘密やファイルの場所が入っていないかを点検しますが、私的な事柄をすべて見分けられるわけではありません。',
       footerMade: 'Kairomone {v} が書き出しました。', footerView: '閲覧だけのページです。',
       error: 'この写しのデータを読み取れません。持ち主に、もう一度書き出してもらってください。'
     },
     en: {
-      pageTitle: 'snapshot', brandSub: 'SNAPSHOT', eyebrow: 'A garden of records · for looking',
+      pageTitle: 'snapshot', brandSub: 'SNAPSHOT', eyebrow: 'A garden of records · a copy to look at',
       measure: 'Its level measures the records it has stored — not ability, and not feeling.',
       snapshotTag: 'A snapshot of one moment · not synced', generated: 'Written:', level: 'Level', stageUnknown: 'Stage unknown',
       stagesLabel: 'Stages', stageNames: ['Egg', 'Hatchling', 'Young', 'Adult', 'Legend'],
-      drawingAlt: 'An accepted drawing', eggAlt: 'An egg, not yet drawn', eggCaption: 'Not drawn yet; shown as an egg', starterAlt: 'The starter figure of its kind', starterCaption: 'The starter figure of its kind; no drawing accepted yet', drawingWithheld: 'This drawing was left out by the public check', noImage: 'The drawing cannot be shown',
-      eggStageCaption: 'Still at the egg stage', eggNoStarterCaption: 'No drawing is accepted yet and no starter figure can be shown for it, so it is shown as an egg',
-      eggRefusedAlt: 'An egg, in place of an accepted drawing', eggRefusedCaption: 'No accepted drawing can be shown, so an egg is shown in its place', starterWithheld: 'The starter figure was left out by the public check',
-      historyTitle: 'How it has grown', historyCaption: 'Every drawing the owner accepted, in the order accepted; the last is the newest (up to the newest thirty).',
-      historyEmpty: 'No drawing yet; it is shown as an egg.', historyEmptyStarter: 'No drawing accepted yet; it is shown as the starter figure of its kind.', missing: 'Missing', whenUnknown: 'Time not recorded',
-      statsTitle: 'In numbers', lifetimeLabel: 'Learning cycles so far', cyclesUnit: 'cycles', lifetimeNote: 'Counts only cycles whose knowledge is still here', lifetimeUnknown: 'Could not be counted at this moment',
+      drawingAlt: 'An accepted drawing', eggAlt: 'An egg; no drawing yet', eggCaption: 'No drawing yet, so it is shown as an egg', starterAlt: 'The figure of its kind', starterCaption: 'The figure of its kind; no drawing accepted yet', drawingWithheld: 'This drawing was left out by the privacy check', noImage: 'The drawing cannot be shown',
+      eggStageCaption: 'Still at the egg stage', eggNoStarterCaption: 'No drawing is accepted yet and no figure of its kind can be shown, so it is shown as an egg',
+      eggRefusedAlt: 'An egg, in place of an accepted drawing', eggRefusedCaption: 'No accepted drawing can be shown, so an egg is shown in its place', starterWithheld: 'The figure of its kind was left out by the privacy check',
+      historyTitle: 'How it has grown', historyCaption: 'The drawings the owner accepted, in the order accepted, newest last (only the newest thirty are shown).',
+      historyEmpty: 'No drawing yet; it is shown as an egg.', historyEmptyStarter: 'No drawing accepted yet; it is shown as the figure of its kind.', missing: 'Missing', whenUnknown: 'Time not recorded',
+      statsTitle: 'In numbers', lifetimeLabel: 'Learning cycles so far', cyclesUnit: 'cycles', lifetimeNote: 'Counts only cycles whose knowledge is still here', lifetimeUnknown: 'Could not be counted when this was written',
       sourcesLabel: 'Sources learned from', sourcesUnit: 'sources', sourcesNote: 'Distinct public addresses',
       l1Label: 'Knowledge it learned (L1)', l2Label: 'Its own observations (L2)', entriesUnit: 'entries', ownNote: 'Written by its own cycles and still matching the record',
-      professionTitle: 'Profession', noProfession: 'No profession yet', professionWithheld: 'The profession’s name was left out by the public check',
+      professionTitle: 'Profession', noProfession: 'No profession yet', professionWithheld: 'The profession’s name was left out by the privacy check',
       lineageLabel: 'Lineage (nearest first)', lineageEmpty: 'No lineage', professionNote: 'A profession changes what and how it learns, never what it may do.',
-      cyclesTitle: 'What each cycle learned', cyclesCaption: 'Only what its own learning cycles gained, newest first. Requests and their topics are not included.',
+      cyclesTitle: 'What each cycle learned', cyclesCaption: 'Only what it learned in its own learning cycles, newest first. Learning requests and their topics are not included.',
       cyclesEmpty: 'No learning cycle yet.', cyclesMore: 'Showing the newest {n} of {m}.',
       noSubjects: 'No subjects recorded', untitled: 'Untitled', finding: 'Finding', readSynthesis: 'Read what it learned', sources: 'Sources', noSources: 'No sources recorded',
-      withheld: '{n} texts or drawings were left out of this page because they failed the public check (credentials and local paths).',
+      withheld: '{n} texts or drawings were left out of this page because they failed the privacy check (credentials and local paths).',
       aboutTitle: 'About this snapshot', showsTitle: 'What it shows',
       shows1: 'Its name, accepted drawings, level and stage, profession name and lineage, and counts.',
       shows2: 'For each of its own learning cycles: the knowledge title and synthesis, the finding, the subjects and the source addresses.',
       hidesTitle: 'What it never shows',
       hides1: 'Learning requests and their topics, the owner’s direction and lean, conversation.',
-      hides2: 'Entries the owner wrote or that were received, where skills come from, proposals waiting for the owner, local paths and secrets.',
+      hides2: 'Entries the owner wrote, entries that came from another Kairomone, where skills come from, proposals waiting for the owner, local paths and secrets.',
       promisesTitle: 'Promises',
       promise1: 'It is a picture of one moment; it does not change as the Kairomone grows (it is not synced).',
       promise2: 'It makes no network request: it loads nothing from outside, and its only buttons switch the language.',
@@ -195,7 +195,7 @@
   // [alt, caption] for the hero. The snapshot carries no reason for the egg,
   // so a reason is named only where the snapshot's own fields prove it: every
   // listed drawing unshowable (the server then shows the egg), the egg stage,
-  // or no drawing listed past the egg stage (no starter figure could be shown).
+  // or no drawing listed past the egg stage (no figure of its kind could be shown).
   function heroWords(data, drawing, uri, w) {
     var shown = drawing.shown, drawings = data.drawings, stage = string(object(data.stage).id);
     if (shown === 'drawing') return [string(drawing.form) || w.drawingAlt, uri ? string(drawing.form) || w.drawingAlt : w.drawingWithheld];

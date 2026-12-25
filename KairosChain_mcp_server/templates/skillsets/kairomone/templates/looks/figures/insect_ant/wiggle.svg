@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_ant wiggle</title>
+<defs>
+  <linearGradient id="insect_ant_wiggle_gaster" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#ba8a76"/>
+    <stop offset="1" stop-color="#9a6a5a"/>
+  </linearGradient>
+</defs>
+<g stroke="#7f5446" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M138.5 147 C135.9 136.8 140.9 128 151.1 125.5 C161.6 122.8 171.3 129.8 176 137.5 C175.5 146.5 170.3 157.3 159.8 160 C149.7 162.5 141.1 157.2 138.5 147 Z" fill="url(#insect_ant_wiggle_gaster)"/>
+  <path d="M147.8 126.6 Q160.8 141.4 156.4 160.5 M160.2 125.4 Q171.9 138.5 167.8 155.7" fill="none" stroke-width="2.6" opacity="0.5"/>
+  <path d="M142.4 138.5 Q143.4 134.4 147 132.2" fill="none" stroke="#f4dcc9" stroke-width="3.2" opacity="0.7"/>
+  <ellipse cx="131.8" cy="145" rx="8.7" ry="6" fill="#a27262"/>
+</g>
+</svg>

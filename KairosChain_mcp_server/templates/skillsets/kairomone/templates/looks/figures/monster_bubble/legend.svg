@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bubble legend</title>
+<defs>
+  <radialGradient id="monster_bubble_legend_gold" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#fbf1d3"/>
+    <stop offset="1" stop-color="#e6cd96"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_legend_pink" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#f6e1e5"/>
+    <stop offset="1" stop-color="#deb4c4"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_legend_aqua" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e0f1ec"/>
+    <stop offset="0.55" stop-color="#bcdeda"/>
+    <stop offset="1" stop-color="#94c3c3"/>
+  </radialGradient>
+</defs>
+<g stroke="#5f8b90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_bubble_legend_horn_tips">
+    <circle cx="67.5" cy="22" r="4" fill="url(#monster_bubble_legend_pink)"/>
+    <circle cx="132.5" cy="22" r="4" fill="url(#monster_bubble_legend_pink)"/>
+    <circle cx="60" cy="31" r="5.5" fill="url(#monster_bubble_legend_gold)"/>
+    <circle cx="140" cy="31" r="5.5" fill="url(#monster_bubble_legend_gold)"/>
+  </g>
+  <circle id="monster_bubble_legend_temple" cx="127.5" cy="81" r="11.5" fill="url(#monster_bubble_legend_gold)"/>
+  <g id="monster_bubble_legend_settled_foam">
+    <circle cx="52" cy="165" r="4.5" fill="url(#monster_bubble_legend_pink)"/>
+    <circle cx="63" cy="161" r="8" fill="url(#monster_bubble_legend_aqua)"/>
+    <circle cx="150" cy="165" r="4.8" fill="url(#monster_bubble_legend_pink)"/>
+    <circle cx="138.5" cy="161" r="8" fill="url(#monster_bubble_legend_aqua)"/>
+  </g>
+</g>
+<path d="M135.4 82 Q134.8 86.6 130.6 88.6" fill="none" stroke="#deb4c4" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+<g fill="none" stroke="#f4fbf8" stroke-width="2.4" stroke-linecap="round">
+  <path d="M120.5 79 Q122 74.5 126.5 73.4" stroke-width="2.8"/>
+  <path d="M57.2 30.2 Q57.8 28.6 59.4 28"/>
+  <path d="M137.2 30.2 Q137.8 28.6 139.4 28"/>
+  <path d="M58.4 159.8 Q59.2 157.2 61.8 156.4"/>
+  <path d="M133.9 159.8 Q134.7 157.2 137.3 156.4"/>
+</g>
+<g fill="#f4fbf8">
+  <circle cx="66.3" cy="20.8" r="1.1"/>
+  <circle cx="131.3" cy="20.8" r="1.1"/>
+  <circle cx="50.7" cy="163.7" r="1.2"/>
+  <circle cx="148.6" cy="163.6" r="1.2"/>
+</g>
+</svg>

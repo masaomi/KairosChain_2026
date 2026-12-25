@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog paw</title>
+<g id="animal_frog_paw_hand" stroke="#628b6d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="44" cy="128" rx="9" ry="8.5" fill="#9cc69a"/>
+  <g fill="#f3c79b">
+    <circle cx="33.4" cy="131.6" r="4.5"/>
+    <circle cx="47.6" cy="139.8" r="4.5"/>
+    <circle cx="38.6" cy="139" r="4.5"/>
+  </g>
+</g>
+</svg>

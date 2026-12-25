@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_laurel young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_laurel_young_leaves" fill="#b4c495" stroke="#6c8058" stroke-width="2.8">
+    <path d="M51.5 93 Q35.6 85.2 41 66 Q58 76.5 51.5 93 Z"/>
+    <path d="M57 82 Q44.7 70.1 54 53 Q66.6 67.8 57 82 Z"/>
+    <path d="M67 73 Q58 58.6 73 47 Q81.4 64 67 73 Z"/>
+    <path d="M148.5 93 Q164.4 85.2 159 66 Q142 76.5 148.5 93 Z"/>
+    <path d="M143 82 Q155.3 70.1 146 53 Q133.4 67.8 143 82 Z"/>
+    <path d="M133 73 Q142 58.6 127 47 Q118.6 64 133 73 Z"/>
+  </g>
+  <path d="M50 88 L44.2 74 M56.5 77 L55 61.5 M68 68.5 L71.2 55 M150 88 L155.8 74 M143.5 77 L145 61.5 M132 68.5 L128.8 55" fill="none" stroke="#95aa7a" stroke-width="2.2"/>
+  <g id="angel_laurel_young_berries" fill="#ecd193" stroke="#b1905a" stroke-width="2.4">
+    <circle cx="61" cy="80" r="3"/><circle cx="73" cy="71.5" r="3"/>
+    <circle cx="139" cy="80" r="3"/><circle cx="127" cy="71.5" r="3"/>
+  </g>
+  <circle id="angel_laurel_young_clasp" cx="152" cy="120" r="4.4" fill="#ecd193" stroke="#b1905a" stroke-width="2.6"/>
+  <circle cx="150.8" cy="118.7" r="1.2" fill="#ffffff"/>
+</g>
+</svg>

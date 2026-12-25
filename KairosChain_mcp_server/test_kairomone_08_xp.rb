@@ -7,6 +7,10 @@
 #
 # Changed for Kairomone 0.9 (design log/kairomone_0_9_screens_and_generated_growth_design_v0.2_20261102.md,
 # N3): a request declares 1-3 subject IDs; each request here declares one.
+#
+# Changed on 2026-12-24 (log/kairomone_update_20261224, piece "xp", rulings of 2026-11-30): keeping a
+# conversation summary earns 5 points, at most once a day, where it earned none; and a cycle
+# whose synthesis is held already adds nothing, its evidence included (it added 10).
 $LOAD_PATH.unshift File.expand_path('lib', __dir__)
 $LOAD_PATH.unshift File.expand_path('templates/skillsets/kairomone/lib', __dir__)
 require 'minitest/autorun'
@@ -89,7 +93,7 @@ class Kairomone08XpTest < Minitest::Test
     Dir.rmdir(File.join(store.root, "context/kairomone_chat/#{result[:id]}"))
     assert_equal 'cancelled', store.recover_companion_memory(request_id: 'chat')[:state]
     store.observe(title: 'Copied', content: 'Only the conversation said this.')
-    assert_equal 0, store.progression_status[:total_xp]
+    assert_equal 5, store.progression_status[:total_xp], 'the 5 points for having kept it, and nothing for its text'
   end
 
   def test_an_identity_record_for_a_refused_write_never_counts
@@ -169,7 +173,7 @@ class Kairomone08XpTest < Minitest::Test
     one_cycle(store, 'relearn')
     progression = store.progression_status
     assert_equal 0, progression[:unique_l1], 'the relearned synthesis is the inherited identity'
-    assert_equal 10, progression[:total_xp], 'its evidence is new L2 content'
+    assert_equal 0, progression[:total_xp], 'nothing new was learned, whatever evidence came with it'
   end
 
   def test_a_legacy_individuals_direction_and_personality_stay_in_force

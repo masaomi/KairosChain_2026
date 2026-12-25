@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_cloudseat ground</title>
+<defs>
+  <radialGradient id="angel_cloudseat_ground_glow">
+    <stop offset="0" stop-color="#dbe8f1"/>
+    <stop offset="0.72" stop-color="#e6eff5" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e6eff5" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#angel_cloudseat_ground_glow)"/>
+<ellipse cx="100" cy="165" rx="58" ry="6" fill="#dde2e6"/>
+</svg>

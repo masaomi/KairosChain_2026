@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite adult</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_adult_glow" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.2" stop-color="#e7c684" stop-opacity="0.95"/>
+    <stop offset="0.55" stop-color="#f5e0a8" stop-opacity="0.85"/>
+    <stop offset="0.82" stop-color="#f5e0a8" stop-opacity="0.45"/>
+    <stop offset="1" stop-color="#fdf4d9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="imaginary_starsprite_adult_core" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.2" stop-color="#fdf4d9" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#fdf4d9" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="imaginary_starsprite_adult_behind">
+    <path d="M108.8 49.3 C113 59.1 116.4 72.5 123.5 77.2 C132.8 82.9 166.7 76 171.9 86.6 H190 V14 H108.8 Z"/>
+  </clipPath>
+</defs>
+<g id="imaginary_starsprite_adult_mane" clip-path="url(#imaginary_starsprite_adult_behind)">
+  <g fill="url(#imaginary_starsprite_adult_glow)">
+    <path d="M134 92 C140 74 158 60 186 52 C175 64 170 74 167 92 Z" opacity="0.45"/>
+    <path d="M142 92 C147 78 160 66 180 57 C170 67 164 76 161 92 Z" opacity="0.5"/>
+    <path d="M106 88 C108 62 124 38 160 20 C146 38 138 58 136 90 Z" opacity="0.5"/>
+    <path d="M111 88 C113 65 128 43 157 24 C142 42 134 60 131 90 Z" opacity="0.6"/>
+  </g>
+  <path d="M117 86 C119 68 131 50 150 33 C137 50 129 66 126 86 Z" fill="url(#imaginary_starsprite_adult_core)"/>
+  <g fill="#e7c684">
+    <path d="M143 17.5 Q143.9 21.1 147.5 22 Q143.9 22.9 143 26.5 Q142.1 22.9 138.5 22 Q142.1 21.1 143 17.5 Z" opacity="0.9"/>
+    <circle cx="166" cy="23" r="1.5" opacity="0.7"/>
+    <circle cx="182" cy="68" r="1.7" opacity="0.8"/>
+  </g>
+</g>
+<g id="imaginary_starsprite_adult_constellation">
+  <path d="M121 89 L131 95 L143 93 L152 100" fill="none" stroke="#fdf4d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <path d="M131 90.2 Q131.9 94.1 135.8 95 Q131.9 95.9 131 99.8 Q130.1 95.9 126.2 95 Q130.1 94.1 131 90.2 Z" fill="#fdf4d9"/>
+  <g fill="#fdf4d9">
+    <circle cx="121" cy="89" r="2.2"/><circle cx="143" cy="93" r="2.4"/><circle cx="152" cy="100" r="2"/>
+  </g>
+</g>
+</svg>

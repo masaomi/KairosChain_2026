@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bigwings adult</title>
+<desc>The lower wings sit at waist height, so the left one enters the lower part of the 27-unit hand area and can overlap the bottom of a tall held item. It stays clear of the paw.</desc>
+<defs>
+  <linearGradient id="angel_bigwings_adult_feather" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#f7f4ec"/>
+    <stop offset="1" stop-color="#d0d9e2"/>
+  </linearGradient>
+</defs>
+<g id="angel_bigwings_adult_rays" transform="rotate(-8 100 42)" fill="#f2d990" stroke="#b9985c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94.500 31 Q98 27 100 19 Q102 27 105.500 31 Z"/>
+  <path d="M80 34.500 Q81 28 79 23 Q85 27 88.500 31.500 Z"/>
+  <path d="M120 34.500 Q119 28 121 23 Q115 27 111.500 31.500 Z"/>
+</g>
+<g id="angel_bigwings_adult_lowwing_left" stroke="#97a2b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M55.75 146.4 C47 145.9 37 147.4 29 150.6 C22.5 153.2 18.8 157.6 21 160 C23.4 162.6 29.5 161.6 33.5 159.2 C34.5 162.6 40.5 163 46 159.4 C48.5 161.8 56.5 161 62 154.87 Q60.5 154.45 59 154 C56.9 151.9 55.9 149.3 55.75 146.4 Z" fill="url(#angel_bigwings_adult_feather)"/>
+  <path d="M33.500 159.200 Q37.500 157.400 40.500 154.800 M46 159.400 Q49 157.400 50.800 154.800" fill="none" stroke-width="2.2"/>
+  <path d="M28.500 154.400 Q34 151.200 41 150.200" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+  <path d="M65 155.700 Q62 154.900 59 154 C56.9 151.9 55.9 149.3 55.75 146.4" fill="none" stroke="#7f8caa" stroke-width="2.8"/>
+</g>
+<g id="angel_bigwings_adult_lowwing_right" transform="matrix(-1 0 0 1 200 0)" stroke="#97a2b4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M55.75 146.4 C47 145.9 37 147.4 29 150.6 C22.5 153.2 18.8 157.6 21 160 C23.4 162.6 29.5 161.6 33.5 159.2 C34.5 162.6 40.5 163 46 159.4 C48.5 161.8 56.5 161 62 154.87 Q60.5 154.45 59 154 C56.9 151.9 55.9 149.3 55.75 146.4 Z" fill="url(#angel_bigwings_adult_feather)"/>
+  <path d="M33.500 159.200 Q37.500 157.400 40.500 154.800 M46 159.400 Q49 157.400 50.800 154.800" fill="none" stroke-width="2.2"/>
+  <path d="M28.500 154.400 Q34 151.200 41 150.200" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+  <path d="M65 155.700 Q62 154.900 59 154 C56.9 151.9 55.9 149.3 55.75 146.4" fill="none" stroke="#7f8caa" stroke-width="2.8"/>
+</g>
+<g id="angel_bigwings_adult_clasp" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M125 147 Q121.500 149.500 120 153" fill="none" stroke="#7f8caa" stroke-width="2.4" opacity="0.6"/>
+  <path d="M130 128 L132.500 132.500 L137.600 133.500 L134.100 137.300 L134.700 142.500 L130 140.300 L125.300 142.500 L125.900 137.300 L122.400 133.500 L127.500 132.500 Z" fill="#f2d990" stroke="#b9985c" stroke-width="2.4"/>
+  <circle cx="129" cy="135.200" r="1.400" fill="#fbefcf"/>
+</g>
+<g id="angel_bigwings_adult_laurel" fill="#b7c59e" stroke="#7f9072" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M63 94 Q69 78 90 70" fill="none"/>
+  <path d="M0 0 Q5.500 -6 12 0 Q5.500 6 0 0 Z" transform="translate(68 85) rotate(-110)"/>
+  <path d="M0 0 Q5.500 -6 12 0 Q5.500 6 0 0 Z" transform="translate(68 85) rotate(-5)"/>
+  <path d="M0 0 Q5.500 -6 12 0 Q5.500 6 0 0 Z" transform="translate(77 76.600) rotate(-88)"/>
+  <path d="M0 0 Q5.500 -6 12 0 Q5.500 6 0 0 Z" transform="translate(77 76.600) rotate(10)"/>
+  <path d="M0 0 Q5.500 -6 12 0 Q5.500 6 0 0 Z" transform="translate(89 70.400) rotate(-16)"/>
+</g>
+</svg>

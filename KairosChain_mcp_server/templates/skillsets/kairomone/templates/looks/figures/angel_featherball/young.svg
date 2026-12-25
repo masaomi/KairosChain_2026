@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_featherball young</title>
+<defs>
+  <linearGradient id="angel_featherball_young_plume" x1="10%" y1="100%" x2="80%" y2="10%">
+    <stop offset="0" stop-color="#c6cee1"/>
+    <stop offset="1" stop-color="#f7f7fb"/>
+  </linearGradient>
+</defs>
+<g stroke="#9298b2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_featherball_young_crest">
+    <path d="M103 60 C114.5 60 126.5 55.5 135 45.5 C135.5 54.5 126 61.5 110.5 62" fill="url(#angel_featherball_young_plume)"/>
+    <path d="M96.5 60 C107 57.5 118 47.5 125.5 28 C131.5 41.5 123 57 107.5 61.5" fill="url(#angel_featherball_young_plume)"/>
+    <path d="M112 56 Q120.5 49 124.5 38" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+  <path id="angel_featherball_young_tuft" d="M89.5 63.5 C86.5 60.5 85 57 86.5 53 C90.5 53.3 94 55 95.5 58.5 C95.5 54.6 98.5 51.4 103.5 50.4 C105.6 53 106.2 55.8 105 59 C108 56.3 112 55.6 115.5 57.5 C114.6 60 113 62 110.5 63.5" fill="#f7f7fb"/>
+</g>
+</svg>

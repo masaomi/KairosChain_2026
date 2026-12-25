@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite legend</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_legend_glow" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.1" stop-color="#e7c684"/>
+    <stop offset="0.6" stop-color="#f5e0a8"/>
+    <stop offset="1" stop-color="#fdf4d9"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_starsprite_legend_lit_points" fill="url(#imaginary_starsprite_legend_glow)" stroke="#b8955e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M155 81 C164 80.5 174 80 184 74 C184 85 178 96 165.5 104 Q163.5 99.5 159.5 98.5 Q162 94 158 90.5 Q159 85 155 81 Z"/>
+  <path d="M67.1 161.2 C59.6 163.9 53.4 165.2 51 162 C48.8 159.1 49.7 155.4 51.3 151.4 Q57 149.5 58.8 154.8 Q65.5 154 67.1 161.2 Z"/>
+  <path d="M132.9 161.2 C140.4 163.9 146.6 165.2 149 162 C151.2 159.1 150.7 155.3 149.4 151.1 Q143.5 149.5 141.5 154.8 Q134.5 154 132.9 161.2 Z"/>
+</g>
+<g id="imaginary_starsprite_legend_shine" fill="none" stroke="#fdf4d9" stroke-width="2.4" stroke-linecap="round">
+  <path d="M164 85.5 Q172 85 177.5 81.5"/>
+  <path d="M53.4 157.6 Q53.4 155.6 54.6 154.4"/>
+  <path d="M144.4 156 Q145.2 154.4 146.8 154.2"/>
+</g>
+<g id="imaginary_starsprite_legend_constellation">
+  <g fill="none" stroke="#fdf4d9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M152 100 L149 113 L140 131.5"/>
+    <path d="M63 145 L70 150.5"/>
+  </g>
+  <g fill="#fdf4d9">
+    <path d="M149 108.8 Q149.9 112.1 153.2 113 Q149.9 113.9 149 117.2 Q148.1 113.9 144.8 113 Q148.1 112.1 149 108.8 Z"/>
+    <circle cx="140" cy="131.5" r="1.9"/>
+    <path d="M63 141 Q63.9 144.1 67 145 Q63.9 145.9 63 149 Q62.1 145.9 59 145 Q62.1 144.1 63 141 Z"/>
+    <circle cx="70" cy="150.5" r="1.6"/>
+  </g>
+</g>
+</svg>

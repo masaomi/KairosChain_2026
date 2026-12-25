@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_weevil adult</title>
+<g stroke="#587f7a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56.1 74.6 C45 74.6 30 73.6 19 76 C13.5 83 28 101.5 47.7 99.5 Q50 87 56.1 74.6 Z" fill="#e3efe6" stroke-width="2.8"/>
+  <path d="M47.5 88 Q36 86 25 80 M40.6 86.4 Q38 91 33.5 92 M34 84.2 Q33 81 29.5 79.5" fill="none" stroke-width="2" opacity="0.5"/>
+  <path d="M133.9 74.6 C145 74.6 160 73.6 171 76 C176.5 83 162 101.5 142.3 99.5 Q140 87 133.9 74.6 Z" fill="#e3efe6" stroke-width="2.8"/>
+  <path d="M142.5 88 Q154 86 165 80 M149.4 86.4 Q152 91 156.5 92 M156 84.2 Q157 81 160.5 79.5" fill="none" stroke-width="2" opacity="0.5"/>
+</g>
+<g fill="#dfb873">
+  <circle cx="80" cy="73" r="2.8"/>
+  <circle cx="64" cy="85" r="2.5"/>
+  <circle cx="111" cy="62" r="2.8"/>
+</g>
+</svg>

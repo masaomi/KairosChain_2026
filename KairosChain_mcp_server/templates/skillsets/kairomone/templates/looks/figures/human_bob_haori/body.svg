@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bob_haori body</title>
+<defs>
+  <linearGradient id="human_bob_haori_body_cloth" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b7c2dc"/>
+    <stop offset="1" stop-color="#93a2c7"/>
+  </linearGradient>
+  <linearGradient id="human_bob_haori_body_skin" x1="35%" y1="20%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#fdebdd"/>
+    <stop offset="1" stop-color="#f7d9c4"/>
+  </linearGradient>
+  <linearGradient id="human_bob_haori_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#6b6573"/>
+    <stop offset="1" stop-color="#4c4753"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f7ecd8" stroke="#bfa584">
+    <ellipse cx="84" cy="160.4" rx="10" ry="6.4"/>
+    <ellipse cx="116" cy="160.4" rx="10" ry="6.4"/>
+  </g>
+  <path d="M68 144 Q67 151 65.4 157.8 Q83 161.6 100 160.4 Q117 161.6 134.6 157.8 Q133 151 132 144 Z" fill="#7686b0" stroke="#62709a"/>
+  <path d="M84 155 L83.4 158.4 M116 155 L116.6 158.4" fill="none" stroke="#62709a" stroke-width="2.2"/>
+  <path d="M64 120 L51 126 Q47 128 45.95 128.8 L37.05 153.2 Q48 155.2 57.4 154 Q62.8 153.2 64 147 Q64.4 150.8 68 151.2 Q84 152.6 100 152.4 Q118 152.6 134.4 151 Q138.8 150.4 138.5 146.4 C138.1 139 137 130 134 120 Z" fill="url(#human_bob_haori_body_cloth)" stroke="#62709a"/>
+  <path d="M82 120 H118 L105 142 V148 H95 V142 Z" fill="#e5e9f4"/>
+  <path d="M95 147 H105 V158 H95 Z" fill="#7686b0"/>
+  <path d="M89.4 129.5 L100 139.4 M110.6 129.5 L96.6 142.6" fill="none" stroke="#93a2c7" stroke-width="2.2"/>
+  <g fill="#7686b0" stroke="#62709a" stroke-width="2.4">
+    <path d="M74 120 Q81 134 87 143 L86.8 152.3 L95 152.4 L95 142 Q89.5 134 83.5 120 Z"/>
+    <path d="M126 120 Q119 134 113 143 L113.2 152.3 L105 152.4 L105 142 Q110.5 134 116.5 120 Z"/>
+  </g>
+  <path d="M91 145.6 H109" fill="none" stroke="#ad6a50" stroke-width="5.2"/>
+  <path d="M91 145.6 H109" fill="none" stroke="#dc9473" stroke-width="2"/>
+  <g fill="#dc9473" stroke="#ad6a50" stroke-width="2">
+    <path d="M98.6 147 Q95.8 151 95.6 155.6 Q97.8 157 100 155.8 Q102.2 157 104.4 155.6 Q104.2 151 101.4 147 Z"/>
+    <path d="M100 149 V155.6"/>
+    <circle cx="100" cy="145.6" r="3.4"/>
+  </g>
+  <path d="M64 147 Q65.8 142 65.4 137 M132.6 137 Q134 142.4 132.4 147" fill="none" stroke="#62709a" stroke-width="2.4"/>
+  <path d="M48.6 127 Q54.4 144.2 42.8 152.6" fill="none" stroke="#f7ecd8" stroke-width="3.4" stroke-linecap="butt"/>
+  <ellipse cx="41.5" cy="141" rx="5.6" ry="13" transform="rotate(20 41.5 141)" fill="#7686b0" stroke="#62709a"/>
+  <ellipse cx="42.8" cy="138" rx="4" ry="4" fill="#eec0a6" stroke="#bd9079" stroke-width="2"/>
+  <path d="M56 96 L53 124.6 Q66 127.4 76 125.4 L84 121 H116 L124 125.4 Q134 127.4 147 124.6 L144 96 Z" fill="#3b3742" stroke="#3b3742"/>
+  <path d="M54 84 C49 120 70 129 100 129 C130 129 151 120 146 84 Z" fill="url(#human_bob_haori_body_skin)" stroke="#bd9079"/>
+  <path d="M57 86 H143 V96 Q131 95.6 121 93.6 Q100 90.6 79 93.6 Q69 95.6 57 96 Z" fill="#eec0a6" opacity="0.6"/>
+  <path d="M47 125 C43.5 110 42 93 45 81 C51 57 73 42 100 42 C127 42 149 57 155 81 C158 93 156.5 110 153 125 Q152.4 127.9 149.5 128 L138.6 128.6 Q135.6 128.6 136.4 125.8 C140.6 116 141.6 104 141 92.5 Q131 92 121.6 89.8 L118.6 84 Q117.8 88 116.2 89.1 Q100 86.8 84.2 89 L81.2 83.9 Q80.4 88.4 78.4 89.8 Q69 92 59 92.5 C58.4 104 59.4 116 63.6 125.8 Q64.4 128.6 61.4 128.6 L50.5 128 Q47.6 127.9 47 125 Z" fill="url(#human_bob_haori_body_hair)" stroke="#3b3742"/>
+  <path d="M118.6 84 Q118.4 74 114.6 65 M81.2 83.9 Q81.6 74 85.4 65 M59 92.5 Q58.8 85 60.8 78.5 M141 92.5 Q141.2 85 139.2 78.5" fill="none" stroke="#3b3742" stroke-width="2.2"/>
+  <path d="M57.5 76 Q62 62.5 75 55" fill="none" stroke="#9d96a9" stroke-width="4"/>
+  <path d="M91 70.6 Q100 69.4 109 70.6 M121 72.2 Q127 73.6 132 76" fill="none" stroke="#9d96a9" stroke-width="3.4" opacity="0.4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="69.5" cy="115" rx="7" ry="4"/><ellipse cx="130.5" cy="115" rx="7" ry="4"/>
+</g>
+</svg>

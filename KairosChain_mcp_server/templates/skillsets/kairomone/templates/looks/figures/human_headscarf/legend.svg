@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_headscarf legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_headscarf_legend_floor_hem">
+    <path d="M48.5 158.9 C80 163.2 120 163.2 151.5 158.9 C154 161 157 163.5 160 166 Q162 169.5 158 170.3 C122 176 78 176 42 170.3 Q38 169.5 40 166 C43 163.5 46 161 48.5 158.9 Z" fill="#93b1a7" stroke="#698880" stroke-width="2.8"/>
+    <path d="M43 167 C78 172.5 122 172.5 157 167" fill="none" stroke="#f4e6ca" stroke-width="2.2"/>
+    <path d="M60 162.7 l1.8 2.1 l-1.8 2.1 l-1.8 -2.1 Z M80 164.1 l1.8 2.1 l-1.8 2.1 l-1.8 -2.1 Z M100 164.5 l1.8 2.1 l-1.8 2.1 l-1.8 -2.1 Z M120 164.1 l1.8 2.1 l-1.8 2.1 l-1.8 -2.1 Z M140 162.7 l1.8 2.1 l-1.8 2.1 l-1.8 -2.1 Z" fill="#f4e6ca"/>
+  </g>
+  <g id="human_headscarf_legend_second_scarf_end">
+    <path d="M68.5 128.4 C67.5 138 65 147 62.5 153.2 Q66.4 158.6 70.4 154.4 Q74.4 159.8 78.4 155 Q82.4 159.6 86.2 154.6 C87.3 147 88 139 88 131.3 C81 129.8 75 128.9 68.5 128.4 Z" fill="#d3a2ab" stroke="#9a6a79" stroke-width="2.8"/>
+    <path d="M77.6 133 C77.4 136 77 138.6 76.6 141" fill="none" stroke="#ad7888" stroke-width="2.2"/>
+    <path d="M66.8 148.8 L84.8 149.6" fill="none" stroke="#f4e6ca" stroke-width="2.6"/>
+    <g fill="#d6b06f"><circle cx="70.6" cy="143.8" r="1.5"/><circle cx="76.4" cy="144.2" r="1.5"/><circle cx="82.2" cy="144.5" r="1.5"/></g>
+  </g>
+  <g id="human_headscarf_legend_olive_embroidery">
+    <path d="M50.8 84 C57 67 76 55.5 100 55.5 C124 55.5 143 67 149.2 84" fill="none" stroke="#d6b06f" stroke-width="1.8"/>
+    <g fill="#d6b06f">
+      <ellipse cx="100" cy="51" rx="1.7" ry="3.6"/>
+      <ellipse cx="95" cy="52.8" rx="3.4" ry="1.5" transform="rotate(35 95 52.8)"/>
+      <ellipse cx="105" cy="52.8" rx="3.4" ry="1.5" transform="rotate(-35 105 52.8)"/>
+      <ellipse cx="84.5" cy="54.8" rx="3.4" ry="1.5" transform="rotate(-50 84.5 54.8)"/>
+      <ellipse cx="115.5" cy="54.8" rx="3.4" ry="1.5" transform="rotate(50 115.5 54.8)"/>
+      <ellipse cx="69.7" cy="60.2" rx="3.4" ry="1.5" transform="rotate(-65 69.7 60.2)"/>
+      <ellipse cx="130.3" cy="60.2" rx="3.4" ry="1.5" transform="rotate(65 130.3 60.2)"/>
+    </g>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_firefly ground</title>
+<defs>
+  <radialGradient id="insect_firefly_ground_halo">
+    <stop offset="0" stop-color="#dadef0"/>
+    <stop offset="0.72" stop-color="#e6e9f5" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e6e9f5" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="insect_firefly_ground_pool">
+    <stop offset="0" stop-color="#f6ea92" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#f6ea92" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#insect_firefly_ground_halo)"/>
+<ellipse cx="105" cy="165" rx="57" ry="6" fill="#dcdde7"/>
+<ellipse cx="156" cy="164.5" rx="26" ry="5" fill="url(#insect_firefly_ground_pool)"/>
+</svg>

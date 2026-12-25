@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bearhood young</title>
+<g stroke="#734a3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_bearhood_young_fringe" fill="#a46f5a">
+    <path d="M55 110 C55 93 73 81.5 100 81.5 L94.5 81.6 Q93 94.5 80 98 Q64.5 102.5 55 110 Z"/>
+    <path d="M145 110 C145 93 127 81.5 100 81.5 L103 81.5 Q105 93.5 119 96.5 Q136 100.5 145 110 Z"/>
+  </g>
+  <path id="human_bearhood_young_lock" d="M141 123.2 C138.6 127 135 130.2 129.7 132.4 C130 138.5 133.5 143 131.5 148.5 C141.5 141.5 144 131 141 123.2 Z" fill="#a46f5a"/>
+</g>
+<g fill="none" stroke="#c18c74" stroke-width="2.4" stroke-linecap="round">
+  <path d="M84 90 Q74 91.5 67 96.5"/>
+  <path d="M115 89.5 Q124 91 131 95.5"/>
+  <path d="M137.6 131 Q138 136 135.8 140"/>
+</g>
+<path d="M55 110 C55 93 73 81.5 100 81.5 C127 81.5 145 93 145 110" fill="none" stroke="#8a6855" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

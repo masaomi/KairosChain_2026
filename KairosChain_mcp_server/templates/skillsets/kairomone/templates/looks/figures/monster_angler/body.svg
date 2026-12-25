@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_angler body</title>
+<defs>
+  <linearGradient id="monster_angler_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a3cfc6"/>
+    <stop offset="1" stop-color="#6c9ea0"/>
+  </linearGradient>
+</defs>
+<g stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M136 142 C148 146 154 147 159 144 C163 139 169 137 175 138 Q174 145 170 149 Q174 154 174 161 C167 162 161 160 157 155 C150 157 142 156 134 152 Z" fill="#88b7b3"/>
+  <path d="M160.500 148.500 L165 145.500 M160.500 152 L165 154.500" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M67 159 Q68 150 80 150 Q92 150 93 159 Q93 165 87 163.500 Q80 167 73 163.500 Q67 165 67 159 Z" fill="#6796a0"/>
+  <path d="M109 159 Q110 150 122 150 Q134 150 135 159 Q135 165 129 163.500 Q122 167 115 163.500 Q109 165 109 159 Z" fill="#6796a0"/>
+  <path d="M101 63 C131 63 153 86 154 115 C155 143 132 158 101 158 C70 158 47 143 48 115 C49 86 71 63 101 63 Z" fill="url(#monster_angler_body_skin)"/>
+  <path d="M50.500 112 C62 101 82 100 101 106 C120 100 140 101 151.500 112 C153 139 131 154 101 154 C71 154 49 139 50.500 112 Z" fill="#dcece2" stroke="none" opacity="0.8"/>
+  <path d="M65 91 Q71 81 81 77" fill="none" stroke="#d8f0e8" stroke-width="4"/>
+</g>
+<g fill="#fdf3cd" opacity="0.85">
+  <circle cx="127" cy="83" r="3"/>
+  <circle cx="136" cy="91" r="2.200"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="69" cy="127" rx="7" ry="4"/>
+  <ellipse cx="133" cy="127" rx="7" ry="4"/>
+</g>
+<g stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M143 123 C150 117 159 114 166 115 Q171 117 168 121 Q172 124 167 127 Q168 132 162 132 C156 137 150 138 145 136 Q140 130 143 123 Z" fill="#88b7b3"/>
+  <path d="M152 124 L160 121 M153 129.500 L160 127.500" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+</svg>

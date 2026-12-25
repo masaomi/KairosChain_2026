@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sakura legend back</title>
+<defs>
+  <linearGradient id="plant_sakura_legend_back_petal" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-90">
+    <stop offset="0.42" stop-color="#d0949d"/>
+    <stop offset="0.72" stop-color="#e3b1b7"/>
+    <stop offset="1" stop-color="#fae5e3"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="167" rx="80" ry="8" fill="#eadedb"/>
+<g id="plant_sakura_legend_back_bloom" stroke="#ad747e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(100 102)">
+    <path d="M0 0 C-14 -14 -34 -36 -34 -60 C-34 -80 -23 -91 -12 -90 Q-5 -88 0 -78 Q5 -88 12 -90 C23 -91 34 -80 34 -60 C34 -36 14 -14 0 0 Z" fill="url(#plant_sakura_legend_back_petal)"/>
+  </g>
+  <g transform="translate(100 102) rotate(-60)">
+    <path d="M0 0 C-14 -14 -34 -36 -34 -60 C-34 -80 -23 -91 -12 -90 Q-5 -88 0 -78 Q5 -88 12 -90 C23 -91 34 -80 34 -60 C34 -36 14 -14 0 0 Z" fill="url(#plant_sakura_legend_back_petal)"/>
+    <path d="M0 -59 V-67 M-12 -63 Q-14 -70 -14.5 -76 M12 -63 Q14 -70 14.5 -76" fill="none" stroke="#d0949d" stroke-width="2"/>
+  </g>
+  <g transform="translate(100 102) rotate(60)">
+    <path d="M0 0 C-14 -14 -34 -36 -34 -60 C-34 -80 -23 -91 -12 -90 Q-5 -88 0 -78 Q5 -88 12 -90 C23 -91 34 -80 34 -60 C34 -36 14 -14 0 0 Z" fill="url(#plant_sakura_legend_back_petal)"/>
+    <path d="M12 -63 Q14 -70 14.5 -76" fill="none" stroke="#d0949d" stroke-width="2"/>
+  </g>
+  <g transform="translate(100 102) rotate(-120)">
+    <path d="M0 0 C-14 -14 -34 -36 -34 -60 C-34 -80 -23 -91 -12 -90 Q-5 -88 0 -78 Q5 -88 12 -90 C23 -91 34 -80 34 -60 C34 -36 14 -14 0 0 Z" fill="url(#plant_sakura_legend_back_petal)"/>
+    <path d="M0 -59 V-67 M-12 -63 Q-14 -70 -14.5 -76 M12 -63 Q14 -70 14.5 -76" fill="none" stroke="#d0949d" stroke-width="2"/>
+  </g>
+  <g transform="translate(100 102) rotate(120)">
+    <path d="M0 0 C-14 -14 -34 -36 -34 -60 C-34 -80 -23 -91 -12 -90 Q-5 -88 0 -78 Q5 -88 12 -90 C23 -91 34 -80 34 -60 C34 -36 14 -14 0 0 Z" fill="url(#plant_sakura_legend_back_petal)"/>
+    <path d="M0 -59 V-67 M-12 -63 Q-14 -70 -14.5 -76 M12 -63 Q14 -70 14.5 -76" fill="none" stroke="#d0949d" stroke-width="2"/>
+  </g>
+</g>
+</svg>

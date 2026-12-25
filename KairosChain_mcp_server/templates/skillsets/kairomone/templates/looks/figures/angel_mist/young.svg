@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mist young</title>
+<defs>
+  <linearGradient id="angel_mist_young_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#7d5c4e"/>
+    <stop offset="1" stop-color="#674a40"/>
+  </linearGradient>
+</defs>
+<g stroke="#4f3932" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="angel_mist_young_crest" d="M84 60 C74 57 75 46 82 44 C77 35 85 27 93 30 C98 22 112 24 112 33 C121 35 122 45 116 49 C119 53 117 56 113 58" fill="url(#angel_mist_young_hair)"/>
+</g>
+<g fill="none" stroke="#a58170" stroke-linecap="round">
+  <path d="M86 39 Q87 35 91 34.500" stroke-width="3.6"/>
+  <path d="M101 41 C102 37 109 37 109 41 C109 44 105 44 105 42" stroke-width="2.4" opacity="0.6"/>
+</g>
+<g transform="rotate(-8 100 51)" fill="none">
+  <path d="M67 51 A33 9 0 0 0 133 51" stroke="#b8995a" stroke-width="7.6"/>
+  <path d="M67 51 A33 9 0 0 0 133 51" stroke="#efd592" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 58 Q84 59.500 90 60" stroke="#faecc0" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>

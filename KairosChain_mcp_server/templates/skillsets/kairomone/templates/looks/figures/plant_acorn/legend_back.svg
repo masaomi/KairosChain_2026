@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_acorn legend back</title>
+<defs>
+  <linearGradient id="plant_acorn_legend_back_canopy" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d3dcb4"/>
+    <stop offset="1" stop-color="#b9c795"/>
+  </linearGradient>
+  <linearGradient id="plant_acorn_legend_back_nut" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f1d6a8"/>
+    <stop offset="1" stop-color="#cf9f70"/>
+  </linearGradient>
+  <linearGradient id="plant_acorn_legend_back_cap" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bb9670"/>
+    <stop offset="1" stop-color="#956f52"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M34 104 A16 16 0 0 1 19 82 A18 18 0 0 1 21 52 A21 21 0 0 1 44 27 A22 22 0 0 1 80 20 A26 26 0 0 1 121 20 A22 22 0 0 1 157 28 A20 20 0 0 1 181 51 A40 40 0 0 1 183 90 A15 15 0 0 1 166 107 A16 16 0 0 1 140 104 L60 104 A16 16 0 0 1 34 104 Z" fill="url(#plant_acorn_legend_back_canopy)" stroke="#93a672" stroke-width="2.6"/>
+  <path transform="translate(20 14) scale(0.8)" d="M34 104 A16 16 0 0 1 19 82 A18 18 0 0 1 21 52 A21 21 0 0 1 44 27 A22 22 0 0 1 80 20 A26 26 0 0 1 121 20 A22 22 0 0 1 157 28 A20 20 0 0 1 181 51 A40 40 0 0 1 183 90 A15 15 0 0 1 166 107 A16 16 0 0 1 140 104 L60 104 A16 16 0 0 1 34 104 Z" fill="#eceddb" opacity="0.5"/>
+  <g fill="#cbb595" stroke="#a68b6d" stroke-width="2.6">
+    <path d="M64 110 C64 132 62 144 50 151 C39 157 24 157 16 163 C12 167 17 170 24 169 C38 167 52 170 66 164 C74 161 80 158 88 156 L112 156 C120 158 126 161 134 164 C148 170 162 167 176 169 C183 170 188 167 184 163 C176 157 161 157 150 151 C138 144 136 132 136 110 Z"/>
+    <path d="M32 84 Q26 76 29 66" fill="none"/>
+    <path d="M60 84 C44 88 30 83 20 73 C17 70 13 73 15.5 76.5 C25 89 42 97 60 95 Z"/>
+    <path d="M140 94 C154 99 168 97 182 90 C186 88.5 187 92.5 184 94 C172 101 156 105 140 104 Z"/>
+    <path d="M60 152 C50 159 38 160 29 163 M140 152 C150 159 162 160 171 163" fill="none" stroke-width="2" opacity="0.5"/>
+  </g>
+  <g transform="translate(174 97) rotate(4) scale(0.86)" stroke-width="2.5">
+    <path d="M0 -25 Q0 -28 -1.6 -29.6" fill="none" stroke="#7a5b47" stroke-width="3.6"/>
+    <path d="M-10.5 -16 C-12 -7 -7 -2.5 0 -0.5 C7 -2.5 12 -7 10.5 -16 Z" fill="url(#plant_acorn_legend_back_nut)" stroke="#9a7152"/>
+    <ellipse cx="-4.8" cy="-0.4" rx="3.4" ry="2.5" fill="#c49468" stroke="#9a7152" stroke-width="2"/>
+    <ellipse cx="4.8" cy="-0.4" rx="3.4" ry="2.5" fill="#c49468" stroke="#9a7152" stroke-width="2"/>
+    <path d="M-12.8 -16 C-12.8 -22.5 -6.5 -26 0 -26 C6.5 -26 12.8 -22.5 12.8 -16 C12.8 -13 9.5 -12.6 8.4 -14.4 C7 -12 1.5 -12 0 -14.4 C-1.5 -12 -7 -12 -8.4 -14.4 C-9.5 -12.6 -12.8 -13 -12.8 -16 Z" fill="url(#plant_acorn_legend_back_cap)" stroke="#7a5b47"/>
+    <path d="M-9 -20 Q-4.5 -17 0 -20 Q4.5 -17 9 -20" fill="none" stroke="#7a5b47" stroke-width="1.7" opacity="0.5"/>
+    <g fill="#f0a9a0" opacity="0.7"><ellipse cx="-7" cy="-6.6" rx="1.8" ry="1.2"/><ellipse cx="7" cy="-6.6" rx="1.8" ry="1.2"/></g>
+    <g fill="#3d3a33"><ellipse cx="-4" cy="-8.9" rx="1.4" ry="1.8"/><ellipse cx="4" cy="-8.9" rx="1.4" ry="1.8"/></g>
+    <path d="M-1.5 -6.8 Q0 -5.2 1.5 -6.8" fill="none" stroke="#3d3a33" stroke-width="1.4"/>
+  </g>
+</g>
+</svg>

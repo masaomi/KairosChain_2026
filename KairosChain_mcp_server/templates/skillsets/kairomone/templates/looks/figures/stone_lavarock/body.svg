@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lavarock body</title>
+<defs>
+  <linearGradient id="stone_lavarock_body_rock" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a99791"/>
+    <stop offset="1" stop-color="#78686b"/>
+  </linearGradient>
+</defs>
+<g stroke="#594b50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M69 159 Q68 152 75 150 H88 Q95 152 94 159 Q93 165.500 86 165.500 H76 Q70 165.500 69 159 Z" fill="#857478"/>
+  <path d="M109 159 Q108 152 115 150 H128 Q135 152 134 159 Q133 165.500 127 165.500 H117 Q110 165.500 109 159 Z" fill="#857478"/>
+  <path d="M54 106 Q44 107 38 114 L33 123 Q31 131 36 136 L46 140 L56 132 Z" fill="#857478"/>
+  <path d="M150 115 L160 117 Q167 119 168.500 126 L168 134 Q165 141 157 140 L146 138 Z" fill="#857478"/>
+  <path d="M66 155 Q55 152 51 141 L47 127 Q45 120 47 112 L52 93 Q54 86 59 80 L71 66 Q75 61 80 58 L84 55 Q88 52 91 55 Q95 61 101 61 Q107 61 110 55 Q113 51 118 53 L129 59 Q136 63 140 70 L150 89 Q153 95 154 102 L156 122 Q157 130 153 138 L147 148 Q143 154 134 156 Q118 159 100 159 Q80 159 66 155 Z" fill="url(#stone_lavarock_body_rock)"/>
+</g>
+<path d="M139 72 L148.500 90 Q151.500 96 152.500 102 L154.500 122 Q155.500 130 151.500 137 L146 147 Q142 152.500 135 154 L139 143 L147 122 L143 100 L133 84 Z" fill="#594b50" opacity="0.18"/>
+<path d="M72 67.500 L60 81 Q55.500 87 53.500 93 L64 92 L79 77 L84 58 Q77 61 72 67.500 Z" fill="#cdbdb4" opacity="0.3"/>
+<path d="M60 88 Q65 79 73 73" fill="none" stroke="#cdbdb4" stroke-width="4" stroke-linecap="round"/>
+<g fill="#594b50" opacity="0.35">
+  <ellipse cx="88" cy="83" rx="2.600" ry="2"/>
+  <ellipse cx="83" cy="90" rx="1.600" ry="1.300"/>
+  <ellipse cx="126" cy="76" rx="2.800" ry="2.200"/>
+  <ellipse cx="66" cy="148" rx="3" ry="2"/>
+  <ellipse cx="138" cy="147" rx="3.200" ry="2.200"/>
+  <ellipse cx="131" cy="151" rx="1.600" ry="1.200"/>
+</g>
+<path d="M59 122 Q58 108 70 104 Q85 100 101 103 Q117 100 132 104 Q144 108 143 122 Q142 138 125 142 Q101 145 77 142 Q60 138 59 122 Z" fill="#dccabd" stroke="#cdbdb4" stroke-width="2" stroke-linejoin="round"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M101.500 76 L104 83 L99 89 L101 95 M104 83 L112 86 L115 91 M153 109 L149 114 L151 121 L148 127" stroke="#e59560" stroke-width="7" opacity="0.3"/>
+  <path d="M101.500 76 L104 83 L99 89 L101 95 M104 83 L112 86 L115 91 M153 109 L149 114 L151 121 L148 127" stroke="#e59560" stroke-width="3.200"/>
+  <path d="M101.500 76 L104 83 L99 89 L101 95 M104 83 L112 86 L115 91 M153 109 L149 114 L151 121 L148 127" stroke="#fce3a9" stroke-width="1.300"/>
+</g>
+<path d="M91 55 Q95 61 101 61 Q107 61 110 55 Q112 58 111 63 Q110 67 107.500 66 Q105.500 65.500 105 69 V73 Q104 77.500 101.500 77 Q99 76.500 98.500 71 Q98 67 95 67.500 Q91 68 90.500 62 Q90 58 91 55 Z" fill="#f3b873" stroke="#b96c4b" stroke-width="2.400" stroke-linejoin="round"/>
+<path d="M94 61.500 Q97 64 101 64.300 M101.800 68 V71.500" fill="none" stroke="#fce3a9" stroke-width="2" stroke-linecap="round"/>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="69" cy="127" rx="7" ry="4"/><ellipse cx="133" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human longhair band wiggle</title>
+<defs>
+  <linearGradient id="human_longhair_band_wiggle_hair" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.4" stop-color="#5e4d4e"/>
+    <stop offset="1" stop-color="#7c6661"/>
+  </linearGradient>
+</defs>
+<g stroke="#483b3e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 62 C51 72 46.5 90 47 108 C47.3 122 46 136 43 145.5 Q46.5 148.4 50 148.8 L51.8 144.4 L53.8 149 L57 148.6 Q59 144 60 138 H140 Q141 144 143 148.6 L146.2 149 L148.2 144.4 L150 148.8 Q153.5 148.4 157 145.5 C154 136 152.7 122 153 108 C153.5 90 149 72 138 62 Q100 44 62 62 Z" fill="url(#human_longhair_band_wiggle_hair)"/>
+  <path d="M51.5 114 Q51.5 129 49 139 M148.5 114 Q148.5 129 151 139" fill="none" stroke-width="2" opacity="0.55"/>
+</g>
+</svg>

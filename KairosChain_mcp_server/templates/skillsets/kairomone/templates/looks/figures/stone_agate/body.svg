@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_agate body</title>
+<defs>
+  <linearGradient id="stone_agate_body_rind" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d6cac1"/>
+    <stop offset="1" stop-color="#ab9c94"/>
+  </linearGradient>
+  <linearGradient id="stone_agate_body_heart" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e8efea"/>
+    <stop offset="1" stop-color="#bfd2cd"/>
+  </linearGradient>
+  <clipPath id="stone_agate_body_cut">
+    <path d="M53.8 124.5 Q51.5 110 58 98.8 Q64.5 87.5 75.8 81 Q87 74.5 104.2 74.2 Q121.5 74 131 81 Q140.5 88 145.8 101.5 Q151 115 148.5 127.2 Q146 139.5 137 145.8 Q128 152 99.5 152 Q71 152 63.5 145.5 Q56 139 53.8 124.5 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#86756e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M152 121 C160 115.5 171 121 170.6 131 C170.2 140.5 160 145 151 141.5 Z" fill="#a2938a"/>
+  <path d="M163 121.2 Q160.6 130.5 163.6 139.6" fill="none" stroke="#fbf1e2" stroke-width="2.2"/>
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#a2938a"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#a2938a"/>
+  <path d="M47.2 133.5 L44.8 119.5 Q43 109 47.5 100.9 L53.5 90.1 Q58 82 65.8 77.2 Q72 75.7 76.2 70.8 Q84 66 96.6 65.7 L113.4 65.3 Q126 65 132.9 70.1 Q136.3 75.1 142.1 76.9 Q149 82 152 91.9 L156 105.1 Q159 115 157.2 123.7 L154.8 135.3 Q153 144 146.7 148.2 L138.3 153.8 Q132 158 112.2 158 L85.8 158 Q66 158 60.9 153.8 L54.1 148.2 Q49 144 47.2 133.5 Z" fill="url(#stone_agate_body_rind)"/>
+</g>
+<g fill="#86756e" opacity="0.3">
+  <ellipse cx="105" cy="70.6" rx="19" ry="2.8"/>
+  <ellipse cx="48.7" cy="114" rx="1.2" ry="1.8"/>
+  <circle cx="50.8" cy="103.5" r="1.1"/>
+  <ellipse cx="62.6" cy="84.6" rx="1.7" ry="1.2"/>
+  <ellipse cx="143.4" cy="84.8" rx="1.3" ry="1.8"/>
+  <ellipse cx="153" cy="107.5" rx="1.2" ry="1.9"/>
+  <circle cx="154" cy="116.5" r="1"/>
+  <ellipse cx="148.7" cy="140.7" rx="1.7" ry="1.2"/>
+</g>
+<path d="M53.8 124.5 Q51.5 110 58 98.8 Q64.5 87.5 75.8 81 Q87 74.5 104.2 74.2 Q121.5 74 131 81 Q140.5 88 145.8 101.5 Q151 115 148.5 127.2 Q146 139.5 137 145.8 Q128 152 99.5 152 Q71 152 63.5 145.5 Q56 139 53.8 124.5 Z" fill="#cf937b" stroke="#a2938a" stroke-width="5" stroke-linejoin="round"/>
+<g clip-path="url(#stone_agate_body_cut)">
+  <path d="M40 116.7 C48 104 59 95.4 71.6 89.8 C84.1 84.2 96.7 81.8 110.9 82.1 C128.8 82.4 143.1 97 145.8 115.5 C147.5 128.1 143.9 146.6 135.1 165 L40 165 Z" fill="#fbf1e2"/>
+  <path d="M40 118.9 C48 105.7 59 96.4 71.7 91.3 C84.5 86.2 96.6 83.8 110.5 84.2 C128 84.7 142.1 98.7 144.7 116.6 C146.6 129.1 142.9 146.7 133.8 165 L40 165 Z" fill="#e2b3a6"/>
+  <path d="M40 125.1 C48 110.3 59 99.6 72.3 95.7 C85.5 92 96.4 89.7 109.5 90.3 C126 91.1 138.9 103.3 141.8 119.9 C143.7 131.9 140.1 147.3 130.2 165 L40 165 Z" fill="#fbf1e2"/>
+  <path d="M40 127.3 C48 112 59 100.6 72.4 97.2 C85.9 94 96.3 91.7 109.1 92.4 C125.2 93.4 137.9 105 140.7 121 C142.8 132.9 139.1 147.4 128.9 165 L40 165 Z" fill="#92b2ac"/>
+  <path d="M40 134 C48 117 59 104 73 102 C87 100.2 96 98 108 99 C123 100.3 134.5 110 137.5 124.5 C139.7 136 136 148 125 165 L40 165 Z" fill="url(#stone_agate_body_heart)"/>
+  <g fill="none" stroke="#fbf1e2" stroke-width="1.4" opacity="0.5">
+    <path d="M40 113.6 C48 101.7 59 93.8 71.3 87.6 C83.6 81.3 96.9 78.9 111.4 79 C129.8 79.2 144.7 94.7 147.3 113.9 C149 126.7 145.4 146.3 136.9 165"/>
+    <path d="M40 130.6 C48 114.5 59 102.3 72.7 99.6 C86.4 97.1 96.1 94.9 108.6 95.7 C124.1 96.8 136.2 107.5 139.1 122.8 C141.2 134.5 137.5 147.7 127 165"/>
+  </g>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M53.8 124.5 Q51.5 110 58 98.8 Q64.5 87.5 75.8 81 Q87 74.5 104.2 74.2 Q121.5 74 131 81 Q140.5 88 145.8 101.5 Q151 115 148.5 127.2 Q146 139.5 137 145.8 Q128 152 99.5 152 Q71 152 63.5 145.5 Q56 139 53.8 124.5 Z" stroke="#fbf1e2" stroke-width="2.2"/>
+  <path d="M63 104 Q67.5 94.5 79.5 88.5" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="66" cy="127" rx="7" ry="4"/><ellipse cx="128" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

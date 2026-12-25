@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_seal adult</title>
+<g id="animal_seal_adult_whiskers" fill="none" stroke="#5d7387" stroke-width="1.9" stroke-linecap="round">
+  <path d="M43 98 Q38 93.4 31 90"/>
+  <path d="M157 98 Q162 93.4 169 90"/>
+</g>
+<g id="animal_seal_adult_freckles" fill="#6f879a" opacity="0.6">
+  <circle cx="140" cy="141" r="2.2"/>
+  <circle cx="147" cy="145" r="1.8"/>
+  <circle cx="141" cy="149" r="1.6"/>
+</g>
+<g id="animal_seal_adult_crest" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M78 55 C71 49 68 42 69 35 C75 36 79 39 81 44 C79 35 84 28 91 23 C95 27 97 32 97 36 C101 29 107 24 114 23 C115 29 114 35 111 40 C114 38 117 37 121 37 C119 44 115 50 110 53" fill="#bccdd8" stroke="#5d7387" stroke-width="2.8"/>
+  <path d="M91 32 Q88 40 90 47 M107 31 Q101 39 101 47" fill="none" stroke="#6f879a" stroke-width="2.2"/>
+</g>
+</svg>

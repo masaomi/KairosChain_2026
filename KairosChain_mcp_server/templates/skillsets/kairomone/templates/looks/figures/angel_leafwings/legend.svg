@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_leafwings legend</title>
+<defs>
+  <radialGradient id="angel_leafwings_legend_heartglow">
+    <stop offset="0" stop-color="#f0cb62" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#f0cb62" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_leafwings_legend_wing_veins" fill="none" stroke="#f0cb62">
+    <path d="M34 55 Q39 68 46 78 M38 64 L42 60 M42 72 L36 72 M166 55 Q161 68 154 78 M162 64 L158 60 M158 72 L164 72" stroke-width="7" opacity="0.3"/>
+    <path d="M34 55 Q39 68 46 78 M38 64 L42 60 M42 72 L36 72 M166 55 Q161 68 154 78 M162 64 L158 60 M158 72 L164 72" stroke-width="4.200"/>
+    <path d="M34 55 Q39 68 46 78 M38 64 L42 60 M42 72 L36 72 M166 55 Q161 68 154 78 M162 64 L158 60 M158 72 L164 72" stroke="#fff6c4" stroke-width="1.900"/>
+  </g>
+  <g id="angel_leafwings_legend_mantle_veins" fill="none" stroke="#f0cb62">
+    <path d="M140.500 137.500 Q142 141.500 145 144.500 M131 140.500 Q132 144.500 135 147.500 M121.300 141.500 Q121.500 145.500 123.300 148.500 M78.700 141.500 Q78.500 145.500 76.700 148.500" stroke-width="3.600"/>
+    <path d="M140.500 137.500 Q142 141.500 145 144.500 M131 140.500 Q132 144.500 135 147.500 M121.300 141.500 Q121.500 145.500 123.300 148.500 M78.700 141.500 Q78.500 145.500 76.700 148.500" stroke="#fff6c4" stroke-width="1.600"/>
+  </g>
+  <g id="angel_leafwings_legend_hand_vein" fill="none" stroke="#f0cb62">
+    <path d="M153 134.500 Q157.500 135 160.500 138.500 M156.500 135.300 L158.500 133.300" stroke-width="3.400"/>
+    <path d="M153 134.500 Q157.500 135 160.500 138.500 M156.500 135.300 L158.500 133.300" stroke="#fff6c4" stroke-width="1.500"/>
+  </g>
+  <g id="angel_leafwings_legend_heartleaf">
+    <circle cx="100" cy="149.500" r="9.500" fill="url(#angel_leafwings_legend_heartglow)"/>
+    <path d="M100 144 C104.800 147 104.800 152 100 155 C95.200 152 95.200 147 100 144 Z" fill="#fff6c4" stroke="#f0cb62" stroke-width="1.900"/>
+    <path d="M100 148 L100 154" fill="none" stroke="#f0cb62" stroke-width="1.400"/>
+  </g>
+</g>
+</svg>

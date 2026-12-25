@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog legend</title>
+<defs>
+  <radialGradient id="animal_hedgehog_legend_petal">
+    <stop offset="0.2" stop-color="#e8afa0"/>
+    <stop offset="0.75" stop-color="#f9dcd3"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_hedgehog_legend_silver" d="M88.7 44.5 L89.2 51 M109.3 40.1 L107.9 46.5 M132 48.4 L128.6 53.5 M149 64 L143.5 67.5 M158.9 81.9 L153 83.8 M99 54 L99 58.6 M117.2 54.7 L116 59.2" fill="none" stroke="#f3e4cf" stroke-width="3.4"/>
+  <g id="animal_hedgehog_legend_blossoms" fill="url(#animal_hedgehog_legend_petal)" stroke="#8b6656" stroke-width="2.6">
+    <path d="M70.83 57.25 a4.95 4.95 0 1 1 8.34 0 a4.95 4.95 0 1 1 2.58 7.95 a4.95 4.95 0 1 1 -6.75 4.9 a4.95 4.95 0 1 1 -6.75 -4.9 a4.95 4.95 0 1 1 2.58 -7.95 Z"/>
+    <path d="M158.64 119.02 a4.3 4.3 0 1 1 -7.28 0 a4.3 4.3 0 1 1 -2.26 -6.94 a4.3 4.3 0 1 1 5.9 -4.28 a4.3 4.3 0 1 1 5.9 4.28 a4.3 4.3 0 1 1 -2.26 6.94 Z"/>
+  </g>
+  <g id="animal_hedgehog_legend_hearts" fill="#eebf6c" stroke="#a77e6a" stroke-width="1.6">
+    <circle cx="75" cy="63" r="3.8"/>
+    <circle cx="155" cy="114" r="3.3"/>
+  </g>
+  <g fill="#ffffff" opacity="0.7">
+    <circle cx="73.8" cy="61.8" r="1"/>
+    <circle cx="154" cy="113" r="0.9"/>
+  </g>
+</g>
+</svg>

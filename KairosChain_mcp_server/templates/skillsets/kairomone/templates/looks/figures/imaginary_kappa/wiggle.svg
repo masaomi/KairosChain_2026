@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_kappa wiggle</title>
+<defs>
+  <linearGradient id="imaginary_kappa_wiggle_shell" x1="40%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c9a67a"/>
+    <stop offset="1" stop-color="#b8936a"/>
+  </linearGradient>
+</defs>
+<g stroke="#957658" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M124 78 C150 70 173 92 173 118 C173 143 152 156 126 150 Z" fill="url(#imaginary_kappa_wiggle_shell)"/>
+  <path d="M137 80 C151 88 159 103 159 120 C159 134 152 144 140 150 L126 148 L124 82 Z" fill="#ead7ae" stroke="none"/>
+  <path d="M137 80 C151 88 159 103 159 120 C159 134 152 144 140 150" fill="none" stroke-width="2.4"/>
+  <path d="M153.5 97 L163 91 M159 120 L172.5 119 M154 138 L159.5 145" fill="none" stroke-width="2.4"/>
+  <path d="M164 101 Q166.4 106 167 111" fill="none" stroke="#ead7ae" stroke-width="3"/>
+</g>
+</svg>

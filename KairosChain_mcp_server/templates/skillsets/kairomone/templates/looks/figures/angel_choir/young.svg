@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_choir young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_choir_young_ringlet_left">
+    <path d="M50 80 C41 88 40 102 46 108 C51 113 60 110.500 60 104.500 C60 100 54.500 99.500 54 103 C54 98 57 93 61 89 Z" fill="#d9ab7c"/>
+    <path d="M50 80 C41 88 40 102 46 108 C51 113 60 110.500 60 104.500 C60 100 54.500 99.500 54 103 C54 98 57 93 61 89" fill="none" stroke="#a47a58" stroke-width="2.8"/>
+    <path d="M48 91 Q46 96 47.500 101" fill="none" stroke="#efcf9f" stroke-width="2.8"/>
+  </g>
+  <g id="angel_choir_young_ringlet_right">
+    <path d="M150 80 C159 88 160 102 154 108 C149 113 140 110.500 140 104.500 C140 100 145.500 99.500 146 103 C146 98 143 93 139 89 Z" fill="#d9ab7c"/>
+    <path d="M150 80 C159 88 160 102 154 108 C149 113 140 110.500 140 104.500 C140 100 145.500 99.500 146 103 C146 98 143 93 139 89" fill="none" stroke="#a47a58" stroke-width="2.8"/>
+    <path d="M152 91 Q154 96 152.500 101" fill="none" stroke="#efcf9f" stroke-width="2.8"/>
+  </g>
+  <path id="angel_choir_young_collar_star" d="M121 130.500 Q122 135.500 127 136.500 Q122 137.500 121 142.500 Q120 137.500 115 136.500 Q120 135.500 121 130.500 Z" fill="#ecd08a" stroke="#b5935a" stroke-width="1.8"/>
+</g>
+</svg>

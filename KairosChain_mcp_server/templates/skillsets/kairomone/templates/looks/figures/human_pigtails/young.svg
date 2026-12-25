@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_pigtails young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_pigtails_young_bows" stroke="#67836f" stroke-width="2.8" fill="#b5cbbb">
+    <path d="M48 80 C42 70 33 65 31 70 C28 76 30 87 34 89 C39 91 44 85 48 80 Z"/>
+    <path d="M48 80 C52 70 59 66 62 70 C64 76 63 86 59 88 C56 89 52 85 48 80 Z"/>
+    <path d="M152 80 C158 70 167 65 169 70 C172 76 170 87 166 89 C161 91 156 85 152 80 Z"/>
+    <path d="M152 80 C148 70 141 66 138 70 C136 76 137 86 141 88 C144 89 148 85 152 80 Z"/>
+    <path d="M36 79 H41 M164 79 H159" fill="none" stroke-width="2" opacity="0.6"/>
+    <path d="M34.5 73 Q36 72 38 74" fill="none" stroke="#d6e3d4" stroke-width="2.4"/>
+    <ellipse cx="48" cy="80" rx="5" ry="7" fill="#8fae9d"/>
+    <ellipse cx="152" cy="80" rx="5" ry="7" fill="#8fae9d"/>
+  </g>
+  <g id="human_pigtails_young_pocket_daisy">
+    <path d="M112 144 H128 V150 Q128 155 120 155 Q112 155 112 150 Z" fill="#b5cbbb" stroke="#67836f" stroke-width="2.2"/>
+    <g fill="#f6ecd8" stroke="#b59d7f" stroke-width="1.4">
+      <circle cx="120" cy="146" r="2.2"/>
+      <circle cx="122.7" cy="147.9" r="2.2"/>
+      <circle cx="121.6" cy="151.1" r="2.2"/>
+      <circle cx="118.4" cy="151.1" r="2.2"/>
+      <circle cx="117.3" cy="147.9" r="2.2"/>
+    </g>
+    <circle cx="120" cy="148.8" r="2" fill="#ecc873"/>
+  </g>
+</g>
+</svg>

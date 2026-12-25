@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sunflower young</title>
+<defs>
+  <linearGradient id="plant_sunflower_young_petal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e8bb69"/>
+    <stop offset="1" stop-color="#dba656"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_sunflower_young_crest" transform="translate(100 100)" fill="url(#plant_sunflower_young_petal)" stroke="#b1854b">
+    <path transform="rotate(-52.5)" d="M0 -47.8 C2 -51 5 -54 8.1 -56.2 C7 -60 4.2 -63.5 0 -67 C-4.2 -63.5 -7 -60 -8.1 -56.2 C-5 -54 -2 -51 0 -47.8 Z"/>
+    <path transform="rotate(52.5)" d="M0 -47.8 C2 -51 5 -54 8.1 -56.2 C7 -60 4.2 -63.5 0 -67 C-4.2 -63.5 -7 -60 -8.1 -56.2 C-5 -54 -2 -51 0 -47.8 Z"/>
+    <path transform="rotate(-31.5)" d="M0 -47.8 C2 -51 5 -54 8.1 -56.2 C7 -60 4.2 -63.5 0 -67 C-4.2 -63.5 -7 -60 -8.1 -56.2 C-5 -54 -2 -51 0 -47.8 Z"/>
+    <path transform="rotate(31.5)" d="M0 -47.8 C2 -51 5 -54 8.1 -56.2 C7 -60 4.2 -63.5 0 -67 C-4.2 -63.5 -7 -60 -8.1 -56.2 C-5 -54 -2 -51 0 -47.8 Z"/>
+    <path transform="rotate(-10.5)" d="M0 -47.8 C2 -51 5 -54 8.1 -56.2 C7 -60 4.2 -63.5 0 -67 C-4.2 -63.5 -7 -60 -8.1 -56.2 C-5 -54 -2 -51 0 -47.8 Z"/>
+    <path transform="rotate(10.5)" d="M0 -47.8 C2 -51 5 -54 8.1 -56.2 C7 -60 4.2 -63.5 0 -67 C-4.2 -63.5 -7 -60 -8.1 -56.2 C-5 -54 -2 -51 0 -47.8 Z"/>
+  </g>
+  <g id="plant_sunflower_young_leaf" stroke="#75885f">
+    <path d="M136.500 148 C145 139 159 138 168 149 C159 157 146 157 136.500 148 Z" fill="#a8ba84"/>
+    <path d="M144 148 Q152 146.500 159.500 148.300" fill="none" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

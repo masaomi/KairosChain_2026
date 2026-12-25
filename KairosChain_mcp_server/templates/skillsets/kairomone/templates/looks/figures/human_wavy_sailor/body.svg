@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_wavy_sailor body</title>
+<defs>
+  <linearGradient id="human_wavy_sailor_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#ecc5a1"/>
+    <stop offset="1" stop-color="#e0b48f"/>
+  </linearGradient>
+  <linearGradient id="human_wavy_sailor_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b8957a"/>
+    <stop offset="1" stop-color="#9c7a62"/>
+  </linearGradient>
+  <linearGradient id="human_wavy_sailor_body_shirt" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f7efdf"/>
+    <stop offset="1" stop-color="#e9dcc5"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#7589a4" stroke="#5f738d">
+    <ellipse cx="81" cy="157.5" rx="12" ry="7.5"/>
+    <ellipse cx="120" cy="157.5" rx="12" ry="7.5"/>
+  </g>
+  <g fill="#e0b48f" stroke="#a9775a">
+    <ellipse cx="41" cy="137" rx="7" ry="6.5"/>
+    <ellipse cx="156.5" cy="149" rx="6.5" ry="6.5"/>
+  </g>
+  <g fill="#e9dcc5" stroke="#b09a7e">
+    <path d="M66 133 C58 129 52 128 47 129 C45 134 45 140 46 145 C52 149 59 151 66 150 Z"/>
+    <path d="M134 132 C143 129 151 132 157 139 C155 145 151 149 147 152 C142 152 138 151 134 150 Z"/>
+  </g>
+  <g fill="none" stroke="#8ba0b9" stroke-width="2.4">
+    <path d="M51.5 131.5 C50.2 136 50.2 141 51.2 145.5"/>
+    <path d="M152 138 C150.5 142.5 147.5 146.5 144 149"/>
+  </g>
+  <path d="M64 130 C59 138 58 148 62 153 C74 159 126 159 138 153 C142 148 141 138 136 130 Z" fill="url(#human_wavy_sailor_body_shirt)" stroke="#b09a7e"/>
+  <path d="M62 124 L56 140 Q78 146 100 154 Q122 146 144 140 L138 124 Z" fill="#8ba0b9" stroke="#5f738d"/>
+  <path d="M60.5 136.5 Q80 141.5 100 149.5 Q120 141.5 139.5 136.5" fill="none" stroke="#f7efdf" stroke-width="1.8"/>
+  <g fill="#e0b48f" stroke="#a9775a">
+    <ellipse cx="51" cy="110" rx="7.5" ry="8.5"/>
+    <ellipse cx="149" cy="110" rx="7.5" ry="8.5"/>
+    <path d="M52 100 C52 66 72 48 100 48 C128 48 148 66 148 100 C148 126 128 139 100 139 C72 139 52 126 52 100 Z" fill="url(#human_wavy_sailor_body_skin)"/>
+  </g>
+  <path d="M48 108 Q46.5 111 48.5 113.5 M152 108 Q153.5 111 151.5 113.5" fill="none" stroke="#a9775a" stroke-width="2" opacity="0.6"/>
+  <path d="M59 97 C67 99 76 98 84 95 M108 96 C117 96 126 92 131 86" fill="none" stroke="#d6a681" stroke-width="3" opacity="0.6"/>
+  <path d="M50 106 C42 102 41 94 46 89 C40 83 42 73 50 70 C48 60 56 52 65 53 C68 43 80 38 90 42 C98 35 113 36 118 43 C129 41 140 48 141 58 C151 62 155 73 150 81 C157 87 157 99 150 106 C146 102 145 97 146 92 C139 90 134 84 132 77 C126 88 114 94 104 91 C109 87 111 83 111 78 C100 91 82 97 68 93 C72 89 75 86 76 80 C69 88 61 92 54 92 C56 97 55 102 50 106 Z" fill="url(#human_wavy_sailor_body_hair)" stroke="#74584a"/>
+  <path d="M60 72 Q65 62 76 57" fill="none" stroke="#d3b498" stroke-width="4"/>
+  <g fill="none" stroke="#74584a" stroke-width="2.2" opacity="0.5">
+    <path d="M100 51 C96 58 99 65 93 73"/>
+    <path d="M121 57 C119 63 124 67 122 74"/>
+    <path d="M140 68 C138 74 143 78 142 84"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.65">
+  <ellipse cx="68" cy="122" rx="7" ry="4"/><ellipse cx="132" cy="122" rx="7" ry="4"/>
+</g>
+<g fill="#dd9a8a" stroke="#b0705f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M99 150 C95 151 91 155 90 159 C95 160 99 157 100 153 C101 157 105 160 110 159 C109 155 105 151 101 150 Z"/>
+  <rect x="94.5" y="144.5" width="11" height="8" rx="3.6"/>
+</g>
+</svg>

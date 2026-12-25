@@ -4,7 +4,8 @@
 # Inv 1 note, Inv 4, Inv 5, N2): a skill is derived from one own growth entry
 # — an L1 or an L2 — and names it, its layer and its hash; a draft of a skill
 # accepted through another proposal reads as answered; its methods and subjects come from the shipped
-# vocabularies; it waits as a proposal; at most eight are in force; the owner
+# vocabularies; it waits as a proposal; how many are accepted at once is
+# limited; the owner
 # retires one at any time and the latest record decides; a skill whose source
 # no longer matches is out of force; only methods and subject names reach the
 # request context; methods_applied rides on the growth record, not in the
@@ -173,9 +174,12 @@ class Kairomone09SkillsTest < Minitest::Test
     refute_includes text, 'growth_moss', 'a skill\'s source never steers'
   end
 
+  # Changed for the owner's words of 2026-12-21 (a limit that grows with the level): eight is the limit of the young
+  # stage now, so this individual grows to it first. The limits of the other stages: test_kairomone_skill_growth.rb.
   def test_at_most_eight_are_accepted_and_a_retired_one_can_come_back
     store = create
     one_cycle(store, 'moss')
+    grow_to(store, Kairomone::Vocabulary.stage_named('young')['from'])
     source = own_source(store, 'moss')
     shas = 8.times.map { |i| accept(store, skill(source, name: "Skill #{i}"))[:sha256] }
     assert_equal 8, store.skills_in_force.length
@@ -233,10 +237,11 @@ class Kairomone09SkillsTest < Minitest::Test
     claim = growth.claim(**step, worker_id: 'w')['claim_token']
     assert_raises(Kairomone::Error) { growth.commit(**step, claim_token: claim, evidence: evidence, methods_applied: %w[hack_the_host]) }
     assert_raises(Kairomone::Error) { growth.commit(**step, claim_token: claim, evidence: evidence, methods_applied: %w[quantify quantify]) }
-    done = growth.commit(**step, claim_token: claim, evidence: evidence(content: 'Second'), methods_applied: %w[quantify])
+    second = evidence(content: 'Second') # made once: it holds the time, and a retry must bring the same evidence
+    done = growth.commit(**step, claim_token: claim, evidence: second, methods_applied: %w[quantify])
     assert_equal 'completed', done['state']
-    assert growth.commit(**step, claim_token: claim, evidence: evidence(content: 'Second'), methods_applied: %w[quantify])['preserved']
-    error = assert_raises(Kairomone::Error) { growth.commit(**step, claim_token: claim, evidence: evidence(content: 'Second'), methods_applied: %w[trace_history]) }
+    assert growth.commit(**step, claim_token: claim, evidence: second, methods_applied: %w[quantify])['preserved']
+    error = assert_raises(Kairomone::Error) { growth.commit(**step, claim_token: claim, evidence: second, methods_applied: %w[trace_history]) }
     assert_match(/methods_applied/, error.message)
   end
 

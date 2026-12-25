@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bellcricket legend back</title>
+<defs>
+  <linearGradient id="insect_bellcricket_legend_back_outer" gradientUnits="userSpaceOnUse" x1="100" y1="10" x2="100" y2="152">
+    <stop offset="0" stop-color="#e0d4e8"/>
+    <stop offset="0.45" stop-color="#e0d4e8"/>
+    <stop offset="1" stop-color="#cbbad6"/>
+  </linearGradient>
+  <linearGradient id="insect_bellcricket_legend_back_inner" gradientUnits="userSpaceOnUse" x1="100" y1="10" x2="100" y2="152">
+    <stop offset="0" stop-color="#cbbad6"/>
+    <stop offset="1" stop-color="#b5a1c4"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_bellcricket_legend_back_song_aura">
+    <path d="M100 46 C97 24 80 10 58 10 C28 10 10 35 10 67 C10 112 32 146 76 152 L124 152 C168 146 190 112 190 67 C190 35 172 10 142 10 C120 10 103 24 100 46 Z" fill="url(#insect_bellcricket_legend_back_outer)" stroke="#937da3" stroke-width="2.6"/>
+    <path transform="translate(14 15.4) scale(0.86)" d="M100 46 C97 24 80 10 58 10 C28 10 10 35 10 67 C10 112 32 146 76 152 L124 152 C168 146 190 112 190 67 C190 35 172 10 142 10 C120 10 103 24 100 46 Z" fill="url(#insect_bellcricket_legend_back_inner)" stroke="#fbf3e2" stroke-width="2.2"/>
+    <path transform="translate(28 30.8) scale(0.72)" d="M100 46 C97 24 80 10 58 10 C28 10 10 35 10 67 C10 112 32 146 76 152 L124 152 C168 146 190 112 190 67 C190 35 172 10 142 10 C120 10 103 24 100 46 Z" fill="#b5a1c4" stroke="#e0d4e8" stroke-width="2.2"/>
+  </g>
+  <g id="insect_bellcricket_legend_back_veins" fill="none" stroke="#937da3" stroke-width="1.5" opacity="0.5">
+    <path d="M100 47 L100 70"/>
+    <path d="M84 82 Q91 50 84 24"/>
+    <path d="M76 82 Q75 42 62 14.5"/>
+    <path d="M68 84 Q48 48 24.5 29"/>
+    <path d="M64 88 Q40 62 16 50"/>
+    <path d="M62 94 Q38 91 17 96"/>
+    <path d="M64 100 Q44 105 28 119"/>
+    <path d="M116 82 Q109 50 116 24"/>
+    <path d="M124 82 Q125 42 138 14.5"/>
+    <path d="M132 84 Q152 48 175.5 29"/>
+    <path d="M136 88 Q160 62 184 50"/>
+    <path d="M138 94 Q162 91 183 96"/>
+    <path d="M136 100 Q156 105 172 119"/>
+  </g>
+  <g fill="none" stroke="#fbf3e2" stroke-width="2.6" opacity="0.85">
+    <path d="M15.5 58 Q18 38 29 25.5"/>
+    <path d="M184.5 58 Q182 38 171 25.5"/>
+  </g>
+</g>
+</svg>

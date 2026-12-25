@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_slime ground</title>
+<defs>
+  <radialGradient id="monster_slime_ground_halo">
+    <stop offset="0" stop-color="#d7ecde"/>
+    <stop offset="0.72" stop-color="#e4f3e7" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e4f3e7" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#monster_slime_ground_halo)"/>
+<ellipse cx="101.5" cy="165" rx="63" ry="6" fill="#dae3d9"/>
+</svg>

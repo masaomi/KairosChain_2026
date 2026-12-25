@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_longbraid wiggle</title>
+<defs>
+  <linearGradient id="angel_longbraid_wiggle_strand" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0.2" stop-color="#ecc68a"/>
+    <stop offset="1" stop-color="#d09e63"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M160.6 156.4 C165 154.6 169.4 154.4 173 150.4 C175 157.6 171 165 161 164.8 Z" fill="#ecc68a" stroke="#a07748" stroke-width="2.8"/>
+  <path d="M164 160.8 C167.4 160.6 169.8 158.6 171 155.8" fill="none" stroke="#b28450" stroke-width="1.8"/>
+  <path d="M150.5 102 C154 111.5 154.8 121.5 151 131 C147 140.7 140.8 148.6 146.6 155.2 C149.8 158.8 154.4 160.9 158.8 160.9" fill="none" stroke="#a07748" stroke-width="9"/>
+  <g fill="#a07748" stroke="#a07748" stroke-width="4.6">
+    <ellipse cx="149.5" cy="107.7" rx="8" ry="4.7" transform="rotate(43 149.5 107.7)"/>
+    <ellipse cx="156" cy="113.2" rx="8" ry="4.7" transform="rotate(117 156 113.2)"/>
+    <ellipse cx="150.7" cy="119.8" rx="8" ry="4.7" transform="rotate(61 150.7 119.8)"/>
+    <ellipse cx="155.1" cy="126.9" rx="8" ry="4.7" transform="rotate(137 155.1 126.9)"/>
+    <ellipse cx="147.8" cy="131.6" rx="7.7" ry="4.5" transform="rotate(79 147.8 131.6)"/>
+    <ellipse cx="150.1" cy="139.6" rx="7.7" ry="4.5" transform="rotate(147 150.1 139.6)"/>
+    <ellipse cx="142.5" cy="143.8" rx="7.7" ry="4.5" transform="rotate(71 142.5 143.8)"/>
+    <ellipse cx="146.8" cy="150.4" rx="7.4" ry="4.4" transform="rotate(111 146.8 150.4)"/>
+    <ellipse cx="146.2" cy="157.6" rx="7.4" ry="4.4" transform="rotate(20 146.2 157.6)"/>
+    <ellipse cx="154" cy="157.7" rx="6.6" ry="4" transform="rotate(55 154 157.7)"/>
+  </g>
+  <g fill="url(#angel_longbraid_wiggle_strand)" stroke="#b28450" stroke-width="1.8">
+    <ellipse cx="149.5" cy="107.7" rx="8" ry="4.7" transform="rotate(43 149.5 107.7)"/>
+    <ellipse cx="156" cy="113.2" rx="8" ry="4.7" transform="rotate(117 156 113.2)"/>
+    <ellipse cx="150.7" cy="119.8" rx="8" ry="4.7" transform="rotate(61 150.7 119.8)"/>
+    <ellipse cx="155.1" cy="126.9" rx="8" ry="4.7" transform="rotate(137 155.1 126.9)"/>
+    <ellipse cx="147.8" cy="131.6" rx="7.7" ry="4.5" transform="rotate(79 147.8 131.6)"/>
+    <ellipse cx="150.1" cy="139.6" rx="7.7" ry="4.5" transform="rotate(147 150.1 139.6)"/>
+    <ellipse cx="142.5" cy="143.8" rx="7.7" ry="4.5" transform="rotate(71 142.5 143.8)"/>
+    <ellipse cx="146.8" cy="150.4" rx="7.4" ry="4.4" transform="rotate(111 146.8 150.4)"/>
+    <ellipse cx="146.2" cy="157.6" rx="7.4" ry="4.4" transform="rotate(20 146.2 157.6)"/>
+    <ellipse cx="154" cy="157.7" rx="6.6" ry="4" transform="rotate(55 154 157.7)"/>
+  </g>
+  <g fill="#e2a49b" stroke="#b3766f" stroke-width="2.6">
+    <ellipse cx="159.8" cy="160.4" rx="2.7" ry="4.9" transform="rotate(8 159.8 160.4)"/>
+    <circle cx="150.5" cy="102" r="5.2"/>
+  </g>
+  <path d="M147.8 101 Q148.4 99.2 150.2 98.8" fill="none" stroke="#f2cbc4" stroke-width="1.8"/>
+</g>
+</svg>

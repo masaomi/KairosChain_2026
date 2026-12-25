@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_griffin young</title>
+<defs>
+  <linearGradient id="imaginary_griffin_young_feather" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c3a186"/>
+    <stop offset="1" stop-color="#a17d65"/>
+  </linearGradient>
+</defs>
+<g stroke="#80624e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_griffin_young_wings">
+    <path d="M61.6 85.7 C54.5 75 47 61 38 52.5 Q34 49.8 33.8 54.3 Q33.9 58.8 36.5 62.5 Q30.3 58.3 28.2 61.8 Q27.2 66.3 33 71.8 Q27.6 69.6 26.8 73 Q26.8 78 34 79.5 C42.8 78.3 52.2 81.9 59.9 88.2 Z" fill="url(#imaginary_griffin_young_feather)"/>
+    <path d="M138.4 85.7 C145.5 75 153 61 162 52.5 Q166 49.8 166.2 54.3 Q166.1 58.8 163.5 62.5 Q169.7 58.3 171.8 61.8 Q172.8 66.3 167 71.8 Q172.4 69.6 173.2 73 Q173.2 78 166 79.5 C157.2 78.3 147.8 81.9 140.1 88.2 Z" fill="url(#imaginary_griffin_young_feather)"/>
+    <path d="M36.5 62.5 L43.3 68.6 M33 71.8 L42 75.8 M163.5 62.5 L156.7 68.6 M167 71.8 L158 75.8" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="imaginary_griffin_young_crest">
+    <path d="M91.5 66.3 C86 60.5 84.5 52.5 86 46.5 Q87 43.8 89.5 45.4 C95 49.5 98.5 57 99 65.7 Z" fill="url(#imaginary_griffin_young_feather)"/>
+    <path d="M108.5 66.3 C114 60.5 115.5 52.5 114 46.5 Q113 43.8 110.5 45.4 C105 49.5 101.5 57 101 65.7 Z" fill="url(#imaginary_griffin_young_feather)"/>
+    <path d="M94.5 65.8 C90.5 57 92.5 45 99 36.8 Q100 35.6 101 36.8 C107.5 45 109.5 57 105.5 65.8 Z" fill="url(#imaginary_griffin_young_feather)"/>
+    <path d="M100 46 V58" fill="none" stroke-width="2.2" opacity="0.55"/>
+  </g>
+</g>
+<path d="M64.7 82.1 Q61.2 87.1 59 92.1 M135.3 82.1 Q138.8 87.1 141 92.1 M86.8 67.7 C91 66.6 95.4 66 100 66 C104.6 66 109 66.6 113.2 67.7" fill="none" stroke="#a5794f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

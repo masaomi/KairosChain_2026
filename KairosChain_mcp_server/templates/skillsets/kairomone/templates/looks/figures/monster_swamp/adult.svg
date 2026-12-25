@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_swamp adult</title>
+<defs>
+  <linearGradient id="monster_swamp_adult_weed" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c2cc8f"/>
+    <stop offset="1" stop-color="#97a86b"/>
+  </linearGradient>
+  <linearGradient id="monster_swamp_adult_petal" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fcefec"/>
+    <stop offset="1" stop-color="#eebcc4"/>
+  </linearGradient>
+</defs>
+<g stroke="#6c7e4b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_swamp_adult_cattail">
+    <path d="M101 50.5 L98.7 39.2" fill="none"/>
+    <path d="M96.3 25.6 L95.8 22.8" fill="none" stroke="#8c684e"/>
+    <rect x="93" y="25.3" width="9" height="14" rx="4.5" transform="rotate(-10 97.5 32.3)" fill="#b98e6a" stroke="#8c684e"/>
+    <path d="M95.8 29.8 L96.5 33.8" fill="none" stroke="#d9b48f" stroke-width="2"/>
+  </g>
+  <g id="monster_swamp_adult_locks">
+    <path d="M151 107 C160 113 166 125 164 134 C163 141 164 145 160 150 C153 146 151 139 152 132 C153 124 149 116 149 109 Z" fill="url(#monster_swamp_adult_weed)"/>
+    <path d="M147 108 C154 115 157 125 155 133 C153 140 154 144 149 149 C143 143 142 136 143 129 C144 121 142 114 144 108 Z" fill="url(#monster_swamp_adult_weed)"/>
+    <path d="M159 142 Q157 135 159 127 M149 141 Q147 134 149 126 Q150 121 148 117" fill="none" stroke="#81935a" stroke-width="2.2"/>
+  </g>
+  <g id="monster_swamp_adult_lily" transform="translate(150 109) rotate(30) scale(0.9)" fill="url(#monster_swamp_adult_petal)" stroke="#bf8a94" stroke-width="2.6">
+    <path d="M0 1 C-6 -4 -5.5 -12 0 -17 C5.5 -12 6 -4 0 1 Z"/>
+    <path d="M0 1 C-8 0 -13 -5 -11.5 -12.5 C-5 -11.5 -1 -6 0 1 Z"/>
+    <path d="M0 1 C8 0 13 -5 11.5 -12.5 C5 -11.5 1 -6 0 1 Z"/>
+    <path d="M0 1 C-5 4.5 -13 3.5 -15.5 -3.5 C-9.5 -6 -3.5 -4.5 0 1 Z"/>
+    <path d="M0 1 C5 4.5 13 3.5 15.5 -3.5 C9.5 -6 3.5 -4.5 0 1 Z"/>
+    <ellipse cx="0" cy="-1" rx="3.6" ry="3" fill="#f2d48c"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_cotton body</title>
+<defs>
+  <linearGradient id="plant_cotton_body_cotton" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fbf5e8"/>
+    <stop offset="1" stop-color="#e6dac6"/>
+  </linearGradient>
+  <linearGradient id="plant_cotton_body_sepal" x1="80%" y1="0%" x2="30%" y2="100%">
+    <stop offset="0" stop-color="#c79d76"/>
+    <stop offset="1" stop-color="#a97c5a"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#87624a" fill="#a97c5a">
+    <ellipse cx="80" cy="157.5" rx="12" ry="8"/>
+    <ellipse cx="121" cy="157.5" rx="12" ry="8"/>
+    <path d="M29 99 C30 126 42 146 62 153 C72 157 86 158.5 100 158.5 C114 158.5 128 157 138 153 C158 146 170 126 171 99 C158 102 148 110 140 124 L60 124 C52 110 42 102 29 99 Z"/>
+  </g>
+  <path d="M34 106 Q37 121 44 132 M166 106 Q163 121 156 132" fill="none" stroke="#c79d76" stroke-width="2.4" opacity="0.7"/>
+  <path d="M58 142 A18 18 0 0 1 51 112 A20 20 0 0 1 58 80 A19 19 0 0 1 80 58 A21 21 0 0 1 118 55 A19.5 19.5 0 0 1 142 78 A20 20 0 0 1 149 111 A18.5 18.5 0 0 1 142 142 C134 149 118 150.5 100 150.5 C82 150.5 66 149 58 142 Z" fill="url(#plant_cotton_body_cotton)" stroke="#b39f88"/>
+  <path d="M51 112 Q56 111 59 114 M58 80 Q63 79 67 82 M80 58 Q86 60 87 65 M118 55 Q112 57 111 62 M142 78 Q136 77 132 81 M149 111 Q144 110 141 113" fill="none" stroke="#b39f88" stroke-width="2.6"/>
+  <path d="M89 83 Q94 76 100 81 Q106 76 112 82" fill="none" stroke="#d3c3ac" stroke-width="2.6"/>
+  <path d="M127 95 Q132 91 137 95" fill="none" stroke="#d3c3ac" stroke-width="2.6"/>
+  <path d="M61 99 Q63 91 71 87" fill="none" stroke="#fffdf8" stroke-width="4"/>
+  <path d="M124 157 C144 158 162 148 168 126 C152 127 134 137 124 157 Z" fill="url(#plant_cotton_body_sepal)" stroke="#87624a"/>
+  <path d="M133 150 Q144 141 156 135" fill="none" stroke="#87624a" stroke-width="2.2" opacity="0.5"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

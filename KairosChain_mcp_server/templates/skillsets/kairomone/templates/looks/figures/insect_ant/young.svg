@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_ant young</title>
+<g stroke="#7f5446" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_ant_young_antenna_tips" fill="#edd0b2">
+    <ellipse cx="36.6" cy="51.6" rx="8" ry="6.2" transform="rotate(-49 36.6 51.6)"/>
+    <ellipse cx="167.1" cy="41.2" rx="8" ry="6.2" transform="rotate(36 167.1 41.2)"/>
+  </g>
+  <g id="insect_ant_young_hindwing">
+    <path d="M49 88.2 C43.5 83.4 36.5 79.2 30.4 78.4 C24 77.6 20.8 82 23 86.8 C26.6 94.6 36.6 101 48.2 103.2" fill="#ebede4" fill-opacity="0.9" stroke="#a08c7e"/>
+    <path d="M151 88.2 C156.5 83.4 163.5 79.2 169.6 78.4 C176 77.6 179.2 82 177 86.8 C173.4 94.6 163.4 101 151.8 103.2" fill="#ebede4" fill-opacity="0.9" stroke="#a08c7e"/>
+    <path d="M44.6 97.6 Q35.4 94.4 27.6 87.6 M155.4 97.6 Q164.6 94.4 172.4 87.6" fill="none" stroke="#c3baac" stroke-width="2.2"/>
+    <path d="M51.6 79.4 C49.6 84.4 48.4 90 48 96 C47.85 98.6 47.9 101.1 48.2 103.5 M148.4 79.4 C150.4 84.4 151.6 90 152 96 C152.15 98.6 152.1 101.1 151.8 103.5" fill="none"/>
+  </g>
+</g>
+</svg>

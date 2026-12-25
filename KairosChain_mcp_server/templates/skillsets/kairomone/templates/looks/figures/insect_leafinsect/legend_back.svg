@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>leaf insect legend back</title>
+<defs>
+  <radialGradient id="insect_leafinsect_legend_back_fill" cx="50%" cy="55%" r="60%">
+    <stop offset="0.45" stop-color="#f5f6d6"/>
+    <stop offset="1" stop-color="#e3e9e0"/>
+  </radialGradient>
+</defs>
+<g id="insect_leafinsect_legend_back_greatleaf" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M103 4 C105.5 15 118 12.5 134 15 C160 20 168 36 173 54 C179 72 188 88 188 107 C188 139 160 156.5 136 156.5 L64 156.5 C40 156.5 12 139 12 107 C12 88 21 72 27 54 C32 36 40 20 66 15 C82 12.5 100.5 15 103 4 Z" fill="url(#insect_leafinsect_legend_back_fill)"/>
+  <path d="M103 9 Q102 25 103 44" fill="none" stroke="#a5b09e" stroke-width="2.2" opacity="0.8"/>
+  <path d="M103 23 Q96 21.5 91 17 M103 23 Q110 21.5 115 17 M62 58 Q52 47 41 36 M138 58 Q148 47 159 36 M46 102 Q28 99 18 86 M154 102 Q172 99 182 86 M48 130 Q32 127 19 117 M152 130 Q168 127 181 117" fill="none" stroke="#a5b09e" stroke-width="1.8" opacity="0.6"/>
+  <path d="M103 4 C105.5 15 118 12.5 134 15 C160 20 168 36 173 54 C179 72 188 88 188 107 C188 139 160 156.5 136 156.5 L64 156.5 C40 156.5 12 139 12 107 C12 88 21 72 27 54 C32 36 40 20 66 15 C82 12.5 100.5 15 103 4 Z" fill="none" stroke="#a5b09e" stroke-width="2.8"/>
+</g>
+</svg>

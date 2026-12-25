@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_jewelbeetle wiggle</title>
+<defs>
+  <linearGradient id="insect_jewelbeetle_wiggle_gauze" x1="30%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#e1f0f1"/>
+    <stop offset="1" stop-color="#ddd5ec"/>
+  </linearGradient>
+</defs>
+<g stroke="#97abbd" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M134 108 C149 108 165 120.5 171.5 134 C176.5 144.5 177 153 169.5 156 C159.5 159.5 147 152.5 139 141 C134 132 132 118 134 108 Z" fill="url(#insect_jewelbeetle_wiggle_gauze)" stroke-width="2.8"/>
+  <path d="M152 117.5 C161 123 167.5 133 170 145 M154 123 C161.5 131 166.5 142 165.5 153" fill="none" stroke-width="1.6" opacity="0.75"/>
+</g>
+</svg>

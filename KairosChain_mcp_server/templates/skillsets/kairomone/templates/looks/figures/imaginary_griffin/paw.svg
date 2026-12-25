@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_griffin paw</title>
+<defs>
+  <linearGradient id="imaginary_griffin_paw_talon" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eeb75f"/>
+    <stop offset="1" stop-color="#da9848"/>
+  </linearGradient>
+</defs>
+<g stroke="#ae773a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48.8 128.5 C45.5 125.6 40 124.4 35.8 125 Q31.8 125.9 32.8 129.1 Q33.8 131.1 37.6 131.3 Q30.8 131.5 30.4 134.9 Q30.8 138.3 35.2 138 Q37.2 137.8 38.8 137 Q34.8 139.9 36.6 142.3 Q39.6 144.5 43.6 141.9 Q47 140 49.2 138.2 Q50.6 133 48.8 128.5 Z" fill="url(#imaginary_griffin_paw_talon)"/>
+  <path d="M37.6 131.3 L41.5 132.1 M38.8 137 L42 135.8" fill="none" stroke-width="2.2"/>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_quartz wiggle</title>
+<defs>
+  <linearGradient id="stone_quartz_wiggle_point" x1="10%" y1="100%" x2="85%" y2="0%">
+    <stop offset="0" stop-color="#a5bbc6"/>
+    <stop offset="0.85" stop-color="#e3edef"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_quartz_wiggle_large">
+    <path d="M126 132.6 L152.5 89 Q154.3 86 157 84.8 L167.1 80 Q170.8 78.4 170.7 82.5 L169.5 93.8 Q168.9 96.4 167.1 98.8 L136 139.4 Z" fill="url(#stone_quartz_wiggle_point)"/>
+    <path d="M169.8 80.2 L154.6 86.2 L161.5 94.4 Z" fill="#fdfefe" opacity="0.55"/>
+    <path d="M169.8 80.2 L168.7 96.2 L161.5 94.4 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M161.5 94.4 L168.7 96.2 L136 139.4 L132.2 136.8 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M169.4 81.2 L161.5 94.4 L145 118.3 M154.8 86.4 L161.5 94.4 L168.4 96.2" stroke="#a5b1c3" stroke-width="1.8"/>
+    <path d="M155.6 93.2 L152 99.2" stroke="#fdfefe" stroke-width="2.2"/>
+    <path d="M126 132.6 L152.5 89 Q154.3 86 157 84.8 L167.1 80 Q170.8 78.4 170.7 82.5 L169.5 93.8 Q168.9 96.4 167.1 98.8 L136 139.4 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_wiggle_small">
+    <path d="M128.1 132 L151.6 113.4 Q153.8 111.6 156.3 111.5 L163.6 110.8 Q166.9 110.5 165.6 113.6 L162.4 120.4 Q161.3 122.2 159.1 123.7 L133.9 140 Z" fill="url(#stone_quartz_wiggle_point)"/>
+    <path d="M165.6 111.4 L154.2 112 L156 119.4 Z" fill="#fdfefe" opacity="0.55"/>
+    <path d="M165.6 111.4 L161.1 122 L156 119.4 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M156 119.4 L161.1 122 L133.9 140 L131.6 136.8 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M164.6 112 L156 119.4 L140 130.8 M154.4 112.4 L156 119.4 L160.8 121.8" stroke="#a5b1c3" stroke-width="1.6"/>
+    <path d="M128.1 132 L151.6 113.4 Q153.8 111.6 156.3 111.5 L163.6 110.8 Q166.9 110.5 165.6 113.6 L162.4 120.4 Q161.3 122.2 159.1 123.7 L133.9 140 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

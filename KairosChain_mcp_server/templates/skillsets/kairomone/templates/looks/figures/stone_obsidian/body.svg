@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_obsidian body</title>
+<defs>
+  <clipPath id="stone_obsidian_body_cut">
+    <path d="M60.4 80 Q65.5 69.5 72 66.4 L84 60.7 Q98 54 105.4 46.2 Q109.4 42 111 47 Q117.4 67 131.4 69.4 Q138.4 70.6 141 77 L150.2 100.4 Q152.5 106.4 151.6 112.8 L148.2 136 Q146.4 144.4 140.4 149.8 Q131.4 158 118 158 H82 Q68.6 158 59.6 149.8 Q53.6 144.4 51.8 136 L48.4 113 Q47.5 106.8 50.2 101 Z"/>
+  </clipPath>
+  <linearGradient id="stone_obsidian_body_lit" x1="15%" y1="30%" x2="85%" y2="95%">
+    <stop offset="0" stop-color="#a39eb6"/>
+    <stop offset="1" stop-color="#7c7691"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_body_scar" x1="15%" y1="20%" x2="85%" y2="90%">
+    <stop offset="0" stop-color="#645f78"/>
+    <stop offset="1" stop-color="#7c7691"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_body_window" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#d3cfdd"/>
+    <stop offset="0.5" stop-color="#b0abc1"/>
+    <stop offset="1" stop-color="#7c7691"/>
+  </linearGradient>
+  <radialGradient id="stone_obsidian_body_ember">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.4" stop-color="#dcaa84" stop-opacity="0.85"/>
+    <stop offset="1" stop-color="#dcaa84" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g fill="#7c7691" stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 150 L67 159.4 Q66 165.4 72 165.4 H87.6 Q93.6 165.4 92.8 159.4 L91 150 Z"/>
+  <path d="M130 150 L133 159.4 Q134 165.4 128 165.4 H112.4 Q106.4 165.4 107.2 159.4 L109 150 Z"/>
+  <path d="M58 114 L46 117 Q40 119 37 123.6 L31.6 130 L40.4 136 L58 129.6 Z"/>
+</g>
+<g fill="#4f4a61" opacity="0.28">
+  <path d="M84 150 L86.4 165.4 H87.6 Q93.6 165.4 92.8 159.4 L91 150 Z"/>
+  <path d="M124 150 L126.4 165.4 H128 Q134 165.4 133 159.4 L130 150 Z"/>
+  <path d="M58 123 L44 126 L31.6 130 L40.4 136 L58 129.6 Z"/>
+</g>
+<g clip-path="url(#stone_obsidian_body_cut)">
+  <rect x="40" y="40" width="120" height="120" fill="#645f78"/>
+  <path d="M73 95 L60.8 54.8 H30 L40.8 96.3 L56 117.5 Z" fill="#7c7691"/>
+  <path d="M73 95 L60.8 54.8 L104 30 L108.6 45 Q100.5 62 98.5 88 Z" fill="url(#stone_obsidian_body_lit)"/>
+  <path d="M98.5 88 Q100.5 62 108.6 45 L112 34 L142.4 56.4 L130 94 Z" fill="url(#stone_obsidian_body_scar)"/>
+  <path d="M144 117.5 L158.6 96.6 V160 H130.7 Z" fill="#7c7691" opacity="0.6"/>
+  <path d="M57.5 122.3 Q56 117.5 59 113.5 L70 99 Q73 95 77.8 93.7 L93.7 89.3 Q98.5 88 103.4 88.9 L125.1 93.1 Q130 94 132.6 98.3 L141.4 113.2 Q144 117.5 142.5 122.3 L130.7 160 H69.3 Z" fill="url(#stone_obsidian_body_window)"/>
+  <path d="M81.4 92.7 L90.9 90.1 L57.9 123.1 L57.4 117.4 Z" fill="#f4f1f8" opacity="0.32"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M107.4 57.6 Q113 74.4 131 77.6 M104.6 67 Q110 82.6 128.4 85.8" stroke="#a39eb6" stroke-width="2" opacity="0.6"/>
+    <path d="M73 95 L65.9 71.4 M98.5 88 Q100.5 62 108.6 45 M130 94 L137.3 71.9 M144 117.5 L151.7 106.5 M56 117.5 L48.4 106.9" stroke="#d3cfdd" stroke-width="1.8" opacity="0.5"/>
+    <path d="M57.3 117 Q57.5 115.4 59 113.5 L70 99 Q73 95 77.8 93.7 L93.7 89.3 Q98.5 88 103.4 88.9 L118 91.7" stroke="#f4f1f8" stroke-width="1.8" opacity="0.8"/>
+    <path d="M147 120.6 L143.6 135.6 Q142.6 140.6 139.4 144.6" stroke="#dcaa84" stroke-width="2.4" opacity="0.55"/>
+  </g>
+  <circle cx="108.5" cy="46" r="17" fill="url(#stone_obsidian_body_ember)"/>
+</g>
+<path d="M60.4 80 Q65.5 69.5 72 66.4 L84 60.7 Q98 54 105.4 46.2 Q109.4 42 111 47 Q117.4 67 131.4 69.4 Q138.4 70.6 141 77 L150.2 100.4 Q152.5 106.4 151.6 112.8 L148.2 136 Q146.4 144.4 140.4 149.8 Q131.4 158 118 158 H82 Q68.6 158 59.6 149.8 Q53.6 144.4 51.8 136 L48.4 113 Q47.5 106.8 50.2 101 Z" fill="none" stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M74.2 84 Q77.8 75.8 87.4 71" fill="none" stroke="#f4f1f8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="94.2" cy="67.4" r="2" fill="#f4f1f8"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="69" cy="127" rx="6.5" ry="4"/><ellipse cx="131" cy="127" rx="6.5" ry="4"/>
+</g>
+</svg>

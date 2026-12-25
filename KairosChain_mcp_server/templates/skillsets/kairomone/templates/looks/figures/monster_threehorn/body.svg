@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_threehorn body</title>
+<defs>
+  <linearGradient id="monster_threehorn_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b9ddd0"/>
+    <stop offset="1" stop-color="#82b5a8"/>
+  </linearGradient>
+</defs>
+<g stroke="#a5875f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="#ecd7ab">
+  <path d="M92 66 C92.500 56 95 46.500 97 42.500 Q100 38 103 42.500 C105 46.500 107.500 56 108 66 Z"/>
+  <path d="M134 75 C140 70 145 64 150 58.500 Q154 55.500 156 60 C158 69 155 80 148 90 Z"/>
+  <path d="M66 75 C60 70 55 64 50 58.500 Q46 55.500 44 60 C42 69 45 80 52 90 Z"/>
+</g>
+<g stroke="#cdae7c" stroke-width="2.4" stroke-linecap="round" fill="none">
+  <path d="M95.800 52 Q100 54.200 104.200 52"/>
+  <path d="M145.500 67.500 Q149 71.500 153 72"/>
+  <path d="M54.500 67.500 Q51 71.500 47 72"/>
+</g>
+<g stroke="#57857b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="79" cy="158.500" rx="13" ry="8" fill="#79aa9e"/>
+  <ellipse cx="121" cy="158.500" rx="13" ry="8" fill="#79aa9e"/>
+  <path d="M52 112 C41 114 35 121 36 131 C38 139 46 141 54 138 Z" fill="#79aa9e"/>
+  <path d="M100 59 C126 59 144 74 149 97 C151 106 157 116 157 131 C157 150 132 160 100 160 C68 160 43 150 43 131 C43 116 49 106 51 97 C56 74 74 59 100 59 Z" fill="url(#monster_threehorn_body_fill)"/>
+</g>
+<path d="M60 149.500 C60 137 78 131 100 131 C122 131 140 137 140 149.500 C130 154.500 116 156.500 100 156.500 C84 156.500 70 154.500 60 149.500 Z" fill="#edf1dc"/>
+<path d="M64 88 Q68 79 76 74" fill="none" stroke="#dff1e8" stroke-width="4" stroke-linecap="round"/>
+<g fill="#79aa9e" opacity="0.5">
+  <ellipse cx="126" cy="84" rx="3.800" ry="3.300"/>
+  <ellipse cx="117" cy="80" rx="2.300" ry="2"/>
+  <ellipse cx="119" cy="89" rx="1.900" ry="1.700"/>
+</g>
+<g stroke="#57857b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M156 123 C147 123 140 130 142 138 C144 144 153 144 157 137" fill="#79aa9e"/>
+  <path d="M146 141.500 L147.500 138 M150.800 142 L151.300 138.600" fill="none" stroke-width="2.2"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="67" cy="119" rx="7" ry="4"/><ellipse cx="133" cy="119" rx="7" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>items_3 globe</title>
+<defs>
+  <linearGradient id="items_3_globe_sea_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cbe2df"/>
+    <stop offset="1" stop-color="#97bfc9"/>
+  </linearGradient>
+  <linearGradient id="items_3_globe_brass_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0d49c"/>
+    <stop offset="1" stop-color="#d3a567"/>
+  </linearGradient>
+  <clipPath id="items_3_globe_ball"><circle cx="98.4" cy="87.8" r="16.4"/></clipPath>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M78.5 116.4 C79.1 112 87.6 110.4 99.5 110.4 C111.4 110.4 119.9 112 120.5 116.4 Q120.6 118.7 118.1 118.7 H80.9 Q78.4 118.7 78.5 116.4 Z" fill="url(#items_3_globe_brass_fill)" stroke="#967042" stroke-width="2.6"/>
+  <path d="M84.6 115.2 Q87 114.2 91 114" stroke="#fcf0d4" stroke-width="2.2"/>
+  <path d="M107.3 71.1 A18.9 18.9 0 0 1 89.5 104.5" stroke="#967042" stroke-width="9.8"/>
+  <path d="M107.3 71.1 A18.9 18.9 0 0 1 89.5 104.5" stroke="#e4bd7d" stroke-width="4.6"/>
+  <circle cx="98.4" cy="87.8" r="16.4" fill="url(#items_3_globe_sea_fill)"/>
+  <g clip-path="url(#items_3_globe_ball)" fill="#839d66">
+    <path d="M95.2 73.8 Q100 69.4 106.6 71.8 Q109.8 75.8 105.4 77.6 Q104.8 81.6 100.8 82.4 Q99.6 85.6 97 86.2 Q96.4 82.6 94.4 80.4 Q92.6 77.2 95.2 73.8 Z"/>
+    <path d="M88 88.4 Q91.6 86.2 94.2 89.2 Q95 92.4 92 94.2 Q91.2 97.6 88.6 99 Q87 96.4 87 93.4 Q85.6 90.2 88 88.4 Z"/>
+    <path d="M115.4 79 Q109.2 78.2 107.8 81.8 Q109.6 84 107.2 86 Q105.4 89.2 107.8 92 Q110.2 92.4 110.6 97.8 L118 96.4 Z"/>
+  </g>
+  <path d="M85.8 84 Q87 80 90.2 77.6" stroke="#eef6f0" stroke-width="3"/>
+  <circle cx="98.4" cy="87.8" r="16.4" stroke="#57808f" stroke-width="2.6"/>
+</g>
+</svg>

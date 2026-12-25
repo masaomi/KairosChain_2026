@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_marble adult</title>
+<g id="stone_marble_adult_gold" fill="none" stroke="#d0ab72" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M115.5 69.5 C117 77 129 79 133 87 C136 94 143 95 148 99.2" stroke-width="2.6"/>
+  <path d="M123.3 77.9 C122 86 112 86 108 94" stroke-width="2"/>
+  <path d="M133 87 C131 92 135 96 132 101" stroke-width="1.8"/>
+</g>
+<g id="stone_marble_adult_cairn" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="106.5" cy="51.2" rx="10" ry="1.6" fill="#ab7c72" opacity="0.35"/>
+  <path d="M92.5 42.5 C92 37.5 98 34.5 106.5 34.5 C115 34.5 120.5 38 120 43 C119.5 48 113 49.8 106 49.8 C98.5 49.8 93 47.5 92.5 42.5 Z" fill="#b0c2ac" stroke="#7e927c"/>
+  <path d="M97 41 Q98.8 39 101.5 38.4" fill="none" stroke="#f3e9e0" stroke-width="2.4"/>
+  <path d="M114.5 39 C111.5 41.5 114.5 44 111 47" fill="none" stroke="#f3e9e0" stroke-width="1.5" opacity="0.85"/>
+  <ellipse cx="108.5" cy="31" rx="7.2" ry="5" fill="#f3e9e0" stroke="#9a8680"/>
+  <path d="M110.5 28.5 C109 30.5 111.5 31.5 110 33.5" fill="none" stroke="#d0ab72" stroke-width="1.4"/>
+  <path d="M104.6 30.2 Q105.4 29 106.8 28.8" fill="none" stroke="#ffffff" stroke-width="1.6"/>
+</g>
+</svg>

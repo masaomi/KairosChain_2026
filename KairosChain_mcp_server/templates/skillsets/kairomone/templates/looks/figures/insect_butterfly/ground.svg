@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_butterfly ground</title>
+<defs>
+  <radialGradient id="insect_butterfly_ground_halo">
+    <stop offset="0" stop-color="#f7eac6"/>
+    <stop offset="0.72" stop-color="#faf1d9" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#faf1d9" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#insect_butterfly_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#e9e1cf"/>
+</svg>

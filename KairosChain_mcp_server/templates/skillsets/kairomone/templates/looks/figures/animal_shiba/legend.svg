@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_shiba legend</title>
+<defs>
+  <linearGradient id="animal_shiba_legend_fur" gradientUnits="userSpaceOnUse" x1="82" y1="37" x2="118" y2="158">
+    <stop offset="0" stop-color="#f1cb98"/>
+    <stop offset="1" stop-color="#d99f6a"/>
+  </linearGradient>
+</defs>
+<g id="animal_shiba_legend_great_crest" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85 60 Q82 46 88 37 Q90 40.5 93 41.5 Q91 24 107 11 Q104.5 22 109 29.5 Q113.5 26 120 26 Q115.5 33 117.5 39 Q119.5 40.5 122.5 40.5 Q117 47 115.5 52 Q114 56 113.8 60 L112.5 64 Q100 68 86.5 64 Z" fill="url(#animal_shiba_legend_fur)"/>
+  <path d="M97.1 22.1 Q100.6 16.2 107 11 Q105.5 17.6 106.5 22.9 Q104 26.5 101.5 25 Q98.5 28.5 97.1 22.1 Z" fill="#fbefdb"/>
+  <path d="M85 60 Q82 46 88 37 Q90 40.5 93 41.5 Q91 24 107 11 Q104.5 22 109 29.5 Q113.5 26 120 26 Q115.5 33 117.5 39 Q119.5 40.5 122.5 40.5 Q117 47 115.5 52 Q114 56 113.8 60" fill="none" stroke="#a87a52" stroke-width="2.8"/>
+  <path d="M94 62.5 Q90 53 92 47.5 M102.5 63 Q97.5 47 102.5 34 M109.5 61.5 Q107.5 52 111.5 44" fill="none" stroke="#d99f6a" stroke-width="2.4"/>
+</g>
+<g id="animal_shiba_legend_drifting_fur" stroke="#a87a52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(174 171) rotate(-8) scale(0.95)">
+    <path d="M-12 7 Q-7 6 -7 1 C-8 -6 -2 -9 3 -8 C9 -6.5 10 1 6 5 C2 9 -6 10 -12 7 Z" fill="#fbefdb"/>
+    <path d="M-3 3.5 C2 5 5 1 4 -2 C3 -4.5 -1 -4 -1 -1.5" fill="none" stroke-width="2"/>
+  </g>
+  <path transform="translate(25 176) rotate(-28) scale(0.85)" d="M0 9 Q-8 4 -7 -5 Q-4 -3 -3 -1 Q-2 -8 3 -11 Q2 -5 4 -2 Q6 -4 9 -4 Q8 5 0 9 Z" fill="#f1cb98"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_firefly young</title>
+<defs>
+  <radialGradient id="insect_firefly_young_wing" gradientUnits="userSpaceOnUse" cx="100" cy="95" r="78">
+    <stop offset="0.55" stop-color="#cdd6ea"/>
+    <stop offset="1" stop-color="#f1f5fa"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#insect_firefly_young_wing)" stroke="#959cbe" stroke-width="2.8">
+    <path d="M58.3 84.2 C50 75 40 67.5 32 67 C26 67 26 76.5 31 84.5 C36.5 92.5 45 97.5 53.6 98.5"/>
+    <path d="M141.7 84.2 C150 75 160 67.5 168 67 C174 67 174 76.5 169 84.5 C163.5 92.5 155 97.5 146.4 98.5"/>
+  </g>
+  <path d="M52.5 86 Q46 78.8 39.5 74.5 M51.5 93.5 Q43.5 89.5 36.5 82.5 M147.5 86 Q154 78.8 160.5 74.5 M148.5 93.5 Q156.5 89.5 163.5 82.5" fill="none" stroke="#959cbe" stroke-width="2" opacity="0.65"/>
+  <path d="M59.5 82.5 C57 86 55 90 54 94 C53.3 97 53.3 100 54.5 102 M140.5 82.5 C143 86 145 90 146 94 C146.7 97 146.7 100 145.5 102" fill="none" stroke="#696f96" stroke-width="2.8"/>
+</g>
+</svg>

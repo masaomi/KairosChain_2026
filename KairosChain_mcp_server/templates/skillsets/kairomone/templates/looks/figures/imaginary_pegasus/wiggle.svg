@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_pegasus wiggle</title>
+<defs>
+  <linearGradient id="imaginary_pegasus_wiggle_tail" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3cfb4"/>
+    <stop offset="1" stop-color="#dfa48f"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M130 142 C136 130 147 119 161 121 C175 123 181 137 176 150 C174 155 175 158 179 160 C170 165 162 162 159 156 C158 160 154 163 148 163 C151 157 151 152 148 147 C143 150 134 149 130 142 Z" fill="url(#imaginary_pegasus_wiggle_tail)" stroke="#b57c6d" stroke-width="2.8"/>
+  <path d="M159 131 C167 134 169 142 166 150" fill="none" stroke="#b57c6d" stroke-width="2.2" opacity="0.6"/>
+  <path d="M157 141 C159 146 159 150 159 154" fill="none" stroke="#b57c6d" stroke-width="2.2" opacity="0.6"/>
+  <path d="M164 126 Q170 128 172 134" fill="none" stroke="#fbe6d2" stroke-width="2.8"/>
+</g>
+</svg>

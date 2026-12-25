@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_chestmimic legend</title>
+<g id="monster_chestmimic_legend_lid" transform="rotate(-8 46 90)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_chestmimic_legend_horns" fill="#efe2c4" stroke="#b29a76">
+    <path d="M51 61 C40 54 34 42 40 27 C45 39 56 44 65 51.5 Q59 58 51 61 Z"/>
+    <path d="M149 61 C160 54 166 42 160 27 C155 39 144 44 135 51.5 Q141 58 149 61 Z"/>
+    <path d="M44 52.5 Q50 50 52.5 44.5 M39.5 43.5 Q44 42 45.5 38 M156 52.5 Q150 50 147.5 44.5 M160.5 43.5 Q156 42 154.5 38" fill="none" stroke-width="2.2" opacity="0.6"/>
+  </g>
+  <g fill="#e6c98c" stroke="#a98850" stroke-width="2.6">
+    <path d="M48.5 59 Q57 56 63 49 L67 53 Q61 61 51.5 64 Z"/>
+    <path d="M151.5 59 Q143 56 137 49 L133 53 Q139 61 148.5 64 Z"/>
+  </g>
+  <g id="monster_chestmimic_legend_crest" stroke="#8e779f">
+    <g transform="rotate(-48 97 47)">
+      <path d="M93.5 47 L92.5 32 L97 25 L101.5 32 L100.5 47 Z" fill="#e8dcef" stroke-width="2.6"/>
+      <path d="M97 26 V42" fill="none" stroke-width="1.8" opacity="0.5"/>
+    </g>
+    <g transform="rotate(48 111 47)">
+      <path d="M107.5 47 L106.5 32 L111 25 L115.5 32 L114.5 47 Z" fill="#e8dcef" stroke-width="2.6"/>
+      <path d="M111 26 V42" fill="none" stroke-width="1.8" opacity="0.5"/>
+    </g>
+    <path d="M94 50 Q94 43 98 42 Q104 48 110 42 Q114 43 114 50 Q104 52 94 50 Z" fill="#e6c98c" stroke="#a98850" stroke-width="2.6"/>
+  </g>
+  <g id="monster_chestmimic_legend_inlay" fill="#cbb4d8" stroke="#8e779f" stroke-width="1.8">
+    <path d="M53 82.3 L56.2 85.5 L53 88.7 L49.8 85.5 Z"/>
+    <path d="M67 82.3 L70.2 85.5 L67 88.7 L63.8 85.5 Z"/>
+    <path d="M133 82.3 L136.2 85.5 L133 88.7 L129.8 85.5 Z"/>
+    <path d="M147 82.3 L150.2 85.5 L147 88.7 L143.8 85.5 Z"/>
+  </g>
+</g>
+<g id="monster_chestmimic_legend_coin" stroke="#a98850" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="139" cy="182" rx="22" ry="3.5" fill="#a98850" stroke="none" opacity="0.3"/>
+  <circle cx="156" cy="174" r="7.5" fill="#e6c98c"/>
+  <circle cx="156" cy="172.3" r="1.8" fill="#a98850" stroke="none"/>
+  <path d="M156 173 L154.8 177.2 H157.2 Z" fill="#a98850" stroke-width="1"/>
+</g>
+<g id="monster_chestmimic_legend_chestling" transform="translate(135 182)" stroke="#8f6753" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-11 -15 H11 Q13 -7 10.5 -2 Q9 0 6 0 H-6 Q-9 0 -10.5 -2 Q-13 -7 -11 -15 Z" fill="#f3d9bd"/>
+  <path d="M-12 -16 Q-12 -10.5 -8 -11.5 Q-4.5 -8.5 -1 -11 Q3 -8.5 6.5 -11.5 Q12 -10 12 -19 Z" fill="#b5d0c8" stroke="#668c85" stroke-width="2.2"/>
+  <g transform="rotate(-8 -12 -15)">
+    <path d="M-13 -17 C-13 -26 -8 -29 0 -29 C8 -29 13 -26 13 -17 Q13 -14.5 10.5 -14.5 H-10.5 Q-13 -14.5 -13 -17 Z" fill="#e0b896"/>
+    <path d="M-8.5 -22 Q-7.5 -25 -4.5 -26" fill="none" stroke="#f3d9bd" stroke-width="2"/>
+    <path d="M-13 -18.5 H13 V-17 Q13 -14.5 10.5 -14.5 H-10.5 Q-13 -14.5 -13 -17 Z" fill="#e6c98c" stroke="#a98850" stroke-width="2"/>
+    <circle cx="0" cy="-16.5" r="2.8" fill="#e6c98c" stroke="#a98850" stroke-width="2"/>
+  </g>
+  <g fill="#f0a9a0" stroke="none" opacity="0.6"><ellipse cx="-7.5" cy="-4" rx="2" ry="1.3"/><ellipse cx="7.5" cy="-4" rx="2" ry="1.3"/></g>
+  <g fill="#3d3a33" stroke="none"><ellipse cx="-4.5" cy="-6.2" rx="1.4" ry="1.9"/><ellipse cx="4.5" cy="-6.2" rx="1.4" ry="1.9"/></g>
+  <path d="M-1.6 -4.4 Q0 -2.6 1.6 -4.4" fill="none" stroke="#3d3a33" stroke-width="1.4"/>
+</g>
+</svg>

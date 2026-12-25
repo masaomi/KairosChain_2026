@@ -315,10 +315,12 @@ module Kairomone
       say.call "Kairomone: #{listing_id} (#{name})"
       wanted.each { |p| say.call "  lost #{p['kind']} #{p['sha256']}" }
       say.call "Reason:   #{reason}"
+      say.call "上に挙げたファイルを失われたものとして記録するには #{nonce} と入力してください。ほかの入力では取り消しになります。"
       tty_out.print "Type #{nonce} to record these pieces as lost (anything else cancels): "
       tty_out.flush
       unless tty_in.gets.to_s.strip == nonce
         say.call 'Cancelled. Nothing was recorded.'
+        say.call '取り消しました。何も記録していません。'
         return { success: false, recorded: false, reason: 'nonce_mismatch' }
       end
       autonomy.synchronize do
@@ -326,6 +328,7 @@ module Kairomone
           check.call
           block = Records.append!(chain, [{ 'type' => 'kairomone_missing', 'pieces' => wanted, 'reason' => reason }], -> { chain })
           say.call "Recorded as block ##{block.index}."
+          say.call "ブロック ##{block.index} として記録しました。"
           { success: true, recorded: true, block: block.index, pieces: wanted, kairomone: address }
         end
       end
@@ -491,7 +494,8 @@ module Kairomone
     # What a terminal restore shows before the owner confirms an unsigned
     # archive (M15; 0.9 Inv 1): profile, direction, personality, the lean in
     # force and its words, the count and titles of chat summaries and of the
-    # entries that are not this individual's own growth, that own growth
+    # entries that are not this individual's own growth, the diary's entries,
+    # what its walks brought back and what of it was kept, that own growth
     # content appears on the snapshot page, lineage, every skill's name and
     # description, every drawing's form, and the free text of every skill
     # and drawing proposal the archive carries (waiting, answered or
@@ -504,8 +508,16 @@ module Kairomone
       # screen: an ID, or a cycle record whose entry no longer matches it,
       # does not take an entry off it.
       own = own_growth_entries(own_growth(ledger))
+      kinds = l2_kinds(ledger) # a diary entry and a find kept from a walk were not written by the owner
+      observed = observation_entries.reject { |e| own.include?(['L2', e['id']]) }
       owned = knowledge_entries(ledger).reject { |e| own.include?(['L1', e['id']]) }.map { |e| "L1 #{e['title']}" } +
-              observation_entries.reject { |e| own.include?(['L2', e['id']]) }.map { |e| "L2 #{e['title']}" }
+              observed.reject { |e| kinds.key?(e['id']) }.map { |e| "L2 #{e['title']}" }
+      # The newest ten (Walk::SHOWN, as below) and the number of the rest: an entry a
+      # day, or an archive made to, would push the lines above out of the owner's sight.
+      written = diary_entries(ledger)
+      diaries = written.first(Walk::SHOWN).map { |e| "  - #{e['date']}: #{e['text'].to_s[0, 100]}" }
+      diaries << "  - and #{written.length - Walk::SHOWN} older ones, not listed here" if written.length > Walk::SHOWN
+      kept_finds = observed.select { |e| kinds[e['id']] == Walk::FIND }.map { |e| "  - #{e['title']}" }
       lineage = Records.of_type(ledger, 'kairomone_lineage').map { |r| "#{r['kind']} from #{Array(r['sources']).map { |s| s['identity'] }.join(' + ')}" }
       lean = lean_view(ledger)
       shown_skills = Set.new
@@ -524,9 +536,15 @@ module Kairomone
       # Proposals restore with the archive and reach the composer and the
       # console afterwards, so their free text is shown here too, once.
       said = { 'waiting' => 'waiting', 'accepted' => 'answered', 'chosen' => 'answered', 'superseded' => 'superseded' }
+      walk_finds = []
+      # The finds of walks over before the newest Walk::SHOWN are counted and not
+      # listed: a walk a day would push the lines above out of the owner's sight.
+      walks = walk_states(ledger).values
+      old_walks = walks[0...-Walk::SHOWN].to_a.map { |s| s[:sha] }
+      old_finds = 0
       skill_drafts = []
       drawing_drafts = []
-      proposal_items(ledger).sort_by { |sha, doc, _| [doc['proposed_at'].to_s, sha] }.each do |_sha, doc, state|
+      proposal_items(ledger).sort_by { |sha, doc, _| [doc['proposed_at'].to_s, sha] }.each do |sha, doc, state|
         case doc['kind']
         when 'skill'
           piece = doc['piece'].is_a?(Hash) ? doc['piece'] : {}
@@ -537,15 +555,28 @@ module Kairomone
 
           drawn = doc['level'].is_a?(Integer) ? "level #{doc['level']}" : "stage #{doc['stage'] || 'unknown'}"
           drawing_drafts << "  - #{doc['form']} (#{drawn}, #{said[state]})"
+        when Walk::KIND
+          next old_finds += Array(doc['finds']).length if state != 'waiting' && old_walks.include?(sha)
+
+          walk = walks.find { |s| s[:sha] == sha }
+          now = state == 'waiting' ? 'waiting' : walk && walk_answered?(walk, doc) ? 'answered' : 'ended'
+          Array(doc['finds']).each do |f|
+            walk_finds << "  - #{f['title']} — #{f['note']} (#{f['url']}) (#{now})" if f.is_a?(Hash)
+          end
         end
       end
       skill_drafts.uniq!
       drawing_drafts.uniq!
       cycles = own.count { |layer, _| layer == 'L1' }
+      # The copy shown is still staged: its folder, and so its listing ID and
+      # the name of one that has none of its own, is a random staging name that
+      # says nothing to the owner. The identity stands for both.
       p = profile
+      p = p.merge('name' => identity, 'display_name' => identity) unless legacy_profile || current_profile_piece&.dig(:piece, 'name')
       lines = ["Archive version #{archive['version']}, manifest #{archive['manifest_sha256'][0, 16]}…, not signed by this host",
+               'このバックアップは、このホストの鍵で署名されていません。',
                "Kairomone: #{identity} (#{p['display_name'] || p['name']})",
-               "Profile: #{JSON.generate(p.reject { |k, _| %w[dot_id display_name host_l0_baseline].include?(k) })}",
+               "Profile: #{JSON.generate(p.reject { |k, _| %w[dot_id listing_id display_name host_l0_baseline].include?(k) })}",
                "Direction: #{companion['direction']['preset']} — #{companion['direction']['text']}",
                "Personality: #{companion['personality']}",
                "Lean: #{lean['subjects'].empty? ? 'none' : lean['subjects'].map { |s| s['en'] }.join(', ')}",
@@ -553,14 +584,22 @@ module Kairomone
                "Chat summaries: #{chats.length}"] +
               chats.map { |t| "  - #{t}" } +
               ["Owner-written entries: #{owned.length}"] + owned.map { |t| "  - #{t}" } +
+              ["Diary entries: #{written.length}"] + diaries +
+              ["Finds kept from walks: #{kept_finds.length}"] + kept_finds +
+              ["Finds walks brought back: #{walk_finds.length + old_finds}"] + walk_finds +
+              (old_finds.zero? ? [] : ["  - and #{old_finds} of earlier walks, over now, not listed here"]) +
               ["Own growth cycles: #{cycles} — the title, synthesis, finding and source addresses of each appear on the snapshot " \
                'page made for sharing (kairomone_status render_html)',
+               # Whose count it is: the archive is unsigned, so nothing in this line may sound checked by this host.
+               "このバックアップの記録にある、自分で学んだ回数: #{cycles} 回。各回の題名、まとめ、見つけたこと、出どころのアドレスは、" \
+               '人に見せるために作るスナップショットのページに載ります。',
                "Lineage: #{lineage.empty? ? 'none recorded' : lineage.join('; ')}",
                "Skills: #{skills.length}"] + skills +
               ["Skill drafts: #{skill_drafts.length}"] + skill_drafts +
               ["Drawings: #{drawings.length}"] + drawings +
               ["Drawing drafts: #{drawing_drafts.length}"] + drawing_drafts
       lines << "Accepted pieces this archive lacks (restored without them): #{missing.length}" unless missing.empty?
+      lines << "このバックアップに入っていない、受け入れた絵やプロフィールなどのファイル: #{missing.length} 個。それらが無いまま復元します。" unless missing.empty?
       lines.map { |l| tty_safe(l) }
     end
   end

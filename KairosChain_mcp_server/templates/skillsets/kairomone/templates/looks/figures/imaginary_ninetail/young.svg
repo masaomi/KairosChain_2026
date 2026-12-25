@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_ninetail young</title>
+<defs>
+  <linearGradient id="imaginary_ninetail_young_fur" x1="90%" y1="90%" x2="20%" y2="10%">
+    <stop offset="0" stop-color="#868dba"/>
+    <stop offset="1" stop-color="#a9b0d6"/>
+  </linearGradient>
+  <linearGradient id="imaginary_ninetail_young_flame" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#fde3b3"/>
+    <stop offset="0.5" stop-color="#f3b887"/>
+    <stop offset="1" stop-color="#de8f72"/>
+  </linearGradient>
+</defs>
+<g stroke="#6e75a0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_ninetail_young_tail_left">
+    <path d="M55.8 110.5 C48 109.8 37.5 109.5 31 103.5 C25 97.8 21.5 88.5 23.5 79 C26.3 85.5 38.4 85.7 43.4 90.5 C48.4 95.3 52.5 97.3 58 97 C57.2 101.5 56.3 106 55.8 110.5 Z" fill="url(#imaginary_ninetail_young_fur)"/>
+    <path d="M31 103.5 C25 97.8 21.5 88.5 23.5 79 C26.3 85.5 38.4 85.7 43.4 90.5 Q40.6 91.3 37.7 90 Q41.2 95.7 42 102.1 Q36.2 100.9 30.3 97.8 Q32.7 101 31 103.5 Z" fill="url(#imaginary_ninetail_young_flame)" stroke="none"/>
+    <path d="M31 103.5 C25 97.8 21.5 88.5 23.5 79 C26.3 85.5 38.4 85.7 43.4 90.5" fill="none"/>
+  </g>
+  <g id="imaginary_ninetail_young_tail_right" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M55.8 110.5 C48 109.8 37.5 109.5 31 103.5 C25 97.8 21.5 88.5 23.5 79 C26.3 85.5 38.4 85.7 43.4 90.5 C48.4 95.3 52.5 97.3 58 97 C57.2 101.5 56.3 106 55.8 110.5 Z" fill="url(#imaginary_ninetail_young_fur)"/>
+    <path d="M31 103.5 C25 97.8 21.5 88.5 23.5 79 C26.3 85.5 38.4 85.7 43.4 90.5 Q40.6 91.3 37.7 90 Q41.2 95.7 42 102.1 Q36.2 100.9 30.3 97.8 Q32.7 101 31 103.5 Z" fill="url(#imaginary_ninetail_young_flame)" stroke="none"/>
+    <path d="M31 103.5 C25 97.8 21.5 88.5 23.5 79 C26.3 85.5 38.4 85.7 43.4 90.5" fill="none"/>
+  </g>
+</g>
+<g id="imaginary_ninetail_young_brow_flame" fill="#f3b887">
+  <path d="M93.5 100 C88.5 98.5 85.8 93.5 87 86.5 C88.6 89.7 91 91 92.6 91.4 C91.7 94.2 92 97.5 93.5 100 Z"/>
+  <path d="M106.5 100 C111.5 98.5 114.2 93.5 113 86.5 C111.4 89.7 109 91 107.2 91.4 C108.1 94.2 108 97.5 106.5 100 Z"/>
+</g>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite legend back</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_legend_back_night" gradientUnits="userSpaceOnUse" x1="180" y1="115" x2="20" y2="50">
+    <stop offset="0.1" stop-color="#5f629c"/>
+    <stop offset="1" stop-color="#8e90be"/>
+  </linearGradient>
+  <linearGradient id="imaginary_starsprite_legend_back_stream" gradientUnits="userSpaceOnUse" x1="160" y1="92" x2="50" y2="28">
+    <stop offset="0" stop-color="#e7c684"/>
+    <stop offset="0.5" stop-color="#f5e0a8"/>
+    <stop offset="1" stop-color="#fdf4d9"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_starsprite_legend_back_orbit">
+  <path d="M140 146 C176 154 188 138 187 80 C189 26 164 9 112 9 C70 9 28 26 12 68 C24 58 34 54 46 53 C43 58 41 63 40 70 C52 58 74 51 94 60 L100 80 L120 130 Z" fill="url(#imaginary_starsprite_legend_back_night)"/>
+  <g fill="#a5a6d2">
+    <path d="M148 142 C172 142 183 116 183 84 C183 62 176 46 166 36 C174 50 177 66 176 84 C174 112 164 130 146 134 Z" opacity="0.45"/>
+    <path d="M40 70 C52 58 74 51 94 60 L94 54 C74 45 52 52 40 70 Z" opacity="0.6"/>
+  </g>
+</g>
+<g id="imaginary_starsprite_legend_back_streams" fill="url(#imaginary_starsprite_legend_back_stream)">
+  <path d="M166 94 C180 62 172 31 140 20 C114 12 78 13 48 30 C78 19 112 20 134 31 C158 43 162 66 146 94 Z" opacity="0.92"/>
+  <path d="M138 92 C152 70 148 46 122 33 L106 38 C130 46 134 70 118 92 Z" opacity="0.85"/>
+</g>
+<g id="imaginary_starsprite_legend_back_constellation">
+  <path d="M80 31 L66 39.4 L49.2 36.6 L36.6 46.4" fill="none" stroke="#fdf4d9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+  <g fill="#fdf4d9">
+    <circle cx="80" cy="31" r="2.6"/>
+    <path d="M66 31.4 Q67.8 37.6 74 39.4 Q67.8 41.2 66 47.4 Q64.2 41.2 58 39.4 Q64.2 37.6 66 31.4 Z"/>
+    <circle cx="49.2" cy="36.6" r="3"/>
+    <path d="M36.6 41.4 Q37.7 45.3 41.6 46.4 Q37.7 47.5 36.6 51.4 Q35.5 47.5 31.6 46.4 Q35.5 45.3 36.6 41.4 Z"/>
+  </g>
+</g>
+</svg>

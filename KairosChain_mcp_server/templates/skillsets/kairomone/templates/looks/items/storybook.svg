@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>storybook</title>
+<defs>
+  <linearGradient id="storybook_pages" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0.3" stop-color="#fcf0da"/>
+    <stop offset="0.5" stop-color="#ebd4ad"/>
+    <stop offset="0.7" stop-color="#fcf0da"/>
+  </linearGradient>
+</defs>
+<g transform="rotate(-5 100 100)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M76.2 79 Q76.2 75.2 79.8 74 C87 71.6 95.6 72 100 77.6 C104.4 72 113 71.6 120.2 74 Q123.8 75.2 123.8 79 V111.4 Q123.8 115.4 119.8 114.8 C112.6 113.6 105 114.2 100 118.4 C95 114.2 87.4 113.6 80.2 114.8 Q76.2 115.4 76.2 111.4 Z" fill="#c77e73" stroke="#8e544f" stroke-width="2.6"/>
+  <path d="M80.4 78.6 C87 76 95.4 76.4 100 81.8 C104.6 76.4 113 76 119.6 78.6 V110.6 C113 109.6 105 110.2 100 114.2 C95 110.2 87 109.6 80.4 110.6 Z" fill="#ebd4ad"/>
+  <path d="M80.4 78.6 C87 76 95.4 76.4 100 81.8 C104.6 76.4 113 76 119.6 78.6 V108 C113 107 105 107.6 100 111.6 C95 107.6 87 107 80.4 108 Z" fill="url(#storybook_pages)"/>
+  <path d="M100 78 V118" fill="none" stroke="#8e544f" stroke-width="2.6"/>
+  <path d="M105.4 85.4 Q110 83.2 115.4 84.6 M105.4 90.6 Q110 88.4 115.4 89.8 M106.4 95.4 Q109 94.2 112 94.4" fill="none" stroke="#c79f80" stroke-width="2.4"/>
+  <path d="M89.2 83.8 L90.9 87.1 L94.5 87.7 L92 90.3 L92.5 93.9 L89.2 92.3 L85.9 93.9 L86.4 90.3 L83.9 87.7 L87.5 87.1 Z" fill="#dfa650" stroke="#dfa650" stroke-width="2"/>
+</g>
+</svg>

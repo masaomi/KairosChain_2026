@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_octofeet legend</title>
+<desc>The spots it has carried since youth have opened onto the night sky and joined into a constellation; the suckers on its feet hold moonlight.</desc>
+<g id="monster_octofeet_legend_constellation">
+  <path d="M76 81 L84 71 L113 67 L127 75 L138 83.5 M127 75 L128.5 86" fill="none" stroke="#4f7c8c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+  <g fill="#4f7c8c">
+    <ellipse cx="84" cy="71" rx="6" ry="5.5"/>
+    <ellipse cx="76" cy="81" rx="3.7" ry="3.5"/>
+    <ellipse cx="113" cy="67" rx="3.7" ry="3.5"/>
+    <ellipse cx="127" cy="75" rx="6.4" ry="5.8"/>
+    <ellipse cx="138" cy="83.5" rx="4.1" ry="4.5"/>
+    <ellipse cx="128.5" cy="86" rx="3.1" ry="2.9"/>
+  </g>
+  <g fill="#fff2c6">
+    <path transform="translate(84 71)" d="M0 -4.2 Q0.9 -0.9 4.2 0 Q0.9 0.9 0 4.2 Q-0.9 0.9 -4.2 0 Q-0.9 -0.9 0 -4.2 Z"/>
+    <path transform="translate(127 75)" d="M0 -4.6 Q1 -1 4.6 0 Q1 1 0 4.6 Q-1 1 -4.6 0 Q-1 -1 0 -4.6 Z"/>
+    <circle cx="76" cy="81" r="1.6"/>
+    <circle cx="113" cy="67" r="1.6"/>
+    <circle cx="138" cy="83.5" r="1.9"/>
+    <circle cx="128.5" cy="86" r="1.3"/>
+  </g>
+</g>
+<g id="monster_octofeet_legend_suckers" fill="#fff2c6" stroke="#4f7c8c" stroke-width="1">
+  <circle cx="32.5" cy="148.6" r="2"/><circle cx="35.7" cy="155.4" r="2.2"/><circle cx="41.8" cy="158.9" r="2.3"/>
+  <circle cx="59.9" cy="157.9" r="1.8"/><circle cx="65.2" cy="161.7" r="1.9"/><circle cx="84.9" cy="163" r="1.7"/>
+  <circle cx="167" cy="148" r="2"/><circle cx="163.8" cy="155.1" r="2.2"/><circle cx="157.7" cy="158.8" r="2.3"/>
+  <circle cx="140.1" cy="157.9" r="1.8"/><circle cx="134.8" cy="161.7" r="1.9"/><circle cx="115.1" cy="163" r="1.7"/>
+</g>
+</svg>

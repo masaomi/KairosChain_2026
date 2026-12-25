@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone two pebbles legend back</title>
+<defs>
+  <linearGradient id="stone_twopebbles_legend_back_rockfill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#dbdacf"/>
+    <stop offset="1" stop-color="#bfc0b4"/>
+  </linearGradient>
+  <clipPath id="stone_twopebbles_legend_back_rightclip">
+    <path d="M114 158 C114 108 130 64 156 57 C176 52 186 72 187.500 100 C189 124 190 146 187 158 C185 165 170 165 150 165 C130 165 114 165 114 158 Z"/>
+  </clipPath>
+</defs>
+<ellipse cx="100" cy="168" rx="90" ry="11" fill="#e0dbd0"/>
+<g id="stone_twopebbles_legend_back_rocks" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M114 158 C114 108 130 64 156 57 C176 52 186 72 187.500 100 C189 124 190 146 187 158 C185 165 170 165 150 165 C130 165 114 165 114 158 Z" fill="url(#stone_twopebbles_legend_back_rockfill)"/>
+  <g clip-path="url(#stone_twopebbles_legend_back_rightclip)" fill="none" stroke="#f2eadc">
+    <path d="M146 72 C160 86 178 88 196 104" stroke-width="5.500"/>
+    <path d="M146 82 C160 95 178 98 196 114" stroke-width="2" opacity="0.8"/>
+  </g>
+  <path d="M114 158 C114 108 130 64 156 57 C176 52 186 72 187.500 100 C189 124 190 146 187 158 C185 165 170 165 150 165 C130 165 114 165 114 158 Z" fill="none" stroke="#999b8e" stroke-width="2.8"/>
+  <path d="M13 158 C8 138 9 108 13 96 C17 83 34 78 48 82 C66 88 76 112 78 158 C78 164 60 165 44 165 C28 165 15 165 13 158 Z" fill="url(#stone_twopebbles_legend_back_rockfill)" stroke="#999b8e" stroke-width="2.8"/>
+  <path d="M16.500 108 Q14.500 121 16 133" fill="none" stroke="#f8f2e7" stroke-width="3"/>
+  <path d="M183 124 Q184.500 140 181 152" fill="none" stroke="#999b8e" stroke-width="2.600" opacity="0.5"/>
+  <g fill="#999b8e" opacity="0.5">
+    <ellipse cx="27" cy="108" rx="2.200" ry="1.700"/>
+    <circle cx="33" cy="103.500" r="1.300"/>
+    <circle cx="181" cy="114" r="1.500"/>
+  </g>
+</g>
+<g id="stone_twopebbles_legend_back_moss" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#aab98f" stroke="#7f8d69" stroke-width="2.600">
+    <path d="M146 66 C143 60 150 54 155 57 C158 51 167 51 170 55 C175 51 184 56 183 62 C189 64 190 73 185 75 C183 80 176 79 174 75 C171 79 164 78 162 73 C158 76 151 74 146 66 Z"/>
+    <path d="M12 94 C9 90 11 83 16 84 C18 78 27 77 30 81 C35 77 44 80 44 86 C46 92 40 95 36 92 C34 98 27 98 25 94 C22 99 14 99 12 94 Z"/>
+  </g>
+  <g fill="none" stroke="#cbd6b0" stroke-width="2.400">
+    <path d="M176 61 Q178 59 180 61"/>
+    <path d="M35 84.500 Q38 82.500 40 85"/>
+    <path d="M15 89.500 Q16 87.500 18.500 88"/>
+  </g>
+</g>
+<g id="stone_twopebbles_legend_back_friend_left" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="23" cy="76" rx="9" ry="6" fill="#c5cac6" stroke="#7b827f" stroke-width="2.200"/>
+  <ellipse cx="23" cy="64" rx="11.500" ry="9" fill="#d8baa9" stroke="#8f8374" stroke-width="2.200"/>
+  <path d="M17 57.500 C14 54 19 51 22 53 C24 50 31 52 29.500 57 C27 60 25 59 23.500 57.500 C21.500 60 18.500 60 17 57.500 Z" fill="#aab98f" stroke="#7f8d69" stroke-width="1.800"/>
+  <g fill="#f0a9a0" opacity="0.7">
+    <ellipse cx="15.700" cy="68" rx="2" ry="1.200"/>
+    <ellipse cx="30.300" cy="68" rx="2" ry="1.200"/>
+  </g>
+  <g fill="#3d3a33">
+    <ellipse cx="19" cy="65.500" rx="1.400" ry="1.900"/>
+    <ellipse cx="27" cy="65.500" rx="1.400" ry="1.900"/>
+  </g>
+  <path d="M21.300 68 Q23 70 24.700 68" fill="none" stroke="#3d3a33" stroke-width="1.300"/>
+</g>
+<g id="stone_twopebbles_legend_back_friend_right" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none">
+    <path d="M168 33 C167 26 171 21 175.500 23 C179 25 177 29.500 174 28.500" stroke="#7f8d69" stroke-width="4.800"/>
+    <path d="M168 33 C167 26 171 21 175.500 23 C179 25 177 29.500 174 28.500" stroke="#cbd6b0" stroke-width="1.800"/>
+  </g>
+  <ellipse cx="168" cy="52" rx="9.500" ry="6" fill="#ddd2c1" stroke="#8f8374" stroke-width="2.200"/>
+  <ellipse cx="168" cy="40" rx="12" ry="8.800" fill="#c5cac6" stroke="#7b827f" stroke-width="2.200"/>
+  <path d="M159.500 38 Q160.500 35 163.500 34" fill="none" stroke="#e0e4df" stroke-width="2"/>
+  <g fill="#f0a9a0" opacity="0.7">
+    <ellipse cx="160.700" cy="44" rx="2" ry="1.200"/>
+    <ellipse cx="175.300" cy="44" rx="2" ry="1.200"/>
+  </g>
+  <g fill="#3d3a33">
+    <ellipse cx="164" cy="41.500" rx="1.400" ry="1.900"/>
+    <ellipse cx="172" cy="41.500" rx="1.400" ry="1.900"/>
+  </g>
+  <path d="M166.300 44 Q168 46 169.700 44" fill="none" stroke="#3d3a33" stroke-width="1.300"/>
+</g>
+</svg>

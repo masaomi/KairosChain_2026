@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lavarock wiggle</title>
+<defs>
+  <linearGradient id="stone_lavarock_wiggle_flame" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#e59560"/>
+    <stop offset="0.8" stop-color="#f3b873"/>
+  </linearGradient>
+</defs>
+<path d="M92 72 Q87 60 90 51 Q92 45 96 41 Q100 36 99 28 Q108 32 110 41 Q113 40 113.5 37 Q117 47 112 56 Q111 66 109 72 Z" fill="url(#stone_lavarock_wiggle_flame)" stroke="#b96c4b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M96 70 Q93 58 96 52 Q100 48 101.5 43 Q106 48 106.5 54 Q107 62 105 70 Z" fill="#fce3a9"/>
+</svg>

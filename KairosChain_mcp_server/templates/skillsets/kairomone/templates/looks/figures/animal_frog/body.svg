@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog body</title>
+<defs>
+  <linearGradient id="animal_frog_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c8e0b4"/>
+    <stop offset="1" stop-color="#8ebb92"/>
+  </linearGradient>
+</defs>
+<g stroke="#628b6d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_frog_body_legs" fill="#9cc69a">
+    <ellipse cx="48.5" cy="143.5" rx="19.5" ry="13.5" transform="rotate(38 48.5 143.5)"/>
+    <ellipse cx="151.5" cy="143.5" rx="19.5" ry="13.5" transform="rotate(-38 151.5 143.5)"/>
+    <ellipse cx="73" cy="156" rx="14" ry="7"/>
+    <ellipse cx="127" cy="156" rx="14" ry="7"/>
+  </g>
+  <g id="animal_frog_body_toes" fill="#f3c79b">
+    <circle cx="63" cy="160.6" r="4.8"/>
+    <circle cx="83" cy="161" r="4.8"/>
+    <circle cx="73" cy="162" r="4.8"/>
+    <circle cx="137" cy="160.6" r="4.8"/>
+    <circle cx="117" cy="161" r="4.8"/>
+    <circle cx="127" cy="162" r="4.8"/>
+  </g>
+  <path id="animal_frog_body_arm" d="M60 104 C48 103 37 112 37 128 L49 131 L60 124 Z" fill="#9cc69a"/>
+  <path id="animal_frog_body_mass" d="M100 82 C105 82 109.6 82.6 110.6 78 C112.8 69 120 63.5 129.7 63.5 C140.5 63.5 149.2 72.2 149.2 83 C149.2 86.5 148.4 89.5 147 92 C150 100 151 112 151 123 C151 146 130 158 100 158 C70 158 49 146 49 123 C49 112 50 100 53 92 C51.6 89.5 50.8 86.5 50.8 83 C50.8 72.2 59.5 63.5 70.3 63.5 C80 63.5 87.2 69 89.4 78 C90.4 82.6 95 82 100 82 Z" fill="url(#animal_frog_body_skin)"/>
+</g>
+<path id="animal_frog_body_belly" d="M100 90.5 C121 90.5 138 96 146 104.5 C147 110 147 116 147 122 C147 143.5 127 154 100 154 C73 154 53 143.5 53 122 C53 116 53 110 54 104.5 C62 96 79 90.5 100 90.5 Z" fill="#f7f0d6"/>
+<g fill="none" stroke="#e9f5da" stroke-width="3.6" stroke-linecap="round">
+  <path d="M56.4 76.2 Q59 70.6 64.8 68.6"/>
+  <path d="M116.6 75 Q118.8 70.4 123.6 68.6"/>
+</g>
+<g id="animal_frog_body_irises" fill="#f6dfa4" stroke="#8ebb92" stroke-width="2.2">
+  <circle cx="73" cy="84.5" r="13"/>
+  <circle cx="127" cy="84.5" r="13"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="62.5" cy="105.5" rx="7" ry="4"/>
+  <ellipse cx="137.5" cy="105.5" rx="7" ry="4"/>
+</g>
+</svg>

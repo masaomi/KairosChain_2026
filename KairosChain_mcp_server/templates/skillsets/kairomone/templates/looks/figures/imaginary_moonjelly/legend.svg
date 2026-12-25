@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary moonjelly legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none" stroke="#b79dc6" stroke-width="2.2">
+    <path d="M85.500 64 Q82 61 79.500 57"/>
+    <path d="M114.500 64 Q118 61 120.500 57"/>
+    <path d="M85.500 89 Q82 91.500 79 94"/>
+    <path d="M114.500 89 Q118 91.500 121 94"/>
+  </g>
+  <g fill="#edd79c" stroke="#b79dc6" stroke-width="1.4">
+    <path d="M78 50 q1 3 4 4 q-3 1 -4 4 q-1 -3 -4 -4 q3 -1 4 -4 z"/>
+    <path d="M122 50 q1 3 4 4 q-3 1 -4 4 q-1 -3 -4 -4 q3 -1 4 -4 z"/>
+    <path d="M76.500 92 q1 3 4 4 q-3 1 -4 4 q-1 -3 -4 -4 q3 -1 4 -4 z"/>
+    <path d="M123.500 92 q1 3 4 4 q-3 1 -4 4 q-1 -3 -4 -4 q3 -1 4 -4 z"/>
+  </g>
+  <g fill="#edd79c">
+    <circle cx="78" cy="76.500" r="2"/>
+    <circle cx="122" cy="76.500" r="2"/>
+  </g>
+  <g fill="#fbf1cf" stroke="#9483ae" stroke-width="2.6">
+    <circle cx="64" cy="61" r="7.6"/>
+    <circle cx="136" cy="61" r="7.6"/>
+  </g>
+  <g fill="#edd79c">
+    <path d="M64 56.500 q1.200 3.300 4.500 4.500 q-3.300 1.200 -4.500 4.500 q-1.200 -3.300 -4.500 -4.500 q3.300 -1.200 4.500 -4.500 z"/>
+    <path d="M136 56.500 q1.200 3.300 4.500 4.500 q-3.300 1.200 -4.500 4.500 q-1.200 -3.300 -4.500 -4.500 q3.300 -1.200 4.500 -4.500 z"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_seaglass adult</title>
+<defs>
+  <linearGradient id="stone_seaglass_adult_wave" gradientUnits="userSpaceOnUse" x1="78" y1="56" x2="115.4" y2="158">
+    <stop offset="0" stop-color="#d4ebdf"/>
+    <stop offset="1" stop-color="#9cc9bd"/>
+  </linearGradient>
+  <clipPath id="stone_seaglass_adult_crest_clip">
+    <path d="M88.7 60.1 C93.5 57.5 93.5 50 96.5 43.5 C100.5 34.8 110 27 121 27 C135 27 147 36 146 49 C145.5 55.5 138.2 57.3 137 53 C135.8 48.7 134 44 130 44.2 C125.5 44.4 122.5 51 122 57 C121.5 63 124 71.9 128 75 L126.8 76.5 C122 74 118 71 112 70.5 C104 70 95 68.5 89.4 61.4 Z"/>
+  </clipPath>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_seaglass_adult_crest">
+    <path d="M88.7 60.1 C93.5 57.5 93.5 50 96.5 43.5 C100.5 34.8 110 27 121 27 C135 27 147 36 146 49 C145.5 55.5 138.2 57.3 137 53 C135.8 48.7 134 44 130 44.2 C125.5 44.4 122.5 51 122 57 C121.5 63 124 71.9 128 75 L126.8 76.5 C122 74 118 71 112 70.5 C104 70 95 68.5 89.4 61.4 Z" fill="url(#stone_seaglass_adult_wave)"/>
+    <g clip-path="url(#stone_seaglass_adult_crest_clip)">
+      <path d="M84 83 C96 77 106 70 107 56.5 C107.8 45 114 36 128 34 L140 20 L80 20 Z" fill="#f0f5e8" opacity="0.4"/>
+      <path d="M120 83 C116 80 113.5 76 111.6 71.4 C109.6 66.5 108.5 57 112.5 50 C116.5 43 123 39 132 40 L150 40 L150 90 Z" fill="#84b2a7" opacity="0.45"/>
+    </g>
+    <path d="M106.6 59 C107 48.5 113 40.5 124 37.6" fill="none" stroke="#84b2a7" stroke-width="1.6" opacity="0.6"/>
+    <path d="M98.8 50.5 C100.5 41 107 34.2 117 32.6" fill="none" stroke="#f0f5e8" stroke-width="3"/>
+    <path d="M136.1 31 C142.5 34.8 146.6 41.2 146 49 C145.5 55.5 138.2 57.3 137 53 C136.4 50.9 135.7 48.6 134.5 46.9 Q131 43.5 134.8 40 Q131.5 35.5 136.1 31 Z" fill="#f0f5e8" stroke="#668f86" stroke-width="2.8"/>
+    <path d="M88.7 60.1 C93.5 57.5 93.5 50 96.5 43.5 C100.5 34.8 110 27 121 27 C135 27 147 36 146 49 C145.5 55.5 138.2 57.3 137 53 C135.8 48.7 134 44 130 44.2 C125.5 44.4 122.5 51 122 57 C121.5 63 124 71.9 128 75" fill="none" stroke="#668f86" stroke-width="2.8"/>
+  </g>
+  <g id="stone_seaglass_adult_chips" stroke-width="2.4">
+    <path d="M140 99.5 C143 98.5 146.5 102.5 146.5 106 C146.5 109.5 142 110 139.5 107.5 C137.5 105 137.5 100.5 140 99.5 Z" fill="#c9bbd6" stroke="#8f82a3"/>
+    <path d="M141 102.8 Q142 102 143 102.8" fill="none" stroke="#f0f5e8" stroke-width="1.6"/>
+    <path d="M114 76 C117 74.5 121 77.5 121 80.5 C121 84 116.5 85 114 83 C111.5 81 111.5 77.5 114 76 Z" fill="#f0f5e8" stroke="#668f86"/>
+  </g>
+</g>
+</svg>

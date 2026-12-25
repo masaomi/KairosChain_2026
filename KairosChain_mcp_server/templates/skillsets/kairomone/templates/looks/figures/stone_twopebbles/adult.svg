@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone two pebbles adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_twopebbles_adult_top_pebble">
+    <path d="M75 29 C75 21 84 17 93 18 C103 19 109 24 108 30 C107 37 99 40 91 40 C82 40 75 36 75 29 Z" fill="#d8baa9" stroke="#8f8374" stroke-width="2.8"/>
+    <path d="M81 27 Q84 23 89 22.500" fill="none" stroke="#eed9cc" stroke-width="3"/>
+    <circle cx="100" cy="28" r="1.400" fill="#a39583"/>
+    <circle cx="96" cy="31.500" r="1" fill="#a39583"/>
+    <path d="M75 43 C72 37 79 34 82 38 C85 34 91 34 93 38 C96 34 102 34 103 38 C108 37 109 42 106 44" fill="#aab98f" stroke="#7f8d69" stroke-width="2.600"/>
+  </g>
+  <g id="stone_twopebbles_adult_side_moss">
+    <path d="M129 122 C122 124 122 132 128 133 C127 140 135 143 138 139 C141 145 149 142 148 136 C153 135 155 127 150 122" fill="#aab98f" stroke="#7f8d69" stroke-width="2.8"/>
+    <path d="M130 128 Q132 125.500 135 126.500" fill="none" stroke="#cbd6b0" stroke-width="2.400"/>
+    <path d="M134 135 Q136 136 138 133.500" fill="none" stroke="#7f8d69" stroke-width="2" opacity="0.6"/>
+  </g>
+</g>
+<g id="stone_twopebbles_adult_flowers">
+  <g fill="#fbf4e4">
+    <circle cx="62" cy="50.300" r="2.300"/>
+    <circle cx="64.900" cy="52.400" r="2.300"/>
+    <circle cx="63.800" cy="55.700" r="2.300"/>
+    <circle cx="60.200" cy="55.700" r="2.300"/>
+    <circle cx="59.100" cy="52.400" r="2.300"/>
+    <circle cx="103" cy="42.300" r="2.300"/>
+    <circle cx="105.900" cy="44.400" r="2.300"/>
+    <circle cx="104.800" cy="47.700" r="2.300"/>
+    <circle cx="101.200" cy="47.700" r="2.300"/>
+    <circle cx="100.100" cy="44.400" r="2.300"/>
+    <circle cx="143" cy="126.300" r="2.300"/>
+    <circle cx="145.900" cy="128.400" r="2.300"/>
+    <circle cx="144.800" cy="131.700" r="2.300"/>
+    <circle cx="141.200" cy="131.700" r="2.300"/>
+    <circle cx="140.100" cy="128.400" r="2.300"/>
+  </g>
+  <g fill="#e6c07a">
+    <circle cx="62" cy="53.300" r="1.800"/>
+    <circle cx="103" cy="45.300" r="1.800"/>
+    <circle cx="143" cy="129.300" r="1.800"/>
+  </g>
+</g>
+</svg>

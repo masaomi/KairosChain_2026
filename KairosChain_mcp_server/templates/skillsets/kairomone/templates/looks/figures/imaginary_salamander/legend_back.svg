@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary salamander legend back</title>
+<defs>
+  <radialGradient id="imaginary_salamander_legend_back_nook" cx="50%" cy="62%" r="68%">
+    <stop offset="0.4" stop-color="#f9e8d0"/>
+    <stop offset="1" stop-color="#e6bfa8"/>
+  </radialGradient>
+  <linearGradient id="imaginary_salamander_legend_back_embers" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.5" stop-color="#f2b66d" stop-opacity="0"/>
+    <stop offset="1" stop-color="#f2b66d" stop-opacity="0.75"/>
+  </linearGradient>
+  <linearGradient id="imaginary_salamander_legend_back_frond" x1="10%" y1="100%" x2="90%" y2="0%">
+    <stop offset="0.35" stop-color="#dd8e66"/>
+    <stop offset="1" stop-color="#f2b66d"/>
+  </linearGradient>
+</defs>
+<path d="M10 166 V80 C10 28 46 10 100 10 C154 10 190 28 190 80 V166 Z" fill="#e8dcd4" stroke="#c4aaa0" stroke-width="2.8" stroke-linejoin="round"/>
+<g fill="#c4aaa0" opacity="0.3">
+  <path d="M10 104 H24 V132 H10 Z"/>
+  <path d="M34.8 25.6 Q45 18.5 56.8 15.2 L63.3 27.4 Q53 30.5 44.8 36 Z"/>
+  <path d="M185.8 53.2 Q190 65 190 80 V104 H176 V82 Q176 69 172.5 59 Z"/>
+</g>
+<path d="M24 160 V82 C24 38 54 23 100 23 C146 23 176 38 176 82 V160 Z" fill="url(#imaginary_salamander_legend_back_nook)"/>
+<path d="M24 160 V82 C24 38 54 23 100 23 C146 23 176 38 176 82 V160 Z" fill="url(#imaginary_salamander_legend_back_embers)" stroke="#c4aaa0" stroke-width="2.4" stroke-linejoin="round"/>
+<g fill="none" stroke="#c4aaa0" stroke-width="2" stroke-linecap="round">
+  <path d="M10 132 H24 M10 104 H24 M14.2 53.2 L27.5 59 M34.8 25.6 L44.8 36 M56.8 15.2 L63.3 27.4 M84.4 10.4 L88 23.4"/>
+  <path d="M190 132 H176 M190 104 H176 M185.8 53.2 L172.5 59 M165.2 25.6 L155.2 36 M143.2 15.2 L136.7 27.4 M115.6 10.4 L112 23.4"/>
+</g>
+<path d="M100.5 12.4 C104 15 104.4 20.5 100 20.8 C95.6 20.5 96.2 16.5 98.8 15.4 Q100.6 14.4 100.5 12.4 Z" fill="#dd8e66"/>
+<rect x="10" y="157" width="180" height="26" rx="9" fill="#e8dcd4" stroke="#c4aaa0" stroke-width="2.8"/>
+<path d="M20 162 H180" fill="none" stroke="#f9e8d0" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="104" cy="167" rx="56" ry="6" fill="#c4aaa0" opacity="0.6"/>
+<g stroke="#ad6a50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M132 84 C150 73 167 60 176 40 C185 47 184 56 177 58 C184 63 180 71 171 69 L142 92 Z" fill="url(#imaginary_salamander_legend_back_frond)"/>
+    <path d="M158 71 Q169 62 175 51" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+    <path d="M118 66 C128 52 137 36 139 14 C149 20 150 30 144 33 C152 38 150 47 143 48 L132 70 Z" fill="url(#imaginary_salamander_legend_back_frond)"/>
+    <path d="M132 52 Q140 38 141 25" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+  </g>
+  <g transform="matrix(-1 0 0 1 200 0)">
+    <path d="M132 84 C150 73 167 60 176 40 C185 47 184 56 177 58 C184 63 180 71 171 69 L142 92 Z" fill="url(#imaginary_salamander_legend_back_frond)"/>
+    <path d="M158 71 Q169 62 175 51" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+    <path d="M118 66 C128 52 137 36 139 14 C149 20 150 30 144 33 C152 38 150 47 143 48 L132 70 Z" fill="url(#imaginary_salamander_legend_back_frond)"/>
+    <path d="M132 52 Q140 38 141 25" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+  </g>
+</g>
+<g fill="#fde7ae">
+  <circle cx="175" cy="51" r="2.3"/>
+  <circle cx="25" cy="51" r="2.3"/>
+  <circle cx="141" cy="25" r="2.3"/>
+  <circle cx="59" cy="25" r="2.3"/>
+</g>
+</svg>

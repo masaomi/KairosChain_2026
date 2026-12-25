@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet adult</title>
+<g stroke="#4f857c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_bigfeet_adult_crest">
+    <path d="M77 61 Q65 50 67 38 Q73 39 78 43 Q74 31 81 23 Q87 27 90 33 Q92 24 106 19 Q110 28 108 36 Q113 33 118 33 Q119 46 113 56" fill="#b4e0d3"/>
+    <path d="M98 51 Q95 39 102 29 M86 52 Q80 43 83 33 M110 50 Q113 46 113 41 M77 53 Q73 50 72 46" fill="none" stroke="#68a399" stroke-width="3"/>
+  </g>
+  <g id="monster_bigfeet_adult_ankle_fluff">
+    <path d="M62 141.5 Q58 149 60 155 Q67 154 71 150 Q73 156 78 158 Q82 154 83 149 Q87 151 91 151 Q92 146 89 142" fill="#b4e0d3"/>
+    <path d="M138 141.5 Q142 149 140 155 Q133 154 129 150 Q127 156 122 158 Q118 154 117 149 Q113 151 109 151 Q108 146 111 142" fill="#b4e0d3"/>
+    <path d="M67 145 Q65 147 65 149 M77 145 Q76 149 77 152 M133 145 Q135 147 135 149 M123 145 Q124 149 123 152" fill="none" stroke="#68a399" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

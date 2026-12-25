@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_clover legend</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_clover_legend_moss" fill="#b3ce9a" stroke="#7d9a72" stroke-width="2.6">
+    <path d="M50 172 C46 165 53 160 59 163 C62 157 72 158 73 164 C80 163 83 171 77 174 C70 177 56 177 50 172 Z"/>
+    <path d="M125 172 C121 165 127 161 132 164 C135 158 145 158 147 164 C154 163 156 171 151 174 C144 177 131 177 125 172 Z"/>
+    <path d="M58 168.5 Q61 166 64 168 M134 168.5 Q137 166 140 168" fill="none" stroke="#dbe9c1" stroke-width="2.4"/>
+  </g>
+  <g id="plant_clover_legend_runner">
+    <path d="M161 172 C151 179 141 172 129 175.5 C119 178.5 111 174 103 176" stroke="#64845d" stroke-width="6.8"/>
+    <path d="M161 172 C151 179 141 172 129 175.5 C119 178.5 111 174 103 176" stroke="#eaf1ea" stroke-width="2.4"/>
+    <path transform="translate(103 176) rotate(-82)" d="M0 0 C-2 -2.6 -5.4 -3.8 -5.4 -7.6 C-5.4 -10.8 -3 -12.6 0 -12.6 C3 -12.6 5.4 -10.8 5.4 -7.6 C5.4 -3.8 2 -2.6 0 0 Z" fill="#b3ce9a" stroke="#64845d" stroke-width="2.4"/>
+  </g>
+  <g id="plant_clover_legend_sprout_right">
+    <path d="M161 173 Q165 167 163 159" stroke="#64845d" stroke-width="6"/>
+    <path d="M161 173 Q165 167 163 159" stroke="#b3ce9a" stroke-width="1.8"/>
+    <g transform="translate(163 159)" fill="#b3ce9a" stroke="#64845d" stroke-width="2.4">
+      <path transform="rotate(-95)" d="M0 0 C-2 -2.6 -6.6 -3.8 -6.6 -8 C-6.6 -11.3 -4.4 -13.2 -2.3 -13.1 C-1 -13 -0.3 -12.3 0 -11.5 C0.3 -12.3 1 -13 2.3 -13.1 C4.4 -13.2 6.6 -11.3 6.6 -8 C6.6 -3.8 2 -2.6 0 0 Z"/>
+      <path transform="rotate(99)" d="M0 0 C-2 -2.6 -6.6 -3.8 -6.6 -8 C-6.6 -11.3 -4.4 -13.2 -2.3 -13.1 C-1 -13 -0.3 -12.3 0 -11.5 C0.3 -12.3 1 -13 2.3 -13.1 C4.4 -13.2 6.6 -11.3 6.6 -8 C6.6 -3.8 2 -2.6 0 0 Z"/>
+      <path transform="rotate(2)" d="M0 0 C-2 -2.6 -6.6 -3.8 -6.6 -8 C-6.6 -11.3 -4.4 -13.2 -2.3 -13.1 C-1 -13 -0.3 -12.3 0 -11.5 C0.3 -12.3 1 -13 2.3 -13.1 C4.4 -13.2 6.6 -11.3 6.6 -8 C6.6 -3.8 2 -2.6 0 0 Z"/>
+    </g>
+  </g>
+  <g id="plant_clover_legend_sprout_left">
+    <path d="M38 177 Q35 175 35 171" stroke="#64845d" stroke-width="5.6"/>
+    <path d="M38 177 Q35 175 35 171" stroke="#b3ce9a" stroke-width="1.6"/>
+    <g transform="translate(35 171) scale(0.82)" fill="#b3ce9a" stroke="#64845d" stroke-width="2.8">
+      <path transform="rotate(-99)" d="M0 0 C-2 -2.6 -6.6 -3.8 -6.6 -8 C-6.6 -11.3 -4.4 -13.2 -2.3 -13.1 C-1 -13 -0.3 -12.3 0 -11.5 C0.3 -12.3 1 -13 2.3 -13.1 C4.4 -13.2 6.6 -11.3 6.6 -8 C6.6 -3.8 2 -2.6 0 0 Z"/>
+      <path transform="rotate(95)" d="M0 0 C-2 -2.6 -6.6 -3.8 -6.6 -8 C-6.6 -11.3 -4.4 -13.2 -2.3 -13.1 C-1 -13 -0.3 -12.3 0 -11.5 C0.3 -12.3 1 -13 2.3 -13.1 C4.4 -13.2 6.6 -11.3 6.6 -8 C6.6 -3.8 2 -2.6 0 0 Z"/>
+      <path transform="rotate(-2)" d="M0 0 C-2 -2.6 -6.6 -3.8 -6.6 -8 C-6.6 -11.3 -4.4 -13.2 -2.3 -13.1 C-1 -13 -0.3 -12.3 0 -11.5 C0.3 -12.3 1 -13 2.3 -13.1 C4.4 -13.2 6.6 -11.3 6.6 -8 C6.6 -3.8 2 -2.6 0 0 Z"/>
+    </g>
+  </g>
+</g>
+</svg>

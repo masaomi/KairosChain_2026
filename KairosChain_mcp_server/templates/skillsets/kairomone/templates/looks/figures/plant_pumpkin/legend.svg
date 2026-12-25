@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_pumpkin legend</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="none">
+    <path d="M130 76 C141 79 148 89 150 102 C151 108 150 112 150 117" stroke="#74845a" stroke-width="6.4"/>
+    <path d="M130 76 C141 79 148 89 150 102 C151 108 150 112 150 117" stroke="#a9b984" stroke-width="2"/>
+  </g>
+  <g stroke="#74845a">
+    <path d="M141 83 C141 72 150 65 163 66 C163 78 154 86 141 83 Z" fill="#a9b984"/>
+    <path d="M146 79 Q152 76 157 71" fill="none" stroke-width="2.4"/>
+    <path d="M137 79 C140 88 135 98 124 100 C121 90 127 81 137 79 Z" fill="#a9b984"/>
+    <path d="M133.500 84 Q131 90 127.500 95" fill="none" stroke-width="2.4"/>
+    <path d="M150 114 C159 120 159 134 149 142 C141 134 141 121 150 114 Z" fill="#a9b984"/>
+    <path d="M150 121 Q150 129 149 135" fill="none" stroke-width="2.4"/>
+    <path d="M154.200 123 Q155.500 127 154 131" fill="none" stroke="#cbd6a4" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(149 96) rotate(14) scale(0.76) translate(-118 -67)" stroke="#b58a4a" stroke-width="3.6">
+    <path d="M118 58 Q121.900 52.500 128 53.200 Q130.600 58.800 126.600 64.200 Q133 66.200 134.200 72.300 Q129.700 76.400 123.300 74.300 Q123.400 81 118 84 Q112.600 81 112.700 74.300 Q106.300 76.400 101.800 72.300 Q103 66.200 109.400 64.200 Q105.400 58.800 108 53.200 Q114.100 52.500 118 58 Z" fill="#f4d884"/>
+    <path d="M121.500 62 L124.500 58 M123.700 69 L128.500 70.500 M118 73 V78 M112.300 69 L107.500 70.500 M114.500 62 L111.500 58" fill="none" stroke="#e2ab52" stroke-width="2.4"/>
+    <circle cx="118" cy="67" r="3.800" fill="#e2ab52" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

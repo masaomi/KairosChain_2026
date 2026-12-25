@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_turban legend back</title>
+<defs>
+  <linearGradient id="human_turban_legend_back_wrap" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d9e9e2"/>
+    <stop offset="1" stop-color="#b8d6cf"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_turban_legend_back_glow" fill="#f7e3ae" stroke="#f7e3ae" stroke-width="9">
+    <path d="M140 124 C152 132 157 140 159 150 C160 157 162 161 165 165 Q166 167.500 169 166.500 L183 160 Q186 158.500 184 156 C179 149 177 144 173 136 Z"/>
+    <path d="M26 144 C8 108 14 76 35 64 C36 46 56 32 100 32 C144 32 164 46 165 64 C186 76 192 108 174 144 C150 130 126 126 100 126 C74 126 50 130 26 144 Z"/>
+    <path d="M100 60 C84 52 72 42 66 28 Q72 15 88 19 Q97 9 109 15 Q121 9 131 18 Q146 16 151 30 C146 42 134 52 118 60 Z"/>
+  </g>
+  <g id="human_turban_legend_back_tail">
+    <path d="M140 124 C152 132 157 140 159 150 C160 157 162 161 165 165 Q166 167.500 169 166.500 L183 160 Q186 158.500 184 156 C179 149 177 144 173 136 Z" fill="#b8d6cf" stroke="#dfb45c" stroke-width="2.4"/>
+    <path d="M164 159 L179.500 152" fill="none" stroke="#f7e3ae" stroke-width="3"/>
+  </g>
+  <g id="human_turban_legend_back_dome">
+    <path d="M26 144 C8 108 14 76 35 64 L165 64 C186 76 192 108 174 144 C150 130 126 126 100 126 C74 126 50 130 26 144 Z" fill="url(#human_turban_legend_back_wrap)"/>
+    <path d="M70 60 C110 80 150 91 184 95 C185.500 108 183 121 178.700 133 C150 116 100 100 52 66 Z" fill="#e6f0ea"/>
+    <g fill="none" stroke="#88b0ac" stroke-width="2.2" opacity="0.7">
+      <path d="M70 60 C110 80 150 91 184 95"/>
+      <path d="M100 76 C130 96 160 108 183 113"/>
+      <path d="M52 66 C100 100 150 116 178.700 133"/>
+      <path d="M18.500 122 C30 111 42 106 60 103"/>
+      <path d="M17 99 C28 87 43 80 62 77"/>
+    </g>
+    <path d="M165 64 C186 76 192 108 174 144 C150 130 126 126 100 126 C74 126 50 130 26 144 C8 108 14 76 35 64" fill="none" stroke="#dfb45c" stroke-width="2.4"/>
+  </g>
+  <g id="human_turban_legend_back_crown">
+    <path d="M35 64 C36 46 56 32 100 32 C144 32 164 46 165 64 C130 76 70 76 35 64 Z" fill="#d9e9e2" stroke="#dfb45c" stroke-width="2.4"/>
+    <path d="M41 51 C50 56 60 59 72 60 M126 50 C140 53 150 54 160.500 52.500" fill="none" stroke="#88b0ac" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <g id="human_turban_legend_back_fan">
+    <path d="M100 60 C84 52 72 42 66 28 Q72 15 88 19 Q97 9 109 15 Q121 9 131 18 Q146 16 151 30 C146 42 134 52 118 60 Z" fill="#e6f0ea" stroke="#dfb45c" stroke-width="2.4"/>
+    <path d="M104 56 L88.500 21 M109 56 V17.500 M114 56 L130.500 20.500" fill="none" stroke="#88b0ac" stroke-width="2.2" opacity="0.7"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog adult</title>
+<defs>
+  <linearGradient id="animal_hedgehog_adult_coat" x1="50%" y1="7%" x2="50%" y2="101%">
+    <stop offset="0" stop-color="#d8b397"/>
+    <stop offset="1" stop-color="#c69d82"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_hedgehog_adult_mantle" d="M67.2 70 Q62.5 57.6 62.7 43.3 Q64.1 39.5 67.7 41.3 Q75.6 51 81.3 61.6 M129.5 66.9 Q141.1 59.5 155.5 56.6 Q159.5 57.2 158.4 61.1 Q152.6 69.4 146.2 74 M148.8 78.4 Q157.5 75.5 167.4 76.8 Q171 78.6 168.8 82 Q159.6 88.5 149.8 92.7 M91.2 67.3 Q91.4 56.3 96.5 45.4 Q99.2 42.5 101.9 45.6 Q105 56.6 104.8 67 M107.8 66 Q109.8 55.3 116.8 45.8 Q120.2 43.6 122 47.2 Q122.9 56 121.5 64.2" fill="url(#animal_hedgehog_adult_coat)" stroke="#8b6656" stroke-width="2.8"/>
+  <path id="animal_hedgehog_adult_tips" d="M66.4 45.6 L68.6 51.2 M154 60.7 L149 64 M164.7 80.3 L158.9 81.9 M99.1 49 L99 54 M118.5 49.9 L117.2 54.7 M160.2 102.7 L155.8 101.8 M158.5 121.7 L154.7 119.3 M151 138.6 L148.6 135.8" fill="none" stroke="#f3e4cf" stroke-width="3.4"/>
+</g>
+</svg>

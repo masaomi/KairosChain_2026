@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_headscarf body</title>
+<defs>
+  <linearGradient id="human_headscarf_body_scarf" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e6bcbe"/>
+    <stop offset="1" stop-color="#c38e9b"/>
+  </linearGradient>
+  <linearGradient id="human_headscarf_body_tunic" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bfd3c8"/>
+    <stop offset="1" stop-color="#93b1a7"/>
+  </linearGradient>
+  <linearGradient id="human_headscarf_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#deae8c"/>
+    <stop offset="1" stop-color="#c5906a"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#a68873" stroke="#7f6656">
+    <ellipse cx="81" cy="158.5" rx="12" ry="7.5"/>
+    <ellipse cx="119" cy="158.5" rx="12" ry="7.5"/>
+  </g>
+  <g fill="#c5906a" stroke="#956645">
+    <ellipse cx="41" cy="126.2" rx="6.3" ry="6.2"/>
+    <ellipse cx="154.6" cy="135.6" rx="7.8" ry="7" transform="rotate(26 154.6 135.6)"/>
+  </g>
+  <g fill="#93b1a7" stroke="#698880">
+    <path d="M76 120 C66 116.5 57 116.5 50 118.5 Q44.8 126.3 46.5 135.5 C53 138.2 61 139.2 71 138.5 Z"/>
+    <path d="M124 120 C136 117.5 146 120.5 154 126 Q152.5 134.4 147 141 C141 139.5 135 139.5 127 140 Z"/>
+  </g>
+  <g fill="none" stroke="#f4e6ca" stroke-width="2.4">
+    <path d="M52.4 120.8 Q48.7 127.3 49.6 134.2"/>
+    <path d="M150.5 126.1 Q149 132.8 144.9 138.1"/>
+  </g>
+  <path d="M71 116 C67 130 62 141 52.5 150.5 Q50.5 153.6 54 154.3 C84 159.2 116 159.2 146 154.3 Q149.5 153.6 147.5 150.5 C138 141 133 130 129 116 Z" fill="url(#human_headscarf_body_tunic)" stroke="#698880"/>
+  <path d="M56.5 149.6 C85 154.4 115 154.4 143.5 149.6" fill="none" stroke="#f4e6ca" stroke-width="2.6"/>
+  <path d="M98 135 V145" fill="none" stroke="#7f9f96" stroke-width="2.4"/>
+  <g fill="#f4e6ca"><circle cx="102" cy="139" r="1.4"/><circle cx="102" cy="144" r="1.4"/></g>
+  <path d="M99 29 C111 28.5 121 31.5 129 37.5 C144 44.5 154 61 153.5 81 C154 98 150 110 140.5 118 C143 121.5 144.5 125.5 143.5 129.5 Q142.5 133 138 133.8 C123 136.8 107 136 93 132.5 C82 129.8 72 128.5 63.5 128 Q58 127 60 118 C50 110 46 98 46.5 81 C47 50 71 30 99 29 Z" fill="url(#human_headscarf_body_scarf)" stroke="#9a6a79"/>
+  <g fill="none" stroke="#ad7888" stroke-width="2.6">
+    <path d="M129 37.5 C138 45 143.5 56 145 70"/>
+    <path d="M53.6 101 C54.6 107.5 58 113 64.5 117.5"/>
+    <path d="M137 117.5 C133.5 123 128 126.5 121 128.2"/>
+  </g>
+  <path d="M61.5 64 Q66.5 51 79 44" fill="none" stroke="#f7dedb" stroke-width="4"/>
+</g>
+<path d="M100 69 C124 69 141 82 141 100 C141 113.5 123 121.5 100 121.5 C77 121.5 59 113.5 59 100 C59 82 76 69 100 69 Z" fill="url(#human_headscarf_body_skin)"/>
+<path d="M61.5 97 C67.5 85.5 82 75 100 75 C118 75 132.5 85.5 138.5 97 C131.5 87.5 117 79.5 100 79.5 C83 79.5 68.5 87.5 61.5 97 Z" fill="#956645" opacity="0.18"/>
+<path d="M60 94 C64 79 80 69 100 69 C120 69 136 79 140 94 C134 83 119 75 100 75 C81 75 66 83 60 94 Z" fill="#b98493"/>
+<g fill="#f0a9a0" opacity="0.62">
+  <ellipse cx="70.5" cy="109" rx="6.5" ry="3.8"/><ellipse cx="129.5" cy="109" rx="6.5" ry="3.8"/>
+</g>
+<path d="M100 69 C124 69 141 82 141 100 C141 113.5 123 121.5 100 121.5 C77 121.5 59 113.5 59 100 C59 82 76 69 100 69 Z" fill="none" stroke="#9a6a79" stroke-width="2.8" stroke-linejoin="round"/>
+</svg>

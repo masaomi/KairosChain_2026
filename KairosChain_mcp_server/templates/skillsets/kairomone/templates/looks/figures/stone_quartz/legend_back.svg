@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_quartz legend back</title>
+<defs>
+  <linearGradient id="stone_quartz_legend_back_point" x1="50%" y1="75%" x2="50%" y2="0%">
+    <stop offset="0" stop-color="#a5bbc6"/>
+    <stop offset="0.8" stop-color="#e3edef"/>
+  </linearGradient>
+  <linearGradient id="stone_quartz_legend_back_phantom" x1="50%" y1="70%" x2="50%" y2="0%">
+    <stop offset="0" stop-color="#f2d5a0" stop-opacity="0.3"/>
+    <stop offset="1" stop-color="#f2d5a0" stop-opacity="0.95"/>
+  </linearGradient>
+</defs>
+<ellipse cx="102" cy="166" rx="76" ry="7.5" fill="#dcdfe4"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_quartz_legend_back_low_left">
+    <path d="M72 158 L40 147.5 Q37 146.5 34 146.5 L24 146.9 Q20 147 22.4 150.2 L27.8 157.6 Q30 160.5 33.4 161.2 L66 168 Z" fill="url(#stone_quartz_legend_back_point)"/>
+    <path d="M22 147.6 L37 146.5 L38.5 154 Z" fill="#fdfefe" opacity="0.55"/>
+    <path d="M38.5 154 L30 160.5 L66 168 L69 163 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M22.6 148 L38.5 154 L69 163 M37.2 147 L38.5 154 L30.6 160" stroke="#a5b1c3" stroke-width="1.6"/>
+    <path d="M72 158 L40 147.5 Q37 146.5 34 146.5 L24 146.9 Q20 147 22.4 150.2 L27.8 157.6 Q30 160.5 33.4 161.2 L66 168 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_legend_back_low_right">
+    <path d="M132 158 L164.5 144.9 Q168 143.5 171.6 143 L181.8 141.6 Q186 141 183.4 144.3 L177.2 154.6 Q175 157.5 171.6 158.6 L138 169 Z" fill="url(#stone_quartz_legend_back_point)"/>
+    <path d="M184 141.8 L168 143.5 L168.5 151 Z" fill="#fdfefe" opacity="0.55"/>
+    <path d="M168.5 151 L175 157.5 L138 169 L135 163.5 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M183.2 142.4 L168.5 151 L135 163.5 M168 144 L168.5 151 L174.6 157" stroke="#a5b1c3" stroke-width="1.6"/>
+    <path d="M132 158 L164.5 144.9 Q168 143.5 171.6 143 L181.8 141.6 Q186 141 183.4 144.3 L177.2 154.6 Q175 157.5 171.6 158.6 L138 169 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_legend_back_left">
+    <path d="M61 118.2 L31.4 66.6 Q29.7 63.6 29.7 60.1 L30 42.5 Q30 38 34 40.1 L48.1 47.3 Q51.2 48.9 52.9 51.9 L83.6 105.2 Z" fill="url(#stone_quartz_legend_back_point)"/>
+    <path d="M31 40 L29.7 63.6 L42.8 58.3 Z" fill="#f9e9d3" opacity="0.85"/>
+    <path d="M31 40 L51.2 48.9 L42.8 58.3 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M42.8 58.3 L51.2 48.9 L83.6 105.2 L73 111 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M31.6 41 L42.8 58.3 L73 111 M30.2 63.4 L42.8 58.3 L50.8 49.4" stroke="#a5b1c3" stroke-width="1.8"/>
+    <path d="M61 118.2 L31.4 66.6 Q29.7 63.6 29.7 60.1 L30 42.5 Q30 38 34 40.1 L48.1 47.3 Q51.2 48.9 52.9 51.9 L83.6 105.2 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_legend_back_right">
+    <path d="M122.3 107.8 L160.4 60.8 Q162.6 58.1 165.9 57 L181.7 51.5 Q186 50 185.3 54.4 L182.7 71.8 Q182.2 75.3 180 78 L142.5 124.2 Z" fill="url(#stone_quartz_legend_back_point)"/>
+    <path d="M184.6 51.4 L162.6 58.1 L171 70 Z" fill="#f9e9d3" opacity="0.85"/>
+    <path d="M184.6 51.4 L182.2 75.3 L171 70 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M171 70 L182.2 75.3 L142.5 124.2 L133.5 117 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M184 52.4 L171 70 L133.5 117 M163 58.6 L171 70 L181.8 75" stroke="#a5b1c3" stroke-width="1.8"/>
+    <path d="M122.3 107.8 L160.4 60.8 Q162.6 58.1 165.9 57 L181.7 51.5 Q186 50 185.3 54.4 L182.7 71.8 Q182.2 75.3 180 78 L142.5 124.2 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_legend_back_tower_right">
+    <path d="M107.8 95.2 L132.8 35.2 Q134.3 31.5 137.6 29.2 L156.3 16.5 Q160 14 160.8 18.4 L164.6 41.5 Q165.3 45.4 163.8 49.1 L139.2 108.2 Z" fill="url(#stone_quartz_legend_back_point)"/>
+    <path d="M122.4 79.5 L138.3 41.5 Q139.3 39 141.4 37.4 L152.2 28.8 Q154.6 26.9 155 29.9 L156.6 43.4 Q156.9 46.2 155.9 48.7 L140 86.9" fill="url(#stone_quartz_legend_back_phantom)" stroke="#dcb878" stroke-width="1.6" stroke-opacity="0.8"/>
+    <path d="M159.4 15.6 L165.3 45.4 L149.5 43.2 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M149.5 43.2 L165.3 45.4 L139.2 108.2 L125 102 Z" fill="#9faac3" opacity="0.32"/>
+    <path d="M159 17 L149.5 43.2 L125 102 M134.8 32 L149.5 43.2 L164.8 45.4" stroke="#a5b1c3" stroke-width="1.8"/>
+    <path d="M141.5 32 L149 26.6" stroke="#fdfefe" stroke-width="3"/>
+    <path d="M107.8 95.2 L132.8 35.2 Q134.3 31.5 137.6 29.2 L156.3 16.5 Q160 14 160.8 18.4 L164.6 41.5 Q165.3 45.4 163.8 49.1 L139.2 108.2 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_legend_back_tower_left">
+    <path d="M74.6 107.2 L64.3 44 Q63.7 40 65.6 36.5 L77.6 14.4 Q80 10 83.9 13.1 L101.3 26.8 Q104.4 29.3 105 33.2 L116 100.4 Z" fill="url(#stone_quartz_legend_back_point)"/>
+    <path d="M81.9 95.8 L73.7 46 Q73.2 43.4 74.3 41.2 L80.8 25.6 Q82.1 22.8 84.3 24.9 L94.6 34.8 Q96.5 36.7 97 39.4 L105.5 92" fill="url(#stone_quartz_legend_back_phantom)" stroke="#dcb878" stroke-width="1.6" stroke-opacity="0.8"/>
+    <path d="M80.4 12 L104.4 29.3 L87 40.3 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M87 40.3 L104.4 29.3 L116 100.4 L96 104 Z" fill="#9faac3" opacity="0.32"/>
+    <path d="M80.6 13.4 L87 40.3 L96 104 M64.2 40 L87 40.3 L104 29.6" stroke="#a5b1c3" stroke-width="1.8"/>
+    <path d="M71 36.2 L75.3 28.2" stroke="#fdfefe" stroke-width="3.2"/>
+    <path d="M74.6 107.2 L64.3 44 Q63.7 40 65.6 36.5 L77.6 14.4 Q80 10 83.9 13.1 L101.3 26.8 Q104.4 29.3 105 33.2 L116 100.4 Z" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

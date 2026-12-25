@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_threehorn ground</title>
+<defs>
+  <radialGradient id="monster_threehorn_ground_halo">
+    <stop offset="0" stop-color="#d5e9e1"/>
+    <stop offset="0.72" stop-color="#e3f0ea" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e3f0ea" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#monster_threehorn_ground_halo)"/>
+<ellipse cx="102" cy="165" rx="55" ry="6" fill="#dae2db"/>
+</svg>

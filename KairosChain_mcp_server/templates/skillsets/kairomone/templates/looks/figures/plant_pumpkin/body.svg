@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_pumpkin body</title>
+<defs>
+  <linearGradient id="plant_pumpkin_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3cb8e"/>
+    <stop offset="1" stop-color="#dc9c66"/>
+  </linearGradient>
+</defs>
+<g stroke="#74845a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="158" rx="12" ry="8" fill="#8fa26f"/>
+  <ellipse cx="121" cy="158" rx="12" ry="8" fill="#8fa26f"/>
+  <path d="M54 140 C48 121 38 109 26 107 C22 122 30 140 48 144 Z" fill="#8fa26f"/>
+  <path d="M43 131 Q35 125 31 116" fill="none"/>
+  <path d="M146 140 C152 121 162 110 174 108 C178 123 170 140 152 144 Z" fill="#a9b984"/>
+  <path d="M157 132 Q165 126 169 117" fill="none"/>
+</g>
+<path d="M100 71 C95 62 80 61 73 67 C60 66 50 75 48 86 C41 95 40 108 42 119 C44 135 52 147 64 151 C71 158 82 160 90 157 C96 159.5 104 159.5 110 157 C118 160 129 158 136 151 C148 147 156 135 158 119 C160 108 159 95 152 86 C150 75 140 66 127 67 C120 61 105 62 100 71 Z" fill="url(#plant_pumpkin_body_fill)"/>
+<path d="M127 67 C140 76 146 92 147 106 C148 124 144 141 136 151 C148 147 156 135 158 119 C160 108 159 95 152 86 C150 75 140 66 127 67 Z" fill="#cc8757" opacity="0.32"/>
+<path d="M73 67 C60 76 54 92 53 106 C52 124 56 141 64 151 C52 147 44 135 42 119 C40 108 41 95 48 86 C50 75 60 66 73 67 Z" fill="#cc8757" opacity="0.18"/>
+<g fill="none" stroke="#c48453" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94 72 C84 77 78 88 76 101"/>
+  <path d="M106 72 C116 77 122 88 124 101"/>
+  <path d="M73 67 C60 76 54 92 53 106"/>
+  <path d="M127 67 C140 76 146 92 147 106"/>
+  <path d="M64 151 C59 146 56 139 54.5 132"/>
+  <path d="M136 151 C141 146 144 139 145.5 132"/>
+  <path d="M90 157 C86 154 83.500 150 82.500 146"/>
+  <path d="M110 157 C114 154 116.500 150 117.500 146"/>
+</g>
+<path d="M64 94 Q66 84 74 78" fill="none" stroke="#fbe6bf" stroke-width="4" stroke-linecap="round"/>
+<path d="M100 71 C95 62 80 61 73 67 C60 66 50 75 48 86 C41 95 40 108 42 119 C44 135 52 147 64 151 C71 158 82 160 90 157 C96 159.5 104 159.5 110 157 C118 160 129 158 136 151 C148 147 156 135 158 119 C160 108 159 95 152 86 C150 75 140 66 127 67 C120 61 105 62 100 71 Z" fill="none" stroke="#ad7449" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g stroke="#74845a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M83 74 C91 70 95 62 96 54 Q97 46 100 41 Q108 39 114 45 Q110 52 111 59 C112 66 115 71 119 74 Q113 74 110 79 Q105 74 100 80 Q95 74 91 79 Q89 74 83 74 Z" fill="#b4b07a"/>
+  <ellipse cx="107" cy="43" rx="7.2" ry="3.6" transform="rotate(16 107 43)" fill="#d9d3a0"/>
+  <path d="M104 53 Q104 62 101 69" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

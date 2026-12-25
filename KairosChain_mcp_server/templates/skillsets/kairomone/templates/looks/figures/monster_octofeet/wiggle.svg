@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_octofeet wiggle</title>
+<g stroke="#5f8f85" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M140 114 C150 114.5 160 110 166.5 101.5 C171.5 95.5 173 88.5 169.4 84.2 C165.6 79.8 156 80.6 155.3 88.5 C155.4 94.5 152.5 100.5 140 102.5 Z" fill="#a9d0c2" stroke-width="2.8"/>
+  <path d="M160.3 82.2 L161.2 85.4 M166.2 82.4 L165.3 85.6" fill="none" stroke-width="2.2"/>
+</g>
+<ellipse cx="163" cy="93.2" rx="3.4" ry="4" transform="rotate(24 163 93.2)" fill="#f3d3b5"/>
+</svg>

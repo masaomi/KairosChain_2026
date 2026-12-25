@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bearhood adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_bearhood_adult_fringe">
+    <path d="M55 110 C55 93 73 81.5 100 81.5 C127 81.5 145 93 145 110 C145 114.6 143.8 118.6 141.6 122.4 Q139.5 112 133.5 106 Q127 102.2 118.5 99.5 Q118.6 102 117 104.6 Q108.5 103 104 96 Q102.5 102.5 96 106 Q94.5 101 90 97.5 Q86.5 103 77.5 104.8 Q79.2 102.8 79 100.6 Q66.5 104 60.8 115.5 Q57.5 114 55.3 111.8 Z" fill="#a46f5a" stroke="#734a3c" stroke-width="2.6"/>
+    <path d="M86 93.5 Q76 94.8 67.5 100.3 M113 93.5 Q123.5 95 132 100.5 M98.5 92 Q99 96 97.6 99.5" fill="none" stroke="#c18c74" stroke-width="2.4"/>
+    <path d="M55 110 C55 93 73 81.5 100 81.5 C127 81.5 145 93 145 110 C145 114.6 143.8 118.6 141.8 122" fill="none" stroke="#8a6855" stroke-width="2.8"/>
+  </g>
+  <g id="human_bearhood_adult_cape">
+    <path d="M90 142.7 Q100 144 110 142.7" fill="none" stroke="#6b8d85" stroke-width="2.8"/>
+    <g fill="#9dbcb4" stroke="#6b8d85" stroke-width="2.8">
+      <path d="M67.5 136.5 Q78 141.5 90.5 142.6 C90 149 89 154.5 86.5 158 Q85.6 159.8 83.2 159.9 Q69 160.6 58.5 157.8 Q55.9 157 57.4 155 Q64.3 147 67.5 136.5 Z"/>
+      <path d="M132.5 136.5 Q122 141.5 109.5 142.6 C110 149 111 154.5 113.5 158 Q114.4 159.8 116.8 159.9 Q131 160.6 141.5 157.8 Q144.1 157 142.6 155 Q135.7 147 132.5 136.5 Z"/>
+    </g>
+    <path d="M73 144 Q71.5 150 67.5 154.8 M82 146.5 Q82 151 80.2 155 M133 151.5 Q134.2 153.8 136 155.5" fill="none" stroke="#6b8d85" stroke-width="2.2" opacity="0.55"/>
+  </g>
+  <g id="human_bearhood_adult_patch">
+    <circle cx="121.5" cy="151.3" r="6.5" fill="#f8ead5" stroke="#8a6855" stroke-width="2.2"/>
+    <g fill="#8a6855">
+      <ellipse cx="121.5" cy="153.3" rx="2.5" ry="1.9"/>
+      <circle cx="117.9" cy="151.2" r="1.05"/>
+      <circle cx="120.1" cy="148.9" r="1.05"/>
+      <circle cx="122.9" cy="148.9" r="1.05"/>
+      <circle cx="125.1" cy="151.2" r="1.05"/>
+    </g>
+  </g>
+  <g id="human_bearhood_adult_lock">
+    <path d="M141 123.2 C138.6 127 135 130.2 129.7 132.4 C130 138.5 133.5 143 131.5 148.5 C141.5 141.5 144 131 141 123.2 Z" fill="#a46f5a" stroke="#734a3c" stroke-width="2.6"/>
+    <path d="M137.6 131 Q138 136 135.8 140" fill="none" stroke="#c18c74" stroke-width="2.4"/>
+  </g>
+  <g id="human_bearhood_adult_ruff">
+    <path d="M54.3 106.5 Q45.9 97.3 55.2 93 Q54.6 83.4 63.9 83.9 Q66.4 73.5 76.2 77.2 Q81.8 67.5 91.5 73.9 Q100 65.6 108.5 73.9 Q118.2 67.5 123.8 77.2 Q133.6 73.5 136.1 83.9 Q145.4 83.4 144.8 93 Q154.1 97.3 145.7 106.5 C142.5 94.5 125 84.3 100 84.3 C75 84.3 57.5 94.5 54.3 106.5 Z" fill="#f8ead5" stroke="#8a6855" stroke-width="2.8"/>
+    <path d="M59.5 92.5 Q61.5 90 64.5 89.5 M79 81 Q82 78.8 85.5 79.2 M114.5 79.2 Q118 78.8 121 81 M135.5 89.5 Q138.5 90 140.5 92.5" fill="none" stroke="#ecd6b9" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

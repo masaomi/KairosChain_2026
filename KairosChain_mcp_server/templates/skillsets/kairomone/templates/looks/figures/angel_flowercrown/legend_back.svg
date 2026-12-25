@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_flowercrown legend back</title>
+<defs>
+  <linearGradient id="angel_flowercrown_legend_back_petal" x1="75%" y1="0%" x2="30%" y2="100%">
+    <stop offset="0" stop-color="#fdf3e0"/>
+    <stop offset="0.5" stop-color="#f9e2e2"/>
+    <stop offset="1" stop-color="#ecc0c6"/>
+  </linearGradient>
+  <linearGradient id="angel_flowercrown_legend_back_train" x1="95%" y1="80%" x2="20%" y2="20%">
+    <stop offset="0" stop-color="#f9e2e2"/>
+    <stop offset="0.7" stop-color="#ecc0c6"/>
+  </linearGradient>
+</defs>
+<g stroke="#ad7683" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_flowercrown_legend_back_right">
+    <path d="M116 128 C144 108 178 114 188 136 Q191 143 186 147 Q188 156 180 158 Q178 167 169 166 C146 168 126 152 116 128 Z" fill="url(#angel_flowercrown_legend_back_train)"/>
+    <path d="M118 118 C112 78 118 20 146 13 Q153 9 158 15 Q166 13 169 21 Q177 22 178 31 C194 66 182 108 118 118 Z" fill="url(#angel_flowercrown_legend_back_petal)"/>
+    <path d="M165 59 Q171 46 169 33 M175 66 Q178 57 177 48 M172 151 Q177 148 180 144" fill="none" stroke="#dfa8b1" stroke-width="2.4" opacity="0.65"/>
+  </g>
+  <g id="angel_flowercrown_legend_back_left" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M116 128 C144 108 178 114 188 136 Q191 143 186 147 Q188 156 180 158 Q178 167 169 166 C146 168 126 152 116 128 Z" fill="url(#angel_flowercrown_legend_back_train)"/>
+    <path d="M118 118 C112 78 118 20 146 13 Q153 9 158 15 Q166 13 169 21 Q177 22 178 31 C194 66 182 108 118 118 Z" fill="url(#angel_flowercrown_legend_back_petal)"/>
+    <path d="M165 59 Q171 46 169 33 M175 66 Q178 57 177 48 M172 151 Q177 148 180 144" fill="none" stroke="#dfa8b1" stroke-width="2.4" opacity="0.65"/>
+  </g>
+</g>
+<g id="angel_flowercrown_legend_back_drift" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(81 18) rotate(-50) scale(0.9)" d="M0 8 C-8 3 -7 -6 -2.5 -8 L0 -5.5 L2.5 -8 C7 -6 8 3 0 8 Z" fill="#ecc0c6" stroke="#ad7683" stroke-width="2.7"/>
+  <path transform="translate(102 19) rotate(14) scale(0.8)" d="M-3.2 -4.4 A3.9 3.9 0 1 1 3.2 -4.4 A3.9 3.9 0 1 1 5.2 1.7 A3.9 3.9 0 1 1 0 5.5 A3.9 3.9 0 1 1 -5.2 1.7 A3.9 3.9 0 1 1 -3.2 -4.4 Z" fill="#fdf3e0" stroke="#b99a74" stroke-width="3"/>
+  <circle cx="102" cy="19" r="2.5" fill="#efcd7a"/>
+  <path transform="translate(123 18) rotate(62) scale(0.8)" d="M0 8 C-8 3 -7 -6 -2.5 -8 L0 -5.5 L2.5 -8 C7 -6 8 3 0 8 Z" fill="#e7def0" stroke="#8b7da5" stroke-width="3"/>
+</g>
+</svg>

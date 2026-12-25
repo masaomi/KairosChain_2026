@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog legend back</title>
+<defs>
+  <radialGradient id="animal_frog_legend_back_skin" gradientUnits="userSpaceOnUse" cx="100" cy="92" r="82">
+    <stop offset="0.3" stop-color="#8ebb92"/>
+    <stop offset="0.62" stop-color="#9cc69a"/>
+    <stop offset="1" stop-color="#c8e0b4"/>
+  </radialGradient>
+  <linearGradient id="animal_frog_legend_back_petal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f3c79b"/>
+    <stop offset="0.65" stop-color="#dba06f"/>
+  </linearGradient>
+  <radialGradient id="animal_frog_legend_back_glow">
+    <stop offset="0.4" stop-color="#ffd56b" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#ffd56b" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="animal_frog_legend_back_lilypad" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="100" cy="176" rx="84" ry="11" fill="#dde3d3"/>
+  <path d="M151.4 179.1 A80 12.5 0 1 0 135.1 180.7 Q132 176.5 124 174 Q140 175 151.4 179.1 Z" fill="#8ebb92" stroke="#628b6d" stroke-width="2.8"/>
+  <path d="M151.4 175.6 A80 12.5 0 1 0 135.1 177.2 Q132 173 124 170.5 Q140 171.5 151.4 175.6 Z" fill="#c8e0b4" stroke="#628b6d" stroke-width="2.8"/>
+  <path d="M44 165.5 H30 M58 171 L44 173.6 M156 165.5 H170 M99 172 V174.6" fill="none" stroke="#8ebb92" stroke-width="2.2"/>
+</g>
+<g id="animal_frog_legend_back_web" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M52 96 Q44 72 29.4 54.5 Q64 52.8 68.3 20.7 Q100 75 131.7 20.7 Q136 52.8 170.6 54.5 Q156 72 148 96 Z" fill="url(#animal_frog_legend_back_skin)" stroke="#628b6d" stroke-width="2.8"/>
+  <path d="M100 92 L68.3 23 M100 92 L131.7 23 M100 92 L31 55.5 M100 92 L169 55.5" fill="none" stroke="#628b6d" stroke-width="4.4" opacity="0.45"/>
+</g>
+<g id="animal_frog_legend_back_spots">
+  <g fill="url(#animal_frog_legend_back_glow)">
+    <circle cx="62" cy="53" r="8"/>
+    <circle cx="138" cy="53" r="8"/>
+  </g>
+  <g fill="#fff7cf" stroke="#ffd56b" stroke-width="1.6">
+    <circle cx="62" cy="53" r="3"/>
+    <circle cx="138" cy="53" r="3"/>
+  </g>
+</g>
+<g id="animal_frog_legend_back_crest" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85 84 C81 62 82 38 100 12 C118 38 119 62 115 84 Z" fill="url(#animal_frog_legend_back_petal)" stroke="#628b6d" stroke-width="2.8"/>
+  <path d="M100 22 V30" fill="none" stroke="#ffd56b" stroke-width="3.6"/>
+  <path d="M100 22 V30" fill="none" stroke="#fff7cf" stroke-width="1.6"/>
+</g>
+<g id="animal_frog_legend_back_pads">
+  <g fill="url(#animal_frog_legend_back_glow)">
+    <circle cx="68.3" cy="20.7" r="12.5"/>
+    <circle cx="131.7" cy="20.7" r="12.5"/>
+    <circle cx="29.4" cy="54.5" r="12.5"/>
+    <circle cx="170.6" cy="54.5" r="12.5"/>
+  </g>
+  <g fill="#f3c79b" stroke="#628b6d" stroke-width="2.8">
+    <circle cx="68.3" cy="20.7" r="7.2"/>
+    <circle cx="131.7" cy="20.7" r="7.2"/>
+    <circle cx="29.4" cy="54.5" r="7.2"/>
+    <circle cx="170.6" cy="54.5" r="7.2"/>
+  </g>
+  <g fill="#fff7cf" stroke="#ffd56b" stroke-width="1.8">
+    <circle cx="68.3" cy="20.7" r="3.4"/>
+    <circle cx="131.7" cy="20.7" r="3.4"/>
+    <circle cx="29.4" cy="54.5" r="3.4"/>
+    <circle cx="170.6" cy="54.5" r="3.4"/>
+  </g>
+</g>
+</svg>

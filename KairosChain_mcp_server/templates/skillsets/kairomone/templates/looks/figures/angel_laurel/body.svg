@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_laurel body</title>
+<defs>
+  <linearGradient id="angel_laurel_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c3916f"/>
+    <stop offset="1" stop-color="#a06c50"/>
+  </linearGradient>
+  <linearGradient id="angel_laurel_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#75594c"/>
+    <stop offset="1" stop-color="#5a443b"/>
+  </linearGradient>
+  <linearGradient id="angel_laurel_body_robe" x1="80%" y1="0%" x2="30%" y2="100%">
+    <stop offset="0" stop-color="#f8f0df"/>
+    <stop offset="1" stop-color="#eee0c5"/>
+  </linearGradient>
+</defs>
+<g stroke="#754d3c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="158" rx="12" ry="8" fill="#a06c50"/>
+  <ellipse cx="120" cy="158" rx="12" ry="8" fill="#a06c50"/>
+  <ellipse cx="157" cy="139" rx="8" ry="6.5" fill="#a06c50"/>
+  <path d="M100 68 C128 68 147 86 148 110 C149 134 138 152 100 152 C78 152 62 150 54 139.5 C51 139.5 48 138 45 136 L40 129 C42 124 47 121 53 121 Q51.5 115 52 108 C54 84 73 68 100 68 Z" fill="url(#angel_laurel_body_skin)"/>
+  <path d="M54 139.5 Q53 135 54.5 131" fill="none"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="124" rx="7" ry="4"/><ellipse cx="132" cy="124" rx="7" ry="4"/>
+</g>
+<g stroke="#b0966d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M54 141 C50 144 47 149 47 153 Q53 159 61 156 Q69 160.5 78 157 Q89 161 100 157.5 Q111 161 122 157 Q131 160.5 139 156 Q148 159 155 153 C158 146 159 137 157.5 128 C157.5 117 156 107 150 107 C147 128 128 137 102 139.5 C84 142.5 68 145 54 141 Z" fill="#dcc9a3"/>
+  <path d="M122 157 Q123.5 155 124 153 M139 156 Q141.5 151 142 146 M149 154.5 Q152 148 152.5 141" fill="none" stroke-width="2.4"/>
+  <path d="M54 141 C50 144 47 149 47 153 Q53 159 61 156 Q69 160.5 78 157 Q89 161 100 157.5 C124 152 148 142 157.5 128 C157.5 117 156 107 150 107 C147 128 128 137 102 139.5 C84 142.5 68 145 54 141 Z" fill="url(#angel_laurel_body_robe)"/>
+  <path d="M151.5 121 C147 134 131 142.5 110 147 M94 149 C82 151.5 70 152.5 58 151.5" fill="none" stroke="#dcc9a3" stroke-width="2.6"/>
+</g>
+<g stroke="#47352f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M54 109 C46 108 43 97 51 93 C44 87 48 77 57 77 C54 68 63 62 71 65 C73 56 84 54 89 59 C94 51 106 51 110 58 C117 53 127 57 128 65 C137 62 146 69 143 78 C152 79 155 88 149 94 C156 99 154 109 146 109 C141 109 138 104 139 98 C134 103 125 102 123 96 C118 100 108 100 105 94 C101 99 90 100 87 95 C83 101 72 102 69 97 C65 99 62 102 62 105 C61 109 58 110 54 109 Z" fill="url(#angel_laurel_body_hair)"/>
+  <path d="M105 94 Q103 91 104 88 M87 95 Q88.5 92 87.5 89 M123 96 Q121.5 93 123 90" fill="none" stroke-width="2.4"/>
+  <path d="M95 62 Q97.5 57.5 104 57.5" fill="none" stroke="#9b7d6b" stroke-width="3.6"/>
+</g>
+<g stroke="#6c8058" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 99 Q52 74 84 64 M150 99 Q148 74 116 64" fill="none"/>
+  <g fill="#95aa7a">
+    <path d="M54 86 Q58.6 76.8 68 83 Q62 92.5 54 86 Z M63 75 Q70.4 68 77 77 Q68.2 83.8 63 75 Z M75 68.5 Q84.8 64.4 90 75 Q78.7 78.4 75 68.5 Z"/>
+    <path d="M146 86 Q141.4 76.8 132 83 Q138 92.5 146 86 Z M137 75 Q129.6 68 123 77 Q131.8 83.8 137 75 Z M125 68.5 Q115.2 64.4 110 75 Q121.3 78.4 125 68.5 Z"/>
+  </g>
+  <g fill="#b4c495">
+    <path d="M51.5 92 Q40.6 88 45 76 Q56.6 81.6 51.5 92 Z M57 81 Q48.4 73.1 57 63.5 Q65.6 73.1 57 81 Z M67 72 Q61.6 61.7 73 55.5 Q77.8 67.5 67 72 Z M78 66.5 Q79.2 56.6 90 58.5 Q87.6 69.2 78 66.5 Z"/>
+    <path d="M148.5 92 Q159.4 88 155 76 Q143.4 81.6 148.5 92 Z M143 81 Q151.6 73.1 143 63.5 Q134.4 73.1 143 81 Z M133 72 Q138.4 61.7 127 55.5 Q122.2 67.5 133 72 Z M122 66.5 Q120.8 56.6 110 58.5 Q112.4 69.2 122 66.5 Z"/>
+  </g>
+</g>
+</svg>

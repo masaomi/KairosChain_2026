@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_lotus legend back</title>
+<defs>
+  <radialGradient id="plant_lotus_legend_back_bloom" gradientUnits="userSpaceOnUse" cx="101" cy="100" r="93">
+    <stop offset="0.58" stop-color="#ecbac1"/>
+    <stop offset="0.76" stop-color="#f3cdce"/>
+    <stop offset="0.88" stop-color="#fae5df"/>
+    <stop offset="1" stop-color="#f2cf85"/>
+  </radialGradient>
+  <linearGradient id="plant_lotus_legend_back_daughter" gradientUnits="userSpaceOnUse" x1="24" y1="59" x2="24" y2="91">
+    <stop offset="0" stop-color="#e2a2b0"/>
+    <stop offset="0.45" stop-color="#f3cdce"/>
+    <stop offset="1" stop-color="#fae5df"/>
+  </linearGradient>
+  <linearGradient id="plant_lotus_legend_back_pod" gradientUnits="userSpaceOnUse" x1="166" y1="66" x2="184" y2="90">
+    <stop offset="0" stop-color="#c6d4a8"/>
+    <stop offset="1" stop-color="#9fb58a"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="172" rx="88" ry="14" fill="#d3e1de" opacity="0.6"/>
+<g fill="none" stroke="#c5d8d5" stroke-width="2" stroke-linecap="round">
+  <path d="M10.5 172 A89.5 15.5 0 0 0 40 183.5"/>
+  <path d="M189.5 172 A89.5 15.5 0 0 1 152 184.6"/>
+  <path d="M19 166 A10 3.4 0 0 0 39 166"/>
+  <path d="M162 166 A10 3.4 0 0 0 182 166"/>
+</g>
+<g id="plant_lotus_legend_back_great_bloom" fill="url(#plant_lotus_legend_back_bloom)" stroke="#ae7383" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M31 38 C37 49 32 60 37 74 C41 92 58 106 78 110 C90 94 86 72 72 60 C60 50 40 52 31 38 Z"/>
+  <path d="M171 38 C165 49 170 60 165 74 C161 92 144 106 124 110 C112 94 116 72 130 60 C142 50 162 52 171 38 Z"/>
+  <path d="M101 9.6 C97 22 78 30 78 50 C78 70 90 84 101 90 C112 84 124 70 124 50 C124 30 105 22 101 9.6 Z"/>
+  <path d="M66 18 C68 30 51 38 54 57 C57 76 76 90 96 97 C107 80 107 60 98 46 C91 35 74 32 66 18 Z"/>
+  <path d="M136 18 C134 30 151 38 148 57 C145 76 126 90 106 97 C95 80 95 60 104 46 C111 35 128 32 136 18 Z"/>
+</g>
+<g fill="none" stroke="#cf8f9e" stroke-width="2" stroke-linecap="round" opacity="0.6">
+  <path d="M66.5 31 Q67 36 65.5 41"/>
+  <path d="M75 36 Q79 40 80.5 45"/>
+  <path d="M135.5 31 Q135 36 136.5 41"/>
+  <path d="M127 36 Q123 40 121.5 45"/>
+  <path d="M39.5 51 Q43 56 43 63"/>
+  <path d="M162.5 51 Q159 56 159 63"/>
+</g>
+<g id="plant_lotus_legend_back_stems" fill="none" stroke-linecap="round">
+  <path d="M24 89 C17 112 17 142 29 165 M176.5 89 C184 112 184 142 172 165" stroke="#768b6b" stroke-width="7.4"/>
+  <path d="M24 89 C17 112 17 142 29 165 M176.5 89 C184 112 184 142 172 165" stroke="#9fb58a" stroke-width="2.6"/>
+</g>
+<g id="plant_lotus_legend_back_daughter_bloom" fill="url(#plant_lotus_legend_back_daughter)" stroke="#ae7383" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 73 C10 82 15 90 24 90.5 L25 82 C19 79 14 75 10 73 Z"/>
+  <path d="M38.5 73 C38 82 33 90 24 90.5 L23 82 C29 79 34 75 38.5 73 Z"/>
+  <path d="M14 63.5 C11.5 73 14 84 24 90 L27 75 C22 72 17.5 68 14 63.5 Z"/>
+  <path d="M33.5 63.5 C36.5 73 34 84 24 90 L21 75 C26 72 30 68 33.5 63.5 Z"/>
+  <path d="M23.5 59.5 C17 67 14.5 75 18 83 Q20 89 24 90.5 Q28 89 30 83 C33.5 75 31 67 23.5 59.5 Z"/>
+</g>
+<path d="M23.8 68 Q22.8 73 23.6 78" fill="none" stroke="#cf8f9e" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+<g id="plant_lotus_legend_back_seed_pod" stroke="#768b6b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M163.5 67 C164.5 78 170 86 174 91 H179 C183 86 188.5 78 189.5 67 Z" fill="url(#plant_lotus_legend_back_pod)"/>
+  <ellipse cx="176.5" cy="67" rx="13" ry="6.8" fill="#dfe8c6"/>
+</g>
+<path d="M170 77.5 Q171.8 81.5 174 84.5" fill="none" stroke="#dfe8c6" stroke-width="2" stroke-linecap="round"/>
+<g fill="#f2cf85" stroke="#b58b4e" stroke-width="1.3">
+  <ellipse cx="173.2" cy="64" rx="2.2" ry="1.6"/>
+  <ellipse cx="180" cy="64" rx="2.2" ry="1.6"/>
+  <ellipse cx="168.7" cy="67.6" rx="2.2" ry="1.6"/>
+  <ellipse cx="184.3" cy="67.6" rx="2.2" ry="1.6"/>
+  <ellipse cx="176.5" cy="69.4" rx="2.4" ry="1.7"/>
+</g>
+</svg>

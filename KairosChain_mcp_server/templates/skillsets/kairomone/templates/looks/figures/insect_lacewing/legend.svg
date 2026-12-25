@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_lacewing legend</title>
+<g id="insect_lacewing_legend_left" stroke="#76967a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M84 29 C87.5 27 88.5 24 87 20" fill="none" stroke-width="2.8"/>
+  <path d="M87 10 Q89.2 13.8 93 16 Q89.2 18.2 87 22 Q84.8 18.2 81 16 Q84.8 13.8 87 10 Z" fill="#e6c77c" stroke-width="2.2"/>
+  <circle cx="68" cy="39.5" r="2.4" fill="#fff4c9" stroke-width="1.8"/>
+  <circle cx="70" cy="31.5" r="2.4" fill="#fff4c9" stroke-width="1.8"/>
+  <path d="M81 73 C77 63 69 56 57 54 C58 59 58.5 62 59 65 C51 61 42 62 33 66 C37 70 39 74 41 78 C35 80 31 85 29 91 C36 92 45 96 52 101 C60 103 66 100 66.5 95.5 C72 96 76 92 75 87 C81 86.5 83.5 80 81 73 Z" fill="#f7f3d4" stroke-width="2.8"/>
+  <path d="M65 61.5 Q71 65 74 71 M48 69 Q58 71 65 78 M41 88 Q50 86.5 58 90.5" fill="none" stroke="#d6d6a0" stroke-width="2.2"/>
+</g>
+<g id="insect_lacewing_legend_right" transform="translate(200 0) scale(-1 1)" stroke="#76967a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M84 29 C87.5 27 88.5 24 87 20" fill="none" stroke-width="2.8"/>
+  <path d="M87 10 Q89.2 13.8 93 16 Q89.2 18.2 87 22 Q84.8 18.2 81 16 Q84.8 13.8 87 10 Z" fill="#e6c77c" stroke-width="2.2"/>
+  <circle cx="68" cy="39.5" r="2.4" fill="#fff4c9" stroke-width="1.8"/>
+  <circle cx="70" cy="31.5" r="2.4" fill="#fff4c9" stroke-width="1.8"/>
+  <path d="M81 73 C77 63 69 56 57 54 C58 59 58.5 62 59 65 C51 61 42 62 33 66 C37 70 39 74 41 78 C35 80 31 85 29 91 C36 92 45 96 52 101 C60 103 66 100 66.5 95.5 C72 96 76 92 75 87 C81 86.5 83.5 80 81 73 Z" fill="#f7f3d4" stroke-width="2.8"/>
+  <path d="M65 61.5 Q71 65 74 71 M48 69 Q58 71 65 78 M41 88 Q50 86.5 58 90.5" fill="none" stroke="#d6d6a0" stroke-width="2.2"/>
+</g>
+<path id="insect_lacewing_legend_brow_star" d="M100 84 Q102.5 89.5 105.8 92 Q102.5 94.5 100 100 Q97.5 94.5 94.2 92 Q97.5 89.5 100 84 Z" fill="#fff4c9" stroke="#d8bb72" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

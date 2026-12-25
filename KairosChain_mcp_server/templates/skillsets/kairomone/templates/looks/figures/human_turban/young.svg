@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_turban young</title>
+<defs>
+  <linearGradient id="human_turban_young_wrap" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#b8d6cf"/>
+    <stop offset="1" stop-color="#88b0ac"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_turban_young_crown" stroke="#5d8380">
+    <path d="M62.600 56 C62 40 78 32 100 32 C122 32 138 40 137.400 56 C118 60 82 60 62.600 56 Z" fill="url(#human_turban_young_wrap)" stroke-width="2.8"/>
+    <path d="M72.800 38.500 C84 49 112 53 136 49.300 M89 33 C100 41 116 44 132 42.200" fill="none" stroke-width="2.2"/>
+    <path d="M80 38.700 Q88 42.700 97 44.500" fill="none" stroke="#dceee8" stroke-width="3.400"/>
+  </g>
+  <path id="human_turban_young_trim" d="M92 129.500 V141 Q92 146.500 100 146.500 Q108 146.500 108 141 V129.500" fill="none" stroke="#d99a74" stroke-width="2.2"/>
+</g>
+</svg>

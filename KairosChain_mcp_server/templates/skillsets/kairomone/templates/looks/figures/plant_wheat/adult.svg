@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_wheat adult</title>
+<defs>
+  <linearGradient id="plant_wheat_adult_grain" x1="0" y1="0.8" x2="1" y2="0.2">
+    <stop offset="0" stop-color="#f3d99b"/>
+    <stop offset="1" stop-color="#d8aa63"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M98 70 C98 64 96 59 92 54" stroke="#7b8a5c" stroke-width="8"/>
+  <path d="M98 70 C98 64 96 59 92 54" stroke="#c9c98f" stroke-width="3"/>
+  <path d="M82.600 32.500 L80.800 26 M70.500 27.500 L67.300 23 M57 31 L51 28.500 M64 40.800 L57.500 41.300" stroke="#c79a58" stroke-width="2.2"/>
+</g>
+<g id="plant_wheat_adult_second_ear" fill="url(#plant_wheat_adult_grain)" stroke="#a67f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(71 36.500) rotate(-158)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+  <path transform="translate(79 40) rotate(177)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+  <path transform="translate(79 40) rotate(-124)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+  <path transform="translate(87 47) rotate(-165)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+  <path transform="translate(87 47) rotate(-107)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+  <path transform="translate(93 56) rotate(-158)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+  <path transform="translate(93 56) rotate(-100)" d="M0 0 C2 -6 10 -6.500 15 0 C10 5.500 2 5.500 0 0 Z"/>
+</g>
+<path id="plant_wheat_adult_collar" d="M84 60 C91 58 97 61 100 66 C103 61 109 58 116 60 C115 69 109 75 100 75 C91 75 85 69 84 60 Z" fill="#a9b982" stroke="#7b8a5c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

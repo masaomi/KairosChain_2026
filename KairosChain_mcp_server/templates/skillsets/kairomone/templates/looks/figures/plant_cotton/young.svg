@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_cotton young</title>
+<defs>
+  <linearGradient id="plant_cotton_young_leaf" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#c6d2a6"/>
+    <stop offset="1" stop-color="#a9ba8a"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_cotton_young_leaves" stroke="#75865f">
+    <path d="M71 63 C60 67 46 61 39 47 C52 44 66 50 71 63 Z" fill="#a9ba8a"/>
+    <path d="M64 59 Q57 54 49 51" fill="none" stroke-width="2.2" opacity="0.6"/>
+    <path d="M74 60 C60 53 53 40 59 27 C74 32 81 45 77 60 Z" fill="url(#plant_cotton_young_leaf)"/>
+    <path d="M73 52 Q70 42 64 36" fill="none" stroke-width="2.2" opacity="0.6"/>
+  </g>
+  <g id="plant_cotton_young_tuft">
+    <path d="M65 66 A6.5 6.5 0 0 1 68 55 A7 7 0 0 1 81 54 A6.5 6.5 0 0 1 86 65 Q76 71 65 66 Z" fill="#fbf5e8" stroke="#b39f88"/>
+    <path d="M71 61 Q75 57 79 61" fill="none" stroke="#d3c3ac" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

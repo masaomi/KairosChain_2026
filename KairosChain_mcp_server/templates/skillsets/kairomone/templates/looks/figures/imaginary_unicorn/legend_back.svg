@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_unicorn legend back</title>
+<defs>
+  <linearGradient id="imaginary_unicorn_legend_back_aura" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fbe9b8"/>
+    <stop offset="0.24" stop-color="#ebe2f5"/>
+    <stop offset="0.64" stop-color="#d9eee8"/>
+    <stop offset="1" stop-color="#fbe3d3"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_legend_back_mane" x1="70%" y1="0%" x2="20%" y2="100%">
+    <stop offset="0.35" stop-color="#c5b2da"/>
+    <stop offset="1" stop-color="#b3d8cf"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_legend_back_tail" x1="0%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.35" stop-color="#c5b2da"/>
+    <stop offset="1" stop-color="#f4c7a8"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_unicorn_legend_back_glow" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M101.5 9.5 C104 9.5 105.5 13 106.5 17 L116.5 46 C124 26 150 19 163 35 C171 45 170 60 190 55 C188 70 184 79 176 86 C180 92 177 99 181 103 C183.5 106 187 106 190 104 C188.5 117 183 126 175 130 C181 136 178 147 182 152 C184.5 155 188 155 190 153 C191 171 178 181 160 181 C150 181 146 170 130 146 L73 146 C57 170 53 181 43 181 C25 181 12 171 13 153 C15 155 18.5 155 21 152 C25 147 22 136 28 130 C20 126 14.5 117 13 104 C16 106 19.5 106 22 103 C26 99 23 92 27 86 C19 79 15 70 13 55 C33 60 32 45 40 35 C53 19 79 26 86.5 46 L96.5 17 C97.5 13 99 9.5 101.5 9.5 Z" fill="url(#imaginary_unicorn_legend_back_aura)" stroke="#cdbde2" stroke-width="2.4"/>
+  <path d="M152 37 C163 44 160 61 178 63 M172 93 C171 104 174 113 182 113.5 M51 37 C40 44 43 61 25 63 M30 110 C29 116 26 117 21 114 M50 151 C46 164 36 171 25 169" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.75"/>
+</g>
+<g id="imaginary_unicorn_legend_back_locks" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74 58 C60 50 46 54 42 63 C39.5 70 36 75 28 72 C30 82 38 87 45 84 C45 90 41 96 33 95 C36 105 48 109 57 102 L74 96 Z" fill="url(#imaginary_unicorn_legend_back_mane)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M52 63 C46 68 47 76 39 79 M54 82 C52 91 50 98 43 100.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M136 140 C150 138 163 147 163 155 C163 163 170 167 180 163.5 C176 175 161 179 151 170 C145 164 146 156 134 150 Z" fill="url(#imaginary_unicorn_legend_back_tail)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M153 164 C157 170 164 171.5 170 169.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+</g>
+</svg>

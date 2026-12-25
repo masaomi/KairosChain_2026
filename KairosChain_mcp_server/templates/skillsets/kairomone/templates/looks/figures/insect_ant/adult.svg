@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_ant adult</title>
+<g id="insect_ant_adult_forewing" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M52.4 77.4 C46.5 71.8 38.5 66.6 31 64.2 C23.5 61.8 17.6 65 18.8 71.4 C20.6 80.6 34 90.5 48.1 94" fill="#ebede4" fill-opacity="0.9" stroke="#a08c7e"/>
+  <path d="M147.6 77.4 C153.5 71.8 161.5 66.6 169 64.2 C176.5 61.8 182.4 65 181.2 71.4 C179.4 80.6 166 90.5 151.9 94" fill="#ebede4" fill-opacity="0.9" stroke="#a08c7e"/>
+  <path d="M47 80.4 Q38.5 73.6 28 69.4 M45 87.4 Q34 82.8 26.4 75.6 M153 80.4 Q161.5 73.6 172 69.4 M155 87.4 Q166 82.8 173.6 75.6" stroke="#c3baac" stroke-width="2.2"/>
+  <path d="M55 72.2 C51.1 79 48.6 87 48 96 M145 72.2 C148.9 79 151.4 87 152 96" stroke="#7f5446"/>
+</g>
+<g id="insect_ant_adult_brow_spots" fill="#edd0b2">
+  <ellipse cx="92.5" cy="76" rx="2.6" ry="3"/>
+  <ellipse cx="100" cy="71" rx="2.6" ry="3"/>
+  <ellipse cx="107.5" cy="76" rx="2.6" ry="3"/>
+</g>
+</svg>

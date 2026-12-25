@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_acorn body</title>
+<defs>
+  <linearGradient id="plant_acorn_body_nut" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f1d6a8"/>
+    <stop offset="1" stop-color="#cf9f70"/>
+  </linearGradient>
+  <linearGradient id="plant_acorn_body_cap" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bb9670"/>
+    <stop offset="1" stop-color="#956f52"/>
+  </linearGradient>
+</defs>
+<g stroke="#9a7152" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="82" cy="157" rx="12" ry="8" fill="#c49468"/>
+  <ellipse cx="118" cy="157" rx="12" ry="8" fill="#c49468"/>
+  <path d="M52 78 C47.2 92 46.8 109 50.5 121 C55 139.5 72 152.5 91 157.5 Q96.5 159 100 161.5 Q103.5 159 109 157.5 C128 152.5 145 139.5 149.5 121 C153.2 109 152.8 92 148 78 Z" fill="url(#plant_acorn_body_nut)"/>
+  <path d="M51.6 80 L50.4 91.8 Q71 101.5 99 104 Q127 106.4 150.2 100.2 L149 80 Z" fill="#cf9f70" stroke="none" opacity="0.5"/>
+  <path d="M57 103 Q55.2 108.5 56 113.5" fill="none" stroke="#fcebcd" stroke-width="4"/>
+  <path d="M143.5 127.5 C144.5 121.5 150 114.8 156 112.2 C161.5 110 168 112.3 169 117.8 C169.8 123.3 165 128 158.5 129 C153 129.8 147.5 129 143.5 127.5 Z" fill="#c49468"/>
+</g>
+<g transform="rotate(5 100 92)" stroke="#7a5b47" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92.5 58 C93.5 52 91.5 46.5 87.8 40.9 L99.2 37.2 C101 44 103.5 51 108 58 Z" fill="#956f52"/>
+  <ellipse cx="93.5" cy="39" rx="6" ry="3.2" transform="rotate(-18 93.5 39)" fill="#dabb94"/>
+  <path d="M41 84 C41.5 66.5 68 54 100 54 C132 54 158.5 66.5 159 84 C159 91 151 94.5 146 89.5 C143 96 132 98 129 92.5 C126 99.3 113 100.3 110 94 C107 100.6 93 100.6 90 94 C87 100.3 74 99.3 71 92.5 C68 98 57 96 54 89.5 C49 94.5 41 91 41 84 Z" fill="url(#plant_acorn_body_cap)"/>
+  <path d="M64.5 65.6 Q68.5 63 74.5 61.8" fill="none" stroke="#dabb94" stroke-width="3.6"/>
+  <g fill="none" stroke-width="2.4" opacity="0.5">
+    <path d="M44.3 74.2 C47 80 58.5 84.5 62 78.6 C64.5 85 77.5 87 80 81.3 C82.5 88 97.5 89 100 82.3 C102.5 89 117.5 88 120 81.3 C122.5 87 135.5 85 138 78.6 C141.5 84.5 153 80 155.7 74.2"/>
+    <path d="M56.8 63.4 C59 69.5 71 74 74 68.4 C76 74.5 89 76.3 91 70.6 C93.5 77 106.5 77 109 70.6 C111 76.3 124 74.5 126 68.4 C129 74 141 69.5 143.2 63.4"/>
+    <path d="M79 56 C81 62.5 97 67 100 61 C103 67 119 62.5 121 56"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

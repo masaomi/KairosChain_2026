@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_dragonfly legend back</title>
+<defs>
+  <linearGradient id="insect_dragonfly_legend_back_wing" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0.35" stop-color="#c3dfe2"/>
+    <stop offset="1" stop-color="#7ba4b8"/>
+  </linearGradient>
+</defs>
+<g id="insect_dragonfly_legend_back_hindwings" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(89 102) scale(-1 1) rotate(-11)">
+    <path d="M0 -3 C16 -9 32 -15 50 -16 C68 -16.5 76.5 -8 76.5 4 C76 18 64 27 47 26 C28 25 12 12 0 3 Z" fill="none" stroke="#ffdf85" stroke-width="8" opacity="0.45"/>
+    <path d="M0 -3 C16 -9 32 -15 50 -16 C68 -16.5 76.5 -8 76.5 4 C76 18 64 27 47 26 C28 25 12 12 0 3 Z" fill="url(#insect_dragonfly_legend_back_wing)" stroke="#5d8ba7" stroke-width="2.8"/>
+    <path d="M36 14 L45 14.5 L45 21.5 L36.5 20 Z M50 14.5 L58.5 13 L60 20 L50 21.8 Z M63 11.5 L69 7.5 L71.5 12.5 L64.8 18.2 Z" fill="none" stroke="#ffdf85" stroke-width="5" opacity="0.35"/>
+    <path d="M36 14 L45 14.5 L45 21.5 L36.5 20 Z M50 14.5 L58.5 13 L60 20 L50 21.8 Z M63 11.5 L69 7.5 L71.5 12.5 L64.8 18.2 Z" fill="#ffdf85" stroke="#ffdf85" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(111 102) rotate(-12)">
+    <path d="M0 -3 C16 -9 32 -15 50 -16 C68 -16.5 76.5 -8 76.5 4 C76 18 64 27 47 26 C28 25 12 12 0 3 Z" fill="none" stroke="#ffdf85" stroke-width="8" opacity="0.45"/>
+    <path d="M0 -3 C16 -9 32 -15 50 -16 C68 -16.5 76.5 -8 76.5 4 C76 18 64 27 47 26 C28 25 12 12 0 3 Z" fill="url(#insect_dragonfly_legend_back_wing)" stroke="#5d8ba7" stroke-width="2.8"/>
+    <path d="M36 14 L45 14.5 L45 21.5 L36.5 20 Z M50 14.5 L58.5 13 L60 20 L50 21.8 Z M63 11.5 L69 7.5 L71.5 12.5 L64.8 18.2 Z" fill="none" stroke="#ffdf85" stroke-width="5" opacity="0.35"/>
+    <path d="M36 14 L45 14.5 L45 21.5 L36.5 20 Z M50 14.5 L58.5 13 L60 20 L50 21.8 Z M63 11.5 L69 7.5 L71.5 12.5 L64.8 18.2 Z" fill="#ffdf85" stroke="#ffdf85" stroke-width="1.8"/>
+  </g>
+</g>
+<g id="insect_dragonfly_legend_back_forewings" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(90 99) scale(-1 1) rotate(-48)">
+    <path d="M0 -3 C20 -9 40 -17 62 -21.5 C84 -25.5 107 -20 108 -4 C108.5 10 92 19 72 20 C46 21 20 11 0 3 Z" fill="none" stroke="#ffdf85" stroke-width="8" opacity="0.45"/>
+    <path d="M0 -3 C20 -9 40 -17 62 -21.5 C84 -25.5 107 -20 108 -4 C108.5 10 92 19 72 20 C46 21 20 11 0 3 Z" fill="url(#insect_dragonfly_legend_back_wing)" stroke="#5d8ba7" stroke-width="2.8"/>
+    <path d="M63 -18 L74 -19 L74.5 -14.2 L63.5 -13.8 Z M79 -19 L89 -17.8 L87.5 -12.6 L79.5 -14 Z M93.5 -16 L101 -11 L97 -6 L91.5 -10.5 Z M102.8 -6 L104 2 L97.5 3 L96.8 -1.5 Z M101 7 L95.5 11.5 L90.5 9.8 L95.5 5.8 Z M88 13 L78 16 L76.5 13.6 L84 11.4 Z" fill="#ffdf85" stroke="#ffdf85" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(110 99) rotate(-46)">
+    <path d="M0 -3 C20 -9 40 -17 62 -21.5 C84 -25.5 107 -20 108 -4 C108.5 10 92 19 72 20 C46 21 20 11 0 3 Z" fill="none" stroke="#ffdf85" stroke-width="8" opacity="0.45"/>
+    <path d="M0 -3 C20 -9 40 -17 62 -21.5 C84 -25.5 107 -20 108 -4 C108.5 10 92 19 72 20 C46 21 20 11 0 3 Z" fill="url(#insect_dragonfly_legend_back_wing)" stroke="#5d8ba7" stroke-width="2.8"/>
+    <path d="M63 -18 L74 -19 L74.5 -14.2 L63.5 -13.8 Z M79 -19 L89 -17.8 L87.5 -12.6 L79.5 -14 Z M93.5 -16 L101 -11 L97 -6 L91.5 -10.5 Z M102.8 -6 L104 2 L97.5 3 L96.8 -1.5 Z M101 7 L95.5 11.5 L90.5 9.8 L95.5 5.8 Z M88 13 L78 16 L76.5 13.6 L84 11.4 Z" fill="#ffdf85" stroke="#ffdf85" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

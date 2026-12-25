@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_mummy legend</title>
+<defs>
+  <linearGradient id="monster_mummy_legend_night" gradientUnits="userSpaceOnUse" x1="70" y1="82" x2="140" y2="102">
+    <stop offset="0" stop-color="#6f7fac"/>
+    <stop offset="1" stop-color="#525f8c"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_mummy_legend_brow_strip">
+    <path d="M53.500 87.700 Q75 82.300 100 82.800 Q125 84.300 149 94.500 Q150.500 98 150.500 102.500 Q129 94.800 101 93.300 Q75 91.800 49.500 100.200 Q51 93.500 53.500 87.700 Z" fill="url(#monster_mummy_legend_night)"/>
+    <path d="M66.500 90.700 L69 90.200 M72 89.700 L74 89.400 M84.500 88.500 L87.500 88.300 M91 88.100 L94 88 M108 88.300 L111 88.600 M114.200 89 L116.500 89.300 M127.300 91.200 L130 91.900" fill="none" stroke="#fbe6a2" stroke-width="1.6" opacity="0.85"/>
+    <g fill="#fbe6a2" stroke="#fbe6a2" stroke-width="1.1">
+      <path d="M101 83.800 q1 3.2 4.2 4.2 q-3.2 1 -4.2 4.2 q-1 -3.2 -4.2 -4.2 q3.2 -1 4.2 -4.2 Z"/>
+      <path d="M61 89 q0.7 2.3 3 3 q-2.3 0.7 -3 3 q-0.7 -2.3 -3 -3 q2.3 -0.7 3 -3 Z"/>
+      <path d="M79 86 q0.7 2.3 3 3 q-2.3 0.7 -3 3 q-0.7 -2.3 -3 -3 q2.3 -0.7 3 -3 Z"/>
+      <path d="M122 87 q0.7 2.3 3 3 q-2.3 0.7 -3 3 q-0.7 -2.3 -3 -3 q2.3 -0.7 3 -3 Z"/>
+      <path d="M137 91.200 q0.7 2.3 3 3 q-2.3 0.7 -3 3 q-0.7 -2.3 -3 -3 q2.3 -0.7 3 -3 Z"/>
+    </g>
+  </g>
+  <g id="monster_mummy_legend_side_fur" fill="#b7dccd" stroke="#5f8c82" stroke-width="2.8">
+    <path d="M57 85 Q45 80.500 34 84.500 Q38.500 87.500 39.500 90.500 Q34 94 33 101 Q45 100 52.500 92.500 Q55.500 89.500 57 85 Z"/>
+    <path d="M143 85 Q155 80.500 166 84.500 Q161.500 87.500 160.500 90.500 Q166 94 167 101 Q155 100 147.500 92.500 Q144.500 89.500 143 85 Z"/>
+  </g>
+  <path d="M49.500 88 Q46.500 87.500 44 88.200 M150.500 88 Q153.500 87.500 156 88.200" fill="none" stroke="#7aab9d" stroke-width="2.2"/>
+</g>
+</svg>

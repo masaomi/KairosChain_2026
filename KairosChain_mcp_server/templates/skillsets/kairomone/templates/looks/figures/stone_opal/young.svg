@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_opal young</title>
+<defs>
+  <linearGradient id="stone_opal_young_slab" x1="0%" y1="20%" x2="100%" y2="80%">
+    <stop offset="0" stop-color="#edb8c1"/>
+    <stop offset="0.5" stop-color="#fbf8f1"/>
+    <stop offset="1" stop-color="#b0d9c5"/>
+  </linearGradient>
+</defs>
+<g stroke="#8f8ca9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74.5 49.5 Q75 44.5 82 43.7 Q92 42.4 102 43.5 Q113 44.8 116.5 49.8 Q119.5 55.2 111 57.1 Q102 58.8 91 57.5 Q83 56.7 78 54.4 Q74.2 52.5 74.5 49.5 Z" fill="url(#stone_opal_young_slab)"/>
+  <path d="M77.4 41.8 Q77.6 37.8 82 37.2 Q87.2 36.8 88.2 40.6 Q88.8 44.8 83.6 45.4 Q77.6 46 77.4 41.8 Z" fill="#f3dba9"/>
+</g>
+<path d="M108.5 46 L111 51.3 L107 56.1 Q114.6 55.2 115.3 52.8 Q115.6 48.8 108.5 46 Z" fill="#8f8ca9" opacity="0.18"/>
+<g opacity="0.8" stroke-width="2" stroke-linejoin="round">
+  <path d="M97.5 49.8 L103 49.4 L104.6 52.4 L100.4 54.4 L96.4 52.8 Z" fill="#abcde4" stroke="#abcde4"/>
+  <path d="M86 90 L92 88.5 L94 93 L89.5 96 L85 94 Z" fill="#abcde4" stroke="#abcde4"/>
+  <path d="M99.5 84 L104.5 83.5 L105.5 87.5 L101.5 89.5 L98.3 87.5 Z" fill="#edb8c1" stroke="#edb8c1"/>
+</g>
+<path d="M81.5 50.4 Q84.5 48.8 90 48.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

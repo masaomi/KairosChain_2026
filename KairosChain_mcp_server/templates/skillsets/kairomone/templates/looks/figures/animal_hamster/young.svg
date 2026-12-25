@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hamster young</title>
+<defs>
+  <linearGradient id="animal_hamster_young_fur" gradientUnits="userSpaceOnUse" x1="73.4" y1="48" x2="106.4" y2="162">
+    <stop offset="0" stop-color="#f2d09b"/>
+    <stop offset="1" stop-color="#d9a571"/>
+  </linearGradient>
+</defs>
+<g id="animal_hamster_young_tuft" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 51 Q85 42 88 36 Q93 38 95.5 42 Q97 34 104 30 Q104 37 103 41.5 Q106 40.5 109.5 41.5 Q107 45 107 51 Q98 56 88 51 Z" fill="url(#animal_hamster_young_fur)"/>
+  <path d="M88 51 Q85 42 88 36 Q93 38 95.5 42 Q97 34 104 30 Q104 37 103 41.5 Q106 40.5 109.5 41.5 Q107 45 107 51" fill="none" stroke="#a67c55" stroke-width="2.8"/>
+</g>
+<path id="animal_hamster_young_ear_fluff" d="M60 63.2 Q55.5 60 55.5 55 Q58.5 56 60 58 Q60 54.5 61.5 52.5 Q64.5 55.5 64.3 58.8 Z M140 63.2 Q144.5 60 144.5 55 Q141.5 56 140 58 Q140 54.5 138.5 52.5 Q135.5 55.5 135.7 58.8 Z" fill="#fcf1dd"/>
+</svg>

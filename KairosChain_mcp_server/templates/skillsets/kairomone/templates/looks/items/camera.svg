@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>camera</title>
+<defs>
+  <linearGradient id="items_8_camera_body" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a3bfba"/>
+    <stop offset="1" stop-color="#7c9f9d"/>
+  </linearGradient>
+</defs>
+<g stroke="#4f6a6b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M77.5 76 V72.5 Q77.5 70.5 79.5 70.5 H83.5 Q85.5 70.5 85.5 72.5 V76 Z" fill="#cf877a"/>
+  <path d="M80 75 H87 L90.5 69.3 Q91.7 67.3 94 67.3 H114 Q116.3 67.3 117.5 69.3 L121 75 Q125.7 75.5 125.7 81 V112.7 Q125.7 118.7 119.7 118.7 H80.3 Q74.3 118.7 74.3 112.7 V81 Q74.3 75 80 75 Z" fill="url(#items_8_camera_body)"/>
+  <path d="M74.3 109.5 H125.7 V112.7 Q125.7 118.7 119.7 118.7 H80.3 Q74.3 118.7 74.3 112.7 Z" fill="#66888a"/>
+  <circle cx="104" cy="82" r="10.3" fill="#f3e4c6"/>
+</g>
+<circle cx="104" cy="82" r="6.2" fill="#5b6f7c"/>
+<circle cx="101.8" cy="79.6" r="1.7" fill="#ffffff"/>
+<rect x="79" y="80.5" width="9.5" height="6.5" rx="2" fill="#f3e4c6"/>
+<path d="M80.5 94 V102" fill="none" stroke="#d6e4dc" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

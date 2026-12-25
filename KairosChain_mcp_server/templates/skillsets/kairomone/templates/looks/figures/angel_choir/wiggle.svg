@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_choir wiggle</title>
+<defs>
+  <linearGradient id="angel_choir_wiggle_feather" x1="20%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.2" stop-color="#fafaf6"/>
+    <stop offset="1" stop-color="#d9dfe4"/>
+  </linearGradient>
+</defs>
+<g stroke="#9fa6b0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M84 118 C70 104 58 84 41 79 Q29 76 26 83 Q24 91 29 97 Q20 97 22 105 Q24 112 32 114 Q27 117 31 122 C40 131 62 134 84 134 Z" fill="url(#angel_choir_wiggle_feather)"/>
+    <path d="M29 97 Q37 98 43 104 M32 114 Q40 113 47 117" fill="none" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M84 118 C70 104 58 84 41 79 Q29 76 26 83 Q24 91 29 97 Q20 97 22 105 Q24 112 32 114 Q27 117 31 122 C40 131 62 134 84 134 Z" fill="url(#angel_choir_wiggle_feather)"/>
+    <path d="M29 97 Q37 98 43 104 M32 114 Q40 113 47 117" fill="none" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

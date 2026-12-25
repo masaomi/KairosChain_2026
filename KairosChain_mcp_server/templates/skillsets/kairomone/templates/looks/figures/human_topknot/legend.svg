@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_topknot legend</title>
+<g id="human_topknot_legend_silver_locks" fill="#cdc0bc" opacity="0.75">
+  <path d="M124 22 C146 22 160 46 160 78 C154 54 142 34 124 22 Z"/>
+  <path d="M113 57 C126 60 138 70 142 82 C133 74 122 68 109 61 Z"/>
+  <path d="M94 59 C88 63 85 70 84 79 C90 73 95 67 99 60 Z"/>
+</g>
+<g id="human_topknot_legend_long_sleeve">
+  <path d="M155 149 Q161 159 160 171 Q143 177 126 170 Q133 157 133 143" fill="#a3b3d1" stroke="#7483a6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M130.500 165.400 Q143 171.500 157.500 166" fill="none" stroke="#d8b36c" stroke-width="2.800" stroke-linecap="round"/>
+  <g fill="#f9f0df">
+    <circle cx="147" cy="153.600" r="2.700"/>
+    <circle cx="150.200" cy="156" r="2.700"/>
+    <circle cx="149" cy="159.800" r="2.700"/>
+    <circle cx="145" cy="159.800" r="2.700"/>
+    <circle cx="143.800" cy="156" r="2.700"/>
+    <circle cx="136.500" cy="159" r="1.600"/>
+    <circle cx="138.400" cy="160.400" r="1.600"/>
+    <circle cx="137.700" cy="162.600" r="1.600"/>
+    <circle cx="135.300" cy="162.600" r="1.600"/>
+    <circle cx="134.600" cy="160.400" r="1.600"/>
+  </g>
+  <circle cx="147" cy="157" r="1.900" fill="#e3a696"/>
+  <circle cx="136.500" cy="161" r="1.100" fill="#e3a696"/>
+</g>
+<g id="human_topknot_legend_crane_hand" stroke="#b67a6d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M164 129 L162 110 L173 129 Z" fill="#f0d3c4"/>
+  <path d="M172 130 L185 120 L174 135 Z" fill="#f0d3c4"/>
+  <path d="M164 135 L157 123 L151 125 L156.500 117 L168 130 Z" fill="#f9f0df"/>
+  <path d="M162 129 L177 129 L169 137 Z" fill="#f0d3c4"/>
+  <path d="M163 130 L172 106 L177 130 Z" fill="#f9f0df"/>
+  <path d="M172 109 L170 128" fill="none" stroke-width="1.600" opacity="0.45"/>
+</g>
+<g id="human_topknot_legend_crane_knot" stroke="#b67a6d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M83.500 28.600 L82.100 15.300 L89.800 28.600 Z" fill="#f0d3c4"/>
+  <path d="M89.100 29.300 L98.200 22.300 L90.500 32.800 Z" fill="#f0d3c4"/>
+  <path d="M83.500 32.800 L78.600 24.400 L74.400 25.800 L78.300 20.200 L86.300 29.300 Z" fill="#f9f0df"/>
+  <path d="M82.100 28.600 L92.600 28.600 L87 34.200 Z" fill="#f0d3c4"/>
+  <path d="M82.800 29.300 L89.100 12.500 L92.600 29.300 Z" fill="#f9f0df"/>
+</g>
+<g id="human_topknot_legend_crane_hair" stroke="#b67a6d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M171.500 74.100 L170.100 60.800 L177.800 74.100 Z" fill="#f0d3c4"/>
+  <path d="M177.100 74.800 L186.200 67.800 L178.500 78.300 Z" fill="#f0d3c4"/>
+  <path d="M171.500 78.300 L166.600 69.900 L162.400 71.300 L166.300 65.700 L174.300 74.800 Z" fill="#f9f0df"/>
+  <path d="M170.100 74.100 L180.600 74.100 L175 79.700 Z" fill="#f0d3c4"/>
+  <path d="M170.800 74.800 L177.100 58 L180.600 74.800 Z" fill="#f9f0df"/>
+</g>
+</svg>

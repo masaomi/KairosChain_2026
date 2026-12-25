@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_raincoat legend back</title>
+<defs>
+  <linearGradient id="human_raincoat_legend_back_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0d078"/>
+    <stop offset="1" stop-color="#d9aa58"/>
+  </linearGradient>
+</defs>
+<g id="human_raincoat_legend_back_puddle">
+  <path d="M12 174 C12 164 34 160 60 159.5 C90 157 130 157.5 152 160.5 C174 162 188 167 188 175 C188 184 164 186 140 186.5 C112 189 74 189 50 187.5 C28 187 12 183 12 174 Z" fill="#b4cfd0" opacity="0.7"/>
+  <ellipse cx="100" cy="176" rx="38" ry="5.5" fill="#f0d078" opacity="0.35"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.7">
+    <path d="M74 181 Q100 185.5 126 181"/>
+    <path d="M20 173 Q22 168.5 31 166.5"/>
+  </g>
+</g>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_raincoat_legend_back_umbrella" transform="translate(102 95) rotate(-10)">
+    <path d="M0 -78 V-84.5" fill="none" stroke="#6a8d95" stroke-width="5"/>
+    <path d="M-87 0 C-87 -52 -54 -80 0 -80 C54 -80 87 -52 87 0 Q70 -10 54 2 Q36 -8 19 4 Q0 -7 -19 4 Q-36 -8 -54 2 Q-70 -10 -87 0 Z" fill="#b4cfd0"/>
+    <path d="M0 -80 C-32 -78 -54 -44 -54 2 Q-36 -8 -19 4 C-19 -40 -12 -70 0 -80 Z" fill="#9dbcbf"/>
+    <path d="M0 -80 C32 -78 54 -44 54 2 Q36 -8 19 4 C19 -40 12 -70 0 -80 Z" fill="#9dbcbf"/>
+    <path d="M0 -80 C-32 -78 -54 -44 -54 2 M0 -80 C-12 -70 -19 -40 -19 4 M0 -80 C12 -70 19 -40 19 4 M0 -80 C32 -78 54 -44 54 2" fill="none" stroke="#6a8d95" stroke-width="2.2" opacity="0.6"/>
+    <path d="M-87 0 C-87 -52 -54 -80 0 -80 C54 -80 87 -52 87 0 Q70 -10 54 2 Q36 -8 19 4 Q0 -7 -19 4 Q-36 -8 -54 2 Q-70 -10 -87 0 Z" fill="none" stroke="#6a8d95"/>
+    <path d="M-80.5 -19 C-79 -31 -75 -41 -69 -49" fill="none" stroke="#ffffff" stroke-width="3.6" opacity="0.65"/>
+    <g id="human_raincoat_legend_back_patch" transform="translate(-50 -57.5) rotate(-22)">
+      <rect x="-5" y="-5" width="10" height="10" rx="2.4" fill="#f0d078" stroke="#a27e49" stroke-width="1.8"/>
+      <path d="M-2 0 H2 M0 -2 V2" fill="none" stroke="#a27e49" stroke-width="1.4" opacity="0.7"/>
+    </g>
+  </g>
+  <g id="human_raincoat_legend_back_long_coat">
+    <path d="M62 135 C57 146 51 152 46 157 Q45 161 50 161.5 C82 164 118 164 150 161.5 Q155 161 154 157 C149 152 143 146 138 135 Z" fill="url(#human_raincoat_legend_back_coat)" stroke="#a27e49"/>
+    <path d="M58 152 Q57 156 54.5 158.5 M142 152 Q143 156 145.5 158.5" fill="none" stroke="#a27e49" stroke-width="2" opacity="0.5"/>
+  </g>
+</g>
+</svg>

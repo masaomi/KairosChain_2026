@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster patchwork body</title>
+<defs>
+  <linearGradient id="monster_patchwork_body_cloth" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c5ded1"/>
+    <stop offset="1" stop-color="#95bcae"/>
+  </linearGradient>
+</defs>
+<g stroke="#648a7e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#e4b6aa" stroke="#ad7a6e"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#88aea1"/>
+  <path d="M60 77 C52 66 47 52 51 40 Q53.2 35.3 57 39 C61 50 69 57 81 62 Z" fill="#e5c88f" stroke="#a98b5a"/>
+  <path d="M53.6 62.6 Q63.5 64 69.4 57.8 M51.2 51.4 Q57.3 52 60.3 48.4" fill="none" stroke="#f7ebd3" stroke-width="3.6" stroke-linecap="butt"/>
+  <g stroke="none">
+    <path d="M97 60 C110 55 130 61 140 78 C148 92 154.5 118 151.6 139 C156 150 143 160 111 159.5 C94 159.8 80 159.5 68 155.5 C44 147 46 118 51.5 98 C50 78 70 53 97 60 Z" fill="url(#monster_patchwork_body_cloth)"/>
+    <path d="M51.5 98 C50 78 70 53 97 60 C92 68 92 76 88 85 C82 97 66 101 51.5 98 Z" fill="#e4b6aa"/>
+    <path d="M151.6 139 C156 150 143 160 111 159.5 C117 141 140 139 151.6 139 Z" fill="#e5c88f"/>
+  </g>
+  <path d="M84 68 h0.01 M77 77 h0.01 M70.5 85.5 h0.01 M80 86.5 h0.01 M64.5 92.5 h0.01" fill="none" stroke="#f7ebd3" stroke-width="3" opacity="0.8"/>
+  <path d="M58.5 88 Q61 79 68 74.5" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
+  <path d="M51.5 98 C66 101 82 97 88 85 C92 76 92 68 97 60 M151.6 139 C140 139 117 141 111 159.5" fill="none" stroke-width="1.8" opacity="0.7"/>
+  <path d="M97 60 C110 55 130 61 140 78 C148 92 154.5 118 151.6 139 C156 150 143 160 111 159.5 C94 159.8 80 159.5 68 155.5 C44 147 46 118 51.5 98 C50 78 70 53 97 60 Z" fill="none"/>
+  <path d="M59.8 95.8 L60.9 102.2 M70.1 94.6 L71.7 100.8 M78.4 91 L82 96.4 M83.8 85.9 L89 89.5 M87.7 76.3 L93.9 78.1 M90.4 66.8 L96.4 68.8 M66 71.4 L61.2 66.4 M69.8 68.2 L65.8 62.6 M74 65.6 L70.8 59.4 M146.3 136.6 L146.7 141.8 M137.4 137.8 L138.4 142.8 M128.3 139.7 L130.1 144.9 M120.5 143.4 L123.3 148" fill="none" stroke-width="2.2"/>
+  <path d="M113 98.5 Q125.5 94.5 137.5 97 Q142.5 98 143 103 Q145 115.5 143.3 127.5 Q142.3 132.6 137 133 Q128.5 134.6 119.5 133 Q112.8 131.3 111 124.5 Q107.8 114 108.5 104 Q109 99.7 113 98.5 Z" fill="#f7ebd3" stroke="#b9a17c" stroke-width="2"/>
+  <path d="M115 102 L118.8 100.9 M122.6 100.2 L126.8 99.9 M130.8 100 L134.8 100.5 M138.4 102.2 L139.6 105.8 M140.2 110 L140.6 114.2 M140.6 118.2 L140.3 122.4 M112.3 105.5 L112 109.6" fill="none" stroke="#ad7a6e" stroke-width="1.8"/>
+  <g id="monster_patchwork_body_ear">
+    <path d="M121 65 C123 52 138 45 150 51 C159 55.5 164 64 165 74 C168 82 164 91.5 157 91.5 C151 91.5 149 88 149 84 C146 80 142 80 138 81 C133 73.5 128 69 121 65 Z" fill="url(#monster_patchwork_body_cloth)"/>
+    <path d="M165 74 C168 82 164 91.5 157 91.5 C151 91.5 149 88 149 84 C152 77 158 74 165 74 Z" fill="#e5c88f" stroke="#a98b5a"/>
+    <path d="M132 61 C138 55 148 56 153.5 64" fill="none" stroke-width="2" opacity="0.5"/>
+    <path d="M136.6 73.3 L131.8 78.5 M132.5 69 L128 74.4 M128 65.2 L123.8 71 M151.3 76.1 L154.9 80.1 M158.7 72.1 L160.1 77.3" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="monster_patchwork_body_buttons" fill="none">
+    <circle cx="106" cy="78" r="5.6" fill="#e5c88f" stroke="#a98b5a" stroke-width="2.4"/>
+    <path d="M104.2 76.2 h0.01 M107.8 76.2 h0.01 M104.2 79.8 h0.01 M107.8 79.8 h0.01" stroke="#a98b5a" stroke-width="2"/>
+    <circle cx="122.5" cy="86.5" r="4" fill="#e4b6aa" stroke="#ad7a6e" stroke-width="2"/>
+    <path d="M121.2 85.2 h0.01 M123.8 85.2 h0.01 M121.2 87.8 h0.01 M123.8 87.8 h0.01" stroke="#ad7a6e" stroke-width="1.5"/>
+  </g>
+  <path d="M56 116 C49.5 111.5 40.5 115 36.5 123 C33 130 35 137.5 42 138 C49 138.5 55.5 134 58 127 C59 122.5 58.5 118.5 56 116 Z" fill="#88aea1"/>
+  <path d="M53.8 112.1 L52.2 117.1 M60 118 L55.2 120 M60.2 124.2 L55.2 123.9" fill="none" stroke-width="2.2"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

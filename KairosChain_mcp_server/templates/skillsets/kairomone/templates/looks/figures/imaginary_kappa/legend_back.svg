@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_kappa legend back</title>
+<defs>
+  <linearGradient id="imaginary_kappa_legend_back_shell" x1="25%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#ead7ae"/>
+    <stop offset="0.45" stop-color="#c9a67a"/>
+    <stop offset="1" stop-color="#b8936a"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_kappa_legend_back_dome" stroke="#957658" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M139.8 162.9 Q160.7 160.5 168.2 141.8 Q185.8 131 184 111.1 Q194.8 94 184 76.9 Q185.8 57 168.2 46.2 Q160.7 27.5 139.8 25.1 Q124.5 11.4 104.6 18 Q84.5 12.1 69.7 26.3 Q48.9 29.3 42.1 48.3 Q24.9 59.7 27.5 79.5 Q17.2 94 29 109.5 Q40 115 54 118 L100 150 Z" fill="url(#imaginary_kappa_legend_back_shell)"/>
+  <ellipse cx="106" cy="94" rx="63" ry="60" fill="#b8936a" stroke-width="2.4"/>
+  <path d="M155 131.8 L168.2 141.8 M167.4 107.5 L184 111.1 M167.4 80.5 L184 76.9 M155 56.2 L168.2 46.2 M132.6 39.6 L139.8 25.1 M104.9 34 L104.6 18 M77.4 40.5 L69.7 26.3 M55.7 57.9 L42.1 48.3 M44.2 82.6 L27.5 79.5" fill="none" stroke-width="2.4"/>
+</g>
+<g id="imaginary_kappa_legend_back_rings" fill="none" stroke="#957658" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5">
+  <path d="M163.8 138.5 Q180.2 128.4 178.5 109.9 Q188.6 94 178.5 78.1 Q180.2 59.6 163.8 49.5 Q156.9 32.2 137.4 29.9 Q123.2 17.2 104.7 23.3 Q86 17.8 72.2 31 Q52.9 33.8 46.6 51.5 Q30.6 62.1 33 80.5 Q23.4 94 34.4 108.4"/>
+  <path d="M159.5 135.1 Q174.6 125.8 173.1 108.7 Q182.4 94 173.1 79.3 Q174.6 62.2 159.5 52.9 Q153 36.8 135.1 34.7 Q121.9 23 104.8 28.6 Q87.5 23.6 74.8 35.8 Q56.9 38.4 51 54.7 Q36.3 64.5 38.5 81.5 Q29.6 94 39.8 107.3"/>
+</g>
+<g id="imaginary_kappa_legend_back_silver" fill="none" stroke="#e3ebe6" stroke-width="3" stroke-linecap="round">
+  <path d="M94.3 19.4 Q86.3 19 79 23.2 M61.8 31.8 Q53.7 34.6 48.9 41.8 M37.5 56 Q31.5 62.5 30.6 71 M184.9 102 Q187.4 94 184.9 86"/>
+</g>
+<g id="imaginary_kappa_legend_back_moss" stroke="#628a7c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M104.6 18 Q125 9.8 140.3 23.8 Q161.8 26.3 169.4 45.3 Q187.5 56.2 184.3 76.9 Q177.4 70.5 176.5 61.3 Q167.7 56.6 165.1 48.6 Q157.3 44.4 154.3 35.3 Q144.2 34.7 138.1 28.5 Q129.2 28.1 122.3 21.1 Q113.3 22.1 104.6 18 Z" fill="#a8bb78"/>
+  <path d="M118.5 18 Q124 17.3 129 19.8 M151 28.9 Q157.2 31.6 161.2 36.8 M175.5 53.6 Q178.8 57 180 61.5" fill="none" stroke="#cbe5d4" stroke-width="1.6" opacity="0.85"/>
+</g>
+<g id="imaginary_kappa_legend_back_pool" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="104" cy="168" rx="84" ry="13" fill="#a9d5dc" stroke="#628a7c" stroke-width="2.4"/>
+  <ellipse cx="100" cy="167" rx="46" ry="6.5" fill="#8bb9a4" opacity="0.5"/>
+  <path d="M70 175.8 Q78 177.3 88 177 M112 176 Q124 177.3 136 175 M146 165 Q152 166 158 164.8 M163 171.5 Q172 174 181 171.5" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.75"/>
+  <path d="M58.6 169.3 A13 4.6 0 1 1 56 167.5 L47.5 170.3 Z" fill="#a8bb78" stroke="#628a7c" stroke-width="2.2"/>
+  <path d="M43.5 170.6 Q40 169.8 37 170.5" fill="none" stroke="#cbe5d4" stroke-width="1.8"/>
+</g>
+<g id="imaginary_kappa_legend_back_reeds" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M178 168.5 C180 160 185 154 191.5 150.5 C190.5 158 187 165 182.5 169 Z" fill="#a8bb78" stroke="#628a7c" stroke-width="2.2"/>
+  <path d="M175 168 Q183 154 187 137 M168 167 Q173 158 176.2 149" stroke="#628a7c" stroke-width="2.8"/>
+  <path d="M187.2 135 L188.6 126.5 M176 150 L177 145" stroke="#957658" stroke-width="8.6"/>
+  <path d="M187.2 135 L188.6 126.5 M176 150 L177 145" stroke="#c9a67a" stroke-width="4"/>
+  <path d="M187 131.5 L187.8 126.8 M175.7 148 L176.2 145.3" stroke="#ead7ae" stroke-width="1.5"/>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_wavy_sailor young</title>
+<defs>
+  <linearGradient id="human_wavy_sailor_young_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#9c7a62"/>
+    <stop offset="1" stop-color="#b8957a"/>
+  </linearGradient>
+</defs>
+<g stroke="#74584a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="human_wavy_sailor_young_flick" d="M50 72 C44 80 47 88 41 94 C38 97 34 96 32 92 C31 101 40 105 48 101 C54 96 55 84 50 72 Z" fill="url(#human_wavy_sailor_young_hair)"/>
+  <path id="human_wavy_sailor_young_flick_right" d="M150 74 C157 83 153 92 159 99 C162 102 166 101 168 97 C170 107 161 112 152 108 C145 103 144 88 150 74 Z" fill="url(#human_wavy_sailor_young_hair)"/>
+</g>
+</svg>

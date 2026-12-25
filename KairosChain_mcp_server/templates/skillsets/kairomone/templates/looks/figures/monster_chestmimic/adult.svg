@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_chestmimic adult</title>
+<g id="monster_chestmimic_adult_mane" stroke="#668c85" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 90 C62 97 59 103 53 106 Q53 102 50 101 Q46 104 41 103 Q43 99 41 96 Q37 95 35 91 Q40 91 43.5 88.5 L49 91.5 Z" fill="#b5d0c8" stroke="none"/>
+  <path d="M60 90 C62 97 59 103 53 106 Q53 102 50 101 Q46 104 41 103 Q43 99 41 96 Q37 95 35 91 Q40 91 43.5 88.5" fill="none"/>
+  <path d="M144 79 C141 88 143 97 149 103 Q150 98 153 96 Q155 95.5 157 93 Q156 88 158 85 Q161 82 162 78 Q157 78 153.5 75" fill="#b5d0c8"/>
+  <path d="M53 94 Q54 97 52 99 M149 84 Q148 88 149.5 91" fill="none" stroke-width="2.2" opacity="0.55"/>
+</g>
+<g id="monster_chestmimic_adult_gem" transform="rotate(-8 46 90)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94 36 L99 30 H109 L114 36 L104 48 Z" fill="#cbb4d8" stroke="#8e779f" stroke-width="2.8"/>
+  <path d="M96.5 35.5 L99.8 31.5 H104 L101 35.5 Z" fill="#e8dcef"/>
+  <path d="M95 36.5 H113 M100.5 36.5 L104 45 L107.5 36.5" fill="none" stroke="#8e779f" stroke-width="1.8" opacity="0.6"/>
+  <path d="M94 50 Q94 43 98 42 Q104 48 110 42 Q114 43 114 50 Q104 52 94 50 Z" fill="#e6c98c" stroke="#a98850" stroke-width="2.6"/>
+</g>
+</svg>

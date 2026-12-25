@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_firefly wiggle</title>
+<defs>
+  <radialGradient id="insect_firefly_wiggle_glow">
+    <stop offset="0" stop-color="#f6ea92" stop-opacity="0.95"/>
+    <stop offset="0.5" stop-color="#f6ea92" stop-opacity="0.62"/>
+    <stop offset="1" stop-color="#f6ea92" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="insect_firefly_wiggle_lamp" cx="44%" cy="40%" r="62%">
+    <stop offset="0" stop-color="#fffbdc"/>
+    <stop offset="0.55" stop-color="#f6ea92"/>
+    <stop offset="1" stop-color="#e2cc68"/>
+  </radialGradient>
+</defs>
+<circle cx="169" cy="133" r="28" fill="url(#insect_firefly_wiggle_glow)"/>
+<g transform="translate(138 142) rotate(-16)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 -14.5 L22 -14.5 C34 -14.5 45 -9 45 0 C45 9 34 14.5 22 14.5 L20 14.5 Z" fill="url(#insect_firefly_wiggle_lamp)" stroke="#b09a58" stroke-width="2.8"/>
+  <path d="M33.5 -11.8 Q38.5 0 33.5 11.8" fill="none" stroke="#b09a58" stroke-width="2.2" opacity="0.5"/>
+  <path d="M29.5 -9.2 Q35 -8.8 38.8 -5" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.9"/>
+  <g fill="#858cb4" stroke="#696f96" stroke-width="2.8">
+    <path d="M4 -16 C10 -17 17 -16.8 22 -15.5 C26.5 -6 26.5 6 22 15.5 C17 16.8 10 17 4 16 Z"/>
+    <path d="M-20 -8 C-12 -13 -1 -17 11 -17 C15.6 -6 15.6 6 11 17 C-1 17 -12 13.5 -20 8 Z"/>
+  </g>
+  <path d="M20.6 -7 Q22.2 0 20.6 7" fill="none" stroke="#f6ea92" stroke-width="2.6" opacity="0.6"/>
+</g>
+</svg>

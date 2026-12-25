@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_stagbeetle adult</title>
+<defs>
+  <linearGradient id="insect_stagbeetle_adult_pincer" x1="20%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#e0b184"/>
+    <stop offset="1" stop-color="#b97c5c"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f5249" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_stagbeetle_adult_pincer_left" transform="translate(-2 0)">
+    <path d="M71 74 C56 62 50 36 67 17 Q72 13.5 72 18 Q70 21 70 24.5 Q76 23.5 80 21 Q84.5 19 84 23.5 Q82 30 75.5 33.5 Q82 33 87 30 Q92 28.5 91 34.5 Q88.5 43.5 78.5 47.5 Q77 57 88 66 Q90.5 72 85.5 76.5 Q77 80.5 71 74 Z" fill="url(#insect_stagbeetle_adult_pincer)"/>
+    <path d="M65 57 Q59.5 44 64 31" fill="none" stroke="#f3e2c8" stroke-width="2.8" opacity="0.7"/>
+  </g>
+  <g id="insect_stagbeetle_adult_pincer_right" transform="translate(202 0) scale(-1 1)">
+    <path d="M71 74 C56 62 50 36 67 17 Q72 13.5 72 18 Q70 21 70 24.5 Q76 23.5 80 21 Q84.5 19 84 23.5 Q82 30 75.5 33.5 Q82 33 87 30 Q92 28.5 91 34.5 Q88.5 43.5 78.5 47.5 Q77 57 88 66 Q90.5 72 85.5 76.5 Q77 80.5 71 74 Z" fill="url(#insect_stagbeetle_adult_pincer)"/>
+    <path d="M65 57 Q59.5 44 64 31" fill="none" stroke="#f3e2c8" stroke-width="2.8" opacity="0.5"/>
+  </g>
+</g>
+<g id="insect_stagbeetle_adult_brow_marks" fill="#ebc88d">
+  <path d="M80 82 Q88 84 90 88.5 Q90.5 92 87.5 92.5 Q82 92 80 82 Z"/>
+  <path d="M120 82 Q112 84 110 88.5 Q109.5 92 112.5 92.5 Q118 92 120 82 Z"/>
+  <circle cx="73" cy="89" r="2.2"/>
+  <circle cx="127" cy="89" r="2.2"/>
+</g>
+</svg>

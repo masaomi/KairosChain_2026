@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>umbrella</title>
+<g transform="rotate(35 100 100)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 90 V115 Q100 123 93 123 Q86 123 86 116" fill="none" stroke="#85593f" stroke-width="9"/>
+  <path d="M100 90 V115 Q100 123 93 123 Q86 123 86 116" fill="none" stroke="#cf9d70" stroke-width="4"/>
+  <path d="M100 62.2 V68" fill="none" stroke="#527582" stroke-width="4.5"/>
+  <path d="M100 66 C106 69 111 75 111 83 Q111 88 114 93 Q110 91.5 107 95 Q103.5 92 100 95.5 Q96.5 92 93 95 Q90 91.5 86 93 Q89 88 89 83 C89 75 94 69 100 66 Z" fill="#93b5c0"/>
+  <path d="M100 66 C106 69 111 75 111 83 Q111 88 114 93 Q110 91.5 107 95 Q105 82 100 66 Z" fill="#7a9fac"/>
+  <path d="M93.4 74.5 Q92 77 91.9 79.5" fill="none" stroke="#c9dde0"/>
+  <g fill="none" stroke="#527582">
+    <path d="M100 67 Q105 82 107 95 M100 67 Q95 82 93 95" stroke-width="2.2"/>
+    <path d="M100 66 C106 69 111 75 111 83 Q111 88 114 93 Q110 91.5 107 95 Q103.5 92 100 95.5 Q96.5 92 93 95 Q90 91.5 86 93 Q89 88 89 83 C89 75 94 69 100 66 Z"/>
+  </g>
+  <path d="M89 81.5 Q100 86 111 81.5 L111.6 87 Q100 91.5 88.4 87 Z" fill="#e2b96f" stroke="#85593f"/>
+</g>
+</svg>

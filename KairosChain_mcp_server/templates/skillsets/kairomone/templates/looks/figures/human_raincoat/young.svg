@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_raincoat young</title>
+<defs>
+  <linearGradient id="human_raincoat_young_hair" gradientUnits="userSpaceOnUse" x1="78" y1="40" x2="126" y2="106">
+    <stop offset="0" stop-color="#f5e3b1"/>
+    <stop offset="1" stop-color="#dcbd80"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_raincoat_young_cowlick">
+    <path d="M90 56 C87 42 95 26 112 24 C121 23 128 28 128 36 C123 32 116 33 114.5 40 C113.8 45 116 50 119 54 Z" fill="url(#human_raincoat_young_hair)"/>
+    <path d="M90 56 C87 42 95 26 112 24 C121 23 128 28 128 36 C123 32 116 33 114.5 40 C113.8 45 116 50 119 54" fill="none" stroke="#a18658"/>
+    <path d="M100 52 C98 42 103 32 113 30.5" fill="none" stroke="#a18658" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <g id="human_raincoat_young_pocket">
+    <path d="M119 138.5 H138 V147 Q138 150.5 134.5 150.5 H122.5 Q119 150.5 119 147 Z" fill="#f0d078" stroke="#a27e49" stroke-width="2.4"/>
+    <path d="M119.5 141.8 H137.5" fill="none" stroke="#a27e49" stroke-width="1.6" opacity="0.6"/>
+  </g>
+</g>
+</svg>

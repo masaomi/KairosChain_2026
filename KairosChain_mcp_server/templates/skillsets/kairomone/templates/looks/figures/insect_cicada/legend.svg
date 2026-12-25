@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_cicada legend</title>
+<g id="insect_cicada_legend_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 60 C38 56 25 62 21 76 C18 87 20 95 14 100 C23 101 29 95 30 86 C31 76 34 67 46 65 Z" fill="#f4e8c8" stroke="#b08f5a" stroke-width="2.800"/>
+  <path d="M34 65 C28 69 25.500 76 25 86" fill="none" stroke="#dfbd82" stroke-width="2.200"/>
+  <path d="M71 60 C64 52 54 48 44 50 C48 52.500 50 55 50.500 57 C45 55.500 39 57 35 61 C41 61.500 45 63.500 48 67 C52 72 60 73 66 69 C70 67 72 63 71 60 Z" fill="#f4e8c8" stroke="#b08f5a" stroke-width="2.800"/>
+  <path d="M64 62 Q59 58 54 57.500" fill="none" stroke="#dfbd82" stroke-width="2.200"/>
+</g>
+<g id="insect_cicada_legend_right" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 60 C38 56 25 62 21 76 C18 87 20 95 14 100 C23 101 29 95 30 86 C31 76 34 67 46 65 Z" fill="#f4e8c8" stroke="#b08f5a" stroke-width="2.800"/>
+  <path d="M34 65 C28 69 25.500 76 25 86" fill="none" stroke="#dfbd82" stroke-width="2.200"/>
+  <path d="M71 60 C64 52 54 48 44 50 C48 52.500 50 55 50.500 57 C45 55.500 39 57 35 61 C41 61.500 45 63.500 48 67 C52 72 60 73 66 69 C70 67 72 63 71 60 Z" fill="#f4e8c8" stroke="#b08f5a" stroke-width="2.800"/>
+  <path d="M64 62 Q59 58 54 57.500" fill="none" stroke="#dfbd82" stroke-width="2.200"/>
+</g>
+<g id="insect_cicada_legend_jewel">
+  <ellipse cx="100" cy="95" rx="3.200" ry="4.200" fill="#e6b192" stroke="#a86f5b" stroke-width="2"/>
+  <circle cx="99" cy="93.500" r="1.100" fill="#f7d9bf"/>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet young</title>
+<g stroke="#4f857c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_bigfeet_young_crest">
+    <path d="M84 57 Q76 46 80 36 Q86 38 90 42 Q90 31 100 25 Q104 33 105 40 Q110 35 117 36 Q117 47 112 55" fill="#b4e0d3"/>
+    <path d="M97 49 Q95 42 98 35 M108 49 Q111 46 112 42 M88 50 Q85 47 85 44" fill="none" stroke="#68a399" stroke-width="2.6"/>
+  </g>
+  <g id="monster_bigfeet_young_ear_tufts" fill="#b4e0d3">
+    <path d="M37 59.5 Q29 58 23 63 Q26 66 27 69 Q23 74 25 81 Q32 81 38 77"/>
+    <path d="M163 59.5 Q171 58 177 63 Q174 66 173 69 Q177 74 175 81 Q168 81 162 77"/>
+  </g>
+</g>
+</svg>

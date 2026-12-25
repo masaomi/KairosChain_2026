@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_sprout_eyes body</title>
+<defs>
+  <linearGradient id="monster_sprout_eyes_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c8e3d7"/>
+    <stop offset="1" stop-color="#8cbaab"/>
+  </linearGradient>
+</defs>
+<g stroke="#679588" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M67.2 158.5 C66 150 94 150 92.8 158.5 C94 163.5 89 166.6 85 164.6 C82.5 166.9 77.5 166.9 75 164.6 C71 166.6 66 163.5 67.2 158.5 Z" fill="#80b1a1"/>
+  <path d="M107.2 158.5 C106 150 134 150 132.8 158.5 C134 163.5 129 166.6 125 164.6 C122.5 166.9 117.5 166.9 115 164.6 C111 166.6 106 163.5 107.2 158.5 Z" fill="#80b1a1"/>
+  <path d="M75 164.2 V161.8 M85 164.2 V161.8 M115 164.2 V161.8 M125 164.2 V161.8" fill="none" stroke-width="2.2"/>
+  <path d="M100 72 C118 72 132 79.5 140 92 C142.5 95.6 146 98 151.8 98.8 Q150 102.8 146.4 104.4 C148.4 107.4 151 109.6 154.8 110.4 Q152 114.8 147.2 116 C153.5 143 134 158 100 158 C66 158 46.5 143 52.8 116 Q48 114.8 45.2 110.4 C49 109.6 51.6 107.4 53.6 104.4 Q50 102.8 48.2 98.8 C54 98 57.5 95.6 60 92 C68 79.5 82 72 100 72 Z" fill="url(#monster_sprout_eyes_body_fur)"/>
+</g>
+<g fill="#8cbaab" opacity="0.6">
+  <ellipse cx="129" cy="95.5" rx="4.2" ry="3.5"/>
+  <ellipse cx="119.5" cy="90" rx="3" ry="2.5"/>
+  <ellipse cx="120.5" cy="99.5" rx="2.3" ry="1.9"/>
+</g>
+<path d="M66.5 98 Q70 88.5 79.5 83" fill="none" stroke="#e8f6ef" stroke-width="4" stroke-linecap="round"/>
+<path d="M133 140.5 Q133 145.5 127 147.5" fill="none" stroke="#74a294" stroke-width="2.6" stroke-linecap="round"/>
+<g stroke="#679588" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M147.8 123.3 C151.4 121.8 155 120.3 158.7 119.3 C160.6 115.6 167 116.6 165.3 122.2 C169.4 120.4 172 126 166.7 127.2 C170.4 129 168.2 135 162.5 133.1 C158.8 134.2 155 135.3 151.2 135.3 C142.6 136 141 126 147.8 123.3 Z" fill="#a8d0c1"/>
+  <path d="M165.3 122.2 Q163.4 122.8 162.4 124.2 M166.7 127.2 Q164.8 127.6 163.4 127" fill="none" stroke-width="2.2"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_topknot young</title>
+<g stroke="#635257" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_topknot_young_tuft">
+    <path d="M101 36 C102 24 114 16 128 18 C124 22 123 25 124 28 C129 27 133 29 136 33 C128 33 122 42 112 43" fill="#857073"/>
+    <path d="M109 34 Q113 28 119 26" fill="none" stroke-width="2.2" opacity="0.45"/>
+  </g>
+  <g id="human_topknot_young_sidelocks">
+    <path d="M50.500 90 C48 98 49 106 54 111 Q56 104 60 98 Q61 94 60 90" fill="#857073"/>
+    <path d="M140 88 C140 100 142 111 148 119 C153 110 152 98 149.500 88" fill="#857073"/>
+    <path d="M146 98 Q146 104 147.500 109" fill="none" stroke-width="2.2" opacity="0.45"/>
+  </g>
+</g>
+</svg>

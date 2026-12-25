@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_dandelion young</title>
+<g id="plant_dandelion_young_crest" stroke="#a39b7f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M89 67 Q87 56 80 47 M112 67 Q114 55 121 45" fill="none"/>
+  <g transform="translate(80 47) rotate(-20)">
+    <path d="M0 0 Q-7 -4 -11 -10.5 Q-9 -14 -5.5 -12.5 Q-4 -16.5 0 -15.5 Q4 -16.5 5.5 -12.5 Q9 -14 11 -10.5 Q7 -4 0 0 Z" fill="#fdf9ec"/>
+    <path d="M0 -3 V-10.5 M-2 -4 L-5.5 -8.5 M2 -4 L5.5 -8.5" fill="none" stroke="#c4bc9e" stroke-width="1.6"/>
+  </g>
+  <g transform="translate(121 45) rotate(18)">
+    <path d="M0 0 Q-7 -4 -11 -10.5 Q-9 -14 -5.5 -12.5 Q-4 -16.5 0 -15.5 Q4 -16.5 5.5 -12.5 Q9 -14 11 -10.5 Q7 -4 0 0 Z" fill="#fdf9ec"/>
+    <path d="M0 -3 V-10.5 M-2 -4 L-5.5 -8.5 M2 -4 L5.5 -8.5" fill="none" stroke="#c4bc9e" stroke-width="1.6"/>
+  </g>
+</g>
+<g fill="#b3906a">
+  <ellipse cx="89.2" cy="67.5" rx="2.4" ry="4" transform="rotate(-10 89.2 67.5)"/>
+  <ellipse cx="111.800" cy="67.5" rx="2.4" ry="4" transform="rotate(10 111.8 67.5)"/>
+</g>
+<g id="plant_dandelion_young_bud" transform="rotate(35 142 72)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M136.5 74 Q135.5 66 138.5 63 Q140.5 64 142 61.5 Q143.5 64 145.5 63 Q148.5 66 147.5 74 Z" fill="#f0cf7c" stroke="#b18a4b"/>
+  <path d="M136 72 Q135 82 142 82 Q149 82 148 72 Q142 75 136 72 Z" fill="#aebd8d" stroke="#71835f"/>
+</g>
+</svg>

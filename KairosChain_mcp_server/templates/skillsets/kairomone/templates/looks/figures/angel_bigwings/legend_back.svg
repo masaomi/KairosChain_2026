@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bigwings legend back</title>
+<defs>
+  <linearGradient id="angel_bigwings_legend_back_gold" x1="55%" y1="0%" x2="45%" y2="75%">
+    <stop offset="0" stop-color="#fbefcf"/>
+    <stop offset="1" stop-color="#f2d990"/>
+  </linearGradient>
+  <linearGradient id="angel_bigwings_legend_back_cloudfill" x1="45%" y1="20%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#f4dfe4"/>
+    <stop offset="0.5" stop-color="#f4dfe4"/>
+    <stop offset="1" stop-color="#e2bfcb"/>
+  </linearGradient>
+</defs>
+<g id="angel_bigwings_legend_back_wing_right" stroke="#b9985c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112 122 C116 100 124 72 131 54 C134 42 132 21 137 12.5 C140 8.5 145 9.5 147.500 14 C150 18 151 22 151 27 C152 18 156 11 161.500 10 C167 9.2 170 15 169 24 C173 17 180 14 185 17 C190.5 21 189 34 183 43 C188 43 190.5 49 189.5 55 C188.5 62 183 67 176 68 C166 96 146 120 112 122 Z" fill="url(#angel_bigwings_legend_back_gold)"/>
+  <path d="M151 27 Q149.500 37 144.500 47 M169 24 Q167 31 162 38 M183 43 Q177 50 170 55" fill="none"/>
+  <path d="M140 18 Q137.300 27 138 37" fill="none" stroke="#ffffff" stroke-width="3.6"/>
+</g>
+<g id="angel_bigwings_legend_back_wing_left" transform="matrix(-1 0 0 1 200 0)" stroke="#b9985c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112 122 C116 100 124 72 131 54 C134 42 132 21 137 12.5 C140 8.5 145 9.5 147.500 14 C150 18 151 22 151 27 C152 18 156 11 161.500 10 C167 9.2 170 15 169 24 C173 17 180 14 185 17 C190.5 21 189 34 183 43 C188 43 190.5 49 189.5 55 C188.5 62 183 67 176 68 C166 96 146 120 112 122 Z" fill="url(#angel_bigwings_legend_back_gold)"/>
+  <path d="M151 27 Q149.500 37 144.500 47 M169 24 Q167 31 162 38 M183 43 Q177 50 170 55" fill="none"/>
+  <path d="M140 18 Q137.300 27 138 37" fill="none" stroke="#ffffff" stroke-width="3.6"/>
+</g>
+<g id="angel_bigwings_legend_back_cloud" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M64 151 C58 143 41 143 35 150 C24 148 13 157 14 170 C14 182 26 187 37 182 C44 189 60 189.5 69 184 C78 189.5 97 189.5 106 184 C115 189.5 131 189 138 183.5 C146 188.5 160 187.500 165 181.5 C176 185 187 180 186 169 C186 157 176 148 165 150 C159 143 142 143 136 151 Z" fill="url(#angel_bigwings_legend_back_cloudfill)" stroke="#b0899c" stroke-width="2.8"/>
+  <path d="M69 184 Q73 181.500 75 177.500 M106 184 Q110 181.500 111.500 178" fill="none" stroke="#b0899c" stroke-width="2.4" opacity="0.6"/>
+  <ellipse cx="100" cy="166" rx="36" ry="4.6" fill="#b0899c" opacity="0.3"/>
+</g>
+</svg>

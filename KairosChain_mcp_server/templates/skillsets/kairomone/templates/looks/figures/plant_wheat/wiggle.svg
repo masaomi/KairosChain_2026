@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_wheat wiggle</title>
+<defs>
+  <linearGradient id="plant_wheat_wiggle_grain" x1="0" y1="0.2" x2="1" y2="0.8">
+    <stop offset="0" stop-color="#f3d99b"/>
+    <stop offset="1" stop-color="#d8aa63"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 77 C99 65 101 56 110 48" stroke="#7b8a5c" stroke-width="8.4"/>
+  <path d="M100 77 C99 65 101 56 110 48" stroke="#c9c98f" stroke-width="3.2"/>
+  <path d="M115 36 L119 28.5 M127 32 L133 25.8 M142 36.5 L151 33.5 M154 46.4 L163.5 47.5 M161.4 60 L169.5 64 M164.7 74 L170.4 80.2 M159 82 L160.8 88.5 M149 78.5 L147 86" stroke="#c79a58" stroke-width="2.2"/>
+</g>
+<g fill="url(#plant_wheat_wiggle_grain)" stroke="#a67f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(154.5 67) rotate(74)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(153 63) rotate(105)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(153 63) rotate(43)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(147 53) rotate(92)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(147 53) rotate(26)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(138 45) rotate(71)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(138 45) rotate(5)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(127 42) rotate(46)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(127 42) rotate(-20)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(116 43.5) rotate(20)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(116 43.5) rotate(-46)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(107 50) rotate(6)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(107 50) rotate(-60)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+</g>
+<path d="M118.2 38.6 L120.9 35.8 M131 38.4 L134.7 37 M143.4 43.3 L147.2 43.6 M152.8 53.4 L156 54.9" fill="none" stroke="#fbecc4" stroke-width="2" stroke-linecap="round"/>
+</svg>

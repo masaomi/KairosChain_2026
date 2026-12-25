@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster patchwork legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_patchwork_legend_horn" stroke="#a98b5a">
+    <path d="M44.5 60 C37 47 36 24 43 10.8 Q45.8 8.8 48.5 12.5 C59 22 62 42 73 50 Q61 63 44.5 60 Z" fill="#f7ebd3" stroke-width="2.8"/>
+    <path d="M41.6 48 Q56 51 65.6 43.6 M39.8 36 Q51 38 59.2 32 M40.8 23 Q48 24.5 53.2 20.6" fill="none" stroke="#e5c88f" stroke-width="4.2" stroke-linecap="butt"/>
+    <path d="M43.6 31 Q43.4 24 45.4 17.5" fill="none" stroke="#ffffff" stroke-width="2.6" opacity="0.6"/>
+    <path d="M50.4 57.4 L51.2 63.6 M59 55.8 L60.8 61.8 M66.4 52 L69.8 57.4" fill="none" stroke="#648a7e" stroke-width="2.2"/>
+  </g>
+  <g id="monster_patchwork_legend_ear_patch" stroke="#8d7a9f">
+    <path d="M140.5 58 Q148 55 155 58.5 Q157 64 155.5 70 Q148 72 141.5 70.5 Q139 64 140.5 58 Z" fill="#cfc0dc" stroke-width="2"/>
+    <path d="M145.5 54.4 L145.9 58.8 M151 54.6 L150.7 59 M138 62 L142.3 62.4 M138.4 67 L142.6 66.6 M154 62.6 L158.4 62.1 M146.2 69 L146 73.2" fill="none" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

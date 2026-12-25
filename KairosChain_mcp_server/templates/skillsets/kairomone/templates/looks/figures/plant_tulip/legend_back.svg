@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_tulip legend back</title>
+<defs>
+  <linearGradient id="plant_tulip_legend_back_skin" x1="40%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#f6dfbd"/>
+    <stop offset="0.45" stop-color="#e4bd8c"/>
+    <stop offset="1" stop-color="#bb8760"/>
+  </linearGradient>
+  <linearGradient id="plant_tulip_legend_back_night" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#625f8f"/>
+    <stop offset="0.3" stop-color="#625f8f"/>
+    <stop offset="1" stop-color="#a097c2"/>
+  </linearGradient>
+</defs>
+<g id="plant_tulip_legend_back_middle" stroke="#93664a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 10 C114 24 152 16 152 60 C152 100 128 140 100 150 C72 140 48 100 48 60 C48 16 86 24 100 10 Z" fill="url(#plant_tulip_legend_back_skin)" stroke-width="2.8"/>
+  <path d="M100 16 C113 26 146 20 146 62 C146 100 124 134 100 142 C76 134 54 100 54 62 C54 20 87 26 100 16 Z" fill="url(#plant_tulip_legend_back_night)" stroke-width="1.6"/>
+</g>
+<g fill="#fff1c4">
+  <circle cx="93" cy="25.500" r="1.400"/><circle cx="119" cy="29" r="1.400"/><circle cx="67" cy="38" r="1.700"/>
+</g>
+<g id="plant_tulip_legend_back_left" stroke="#93664a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M15 19 C36 20 70 26 78 78 C84 110 90 140 96 158 C50 160 10 132 10 92 C10 66 24 40 15 19 Z" fill="url(#plant_tulip_legend_back_skin)" stroke-width="2.8"/>
+  <path d="M25 26.500 C43 24 66 30 72 78 C78 110 86 138 92 152 C52 153 16.500 128 16.500 92 C16.500 68 29 45 25 26.500 Z" fill="url(#plant_tulip_legend_back_night)" stroke-width="1.6"/>
+</g>
+<g id="plant_tulip_legend_back_right" stroke="#93664a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M185 22 C166 22 134 26 122 78 C116 110 110 140 104 158 C150 160 190 132 190 93 C190 68 176 43 185 22 Z" fill="url(#plant_tulip_legend_back_skin)" stroke-width="2.8"/>
+  <path d="M175 29.500 C158 26 137 31 128 78 C122 110 114 138 108 152 C148 153 183.500 128 183.500 93 C183.500 70 171 48 175 29.500 Z" fill="url(#plant_tulip_legend_back_night)" stroke-width="1.6"/>
+</g>
+<g id="plant_tulip_legend_back_veins" fill="none" stroke="#fff1c4" stroke-width="1.3" stroke-linecap="round" opacity="0.45">
+  <path d="M48 104 C44 90 36 80 31 68 C28 58 30 48 29 38"/>
+  <path d="M21.500 102 C19.500 86 21 72 25 54"/>
+  <path d="M68 90 C58 84 48 74 42 60 C39 52 37 46 34 38"/>
+  <path d="M154 104 C158 92 163 84 168 74 C171 62 171 50 171 40"/>
+  <path d="M179 104 C181 88 179 74 175.500 60"/>
+  <path d="M133 90 C143 84 153 74 159 60 C162 53 164 46 167 40"/>
+</g>
+<g id="plant_tulip_legend_back_stars" fill="#fff1c4">
+  <circle cx="31" cy="68" r="11" opacity="0.18"/>
+  <circle cx="168" cy="74" r="11" opacity="0.18"/>
+  <path transform="translate(31 68) scale(0.9)" d="M0 0 C3 -3 1.200 -5.500 0 -9 C-1.200 -5.500 -3 -3 0 0 C4.100 1.100 5.400 -1.700 7.800 -4.500 C4.200 -3.800 1.100 -4.100 0 0 C1.100 4.100 4.200 3.800 7.800 4.500 C5.400 1.700 4.100 -1.100 0 0 C-3 3 -1.200 5.500 0 9 C1.200 5.500 3 3 0 0 C-4.100 -1.100 -5.400 1.700 -7.800 4.500 C-4.200 3.800 -1.100 4.100 0 0 C-1.100 -4.100 -4.200 -3.800 -7.800 -4.500 C-5.400 -1.700 -4.100 1.100 0 0 Z"/>
+  <path transform="translate(168 74) scale(0.9)" d="M0 0 C3 -3 1.200 -5.500 0 -9 C-1.200 -5.500 -3 -3 0 0 C4.100 1.100 5.400 -1.700 7.800 -4.500 C4.200 -3.800 1.100 -4.100 0 0 C1.100 4.100 4.200 3.800 7.800 4.500 C5.400 1.700 4.100 -1.100 0 0 C-3 3 -1.200 5.500 0 9 C1.200 5.500 3 3 0 0 C-4.100 -1.100 -5.400 1.700 -7.800 4.500 C-4.200 3.800 -1.100 4.100 0 0 C-1.100 -4.100 -4.200 -3.800 -7.800 -4.500 C-5.400 -1.700 -4.100 1.100 0 0 Z"/>
+  <circle cx="29.300" cy="47" r="1.700"/><circle cx="20.900" cy="86" r="1.700"/><circle cx="53.500" cy="78" r="2"/>
+  <circle cx="170.700" cy="52" r="1.700"/><circle cx="179.600" cy="88" r="1.700"/><circle cx="147.500" cy="78" r="2"/>
+</g>
+</svg>

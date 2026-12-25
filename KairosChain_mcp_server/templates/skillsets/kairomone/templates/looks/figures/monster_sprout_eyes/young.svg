@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_sprout_eyes young</title>
+<defs>
+  <linearGradient id="monster_sprout_eyes_young_crest" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a8d0c1"/>
+    <stop offset="1" stop-color="#80b1a1"/>
+  </linearGradient>
+</defs>
+<g id="monster_sprout_eyes_young_forelock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M114 74.2 C113.5 67.5 107.5 64 102.5 66 C99 61 90 61 87 66 C81.5 65 77.5 70 78.2 75.5 C78.6 80 78.6 83.6 77 87.4 C81.6 87 85 85 86.8 82 C88 86.5 88 90.5 86 94.5 C91.5 92.8 95.3 89 96.6 84 C98.2 87.2 98.6 90 97.6 93 C102.8 90.8 106 87 106.8 82.6 C108.2 84.4 108.8 86 108.6 88 C112.4 84.8 114.6 79.8 114 74.2 Z" fill="url(#monster_sprout_eyes_young_crest)" stroke="#679588" stroke-width="2.8"/>
+  <path d="M86.8 82 Q86.7 78.8 88.2 76 M96.6 84 Q96.8 80 98 77 M106.8 82.6 Q107.4 79.6 107 77" fill="none" stroke="#679588" stroke-width="2.2"/>
+  <path d="M84 71 Q87.4 67.4 92 66.6" fill="none" stroke="#e8f6ef" stroke-width="2.8" opacity="0.8"/>
+</g>
+</svg>

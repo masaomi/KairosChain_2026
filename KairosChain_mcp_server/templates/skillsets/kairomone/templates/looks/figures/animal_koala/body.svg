@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_koala body</title>
+<defs>
+  <linearGradient id="animal_koala_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d8cecb"/>
+    <stop offset="1" stop-color="#b1a3a5"/>
+  </linearGradient>
+</defs>
+<g stroke="#7f7176" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M76 70 C74 52 62 43 50 43 C41 43 34 48 32 56 Q25 62 31 68 Q26 75 34 79 Q31 87 40 88 Q40 96 50 94 Q54 99 63 95 L80 90 Z" fill="url(#animal_koala_body_fur)"/>
+  <path d="M66 66 C63 56 54 52 47 53 C40 55 37 61 38 67 Q35 72 40 75 Q40 82 47 83 Q51 88 60 86 L70 82 Z" fill="#e9c9c3" stroke="none"/>
+  <path d="M58 70 Q51 69 47 64 M55 79 Q49 78 46 74" fill="none" stroke="#f5ede4"/>
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#9f9195"/>
+  <ellipse cx="120" cy="157" rx="12" ry="8" fill="#9f9195"/>
+  <path d="M61 78 C68 66 79 60 91 58.5 Q93 52 99 55.5 Q105 51 107 58.5 C121 60 132 66 139 78 C146 89 149 97 150 104 Q155 106 157 111 Q154 112 153 114 Q155 118 155 122 C156 142 138 158 100 158 C62 158 44 142 45 122 Q45 118 47 114 Q46 112 43 111 Q45 106 50 104 C51 97 54 89 61 78 Z" fill="url(#animal_koala_body_fur)"/>
+  <path d="M100 110 C112 110 116 120 121 130 C128 140 131 145 128 149 Q115 155 100 155 Q85 155 72 149 C69 145 72 140 79 130 C84 120 88 110 100 110 Z" fill="#f5ede4" stroke="none"/>
+  <path d="M61 97 Q64 88 71 83" fill="none" stroke="#f1eae7" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="127" rx="7" ry="4"/><ellipse cx="133" cy="127" rx="7" ry="4"/>
+</g>
+<path d="M100 102 C107 102 110 108 110 114 C110 120 106 123 100 123 C94 123 90 120 90 114 C90 108 93 102 100 102 Z" fill="#6a5c64" stroke="#54484f" stroke-width="2" stroke-linejoin="round"/>
+<ellipse cx="96.5" cy="107.5" rx="2.8" ry="1.8" fill="#ffffff" opacity="0.5"/>
+<g stroke="#7f7176" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 129 C47 126 38 130 35 137 C33 145 40 150 47 149 C54 148 60 145 62 140" fill="#b1a3a5"/>
+  <path d="M143 129 C153 126 162 130 165 137 C167 145 160 150 153 149 C146 148 140 145 138 140" fill="#b1a3a5"/>
+  <path d="M163 135 C159 130 149 131 147 137 C146 144 152 150 158 150 C166 149 168 141 163 135 Z" fill="#9f9195"/>
+  <path d="M165 141 Q161 140 159 141 M163 146 Q159 144 157 144.5" fill="none" stroke-width="2.2"/>
+</g>
+</svg>

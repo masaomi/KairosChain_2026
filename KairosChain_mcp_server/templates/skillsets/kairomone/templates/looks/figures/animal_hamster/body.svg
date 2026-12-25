@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hamster body</title>
+<defs>
+  <linearGradient id="animal_hamster_body_fur" gradientUnits="userSpaceOnUse" x1="73.4" y1="48" x2="106.4" y2="162">
+    <stop offset="0" stop-color="#f2d09b"/>
+    <stop offset="1" stop-color="#d9a571"/>
+  </linearGradient>
+  <clipPath id="animal_hamster_body_clip">
+    <path d="M100 48 C124 48 142 60 145 80 Q146 88 146 94 C160 92 172 103 172 119 C172 135 160 146 147 144 C146 154 126 158 100 158 C74 158 54 154 53 144 C40 146 28 135 28 119 C28 103 40 92 54 94 Q54 88 55 80 C58 60 76 48 100 48 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#a67c55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="158" rx="12" ry="8" fill="#e5b396"/>
+  <ellipse cx="120" cy="158" rx="12" ry="8" fill="#e5b396"/>
+  <circle cx="60" cy="58" r="11.5" fill="url(#animal_hamster_body_fur)"/>
+  <circle cx="140" cy="58" r="11.5" fill="url(#animal_hamster_body_fur)"/>
+</g>
+<g fill="#d99f92">
+  <circle cx="58.5" cy="56.5" r="6.5"/><circle cx="141.5" cy="56.5" r="6.5"/>
+</g>
+<g clip-path="url(#animal_hamster_body_clip)">
+  <rect x="24" y="44" width="152" height="118" fill="url(#animal_hamster_body_fur)"/>
+  <path d="M24 114 C38 102 56 104 66 117 C70 126 84 128 90 119 C95 111 95 98 100 88 C105 98 105 111 110 119 C116 128 130 126 134 117 C144 104 162 102 176 114 L176 147 L147 144 Q134 144 127 135 C133 145 134 156 130 162 L70 162 C66 156 67 145 73 135 Q66 144 53 144 L24 147 Z" fill="#fcf1dd"/>
+  <path d="M24 128 C36 140 58 140 73 135 Q66 144 53 144 L24 147 Z M176 128 C164 140 142 140 127 135 Q134 144 147 144 L176 147 Z" fill="#f1dcbb" opacity="0.7"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M53 144 Q66 144 73 135 M147 144 Q134 144 127 135 M54 94 Q60 95 63 99 M146 94 Q140 95 137 99" stroke="#bd9067" stroke-width="2.6"/>
+  <path d="M100 48 C124 48 142 60 145 80 Q146 88 146 94 C160 92 172 103 172 119 C172 135 160 146 147 144 C146 154 126 158 100 158 C74 158 54 154 53 144 C40 146 28 135 28 119 C28 103 40 92 54 94 Q54 88 55 80 C58 60 76 48 100 48 Z" stroke="#a67c55" stroke-width="2.8"/>
+  <path d="M64 80 Q69 66 82 60" stroke="#fbe6c0" stroke-width="4"/>
+</g>
+<path d="M143 144 C136 141 127 143 126 148.5 C126 154 135 155.5 141 152 Q146 148 143 144 Z" fill="#e5b396" stroke="#a67c55" stroke-width="2.6" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="65" cy="128" rx="7" ry="4"/><ellipse cx="135" cy="128" rx="7" ry="4"/>
+</g>
+<ellipse cx="100" cy="120.5" rx="3.2" ry="2.2" fill="#cf8f82"/>
+</svg>

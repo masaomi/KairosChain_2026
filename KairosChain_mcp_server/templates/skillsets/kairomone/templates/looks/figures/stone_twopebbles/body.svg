@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone two pebbles body</title>
+<defs>
+  <linearGradient id="stone_twopebbles_body_headfill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#ddd2c1"/>
+    <stop offset="1" stop-color="#b7aa99"/>
+  </linearGradient>
+  <linearGradient id="stone_twopebbles_body_bodyfill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c5cac6"/>
+    <stop offset="1" stop-color="#9aa29f"/>
+  </linearGradient>
+  <clipPath id="stone_twopebbles_body_headclip">
+    <path d="M38 88 C37 62 60 41 94 40 C130 39 157 58 158 86 C159 112 136 126 99 126 C60 126 39 113 38 88 Z"/>
+  </clipPath>
+  <clipPath id="stone_twopebbles_body_bodyclip">
+    <path d="M50 141 C49 126 72 117 100 117 C130 117 149 126 149 141 C149 154 129 160 99 160 C70 160 51 154 50 141 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#7b827f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="79" cy="158.500" rx="12" ry="8" fill="#9aa29f"/>
+  <ellipse cx="120" cy="158.500" rx="12" ry="8" fill="#9aa29f"/>
+  <ellipse cx="149" cy="145" rx="9.500" ry="7" transform="rotate(20 149 145)" fill="#b1b8b4"/>
+  <path d="M50 141 C49 126 72 117 100 117 C130 117 149 126 149 141 C149 154 129 160 99 160 C70 160 51 154 50 141 Z" fill="url(#stone_twopebbles_body_bodyfill)"/>
+</g>
+<g clip-path="url(#stone_twopebbles_body_bodyclip)">
+  <path d="M40 106 C52 126 74 132 99 132 C125 132 146 125 156 106 Z" fill="#7b827f" opacity="0.3"/>
+</g>
+<g fill="none" stroke-linecap="round">
+  <path d="M60 141 Q62 136 69 134" stroke="#e0e4df" stroke-width="3.4"/>
+  <path d="M141 146 Q138 151 131 153" stroke="#7b827f" stroke-width="2.6" opacity="0.6"/>
+</g>
+<g fill="#7b827f" opacity="0.45">
+  <ellipse cx="71" cy="149" rx="2.200" ry="1.700"/>
+  <circle cx="78" cy="152.500" r="1.400"/>
+  <circle cx="118" cy="150" r="1.600"/>
+</g>
+<path d="M38 88 C37 62 60 41 94 40 C130 39 157 58 158 86 C159 112 136 126 99 126 C60 126 39 113 38 88 Z" fill="url(#stone_twopebbles_body_headfill)"/>
+<g clip-path="url(#stone_twopebbles_body_headclip)" fill="none" stroke="#f2eadc">
+  <path d="M108 34 C124 52 146 62 164 92" stroke-width="6.500"/>
+  <path d="M97 35 C115 58 138 69 159 101" stroke-width="2.400" opacity="0.8"/>
+</g>
+<path d="M38 88 C37 62 60 41 94 40 C130 39 157 58 158 86 C159 112 136 126 99 126 C60 126 39 113 38 88 Z" fill="none" stroke="#8f8374" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M47 80 Q50 67 60 58" fill="none" stroke="#f8f2e7" stroke-width="4" stroke-linecap="round"/>
+<g fill="#a39583" opacity="0.7">
+  <ellipse cx="65" cy="77" rx="2.400" ry="1.800"/>
+  <circle cx="72" cy="71" r="1.500"/>
+  <circle cx="61" cy="84" r="1.300"/>
+  <ellipse cx="147" cy="99" rx="1.600" ry="2"/>
+</g>
+<path d="M130 126 C126 122 130 117 134 118 C135 113 142 112 144 115 C149 113 153 118 150 122 C152 127 146 130 143 127 C140 131 133 130 130 126 Z" fill="#aab98f" stroke="#7f8d69" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M136 120 Q138 117 141 118" fill="none" stroke="#cbd6b0" stroke-width="2.400" stroke-linecap="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="66" cy="107" rx="7" ry="4"/>
+  <ellipse cx="132" cy="107" rx="7" ry="4"/>
+</g>
+</svg>

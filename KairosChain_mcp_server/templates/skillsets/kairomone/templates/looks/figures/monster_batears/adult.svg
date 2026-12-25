@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_batears adult</title>
+<defs>
+  <linearGradient id="monster_batears_adult_fur" gradientUnits="userSpaceOnUse" x1="70" y1="29" x2="122" y2="158">
+    <stop offset="0" stop-color="#c4cbe8"/>
+    <stop offset="1" stop-color="#959dca"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_adult_plume_left" gradientUnits="userSpaceOnUse" x1="30.6" y1="24.5" x2="37.9" y2="34.1">
+    <stop offset="0" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#f7f1e9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_adult_plume_right" gradientUnits="userSpaceOnUse" x1="169.4" y1="24.5" x2="162.1" y2="34.1">
+    <stop offset="0" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#f7f1e9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_adult_ruff_left" gradientUnits="userSpaceOnUse" x1="46.2" y1="99.8" x2="53.3" y2="102.3">
+    <stop offset="0" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#f7f1e9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_adult_ruff_right" gradientUnits="userSpaceOnUse" x1="153.8" y1="99.8" x2="146.7" y2="102.3">
+    <stop offset="0" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#f7f1e9" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g id="monster_batears_adult_base" fill="url(#monster_batears_adult_fur)">
+  <path d="M43.7 32.3 Q40.5 21.5 26 15 Q29.5 20.5 27.5 26 Q23.5 25.3 19.5 27 Q27.5 30 32.8 38.2 L39.7 37.6 Z"/>
+  <path d="M156.3 32.3 Q159.5 21.5 174 15 Q170.5 20.5 172.5 26 Q176.5 25.3 180.5 27 Q172.5 30 167.2 38.2 L160.3 37.6 Z"/>
+  <path d="M57.5 91.5 Q52 91.3 47.5 95 Q51.5 96 53 98.8 Q48 98.6 43.8 102.4 Q48.3 103.2 50.4 106 Q46 106.6 42.6 110.2 Q47 110.8 49.9 113.3 L53.1 114.4 L60.7 92.6 Z"/>
+  <path d="M142.5 91.5 Q148 91.3 152.5 95 Q148.5 96 147 98.8 Q152 98.6 156.2 102.4 Q151.7 103.2 149.6 106 Q154 106.6 157.4 110.2 Q153 110.8 150.1 113.3 L146.9 114.4 L139.3 92.6 Z"/>
+</g>
+<g stroke="#6c74a3" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_batears_adult_ear_plumes">
+    <path d="M43.7 32.3 Q40.5 21.5 26 15 Q29.5 20.5 27.5 26 Q23.5 25.3 19.5 27 Q27.5 30 32.8 38.2" fill="url(#monster_batears_adult_plume_left)"/>
+    <path d="M156.3 32.3 Q159.5 21.5 174 15 Q170.5 20.5 172.5 26 Q176.5 25.3 180.5 27 Q172.5 30 167.2 38.2" fill="url(#monster_batears_adult_plume_right)"/>
+  </g>
+  <g id="monster_batears_adult_cheek_ruff">
+    <path d="M57.5 91.5 Q52 91.3 47.5 95 Q51.5 96 53 98.8 Q48 98.6 43.8 102.4 Q48.3 103.2 50.4 106 Q46 106.6 42.6 110.2 Q47 110.8 49.9 113.3" fill="url(#monster_batears_adult_ruff_left)"/>
+    <path d="M142.5 91.5 Q148 91.3 152.5 95 Q148.5 96 147 98.8 Q152 98.6 156.2 102.4 Q151.7 103.2 149.6 106 Q154 106.6 157.4 110.2 Q153 110.8 150.1 113.3" fill="url(#monster_batears_adult_ruff_right)"/>
+  </g>
+</g>
+</svg>

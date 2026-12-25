@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_opal wiggle</title>
+<g fill="#cbc7e0" stroke="#8f8ca9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M147.5 127.5 Q151 120.5 157.5 115.2 Q162.5 112 166 115.8 Q168.6 119.8 164.6 124.8 Q159.5 131 153 135.4 Q147.6 137.6 146 133 Q145.6 130.8 147.5 127.5 Z"/>
+  <path d="M159 110.8 Q158.6 104.6 163.8 102.6 Q169.4 101 172 105.2 Q174.2 110 171.6 114.6 Q168.6 119 163.8 118 Q159.6 116.6 159 110.8 Z"/>
+  <path d="M159.4 111.6 Q162.2 111 163.6 113.4" fill="none" stroke-width="2.6"/>
+</g>
+<path d="M164.4 106.8 Q166 105.8 168 106.4" fill="none" stroke="#fbf8f1" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

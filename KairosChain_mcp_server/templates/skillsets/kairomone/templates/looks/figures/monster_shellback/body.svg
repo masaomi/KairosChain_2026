@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_shellback body</title>
+<defs>
+  <linearGradient id="monster_shellback_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cbe2d6"/>
+    <stop offset="1" stop-color="#8db7ab"/>
+  </linearGradient>
+  <linearGradient id="monster_shellback_body_shell" x1="35%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#e4be8e"/>
+    <stop offset="1" stop-color="#c08d68"/>
+  </linearGradient>
+</defs>
+<g id="monster_shellback_body_carapace" stroke="#98704f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M93 62 C96 50 107 44 119 44 C143.3 44 163 69.5 163 101 C163 131 146 153 121 153.5 Z" fill="url(#monster_shellback_body_shell)"/>
+  <g fill="none" stroke-width="2.2" opacity="0.75">
+    <path d="M106 47.5 Q105.6 52 103.5 56"/>
+    <path d="M131.5 46.4 Q138 59.5 131.6 73.4"/>
+    <path d="M154.4 67.1 L144.7 72.8 L131.5 73 M144.7 72.8 L138 84.3"/>
+    <path d="M162.9 95 L152.8 96.5 L140.9 91.7 M152.8 96.5 L144.2 104.3"/>
+    <path d="M160.3 121 L153.4 118.6 L145 111 M153.4 118.6 L145 124"/>
+  </g>
+  <g fill="#edd3a8">
+    <path transform="translate(98.8 51.6) rotate(-45)" d="M-5.5 2 C-5 -3.5 -3 -6.5 0 -6.5 C3 -6.5 5 -3.5 5.5 2 C3.5 4.4 -3.5 4.4 -5.5 2 Z"/>
+    <path transform="translate(115.5 44.2) rotate(-6)" d="M-8.5 2 C-7.5 -4.5 -5 -9.5 0 -9.5 C5 -9.5 7.5 -4.5 8.5 2 C5 5.2 -5 5.2 -8.5 2 Z"/>
+    <path transform="translate(146.1 56.1) rotate(45.3)" d="M-9 2 C-8 -5 -5.3 -10.5 0 -10.5 C5.3 -10.5 8 -5 9 2 C5.3 5.4 -5.3 5.4 -9 2 Z"/>
+    <path transform="translate(160.1 80.6) rotate(73.5)" d="M-8.5 2 C-7.5 -4.5 -5 -9.5 0 -9.5 C5 -9.5 7.5 -4.5 8.5 2 C5 5.2 -5 5.2 -8.5 2 Z"/>
+    <path transform="translate(162.6 109) rotate(96)" d="M-7.5 2 C-6.6 -4 -4.4 -8 0 -8 C4.4 -8 6.6 -4 7.5 2 C4.5 4.8 -4.5 4.8 -7.5 2 Z"/>
+  </g>
+  <g fill="none" stroke="#faedd2" stroke-width="2.2">
+    <path transform="translate(115.5 44.2) rotate(-6)" d="M-4.4 -2 Q-3.4 -5.2 -1 -6.2"/>
+    <path transform="translate(146.1 56.1) rotate(45.3)" d="M-4.8 -2.2 Q-3.6 -5.8 -1 -7"/>
+    <path transform="translate(160.1 80.6) rotate(73.5)" d="M-4.4 -2 Q-3.4 -5.2 -1 -6.2"/>
+    <path transform="translate(162.6 109) rotate(96)" d="M-3.8 -1.6 Q-3 -4.2 -1 -5"/>
+  </g>
+  <path d="M84.5 70 C83 60 90 54.5 100 55 C122 56.5 137 74 143 99 C150 128 142 154 106 154.5 Z" fill="#edd3a8"/>
+</g>
+<g stroke="#658c80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="72.5" cy="157" rx="12" ry="8" fill="#83ad9f"/>
+  <ellipse cx="111.5" cy="157" rx="12" ry="8" fill="#83ad9f"/>
+  <path d="M54 110 C44 111 36.5 119 35.8 129 C37 134 41 137 46 136 L56 130 Z" fill="#aed0c3"/>
+  <path d="M90 61 C113 61 129 78 135 102 C143 134 134 158 92 158 C50 158 41 134 49 102 C55 78 68 61 90 61 Z" fill="url(#monster_shellback_body_skin)"/>
+  <path d="M134.8 132.7 C128.5 133 123 136.5 122.5 141 C122.3 146 128 147.6 129.6 143.2" fill="#aed0c3"/>
+  <path d="M56.5 102 Q58 92 65 86.5" fill="none" stroke="#e9f4ec" stroke-width="4"/>
+</g>
+<g fill="#f6ebcf">
+  <ellipse cx="66.5" cy="160.3" rx="2.1" ry="1.6"/><ellipse cx="72.5" cy="161.3" rx="2.1" ry="1.6"/><ellipse cx="78.5" cy="160.3" rx="2.1" ry="1.6"/>
+  <ellipse cx="105.5" cy="160.3" rx="2.1" ry="1.6"/><ellipse cx="111.5" cy="161.3" rx="2.1" ry="1.6"/><ellipse cx="117.5" cy="160.3" rx="2.1" ry="1.6"/>
+</g>
+<g fill="#8db7ab" opacity="0.65">
+  <ellipse cx="104" cy="81" rx="3.6" ry="2.8"/><ellipse cx="113.5" cy="89" rx="3" ry="2.4"/><ellipse cx="104" cy="90.5" rx="2.2" ry="1.8"/>
+</g>
+<g fill="#f6ebcf" stroke="#a98e69" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M59.3 78.2 C56.3 73 55.9 66.1 59.5 64.4 C63.1 62.7 67.7 66.6 68.7 70 C69 75.4 64.4 79.7 59.3 78.2 Z"/>
+  <path d="M122.2 78.2 C125.2 73 125.6 66.1 122 64.4 C118.4 62.7 113.8 66.6 112.8 70 C112.5 75.4 117.1 79.7 122.2 78.2 Z"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="61" cy="127" rx="7" ry="4"/><ellipse cx="125" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

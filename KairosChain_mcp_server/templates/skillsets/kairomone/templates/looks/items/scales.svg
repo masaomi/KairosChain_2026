@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>scales</title>
+<g stroke="#8a6340" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M75.8 92.6 L81.8 77 L87.8 92.6 M112.2 92.6 L118.2 77 L124.2 92.6" fill="none" stroke-width="3"/>
+  <path d="M96.4 75 H103.6 V111 H96.4 Z" fill="#dcb05f"/>
+  <path d="M96 107.4 H104 Q104.8 111 111 112 Q117.4 113 117.7 116.8 Q117.6 118.5 116 118.5 H84 Q82.4 118.5 82.3 116.8 Q82.6 113 89 112 Q95.2 111 96 107.4 Z" fill="#c78a78"/>
+  <path d="M81.8 73.9 Q100 67.9 118.2 73.9 A3.2 3.2 0 0 1 118.2 80.3 Q100 74.3 81.8 80.3 A3.2 3.2 0 0 1 81.8 73.9 Z" fill="#dcb05f"/>
+  <circle cx="100" cy="72.9" r="5.4" fill="#c78a78"/>
+  <path d="M74.5 92.6 H89.1 C89.1 98.2 86.2 101.2 81.8 101.2 C77.4 101.2 74.5 98.2 74.5 92.6 Z M110.9 92.6 H125.5 C125.5 98.2 122.6 101.2 118.2 101.2 C113.8 101.2 110.9 98.2 110.9 92.6 Z" fill="#dcb05f"/>
+  <path d="M78.2 95.6 Q78.8 97.4 80.4 98.1 M114.6 95.6 Q115.2 97.4 116.8 98.1 M99 84 V90" fill="none" stroke="#f6e0a9" stroke-width="2"/>
+  <circle cx="98.3" cy="71" r="1.3" fill="#ffffff" stroke="none"/>
+</g>
+</svg>

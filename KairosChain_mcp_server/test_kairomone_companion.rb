@@ -21,6 +21,10 @@ require_relative 'templates/skillsets/kairomone/test/legacy_fixture'
 # the resolved values; their history comes only from the explicit history
 # command (M4), and each direction or personality change is also recorded on
 # the ledger as kairomone_companion (M5).
+#
+# Changed on 2026-12-24 (log/kairomone_update_20261224, piece "xp", rulings of 2026-11-30): keeping a
+# conversation summary earns 5 points, at most once a day, where it earned none; the text
+# itself still counts nowhere. The day is fixed here.
 class KairomoneCompanionTest < Minitest::Test
   def setup
     @host = Dir.mktmpdir('kairomone-companion-')
@@ -28,6 +32,7 @@ class KairomoneCompanionTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@host, 'skills'))
     File.write(File.join(@host, 'skills/kairos.md'), '# synthetic philosophy')
     @store = KairomoneLegacyFixture.slot!(@host, dot_id: 'fixed_id', display_name: 'Original')
+    @store.define_singleton_method(:chat_day) { '2026-12-24' }
   end
   def teardown
     FileUtils.remove_entry(@host)
@@ -58,19 +63,19 @@ class KairomoneCompanionTest < Minitest::Test
     assert_raises(Kairomone::Error) { @store.configure_companion(request_id: 'rename', expected_revision: 0, display_name: 'Other') }
     assert_raises(Kairomone::Error) { @store.configure_companion(request_id: 'stale', expected_revision: 0, display_name: 'Other') }
   end
-  def test_consent_dedup_zero_xp_and_no_raw_chat
+  def test_consent_dedup_few_points_once_a_day_and_no_raw_chat
     assert_raises(Kairomone::Error) { remember }
     enable
     assert_raises(Kairomone::Error) { remember(memory_enabled: false) }
     assert_raises(Kairomone::Error) { remember(consent_revision: 0) }
     @store.observe(id: 'legacy', title: 'Legacy', content: 'Old observation')
-    before = @store.progression_status
+    before = @store.progression_status[:total_xp]
     result = remember
     assert_equal false, result[:xp_eligible]
     assert_equal 'kairomone_chat', result[:session]
     assert remember[:preserved]
     remember(request_id: 'summary_two', summary: 'In conversation the owner preferred concise examples.')
-    assert_equal before, @store.progression_status
+    assert_equal before + 5, @store.progression_status[:total_xp], 'one summary a day'
     assert_equal 2, @store.status[:chat_memory][:count]
     assert_equal 1, @store.observation_entries.length
     state = File.read(File.join(@store.root, 'companion/state.json'))
@@ -84,9 +89,9 @@ class KairomoneCompanionTest < Minitest::Test
     enable
     remember
     @store.observe(id: 'copied_l2', title: 'Copied', content: 'The owner prefers concise examples.')
-    assert_equal 0, @store.progression_status[:total_xp]
+    assert_equal 5, @store.progression_status[:total_xp], 'for having kept the summary; the copy adds nothing'
     @store.create_knowledge(id: 'copied_l1', title: 'Copied', content: 'The owner prefers concise examples.')
-    assert_equal 0, @store.progression_status[:total_xp]
+    assert_equal 5, @store.progression_status[:total_xp]
     @store.observe(id: 'prior', title: 'Prior', content: 'Existing original observation')
     before = @store.progression_status
     remember(request_id: 'prior_summary', summary: 'Existing original observation')
@@ -116,7 +121,7 @@ class KairomoneCompanionTest < Minitest::Test
     restored = Kairomone::Instance.new(host_root: @host, kairomone: 'copy')
     assert_equal @store.companion_status, restored.companion_status
     assert_equal 1, restored.status[:chat_memory][:count]
-    assert_equal 0, restored.progression_status[:total_xp]
+    assert_equal 5, restored.progression_status[:total_xp], 'the points for the kept summary came with the ledger'
     original = @store.companion_status
     restored.configure_companion(request_id: 'twin_only', expected_revision: 1, display_name: 'Twin')
     assert_equal original, @store.companion_status, 'the twin is a separate individual'
@@ -140,7 +145,7 @@ class KairomoneCompanionTest < Minitest::Test
     File.write(state_path, JSON.generate(state))
     assert_raises(Kairomone::Error) { @store.create_backup }
     assert remember[:preserved]
-    assert_equal 0, @store.progression_status[:total_xp]
+    assert_equal 5, @store.progression_status[:total_xp], 'completing it again awards nothing more'
     state = JSON.parse(File.read(state_path)); state['memories'] = {}
     File.write(state_path, JSON.generate(state))
     assert_raises(Kairomone::Error) { @store.companion_context(query: 'examples') }

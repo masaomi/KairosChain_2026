@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_jade legend</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_jade_legend_inlay">
+    <path d="M103 58 Q106 46 118 44.500 Q127 44 131 50" stroke="#b08a45" stroke-width="4.600"/>
+    <path d="M103 58 Q106 46 118 44.500 Q127 44 131 50" stroke="#e6bf6a" stroke-width="2.500"/>
+    <path d="M108 49.500 Q112 45.500 118 44.600" stroke="#f8e6b4" stroke-width="1.200"/>
+    <path d="M57 91 Q60 85.500 58.500 80" stroke="#b08a45" stroke-width="4"/>
+    <path d="M57 91 Q60 85.500 58.500 80" stroke="#e6bf6a" stroke-width="2.200"/>
+    <path d="M79 53.500 Q81.500 50 80.800 46" stroke="#b08a45" stroke-width="3.800"/>
+    <path d="M79 53.500 Q81.500 50 80.800 46" stroke="#e6bf6a" stroke-width="2"/>
+  </g>
+  <g id="stone_jade_legend_bead">
+    <path d="M131.500 80 Q135 81.500 138.500 80" stroke="#b08a45" stroke-width="4.200"/>
+    <path d="M131.500 80 Q135 81.500 138.500 80" stroke="#e6bf6a" stroke-width="2.200"/>
+    <circle cx="135" cy="72.500" r="5" fill="#e6bf6a" stroke="#b08a45" stroke-width="2.600"/>
+    <circle cx="133.600" cy="71" r="1.400" fill="#f8e6b4"/>
+  </g>
+</g>
+</svg>

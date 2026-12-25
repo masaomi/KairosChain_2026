@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_strawberry paw</title>
+<defs>
+  <linearGradient id="plant_strawberry_paw_leaf" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#c0d09f"/>
+    <stop offset="1" stop-color="#93ab7b"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f8760" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M64.3 131.3 C61.1 129.7 59.4 128.7 58 127 C57.3 122.2 54 117.9 47.9 116 L47.5 119.8 C45.1 116.6 41.9 115.3 38.9 115.1 L38.9 118.7 C36.3 117.2 32.9 117.3 30.4 118.8 C30.9 121.7 33 124.3 35.8 125.4 L33.1 127.6 C35.2 129.8 38.2 131.5 42.2 131.3 L39.5 134 C44.8 137.4 50.3 137.2 54.4 134.6 C56.6 134.7 58.5 135.3 61.7 136.7 C64.5 138 67 132.6 64.3 131.3 Z" fill="url(#plant_strawberry_paw_leaf)"/>
+  <path d="M59.4 132.3 Q48.9 126.3 37.6 122.2" fill="none" stroke-width="2.2" opacity="0.7"/>
+</g>
+</svg>

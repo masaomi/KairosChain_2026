@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_stagbeetle body</title>
+<defs>
+  <linearGradient id="insect_stagbeetle_body_helmet" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#ab8d82"/>
+    <stop offset="1" stop-color="#7f645c"/>
+  </linearGradient>
+  <linearGradient id="insect_stagbeetle_body_shell" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#d29a7b"/>
+    <stop offset="1" stop-color="#ac715d"/>
+  </linearGradient>
+  <linearGradient id="insect_stagbeetle_body_face" x1="40%" y1="20%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f3e2c8"/>
+    <stop offset="1" stop-color="#e2c7a6"/>
+  </linearGradient>
+  <linearGradient id="insect_stagbeetle_body_pincer" x1="20%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#e0b184"/>
+    <stop offset="1" stop-color="#b97c5c"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f5249" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="157" rx="12" ry="8" fill="#8c7068"/>
+  <ellipse cx="119" cy="157" rx="12" ry="8" fill="#8c7068"/>
+  <ellipse cx="41" cy="117" rx="8.5" ry="6" transform="rotate(25 41 117)" fill="#8c7068"/>
+  <ellipse cx="159" cy="117" rx="8.5" ry="6" transform="rotate(-25 159 117)" fill="#8c7068"/>
+  <ellipse cx="157" cy="136" rx="8.5" ry="6" transform="rotate(18 157 136)" fill="#8c7068"/>
+  <path d="M57 90 C47 136 62 158 100 158 C138 158 153 136 143 90 Z" fill="url(#insect_stagbeetle_body_face)"/>
+  <path d="M51 96 C40 112 40 138 59 153 Q64 157 67 153 C57 142 53 128 57 104 Z" fill="url(#insect_stagbeetle_body_shell)"/>
+  <path d="M149 96 C160 112 160 138 141 153 Q136 157 133 153 C143 142 147 128 143 104 Z" fill="url(#insect_stagbeetle_body_shell)"/>
+  <path d="M46 101 C45 78 68 61 100 61 C132 61 155 78 154 101 Q154 107 147 106 C134 99 116 97 104 104 Q100 107 96 104 C84 97 66 99 53 106 Q46 107 46 101 Z" fill="url(#insect_stagbeetle_body_helmet)"/>
+  <g transform="translate(-2 0)">
+    <path d="M73 72 C62 61 60 42 82 36 Q86 35.5 85 39 C73 46 73 56 86 66 Q89 72 84 75 Q77 78 73 72 Z" fill="url(#insect_stagbeetle_body_pincer)"/>
+    <path d="M70 57 Q68 51 72 45.5" fill="none" stroke="#f3e2c8" stroke-width="2.4" opacity="0.7"/>
+  </g>
+  <g transform="translate(202 0) scale(-1 1)">
+    <path d="M73 72 C62 61 60 42 82 36 Q86 35.5 85 39 C73 46 73 56 86 66 Q89 72 84 75 Q77 78 73 72 Z" fill="url(#insect_stagbeetle_body_pincer)"/>
+    <path d="M70 57 Q68 51 72 45.5" fill="none" stroke="#f3e2c8" stroke-width="2.4" opacity="0.5"/>
+  </g>
+  <path d="M55 93 Q57 84 65 78" fill="none" stroke="#e3cdbf" stroke-width="4"/>
+  <path d="M150.5 113 Q153 125 148 136" fill="none" stroke="#f3e2c8" stroke-width="2.4" opacity="0.45"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

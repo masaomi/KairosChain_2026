@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo body</title>
+<defs>
+  <linearGradient id="plant_bamboo_body_front" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3e8c4"/>
+    <stop offset="1" stop-color="#dfcb9a"/>
+  </linearGradient>
+  <linearGradient id="plant_bamboo_body_side" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#dfcb9a"/>
+    <stop offset="1" stop-color="#bd9c6f"/>
+  </linearGradient>
+  <linearGradient id="plant_bamboo_body_top" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#c5d39b"/>
+    <stop offset="0.75" stop-color="#f3e8c4"/>
+  </linearGradient>
+</defs>
+<g stroke="#76885c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="#a2b67d">
+  <path d="M60 142 C46 142 30 130 27 108 C42 108 54 116 60 126 Z"/>
+  <path d="M140 142 C154 142 170 130 173 108 C158 108 146 116 140 126 Z"/>
+  <path d="M34 114 Q40 117 45 123" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M166 115 Q162 124 154 131" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g stroke="#917c58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#bd9c6f"/>
+  <ellipse cx="120" cy="157" rx="12" ry="8" fill="#bd9c6f"/>
+  <path d="M101 36 C105 48 116 58 121 78 L80 80 C86 56 97 48 101 36 Z" fill="url(#plant_bamboo_body_top)"/>
+  <path d="M105 48 Q109 54 108.5 61" fill="none" stroke-width="2.2" opacity="0.4"/>
+  <path d="M79 50 C92 53 112 65 126 90 L67 108 C68 94 74 84 78 72 Q82 60 79 50 Z" fill="url(#plant_bamboo_body_side)"/>
+  <path d="M79 50 C82.3 50.8 85.9 52.1 89.8 54 Q86 59.5 80.3 60.5 Q80.5 55 79 50 Z" fill="#a2b67d"/>
+  <path d="M90 63 Q86 70 84.5 78 M101 68 Q97 71 95 76" fill="none" stroke-width="2.2" opacity="0.4"/>
+  <path d="M131 64 C116 68 90 82 68 108 L139 122 C140 110 136 98 130 86 Q127 75 131 64 Z" fill="url(#plant_bamboo_body_side)"/>
+  <path d="M131 64 C128 64.8 124.6 66 120.8 67.6 Q123 73.5 128.8 75 Q129 69.5 131 64 Z" fill="#a2b67d"/>
+  <path d="M119 76 Q112 81 108 88 M127 84 Q123 88 121 94" fill="none" stroke-width="2.2" opacity="0.4"/>
+  <path d="M59 78 C76 81 100 92 118 112 L62 122 C61 112 64 104 67 97 Q66 87 59 78 Z" fill="url(#plant_bamboo_body_side)"/>
+  <path d="M59 78 C62.4 78.6 66.1 79.5 69.9 80.7 Q69.5 86 64.5 87.3 Q62.5 82.5 59 78 Z" fill="#a2b67d"/>
+  <path d="M77 88 Q72.500 92 71 98" fill="none" stroke-width="2.2" opacity="0.4"/>
+  <path d="M99 86 C108 95 134 100 141 118 C150 138 143 159 100 159 C57 159 50 138 59 118 C66 102 90 97 99 86 Z" fill="url(#plant_bamboo_body_front)"/>
+  <path d="M99 86 C100.8 87.8 103.3 89.4 106.2 91 Q100 98.500 92 92 C94.8 90.2 97.2 88.2 99 86 Z" fill="#c5d39b"/>
+  <path d="M65.500 118 Q68 111 76 108.500" fill="none" stroke="#fcf6e0" stroke-width="4"/>
+  <path d="M139 139 Q138 146 131 149 M61 141 Q63 147 69 150" fill="none" stroke="#bd9c6f" stroke-width="2.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="129" rx="7" ry="4"/><ellipse cx="133" cy="129" rx="7" ry="4"/>
+</g>
+</svg>

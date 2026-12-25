@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_tulip wiggle</title>
+<defs>
+  <linearGradient id="plant_tulip_wiggle_leaf" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bfd09d"/>
+    <stop offset="1" stop-color="#94ab79"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M146 134 C148 118 157 101 172.5 98 C166.5 104.5 174.5 133 139 142 Z" fill="url(#plant_tulip_wiggle_leaf)" stroke="#6f865f" stroke-width="2.8"/>
+  <path d="M150 134 C156 124 159 112 166 104.500" fill="none" stroke="#6f865f" stroke-width="2.2" opacity="0.7"/>
+</g>
+</svg>

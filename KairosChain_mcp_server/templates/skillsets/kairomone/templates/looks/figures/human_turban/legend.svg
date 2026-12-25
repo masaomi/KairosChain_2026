@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_turban legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_turban_legend_trim" fill="none" stroke="#dfb45c">
+    <path d="M93.200 27 Q96 24 101.500 25.600 Q106.500 21.200 111.800 23.600 Q117 21.400 120.500 25.600 Q123.800 26.600 124.200 29.600" stroke-width="2"/>
+    <path d="M65.200 53 C84 56.500 116 56.500 134.800 53" stroke-width="2.4"/>
+  </g>
+  <g id="human_turban_legend_brooch">
+    <ellipse cx="97" cy="66" rx="7" ry="8" fill="#dfb45c" stroke="#9c7436" stroke-width="2.4"/>
+    <ellipse cx="97" cy="66" rx="3.600" ry="4.500" fill="#d99a74" stroke="#a3694e" stroke-width="1.400"/>
+    <circle cx="95.900" cy="64.200" r="1.200" fill="#ffffff"/>
+  </g>
+  <g id="human_turban_legend_stole">
+    <path d="M70.500 143.200 L69.300 156.500 Q77 159 86 159.300 L86 145.600 Z" fill="#d99a74"/>
+    <path d="M129.500 143.200 L130.700 156.500 Q123 159 114 159.300 L114 145.600 Z" fill="#d99a74"/>
+    <path d="M69.900 149.800 Q78 152 86 152.300 L86 159.300 Q77 159 69.300 156.500 Z" fill="#dfb45c"/>
+    <path d="M130.100 149.800 Q122 152 114 152.300 L114 159.300 Q123 159 130.700 156.500 Z" fill="#dfb45c"/>
+    <path d="M69.900 149.800 Q78 152 86 152.300 M130.100 149.800 Q122 152 114 152.300" fill="none" stroke="#9c7436" stroke-width="2"/>
+    <path d="M73 154.300 Q78 155.500 82.800 155.700 M127 154.300 Q122 155.500 117.200 155.700" fill="none" stroke="#f7e3ae" stroke-width="2"/>
+    <path d="M70.500 144.500 L69.300 156.500 Q77 159 86 159.300 L86 146.500 M129.500 144.500 L130.700 156.500 Q123 159 114 159.300 L114 146.500" fill="none" stroke="#a3694e" stroke-width="2.8"/>
+  </g>
+  <path id="human_turban_legend_hem" d="M89.500 152.300 Q100 152.700 110.500 152.300" fill="none" stroke="#dfb45c" stroke-width="2.6"/>
+</g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lavarock paw</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M36 129 Q40 125 46 126 L53 129 Q57 132 56 137 L52 142 Q48 145 42 144 L36 141 Q32 138 33 134 Z" fill="#a99791" stroke="#594b50" stroke-width="2.8"/>
+  <path d="M50 133.500 L54 134.500 M48 138.500 L52 139.500" fill="none" stroke="#594b50" stroke-width="2" opacity="0.7"/>
+  <path d="M38 132.500 Q40 130 43.500 129.800" fill="none" stroke="#cdbdb4" stroke-width="2.6"/>
+</g>
+</svg>

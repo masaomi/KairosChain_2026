@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bob_haori adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_bob_haori_adult_hairpin">
+    <path d="M83.4 38.1 L78 40 M113.4 27.8 L118 26.2" fill="none" stroke="#ad6a50" stroke-width="3.2"/>
+    <circle cx="121.6" cy="25" r="4.4" fill="#dc9473" stroke="#ad6a50" stroke-width="2.4"/>
+    <circle cx="120.4" cy="23.7" r="1.1" fill="#ffffff" opacity="0.8"/>
+  </g>
+  <g id="human_bob_haori_adult_sleeves">
+    <g fill="#e5e9f4" stroke="#7686b0" stroke-width="1.2">
+      <path d="M69.6 129.7 L72.4 132.9 L69.6 136.1 L66.8 132.9 Z"/>
+      <path d="M128.6 129.8 L131.4 133 L128.6 136.2 L125.8 133 Z"/>
+      <path d="M143.6 131.6 L146.4 134.8 L143.6 138 L140.8 134.8 Z"/>
+      <path d="M144.2 142.4 L147 145.6 L144.2 148.8 L141.4 145.6 Z"/>
+    </g>
+    <g fill="#7686b0">
+      <circle cx="69.6" cy="132.9" r="0.9"/>
+      <circle cx="128.6" cy="133" r="0.9"/>
+      <circle cx="143.6" cy="134.8" r="0.9"/>
+      <circle cx="144.2" cy="145.6" r="0.9"/>
+    </g>
+    <g fill="#e5e9f4">
+      <circle cx="68.9" cy="147.8" r="1.1"/>
+      <circle cx="129" cy="140.4" r="1.1"/>
+      <circle cx="141.2" cy="140.4" r="1.1"/>
+      <circle cx="147.6" cy="140.2" r="1.1"/>
+    </g>
+  </g>
+  <g id="human_bob_haori_adult_sash">
+    <path d="M98.8 146.6 C96 150.4 92 154.4 87.6 158.6 Q90 162.4 94.6 163.2 C98.4 158.6 101 153 101.8 147.6 Z" fill="#dc9473" stroke="#ad6a50" stroke-width="2.4"/>
+    <path d="M91.6 157 L95.4 159.6" fill="none" stroke="#f7ecd8" stroke-width="2.2"/>
+    <path d="M97.6 147 C97.4 153 98.6 159.5 100.4 165.6 Q104.4 166.4 108.4 163.8 C106 158 104.2 152 102.6 146.6 Z" fill="#dc9473" stroke="#ad6a50" stroke-width="2.4"/>
+    <path d="M101.4 161.4 L105.2 160.4" fill="none" stroke="#f7ecd8" stroke-width="2.2"/>
+    <path d="M100.6 151.4 Q101 154.4 101.8 157" fill="none" stroke="#ad6a50" stroke-width="1.6"/>
+    <circle cx="100" cy="145.8" r="3.9" fill="#dc9473" stroke="#ad6a50" stroke-width="2.4"/>
+    <circle cx="98.9" cy="144.6" r="1" fill="#ffffff" opacity="0.6"/>
+  </g>
+</g>
+</svg>

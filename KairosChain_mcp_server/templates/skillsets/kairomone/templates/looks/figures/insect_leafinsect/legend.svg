@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>leaf insect legend</title>
+<defs>
+  <linearGradient id="insect_leafinsect_legend_autumn_left" x1="0%" y1="20%" x2="100%" y2="60%">
+    <stop offset="0.1" stop-color="#cc8358"/>
+    <stop offset="1" stop-color="#e0b078"/>
+  </linearGradient>
+  <linearGradient id="insect_leafinsect_legend_autumn_right" x1="100%" y1="20%" x2="0%" y2="60%">
+    <stop offset="0.1" stop-color="#cc8358"/>
+    <stop offset="1" stop-color="#e0b078"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_leafinsect_legend_autumnwings">
+    <path d="M66 65 C58 52 40 44 21 50 C21 66 34 78 55.5 79.9 C58 74.5 61.5 69.5 66 65 Z" fill="url(#insect_leafinsect_legend_autumn_left)"/>
+    <path d="M134 65 C142 52 160 44 179 50 C179 66 166 78 144.5 79.9 C142 74.5 138.5 69.5 134 65 Z" fill="url(#insect_leafinsect_legend_autumn_right)"/>
+    <g fill="#cc8358" opacity="0.4">
+      <path d="M60 71 Q44 66 21 50 C21 66 34 78 55.5 79.9 Q57 75 60 71 Z"/>
+      <path d="M140 71 Q156 66 179 50 C179 66 166 78 144.5 79.9 Q143 75 140 71 Z"/>
+    </g>
+    <path d="M59 70 Q44 66 29 55 M44 64 Q40 58 39 53.5 M48 66 Q42 70 38 70 M141 70 Q156 66 171 55 M156 64 Q160 58 161 53.5 M152 66 Q158 70 162 70" fill="none" stroke="#e3e9e0" stroke-width="2.2"/>
+    <g fill="none" stroke="#848a55" stroke-width="2.8">
+      <path d="M66 65 C58 52 40 44 21 50 C21 66 34 78 55.5 79.9 C58 74.5 61.5 69.5 66 65 Z"/>
+      <path d="M134 65 C142 52 160 44 179 50 C179 66 166 78 144.5 79.9 C142 74.5 138.5 69.5 134 65 Z"/>
+    </g>
+  </g>
+  <g id="insect_leafinsect_legend_autumnarm">
+    <path d="M156.5 106.2 C162.7 103.3 170 102.8 177 105 C176.2 114.2 167.8 122.3 155.7 123.7 C157 118 157.2 112 156.5 106.2 Z" fill="url(#insect_leafinsect_legend_autumn_right)" stroke="#848a55" stroke-width="2.8"/>
+    <path d="M160.5 115.5 Q167 113 171.5 108.8" fill="none" stroke="#e3e9e0" stroke-width="2.2"/>
+  </g>
+  <g id="insect_leafinsect_legend_autumntips">
+    <g fill="#cc8358" stroke="#848a55" stroke-width="2.8">
+      <path d="M68 35 C65 28 58 26 53 28 C55 34 61 38 68 35 Z"/>
+      <path d="M132 34 C135 27 142 24 148 26 C146 33 139 37 132 34 Z"/>
+    </g>
+    <path d="M64 33.3 Q61 31.2 57.5 30.2 M136 32.2 Q139.5 29.5 143.5 28.4" fill="none" stroke="#e3e9e0" stroke-width="1.6"/>
+  </g>
+</g>
+</svg>

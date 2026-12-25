@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_kappa adult</title>
+<g id="imaginary_kappa_adult_mane" stroke="#628a7c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 58 C54 56 40 62 31 78 Q44 80 52 73 Q61 67 66 58 Z" fill="#76a38e"/>
+  <path d="M134 58 C146 56 160 62 169 78 Q156 80 148 73 Q139 67 134 58 Z" fill="#76a38e"/>
+  <path d="M42 72 Q47 66 54 63.5" fill="none" stroke="#a5cbb3" stroke-width="3.2"/>
+  <path d="M157 71.500 Q153 66.500 147 64" fill="none" stroke="#a5cbb3" stroke-width="2.4"/>
+</g>
+<g id="imaginary_kappa_adult_lotus" stroke="#b38290" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="108" cy="55.5" rx="12" ry="3.2" fill="#a5cbb3" stroke="#628a7c" stroke-width="2"/>
+  <path d="M107 52 C96 48 93 38 96 31 C103 34 108 42 107 52 Z" fill="#e5b3bd"/>
+  <path d="M107 52 C118 48 121 38 118 31 C111 34 106 42 107 52 Z" fill="#e5b3bd"/>
+  <path d="M107 53 C99 46 100 33 107 26 C114 33 115 46 107 53 Z" fill="#f4d3d7"/>
+  <path d="M107 54 C98 55 90 50 88 42 C97 41 105 46 107 54 Z" fill="#f4d3d7"/>
+  <path d="M107 54 C116 55 124 50 126 42 C117 41 109 46 107 54 Z" fill="#f4d3d7"/>
+  <path d="M105 34.500 Q104 38 104.500 41" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8"/>
+</g>
+</svg>

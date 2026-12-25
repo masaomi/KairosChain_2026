@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_squirrel wiggle</title>
+<defs>
+  <linearGradient id="animal_squirrel_wiggle_fur" x1="20%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e09a76"/>
+    <stop offset="1" stop-color="#bf725b"/>
+  </linearGradient>
+</defs>
+<g stroke="#9a5c4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M110 134 C120 149 131 160.5 146 160.5 C159.5 160.5 169.5 147 172.5 127.5 Q169 129.8 164.8 128 C167 121.5 167.4 114.5 166.2 107 Q162.7 108.9 158.8 106.6 C157.5 98.5 155.5 90 155 81.5 C163 85.2 172.4 79.5 174 69 C175.3 53.5 170.5 41.5 161 37.5 Q164.4 36 167 32 C161 29.6 155.5 29.6 150.5 30.6 C138.5 33 132 43.5 132 57 C132 68.5 131 77.5 128 87 C124.5 98 114 114 110 134 Z" fill="url(#animal_squirrel_wiggle_fur)"/>
+  <path d="M155 81.5 C149.5 76 147.8 66 150 58.5 C152.5 50.5 162.5 50 165 57 C166.6 63 160.6 67 157.2 63.2" fill="none"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M141 151 C150.5 146.5 155.5 136.5 154 124.5 M146 113.5 C145.5 106 143.5 100 142.5 93.5" stroke="#9a5c4c" stroke-width="2.4" opacity="0.45"/>
+  <path d="M140.5 56.5 C140.8 48.5 144.8 42.8 151.5 40.2" stroke="#f8d1b5" stroke-width="4" opacity="0.75"/>
+</g>
+</svg>

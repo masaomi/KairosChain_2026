@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_meteorite legend</title>
+<g id="stone_meteorite_legend_shoulder_nugget" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M142 80 L149 68 Q151 65 154 66 L160 70 Q162 72 161 76 L154 90 Q144 91 142 80 Z" fill="#dfe3df"/>
+  <path d="M154 66 L160 70 Q162 72 161 76 L154 90 Q150.500 90.500 147.500 88 L155 73 Z" fill="#b4bcbb"/>
+  <path d="M142 80 L149 68 Q151 65 154 66 L160 70 Q162 72 161 76 L154 90 Q144 91 142 80 Z" fill="none" stroke="#7d8786" stroke-width="2.800"/>
+  <path d="M147 78.500 L151 71.500" fill="none" stroke="#ffffff" stroke-width="2"/>
+</g>
+<g id="stone_meteorite_legend_constellation" fill="none" stroke="#fff4d6" stroke-width="1.700" stroke-linecap="round">
+  <path d="M78.500 89 L85.500 76 M96 71.800 L100.500 73.800 M109 78 L120 85 M129 89.500 L137.500 93.200 M104 81.500 L102 93.500"/>
+</g>
+<g id="stone_meteorite_legend_full_moon_dent" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="122" cy="86" rx="15" ry="11.500" fill="#fff4d6" opacity="0.32"/>
+  <ellipse cx="122" cy="86" rx="10.500" ry="7.700" fill="#fff4d6"/>
+  <path d="M114.500 82.500 L119.500 91.500 M118.500 79.800 L125.300 92 M124 79.500 L129.600 89.500 M129.500 82.500 L124.500 91.500 M125.500 79.800 L118.700 92 M120 79.500 L114.400 89.500" fill="none" stroke="#b4bcbb" stroke-width="1.300"/>
+  <ellipse cx="122" cy="86" rx="10.500" ry="7.700" fill="none" stroke="#7d8786" stroke-width="2"/>
+</g>
+<g id="stone_meteorite_legend_crescent_dents" fill="#fff4d6">
+  <path d="M89 65.800 C96 66 96 73 88 73.500 C91.500 71.500 92 68 89 65.800 Z"/>
+  <path d="M143.500 103.300 C139 105 139 112 144.500 112.800 C142 110 142 106.500 143.500 103.300 Z"/>
+</g>
+<g id="stone_meteorite_legend_fleck_glow" fill="#fff4d6" opacity="0.3">
+  <circle cx="105" cy="76" r="7"/>
+  <circle cx="77" cy="93" r="5.500"/>
+  <circle cx="141" cy="94.500" r="5.500"/>
+  <circle cx="101.500" cy="97.500" r="4.800"/>
+</g>
+<g id="stone_meteorite_legend_lit_flecks" fill="#fff4d6" stroke="#7d8786" stroke-width="1.200" stroke-linejoin="round">
+  <path d="M101 75 L106 72 L109 76 L104 80 Z"/>
+  <path d="M74 92 L78 90 L80 94 L76 96 Z"/>
+  <path d="M138 93 L142 91 L144 96 L140 98 Z"/>
+  <path d="M99 97 L102 95 L104 98 L101 100 Z"/>
+</g>
+</svg>

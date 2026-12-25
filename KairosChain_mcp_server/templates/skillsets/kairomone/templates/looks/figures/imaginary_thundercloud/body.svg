@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_thundercloud body</title>
+<defs>
+  <linearGradient id="imaginary_thundercloud_body_fill" x1="30%" y1="0%" x2="62%" y2="100%">
+    <stop offset="0" stop-color="#c6cfe1"/>
+    <stop offset="1" stop-color="#929ebc"/>
+  </linearGradient>
+  <clipPath id="imaginary_thundercloud_body_clip">
+    <path d="M64 157 A18.5 18.5 0 0 1 45 129 A20 20 0 0 1 46 94 A20 20 0 0 1 66 64 A28 28 0 0 1 118 58 A20.5 20.5 0 0 1 141 88 A24 24 0 0 1 144 124 A20 20 0 0 1 126 157 C114 161 76 161 64 157 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#69748f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="75" cy="157" rx="12" ry="8" fill="#8591b1"/>
+  <ellipse cx="115" cy="157" rx="12" ry="8" fill="#8591b1"/>
+</g>
+<path d="M64 157 A18.5 18.5 0 0 1 45 129 A20 20 0 0 1 46 94 A20 20 0 0 1 66 64 A28 28 0 0 1 118 58 A20.5 20.5 0 0 1 141 88 A24 24 0 0 1 144 124 A20 20 0 0 1 126 157 C114 161 76 161 64 157 Z" fill="url(#imaginary_thundercloud_body_fill)"/>
+<g clip-path="url(#imaginary_thundercloud_body_clip)">
+  <path d="M118 58 A20.5 20.5 0 0 1 141 88 A24 24 0 0 1 144 124 A20 20 0 0 1 126 157" fill="none" stroke="#8591b1" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#7d88a8" stroke-width="2.6">
+    <path d="M66 64 Q64.5 70 67.5 76"/>
+    <path d="M118 58 Q122 65 120 73"/>
+    <path d="M46 94 Q52 93 56 97"/>
+    <path d="M141 88 Q135 87 131 91"/>
+    <path d="M86 80 Q91 84 94.5 79 Q99 82.5 104 77.5" opacity="0.6"/>
+  </g>
+  <path d="M64 157 A18.5 18.5 0 0 1 45 129 A20 20 0 0 1 46 94 A20 20 0 0 1 66 64 A28 28 0 0 1 118 58 A20.5 20.5 0 0 1 141 88 A24 24 0 0 1 144 124 A20 20 0 0 1 126 157 C114 161 76 161 64 157 Z" stroke="#69748f" stroke-width="2.8"/>
+  <path d="M52 81 Q53 74 59.5 71" stroke="#e6ecf6" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="62" cy="126" rx="7" ry="4"/><ellipse cx="128" cy="126" rx="7" ry="4"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M133 134 C138 129.5 145 130 147.5 133.5 C152.5 133.5 155.5 138 153.2 141.8 C154.5 146.5 149.5 150 145.2 148.3 C141.5 152 134.5 150.8 132.5 146.8 C128.5 144.5 128.5 136.5 133 134 Z" fill="#b1bcd5" stroke="#69748f" stroke-width="2.8"/>
+  <path d="M147.5 138.8 Q144.5 138.8 143 141.4" fill="none" stroke="#7d88a8" stroke-width="2.4"/>
+</g>
+</svg>

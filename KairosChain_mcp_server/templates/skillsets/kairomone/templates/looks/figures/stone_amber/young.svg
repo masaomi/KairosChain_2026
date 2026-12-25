@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_amber young</title>
+<defs>
+  <linearGradient id="stone_amber_young_fill" gradientUnits="userSpaceOnUse" x1="79" y1="31" x2="131" y2="152">
+    <stop offset="0" stop-color="#f4c97f"/>
+    <stop offset="0.55" stop-color="#ecb873"/>
+    <stop offset="1" stop-color="#d08f52"/>
+  </linearGradient>
+</defs>
+<g id="stone_amber_young_curl" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M106.5 33.7 C111 30.2 117.4 29.6 120.2 34 C122.4 37.6 121.8 40.4 124.6 43.4 C126.6 45.5 128 47.6 127.8 50 C127.5 54.2 124.2 56.4 120.8 56.2 C116.6 56 113.8 52.8 114.6 48.8 C115.3 45.4 117.4 38.6 111.4 41.8" fill="url(#stone_amber_young_fill)" stroke="#ab7642" stroke-width="2.8"/>
+  <path d="M118.4 50 Q118.6 47.4 120.2 45.6" fill="none" stroke="#fff3d4" stroke-width="2.4"/>
+</g>
+<g id="stone_amber_young_leaf" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+  <path d="M87.8 103.6 C91.3 97.9 85 94 75.6 90.6 C78.4 100.2 81.1 107.4 87.8 103.6 Z" fill="#a3ad72"/>
+  <path d="M87.8 103.6 C91.3 97.9 85 94 75.6 90.6 Q82.6 96.6 87.8 103.6 Z" fill="#c2c98d"/>
+  <path d="M87.8 103.6 C91.3 97.9 85 94 75.6 90.6 C78.4 100.2 81.1 107.4 87.8 103.6 Z" fill="none" stroke="#7d8653" stroke-width="2"/>
+  <path d="M79.4 94.2 Q84 98.6 87.8 103.6" fill="none" stroke="#7d8653" stroke-width="1.8"/>
+</g>
+</svg>

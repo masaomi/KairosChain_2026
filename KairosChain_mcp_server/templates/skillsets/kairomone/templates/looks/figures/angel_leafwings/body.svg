@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_leafwings body</title>
+<defs>
+  <linearGradient id="angel_leafwings_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fdebdc"/>
+    <stop offset="1" stop-color="#f2cfb8"/>
+  </linearGradient>
+  <linearGradient id="angel_leafwings_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#efcf9c"/>
+    <stop offset="1" stop-color="#d3a26f"/>
+  </linearGradient>
+  <linearGradient id="angel_leafwings_body_gown" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f8f3e2"/>
+    <stop offset="1" stop-color="#dfd8bd"/>
+  </linearGradient>
+</defs>
+<g stroke="#bb8a75" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="158" rx="11.5" ry="7.5" fill="#f2cfb8"/>
+  <ellipse cx="120" cy="158" rx="11.5" ry="7.5" fill="#f2cfb8"/>
+  <path d="M61 131 C53 130 46 131 41 133 L42 143 C49 145 55 145 61 143 Z" fill="#f2cfb8"/>
+  <path d="M140 131 C149 129 160 130 163.500 136 C166 142 159 146.500 152 145 C147 144.500 143 144 140 143 Z" fill="#f2cfb8"/>
+  <path d="M100 67 C130 67 149 86 150 112 C150 125 148 135 142 143 C130 154 70 154 58 143 C52 135 50 125 50 112 C51 86 70 67 100 67 Z" fill="url(#angel_leafwings_body_skin)"/>
+</g>
+<path d="M61 102 Q73 105 80 94 Q91 103 102 93 Q113 102 123 92 Q128 102 139 101" fill="none" stroke="#e6b59e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+<g stroke="#a59a7d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M54 135 Q77 141 100 141 Q123 141 146 135 C151 141 153 147 151 152 C140 157 120 157.500 100 157.500 C80 157.500 60 157 49 152 C47 147 49 141 54 135 Z" fill="url(#angel_leafwings_body_gown)"/>
+  <path d="M62 146 Q60 149 60.500 152 M138 146 Q140 149 139.500 152" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g stroke="#9f7652" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M55 117 Q43 117 46 106 Q38 97 48 90 Q45 78 57 76 Q58 65 72 66 Q80 56 92 61 Q102 53 111 61 Q124 56 130 66 Q143 66 144 77 Q155 80 152 91 Q162 97 154 106 Q157 117 145 117 Q149 105 139 98 Q128 99 123 89 Q113 99 102 90 Q91 100 80 91 Q73 102 61 99 Q52 106 55 117 Z" fill="url(#angel_leafwings_body_hair)"/>
+  <path d="M91 78 Q93 70 101 72 Q106 75 102 79 M137 88 Q143 85 145 91 M55 91 Q59 87 63 91" fill="none" stroke-width="2.2" opacity="0.55"/>
+  <path d="M65 85 Q69 76 79 73" fill="none" stroke="#f8e5c0" stroke-width="4"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#8d7058">
+    <path d="M90 31 C80 30 72 31 64 27 M113 46 C125 46 133 43 138 37" stroke-width="7"/>
+    <path d="M72 37 C72 31 87 30 102 31 C118 31 131 34 130 40 C129 46 114 47 99 46 C85 45 72 43 72 37 Z" stroke-width="8"/>
+  </g>
+  <g stroke="#c4a27e">
+    <path d="M90 31 C80 30 72 31 64 27 M113 46 C125 46 133 43 138 37" stroke-width="2.600"/>
+    <path d="M72 37 C72 31 87 30 102 31 C118 31 131 34 130 40 C129 46 114 47 99 46 C85 45 72 43 72 37 Z" stroke-width="3.400"/>
+  </g>
+  <path d="M83 43.500 Q90 45 96 45.300 M107 30.700 Q113 31 118 32" stroke="#dfc6a2" stroke-width="1.800"/>
+  <path d="M78 40.500 L80 44.500 M101 44.500 L104 48 M119 43 L121 46.500 M94 29.500 L97 32.500" stroke="#8d7058" stroke-width="1.800"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

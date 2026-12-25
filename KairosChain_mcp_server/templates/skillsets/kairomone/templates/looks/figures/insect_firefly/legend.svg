@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_firefly legend</title>
+<defs>
+  <radialGradient id="insect_firefly_legend_glow">
+    <stop offset="0" stop-color="#f6ea92" stop-opacity="0.9"/>
+    <stop offset="0.5" stop-color="#f6ea92" stop-opacity="0.5"/>
+    <stop offset="1" stop-color="#f6ea92" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="insect_firefly_legend_lamp" cx="44%" cy="40%" r="65%">
+    <stop offset="0" stop-color="#fffbdc"/>
+    <stop offset="0.55" stop-color="#f6ea92"/>
+    <stop offset="1" stop-color="#e2cc68"/>
+  </radialGradient>
+</defs>
+<g fill="url(#insect_firefly_legend_glow)">
+  <circle cx="64" cy="35.5" r="14"/>
+  <circle cx="135.6" cy="32.9" r="14"/>
+</g>
+<g fill="url(#insect_firefly_legend_lamp)" stroke="#b09a58" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="64" cy="35.5" rx="7.4" ry="5.3" transform="rotate(-18 64 35.5)"/>
+  <ellipse cx="135.6" cy="32.9" rx="7.4" ry="5.3" transform="rotate(16 135.6 32.9)"/>
+  <path d="M100 91.5 C92.5 89 89.5 82.5 91 77.5 C93 74 107 74 109 77.5 C110.5 82.5 107.5 89 100 91.5 Z" stroke-width="2.4"/>
+</g>
+<g fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.9">
+  <path d="M60.8 34.8 Q62 33.2 64 33"/>
+  <path d="M132.6 30.6 Q134.4 29.8 136.4 30.6"/>
+  <path d="M94.6 79.6 Q94.4 81.6 95.4 83.4"/>
+</g>
+<g fill="#f6ea92" stroke="#b09a58" stroke-width="1.4">
+  <circle cx="80" cy="88" r="2.7"/>
+  <circle cx="69.5" cy="93.5" r="2.2"/>
+  <circle cx="61.5" cy="100.5" r="1.7"/>
+  <circle cx="120" cy="88" r="2.7"/>
+  <circle cx="130.5" cy="93.5" r="2.2"/>
+  <circle cx="138.5" cy="100.5" r="1.7"/>
+</g>
+</svg>

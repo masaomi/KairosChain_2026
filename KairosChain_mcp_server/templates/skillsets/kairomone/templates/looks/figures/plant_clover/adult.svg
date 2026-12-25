@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_clover adult</title>
+<defs>
+  <linearGradient id="plant_clover_adult_petals" x1="50%" y1="100%" x2="50%" y2="0%">
+    <stop offset="0.3" stop-color="#f8dfdb"/>
+    <stop offset="1" stop-color="#e1acb5"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_clover_adult_side_leaf" transform="translate(86 81.5) rotate(-110)">
+    <path d="M0 0 C-3 -4.5 -8 -6.5 -8 -12.6 C-8 -17.8 -4.4 -20.6 0 -20.4 C4.4 -20.6 8 -17.8 8 -12.6 C8 -6.5 3 -4.5 0 0 Z" fill="#b3ce9a" stroke="#64845d" stroke-width="2.8"/>
+    <path d="M0 -6.5 V-13.5" stroke="#64845d" stroke-width="2" opacity="0.5"/>
+  </g>
+  <g id="plant_clover_adult_blossom" transform="translate(154 71) rotate(14)" fill="url(#plant_clover_adult_petals)" stroke="#b17d89">
+    <g transform="translate(0 8)" stroke-width="2.8">
+      <path transform="rotate(-90)" d="M0 0 C-2.6 -3 -5 -7 0 -11.2 C5 -7 2.6 -3 0 0 Z"/>
+      <path transform="rotate(90)" d="M0 0 C-2.6 -3 -5 -7 0 -11.2 C5 -7 2.6 -3 0 0 Z"/>
+      <path transform="rotate(-67)" d="M0 0 C-3 -4 -6 -10 0 -16 C6 -10 3 -4 0 0 Z"/>
+      <path transform="rotate(67)" d="M0 0 C-3 -4 -6 -10 0 -16 C6 -10 3 -4 0 0 Z"/>
+      <path transform="rotate(-43)" d="M0 0 C-3 -5 -6.2 -12.5 0 -20.3 C6.2 -12.5 3 -5 0 0 Z"/>
+      <path transform="rotate(43)" d="M0 0 C-3 -5 -6.2 -12.5 0 -20.3 C6.2 -12.5 3 -5 0 0 Z"/>
+      <path transform="rotate(-21)" d="M0 0 C-3 -6 -6.4 -14.5 0 -23 C6.4 -14.5 3 -6 0 0 Z"/>
+      <path transform="rotate(21)" d="M0 0 C-3 -6 -6.4 -14.5 0 -23 C6.4 -14.5 3 -6 0 0 Z"/>
+      <path d="M0 0 C-3 -6 -6.5 -15 0 -24 C6.5 -15 3 -6 0 0 Z"/>
+    </g>
+    <g transform="translate(0 9)" stroke-width="1.8">
+      <path transform="rotate(-55)" d="M0 0 C-2.4 -3.5 -4.8 -7.8 0 -12.5 C4.8 -7.8 2.4 -3.5 0 0 Z"/>
+      <path transform="rotate(55)" d="M0 0 C-2.4 -3.5 -4.8 -7.8 0 -12.5 C4.8 -7.8 2.4 -3.5 0 0 Z"/>
+      <path transform="rotate(-32)" d="M0 0 C-2.6 -4.5 -5.4 -10 0 -16 C5.4 -10 2.6 -4.5 0 0 Z"/>
+      <path transform="rotate(32)" d="M0 0 C-2.6 -4.5 -5.4 -10 0 -16 C5.4 -10 2.6 -4.5 0 0 Z"/>
+      <path transform="rotate(-10.5)" d="M0 0 C-2.6 -5 -5.6 -11.5 0 -18 C5.6 -11.5 2.6 -5 0 0 Z"/>
+      <path transform="rotate(10.5)" d="M0 0 C-2.6 -5 -5.6 -11.5 0 -18 C5.6 -11.5 2.6 -5 0 0 Z"/>
+    </g>
+    <g stroke-width="1.8">
+      <path transform="translate(-2.8 9.8) rotate(-24)" d="M0 0 C-4.4 -1 -4.4 -6.4 0 -10.5 C4.4 -6.4 4.4 -1 0 0 Z"/>
+      <path transform="translate(2.8 9.8) rotate(24)" d="M0 0 C-4.4 -1 -4.4 -6.4 0 -10.5 C4.4 -6.4 4.4 -1 0 0 Z"/>
+      <path transform="translate(0 10.2)" d="M0 0 C-4.6 -1 -4.6 -7 0 -11.5 C4.6 -7 4.6 -1 0 0 Z"/>
+    </g>
+  </g>
+</g>
+</svg>

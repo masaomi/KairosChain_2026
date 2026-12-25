@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_fiddlehead young</title>
+<g id="plant_fiddlehead_young_second_curl" stroke="#718b68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#9abb8b" stroke-width="2.4">
+    <ellipse cx="51" cy="60" rx="2.8" ry="3.8" transform="rotate(-125 51 60)"/>
+    <ellipse cx="51.3" cy="50" rx="2.8" ry="4" transform="rotate(-88 51.3 50)"/>
+    <ellipse cx="58" cy="43.8" rx="2.8" ry="4" transform="rotate(-45 58 43.8)"/>
+    <ellipse cx="67.3" cy="44.6" rx="2.8" ry="4" transform="rotate(0 67.3 44.6)"/>
+  </g>
+  <path d="M82 84 C80 74 74 66 73.5 55 A11.5 11.5 0 0 0 50.5 55 C50.5 61.5 55.5 66 61.5 66 C64 66 66 65.3 67.5 64 C69 71 72 78 74 84 Z" fill="#c3d9a0"/>
+  <path d="M67.5 64 C66.8 61 67 58 67 55 C67 51.5 64.5 49.5 61.5 49.5 C58 49.5 56 52 56 55 C56 58 58.5 60 61 60 C63 60 63.5 57 62 55.5" fill="none" stroke-width="2.4"/>
+  <path d="M70 82 C72 77 84 76 87 81 C88 85 86 89 83 91 C81 89 80 87 79 86 C78 89 76 91 73 92 C70 89 69 85 70 82 Z" fill="#d0a57f" stroke="#a07a5e"/>
+</g>
+</svg>

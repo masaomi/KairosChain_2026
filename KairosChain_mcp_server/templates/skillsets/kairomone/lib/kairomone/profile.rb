@@ -142,12 +142,13 @@ module Kairomone
       mode = instruction_mode_material
       legacy = legacy_profile
       companion = companion_status[:companion]
+      figures = library_names(chain)
       { success: true, kairomone: address, instruction_mode: mode,
         seeds: { name: companion['display_name'] || name, legacy_profile: legacy,
                  personality: companion['personality'], direction: companion['direction'] },
-        kinds: Vocabulary.characters, material_kinds: Profile::MATERIAL_KINDS,
-        note: 'Draft a profile from this material and show it to the owner in full; it takes effect only when they accept it. ' \
-              'The name lives in the profile.' }
+        kinds: Vocabulary.characters, material_kinds: Profile::MATERIAL_KINDS, figures: figures,
+        note: ['Draft a profile from this material and show it to the owner in full; it takes effect only when they accept it. ' \
+               'The name lives in the profile.', *(figures && Looks::NAMES_NOTE)].join(' ') }.compact
     end
 
     # Whether this Kairomone was created with this identity and profile, and
@@ -184,7 +185,8 @@ module Kairomone
 
     # Proposals in full, newest first, each with its state: waiting for the
     # owner, accepted or chosen, or superseded (an offer the owner can no
-    # longer choose: not the latest from the profession in force).
+    # longer choose: not the latest from the profession in force; a skill it
+    # proposed by itself and replaced with a newer one).
     def proposals
       ensure_initialized!
       items = proposal_items(chain).map do |sha, doc, state|
@@ -242,23 +244,31 @@ module Kairomone
 
     # [[sha, doc, state]] of every proposal stored here, state one of
     # accepted, chosen, superseded (an offer the owner can no longer choose,
-    # a drawing whose milestone the drawing shown answers) or waiting; a
+    # a drawing whose milestone the drawing shown answers, an unasked skill
+    # draft a newer unasked one replaced) or waiting; a
     # skill proposal holding the piece of a skill accepted now reads as
-    # accepted (it was answered through another proposal).
+    # accepted (it was answered through another proposal). The finds of a walk
+    # are waiting while the owner may keep one, and closed after that.
     def proposal_items(ledger)
       accepted = Records.each(ledger).filter_map { |r, _| r['proposal_sha256'] }
       chosen_offers = Records.of_type(ledger, 'kairomone_profession').filter_map { |r| r['offer_sha256'] }
       open_offer = current_offer(ledger, current_profession(ledger)&.fetch(:id))&.fetch(:sha)
       shown_rank = nil # the drawing shown is checked once, when a drawing is listed
       skills = nil # the skills accepted now, read once, when a skill is listed
-      piece_files('proposals').filter_map do |sha|
-        doc = read_proposal(sha) or next
-        state = if accepted.include?(sha) then 'accepted'
+      waiting_walk = nil # the walk that waits, read once, when a walk is listed
+      docs = piece_files('proposals').filter_map { |sha| (doc = read_proposal(sha)) && [sha, doc] }
+      replaced = replaced_skill_proposals(docs)
+      docs.map do |sha, doc|
+        # A walk's finds are answered one by one, so its records say whether it
+        # still waits (Instance#walk_waiting): before the general rule.
+        state = if doc['kind'] == Walk::KIND then sha == (waiting_walk ||= walk_waiting(ledger)&.fetch(:proposal) || :none) ? 'waiting' : 'closed'
+                elsif accepted.include?(sha) then 'accepted'
                 elsif chosen_offers.include?(sha) then 'chosen'
                 elsif doc['kind'] == 'profession_offer' && sha != open_offer then 'superseded'
                 elsif doc['kind'] == 'art' && art_superseded?(doc, shown_rank ||= art_shown(ledger)[2]) then 'superseded'
                 elsif doc['kind'] == 'skill' && skill_answered?(doc, skills ||= Set.new(skill_states(ledger).select { |_sha, st| st[:accepted] }.keys))
                   'accepted'
+                elsif replaced.include?(sha) then 'superseded'
                 else 'waiting'
                 end
         [sha, doc, state]

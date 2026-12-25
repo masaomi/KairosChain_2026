@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_agate legend back</title>
+<defs>
+  <linearGradient id="stone_agate_legend_back_rind" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#e3dad3"/>
+    <stop offset="1" stop-color="#bcaea5"/>
+  </linearGradient>
+  <linearGradient id="stone_agate_legend_back_hollow" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#bfd2cd"/>
+    <stop offset="1" stop-color="#92b2ac"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="165" rx="89" ry="8" fill="#e3dad3"/>
+<g id="stone_agate_legend_back_home" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 150 L12 122 Q10 110 14 98 L22 78 Q28 66 40 58 L58 48 Q68 42 82 40.5 L108 35 Q124 28 140 32 L158 41 Q170 49 175 64 L184 90 Q190 104 187 118 L183 146 Q181 161 166 161 L34 161 Q19 161 16 150 Z" fill="url(#stone_agate_legend_back_rind)" stroke="#a2938a" stroke-width="2.4"/>
+  <path d="M23 144 C17 122 18 102 28 84 C38 67 58 55 84 49 C104 44 124 37 141 41 C160 47 167 62 173 82 C181 104 181 124 176 143 C173 153 168 154 158 154 L42 154 C30 154 25 152 23 144 Z" fill="#fbf1e2"/>
+  <path d="M25.2 143.4 C19.4 122 20.4 103 30 85.4 C40 69 59 57.2 84.6 51.2 C104.4 46.2 124 39.4 140.4 43.2 C158.4 49 165 63.4 171 82.8 C178.8 104 178.8 123.6 174 142.4 C171 151 167 152 158 152 L42 152 C31 152 27 150 25.2 143.4 Z" fill="#e2b3a6" fill-opacity="0.75" stroke="#e2bc74" stroke-width="1.6"/>
+  <path d="M31 142 C25 122 26 105 35 88 C44 73 62 62 86 56.5 C105 52 124 45.5 139 49 C154 54 160 66 165 84 C172 104 172 122 168 140 C166 146 163 147 157 147 L43 147 C35 147 32.5 146 31 142 Z" fill="#fbf1e2"/>
+  <path d="M32.8 141.4 C27 122 28 105.4 36.8 89 C45.6 74.6 63 63.8 86.4 58.3 C105 53.8 124 47.4 138.4 50.8 C152.6 55.6 158.2 67 163.2 84.4 C170 104 170 122 166.2 139.4 C164.4 144.4 162 145.2 157 145.2 L43 145.2 C36 145.2 34 144.4 32.8 141.4 Z" fill="#92b2ac"/>
+  <path d="M35.6 140 C30 122 31 106 39.6 90.6 C48 77 64.6 66.6 87 61.2 C105 57 124 50.2 137.6 53.4 C150.6 58 155.6 68.6 160.4 85.2 C167 104 167 121 163.4 138 C162 142 160 142.4 157 142.4 L43 142.4 C38 142.4 36.4 142 35.6 140 Z" fill="url(#stone_agate_legend_back_hollow)"/>
+  <g fill="#e8efea" stroke="#e8efea" stroke-width="1.4" opacity="0.8">
+    <path d="M34.6 104 L38 95 L46 105 Z"/>
+    <path d="M39 93.5 L45 85 L53 97 Z"/>
+    <path d="M46.5 83.6 L55 76 L59 88 Z"/>
+    <path d="M57 75 L67 69 L68 82 Z"/>
+    <path d="M127 54 L137.4 54.8 L133 66 Z"/>
+    <path d="M139.6 55.6 L151 65 L141 73 Z"/>
+    <path d="M152 67 L157 78 L145 82 Z"/>
+    <path d="M157.6 80.5 L162 94 L150 95 Z"/>
+  </g>
+  <path d="M19.6 100 Q22 88 28 79" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/>
+  <g fill="#86756e" opacity="0.22">
+    <ellipse cx="16.8" cy="116" rx="1.4" ry="2.2"/>
+    <circle cx="18.6" cy="131" r="1.3"/>
+    <ellipse cx="154" cy="42.6" rx="2.2" ry="1.4"/>
+    <ellipse cx="172" cy="66" rx="1.4" ry="2.2"/>
+    <circle cx="181" cy="94" r="1.4"/>
+  </g>
+</g>
+<g id="stone_agate_legend_back_quartz" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M172 163 L177 130 L183.6 121 L189 132 L185 163 Z" fill="#e8efea"/>
+  <path d="M183.6 121 L189 132 L185 163 L179.4 163 L182.6 134 Z" fill="#bfd2cd"/>
+  <path d="M172 163 L177 130 L183.6 121 L189 132 L185 163 Z" fill="none" stroke="#a2938a" stroke-width="2.4"/>
+  <path d="M157 163 L163 104 L171 92 L178 105 L175 163 Z" fill="#e8efea"/>
+  <path d="M171 92 L178 105 L175 163 L167 163 L170 109 Z" fill="#bfd2cd"/>
+  <path d="M163 104 L170 109 L178 105" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.8"/>
+  <path d="M157 163 L163 104 L171 92 L178 105 L175 163 Z" fill="none" stroke="#a2938a" stroke-width="2.4"/>
+</g>
+<g id="stone_agate_legend_back_moss" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#a9ba8b" stroke="#75866a" stroke-width="2.4">
+    <path d="M33.5 68 C29 64 32 58 37 58.4 C36.6 52 44 48.6 48.4 52 C49.6 45.6 58 43 61.8 47 C65.6 43 73 45.4 72 50.6 C71.4 55 66 55.6 64 53.6 C64 59 57 61 54.4 57 C53.6 63 46.4 65.4 43.4 61.4 C43 67.6 37 71 33.5 68 Z"/>
+    <path d="M14 166 C10.5 161.5 14 156.5 19 157.6 C20.6 151.6 29 151 32 156 C36 152.6 43 155 43 160 C48 160.6 49 166.4 45 167 L17 167.2 C15.6 167.2 14.6 166.8 14 166 Z"/>
+  </g>
+  <path d="M41 55.6 Q42.6 53.6 45 54 M54 49.4 Q56 47.6 58.4 48.4 M22.6 156.8 Q24.6 154.8 27.4 155.8" fill="none" stroke="#fbf1e2" stroke-width="2" opacity="0.55"/>
+</g>
+</svg>

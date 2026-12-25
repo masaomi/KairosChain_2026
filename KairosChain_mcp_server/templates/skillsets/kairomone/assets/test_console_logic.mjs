@@ -36,6 +36,8 @@ class Node {
   }
   get options() { return this.children.filter((c) => c.tagName === 'OPTION'); }
   get firstChild() { return this.children[0] || null; }
+  // The first child that is an element, as in a browser: the stand-in keeps text nodes among the children.
+  get firstElementChild() { return this.children.filter((c) => c.tagName !== '#TEXT')[0] || null; }
   get lastElementChild() { return this.children.filter((c) => c.tagName !== '#TEXT').slice(-1)[0] || null; }
   appendChild(c) { c.parentNode = this; this.children.push(c); return c; }
   // A press's note is placed right after the pressed button's group (design 2026-12-17 §5): c goes in front of ref, or
@@ -52,11 +54,18 @@ class Node {
     return at < 0 ? null : up.children[at + 1] || null;
   }
   removeChild(c) { this.children = this.children.filter((x) => x !== c); if (this.tagName === 'SELECT') this.selectedIndex = 0; return c; }
+  // An image's source is its src attribute too, as in a browser (drawnAs reads the attribute).
+  get src() { return this.attrs.src; }
+  set src(v) { this.attrs.src = String(v); }
   get textContent() { return this.own + this.children.map((c) => c.textContent).join(''); }
   set textContent(v) { this.own = String(v); this.children = []; }
   setAttribute(k, v) { this.attrs[k] = String(v); }
-  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
-  addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+  removeAttribute(k) { delete this.attrs[k]; }
+  // An image's source is set as its property and read back as its attribute, as in a browser.
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : k === 'src' && this.src !== undefined ? this.src : null; }
+  // capturing: the types a listener was set for with capture, for an event that does not bubble (a load, a toggle).
+  addEventListener(type, fn, options) { (this.listeners[type] ||= []).push(fn); if (options === true) (this.capturing ||= []).push(type); }
+  contains(n) { return n === this || this.children.some((c) => c.contains(n)); }
   fire(type) { (this.listeners[type] || []).forEach((fn) => fn({ preventDefault() {}, target: this, detail: 1 })); }
   focus() { this.doc.activeElement = this; }
   setSelectionRange(a, b) { this.selectionStart = a; this.selectionEnd = b; }
@@ -168,10 +177,14 @@ function storageFor(seed) {
 // load or error event passes the document on its way down and never reaches the window (the DOM gives a document
 // no parent for a load event), so a case fires it at the document (elementEvent), and only a listener set there
 // with capture hears it.
+// Added for the log that follows its end (log/kairomone_night_20261209/specs/log-follows-end.md): with options.sizes
+// the page finds a stand-in for ResizeObserver. A browser calls it when the size of the box it watches changes; here
+// a case does that itself (resized), with the box's new height. The stand-in lays nothing out, so a case gives the
+// log its scrollHeight, clientHeight and scrollTop itself, and fires the log's own scroll or load event at it.
 // Added for growth moments and their sounds (design 2026-12-17 V5, V6): the window keeps every listener the page sets
 // (a reload's pagehide is fired with windowFire, with or without options.observer); with options.calm the window
 // answers matchMedia, the reduced-motion query matching when options.calm is true (without it, as before, the window
-// has no matchMedia); with options.audio the window has an AudioContext stand-in (audioStub; 'suspended' makes one
+// has no matchMedia), and with options.columns (1 or 3) it answers the sheet's three-column query; with options.audio the window has an AudioContext stand-in (audioStub; 'suspended' makes one
 // that starts suspended and wakes when resumed, 'stuck' one that stays suspended); the document's hidden is the case's
 // to set, and the page reads it at a visibilitychange the case fires (onDocument).
 function audioStub(start) {
@@ -200,6 +213,7 @@ function audioStub(start) {
   }
   return { made, StubAudioContext };
 }
+// options.clock: { now } in place of the browser's performance, so a case moves the time itself.
 function page(options = {}) {
   const doc = { byId: {}, title: '', activeElement: null };
   const body = new Node(doc, 'body');
@@ -216,6 +230,7 @@ function page(options = {}) {
   doc.querySelectorAll = (sel) => body.querySelectorAll(sel);
   const docListeners = {};
   doc.addEventListener = (type, fn, capture) => { (docListeners[type] ||= []).push({ fn, capture: capture === true }); };
+  doc.removeEventListener = (type, fn) => { docListeners[type] = (docListeners[type] || []).filter((l) => l.fn !== fn); };
   graftMarkup(doc, body, options.graft || []);
   // The markup the script finds by class or inside fieldsets: every request button (button.q) as the markup holds
   // it, with its id, its request and whether it starts out of sight (design 2026-11-30 §7).
@@ -240,9 +255,18 @@ function page(options = {}) {
     // A poll is answered with events (emit) or fails (failPoll): its fetch rejects, as a browser's does when the
     // console is gone (R11).
     if (url.startsWith('/events')) {
-      return new Promise((resolve, reject) => polls.push(Object.assign((events) => resolve(answer(200, { events, last: 0 })),
-                                                                     { reject: () => reject(new TypeError('Failed to fetch')),
-                                                                       answer: (status, data) => resolve(answer(status, data)) })));
+      return new Promise((resolve, reject) => {
+        const poll = Object.assign((events, draft) => resolve(answer(200, { events, last: 0, ...(draft === undefined ? {} : { draft }) })),
+                                   { url, reject: () => reject(new TypeError('Failed to fetch')), answer: (status, data) => resolve(answer(status, data)) });
+        polls.push(poll);
+        // options.pollAbort: a poll the page aborts leaves the open ones and rejects, as a browser's fetch does.
+        if (options.pollAbort) {
+          init.signal.addEventListener('abort', () => {
+            polls.splice(polls.indexOf(poll), 1);
+            reject(Object.assign(new Error('The operation was aborted.'), { name: 'AbortError' }));
+          });
+        }
+      });
     }
     // reject: no answer at all, the fetch itself rejects, as a browser's does when the console's reply never arrives (R10).
     return new Promise((resolve, reject) => {
@@ -280,11 +304,13 @@ function page(options = {}) {
   };
   const dropTimers = () => { for (const t of timers) { if (!t.done) { t.done = true; clearTimeout(t.id); } } };
   let seq = 0;
-  const emit = async (...events) => {
+  const emit = (...events) => written(undefined, ...events);
+  // An answer that also says what the reply being written holds ({ rev, text }), beside the events in it.
+  const written = async (draft, ...events) => {
     for (let i = 0; i < 50 && !polls.length; i += 1) await sleep(5);
     const poll = polls.shift();
     assert.ok(poll, 'the page is polling for events');
-    poll(events.map((e) => ({ seq: ++seq, at: '2026-11-02T10:00:00Z', ...e })));
+    poll(events.map((e) => ({ seq: ++seq, at: '2026-11-02T10:00:00Z', ...e })), draft);
     await sleep(10);
   };
   // The poll the page is waiting on fails. A page that has not ended polls again a second later.
@@ -296,29 +322,47 @@ function page(options = {}) {
     await sleep(10);
   };
   const storage = storageFor(options.reload ? { 'kairomone-console-session': SESSION, ...(options.storage || {}) } : options.storage);
+  let calmNow = options.calm; // the setting may change while the page is open (quiet)
   const watch = { fn: null, observed: null, listeners: {} };
   class Watch { constructor(fn) { watch.fn = fn; } observe(node, what) { watch.observed = what; } takeRecords() { return []; } disconnect() {} }
+  const confirms = [], frames = [];
   const audio = options.audio ? audioStub(options.audio === true ? 'running' : options.audio) : null;
+  const sizes = { fn: null, node: null };
+  class Sizes { constructor(fn) { sizes.fn = fn; } observe(node) { sizes.node = node; } disconnect() {} }
   const context = {
-    document: doc, fetch, setTimeout: pageSetTimeout, clearTimeout: pageClearTimeout, TextEncoder, AbortController, console, performance,
+    document: doc, fetch, setTimeout: pageSetTimeout, clearTimeout: pageClearTimeout, TextEncoder, AbortController, console,
+    performance: options.clock || performance,
     location: { hash: options.reload || options.bootstrap === 'none' ? '' : `#${TOKEN}`, pathname: '/', search: '', reload() {} },
     history: { replaceState() {} },
     sessionStorage: storage,
-    window: { addEventListener(type, fn) { (watch.listeners[type] ||= []).push(fn); }, confirm: () => options.confirm === true,
-              ...(options.calm === undefined ? {} : { matchMedia: (query) => ({ matches: options.calm === true && /prefers-reduced-motion:\s*reduce/.test(query) }) }),
+    // options.frames: the frames the page asks for are kept, and a case has them drawn (frame); else each comes at once.
+    requestAnimationFrame: (fn) => { if (options.frames) frames.push(fn); else setTimeout(fn, 0); },
+    window: { addEventListener(type, fn) { (watch.listeners[type] ||= []).push(fn); }, confirm: (question) => { confirms.push(question); return options.confirm === true; },
+              ...(options.calm === undefined && options.columns === undefined ? {} : { matchMedia: (query) => ({
+                matches: /prefers-reduced-motion:\s*reduce/.test(query) ? calmNow === true : options.columns === 3 && query === '(min-width:1280px) and (min-height:721px)' }) }),
               ...(audio ? { AudioContext: audio.StubAudioContext } : {}) },
-    ...(options.observer ? { MutationObserver: Watch } : {})
+    ...(options.observer ? { MutationObserver: Watch } : {}),
+    ...(options.sizes ? { ResizeObserver: Sizes } : {})
   };
   vm.createContext(context);
   vm.runInContext(script, context, { filename: 'console.js' });
-  return { doc, requests, polls, emit, failPoll, storage, runTimers, dropTimers, $: (id) => doc.getElementById(id), watch, docListeners, audio,
+  // The page's own clock runs on by so many milliseconds; the test's does not.
+  const ahead = (ms) => vm.runInContext(`{ const now = Date.now; Date.now = () => now() + ${Number(ms)}; }`, context);
+  return { ahead, confirms, doc, frame: () => frames.splice(0).forEach((fn) => fn(0)), requests, polls, emit, written, failPoll, storage, timers, runTimers, dropTimers, $: (id) => doc.getElementById(id), watch, docListeners, audio,
+           quiet: (on) => { calmNow = on; },
            // A document event as the page hears it there (the owner's press or key on the page, a visibility change).
            onDocument: (type, event = {}) => (docListeners[type] || []).forEach((l) => l.fn({ type, target: body, ...event })),
            changed: () => { assert.ok(watch.fn, 'the page set an observer up'); watch.fn([], null); },
            windowFire: (type) => (watch.listeners[type] || []).forEach((fn) => fn({ type })),
            // An event of an element that does not bubble (an image's load or error): heard on the document by a
            // capturing listener only, and never on the window.
-           elementEvent: (type) => (docListeners[type] || []).filter((l) => l.capture).forEach((l) => l.fn({ type })) };
+           elementEvent: (type) => (docListeners[type] || []).filter((l) => l.capture).forEach((l) => l.fn({ type })),
+           sizes,
+           resized: (height) => {
+             assert.ok(sizes.fn, 'the page set a size observer up');
+             if (height !== undefined) sizes.node.clientHeight = height;
+             sizes.fn([], null);
+           } };
 }
 
 const own = (id, title, hex) => ({ entry_id: id, sha256: hex.repeat(64), title });
@@ -355,6 +399,13 @@ const offLook = (button) => button.getAttribute('aria-disabled') === 'true';
 const statusRequests = (p) => p.requests.filter((r) => r.url.startsWith('/status'));
 const historyRequests = (p) => p.requests.filter((r) => r.url.startsWith('/art-history'));
 const messages = (p) => p.requests.filter((r) => r.url === '/message');
+// The console took a message: it answers 202, and the message stands among the events the page reads (session.rb emits it
+// before the answer goes). Until the page has read it the message is on its way, and no press sends (2026-12-24).
+const taken = async (p, message) => {
+  message.resolve({ accepted: true }, 202);
+  await sleep(10);
+  await p.emit({ kind: 'owner_message', text: message.body.text });
+};
 const drawings = (shown) => ({ shown, digest: '1'.repeat(64), drawings: [
   { sha256: '2'.repeat(64), stage: 'hatchling', stage_name: { en: 'Hatchling', ja: '幼体' }, form: null, present: true, valid: true, missing: false, data_uri: MOMO_ART },
   { sha256: '3'.repeat(64), stage: 'young', form: 'A fern spirit', present: false, valid: false, missing: true, level: 30, milestone: 30 }
@@ -429,7 +480,9 @@ async function opened(answerWith, options = {}) {
   // presses on an open page (it pressed on a closed one before, where a browser fires no click on the disabled button).
   // Each press sends, and the next press waits for the console's answer to the one before.
   const p = await opened();
-  const kind = p.$('create-kinds').querySelector('input[type=radio]');
+  // The first radio is おまかせ since 2026-12-24; a browser unchecks it when another of its group is chosen.
+  const [any, kind] = p.$('create-kinds').querySelectorAll('input[type=radio]');
+  any.checked = false;
   kind.checked = true;
   p.$('create-id').value = 'Momo';
   p.$('message').value = '';
@@ -441,7 +494,7 @@ async function opened(answerWith, options = {}) {
   assert.equal(p.$('message').value, '新しい Kairomone の案を作って。種類: 動物（animal）。性格・好きなこと: おまかせ。識別子: momo2。ほかに: なし。プロフィールの案を全部見せて');
   assert.doesNotMatch(p.$('message').value, /職業|雛形/, 'no profession template is offered');
   await sleep(10);
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   p.$('message').value = '';
   p.$('export-place').fire('click');
@@ -453,7 +506,7 @@ async function opened(answerWith, options = {}) {
 // them, a failed read leaves them empty, and one the host cannot read stays chosen.
 {
   const p = await booted();
-  assert.deepEqual(['st-level', 'st-integrity', 'st-used', 'st-lifetime'].map((id) => p.$(id).textContent), ['7', 'ローカルチェーンの検証に合格', '2', '4 回']);
+  assert.deepEqual(['st-level', 'st-integrity', 'st-used', 'st-lifetime'].map((id) => p.$(id).textContent), ['7', '記録帳に食い違いはありません', '2', '4 回']);
   p.$('kairomone-select').value = 'pip';
   p.$('kairomone-select').fire('change');
   const cleared = ['st-level', 'st-xp', 'st-integrity', 'st-blocks', 'st-l0', 'st-used', 'st-max', 'st-remaining', 'st-profession', 'st-lifetime', 'kairomone-id']
@@ -529,12 +582,12 @@ async function opened(answerWith, options = {}) {
   statusRequests(p)[0].resolve(fixture('momo', 'Momo', '1'.repeat(64)));
   await sleep(20);
   assert.equal(p.$('message').disabled, false);
-  assert.equal(p.$('send-to').textContent, '送る会話の先頭に「[Kairomone: momo]」の 1 行が付き、Momo（momo）への会話になります。');
+  assert.equal(p.$('send-to').textContent, '先頭に「[Kairomone: momo]」の 1 行が付き、Momo（momo）へのメッセージとして送られます。');
   p.$('message').value = 'こんにちは、元気？';
   p.$('send').fire('click');
   await sleep(10);
   assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nこんにちは、元気？', 'the ID line, then the box as typed');
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   assert.equal(p.$('message').value, '', 'a sent message leaves the box');
   // A placed text untouched since it was placed goes with the switch; the ID line follows.
@@ -550,7 +603,7 @@ async function opened(answerWith, options = {}) {
   p.$('send').fire('click');
   await sleep(10);
   assert.equal(messages(p)[1].body.text, '[Kairomone: pip]\n私の言葉');
-  messages(p)[1].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[1]);
   await sleep(10);
   // Every control's text goes out the same way.
   p.$('learn-cycles').value = '2';
@@ -558,7 +611,7 @@ async function opened(answerWith, options = {}) {
   p.$('send').fire('click');
   await sleep(10);
   assert.equal(messages(p)[2].body.text, '[Kairomone: pip]\nKairomone「Pip」（識別子: pip）の学習を止めて');
-  messages(p)[2].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[2]);
   // With no individual on the host, the line says none is shown.
   const none = page();
   await sleep(20);
@@ -587,7 +640,7 @@ async function opened(answerWith, options = {}) {
   await sleep(10);
   assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）の傾きを消して', 'the press sends the request at once (U3)');
   assert.equal(offLook(p.$('lean-clear')), true, 'no second request while the first is on its way');
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   assert.equal(p.$('message').value, '', 'a sent request leaves the box');
   assert.match(p.$('skill-list').textContent, /Count the moss.*学び方: 数で確かめる.*分野: 植物学/);
@@ -604,6 +657,53 @@ async function opened(answerWith, options = {}) {
   assert.equal(offLook(p.$('lean-clear')), true, 'nothing to clear');
   assert.equal(p.$('skill-list').textContent, 'まだスキルはありません');
   console.log('PASS: the left column shows profession, lean and skills, and clearing the lean is sent at a press');
+}
+
+// How many skills are accepted of how many the growth stage allows, in the skills card (update of 2026-12-24): the
+// count and the limit as read, what is accepted but not in force, a legacy count above the limit, that the next stage
+// has room for more without a level, and unknown said as unknown. A skill the Kairomone proposed by itself says so.
+{
+  const status = (skills) => ({ ...fixture('momo').status, skills });
+  const p = await opened(fixture('momo', 'Momo', '1'.repeat(64), 'momo', { status: status({ cap: 4, accepted: 1, in_force: 1, more_next_stage: true }),
+    waiting: { art: { shown: 'egg', data_uri: MOMO_ART, waiting: [] },
+               proposals: [{ proposal: '5'.repeat(64), kind: 'skill', name: 'Trace the fern', description: '葉を<b>たどって</b>覚える。', sha256: '6'.repeat(64), unasked: true },
+                           { proposal: '7'.repeat(64), kind: 'skill', name: 'Weigh the moss', description: '', sha256: '8'.repeat(64), unasked: false },
+                           { proposal: '9'.repeat(64), kind: 'profile', name: 'Momo II', sha256: 'a'.repeat(64) }] } }));
+  const room = p.$('skill-room');
+  assert.equal(room.hidden, false);
+  assert.equal(room.textContent, '受け入れたスキルは 1／4 です。次の成長段階になると、この上限が上がります。');
+  assert.match(p.$('wait-list').textContent, /スキルの案「Trace the fern」（この子が自分から出した案）/);
+  assert.doesNotMatch(p.$('wait-list').textContent, /スキルの案「Weigh the moss」（/, 'one the owner asked for is not marked');
+  // What it is stands under its name, before the button that accepts it (2026-12-24: the name alone did).
+  const [traced, ...others] = p.$('wait-list').children;
+  assert.deepEqual(traced.children.map((n) => n.className), ['', 'find-note', 'hash-box', 'place', 'answer']);
+  assert.deepEqual([traced.children[1].textContent, traced.querySelectorAll('b').length], ['葉を<b>たどって</b>覚える。', 0], 'its own words, as text');
+  assert.deepEqual(others.map((li) => li.querySelectorAll('p').length), [0, 0], 'nothing where the record has none, and a profile has none');
+  let n = 1;
+  const reads = async (skills, extra = {}) => {
+    p.$('status-refresh').fire('click');
+    await sleep(20);
+    statusRequests(p)[n].resolve(fixture('momo', 'Momo', '1'.repeat(64), 'momo', { status: status(skills), ...extra }));
+    n += 1;
+    await sleep(20);
+    return room.textContent;
+  };
+  assert.equal(await reads({ cap: 16, accepted: 16, in_force: 15, more_next_stage: false }),
+    '受け入れたスキルは 16／16 です。このうち 1 個は、いまは使われていません。どれなのかは、会話で聞けます。入れ替えたいときは、どれを外すかを会話で伝えてください。');
+  assert.equal(await reads({ cap: 2, accepted: 5, in_force: 5, more_next_stage: true }),
+    '受け入れたスキルは 5／2 です。いまの上限より多いですが、あるものはそのまま使えます。新しいスキルを入れるには、先に 4 個外す必要があります。外したスキルも、空きができるまで戻せません。次の成長段階になると、この上限が上がります。',
+    'above the limit taking one out makes no room, so no swap is offered');
+  const UNKNOWN = 'いくつまで受け入れられるかを確かめられませんでした。';
+  assert.equal(await reads(undefined), UNKNOWN, 'not read is unknown, never zero');
+  assert.equal(await reads({ cap: null, accepted: null, in_force: null, more_next_stage: null }), UNKNOWN, 'a ledger that cannot be read');
+  assert.equal(await reads({ cap: 2, accepted: 0, in_force: 0, more_next_stage: true }, { skills: null }), UNKNOWN, 'no count stands above a list that could not be read');
+  assert.equal(p.$('skill-list').textContent, 'スキルを確かめられませんでした');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.equal(room.hidden, true, 'nothing about the one left stays under the one chosen');
+  const none = await opened({ data_dir: '/fixture', kairomones: [], shown: null, kinds: [], status: { schema_version: 1, initialized: false } });
+  assert.equal(none.$('skill-room').hidden, true, 'with no Kairomone shown there is no count');
+  console.log('PASS: the skills card shows how many are accepted of how many fit, and a skill proposed unasked says so');
 }
 
 // The learn panel: N cycles sent as the owner chose them, with the topic the
@@ -626,7 +726,7 @@ async function opened(answerWith, options = {}) {
   p.$('learn-start').fire('click');
   await sleep(10);
   assert.equal(messages(p).length, 1, 'a second press while the first is on its way sends nothing');
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   assert.equal(p.$('message').value, '', 'a sent request leaves the box');
   for (const bad of ['0', '1000', '2.5', '-1', 'abc', '']) {
@@ -644,7 +744,7 @@ async function opened(answerWith, options = {}) {
   await sleep(10);
   assert.equal(messages(p)[1].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）に「庭の土 と 苔」について 2回学習させて');
   assert.equal(p.$('learn-msg').hidden, true);
-  messages(p)[1].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[1]);
   await sleep(10);
   p.$('learn-topic').value = 'あ'.repeat(121);
   p.$('learn-start').fire('click');
@@ -728,13 +828,13 @@ async function opened(answerWith, options = {}) {
   // While that request is on its way, a press on another button neither sends nor changes the box.
   p.doc.querySelectorAll('button.place')[0].fire('click');
   assert.match(p.$('message').value, /スキルの案を作って全部見せて$/);
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   p.doc.querySelectorAll('button.place')[0].fire('click');
   assert.equal(p.$('message').value, `Kairomone「Momo」（識別子: momo）のスキルの案 ${'5'.repeat(64)}（中身の sha256: ${'6'.repeat(64)}）を全部見せて`);
   await sleep(10);
   assert.equal(messages(p)[1].body.text, `[Kairomone: momo]\n${p.$('message').value}`);
-  messages(p)[1].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[1]);
   await sleep(10);
   await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nおはよう' }, { kind: 'assistant_text', text: 'おはよう！' });
   const replies = p.$('log').children.filter((li) => li.className === 'msg assistant');
@@ -744,7 +844,7 @@ async function opened(answerWith, options = {}) {
   assert.equal(avatar.src, MOMO_ART, 'the reply carries momo\'s drawing');
   assert.equal(avatar.hidden, false);
   assert.match(replies[0].textContent, /^Momo（Claude Code）/);
-  const owner = p.$('log').children.find((li) => li.className === 'msg owner');
+  const owner = p.$('log').children.filter((li) => li.className === 'msg owner').slice(-1)[0];
   assert.match(owner.textContent, /宛先: Momo（momo）おはよう$/, 'the ID line is shown apart from the words');
   await p.emit({ kind: 'owner_message', text: '[Kairomone: pip]\nやあ' }, { kind: 'assistant_text', text: 'やあ' });
   const pipReply = p.$('log').children.filter((li) => li.className === 'msg assistant')[1];
@@ -829,7 +929,7 @@ async function opened(answerWith, options = {}) {
   assert.equal(p.$('thinking').hidden, true, 'no strip while no reply is being made');
   await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' },
                { kind: 'owner_message', text: '[Kairomone: momo]\nいまの状態を教えて' });
-  assert.deepEqual([p.$('thinking').hidden, p.$('thinking-text').textContent, p.$('art').className], [false, '考えています', 'creature busy']);
+  assert.deepEqual([p.$('thinking').hidden, p.$('thinking-text').textContent, p.$('art').className], [false, '考えています', 'creature egg busy']);
   await p.emit({ kind: 'tool_use', tool_use_id: 'a1', name: K + 'kairomone_status', input: { kairomone: 'momo' } },
                { kind: 'tool_use', tool_use_id: 'a2', name: 'Bash', input: { command: 'date' } });
   assert.equal(works().length, 1, 'tool uses in a row share one group');
@@ -870,11 +970,115 @@ async function opened(answerWith, options = {}) {
   assert.deepEqual([part(works()[1], 'work-label'), flags(works()[1])],
                    ['道具の呼び出し（3 回）', ['要確認 3']]);
   assert.deepEqual(works()[1].querySelectorAll('span.badge').map((n) => n.textContent), ['拒否', '要確認', '提案']);
-  assert.deepEqual([p.$('thinking').hidden, p.$('art').className, p.$('app').className], [true, 'creature', 'app']);
+  assert.deepEqual([p.$('thinking').hidden, p.$('art').className, p.$('app').className], [true, 'creature egg', 'app']);
+  // One tool holds the steps of learning and those of a walk: its command says which, in the line, on the card and in a request.
+  const named = [];
+  for (const [i, commands] of [['run_start', 'claim', 'commit'], ['walk_start', 'walks'], ['status', 'walk_finds'], [undefined]].entries()) {
+    await p.emit(...commands.map((command, n) => ({ kind: 'tool_use', tool_use_id: `g${i}${n}`, name: K + 'kairomone_growth', input: { command } })),
+                 { kind: 'permission_request', request_id: `rg${i}`, tool_name: K + 'kairomone_growth', tool_use_id: `g${i}0`, input: { command: commands[0] }, exact: true });
+    const group = works()[works().length - 1], ask = p.$('pending-list').children[0].querySelectorAll('p.request-plain')[0].textContent;
+    named.push([part(group, 'work-more').split(' ／ ')[0], /（(.*)）$/.exec(part(group, 'tool-name'))[1], /「(.*)」/.exec(ask)[1]]);
+    await p.emit({ kind: 'permission_answered', request_id: `rg${i}`, decision: 'deny', by: 'owner' }, { kind: 'assistant_text', text: 'つぎ' });
+  }
+  assert.deepEqual([named.slice(0, 3), new Set(named[3]).size], [[['学習', '学習', '学習'], ['散歩', '散歩', '散歩'], ['学習・散歩', '学習', '学習']], 1], 'and a call that names no command is said by the tool\'s own words');
   // A reply made as another Kairomone than the one shown does not move the drawing shown.
   await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: pip]\nこんにちは' });
-  assert.deepEqual([p.$('thinking').hidden, p.$('art').className], [false, 'creature']);
+  assert.deepEqual([p.$('thinking').hidden, p.$('art').className], [false, 'creature egg']);
   console.log('PASS: tool cards sit in one group per stretch of work whose line says what became of each, and a strip says a reply is being made');
+}
+
+// The topic being learned (night run 2026-12-09, studying-topic-shown). The learn card says, as the request wrote it
+// and on one line, the topic of the shown one's open learning cycle, or else of its queued request, or that the status
+// read neither; the strip says the open cycle's topic beside its sentence while a reply for the shown one is made and
+// no request waits. A claim whose lease the status's own time has passed is not open, a run whose end time that time
+// has reached names nothing next, and what was not read is never "nothing". A switch empties both at once.
+{
+  const base = fixture('momo', 'Momo', '1'.repeat(64));
+  const run = (a, at = '2026-12-09T20:20:00Z') => ({ ...base, status: { ...base.status, ...(at === null ? {} : { generated_at: at }),
+    autonomy: { live: true, used_cycles: 1, max_cycles: 3, remaining_cycles: 2, policy: { declared: false }, ...a } } });
+  const claim = (topic, expires_at = '2026-12-09T20:35:00Z') => ({ request_id: 'req_3', topic, expires_at, state: 'claimed' });
+  const p = await opened(run({ active_claim: claim('気孔と\n  蒸散') }), { graft: ['st-topic', 'thinking-topic'] });
+  // The page's clock stands where the status's own time does: a lease or an end time that the page's clock has passed is
+  // over (cycleOpen, runOver), and names no topic.
+  p.ahead(Date.parse('2026-12-09T20:20:00Z') - Date.now());
+  await refreshTo(p, run({ active_claim: claim('気孔と\n  蒸散') }));
+  // The line itself is laid out whenever someone is shown, with nothing to say too (review of 2026-12-13, P1 7: a status
+  // read that brings or takes a topic moves no button under it). Read as [nothing said, the text].
+  const card = () => {
+    assert.equal(p.$('st-topic').hidden, false, 'the line keeps its room while someone is shown');
+    assert.equal(p.$('st-topic').title, p.$('st-topic').textContent, 'a topic cut on the page is whole for the pointer');
+    return [p.$('st-topic').textContent === '', p.$('st-topic').textContent];
+  };
+  const strip = () => [p.$('thinking-topic').hidden, p.$('thinking-topic').textContent];
+  assert.deepEqual(card(), [false, '学習中の話題: 気孔と 蒸散'], 'the open cycle\'s topic, on one line');
+  assert.deepEqual(strip(), [true, ''], 'no topic in the strip while no reply is being made');
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\n3回学習して' });
+  assert.deepEqual([p.$('thinking-text').textContent, ...strip()], ['考えています', false, '学習中: 「気孔と 蒸散」']);
+  await p.emit({ kind: 'tool_use', tool_use_id: 't1', name: 'Bash', input: { command: 'date' } });
+  assert.deepEqual([p.$('thinking-text').textContent, ...strip()], ['道具を使っています', false, '学習中: 「気孔と 蒸散」']);
+  await p.emit({ kind: 'permission_request', request_id: 'r1', tool_name: 'Bash', tool_use_id: 't1', input: { command: 'date' }, exact: true });
+  assert.deepEqual([p.$('thinking-text').textContent, ...strip()], ['あなたの確認を待っています（下の「確認待ち」）', true, ''], 'no topic while a request waits');
+  await p.emit({ kind: 'permission_answered', request_id: 'r1', decision: 'deny', by: 'owner' });
+  assert.deepEqual(strip(), [false, '学習中: 「気孔と 蒸散」'], 'the topic comes back once nothing waits');
+  // A lease that has passed: no topic in either place, and the run's badge says that the step stopped.
+  await refreshTo(p, run({ active_claim: claim('気孔と蒸散', '2026-12-09T20:19:59Z') }));
+  assert.deepEqual([...card(), ...strip()], [true, '', true, ''], 'a claim past its lease shows no topic');
+  assert.equal(p.$('st-growth').textContent, '学習の途中で止まっているようです');
+  await refreshTo(p, run({ active_claim: null, queue: { request_id: 'req_4', topic: '猫のゴロゴロ' } }));
+  assert.deepEqual([...card(), ...strip()], [false, '次に学ぶ話題: 猫のゴロゴロ', true, ''], 'a queued request is next, and never in the strip');
+  await refreshTo(p, run({ queue: null, active_claim: null }));
+  assert.deepEqual([...card(), ...strip()], [false, '次の話題はまだありません', true, ''], 'neither, as the status read it');
+  // A run the owner gave an end time (autonomy.rb#public_state carries it in run.stop): before it the next topic is
+  // said; once the status's own time reaches it the run can claim nothing more, so neither line is (rows below).
+  const ending = (end_at) => ({ stop: { cycles: 3, end_at } });
+  await refreshTo(p, run({ run: ending('2026-12-09T20:30:00Z'), active_claim: null, queue: { request_id: 'req_4', topic: '猫のゴロゴロ' } }));
+  assert.deepEqual([...card(), ...strip()], [false, '次に学ぶ話題: 猫のゴロゴロ', true, ''], 'an end time still ahead keeps the next topic');
+  // A run started with a count only, as the page's learn-start asks (PLACE.learn and PLACE.learnRun carry a count,
+  // never an end time): the server sends its end time as null (autonomy.rb#run_start stores ends&.iso8601). Null is
+  // no end time, so the next topic, or that there is none, is said.
+  await refreshTo(p, run({ run: ending(null), queue: null, active_claim: null }));
+  assert.deepEqual([...card(), ...strip()], [false, '次の話題はまだありません', true, ''], 'a count-only run (end_at null, as the server sends it)');
+  await refreshTo(p, run({ run: ending(null), active_claim: null, queue: { request_id: 'req_4', topic: '猫のゴロゴロ' } }));
+  assert.deepEqual([...card(), ...strip()], [false, '次に学ぶ話題: 猫のゴロゴロ', true, ''], 'a count-only run with a request queued (end_at null, as the server sends it)');
+  for (const [why, payload] of [['keys absent', run({})], ['a queue that is no object', run({ queue: 42, active_claim: null })],
+    ['a topic that is no string', run({ active_claim: claim(42) })],
+    ['expires_at equal to generated_at', run({ active_claim: claim('気孔と蒸散', '2026-12-09T20:20:00Z') })],
+    // No run, as autonomy.rb#public_state sends it: live false, and run, queue and active_claim all null.
+    ['no live run', run({ live: false, run: null, queue: null, active_claim: null })],
+    ['a claim without a live run (no shape the server sends)', run({ live: false, active_claim: claim('気孔と蒸散') })],
+    ['a run past its end time, a request queued', run({ run: ending('2026-12-09T20:10:00Z'), active_claim: null, queue: { request_id: 'req_4', topic: '猫のゴロゴロ' } })],
+    ['a run past its end time, nothing queued', run({ run: ending('2026-12-09T20:10:00Z'), queue: null, active_claim: null })],
+    ['an end time equal to generated_at', run({ run: ending('2026-12-09T20:20:00Z'), queue: null, active_claim: null })],
+    ['an end time that is no time', run({ run: ending('soon'), queue: null, active_claim: null })],
+    // A run the page calls over (runOver) names no topic beside 「いまは学習していません」, an open cycle's included.
+    ['a run past its end time, a cycle still open', run({ run: ending('2026-12-09T20:20:00Z'), active_claim: claim('気孔と蒸散') })],
+    ['a run whose count is used, no cycle open', run({ used_cycles: 3, remaining_cycles: 0, queue: null, active_claim: null })]]) {
+    await refreshTo(p, payload);
+    assert.deepEqual([...card(), ...strip()], [true, '', true, ''], why);
+  }
+  // One clock decides for the topic, the badge and the line about now, the page's (2026-12-24; the topic went by the
+  // status's own time before, so the two lines could disagree): what a status generated long ago says is measured by now,
+  // and a lease that cannot be read has not passed, for the topic as for the badge.
+  for (const [why, payload, topic] of [['no generated_at', run({ active_claim: claim('気孔と蒸散') }, null), '気孔と蒸散'],
+    ['no expires_at', run({ active_claim: { topic: '気孔と蒸散' } }), '気孔と蒸散'],
+    ['a lease over by now, generated within it', run({ active_claim: claim('気孔と蒸散', '2026-12-09T20:19:00Z') }, '2026-12-09T20:18:00Z'), '']]) {
+    await refreshTo(p, payload);
+    assert.deepEqual([...card(), ...strip()], topic ? [false, `学習中の話題: ${topic}`, false, `学習中: 「${topic}」`] : [true, '', true, ''], why);
+    assert.equal(p.$('st-growth').textContent, topic ? '学習しています' : '学習の途中で止まっているようです', why);
+  }
+  // A reply made as another Kairomone than the one shown says no topic, and leaves the learn card as it was.
+  await refreshTo(p, run({ active_claim: claim('気孔と\n  蒸散') }));
+  assert.deepEqual(strip(), [false, '学習中: 「気孔と 蒸散」'], 'the open cycle again, during the shown one\'s reply');
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: pip]\nこんにちは' });
+  assert.deepEqual([p.$('thinking').hidden, ...strip()], [false, true, '']);
+  assert.deepEqual(card(), [false, '学習中の話題: 気孔と 蒸散']);
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual([...card(), ...strip()], [true, '', true, ''], 'a switch empties the topic at once');
+  const nobody = await opened({ data_dir: '/fixture', kairomones: [], shown: null, status: { schema_version: 1, initialized: false } }, { graft: ['st-topic'] });
+  assert.equal(nobody.$('st-topic').hidden, true, 'with nobody shown the line is not laid out');
+  console.log('PASS: the topic being learned is said as the request wrote it, in the learn card and beside the strip\'s sentence, and never for a lapsed lease, a run past its end time or what was not read');
 }
 
 // ---------------------------------------------------------------------------
@@ -1231,7 +1435,7 @@ function assertSaid(node, want, original, what, lead = '') {
   };
   const c1 = SAMPLES.find((x) => x.subject === 'reason' && x.via === 'send');
   assertSaid(await sendRefused(c1.text), outcome('reason', c1.text), c1.text, 'a send refused with invalid_text');
-  assert.equal((await sendRefused('Mixed-Case-9')).textContent, '送れませんでした: 会話を受け付けていません（Mixed-Case-9）。', 'an unmatched send refusal exactly as today');
+  assert.equal((await sendRefused('Mixed-Case-9')).textContent, '送れませんでした: メッセージを受け付けていません（Mixed-Case-9）。', 'an unmatched send refusal exactly as today');
   p.$('interrupt').fire('click');
   await sleep(10);
   p.requests.filter((r) => r.url === '/interrupt').slice(-1)[0].resolve({ error: 'internal' }, 500);
@@ -1342,6 +1546,7 @@ async function refreshTo(p, payload) {
   assert.equal(p.storage.kept.has(WEAR_KEY), false, 'an accepted drawing removes the key');
   assert.deepEqual([p.$('figure').hidden, p.$('figure').querySelectorAll('img.layer').length, p.$('wardrobe').hidden], [true, 0, true], 'and the figure and the wardrobe');
   assert.deepEqual([p.$('art').hidden, p.$('art').src], [false, PIP_ART], 'the drawing is shown as one image');
+  assert.equal(p.$('art').className, 'creature', 'an accepted drawing after the starter is drawn at its own size');
   assert.ok(p.storage.calls.every(([, key]) => key === WEAR_KEY || key === 'kairomone-console-session'), 'nothing else is stored');
   console.log('PASS: the wardrobe reads a stored look strictly, keeps a choice in this tab\'s storage only, and the reset and an accepted drawing remove it');
 }
@@ -1389,7 +1594,8 @@ async function refreshTo(p, payload) {
     'a source that is not data:': { ...STARTER, stack: [item('ground', 'still'), { role: 'wiggle', group: 'wiggle', data_uri: 'https://example.org/x.svg' }, item('body', 'sway')] },
     'a kind with a capital': { ...STARTER, kind: 'Animal' },
     'two items': { ...STARTER, stack: STARTER.stack.slice(0, 2) },
-    'nine items': { ...STARTER, stack: [...FULL_STACK, item('body', 'sway'), item('body', 'sway'), item('body', 'sway')] },
+    // Eleven, where it was nine: a legend figure of the picture library that holds something has ten.
+    'eleven items': { ...STARTER, stack: [...FULL_STACK, ...['body', 'body', 'body', 'body', 'body'].map((role) => item(role, 'sway'))] },
     'an unknown role': { ...STARTER, stack: [item('ground', 'still'), { ...item('wiggle', 'wiggle'), role: 'tail' }, item('body', 'sway')] },
     'an unknown group': { ...STARTER, stack: [item('ground', 'still'), item('wiggle', 'float'), item('body', 'sway')] },
     'no block': null
@@ -1401,11 +1607,715 @@ async function refreshTo(p, payload) {
     assert.equal(fig.hidden, true, `${what}: no figure`);
     assert.ok(fig.all().every((n) => n.tagName !== 'IMG' || DATA_URI.test(n.src)), `${what}: no other source reaches an image`);
     assert.deepEqual([p.$('art').hidden, p.$('art').src, p.$('wardrobe').hidden], [false, MOMO_ART, true], `${what}: the flat image, and no wardrobe`);
+    assert.equal(p.$('art').className, 'creature', `${what}: the flat starter is drawn at its own size`);
   }
   await refreshTo(p, layered(STARTER));
   await refreshTo(p, layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' }));
   assert.deepEqual([fig.hidden, p.$('art').hidden], [true, false], 'a block beside any image but the starter is not used');
+  // The egg is drawn at a size of its own (#art.egg), which leaves with it: straight from the egg to a flat starter, and
+  // straight from the egg to an accepted drawing, #art is at its own size again.
+  assert.equal(p.$('art').className, 'creature egg', 'the egg beside a block is drawn as the egg');
+  await refreshTo(p, layered(null));
+  assert.deepEqual([p.$('art').hidden, p.$('art').src, p.$('art').className], [false, MOMO_ART, 'creature'], 'after the egg, a flat starter is drawn at its own size');
+  await refreshTo(p, layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' }));
+  assert.equal(p.$('art').className, 'creature egg', 'fixture: the egg again');
+  await refreshTo(p, layered(null, { shown: 'drawing', data_uri: PIP_ART }));
+  assert.deepEqual([p.$('art').hidden, p.$('art').src, p.$('art').className], [false, PIP_ART, 'creature'], 'after the egg, an accepted drawing is drawn at its own size');
   console.log('PASS: a valid layers block builds the figure in its groups once per change, and an invalid one, or any image but the starter, leaves the flat image');
+}
+
+// The layered starter's size per stage (night run 2026-12-09): one class for young, adult or legend, read only from
+// the stage word the server sends with the layers. Any other word gives none, a stage change alone does not rebuild the
+// figure, and the class goes with the figure.
+{
+  const classes = (node) => node.className.split(/\s+/);
+  const grownOf = (node) => classes(node).filter((c) => c.startsWith('grown-'));
+  const p = await opened(layered(STARTER));
+  const fig = p.$('figure');
+  const artClasses = [];
+  const seen = () => artClasses.push(p.$('art').className);
+  assert.equal(fig.hidden, false, 'fixture: the figure is shown');
+  assert.equal(fig.className, 'figure k-animal', 'a hatchling carries no size class');
+  seen();
+  const first = fig.querySelectorAll('img.layer')[0];
+  for (const stage of ['young', 'adult', 'legend']) {
+    await refreshTo(p, layered(STARTER, { stage }));
+    assert.deepEqual(grownOf(fig), [`grown-${stage}`], `${stage}: exactly one size class (${fig.className})`);
+    assert.equal(fig.querySelectorAll('img.layer')[0], first, `${stage}: a stage change alone does not rebuild the figure`);
+    seen();
+  }
+  for (const stage of ['hatchling', 'egg', 'Legend', 'grown-legend', 'busy', 'hasOwnProperty', '', null, 7]) {
+    await refreshTo(p, layered(STARTER, { stage: 'legend' }));
+    assert.deepEqual(grownOf(fig), ['grown-legend'], `fixture: the figure is grown before ${JSON.stringify(stage)}`);
+    await refreshTo(p, layered(STARTER, { stage }));
+    assert.equal(fig.hidden, false, `${JSON.stringify(stage)}: the figure stays shown`);
+    assert.equal(fig.className, 'figure k-animal', `${JSON.stringify(stage)}: no size class, and nothing else of the word`);
+    seen();
+  }
+  // The size is the shipped starters' own: a figure of any other kind word keeps one size, whatever its stage.
+  await refreshTo(p, layered({ ...STARTER, kind: 'mystery', wear: null }, { stage: 'legend' }));
+  assert.deepEqual([fig.hidden, fig.className], [false, 'figure k-mystery'], 'a figure that is no shipped starter carries no size class');
+  await refreshTo(p, layered(STARTER, { stage: 'adult' }));
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' });
+  assert.deepEqual(['busy', 'grown-adult'].map((c) => classes(fig).includes(c)), [true, true], 'a turn as the one shown: the grown figure bobs and keeps its size');
+  seen();
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.deepEqual(['busy', 'grown-adult'].map((c) => classes(fig).includes(c)), [false, true], 'and stops bobbing with the turn, still grown');
+  seen();
+  await refreshTo(p, layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage', stage: 'legend' }));
+  assert.deepEqual([fig.hidden, fig.className], [true, 'figure'], 'any image but the starter drops the figure and its size class');
+  seen();
+  assert.ok(artClasses.every((c) => !/grown-/.test(c)), `the flat image never carries a size class (${artClasses.join(' | ')})`);
+  console.log('PASS: the layered starter carries one size class for young, adult or legend, from the server\'s stage word only, and loses it with the figure');
+}
+
+// A figure of the picture library (2026-12-24): the starter's block with ten layers at most, its six faces, the point its
+// moving part turns about and what its profession wears. An individual born with the library has one; the page's own
+// rules for it are the four cases below.
+const LIB = Object.fromEntries(['ground', 'legend', 'legend_back', 'wiggle', 'body', 'held', 'paw', 'young', 'adult', 'legend_front', 'outfit',
+                                'normal', 'happy', 'sleepy', 'thinking', 'surprised', 'sad'].map((n) => [n, svgUri(`library ${n}`)]));
+const LIB_NAMES = new Map([...Object.entries(LIB), ...Object.entries(ALL_WEAR.head), ...Object.entries(ALL_WEAR.neck)].map(([k, v]) => [v, k]));
+const libItem = (role) => ({ role, group: ['ground', 'legend'].includes(role) ? 'still' : role === 'wiggle' ? 'wiggle' : 'sway', data_uri: LIB[role] });
+const FACE_NAMES = ['normal', 'happy', 'sleepy', 'thinking', 'surprised', 'sad'];
+const LIBRARY = { kind: 'animal', stack: ['ground', 'wiggle', 'body', 'held', 'paw'].map(libItem), wear: ALL_WEAR, pivot: [70, 56],
+                  faces: Object.fromEntries(FACE_NAMES.map((n) => [n, LIB[n]])), outfit: { slot: 'neck', data_uri: LIB.outfit } };
+const LIBRARY_LEGEND = { ...LIBRARY, stack: ['ground', 'legend', 'legend_back', 'wiggle', 'body', 'held', 'paw', 'young', 'adult', 'legend_front'].map(libItem) };
+const libShown = (p) => p.$('figure').querySelectorAll('img.layer').concat(p.$('figure').querySelectorAll('img.wear')).filter((i) => !i.hidden).map((i) => LIB_NAMES.get(i.src));
+const faceOf = (p) => p.$('figure').querySelectorAll('img.face').filter((i) => !i.hidden).map((i) => LIB_NAMES.get(i.src)).join();
+const libraryAt = (level, stage, art = {}) => { const f = layered(null); return { ...f, status: { ...f.status, progression: { level, level_cap: 999, total_xp: level * 10, stage: { id: stage } } },
+  waiting: { ...f.waiting, art: { shown: 'starter', waiting: [], egg_reason: null, layers: LIBRARY, data_uri: MOMO_ART, stage, ...art } } }; };
+const libraryEgg = (level) => libraryAt(level, 'egg', { shown: 'egg', egg_reason: 'egg_stage', layers: null });
+
+// It is built whole or not at all.
+{
+  const p = await opened(layered(LIBRARY_LEGEND, { stage: 'legend' }), { storage: {} });
+  const fig = p.$('figure');
+  assert.equal(fig.className, 'figure looks px-70 py-56', 'its own point, no kind\'s, and no size of a stage');
+  assert.deepEqual(libShown(p), ['ground', 'legend', 'legend_back', 'wiggle', 'body', 'normal', 'held', 'paw', 'young', 'adult', 'legend_front', 'outfit'],
+                   'ten layers bottom to top, one face right on the body, and what it wears last');
+  assert.deepEqual([fig.querySelectorAll('img.face').length, fig.querySelector('div.wiggle').children.length], [6, 1], 'the six faces are there, and the moving part is alone in its group');
+  assert.deepEqual([p.$('wear-ends').hidden, p.$('wear-stays').hidden], [true, false], 'the wardrobe says that it stays');
+  const rejected = {
+    'a missing face': { ...LIBRARY, faces: { ...LIBRARY.faces, sad: undefined } },
+    'a face too many': { ...LIBRARY, faces: { ...LIBRARY.faces, angry: LIB.sad } },
+    'faces without a point': { ...LIBRARY, pivot: null },
+    'a point without faces': { ...LIBRARY, faces: null },
+    'an odd point': { ...LIBRARY, pivot: [71, 56] },
+    'a point past the classes': { ...LIBRARY, pivot: [70, 92] },
+    'a point of words': { ...LIBRARY, pivot: ['70', '56'] },
+    'something worn in no slot': { ...LIBRARY, outfit: { slot: 'tail', data_uri: LIB.outfit } },
+    'something worn and no faces': { ...STARTER, outfit: LIBRARY.outfit },
+    'no body for the face': { ...LIBRARY, stack: ['ground', 'wiggle', 'paw'].map(libItem) },
+    'a face from outside': { ...LIBRARY, faces: { ...LIBRARY.faces, happy: 'https://example.org/x.svg' } }
+  };
+  for (const [what, block] of Object.entries(rejected)) {
+    await refreshTo(p, layered(LIBRARY));
+    assert.equal(fig.hidden, false, `fixture: the figure before ${what}`);
+    await refreshTo(p, layered(block));
+    assert.deepEqual([fig.hidden, p.$('art').hidden, p.$('art').src], [true, false, MOMO_ART], `${what}: the flat image`);
+  }
+  await refreshTo(p, layered(STARTER));
+  assert.deepEqual([fig.className, fig.querySelectorAll('img.face').length, p.$('wear-ends').hidden, p.$('wear-stays').hidden], ['figure k-animal', 0, false, true],
+                   'a shipped starter after it is as it always was');
+  await refreshTo(p, layered(LIBRARY));
+  await refreshTo(p, layered({ ...LIBRARY, faces: { ...LIBRARY.faces, happy: LIB.sad } }));
+  assert.equal(fig.querySelectorAll('img.face')[1].src, LIB.sad, 'another face alone is another figure');
+  // What it wears and its point are read anew too: a new profession may hold the same item in another stance.
+  const worn = () => libShown(p).at(-1);
+  await refreshTo(p, layered(LIBRARY));
+  assert.equal(worn(), 'outfit', 'fixture: worn, on top of all');
+  await refreshTo(p, layered({ ...LIBRARY, outfit: { slot: 'neck', data_uri: LIB.young } }));
+  assert.equal(worn(), 'young', 'another thing worn, all else the same, is shown');
+  await refreshTo(p, layered({ ...LIBRARY, outfit: undefined }));
+  assert.equal(worn(), 'paw', 'and none once nothing is worn');
+  await refreshTo(p, layered({ ...LIBRARY, outfit: { slot: 'neck', data_uri: LIB.outfit } }));
+  choose(p, 'wear-head', 'flower');
+  assert.equal(libShown(p).includes('outfit'), true, 'fixture: worn on the neck, so an ornament on the head leaves it');
+  await refreshTo(p, layered({ ...LIBRARY, outfit: { slot: 'head', data_uri: LIB.outfit } }));
+  assert.equal(libShown(p).includes('outfit'), false, 'the same thing worn on the head gives way to it');
+  await refreshTo(p, layered({ ...LIBRARY, outfit: { slot: 'head', data_uri: LIB.outfit }, pivot: [30, 64] }));
+  assert.match(fig.className, /^figure looks px-30 py-64/, 'another point alone is followed');
+  console.log('PASS: a figure of the picture library is built with one face, its own turning point and what it wears, and one part out of form leaves the flat image');
+}
+
+// One face at a time, by what the page is doing; nothing of it is sent or kept.
+{
+  const p = await opened(libraryEgg(4), { storage: {}, timers: true, graft: ['figure-frame'] });
+  const scene = p.$('moment');
+  await refreshTo(p, libraryAt(6, 'hatchling'));
+  assert.deepEqual([scene.hidden, faceOf(p)], [false, 'surprised'], 'as the egg hatches');
+  p.runTimers(3000);
+  assert.deepEqual([scene.hidden, faceOf(p)], [true, 'normal'], 'the scene over, its own face');
+  await refreshTo(p, libraryAt(7, 'hatchling'));
+  assert.deepEqual([scene.hidden, faceOf(p)], [false, 'happy'], 'a level more is no hatching');
+  p.$('figure-frame').fire('click');
+  assert.equal(faceOf(p), 'normal', 'a press ends the scene and its face');
+  await refreshTo(p, libraryAt(22, 'young'));
+  assert.equal(faceOf(p), 'happy', 'a later stage');
+  p.runTimers(3000);
+  // A turn of the one shown, and of another.
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' });
+  assert.equal(faceOf(p), 'thinking');
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'normal');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: pip]\nこんにちは' });
+  assert.equal(faceOf(p), 'normal', 'a turn of another individual is not its own');
+  await p.emit({ kind: 'turn_end', subtype: 'success' });
+  p.runTimers(3000);
+  // Ten minutes: seen at the next answer of the long poll, gone at a press at once, with no answer or status read.
+  p.ahead(9 * 60000);
+  await p.emit({ kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'normal', 'nine minutes');
+  p.ahead(61000);
+  await p.emit({ kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'sleepy', 'ten minutes with no word, press or turn');
+  p.$('figure').fire('click');
+  p.$('figure-frame').fire('click');
+  assert.equal(faceOf(p), 'normal', 'a press wakes it at once');
+  p.ahead(601000);
+  await p.emit({ kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'sleepy', 'fixture: asleep again');
+  // A turn wakes it at both its ends, each read by itself: a short turn at its start, a long one again as it ends.
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: pip]\nおはよう' });
+  assert.equal(faceOf(p), 'normal', 'the owner\'s word wakes it, whoever it was for');
+  p.ahead(601000);
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  assert.equal(faceOf(p), 'sleepy', 'fixture: ten minutes into that turn');
+  await p.emit({ kind: 'turn_end', subtype: 'success' });
+  assert.equal(faceOf(p), 'normal', 'the end of a turn wakes it by itself');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\n長い話' });
+  p.ahead(601000);
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  assert.equal(faceOf(p), 'thinking', 'its own long turn');
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'normal', 'after which it does not fall asleep at once');
+  // A turn the console started is a turn of its own like any other: no word of the owner's, and its end wakes it.
+  p.ahead(601000);
+  await p.emit({ kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'sleepy', 'fixture: asleep before the console\'s signal');
+  await p.emit({ kind: 'console_turn', act: 'diary', kairomone: 'momo', text: '[Kairomone console: diary momo]\n\nコンソールからの合図です。' });
+  assert.equal(faceOf(p), 'thinking', 'a turn the console started as the one shown');
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.equal(faceOf(p), 'normal', 'and awake after it');
+  assert.ok(!FACE_NAMES.includes(p.$('st-form').textContent) && !/sleepy|sad|眠|悲/.test(p.$('hero') ? p.$('hero').textContent : ''), 'no words go with a face');
+  assert.deepEqual([messages(p), p.storage.calls.filter(([, key]) => key !== 'kairomone-console-session')], [[], []], 'nothing is sent and nothing kept');
+  p.dropTimers();
+  // While the page is hidden: hatched and then grown past it, in one moment.
+  const q = await opened(libraryEgg(4), { timers: true });
+  q.doc.hidden = true;
+  await refreshTo(q, libraryAt(6, 'hatchling'));
+  await refreshTo(q, libraryAt(22, 'young'));
+  assert.equal(q.$('moment').firstChild, null, 'fixture: held');
+  q.doc.hidden = false;
+  q.onDocument('visibilitychange');
+  assert.deepEqual([q.$('moment').hidden, faceOf(q)], [false, 'surprised'], 'the egg was left behind in it');
+  assert.equal(q.$('moment-said').textContent, '18 レベル上がって、若者になりました', 'and its words count from the level before the first');
+  await refreshTo(q, libraryAt(23, 'young'));
+  assert.deepEqual([q.$('moment-said').textContent, faceOf(q)], ['18 レベル上がって、若者になりました', 'surprised'], 'a level more leaves the scene its words and its face');
+  q.dropTimers();
+  console.log('PASS: a library figure shows one face at a time: surprised as it hatches, happy at other growth moments, thinking in a turn of its own, sleepy after ten minutes until a press or a turn, normal otherwise');
+}
+
+// What it was seen with is what a growth scene copies, and the owner's own ornament takes the place of what it wears.
+{
+  const p = await opened(libraryAt(7, 'hatchling'), { storage: {}, timers: true });
+  const copy = () => p.$('moment').querySelectorAll('div.moment-figure')[0].children.map((i) => [LIB_NAMES.get(i.src), i.className]);
+  await refreshTo(p, libraryAt(22, 'young'));
+  assert.deepEqual(copy(), [['ground', 'layer'], ['wiggle', 'layer'], ['body', 'layer'], ['normal', 'layer face'], ['held', 'layer'], ['paw', 'layer'], ['outfit', 'layer']],
+                   'one face, the item in the hand and the one worn, at one size');
+  p.runTimers(3000);
+  choose(p, 'wear-neck', 'bow');
+  assert.deepEqual(libShown(p).slice(-2), ['paw', 'bow'], 'an ornament on the neck stands in for what is worn there');
+  choose(p, 'wear-tint', 'peach');
+  assert.ok(p.$('figure').querySelectorAll('img.layer').every((i) => !/tint-/.test(i.className)), 'the colour is the ornament\'s alone');
+  await refreshTo(p, libraryAt(120, 'adult'));
+  assert.deepEqual(copy().slice(-2), [['paw', 'layer'], ['bow', 'wear tint-peach']], 'and in the copy, without a size of the stage before');
+  p.runTimers(3000);
+  choose(p, 'wear-neck', 'none');
+  assert.deepEqual(libShown(p).slice(-1), ['outfit'], 'なし brings it back');
+  choose(p, 'wear-head', 'star');
+  assert.deepEqual(libShown(p).slice(-2), ['outfit', 'star'], 'an ornament elsewhere leaves it');
+  p.dropTimers();
+  console.log('PASS: a growth scene copies a library figure as it was seen, with one face and what it wore, and an ornament of the owner\'s takes the place of what is worn there');
+}
+
+// The 絵／姿 switch beside an accepted drawing: only for a library figure, starting on 絵, kept in this tab per individual.
+{
+  const PICTURE_KEY = 'kairomone-picture:momo';
+  const drawn = (art = {}) => libraryAt(30, 'young', { shown: 'drawing', data_uri: PIP_ART, form: 'A small fern', ...art });
+  const looks = (p) => ({ offered: !p.$('picture-switch').hidden, drawing: !p.$('art').hidden, figure: !p.$('figure').hidden, said: p.$('st-form').textContent,
+                          pressed: ['picture-drawing', 'picture-figure'].map((id) => p.$(id).getAttribute('aria-pressed')).join(), wardrobe: !p.$('wardrobe').hidden, hint: !p.$('wear-hint').hidden });
+  const ON_DRAWING = { offered: true, drawing: true, figure: false, said: 'いまの絵: A small fern', pressed: 'true,false', wardrobe: false, hint: true };
+  const ON_FIGURE = { offered: true, drawing: false, figure: true, said: 'この種類の姿です', pressed: 'false,true', wardrobe: true, hint: false };
+  const p = await opened(libraryAt(12, 'hatchling', { waiting: [{ proposal: '4'.repeat(64), sha256: '5'.repeat(64), stage: 'hatchling', data_uri: PIP_ART, level: 12, milestone: 10, form: 'A small fern' }] }), { storage: {} });
+  assert.equal(p.$('picture-switch').hidden, true, 'no switch before a drawing was accepted');
+  assert.equal(p.$('st-form').textContent, 'この種類の姿です（まだ受け入れた絵はありません）', 'a figure without a name stands for its kind');
+  assert.deepEqual([...new Set(p.$('wait-list').querySelectorAll('p.accept-note').map((n) => n.textContent))],
+                   ['この絵を受け入れると、いまの姿の代わりにこの絵が出ます。絵の下に出る「姿」のボタンを押すと、いまの姿に戻せます。'], 'what accepting does is said for this one');
+  choose(p, 'wear-head', 'flower');
+  await refreshTo(p, drawn());
+  assert.deepEqual(looks(p), ON_DRAWING, 'it starts on the drawing');
+  assert.equal(p.$('art').alt, 'Momoの絵');
+  assert.equal(storedLook(p).head, 'flower', 'what it wore is kept');
+  const reads = statusRequests(p).length;
+  p.$('picture-figure').fire('click');
+  assert.deepEqual(looks(p), ON_FIGURE, 'the press shows the figure and says what is seen');
+  assert.equal(p.$('figure').getAttribute('aria-label'), 'Momoの絵（この種類の姿）');
+  assert.ok(libShown(p).includes('flower'), 'dressed as before');
+  assert.equal(p.storage.kept.get(PICTURE_KEY), 'figure');
+  await refreshTo(p, drawn());
+  assert.deepEqual(looks(p), ON_FIGURE, 'a status read leaves it');
+  p.$('picture-drawing').fire('click');
+  assert.deepEqual([looks(p), p.$('art').src, p.storage.kept.has(PICTURE_KEY)], [ON_DRAWING, PIP_ART, false], 'and back; 絵 is the absence of the key');
+  assert.deepEqual([statusRequests(p).length, p.requests.filter((r) => r.method === 'POST')], [reads + 1, []], 'a press reads nothing and sends nothing');
+  // A next drawing beside the accepted one: the pair calls that one a drawing, for the hero may show the figure.
+  p.$('picture-figure').fire('click');
+  const next = { proposal: '4'.repeat(64), sha256: '5'.repeat(64), stage: 'young', data_uri: MOMO_ART, level: 30, milestone: 30, form: 'A larger fern' };
+  const cells = (q) => q.$('wait-list').querySelectorAll('button.cell').map((c) => [c.querySelector('img').alt, c.querySelector('span').textContent]);
+  await refreshTo(p, drawn({ waiting: [next] }));
+  assert.deepEqual(cells(p), [['いまの絵', 'いまの絵'], ['絵の案', '案']], 'the drawing in force and the proposal');
+  await refreshTo(p, drawn({ waiting: [next], layers: null }));
+  assert.deepEqual(cells(p), [['いまの姿', 'いま'], ['絵の案', '案']], 'without the switch as it always was');
+  await refreshTo(p, drawn());
+  // Another individual: no switch until its own read, and its own choice.
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual([looks(p).offered, looks(p).hint, looks(p).figure], [false, false, false], 'a switch of individuals takes it away at once');
+  await sleep(20);
+  const pip = drawn();
+  statusRequests(p).at(-1).resolve({ ...pip, shown: 'pip', status: { ...pip.status, kairomone: { listing_id: 'pip', identity: 'pip' } } });
+  await sleep(20);
+  assert.deepEqual([looks(p).offered, looks(p).drawing], [true, true], 'the other one starts on its drawing');
+  // A reload of the tab keeps it, a fresh address does not.
+  const kept = await booted(drawn(), { reload: true, storage: { [PICTURE_KEY]: 'figure' } });
+  assert.deepEqual(looks(kept), ON_FIGURE, 'after a reload');
+  const odd = await booted(drawn(), { reload: true, storage: { [PICTURE_KEY]: 'yes' } });
+  assert.deepEqual(looks(odd), ON_DRAWING, 'any other word is 絵');
+  const fresh = await booted(drawn(), { storage: { [PICTURE_KEY]: 'figure' } });
+  assert.deepEqual([looks(fresh), fresh.storage.kept.has(PICTURE_KEY)], [ON_DRAWING, false], 'a fresh address starts on 絵');
+  // A shipped starter's block beside a drawing is not used, and the drawing's own words stay as they were.
+  await refreshTo(kept, drawn({ layers: STARTER }));
+  assert.deepEqual(looks(kept), { offered: false, drawing: true, figure: false, said: 'いまの姿: A small fern', pressed: 'false,true', wardrobe: false, hint: false }, 'no switch for one born before');
+  await refreshTo(kept, drawn({ layers: { ...LIBRARY, faces: { ...LIBRARY.faces, happy: 'https://example.org/x.svg' } } }));
+  assert.deepEqual([looks(kept).offered, looks(kept).drawing, looks(kept).figure], [false, true, false], 'nor for a figure that cannot be built');
+  console.log('PASS: beside an accepted drawing a library figure stays one press away: the switch starts on 絵, says what is seen, keeps 姿 in this tab per individual, sends nothing, and is not offered for a shipped starter');
+}
+
+// A reply to the individual shown hops its picture once (night run 2026-12-09): only a reply the
+// console stamped since this page opened and within 10 s of now, never one replayed from before; one hop at a time;
+// the page's own timer ends it; a reply made as another individual leaves the picture shown as it was; nothing is
+// sent or stored. Each state is read right after the emit that makes it: emit sleeps 10 ms, far less than a hop.
+// Review round 1 (h-k): a picture put up while a hop runs (a figure rebuilt, a drawing or a hatched figure in its
+// place, the one shown again after a switch away) does not take the hop up: it would start it from its beginning and
+// lose it when the class goes. Each step reads its new hop first, so a window closed by load cannot pass it unseen.
+{
+  const HOP = Number(script.match(/\bHOP_MS = (\d+)/)[1]);
+  const t0 = Date.now();
+  const p = await opened(layered(STARTER), { timers: true, storage: {} });
+  const looks = () => [p.$('figure').className, p.$('art').className];
+  const hops = () => p.timers.filter((t) => t.ms === HOP).length;
+  const posts = () => p.requests.filter((r) => r.method === 'POST').map((r) => r.url);
+  const quiet = [posts(), p.storage.calls.length];
+  const fresh = (text) => ({ kind: 'assistant_text', text, at: new Date().toISOString() });
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' },
+               { kind: 'assistant_text', text: 'replayed', at: new Date(t0 - 1000).toISOString() }, { kind: 'assistant_text', text: 'older' });
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy', 'creature busy'], 0], 'a reply stamped before the page opened does not hop, even within 10 s');
+  await p.written({ rev: 1, text: 'fir' });
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy', 'creature busy'], 0], 'a reply that is still being written hops nothing: the hop waits for the finished one');
+  await p.written({ rev: 2, text: null }, fresh('first'));
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy hop', 'creature busy hop'], 1], 'a fresh reply to the one shown hops it, beside its bob');
+  p.runTimers(1000);
+  assert.deepEqual(looks(), ['figure k-animal busy', 'creature busy'], 'the page\'s own timer ends the hop');
+  await p.emit(fresh('second'), fresh('third'), { kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.deepEqual([looks(), hops()], [['figure k-animal hop', 'creature hop'], 2], 'a reply while a hop runs starts none, and the turn\'s end keeps the hop');
+  p.runTimers(1000);
+  assert.deepEqual(looks(), ['figure k-animal', 'creature']);
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: pip]\nこんにちは' }, fresh('pip'));
+  assert.deepEqual([looks(), hops()], [['figure k-animal', 'creature'], 2], 'a reply made as another individual does not hop the one shown');
+  // Stamped since the page opened, but more than 10 s from now: late (its events came at last, after a break) or ahead.
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' }, { kind: 'assistant_text', text: 'ahead', at: new Date(Date.now() + 60000).toISOString() });
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy', 'creature busy'], 2], 'a reply stamped a minute ahead does not hop');
+  const late = fresh('late');
+  p.ahead(11000);
+  await p.emit(late);
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy', 'creature busy'], 2], 'a reply that comes 11 s after its stamp does not hop');
+  p.ahead(-11000);
+  assert.deepEqual([posts(), p.storage.calls.length], quiet, 'nothing is sent or stored');
+  // h. A changed block rebuilds the figure inside a hop (a stage that adds a part, other wear).
+  statusRequests(p).forEach((r) => r.resolve(layered(STARTER)));
+  await sleep(20);
+  const firstLayer = () => p.$('figure').querySelectorAll('img.layer')[0];
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nまた' }, fresh('h'));
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy hop', 'creature busy hop'], 3], 'h: a fresh reply in a turn as the one shown hops it');
+  const built = firstLayer();
+  await refreshTo(p, layered({ ...STARTER, wear: { neck: ALL_WEAR.neck } }));
+  assert.notEqual(firstLayer(), built, 'h: the changed block rebuilt the figure inside the hop');
+  assert.deepEqual(looks(), ['figure k-animal busy', 'creature busy'], 'h: the rebuilt figure does not take the hop up');
+  // i. A drawing takes the figure's place inside a hop (an accepted drawing).
+  p.runTimers(1000);
+  await p.emit(fresh('i'));
+  assert.deepEqual([looks(), hops()], [['figure k-animal busy hop', 'creature busy hop'], 4], 'i: the figure hops');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
+    waiting: { art: { shown: 'drawing', data_uri: PIP_ART, stage: 'hatchling', waiting: [], layers: null, egg_reason: null }, proposals: [] }
+  }));
+  assert.deepEqual([p.$('figure').hidden, p.$('art').hidden, looks()], [true, false, ['figure', 'creature busy']], 'i: the drawing in its place does not take the hop up');
+  // j. The figure takes the egg's place inside a hop (hatching).
+  p.runTimers(1000);
+  await refreshTo(p, layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' }));
+  await p.emit(fresh('j'));
+  assert.deepEqual([looks(), hops()], [['figure', 'creature egg busy hop'], 5], 'j: the egg hops as one image');
+  await refreshTo(p, layered(STARTER));
+  assert.deepEqual([p.$('figure').hidden, p.$('art').hidden, looks()], [false, true, ['figure k-animal busy', 'creature busy']], 'j: the figure in its place does not take the hop up');
+  // k. The owner switches away inside a hop of the egg (one image, kept on the page) and back before it would have ended.
+  p.runTimers(1000);
+  const egg = layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' });
+  await refreshTo(p, egg);
+  await p.emit(fresh('k'));
+  assert.deepEqual([looks(), hops()], [['figure', 'creature egg busy hop'], 6], 'k: the egg hops');
+  const asked = statusRequests(p).length;
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  await sleep(20);
+  p.$('kairomone-select').value = 'momo';
+  p.$('kairomone-select').fire('change');
+  await sleep(20);
+  statusRequests(p)[asked].resolve(fixture('pip', 'Pip', '2'.repeat(64)));
+  await sleep(20);
+  assert.equal(statusRequests(p).at(-1).url, '/status?kairomone=momo', 'k: the one shown again is asked for');
+  statusRequests(p).at(-1).resolve(egg);
+  await sleep(20);
+  assert.deepEqual([p.$('art').hidden, looks()], [false, ['figure', 'creature egg busy']], 'k: the egg shown again does not take the hop up');
+  assert.deepEqual(posts(), quiet[0], 'nothing is sent');
+  console.log('PASS: a fresh reply to the individual shown hops its picture once, a replayed reply, a second reply during a hop and a reply as another individual do not, a picture put up during a hop does not take it up, and nothing is sent or stored');
+}
+
+// A press on the companion (night run 2026-12-09) rocks it in three class steps and back, on the layered starter's sway
+// group (#figure) or on the image (#art). A new press restarts the steps, also in the middle of a wobble; a refresh
+// keeps the step and a running turn keeps its own class; nothing is sent or kept; under reduced motion nothing moves; and the steps end once another individual is shown, so the one shown
+// next never moves by itself. With options.timers each listed timer still fires at its real time.
+{
+  const sway = (p) => p.$('figure').querySelector('div.sway');
+  const posts = (p) => p.requests.filter((r) => r.method === 'POST').length;
+  // (1) The layered starter: the steps go on its sway group; a press in the middle of a wobble starts it again.
+  const p = await opened(layered(STARTER), { storage: {}, timers: true });
+  const before = [posts(p), p.storage.calls.length];
+  p.$('figure').fire('click');
+  assert.deepEqual([sway(p).className, p.$('figure').className], ['sway poke-1', 'figure k-animal'],
+                   'a press puts the first step on the sway group, and the figure keeps its own class');
+  const until = Date.now() + 2000;
+  while (Date.now() < until && !/^sway poke-[23]$/.test(sway(p).className)) await sleep(5);
+  const reached = sway(p).className;
+  assert.match(reached, /^sway poke-[23]$/, `fixture: a later step comes at its own time (read ${reached})`);
+  p.$('figure').fire('click');
+  assert.equal(sway(p).className, 'sway poke-1', `a press mid-wobble restarts the steps (pressed at ${reached})`);
+  p.runTimers(200);
+  assert.equal(sway(p).className, 'sway', 'the steps end at rest');
+  assert.deepEqual([posts(p), p.storage.calls.length], before, 'a press sends nothing and keeps nothing in the tab');
+  p.dropTimers();
+  // (2) The egg on #art: a refresh keeps the step; while a turn runs the image keeps its busy class under the step.
+  const q = await opened(undefined, { timers: true });
+  q.$('art').fire('click');
+  assert.equal(q.$('art').className, 'creature egg poke-1', 'a press on the image puts the first step on it');
+  q.$('skill-source').fire('change');
+  assert.equal(q.$('art').className, 'creature egg poke-1', 'a refresh in the middle of a wobble keeps the step');
+  q.runTimers(200);
+  assert.equal(q.$('art').className, 'creature egg', 'the steps end at rest');
+  await q.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' },
+               { kind: 'owner_message', text: '[Kairomone: momo]\nいまの状態を教えて' });
+  assert.equal(q.$('art').className, 'creature egg busy', 'fixture: a turn runs as the one shown');
+  q.$('art').fire('click');
+  assert.equal(q.$('art').className, 'creature egg busy poke-1', 'a press while a turn runs keeps the busy class');
+  q.runTimers(200);
+  assert.equal(q.$('art').className, 'creature egg busy', 'and the image returns to it');
+  q.dropTimers();
+  // (3) Under reduced motion a press changes no class; with motion allowed the same press steps.
+  const calm = await opened(layered(STARTER), { calm: true });
+  calm.$('figure').fire('click');
+  calm.$('art').fire('click');
+  assert.deepEqual([sway(calm).className, calm.$('art').className], ['sway', 'creature'], 'under reduced motion a press moves nothing');
+  const moving = await opened(layered(STARTER), { calm: false, timers: true });
+  moving.$('figure').fire('click');
+  assert.equal(sway(moving).className, 'sway poke-1', 'a window that does not ask for reduced motion lets the press step');
+  moving.runTimers(200);
+  moving.dropTimers();
+  // (4) The steps belong to the individual pressed: a switch ends them at once, and the one shown next never moves by itself.
+  // (Combined: momo's and pip's fixtures both show the egg, and a switch reads no waiting card, so the egg class stays.)
+  const s = await opened(undefined, { timers: true });
+  s.$('art').fire('click');
+  assert.equal(s.$('art').className, 'creature egg poke-1', 'fixture: the step is on the image');
+  s.$('kairomone-select').value = 'pip';
+  s.$('kairomone-select').fire('change');
+  assert.equal(s.$('art').className, 'creature egg', 'a switch ends the steps at once');
+  await sleep(20);
+  const asked = statusRequests(s).find((r) => r.url === '/status?kairomone=pip');
+  assert.ok(asked, 'fixture: the switch asks for pip');
+  asked.resolve(fixture('pip', 'Pip', '2'.repeat(64)));
+  await sleep(20);
+  assert.deepEqual([s.$('art').hidden, s.$('art').src], [false, PIP_ART], 'fixture: pip\'s image is shown');
+  assert.equal(s.$('art').className, 'creature egg', 'the one shown next does not move by itself');
+  s.runTimers(200);
+  assert.equal(s.$('art').className, 'creature egg', 'not even once the timers have run');
+  s.dropTimers();
+  console.log('PASS: a press on the companion rocks it in three class steps and back and a new press restarts them, a refresh and a running turn keep their classes, nothing is sent or kept, nothing moves under reduced motion, and a switch ends the steps');
+}
+
+// A sideways drag on the companion (night run 2026-12-09, the operator's wish of 2026-11-30) turns it by classes alone,
+// a step per 12 px, at most one full turn; the release, a cancel or a lost capture turns it to the
+// nearer front, and the classes go once that turn has had its time. A refresh during a drag keeps the turn, on #art too
+// (refreshControls writes #art through artClass). A move with no button held ends a drag whose release never reached the
+// page, and a new press starts over. Another button and a second pointer turn nothing. Nothing is stored or sent. The
+// stand-in's nodes have no setPointerCapture, so the page's guard for it is driven as well.
+{
+  const ptr = (node, type, x, extra = {}) => (node.listeners[type] || []).forEach((fn) => fn({ type, pointerId: 7, isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: 40, target: node, preventDefault() {}, ...extra }));
+  const p = await opened(layered(STARTER), { storage: {} });
+  const fig = p.$('figure');
+  const sway = fig.querySelector('div.sway');
+  assert.ok(sway, 'fixture: the layered starter has its sway group');
+  assert.equal(sway.className, 'sway', 'nothing turns before a drag');
+  const kept = p.storage.calls.length;
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 111);
+  assert.equal(sway.className, 'sway', 'less than a step turns nothing');
+  ptr(fig, 'pointermove', 160);
+  assert.equal(sway.className, 'sway spinning spin-5', 'a step per 12 px of the drag');
+  assert.equal(fig.className, 'figure k-animal', 'the figure\'s own box keeps its class: only its sway group turns');
+  await p.emit({ kind: 'accepting', value: true });
+  assert.equal(sway.className, 'sway spinning spin-5', 'a refresh during the drag keeps the turn');
+  assert.equal(p.$('art').className, 'creature spinning spin-5', 'and writes #art with it: the refresh\'s own line keeps the turn classes');
+  ptr(fig, 'pointermove', 400);
+  assert.equal(sway.className, 'sway spinning spin-18', 'at most one full turn');
+  ptr(fig, 'pointermove', 150);
+  ptr(fig, 'pointerup', 150);
+  assert.equal(sway.className, 'sway spinning', 'released before half a turn, it turns back');
+  await sleep(360);
+  assert.equal(sway.className, 'sway', 'and the classes go once the turn back has had its time');
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 244);
+  ptr(fig, 'pointercancel', 244);
+  assert.equal(sway.className, 'sway spinning spin-18', 'past half a turn a cancel turns it on round');
+  await sleep(360);
+  assert.equal(sway.className, 'sway');
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 160);
+  ptr(fig, 'pointermove', 170, { buttons: 0 });
+  assert.equal(sway.className, 'sway spinning', 'a move with no button held ends a drag whose release never reached the page');
+  await sleep(360);
+  assert.equal(sway.className, 'sway');
+  ptr(fig, 'pointermove', 300, { buttons: 0 });
+  assert.equal(sway.className, 'sway', 'a hover turns nothing');
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 160);
+  ptr(fig, 'pointerdown', 300);
+  assert.equal(sway.className, 'sway', 'a new press with no release between starts over');
+  ptr(fig, 'pointermove', 336);
+  assert.equal(sway.className, 'sway spinning spin-3', 'counted from where the new press began');
+  ptr(fig, 'pointerup', 336);
+  await sleep(360);
+  assert.equal(sway.className, 'sway');
+  ptr(fig, 'pointerdown', 100, { button: 2, buttons: 2 });
+  ptr(fig, 'pointermove', 200, { buttons: 2 });
+  ptr(fig, 'pointerup', 200, { button: 2, buttons: 0 });
+  assert.equal(sway.className, 'sway', 'another button turns nothing');
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointerdown', 100, { isPrimary: false, pointerId: 8 });
+  ptr(fig, 'pointermove', 200, { isPrimary: false, pointerId: 8 });
+  assert.equal(sway.className, 'sway', 'a second pointer turns nothing');
+  ptr(fig, 'pointerup', 100);
+  assert.equal(sway.className, 'sway');
+  assert.equal(p.storage.calls.length, kept, 'a turn stores nothing');
+  assert.deepEqual(messages(p), [], 'and sends nothing');
+  assert.deepEqual(p.requests.filter((r) => !r.url.startsWith('/status') && !r.url.startsWith('/art-history')).map((r) => r.url), [], 'and asks for nothing but what the page reads anyway');
+
+  // The egg, a flat image: #art turns as one, a bob and a turn on it together.
+  const q = await opened(layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' }), { storage: {} });
+  const art = q.$('art');
+  assert.deepEqual([q.$('figure').hidden, art.hidden], [true, false], 'fixture: the egg is shown as one image');
+  await q.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' });
+  assert.equal(art.className, 'creature egg busy', 'fixture: a turn as the one shown makes the image bob');
+  ptr(art, 'pointerdown', 300);
+  ptr(art, 'pointermove', 240);
+  assert.equal(art.className, 'creature egg busy spinning spin-5', 'a leftward drag turns it as a rightward one does, the bob kept');
+  await q.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true });
+  assert.equal(art.className, 'creature egg spinning spin-5', 'the end of the turn takes the bob away and keeps the turn');
+  ptr(art, 'lostpointercapture', 240);
+  assert.equal(art.className, 'creature egg spinning', 'a lost capture ends the drag as a release does');
+  await sleep(360);
+  assert.equal(art.className, 'creature egg', 'the exact class read when no drag is on');
+  assert.deepEqual(messages(q), [], 'nothing is sent');
+  console.log('PASS: a sideways drag turns the companion by classes alone, a step per 12 px, and back to the nearer front on release; a refresh keeps the turn on #art; a lost release, a new press, another button and a second pointer are handled; nothing is stored or sent');
+}
+
+// A press's rocking and a drag's turn move the companion through the one rotate property, so one of them holds it at a
+// time. The click a browser sends at the
+// release of a drag that turned the companion starts no wobble, on the sway group or on #art; a turn that begins ends a
+// wobble still running, and no step of it comes back; a press that moved less than a step still wobbles, and so does a
+// press during the turn back, which ends that turn at once as before. Nothing is sent or stored.
+{
+  const ptr = (node, type, x, extra = {}) => (node.listeners[type] || []).forEach((fn) => fn({ type, pointerId: 7, isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: 40, target: node, preventDefault() {}, ...extra }));
+  const p = await opened(layered(STARTER), { storage: {}, timers: true });
+  const fig = p.$('figure');
+  const sway = () => fig.querySelector('div.sway').className;
+  const kept = p.storage.calls.length;
+  // (1) A drag that turned it, released: the click that follows starts no wobble.
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 160);
+  assert.equal(sway(), 'sway spinning spin-5', 'fixture: the drag turns the sway group');
+  ptr(fig, 'pointerup', 160);
+  fig.fire('click');
+  assert.equal(sway(), 'sway spinning', 'the click at the release of a drag that turned it starts no wobble');
+  p.runTimers(400);
+  assert.equal(sway(), 'sway', 'and the turn back ends as it did');
+  // (2) A press that moved less than a step is a press: it wobbles.
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 105);
+  ptr(fig, 'pointerup', 105);
+  fig.fire('click');
+  assert.equal(sway(), 'sway poke-1', 'a press that moved less than a step wobbles');
+  // (3) A turn that begins ends the wobble still running; no step of it comes back, and the release's click starts none.
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 136);
+  assert.equal(sway(), 'sway spinning spin-3', 'a turn that begins ends the wobble: the turn alone holds rotate');
+  p.runTimers(200);
+  assert.equal(sway(), 'sway spinning spin-3', 'no step of the ended wobble comes back during the turn');
+  ptr(fig, 'pointerup', 136);
+  fig.fire('click');
+  assert.equal(sway(), 'sway spinning', 'and the release\'s click starts none either');
+  // (4) A press during the turn back ends the turn at once and, being a press, wobbles.
+  ptr(fig, 'pointerdown', 100);
+  assert.equal(sway(), 'sway', 'a press during the turn back ends the turn at once');
+  ptr(fig, 'pointerup', 100);
+  fig.fire('click');
+  assert.equal(sway(), 'sway poke-1', 'and its click wobbles');
+  p.runTimers(200);
+  assert.equal(sway(), 'sway', 'the wobble ends at rest');
+  // (5) The same on #art (the egg, one image).
+  const q = await opened(layered(STARTER, { shown: 'egg', egg_reason: 'egg_stage' }), { timers: true });
+  const art = q.$('art');
+  ptr(art, 'pointerdown', 300);
+  ptr(art, 'pointermove', 240);
+  ptr(art, 'pointerup', 240);
+  art.fire('click');
+  assert.equal(art.className, 'creature egg spinning', 'on #art too, the click after a drag that turned it starts no wobble');
+  q.runTimers(400);
+  assert.equal(art.className, 'creature egg', 'fixture: at rest');
+  art.fire('click');
+  assert.equal(art.className, 'creature egg poke-1', 'a plain press on #art wobbles');
+  ptr(art, 'pointerdown', 300);
+  ptr(art, 'pointermove', 240);
+  assert.equal(art.className, 'creature egg spinning spin-5', 'a turn that begins ends the wobble on #art');
+  ptr(art, 'pointerup', 240);
+  q.runTimers(400);
+  assert.equal(art.className, 'creature egg', 'and #art comes to rest with no step of the wobble left');
+  assert.equal(p.storage.calls.length, kept, 'nothing is stored');
+  assert.deepEqual([messages(p), messages(q)], [[], []], 'and nothing is sent');
+  p.dropTimers();
+  q.dropTimers();
+  console.log('PASS: the click at the release of a drag that turned the companion starts no wobble, a turn that begins ends a wobble still running, and a press, also one during the turn back, still wobbles');
+}
+
+// Where the companion's motion meets a growth scene, a figure put up anew, the turn back and the page's end: the press
+// that ends a scene does not rock the figure as well; a turn that begins ends a scene, whose copy would hide it; the
+// copy a transformation glows over keeps the size of what it copies (the egg's, or the stage's before) and only its
+// moving parts are scaled; a figure rebuilt in the middle of a drag takes the turn up at once; a picture grabbed again
+// while it turns back is not let go by the old turn's timer; exactly half a turn turns back; and a page that closes
+// ends its scene, takes the offer of a turn back, and answers no press or drag on the picture.
+{
+  const ptr = (node, type, x, extra = {}) => (node.listeners[type] || []).forEach((fn) => fn({ type, pointerId: 7, isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: 40, target: node, preventDefault() {}, ...extra }));
+  // A click as a browser sends it: heard on the picture first, then on the frame it lies in.
+  const press = (p, node) => { node.fire('click'); p.$('figure-frame').fire('click'); };
+  const at = (level, stage, art) => { const f = layered(null); return { ...f, status: { ...f.status, progression: { level, level_cap: 999, total_xp: level * 10, stage: { id: stage } } },
+                                       waiting: { ...f.waiting, art: { waiting: [], egg_reason: null, layers: null, data_uri: MOMO_ART, stage, ...art } } }; };
+  const p = await opened(at(4, 'egg', { shown: 'egg', egg_reason: 'egg_stage' }), { timers: true, graft: ['figure-frame'] });
+  const fig = p.$('figure'), scene = p.$('moment');
+  const sway = () => fig.querySelector('div.sway').className;
+  const copy = () => scene.querySelectorAll('div.moment-figure').map((n) => [n.className, n.querySelectorAll('img').map((i) => i.className)]);
+  await refreshTo(p, at(7, 'hatchling', { shown: 'starter', layers: STARTER }));
+  assert.deepEqual([scene.hidden, copy()], [false, [['moment-figure egg', ['']]]], 'the egg glows back at the egg\'s own size');
+  press(p, fig);
+  assert.deepEqual([scene.hidden, sway()], [true, 'sway'], 'the press ends the scene and does not rock the figure');
+  press(p, fig);
+  assert.equal(sway(), 'sway poke-1', 'the next press rocks it');
+  p.runTimers(200);
+  // The stage before, at its size: the ground still, the moving parts and, chosen here, what is worn at 'young'.
+  await refreshTo(p, at(22, 'young', { shown: 'starter', layers: STARTER }));
+  assert.deepEqual(copy(), [['moment-figure', ['layer', 'layer', 'layer']]], 'a hatchling is copied at the first size');
+  choose(p, 'wear-neck', 'bow');
+  await refreshTo(p, at(120, 'adult', { shown: 'starter', layers: STARTER }));
+  assert.deepEqual(copy(), [['moment-figure', ['layer', 'layer grown-young', 'layer grown-young', 'wear grown-young']]], 'a young one at the size it had, and its bow with it: its ground is not scaled');
+  // A turn ends the scene; a press that has not turned anything yet leaves it.
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 105);
+  assert.equal(scene.hidden, false, 'less than a step turns nothing and leaves the scene');
+  ptr(fig, 'pointermove', 160);
+  assert.deepEqual([scene.hidden, sway()], [true, 'sway spinning spin-5'], 'a turn that begins ends the scene');
+  // A figure put up anew while it is held turned.
+  const was = fig.querySelector('div.sway');
+  await refreshTo(p, at(120, 'adult', { shown: 'starter', layers: { ...STARTER, wear: { neck: ALL_WEAR.neck } } }));
+  assert.notEqual(fig.querySelector('div.sway'), was, 'fixture: the figure was rebuilt');
+  assert.equal(sway(), 'sway spinning spin-5', 'and stands at the turn it is held at');
+  // Grabbed again before the turn back has had its time.
+  ptr(fig, 'pointerup', 160);
+  assert.equal(sway(), 'sway spinning', 'fixture: it turns back');
+  ptr(fig, 'pointerdown', 200);
+  ptr(fig, 'pointermove', 236);
+  p.runTimers(400);
+  assert.equal(sway(), 'sway spinning spin-3', 'the turn back\'s timer does not end the turn of a new drag');
+  // Exactly half a turn (9 steps) turns back, one step more on round.
+  ptr(fig, 'pointermove', 200 + 9 * 12);
+  ptr(fig, 'pointerup', 200 + 9 * 12);
+  assert.equal(sway(), 'sway spinning', 'exactly half a turn turns back');
+  p.runTimers(400);
+  ptr(fig, 'pointerdown', 200);
+  ptr(fig, 'pointermove', 200 + 10 * 12);
+  ptr(fig, 'pointerup', 200 + 10 * 12);
+  assert.equal(sway(), 'sway spinning spin-18', 'past it, on round');
+  p.runTimers(400);
+  assert.equal(sway(), 'sway');
+  // The page closes in the middle of a scene.
+  await refreshTo(p, at(600, 'legend', { shown: 'starter', layers: STARTER }));
+  assert.equal(scene.hidden, false, 'fixture: a scene plays');
+  await p.emit({ kind: 'accepting', value: false, reason: 'stopped' });
+  await p.failPoll();
+  assert.equal(p.$('gate').hidden, false, 'fixture: the page is closed');
+  assert.deepEqual([scene.hidden, scene.children.length], [true, 0], 'and its scene ended with it');
+  // Nothing moves on it any more, and no turn is offered.
+  assert.deepEqual([p.$('figure-frame').className, fig.getAttribute('title')], ['frame', null], 'a closed page takes back the grab hand and the tooltip');
+  press(p, fig);
+  assert.equal(sway(), 'sway', 'a press on a closed page rocks nothing');
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 160);
+  assert.equal(sway(), 'sway', 'and a drag turns nothing');
+  assert.deepEqual(messages(p), [], 'nothing was sent');
+  p.dropTimers();
+  console.log('PASS: a press that ends a growth scene does not rock the figure, a turn ends a scene, the scene\'s copy keeps the size of the egg or of the stage before, a rebuilt figure keeps the turn it is held at, a picture grabbed again keeps its new turn, and a closed page ends its scene and moves for no press or drag');
+}
+
+// The turn is said (the tooltip, the grab hand's class) only where it happens: under reduced motion the pictures carry
+// neither, and a drag turns nothing. A setting changed while the page is open is followed as a pointer comes to the
+// picture. The words promise a flat picture that turns with a mirrored back, never a view from behind.
+{
+  const ptr = (node, type, x, extra = {}) => (node.listeners[type] || []).forEach((fn) => fn({ type, pointerId: 7, isPrimary: true, button: 0, buttons: 1, clientX: x, clientY: 40, target: node, preventDefault() {}, ...extra }));
+  const said = (p) => [p.$('figure-frame').className, p.$('art').getAttribute('title'), p.$('figure').getAttribute('title')];
+  const p = await opened(layered(STARTER), { calm: false });
+  const [frame, onArt, onFigure] = said(p);
+  assert.equal(frame, 'frame turns', 'the frame carries the class the grab hand hangs on');
+  assert.equal(onArt, onFigure, 'one sentence for either picture');
+  assert.match(onArt, /横にドラッグすると回ります/);
+  assert.match(onArt, /後ろ姿の絵はない/, 'it says that there is no picture from behind');
+  assert.match(onArt, /左右逆/, 'and what the far side is');
+  const calm = await opened(layered(STARTER), { calm: true });
+  assert.deepEqual(said(calm), ['frame', null, null], 'under reduced motion neither is offered');
+  const fig = calm.$('figure');
+  ptr(fig, 'pointerdown', 100);
+  ptr(fig, 'pointermove', 200);
+  assert.equal(fig.querySelector('div.sway').className, 'sway', 'and a drag turns nothing');
+  calm.quiet(false);
+  ptr(fig, 'pointerenter', 100);
+  assert.deepEqual(said(calm), ['frame turns', onArt, onArt], 'motion allowed again: said as the pointer comes to the picture');
+  calm.quiet(true);
+  ptr(fig, 'pointerenter', 100);
+  assert.deepEqual(said(calm), ['frame', null, null], 'and taken back');
+  console.log('PASS: the pictures say that a drag turns them, and that the far side is the same drawing mirrored, only where motion is allowed; under reduced motion a drag turns nothing');
 }
 
 // The hero: why the egg is shown, what waits, whether a run is live, and the stage.
@@ -1434,14 +2344,15 @@ const WAITS = {
   const p = await opened(egg('egg_stage'));
   const SAYS = {
     egg_stage: 'まだ卵です',
-    kind_unknown: '種類がまだ決まっていないので、卵の絵で表しています。プロフィールで種類を決めると、その種類の最初の姿が出ます。',
-    kind_without_starter: 'この種類には表示できる最初の姿がないので、受け入れた絵ができるまで卵の絵で表しています。',
+    kind_unknown: '種類がまだ決まっていないので、卵の絵で表しています。プロフィールで種類を決めると、その種類の姿が出ます。',
+    kind_without_starter: 'この種類には表示できる姿がないので、受け入れた絵ができるまで卵の絵で表しています。',
     no_profile: 'プロフィールを読めないので、卵の絵で表しています。',
     drawing_refused: '受け入れた絵を表示できないので、代わりに卵の絵を出しています。'
   };
   for (const [reason, words] of Object.entries(SAYS)) {
     await refreshTo(p, egg(reason));
     assert.deepEqual([p.$('st-form').textContent, p.$('st-form').hidden], [words, false], `${reason} is said as the real reason`);
+    assert.equal(p.$('art').className, 'creature egg', `${reason}: every egg is drawn alike, whatever the reason`);
   }
   await refreshTo(p, egg(null));
   assert.equal(p.$('st-form').textContent, 'まだ卵の姿です', 'an older server, with no reason: today\'s words');
@@ -1449,8 +2360,13 @@ const WAITS = {
   assert.deepEqual([p.$('wait-note').hidden, answerText(p)], [true, '案'], 'nothing waits: no note, no number');
   await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', { waiting: WAITS }));
   assert.equal(p.$('wait-note').hidden, false);
-  assert.equal(p.$('wait-note').textContent.trim(), '返事を待っている案があります：絵 1・プロフィール 1・職業 1・スキル 2・職業の選択 1',
-               'one per item the wait card lists, the offer once');
+  // Changed on 2026-12-24: 「絵 1」 read like the name of a drawing, and the line broke before it.
+  const PIECES = ['絵が 1 件、', 'プロフィールが 1 件、', '職業が 1 件、', 'スキルが 2 件、', '職業の選択が 1 件'];
+  assert.equal(p.$('wait-note').textContent.trim(), `返事を待っている案: ${PIECES.join('')}`, 'one per item the wait card lists, the offer once');
+  const pieces = p.$('wait-note').children;
+  assert.deepEqual(pieces.map((n) => [n.tagName, n.className, n.textContent]), PIECES.map((words) => ['SPAN', 'whole', words]), 'each kind a piece of its own, which the style sheet keeps whole');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', { waiting: WAITS }));
+  assert.ok(p.$('wait-note').children.length === 5 && p.$('wait-note').children.every((n, i) => n === pieces[i]), 'the same read again writes none anew: a press that began on a piece would be lost with it');
   assert.match(answerText(p), /^案\s?6$/, 'the 案 button carries the same total');
   const { waiting: _w, ...unread } = fixture('momo', 'Momo', '1'.repeat(64));
   await refreshTo(p, { ...unread, waiting: null });
@@ -1535,7 +2451,7 @@ const WAITS = {
   const SAYS = {
     D1: 'あなたがこの画面で拒否しました。何も実行されていません。',
     D2: '答える前にコンソールが止まったので、許可されませんでした。何も実行されていません。',
-    D3: 'コンソールが、あなたに問わずに拒否しました（理由は近くのお知らせにあります）。何も実行されていません。',
+    D3: 'コンソールが、あなたに確認せずに拒否しました（理由は近くのお知らせにあります）。何も実行されていません。',
     D0: 'この呼び出しは許可されませんでした（理由は原文のまま下にあります）。',
     G1: '道具「WebFetch」は、この画面では使えない決まりです。何も実行されていません。'
   };
@@ -1655,7 +2571,7 @@ const WAITS = {
   assertTranslated(notice, outcome('notice', N12), N12, 'N12');
   assert.equal(shownBlock(notice, 'N12').sentence,
                '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' +
-               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。',
+               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまでメッセージは送れません。',
                'N12 says the mode is not known');
   console.log('PASS: R3: mode, interrupt and stop say they could not only where the console refused before acting, say the outcome is unknown at any other status, and N12 says the mode is not known');
 }
@@ -1714,23 +2630,26 @@ const WAITS = {
 
 // R5: the accept note says nothing about where a drawing came from, and names the wardrobe only while it is shown.
 {
-  const WITH = 'この絵を受け入れると、いまの最初の姿と着せ替えは表示されなくなり、元には戻りません。';
-  const FLAT = 'この絵を受け入れると、いまの最初の姿は表示されなくなり、元には戻りません。';
+  const WITH = 'この絵を受け入れると、いまの姿と着せ替えは表示されなくなり、元には戻りません。';
+  const FLAT = 'この絵を受け入れると、いまの姿は表示されなくなり、元には戻りません。';
   const two = [WAITS.art.waiting[0], { proposal: '4'.repeat(64), sha256: '3'.repeat(64), stage: 'hatchling', data_uri: PIP_ART }];
   const shownAs = (art) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
     waiting: { art: { data_uri: MOMO_ART, stage: 'hatchling', egg_reason: null, layers: null, waiting: two, ...art }, proposals: [] }
   });
-  const notes = (p) => p.$('wait-list').querySelectorAll('p.accept-note').map((n) => n.textContent);
+  // Where the wardrobe is on the page both sentences are drawn, and the style sheet lays out the one that is true of
+  // the window (2026-12-24: the usual view in one column lays out no wardrobe); elsewhere the one without it alone.
+  const notes = (p) => p.$('wait-list').querySelectorAll('p.accept-note').map((n) => [n.className.replace(/^accept-note ?/, ''), n.textContent]);
+  const BOTH = [['with-wear', WITH], ['no-wear', FLAT]], ONE = [['', FLAT]];
   const p = await opened(shownAs({ shown: 'starter', layers: STARTER }), { storage: {} });
   assert.deepEqual([p.$('figure').hidden, p.$('wardrobe').hidden], [false, false], 'fixture: the layered starter, with its wardrobe');
-  assert.deepEqual(notes(p), [WITH, WITH], 'layered with wear: each waiting drawing names the wardrobe');
+  assert.deepEqual(notes(p), [...BOTH, ...BOTH], 'layered with wear: each waiting drawing has the note that names the wardrobe, and the one for where it is not laid out');
   await refreshTo(p, shownAs({ shown: 'starter', layers: null }));
   assert.deepEqual([p.$('figure').hidden, p.$('wardrobe').hidden, p.$('art').hidden], [true, true, false], 'fixture: the starter shown flat');
-  assert.deepEqual(notes(p), [FLAT, FLAT], 'a flat starter: no wardrobe is named');
+  assert.deepEqual(notes(p), [...ONE, ...ONE], 'a flat starter: no wardrobe is named');
   for (const [what, layers] of [['wear of none', { ...STARTER, wear: {} }], ['no wear', { kind: STARTER.kind, stack: STARTER.stack }]]) {
     await refreshTo(p, shownAs({ shown: 'starter', layers }));
     assert.deepEqual([p.$('figure').hidden, p.$('wardrobe').hidden], [false, true], `fixture: layered, with ${what}`);
-    assert.deepEqual(notes(p), [FLAT, FLAT], `layered with ${what}: no wardrobe is named`);
+    assert.deepEqual(notes(p), [...ONE, ...ONE], `layered with ${what}: no wardrobe is named`);
   }
   await refreshTo(p, shownAs({ shown: 'egg', egg_reason: 'egg_stage' }));
   assert.deepEqual(notes(p), [], 'no note while the egg is shown');
@@ -1788,12 +2707,12 @@ const WAITS = {
                          more: p.$('wait-list').children.filter((li) => li.textContent === MORE).length });
   const p = await opened(withMore(undefined));
   const plain = seen(p);
-  assert.deepEqual([plain.note, plain.hidden, plain.button, plain.more], ['返事を待っている案があります：絵 3・プロフィール 1', false, '案 4', 0], 'waiting_more absent: the count as listed');
+  assert.deepEqual([plain.note, plain.hidden, plain.button, plain.more], ['返事を待っている案: 絵が 3 件、プロフィールが 1 件', false, '案 4', 0], 'waiting_more absent: the count as listed');
   await refreshTo(p, withMore(false));
   assert.deepEqual(seen(p), plain, 'waiting_more false changes nothing');
   await refreshTo(p, withMore(true));
   const floor = seen(p);
-  assert.equal(floor.note, '返事を待っている案があります：絵 3 以上・プロフィール 1', 'the hero line says the drawings as a floor');
+  assert.equal(floor.note, '返事を待っている案: 絵が 3 件以上、プロフィールが 1 件', 'the hero line says the drawings as a floor');
   assert.equal(floor.button, '案 4 以上', 'and so does the 案 button');
   assert.equal(floor.more, 1, 'one line in the wait card says that more wait');
   assert.equal(p.$('wait-list').querySelectorAll('li.drawing').length, 3, 'the three drawings are still listed');
@@ -1930,7 +2849,7 @@ const WAITS = {
 // §8's (a request may be taken; every claim is refused).
 {
   const RUN = 'run_20261125T100000Z_0a1b2c3d';
-  const G24 = 'このホストの運用上限の設定ファイルが読めないので、学習の依頼を受け付けても、取りかかる段階ですべて断られます。設定した人に直してもらってください。';
+  const G24 = 'このホストの運用上限の設定ファイルが読めないので、学習の依頼を受け付けても、取りかかるところですべて断られます。設定した人に直してもらってください。';
   const G15 = `決まりにより、学習 ${RUN} は終わりました。理由は原文を見てください。`;
   const refusals = ['The operator policy file is present but not readable as {max_claims, window: month|lifetime}; every claim is refused',
                     'The operator policy file is present but unreadable (unexpected token at \'{\'); every claim is refused'];
@@ -2006,7 +2925,7 @@ const WAITS = {
   assert.equal(messages(p).length, 1, 'fixture: the message is posted');
   messages(p)[0].reject();
   await sleep(10);
-  const sent = saysR10(p.$('send-msg'), 'the send', '送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。');
+  const sent = saysR10(p.$('send-msg'), 'the send', '送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。');
   assert.equal(p.$('message').value, 'こんにちは', 'the typed text stays in the box');
 
   // The interrupt. Its line is said where the send's was, so it must be a line of its own, about the interrupt (中断).
@@ -2039,8 +2958,8 @@ const WAITS = {
 }
 
 // R10: the send's own status line follows R3's rule too: 「送れませんでした（N）。」 only at a status the console answers
-// before it acts (400, 404, 405, 409, 413), and at any other 「会話が届いたかどうか分かりません（N）。送り直す前に、上の会話の欄
-// にいまの会話が出ているか確かめてください。」 (403, the session lost, and 202, the message taken, are not refusals).
+// before it acts (400, 404, 405, 409, 413), and at any other 「メッセージが届いたかどうか分かりません（N）。送り直す前に、上の会話の欄
+// にいまのメッセージが出ているか確かめてください。」 (403, the session lost, and 202, the message taken, are not refusals).
 {
   const p = await opened();
   const sendAt = async (status) => {
@@ -2055,7 +2974,7 @@ const WAITS = {
   for (const status of [400, 404, 405]) assert.equal(await sendAt(status), `送れませんでした（${status}）。`, `${status} is answered before the console acts`);
   for (const status of [409, 413]) assert.doesNotMatch(await sendAt(status), /届いたかどうか/, `${status} is answered before the console acts: delivery is not unknown`);
   for (const status of [410, 429, 500, 502, 503, 504]) {
-    assert.equal(await sendAt(status), `会話が届いたかどうか分かりません（${status}）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。`,
+    assert.equal(await sendAt(status), `メッセージが届いたかどうか分かりません（${status}）。送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。`,
                  `${status} leaves delivery unknown`);
   }
   console.log('PASS: R10: the send\'s own status line says it could not send only where the console refused before acting, and that delivery is unknown at any other status');
@@ -2167,7 +3086,7 @@ const stopPosts = (p) => p.requests.filter((r) => r.url === '/stop');
 {
   const N12 = SAMPLES.find((s) => s.row === 'N12').text;
   const SAYS = '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' +
-               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。';
+               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまでメッセージは送れません。';
   // The first mode answer fails: the child starts, the console says N12, and no mode event comes.
   const p = await booted();
   await p.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'accepting', value: false, reason: 'mode_unconfirmed' },
@@ -2263,14 +3182,14 @@ const stopPosts = (p) => p.requests.filter((r) => r.url === '/stop');
   const hint = p.$('st-l0-hint');
   assert.equal(p.$('st-l0').textContent, '変化あり（学習は先へ進めません）', 'the badge as R11 gives it');
   assert.equal(hint.hidden, false, 'the hint is in view while L0 has changed');
-  assert.ok(hint.textContent.startsWith('新しい学習は始められず、動いている学習も次の段階で止まります。'), `the hint as R11 gives it (${hint.textContent})`);
+  assert.ok(hint.textContent.startsWith('新しい学習は始められず、動いている学習も次の区切りで止まります。'), `the hint as R11 gives it (${hint.textContent})`);
   assert.doesNotMatch(p.$('st-l0').textContent + hint.textContent, /止まっています/, 'neither says that learning has stopped');
-  assert.match(hint.textContent, /端末で/, 'the hint still says where the owner acts (§6: actionable when changed)');
+  assert.match(hint.textContent, /ターミナルで/, 'the hint still says where the owner acts (§6: actionable when changed)');
   await refreshTo(p, l0('unchanged'));
   assert.deepEqual([p.$('st-l0').textContent, hint.hidden], ['変化なし', true], 'unchanged: no hint');
 
   // The opening is R11's; what follows it is R12's, which is in force over R11's 「学習の依頼はすべて断られます」.
-  const LEAD = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼を受け付けても、取りかかる段階ですべて断られます';
+  const LEAD = 'このホストの運用上限の設定か、使った回数の記録を読めないため、学習の依頼を受け付けても、取りかかるところですべて断られます';
   const withPolicy = (policy) => ({ ...base, status: { ...base.status, autonomy: { ...base.status.autonomy, policy } } });
   const settings = SAMPLES.filter((s) => s.row === 'G24').map((s) => s.text);
   assert.equal(settings.length, 2, 'fixture: the policy file\'s two refusals');
@@ -2474,22 +3393,22 @@ const CE = (() => {
 // The sentences §5 names, verbatim. Where the memo names a sentence without quoting it, the text is console.html's as it
 // stands at b23fe78 and the line says so.
 const CTL = {
-  ASKING: '「確認あり」になったと Claude Code が報告するまで、会話は送れません。',
-  AUTO: '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。', // "R13's auto sentence": console.html, reasonText
+  ASKING: '「確認あり」になったと Claude Code が報告するまで、メッセージは送れません。',
+  AUTO: '確認なし（auto）への切り替えを Claude Code が確かめるまで、メッセージは送れません。', // "R13's auto sentence": console.html, reasonText
   // Design 2026-11-30 §5: the console's own request for auto has no time limit, so its sentence names the way out.
-  AUTO_CONSOLE: '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。長く続くときは、コンソールを止めて、--ask を付けて起動し直してください。',
+  AUTO_CONSOLE: '確認なし（auto）への切り替えを Claude Code が確かめるまで、メッセージは送れません。長く続くときは、コンソールを止めて、--ask を付けて起動し直してください。',
   NEXT: 'コンソールからの次の知らせを待っています。',
-  REST_BARE: 'モードが確かめられるまで、会話は送れません。',
-  RECHOOSE: 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。',
+  REST_BARE: 'モードが確かめられるまで、メッセージは送れません。',
+  RECHOOSE: 'モードが確かめられるまで、メッセージは送れません（スイッチで選び直せます）。',
   // Design 2026-11-30 §5: a restart continues in the asking mode only with --ask.
-  ONLY_AUTO: 'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて、--ask を付けて起動し直してください。',
+  ONLY_AUTO: 'モードが確かめられるまで、メッセージは送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて、--ask を付けて起動し直してください。',
   // "R13's sentence for a switch that cannot be pressed": console.html, reasonText
-  RESTART: 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。',
+  RESTART: 'モードが確かめられるまで、メッセージは送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。',
   STOPPED: 'コンソールは停止しています。',
   EXITED: 'Claude Code は終了しています。',
   // "as today": console.html, REASONS
-  MEMORY_CAP: 'この画面の記録が上限に達したため、新しい会話は受け付けません。続けるには、コンソールを起動し直してください。',
-  TURN: 'Claude が応答しています。終わると次の会話を送れます（「中断」で止められます）。',
+  MEMORY_CAP: 'この画面の記録が上限に達したため、新しいメッセージは受け付けません。続けるには、コンソールを起動し直してください。',
+  TURN: 'Claude が応答しています。終わると次のメッセージを送れます（「中断」で止められます）。',
   CONNECTING: 'コンソールに接続しています…',
   NO_SESSION: 'この画面の接続は無効です。',
   NOTE_ACCEPTED: '切り替えを受け付けました。表示は Claude Code の報告で変わります。',
@@ -2590,12 +3509,12 @@ await collected('R12, adjusted for the control-state design: after a request clo
 }
 
 // R12: a claim is refused, a request may be taken (the request path queues without reading the policy; the claim reads
-// it). The policy line and G24 say 「学習の依頼を受け付けても、取りかかる段階ですべて断られます」, for each shape
+// it). The policy line and G24 say 「学習の依頼を受け付けても、取りかかるところですべて断られます」, for each shape
 // Policy#status gives (policy.rb:55-71): declared and not readable for the policy file's two refusals and the claim
 // counter's two, where the line is shown; an unreadable counter with no policy, no policy, and a readable policy, where
 // no line says that requests are refused.
 {
-  const SAYS = '学習の依頼を受け付けても、取りかかる段階ですべて断られます';
+  const SAYS = '学習の依頼を受け付けても、取りかかるところですべて断られます';
   const BEFORE = '学習の依頼はすべて断られます';
   const LEAD = `このホストの運用上限の設定か、使った回数の記録を読めないため、${SAYS}`;
   const G24 = `このホストの運用上限の設定ファイルが読めないので、${SAYS}。設定した人に直してもらってください。`;
@@ -2804,7 +3723,7 @@ await collected('R13, adjusted for the control-state design: after the end, a la
                     ['/message', (p) => { p.$('message').value = 'a message in flight at the end'; p.$('send').fire('click'); }],
                     ['/mode', (p) => { p.$('auto-switch').checked = true; p.$('auto-switch').fire('change'); }]];
   const LATE_WORDS = ['中断を受け付けました', '中断できませんでした', '中断の頼みがどうなったか分かりません', '返事がありませんでした', '送れませんでした',
-                      '会話が届いたかどうか分かりません', '切り替えを受け付けました', '切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', ...REVOKED];
+                      'メッセージが届いたかどうか分かりません', '切り替えを受け付けました', '切り替えられませんでした', '切り替えの頼みがどうなったか分かりません', ...REVOKED];
   for (const [url, start] of REQUESTS) {
     for (const [what, answerIt] of LATE) {
       const p = await opened(undefined, { confirm: true });
@@ -2870,6 +3789,56 @@ await collected('R13, adjusted for the control-state design: after the end, a la
   console.log('PASS: R13: an empty listing beside an error keeps what was listed and the one chosen, says 「未確認」 where nothing was listed, and never 「まだいません」, which an empty listing read without an error still says');
 }
 
+// The first screen of an owner who has nobody yet (2026-12-24). The console's answer for an empty host is a status that
+// says not initialized (lib/kairomone/console/view.rb), so a listing beside an error is unread only without a status.
+await collected('an empty host says 「まだいません」 on the first read and every later one, its identifier is 「—」 and nothing warns of it; a listing that was not read says 「未確認」; an unreadable drafts folder is said and the listing beside it stands', async () => {
+  const empty = { data_dir: '/fixture', kairomones: [], shown: null, kinds: [], creation_draft: null, status: { schema_version: 1, initialized: false } };
+  const unread = { data_dir: '/fixture', kairomones: [], shown: null, status: null, error: 'stand-in: the host could not be read' };
+  const seen = (p) => [p.$('kairomone-select').options.map((o) => o.textContent), p.$('kairomone-id').textContent, p.$('st-warn').hidden, p.$('q-create').hidden];
+  const NOBODY = [['まだいません'], '—', true, false];
+  const p = await booted(empty, { graft: ['kairomone-select', 'st-warn'] });
+  assert.deepEqual(seen(p), NOBODY, 'the first read');
+  assert.equal(p.$('hero').className, 'card hero', 'the hero is not marked as holding a warning');
+  await refreshTo(p, empty);
+  assert.deepEqual(seen(p), NOBODY, 'a later read');
+  await refreshTo(p, unread);
+  assert.deepEqual(seen(p).slice(0, 3), [['未確認'], '未確認', false], 'a read that failed: unknown, and said');
+  await refreshTo(p, empty);
+  assert.deepEqual(seen(p), NOBODY, 'and the read after it');
+  await refreshTo(p, { ...empty, error: 'The creation draft could not be read: unreadable' });
+  assert.deepEqual(seen(p), [['まだいません'], '—', false, false], 'the drafts could not be read: that is said, the listing was read, and the way to the first Kairomone stays');
+  assert.match(p.$('st-warn').textContent, /The creation draft could not be read/);
+  await refreshTo(p, { data_dir: '/fixture', shown: null, status: null });
+  assert.deepEqual(seen(p).slice(0, 2), [['未確認'], '未確認'], 'an answer with no listing in it is no word that nobody is there');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64)));
+  assert.deepEqual([seen(p)[0].length, seen(p)[1]], [3, 'momo'], 'the first one made is shown');
+  const q = await booted({ data_dir: '/fixture', shown: null, status: null }, { graft: ['kairomone-select'] });
+  assert.deepEqual(seen(q).slice(0, 2), [['未確認'], '未確認'], 'an answer with no listing in it says nothing of who is there');
+  await refreshTo(q, { ...fixture('momo', 'Momo', '1'.repeat(64)), status: { ...fixture('momo').status, initialized: false } });
+  assert.match(q.$('st-warn').textContent, /プロフィールはまだ作られていません/, 'one that is listed and has no profile is still warned of');
+});
+
+await collected('the hero\'s warning is written again only when what it says changes, and comes back after a switch', async () => {
+  const warned = (error, id = 'momo') => ({ ...fixture(id, id === 'pip' ? 'Pip' : 'Momo', '1'.repeat(64)), error });
+  const p = await booted(warned('stand-in: one'));
+  const lines = () => [...p.$('st-warn').children];
+  const first = lines();
+  assert.equal(first.length, 1, 'fixture: a warning');
+  await refreshTo(p, warned('stand-in: one'));
+  assert.ok(lines()[0] === first[0] && lines().length === 1, 'the same words: the very same line stands, so an alert is not read out again');
+  await refreshTo(p, warned('stand-in: two'));
+  assert.deepEqual([lines().length, lines()[0] === first[0], p.$('st-warn').textContent.includes('stand-in: two')], [1, false, true], 'other words: written');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual([lines().length, p.$('st-warn').hidden], [0, true], 'a switch takes it');
+  await sleep(20);
+  statusRequests(p).slice(-1)[0].resolve(warned('stand-in: two', 'pip'));
+  await sleep(20);
+  assert.deepEqual([lines().length, p.$('st-warn').hidden], [1, false], 'and the read of the one chosen brings its own, the same words too');
+  await refreshTo(p, fixture('pip', 'Pip', '1'.repeat(64)));
+  assert.deepEqual([lines().length, p.$('st-warn').hidden], [0, true], 'nothing to warn of: gone');
+});
+
 // R13, as amended (2026-11-26): the composer's reason while a mode is unconfirmed names what the page waits for. A first
 // draft of R13 used one sentence for every case; the R13 test author pinned it here, and it broke the pinned browser case
 // that names 「確認あり」 for the console's first request (memo §9.2). The three cases below replaced that one.
@@ -2877,10 +3846,10 @@ await collected('R13, adjusted for the control-state design: after the end, a la
 // for is read from the console's mode_request and mode_request_closed events and from nothing else, so each fixture
 // below emits them as §4 gives them, mode_unconfirmed is gone, and the sentences at rest are §5's. Each case says what
 // it asserted before.
-const R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、会話は送れません。';
-const R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
-const R13_RECHOOSE = 'モードが確かめられるまで、会話は送れません（スイッチで選び直せます）。';
-const R13_RESTART = 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
+const R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、メッセージは送れません。';
+const R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、メッセージは送れません。';
+const R13_RECHOOSE = 'モードが確かめられるまで、メッセージは送れません（スイッチで選び直せます）。';
+const R13_RESTART = 'モードが確かめられるまで、メッセージは送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
 const composerReason = (p) => [p.$('reason').textContent, p.$('reason').hidden];
 // A press is a browser's click on the checkbox: it flips the box, then change fires.
 const pressSwitch = (p) => { const box = p.$('auto-switch'); box.checked = !box.checked; box.fire('change'); };
@@ -2904,13 +3873,13 @@ async function confirmedInAuto() {
 }
 
 // R13 as amended: the console's first request and an owner's switch back to asking keep 「「確認あり」になったと Claude Code が
-// 報告するまで、会話は送れません。」 (§5: pending `default`, unchanged). A switch back from a mode that does not ask is confirmed
+// 報告するまで、メッセージは送れません。」 (§5: pending `default`, unchanged). A switch back from a mode that does not ask is confirmed
 // only when the status line agrees after the echo (the session waits for both), and its request stays open until then.
 // Before (R13, b23fe78): the fixtures emitted accepting alone (no request event) and answered /mode with 202
 // {accepted: true}; the assertions were the same sentence at the same five moments. Now: the same sentence at the same
 // moments, with the fixture as §4 gives it (the first request and the owner's request are opened by name, and the
 // status report closes the owner's as confirmed).
-await collected('R13 as amended, adjusted for the control-state design: the console\'s first request and an owner\'s switch back to asking, pending until the status line confirms it, keep 「「確認あり」になったと Claude Code が報告するまで、会話は送れません。」', async () => {
+await collected('R13 as amended, adjusted for the control-state design: the console\'s first request and an owner\'s switch back to asking, pending until the status line confirms it, keep 「「確認あり」になったと Claude Code が報告するまで、メッセージは送れません。」', async () => {
   // The console's first request: the child started, the console asked for the asking mode, and nothing is reported yet.
   const p = await booted();
   await p.emit(...CE.start('km-mode-1'));
@@ -2936,13 +3905,13 @@ await collected('R13 as amended, adjusted for the control-state design: the cons
 });
 
 // R13 as amended: while the owner's switch to auto is pending the composer says 「確認なし（auto）への切り替えを Claude Code が
-// 確かめるまで、会話は送れません。」, whether the request's opening reaches the page before or after the console's 202, and it
+// 確かめるまで、メッセージは送れません。」, whether the request's opening reaches the page before or after the console's 202, and it
 // names no asking mode. The request's confirming close ends the wait, and the composer then says nothing.
 // Before (R13, b23fe78): the page took the wait for auto from its own press (accepting alone was emitted, no request
 // event), and Claude Code's echo of auto ended it. Now (C1, §6 first row): the wait is the open mode_request the events
 // show; a `mode` report of auto that arrives while it is open, from the status line or as the echo, does not end it;
 // only its mode_request_closed does.
-await collected('R13 as amended, adjusted for the control-state design: while the owner\'s request for auto is open the composer says 「確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。」, before or after the console\'s 202 and through reports of auto, until the request closes', async () => {
+await collected('R13 as amended, adjusted for the control-state design: while the owner\'s request for auto is open the composer says 「確認なし（auto）への切り替えを Claude Code が確かめるまで、メッセージは送れません。」, before or after the console\'s 202 and through reports of auto, until the request closes', async () => {
   for (const [what, openedFirst] of [['its opening read before the console answered', true], ['its opening read after the console answered 202', false]]) {
     const p = await opened(undefined, { confirm: true });
     const seq = numbered(p, 2);
@@ -2971,8 +3940,8 @@ await collected('R13 as amended, adjusted for the control-state design: while th
 });
 
 // R13 as amended, the rest sentences: after a request closed without confirmation, with none open, the console asks for
-// nothing, and the composer says what the owner can do (§5, Composer reason): 「モードが確かめられるまで、会話は送れません
-// （スイッチで選び直せます）。」 where the last report is not the asking word; 「モードが確かめられるまで、会話は送れません。スイッチで
+// nothing, and the composer says what the owner can do (§5, Composer reason): 「モードが確かめられるまで、メッセージは送れません
+// （スイッチで選び直せます）。」 where the last report is not the asking word; 「モードが確かめられるまで、メッセージは送れません。スイッチで
 // 選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて起動し直してください。」 where it is; and
 // 「…（スイッチが押せないので、コンソールを止めて起動し直してください）。」 where no mode is known. Other events leave the sentence; a
 // later mode report changes it only as far as it changes the last report.
@@ -3637,7 +4606,7 @@ await collected('control state, Sentences: at rest with an own call unsettled th
     await p.emit(...REST);
     assert.deepEqual(ctlShown(p).reason, [CTL.ONLY_AUTO, false], `${how}: at rest with the asking word reported and no call of this page's, the composer says what the switch can do`);
     const call = await ctlPress(p);
-    assert.deepEqual(ctlShown(p).reason, [CTL.REST_BARE, false], `${how}: the call in flight: 「モードが確かめられるまで、会話は送れません。」 with no advice`);
+    assert.deepEqual(ctlShown(p).reason, [CTL.REST_BARE, false], `${how}: the call in flight: 「モードが確かめられるまで、メッセージは送れません。」 with no advice`);
     assert.deepEqual([ctlShown(p).note, ctlShown(p).switchOff, ctlShown(p).switchOn], [[CTL.NOTE_SENDING.auto, false], true, true],
                      `${how}: the note says what the call is doing, and the switch stands as pressed and off`);
     if (how === '202') {
@@ -4032,7 +5001,7 @@ await collected('control state, Closing: at an ended page each cell of §5\'s ta
   for (const [what, write, says] of [
     ['an interrupt the console took', async (p) => { p.$('interrupt').fire('click'); await sleep(10); ctlPostsTo(p, '/interrupt')[0].resolve({ sent: true }, 202); await sleep(10); }, CTL.INTERRUPT_TAKEN],
     ['a send with an unknown outcome', async (p) => { p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10); ctlPostsTo(p, '/message')[0].resolve({ error: 'internal' }, 500); await sleep(10); },
-     '会話が届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。']]) {
+     'メッセージが届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。']]) {
     const p = await ctlLive();
     await write(p);
     assert.deepEqual(ctlText(p, 'send-msg'), [says, false], `${what}: fixture: its words stand on the live page`);
@@ -4069,7 +5038,7 @@ await collected('control state, Closing: at an ended page each cell of §5\'s ta
   l.$('kairomone-select').value = 'pip';
   l.$('kairomone-select').fire('change');
   await sleep(10);
-  const LISTS = ['wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list', 'st-at'];
+  const LISTS = ['wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list', 'memory-list', 'diary-list', 'st-at'];
   assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.LOADING), 'fixture: each of these says it is loading');
   await ctlEnd(l);
   assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.NOT_LOADED), 'ended: each text that said it was loading says the loading did not finish');
@@ -4111,7 +5080,7 @@ await collected('control state, Closing: at a lost page each cell of §5\'s tabl
   assert.deepEqual([ctlText(f, 'mode-note'), f.$('auto-switch').checked], [['', true], false], 'a press answered 403: no note, and the switch is back where the events put it');
 
   // The send message.
-  const SEND_500 = '会話が届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。';
+  const SEND_500 = 'メッセージが届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。';
   const send = async (p, data, status) => { p.$('message').value = 'こんにちは'; p.$('send').fire('click'); await sleep(10); ctlPostsTo(p, '/message')[0].resolve(data, status); await sleep(10); };
   for (const [what, write, before, after] of [
     ['a stop in flight', async (p) => { p.$('stop').fire('click'); await sleep(10); }, '停止を送っています…', ''],
@@ -4151,7 +5120,7 @@ await collected('control state, Closing: at a lost page each cell of §5\'s tabl
   l.$('kairomone-select').value = 'pip';
   l.$('kairomone-select').fire('change');
   await sleep(10);
-  const LISTS = ['wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list', 'st-at'];
+  const LISTS = ['wait-list', 'lean-subjects', 'skill-list', 'skill-source', 'st-learned', 'history-list', 'memory-list', 'diary-list', 'st-at'];
   assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.LOADING), 'fixture: each of these says it is loading');
   await ctlLose(l);
   assert.deepEqual(LISTS.map((id) => l.$(id).textContent), LISTS.map(() => CTL.NOT_LOADED), 'lost: each text that said it was loading says the loading did not finish');
@@ -4439,7 +5408,7 @@ await collected('control state, Closing: a request box closed on a live page (by
 // the throw went.
 await collected('control state, own call (C8 of the provisional changes, 2026-11-29): on a page that is not closed, a throw inside api()\'s success handler reaches the caller\'s rejection (an interrupt or a message refused as stopped or as child_exited, whose handling throws, then says its no-answer sentence); once the page has closed, a late completion whose handling would throw changes nothing', async () => {
   const INTERRUPT_NONE = 'コンソールから返事がありませんでした。中断が届いたかどうかは分かりません。応答が止まったかどうか、上の会話の欄で確かめてください。'; // console.html, interrupt()
-  const SEND_NONE = 'コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。'; // console.html, send()
+  const SEND_NONE = 'コンソールから返事がありませんでした。メッセージが届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。'; // console.html, send()
   // The title throws once, the next time the page writes it, and otherwise keeps what it is given.
   const armTitle = (p) => {
     let title = p.doc.title, armed = true;
@@ -4515,6 +5484,75 @@ const NOBODY = { data_dir: '/fixture', kairomones: [], shown: null, kinds: [{ ki
                  status: { schema_version: 1, initialized: false } };
 const idle = (extra = {}) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', {
   status: { ...fixture('momo').status, autonomy: { live: false, used_cycles: 0, max_cycles: null, remaining_cycles: null, policy: { declared: false } } }, ...extra });
+
+// 2026-12-24: a step whose lease has passed is not called learning; one whose worker is only silent is not called stopped
+// (the skill's worker says nothing while it reads, so every normal cycle goes silent for longer than the minute after
+// which the server no longer calls it online). With no turn on this page the page itself asks again when either can change.
+await collected('a step taken: stopped once its lease has passed, also during a reply; while the lease runs a silent worker is said to be at work elsewhere or stopped, and a reply made here counts as the worker; the status is read once more after the minute and after the lease, and not again', async () => {
+  const run = (autonomy) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', { status: { ...fixture('momo').status, autonomy: { ...fixture('momo').status.autonomy, ...autonomy } } });
+  const says = (p) => [p.$('st-now').textContent, p.$('st-growth').textContent, p.$('st-growth').className];
+  // A claim whose lease ends so many seconds from now, written as the server writes it (whole seconds).
+  const claim = (s) => ({ request_id: 'q1', expires_at: new Date(Date.now() + s * 1000).toISOString().replace(/\.\d+Z$/, 'Z') });
+  const STOPPED = ['学習の途中で止まっているようです', '学習の途中で止まっているようです', 'status-badge warning'];
+  const LEARNING = ['いま学んでいます', '学習しています', 'status-badge'];
+  const UNSURE = ['学習の途中です（ほかの画面で続いているか、止まっています）', '学習の途中です', 'status-badge'];
+  const p = await opened(undefined, { timers: true, graft: ['st-topic'] });
+  // The status reads the page has set for later: in how many milliseconds each. (Its other timers are 15 s or shorter,
+  // or a request's time limit, which is cleared when the request is answered.)
+  const later = () => p.timers.filter((t) => !t.done && t.ms > 60000).map((t) => t.ms);
+  try {
+    await refreshTo(p, run({ active_claim: claim(895), worker_online: true }));
+    assert.deepEqual([says(p), later()], [LEARNING, [61000]], 'a worker was heard of; asked again when the minute is over');
+    await refreshTo(p, run({ active_claim: claim(600), worker_online: false }));
+    assert.deepEqual(says(p), UNSURE, 'silent for more than a minute with the lease still running: normal while it reads');
+    assert.equal(later().length, 1, 'one read is set, in place of the one before');
+    assert.ok(later()[0] > 595000 && later()[0] <= 601000, `asked again when the lease has passed (${later()})`);
+    const before = statusRequests(p).length;
+    const set = p.timers.find((t) => !t.done && t.ms > 60000);
+    clearTimeout(set.id); // run now, so its real ten minutes keep no process alive
+    set.run();
+    await sleep(20);
+    assert.equal(statusRequests(p).length, before + 1, 'that timer reads the status');
+    statusRequests(p)[before].resolve(run({ active_claim: claim(-1), worker_online: false }));
+    await sleep(20);
+    assert.deepEqual([says(p), later()], [STOPPED, []], 'the lease has passed: a commit is refused from here on, and nothing is asked again');
+    await refreshTo(p, run({ active_claim: { request_id: 'q1' }, worker_online: false }));
+    assert.deepEqual([says(p), later()], [UNSURE, []], 'a lease that cannot be read is not a lease that has passed');
+    await refreshTo(p, run({ active_claim: claim(600) }));
+    assert.deepEqual(says(p), LEARNING, 'nothing is said of a worker: unknown is not silent');
+    // The learn card's topic line keeps to the same three: learning, not known to go on, stopped.
+    const topic = async (s, online) => {
+      const read = run({ active_claim: { ...claim(s), topic: '気孔' }, worker_online: online });
+      read.status.generated_at = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+      await refreshTo(p, read);
+      return p.$('st-topic').textContent;
+    };
+    assert.deepEqual([await topic(600, true), await topic(600, false), await topic(-1, false)], ['学習中の話題: 気孔', '学習の途中の話題: 気孔', ''],
+                     'the topic is called the one being learned only where the hero says so');
+    await refreshTo(p, run({ active_claim: null, worker_online: false, queue: { request_id: 'q2' } }));
+    assert.deepEqual([says(p), later()], [['いま学んでいます', '次の回を待っています', 'status-badge'], []], 'nothing taken');
+    await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\n1回学習して' }, { kind: 'accepting', value: false, reason: 'turn_in_progress' });
+    await refreshTo(p, run({ active_claim: claim(600), worker_online: false }));
+    assert.deepEqual([says(p), later()], [LEARNING, []], 'the reply under way here is most likely the worker, and its end reads the status');
+    await refreshTo(p, run({ active_claim: claim(-1), worker_online: false }));
+    assert.deepEqual(says(p), STOPPED, 'a lease that has passed is over whoever holds it');
+    // A run with an end time is read once more when that has come, with no cycle open too: nothing else would.
+    await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'accepting', value: true, reason: null });
+    const ending = (s, more = {}) => run({ active_claim: null, queue: null, run: { run_id: 'run_1', stop: { cycles: 5, end_at: new Date(Date.now() + s * 1000).toISOString() } }, ...more });
+    await refreshTo(p, ending(300));
+    assert.deepEqual([says(p)[0], later().length, later()[0] > 295000 && later()[0] <= 301000], ['いま学んでいます', 1, true], `at the end time (${later()})`);
+    await refreshTo(p, ending(300, { active_claim: claim(200), worker_online: false }));
+    assert.ok(later()[0] <= 201000, `a lease that passes first comes first (${later()})`);
+    await refreshTo(p, ending(300, { active_claim: claim(600), worker_online: false }));
+    assert.ok(later()[0] > 295000 && later()[0] <= 301000, `and the end time when that does (${later()})`);
+    await refreshTo(p, ending(40 * 86400));
+    assert.deepEqual(later(), [86401000], 'a far end is asked for within the day: a timer that is too long fires at once');
+    await refreshTo(p, ending(-1));
+    assert.deepEqual([says(p)[0], later()], ['いまは学習していません', []], 'it has come: over, and nothing is asked again');
+  } finally {
+    p.dropTimers();
+  }
+});
 
 await collected('U4: the usual view is a layout of the same page: it is the default, one press shows the detailed view and one more the usual one, the choice is kept under one key of the tab, and a press sends nothing', async () => {
   const p = await booted(undefined, { storage: {} });
@@ -4622,6 +5660,40 @@ await collected('U2: what the usual view lays out of the log is marked where the
   assert.equal(p.$('log').children.slice(-1)[0].className, 'line keep', 'the child\'s clean exit is a line the usual view lays out');
 });
 
+await collected('the log keeps its first sentence until something the usual view lays out arrives: lines that only narrate leave it, in both views alike, and the owner\'s message or any item laid out takes it', async () => {
+  const SAID = walkMarkup(MARKUP).find((n) => n.attrs.id === 'log-empty').children.map((c) => c.text || '').join('');
+  // The stand-in keeps a removed node under its id (its removeChild leaves parentNode): look in the log itself.
+  const first = (p) => p.$('log').children.filter((li) => li.id === 'log-empty').map((li) => li.textContent);
+  const narration = [{ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'mode', word: 'auto', asking: false, source: 'echo' },
+                     { kind: 'mode', word: 'default', asking: true, source: 'echo' },
+                     { kind: 'accepting', value: true, reason: null }, { kind: 'turn_end', subtype: 'success' },
+                     { kind: 'permission_answered', request_id: 'r0', decision: 'allow', by: 'owner' }];
+  const pages = [];
+  for (const storage of [{}, { [VIEW_KEY]: 'full' }]) {
+    const p = await booted(undefined, { graft: ['log'], storage });
+    assert.deepEqual(first(p), [SAID], 'the markup\'s sentence is in the log before any event');
+    await p.emit(...narration);
+    assert.deepEqual(p.$('log').children.map((li) => li.className), ['empty', 'line', 'line not-asking', 'line asking', 'turn-end', 'line'], 'lines that only narrate leave it first');
+    pages.push(p);
+  }
+  assert.deepEqual(pages.map((p) => p.$('view').className), ['view usual', 'view'], 'fixture: one page in each view');
+  assert.deepEqual(logLines(pages[0]), logLines(pages[1]), 'the same log in both views');
+  for (const p of pages) {
+    await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nやあ' });
+    assert.deepEqual(first(p), [], 'the owner\'s message takes it');
+  }
+  for (const [what, ev] of [['a resumed start', { kind: 'child_started', session_id: 's', resumed: true }], ['a reply', { kind: 'assistant_text', text: 'やあ' }],
+                            ['a tool group', { kind: 'tool_use', tool_use_id: 't1', name: 'Bash', input: { command: 'date' } }],
+                            ['a notice', { kind: 'notice', text: 'Claude Code: note' }], ['an alert', { kind: 'foreign_turn', text: 'hi', origin: null }],
+                            ['a line that warns', { kind: 'no_such_kind' }], ['a turn cut at a limit', { kind: 'turn_end', subtype: 'error_max_turns' }],
+                            ['a turn marked as an error', { kind: 'turn_end', subtype: 'success', is_error: true }],
+                            ['the child\'s clean exit', { kind: 'child_exited', status: 0 }]]) {
+    const p = await booted(undefined, { graft: ['log'] });
+    await p.emit(ev);
+    assert.deepEqual(first(p), [], `${what} takes it`);
+  }
+});
+
 await collected('U3: a press sends its own text at once and never the owner\'s words: with the owner\'s text in the box it places and says so, a blank box counts as empty, and a press while nothing can be sent sends nothing', async () => {
   const HELD = '入力欄に書きかけの文があるので、送らずに置きました。確かめてから「送信」を押してください。';
   const STATUS = 'Kairomone「Momo」（識別子: momo）のいまの状態を教えて';
@@ -4643,7 +5715,7 @@ await collected('U3: a press sends its own text at once and never the owner\'s w
   p.$('send').fire('click');
   await sleep(10);
   assert.equal(messages(p)[0].body.text, `[Kairomone: momo]\n書きかけ\n${RECENT}`);
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   assert.deepEqual([p.$('message').value, p.$('send-msg').hidden], ['', true], 'the sent box is empty and the sentence is gone');
   // Blank space is not the owner's words.
@@ -4663,7 +5735,7 @@ await collected('U3: a press sends its own text at once and never the owner\'s w
   assert.equal(messages(p)[2].body.text, `[Kairomone: momo]\n${STATUS}`, 'a placed text the owner left is replaced, not sent along');
   // A text that was sent is no longer a placed one: the same words in the box afterwards are the owner's own (put
   // back to change them, say), and a press keeps them and sends nothing.
-  messages(p)[2].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[2]);
   await sleep(10);
   assert.equal(p.$('message').value, '', 'fixture: the sent box is empty');
   p.$('message').value = STATUS;
@@ -4715,9 +5787,12 @@ await collected('U3: a press counts on a request button that stood still: when t
   // capturing, the owner's press or key (the sound's context is made then), and the visibility change that plays what
   // came while the page was hidden. The property kept: no listener on the window stands for an image, and the
   // document's capturing load and error listeners do.
-  assert.deepEqual(Object.keys(p.watch.listeners).sort(), ['hashchange', 'pagehide', 'resize', 'scroll'], 'on the window it listens for the owner\'s own scroll and resize (an image\'s load never arrives there)');
+  assert.deepEqual(Object.keys(p.watch.listeners).sort(), ['hashchange', 'keydown', 'pagehide', 'pointerdown', 'resize', 'scroll', 'wheel'],
+                   'on the window it listens for the owner\'s own scroll and resize, and for any touch of theirs (showReplies), and an image\'s load never arrives there');
   assert.deepEqual(Object.fromEntries(Object.entries(p.docListeners).map(([type, list]) => [type, list.map((l) => l.capture)])),
-                   { load: [true], error: [true], click: [true], keydown: [true], visibilitychange: [false] },
+                   { load: [true], error: [true], click: [true, true], keydown: [true, true], visibilitychange: [false],
+                     // 2026-12-24: a press is followed from where it begins to where its click lands (a press that is lost says so).
+                     pointerdown: [true], pointerup: [true], pointercancel: [true], keyup: [true] },
                    'and on the document, capturing, for an image that has loaded or failed to');
   // A window for the stand-in. A place is a function of what the page shows, never of what caused it: the state
   // request and the drawing request stand in the row; the learn card's start button stands under the row and under
@@ -4743,7 +5818,10 @@ await collected('U3: a press counts on a request button that stood still: when t
   quick(p, 'status').fire('click');
   await sleep(10);
   assert.equal(sent(), 1, 'and the press sends at once');
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
+  // (The message, once read, is a line of the log, and the learn card's button stands lower for it.)
+  p.changed();
+  await sleep(450);
   await sleep(10);
   // (2) A status answer that shows the drawing request: a button of the row appeared, and a card's button moved.
   await refreshTo(p, waitingNone(true));
@@ -4760,7 +5838,8 @@ await collected('U3: a press counts on a request button that stood still: when t
   p.$('send').fire('click');
   await sleep(10);
   assert.equal(messages(p)[1].body.text, '[Kairomone: momo]\n見えていますか', 'what the owner typed and sent is theirs: it is not held');
-  messages(p)[1].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[1]);
+  p.changed(); // its line in the log moved the learn card's button: the hold begins anew
   // The hold is the whole of ARM_MS: 250 ms after the move, where a press aimed before it would land, it still stands.
   await sleep(250);
   p.changed();
@@ -4773,7 +5852,9 @@ await collected('U3: a press counts on a request button that stood still: when t
   quick(p, 'draw').fire('click');
   await sleep(10);
   assert.equal(messages(p)[2].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）のいまの姿の絵の案を描いて見せて', 'and the press sends');
-  messages(p)[2].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[2]);
+  p.changed();
+  await sleep(450);
   await sleep(10);
   // (3) Only a card's button moves, by an event: a notice adds a line to the log, and no button of the row moves.
   await p.emit({ kind: 'notice', text: 'Claude Code (stderr): something' });
@@ -4859,7 +5940,7 @@ await collected('U3: a press counts on a request button that stood still: when t
   // (7) A history answer draws the album, and a card's button under it moves: here the button that clears the lean
   // stands 80 px lower for each line of the album. The answer is the one the page asked for when it loaded; the
   // drawing is the page's own, made when the answer arrives, and it is followed like any other.
-  messages(p)[before].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[before]);
   await sleep(10);
   stand(p.$('lean-clear'), 10, () => 3000 + 80 * p.$('history-list').children.length);
   p.changed();
@@ -4897,8 +5978,9 @@ await collected('§7: the row of what can be done now shows a button only for a 
   assert.deepEqual([row(none), none.$('sec-create').className], [['q-create'], 'card panel'], 'nobody listed: the create button, and the create card laid out in the usual view');
   none.$('q-create').fire('click');
   assert.deepEqual([none.$('create-fold').open, none.$('view').className], [true, 'view usual'], 'the press opens the create card where it is laid out');
-  // An empty listing beside an error was not read: nothing is offered.
-  const unread = await booted({ ...NOBODY, error: 'host unreadable' });
+  // An empty listing beside an error and no status was not read: nothing is offered. (The console sends no status then;
+  // with one, as when only the drafts' folder cannot be read, the listing was read: 2026-12-24.)
+  const unread = await booted({ ...NOBODY, status: null, error: 'host unreadable' });
   assert.deepEqual([row(unread), unread.$('sec-create').className], [[], 'card panel full-only'], 'a listing that was not read offers nothing');
   // One shown, no run, nothing waiting, no drawing due, the record fine.
   const p = await opened(idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: [] } }));
@@ -4906,6 +5988,7 @@ await collected('§7: the row of what can be done now shows a button only for a 
                    [['q-learn', 'q-status', 'q-recent', 'q-backup'], 'card panel full-only', 'card panel none', 'card fine'],
                    'idle: learn, state, recent; the wait card and the record card are not laid out in the usual view while nothing waits and all is fine');
   assert.equal(p.$('st-brief').textContent, 'Lv 7・まだ職業はない', 'the usual view\'s one line of level and profession');
+  assert.deepEqual(p.$('st-brief').querySelectorAll('span.whole').map((n) => n.textContent), ['まだ職業はない'], 'the page\'s own word in that line is one piece, never broken inside');
   // A drawing due and none waiting; then one waiting. The three first buttons never move.
   await refreshTo(p, idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: true, waiting: [] }, proposals: [] } }));
   assert.deepEqual(row(p), ['q-learn', 'q-status', 'q-recent', 'q-backup', 'q-draw'], 'a drawing is due and none waits: its request comes last in the requests\' row');
@@ -4913,15 +5996,17 @@ await collected('§7: the row of what can be done now shows a button only for a 
   p.$('q-draw').fire('click');
   await sleep(10);
   assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）のいまの姿の絵の案を描いて見せて');
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await refreshTo(p, idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: true,
                                               waiting: [{ proposal: '8'.repeat(64), sha256: '3'.repeat(64), stage: 'hatchling', level: 10, data_uri: PIP_ART }] }, proposals: [] } }));
   assert.deepEqual([row(p), p.$('q-wait').textContent, p.$('sec-wait').className], [['q-learn', 'q-wait', 'q-status', 'q-recent', 'q-backup'], '待っている案へ（1）', 'card panel'],
                    'a drawing waits: it is offered to be seen, not drawn again');
-  // A run live changes nothing in the row. Chat memory on is said in the one line.
+  // A run live changes nothing in the row, and chat memory on nothing in the one line: since 2026-12-24 it is on from
+  // birth, so the usual view no longer says it (the detailed view does).
   await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64), 'momo', { status: { ...fixture('momo').status, companion: { memory_enabled: true } } }));
   assert.deepEqual(row(p), ['q-learn', 'q-wait', 'q-status', 'q-recent', 'q-backup'], 'a run is live: the rows are as they were');
-  assert.equal(p.$('st-brief').textContent, 'Lv 7・まだ職業はない・会話の記憶オン');
+  assert.deepEqual([p.$('st-brief').textContent, p.$('st-memory').textContent], ['Lv 7・まだ職業はない', 'オン']);
+  assert.deepEqual(p.$('st-brief').querySelectorAll('span.whole').map((n) => n.textContent), ['まだ職業はない']);
   // An offer's candidate is asked about by its number, never by its name (stored text is not sent by a press).
   await refreshTo(p, idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: [],
                                        offer: { offer: '9'.repeat(64), candidates: [{ name: 'それで決定', description: 'd' }, { name: 'B', description: 'd' }, { name: 'C', description: 'd' }] } } }));
@@ -4929,7 +6014,7 @@ await collected('§7: the row of what can be done now shows a button only for a 
   await sleep(10);
   assert.equal(messages(p)[1].body.text, `[Kairomone: momo]\nKairomone「Momo」（識別子: momo）の職業の候補（offer ${'9'.repeat(64)}）の 1 番目で、学び方がどう変わるか教えて`,
                'the candidate\'s name stays on the page and is not in what the press sends');
-  messages(p)[1].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[1]);
   // What waits could not be read: unknown is not "nothing", the card stays laid out and no count is offered.
   await refreshTo(p, { ...idle(), waiting: null, error: 'What waits for the owner could not be read: x' });
   assert.deepEqual([p.$('q-wait').hidden, p.$('sec-wait').className, p.$('wait-list').textContent], [true, 'card panel', '待っている案を確かめられませんでした']);
@@ -5002,10 +6087,10 @@ await collected('§4: a jump to a card the usual view does not lay out shows the
 const PRESS = {
   HOLD: '画面が動いた直後だったので、送りませんでした。いまそこにあるボタンを確かめてください。',
   SETTLING: '画面を整えています。少し待ってください。',
-  ON_ITS_WAY: 'ひとつ前の会話を送っているところなので、送りませんでした。', // console.html, ON_ITS_WAY
-  STOPPING: 'コンソールの停止を頼んでいるところなので、会話は送れません。', // console.html, REASONS.stopping
+  ON_ITS_WAY: 'ひとつ前のメッセージを送っているところなので、送りませんでした。', // console.html, ON_ITS_WAY
+  STOPPING: 'コンソールの停止を頼んでいるところなので、メッセージは送れません。', // console.html, REASONS.stopping
   UNREACHABLE: 'コンソールに接続できていません。つながり直すのを待っています。', // console.html, REASONS.unreachable
-  LOADING: '表示する Kairomone を読み込むまで、会話は送れません（送る会話の先頭に、その識別子が付くためです）。', // console.html, REASONS
+  LOADING: '表示する Kairomone を読み込むまで、メッセージは送れません（メッセージの先頭に、その識別子が付くためです）。', // console.html, REASONS
   NOBODY: '表示している Kairomone がいないので、送りませんでした。', // console.html, OWN_SAID
   NO_LEAN: '消す傾きがないので、送りませんでした。',
   RUN_LIVE: 'この子はもう学習中なので、送りませんでした。新しく始めるには、先に止めるか、終わるのを待ってください。',
@@ -5013,7 +6098,7 @@ const PRESS = {
   NO_ENTRY: 'もとにする知識が選ばれていないので、送りませんでした。',
   HELD: '入力欄に書きかけの文があるので、送らずに置きました。確かめてから「送信」を押してください。', // console.html, HELD_NOTE
   ANSWER_HELD: '入力欄に書きかけの文があるので、この返事は送りませんでした。書きかけの文を送るか消してから、押してください。', // console.html
-  NO_ANSWER: 'コンソールから返事がありませんでした。会話が届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。'
+  NO_ANSWER: 'コンソールから返事がありませんでした。メッセージが届いたかどうかは分かりません。送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。'
 };
 // The notes beside a button, in order (§5): in the wait card's item it stands in, else right after the row it stands in
 // (a div), else right after the button itself.
@@ -5106,7 +6191,7 @@ await collected('V3: what becomes of a press\'s send, a 409, a 413, any other st
     return [notesBeside(status), p.$('send-msg').textContent, p.$('send-msg').hidden];
   };
   const TURN_409 = `送れませんでした: ${CTL.TURN}`;
-  const S500 = '会話が届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまの会話が出ているか確かめてください。';
+  const S500 = 'メッセージが届いたかどうか分かりません（500）。送り直す前に、上の会話の欄にいまのメッセージが出ているか確かめてください。';
   assert.deepEqual(await press((m) => m.resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409)), [[TURN_409], TURN_409, false], 'a 409');
   assert.deepEqual(await press((m) => m.resolve({ error: 'too_large' }, 413)), [['大きすぎて送れません。'], '大きすぎて送れません。', false],
                    'a 413; the note of the press before went at this press of the same button');
@@ -5137,7 +6222,7 @@ await collected('V3: a later press writes its own note and never takes over or r
   assert.deepEqual([notesBeside(status), notesBeside(recent)], [[TURN_409], [PRESS.NO_ANSWER]], 'each press keeps its own note');
   status.fire('click');
   await sleep(10);
-  messages(p)[2].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[2]);
   await sleep(10);
   assert.deepEqual([notesBeside(status), notesBeside(recent)], [[], [PRESS.NO_ANSWER]], 'a send that succeeds takes its own press\'s note and no other');
 });
@@ -5262,7 +6347,7 @@ await collected('V3: a press that places its text after the owner\'s words says 
   assert.deepEqual([messages(p).length, notesBeside(status), p.$('send-msg').textContent], [0, [PRESS.HELD], PRESS.HELD], 'placed and not sent, said in both places');
   p.$('send').fire('click');
   await sleep(10);
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   assert.deepEqual(notesBeside(status), [], 'the owner\'s send went, and with it the placed text the note spoke of');
   await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' });
@@ -5281,7 +6366,7 @@ await collected('V3: the wait card\'s buttons go through the same handler: a pre
   assert.equal(offLook(item()), true, 'fixture: a message is on its way, and the card\'s button is off like every request button');
   item().fire('click');
   assert.deepEqual(notesBeside(item()), [PRESS.ON_ITS_WAY], 'its press says why in its item');
-  messages(p)[0].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[0]);
   await sleep(10);
   assert.deepEqual(notesBeside(item()), [], 'its reason no longer holds');
   item().fire('click');
@@ -5338,7 +6423,8 @@ await collected('V8: the creation panel shows each trait by its name in the owne
 
 // ---------------------------------------------------------------------------
 // Answer buttons, the 返事 row and the branch notice (design 2026-12-17 V1, V7, §4 Texts and labels and Where, §8
-// Branch). The four sent texts and their labels are the memo's table, written here as it gives them.
+// Branch). The four sent texts and their labels are the memo's table, written here as it gives them. (Since 2026-12-24 the
+// start of the ID ends a label only where another of the kind waits: here the two profiles.)
 const ITEM = { draft: '4'.repeat(64), drawing: '7'.repeat(64), profile: 'a'.repeat(64), profile2: '2'.repeat(64), skill: 'e'.repeat(64),
                received: 'c'.repeat(64), offer: '9'.repeat(64) };
 // Every text an answer button may send, after the ID line: fixed words and identifiers that match their patterns.
@@ -5396,7 +6482,7 @@ const pressSent = async (p, button) => {
   await sleep(10);
   assert.equal(messages(p).length, before + 1, `${button.textContent}: one press, one message`);
   const sent = messages(p)[before];
-  sent.resolve({ accepted: true }, 202);
+  await taken(p, sent);
   await sleep(10);
   // The console took it: an answer's 202 is a send that succeeded, like any other, and nothing is said beside Send.
   assert.deepEqual([p.$('send-msg').textContent, p.$('send-msg').hidden], ['', true], `${button.textContent}: taken (202), and nothing is said beside Send`);
@@ -5406,17 +6492,19 @@ const pressSent = async (p, button) => {
 await collected('V1: every item the wait card lists gets its answer button after its request button, a drawing\'s beside its picture and the note on what accepting ends, and the create card lists the waiting creation draft with 見せてもらう and its answer; a press sends at once, once, its fixed words and pattern-checked identifiers after the ID line, never a name, and never through the box; the label names the item from the read and is never sent', async () => {
   const p = await opened(answering());
   const items = p.$('wait-list').children;
-  assert.deepEqual(items.map((li) => li.querySelectorAll('button').map((b) => b.className)), Array(8).fill(['place', 'answer']),
+  // Since 2026-12-24 the two pictures of a waiting drawing are buttons too (they show the picture large and send nothing):
+  // they come first, and what sends is as it was.
+  assert.deepEqual(items.map((li) => li.querySelectorAll('button').map((b) => b.className)), [['cell', 'cell', 'place', 'answer'], ...Array(7).fill(['place', 'answer'])],
                    'each item: its request button, then its answer');
   const drawing = items[0];
   assert.deepEqual([drawing.querySelectorAll('img').length, drawing.querySelectorAll('p.accept-note').map((n) => n.textContent)],
-                   [2, ['この絵を受け入れると、いまの最初の姿は表示されなくなり、元には戻りません。']], 'the drawing\'s answer stands beside its picture and the note');
-  const LABELS = ['この絵の案を受け入れる（77777777）', 'プロフィールの案「ポポ二世」を受け入れる（aaaaaaaa）', 'プロフィールの案「ポポ三世」を受け入れる（22222222）',
-                  'スキルの案「苔を数える」を受け入れる（eeeeeeee）', '職業の案「苔守り」を受け入れる（cccccccc）', '候補 1「庭師」を選ぶ', '候補 2「薬草師」を選ぶ', '候補 3「採集家」を選ぶ'];
+                   [2, ['この絵を受け入れると、いまの姿は表示されなくなり、元には戻りません。']], 'the drawing\'s answer stands beside its picture and the note');
+  const LABELS = ['この絵の案を受け入れる', 'プロフィールの案「ポポ二世」を受け入れる（aaaaaaaa）', 'プロフィールの案「ポポ三世」を受け入れる（22222222）',
+                  'スキルの案「苔を数える」を受け入れる', '職業の案「苔守り」を受け入れる', '候補 1「庭師」を選ぶ', '候補 2「薬草師」を選ぶ', '候補 3「採集家」を選ぶ'];
   assert.deepEqual(labels(p.$('wait-list')), LABELS);
   const draft = p.$('create-draft');
   assert.deepEqual([draft.hidden, draft.children.length, draft.children[0].querySelectorAll('button').map((b) => [b.className, b.textContent])],
-                   [false, 1, [['place', '見せてもらう'], ['answer', 'この案で「ポポ」を作る（44444444）']]], 'the create card lists the draft, its request and its answer');
+                   [false, 1, [['place', '見せてもらう'], ['answer', 'この案で「ポポ」を作る']]], 'the create card lists the draft, its request and its answer');
   assert.match(draft.textContent, /^待っている案「ポポ」（子ぎつね・識別子: popo）/);
   assert.equal(p.$('sec-create').className, 'card panel', 'the usual view lays the create card out while a draft waits, though someone is listed');
   const SENT = [`Kairomone momo の絵の案 ${ITEM.drawing} を受け入れる`, `Kairomone momo のプロフィールの案 ${ITEM.profile} を受け入れる`,
@@ -5438,6 +6526,20 @@ await collected('V1: every item the wait card lists gets its answer button after
   // A read without a draft: the card lists none and goes back to the detailed view only.
   await refreshTo(p, idle({ waiting: waitingAll() }));
   assert.deepEqual([draft.hidden, draft.children.length, p.$('sec-create').className], [true, 0, 'card panel full-only']);
+});
+
+await collected('the creation panel\'s first kind is 「おまかせ」, chosen at the start, and choosing it again gives up a kind once chosen', async () => {
+  const p = await opened(idle({ kinds: [{ kind: 'animal', label: '動物', traits: [] }, { kind: 'plant', label: '植物', traits: [] }] }));
+  const radios = p.$('create-kinds').querySelectorAll('input[type=radio]');
+  assert.deepEqual(p.$('create-kinds').querySelectorAll('label').map((l) => l.textContent), ['おまかせ', '動物', '植物']);
+  assert.deepEqual(radios.map((b) => [b.name, b.value, b.checked]), [['create-kind', '', true], ['create-kind', 'animal', false], ['create-kind', 'plant', false]],
+                   'one group, the first chosen and naming no kind');
+  // A browser unchecks the others of a group; the stand-in does not.
+  const choose = (n) => radios.forEach((b, i) => { b.checked = i === n; });
+  const asked = async (n) => { choose(n); return (await pressSent(p, p.$('create-place'))).match(/種類: ([^。]*)。/)[1]; };
+  assert.equal(await asked(0), 'おまかせ', 'untouched');
+  assert.equal(await asked(1), '動物（animal）', 'a kind');
+  assert.equal(await asked(0), 'おまかせ', 'and given up again');
 });
 
 await collected('V1: an answer button is made only when each of its values matches its pattern, and a drawing\'s only where its picture is shown; the request buttons stay', async () => {
@@ -5469,11 +6571,17 @@ await collected('V1: two labels of one kind agree only if two IDs agree in their
   assert.deepEqual(got, ['プロフィールの案「も を受け入れる も」を受け入れる（11111111）', 'プロフィールの案「も を受け入れる も」を受け入れる（22222222）',
                          '候補 1「も を受け入れる も」を選ぶ', '候補 2「も を受け入れる も」を選ぶ', '候補 3「名前なし」を選ぶ']);
   assert.equal(new Set(got).size, got.length, 'no two labels alike');
-  assert.deepEqual(labels(p.$('create-draft')), ['この案で「を作る」を作る（44444444）']);
+  assert.deepEqual(labels(p.$('create-draft')), ['この案で「を作る」を作る']);
   for (const label of [...got, ...labels(p.$('create-draft'))]) {
     assert.deepEqual([label.split('「').length - 1, label.split('」').length - 1], [1, 1], `${label}: one quotation, opened and closed by the page`);
   }
   for (const button of answersIn(p.$('wait-list')).slice(1)) assert.doesNotMatch(await pressSent(p, button), /も|受け入れる も|名前なし/, 'the label is not what is sent');
+  // A drawing has no name: the characters of its ID come with a second one and go with it.
+  const { art } = waitingAll(), [one] = art.waiting;
+  for (const [waiting, said] of [[[one, { ...one, proposal: '3'.repeat(64) }], ['この絵の案を受け入れる（77777777）', 'この絵の案を受け入れる（33333333）']], [[one], ['この絵の案を受け入れる']]]) {
+    await refreshTo(p, answering({ art: { ...art, waiting }, proposals: [], offer: null }));
+    assert.deepEqual(labels(p.$('wait-list')), said);
+  }
 });
 
 await collected('V1, §4 Where: the 返事 row heads the composer and holds answer buttons only, one for each item the latest turn\'s own propose and offer calls returned (read under toolPlain\'s gates) that names the one shown, a creation draft being the host\'s, the newest of each kind, from a turn that ended as a success, while the latest successful read lists it, its text and label from that read; never a drawing, which the row of moves leads to; empty after a reply that made nothing; afresh at each owner message and at a foreign turn', async () => {
@@ -5481,7 +6589,7 @@ await collected('V1, §4 Where: the 返事 row heads the composer and holds answ
   const row = p.$('reply-row');
   assert.deepEqual([row.hidden, labels(row)], [true, []], 'nothing made yet: the row is empty and takes no room');
   await p.emit(...replyTurn([MADE.draft(ITEM.draft), MADE.profile(ITEM.profile), MADE.skill(ITEM.skill), MADE.drawing(ITEM.drawing), MADE.offer(ITEM.offer)]));
-  assert.deepEqual(labels(row), ['この案で「ポポ」を作る（44444444）', 'プロフィールの案「ポポ二世」を受け入れる（aaaaaaaa）', 'スキルの案「苔を数える」を受け入れる（eeeeeeee）',
+  assert.deepEqual(labels(row), ['この案で「ポポ」を作る', 'プロフィールの案「ポポ二世」を受け入れる（aaaaaaaa）', 'スキルの案「苔を数える」を受け入れる',
                                  '候補 1「庭師」を選ぶ', '候補 2「薬草師」を選ぶ', '候補 3「採集家」を選ぶ'],
                    'the turn\'s items as the read names them, in the order of kinds, and no drawing');
   assert.equal(row.hidden, false);
@@ -5549,7 +6657,7 @@ await collected('V1, §4 Where: the 返事 row is read from events alone, so a s
   statusRequests(first)[0].resolve(answering());
   await sleep(20);
   await first.emit(...events);
-  const want = ['スキルの案「苔を数える」を受け入れる（eeeeeeee）', '候補 1「庭師」を選ぶ', '候補 2「薬草師」を選ぶ', '候補 3「採集家」を選ぶ'];
+  const want = ['スキルの案「苔を数える」を受け入れる', '候補 1「庭師」を選ぶ', '候補 2「薬草師」を選ぶ', '候補 3「採集家」を選ぶ'];
   assert.deepEqual(labels(first.$('reply-row')), want, 'the latest turn\'s items, the turn before it gone');
   const replay = page({ reload: true });
   await sleep(20);
@@ -5619,7 +6727,7 @@ await collected('V1: an answer never enters the box: with the owner\'s words the
   answer().fire('click');
   await sleep(10);
   assert.equal(messages(p)[3].body.text, TEXT, 'the answer alone');
-  messages(p)[3].resolve({ accepted: true }, 202);
+  await taken(p, messages(p)[3]);
   await sleep(10);
   assert.deepEqual([p.$('message').value, notesBeside(answer())], [placed, []], 'the box as it was; the press\'s note went with the send');
 });
@@ -5665,12 +6773,29 @@ await collected('V1: the hold holds answer buttons as it holds request buttons, 
 
 await collected('V1: with nobody listed, the create card lists the waiting draft and a turn that stored it puts its answer in the 返事 row; the answer names the draft and its listing ID whatever the ID line names', async () => {
   const p = await opened({ ...NOBODY, creation_draft: DRAFT }, { server: 'kairos-chain' });
-  assert.deepEqual([p.$('sec-create').className, labels(p.$('create-draft'))], ['card panel', ['この案で「ポポ」を作る（44444444）']]);
+  assert.deepEqual([p.$('sec-create').className, labels(p.$('create-draft'))], ['card panel', ['この案で「ポポ」を作る']]);
   await p.emit(...replyTurn([MADE.draft(ITEM.draft)], undefined, '(none shown)'));
-  assert.deepEqual(labels(p.$('reply-row')), ['この案で「ポポ」を作る（44444444）'], 'a creation draft is the host\'s: answered with nobody shown');
+  assert.deepEqual(labels(p.$('reply-row')), ['この案で「ポポ」を作る'], 'a creation draft is the host\'s: answered with nobody shown');
   assert.equal(await pressSent(p, answersIn(p.$('reply-row'))[0]), `[Kairomone: (none shown)]\n新しい Kairomone の案 ${ITEM.draft}（識別子: popo）を受け入れて作って`);
   await p.emit(...replyTurn([MADE.draft('5'.repeat(64))], undefined, '(none shown)'));
   assert.deepEqual(labels(p.$('reply-row')), [], 'a draft the read does not name as waiting has no button');
+});
+
+// That a figure will be borrowed was said by the companion alone until 2026-12-24, and the surprise came at the hatching.
+await collected('a waiting creation draft says before its answer what it would hatch as: the figure by its name, as text, or that it borrows another one of its kind; nothing where the read says neither', async () => {
+  const draftOf = (figure) => answering({}, { creation_draft: { ...DRAFT, figure } });
+  const says = (p) => p.$('create-draft').querySelectorAll('p').map((n) => n.textContent);
+  const p = await opened(draftOf({ ja: '垂れ耳ウサギ', en: 'lop-eared rabbit' }));
+  assert.deepEqual(says(p), ['卵からかえると、「垂れ耳ウサギ」の姿になります。']);
+  assert.deepEqual(p.$('create-draft').children[0].children.map((n) => n.className), ['', 'find-note', 'hash-box', 'place', 'answer'], 'under its name, above both buttons');
+  await refreshTo(p, draftOf({ ja: 'コアラ」<b>x</b>', en: 'koala' }));
+  assert.deepEqual([says(p), p.$('create-draft').querySelectorAll('b').length], [['卵からかえると、「コアラ <b>x</b>」の姿になります。'], 0], 'text only, and it cannot close its quotation');
+  await refreshTo(p, draftOf(null));
+  assert.deepEqual(says(p), ['この案に合う姿は用意がないので、卵からかえると、同じ種類のほかの姿を借ります。'], 'null: the library has figures of its kind and none that it names');
+  for (const figure of [undefined, {}, { en: 'koala' }, 'コアラ', 7]) {
+    await refreshTo(p, draftOf(figure));
+    assert.deepEqual([says(p), labels(p.$('create-draft')).length], [[], 1], `${JSON.stringify(figure)}: nothing is said of a figure, and the draft can be answered`);
+  }
 });
 
 await collected('V7: a due branch is said and its level never is: the hero says 「職業を選べるようになりました」 as text where the waiting line is and the requests\' row offers 「職業の候補を出して」 last; an offer hides both, its candidates in the wait card with their answers; the page reads nothing else of a branch', async () => {
@@ -5700,6 +6825,156 @@ await collected('V7: a due branch is said and its level never is: the hero says 
   p.$('kairomone-select').value = 'pip';
   p.$('kairomone-select').fire('change');
   assert.deepEqual([note.hidden, p.$('q-offer').hidden], [true, true], 'a switch takes them until the one chosen is read');
+});
+
+// ---------------------------------------------------------------------------
+// A walk's finds and the diary (update of 2026-12-24, stream diary-walk). The finds come in status.walk, the diary's
+// count and newest three in status.diary, the entries before them in diary_older.
+const WALK = '6'.repeat(64);
+const FIND = [{ index: 0, title: 'シダの葉」を残す「', note: '若い葉は<b>巻いて</b>いる。', url: 'https://example.com/fern?a=1', kept: false },
+              { index: 1, title: 'か'.repeat(30), note: '家を背負って歩く。', url: 'https://example.com/snail', kept: false },
+              { index: 2, title: '朝の霧', note: '冷えた朝に出る。', url: 'https://example.org/fog', kept: false }];
+const walking = (keptAt = [], over = {}, extra = {}) => idle({
+  status: { ...idle().status, walk: { walk: 'walk_20261224t010203z_0badcafe', proposal: WALK, found_at: '2026-12-24T01:02:03Z',
+                                      left: 3 - keptAt.length, finds: FIND.map((f) => ({ ...f, kept: keptAt.includes(f.index) })), ...over } },
+  waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: [] }, ...extra });
+const FIND_LABELS = ['1「シダの葉 を残す」を残す', `2「${'か'.repeat(10)}…」を残す`, '3「朝の霧」を残す'];
+const WALK_SENT = /^\[Kairomone: momo\]\nKairomone momo の散歩 6{64} (?:の [1-3] 番目を残す|はもう残さない)$/;
+
+await collected('Walk: the finds that wait stand in the wait card, each with its title, note, address as text, its answer and もっと学ぶ, then the one answer that lets the rest go, named for what it gives up; an answer sends identifiers only; a kept find says so and has no answer; what the page cannot check makes no button, and a status that broke off before the walk leaves it unknown', async () => {
+  const p = await opened(walking());
+  const list = p.$('wait-list');
+  const finds = () => list.children.filter((li) => li.className === 'find');
+  assert.equal(list.children[0].textContent, '散歩で見つけた、外のページをもとに書いたおみやげです。残すと、この子の観察として保存されます。「もっと学ぶ」は、題名を話題の欄に入れるだけです。',
+               'said once, before them: they are from outside, and which button beside them sends nothing');
+  assert.deepEqual(finds().map((li) => li.children[0].textContent), ['散歩のおみやげ 1「シダの葉」を残す「」', `散歩のおみやげ 2「${'か'.repeat(30)}」`, '散歩のおみやげ 3「朝の霧」'], 'the whole title');
+  assert.deepEqual(finds()[0].querySelectorAll('p').map((n) => n.textContent), ['若い葉は<b>巻いて</b>いる。', 'ページ: https://example.com/fern?a=1'], 'its words and address, as text');
+  assert.deepEqual([list.querySelectorAll('b').length, list.querySelectorAll('a').length], [0, 0], 'no markup of a page and no link');
+  assert.deepEqual(finds().map((li) => li.querySelectorAll('button').map((b) => b.className)), Array(3).fill(['answer', 'learn-more']));
+  assert.deepEqual(labels(list), [...FIND_LABELS, 'おみやげは、どれも残さない']);
+  assert.deepEqual([p.$('wait-note').textContent, p.$('q-wait').textContent], ['返事を待っている案: 散歩のおみやげが 3 件', '待っている案へ（3）']);
+  const sent = [];
+  for (const button of answersIn(list)) sent.push(await pressSent(p, button));
+  assert.deepEqual(sent, [1, 2, 3].map((n) => `[Kairomone: momo]\nKairomone momo の散歩 ${WALK} の ${n} 番目を残す`).concat(`[Kairomone: momo]\nKairomone momo の散歩 ${WALK} はもう残さない`));
+  sent.forEach((text) => assert.match(text, WALK_SENT, 'fixed words and identifiers, never a title'));
+  await refreshTo(p, walking([1]));
+  assert.deepEqual(labels(list), [FIND_LABELS[0], FIND_LABELS[2], '残りのおみやげは残さない'], 'one kept: the last answer speaks of the rest');
+  assert.deepEqual([finds()[1].querySelectorAll('span').map((n) => n.textContent).slice(-1), p.$('wait-note').textContent],
+                   [['残しました'], '返事を待っている案: 散歩のおみやげが 2 件']);
+  await refreshTo(p, walking([], { proposal: 'x' }));
+  assert.deepEqual([list.textContent, p.$('sec-wait').className], ['待っている案はありません', 'card panel none'], 'an ID that is none: nothing is offered');
+  await refreshTo(p, walking([], { finds: [{ ...FIND[0], index: 7 }, null, 'x'] }));
+  assert.equal(p.doc.querySelectorAll('button.answer').length, 0);
+  await refreshTo(p, idle({ status: { ...idle().status, walk: null }, waiting: { art: { shown: 'egg', waiting: [] }, proposals: [] } }));
+  assert.equal(list.textContent, '待っている案はありません', 'no walk waits');
+  await refreshTo(p, idle({ status: { ...idle().status, error: 'broke off' }, waiting: { art: { shown: 'egg', waiting: [] }, proposals: [] } }));
+  assert.equal(list.textContent, '待っている案を確かめられませんでした', 'a status that broke off did not say: unknown, never none');
+  await refreshTo(p, walking());
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual([p.doc.querySelectorAll('button.answer').length, list.textContent], [0, '読み込んでいます…'], 'a switch takes them');
+});
+
+await collected('Walk: after the reply that brought the finds back the 返事 row holds their answers, those not kept and the last one, while the read lists that walk; not for another walk or another individual', async () => {
+  const p = await opened(walking(), { server: 'kairos-chain' });
+  const row = p.$('reply-row');
+  const brought = (id, of = 'momo', command = 'walk_finds') => toolCall(KC + 'kairomone_growth', { command, kairomone: of, finds: [] },
+    { success: true, walk: 'walk_x', proposal: id, finds: FIND, kairomone: { listing_id: of, identity: of } });
+  await p.emit(...replyTurn([brought(WALK)]));
+  assert.deepEqual([row.hidden, labels(row)], [false, [...FIND_LABELS, 'おみやげは、どれも残さない']]);
+  await refreshTo(p, walking([2]));
+  assert.deepEqual(labels(row), [...FIND_LABELS.slice(0, 2), '残りのおみやげは残さない'], 'a kept find leaves the row');
+  await refreshTo(p, walking([], { proposal: '5'.repeat(64) }));
+  assert.deepEqual(labels(row), [], 'another walk in the read is not this reply\'s');
+  await refreshTo(p, walking());
+  for (const call of [brought(WALK, 'pip'), brought(WALK, 'momo', 'walk_keep'), brought('zz')]) {
+    await p.emit(...replyTurn([call]));
+    assert.deepEqual(labels(row), []);
+  }
+  await p.emit(...replyTurn([brought(WALK)]));
+  assert.match(await pressSent(p, answersIn(row)[2]), WALK_SENT);
+  assert.deepEqual(labels(row), [], 'answered: the page has read the owner\'s message, and the reply before it no longer answers');
+});
+
+await collected('Walk: もっと学ぶ sends nothing: it puts the find\'s title in the topic field and says what to press, and 学習を始める then sends the ordinary request; a topic the owner wrote stays; a switch takes an untouched one away and leaves the owner\'s', async () => {
+  const p = await opened(walking());
+  const more = (n) => p.$('wait-list').querySelectorAll('button.learn-more')[n];
+  const field = p.$('learn-topic'), msg = p.$('learn-msg');
+  more(0).fire('click');
+  await sleep(10);
+  assert.deepEqual([messages(p).length, p.$('message').value, field.value, msg.hidden, msg.textContent],
+                   [0, '', 'シダの葉 を残す', false, '話題の欄に入れました。回数を確かめて、「学習を始める」を押してください。'], 'nothing sent and nothing in the message box');
+  more(2).fire('click');
+  assert.equal(field.value, '朝の霧', 'a topic a find put there is replaced by another find\'s');
+  p.$('learn-start').fire('click');
+  await sleep(10);
+  assert.equal(messages(p)[0].body.text, '[Kairomone: momo]\nKairomone「Momo」（識別子: momo）に「朝の霧」について 3回学習させて', 'the owner\'s own press sends the ordinary request');
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  field.value = '私の話題';
+  more(1).fire('click');
+  assert.deepEqual([field.value, msg.textContent], ['私の話題', '話題の欄に書きかけがあるので、そのままにしました。'], 'the owner\'s topic is theirs');
+  const go = (id) => { p.$('kairomone-select').value = id; p.$('kairomone-select').fire('change'); };
+  go('pip');
+  assert.equal(field.value, '私の話題', 'a switch leaves it too');
+  await sleep(20);
+  statusRequests(p).slice(-1)[0].resolve({ ...walking(), shown: 'pip' });
+  await sleep(20);
+  field.value = '';
+  more(0).fire('click');
+  go('momo');
+  assert.deepEqual([field.value, msg.hidden], ['', true], 'an untouched topic of the one left goes with it');
+  await sleep(20);
+  statusRequests(p).slice(-1)[0].resolve({ ...walking(), shown: 'momo' });
+  await sleep(20);
+  more(0).fire('click');
+  assert.equal(field.value, 'シダの葉 を残す', 'fixture: a find\'s topic again');
+  await refreshTo(p, { ...walking(), shown: 'pip' });
+  assert.deepEqual([field.value, msg.hidden], ['', true], 'and when a status read shows another because the one left is no longer listed');
+});
+
+await collected('Diary: the card shows the newest entries by day, the earlier ones in its fold, how many there are beyond them; none yet, not read and nobody shown are three different words; a switch empties it', async () => {
+  const entry = (day, text) => ({ id: `diary_202612${day}`, date: `2026-12-${day}`, text });
+  const diary = (d, extra = {}) => idle({ status: { ...idle().status, ...(d === undefined ? {} : { diary: d }) }, ...extra });
+  const p = await opened(diary({ count: 0, written_today: false, entries: [] }, { diary_older: [] }));
+  const list = p.$('diary-list'), older = p.$('diary-older'), rest = p.$('diary-older-list'), more = p.$('diary-more');
+  assert.deepEqual([list.textContent, older.hidden, more.hidden], ['まだ日記はありません。会話で「日記を書いて」と頼むと書きます。', true, true]);
+  await refreshTo(p, diary({ count: 9, written_today: true, entries: [entry('24', '<i>コケ</i>の日'), entry('09', '霧の日'), entry('08', '静かな日')] },
+                           { diary_older: [entry('07', '石の日')] }));
+  assert.deepEqual(list.children.map((li) => li.children.map((n) => n.textContent)), [['2026年12月24日', '<i>コケ</i>の日'], ['2026年12月9日', '霧の日'], ['2026年12月8日', '静かな日']]);
+  assert.equal(list.querySelectorAll('i').length, 0, 'text, never markup');
+  assert.deepEqual([older.hidden, rest.textContent, more.hidden, more.textContent], [false, '2026年12月7日石の日', false, '新しい 4 件を並べています（全 9 件）。']);
+  await refreshTo(p, diary({ count: 5, written_today: true, entries: [entry('24', 'a'), entry('23', 'b'), entry('22', 'c')] }, { diary_older: null, error: 'x' }));
+  assert.deepEqual([older.hidden, more.textContent], [true, '前の日記を確かめられませんでした']);
+  await refreshTo(p, diary({ count: 1, written_today: true, entries: [{ date: 'いつか', text: 'a' }] }, { diary_older: [] }));
+  assert.deepEqual([list.textContent, older.hidden, more.hidden], ['日付の記録なしa', true, true]);
+  await refreshTo(p, diary(undefined));
+  assert.equal(list.textContent, '日記を確かめられませんでした', 'a status without a diary did not say: unknown, never none');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual([list.textContent, older.hidden, more.hidden], ['読み込んでいます…', true, true], 'the one left is not shown under the new name');
+  const none = await booted(fixture(null, '', '1'.repeat(64), null, { kairomones: [], status: { schema_version: 1, initialized: false } }));
+  assert.equal(none.$('diary-list').textContent, '—');
+});
+
+// The release notes of 3.109.0 list this as a known limit; it is not one: the switch empties the facts, and the notice
+// with them. Pinned on 2026-12-24.
+await collected('V7: the branch notice and its request go at a switch, stay away when the first read of the one chosen fails, and come back only with a read that says a branch is due', async () => {
+  const due = (id, name, is) => fixture(id, name, '1'.repeat(64), id, { status: { ...fixture(id, name).status, profession: { current: null, tier: 0, branch: { due: is, offer: null } } } });
+  const p = await opened(due('momo', 'Momo', true), { graft: ['branch-note'] });
+  const gone = () => [p.$('branch-note').hidden, p.$('q-offer').hidden];
+  assert.deepEqual(gone(), [false, false], 'fixture: a branch of momo\'s is due');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual(gone(), [true, true], 'at the switch');
+  await sleep(20);
+  statusRequests(p).slice(-1)[0].fail();
+  await sleep(20);
+  assert.deepEqual(gone(), [true, true], 'the first read of pip failed: nothing of momo\'s comes back');
+  await refreshTo(p, due('pip', 'Pip', false));
+  assert.deepEqual(gone(), [true, true], 'pip has none due');
+  await refreshTo(p, due('pip', 'Pip', true));
+  assert.deepEqual(gone(), [false, false], 'its own is said');
 });
 
 // Design 2026-12-17 V4 and §6 (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): the
@@ -5776,6 +7051,10 @@ await collected('V4: every character of a reply that is not a mark the page reco
     // colon when a space, a line break or the end follows; emphasis with one asterisk keeps the rule.
     ['**名前:** ポポ と **注意!**', [['strong', '名前:'], ' ポポ と ', ['strong', '注意!']]],
     ['**太字:**続き', '**太字:**続き'],
+    // A closing run stands on the line of its words: after a line break it is text. And a ![ that opens no image keeps
+    // its !, which the check on generated replies cannot see (it leaves every mark out on both sides).
+    ['**太字\n** 続き', '**太字\n** 続き'],
+    ['感嘆符![ と ![未完 と !', '感嘆符![ と ![未完 と !'],
     ['*斜体:* と dir/** と', '*斜体:* と dir/** と'],
     ['[言葉](https://example.com/a_(b)) と [リンクでない] と (かっこ)', '言葉（https://example.com/a_(b)） と [リンクでない] と (かっこ)'],
     ['`` `x` `` と ` a ` と `a``b`', [['code', '`x`'], ' と ', ['code', 'a'], ' と ', ['code', 'a``b']]]
@@ -5805,6 +7084,16 @@ await collected('V4: every character of a reply that is not a mark the page reco
     assertInert(shown[i], JSON.stringify(source));
     assert.ok(shownInOrder(source, shown[i]), `every character that is not a mark is shown, in its order: ${JSON.stringify(source)}`);
   });
+});
+
+await collected('V4: a table ends where a list begins, though the item holds a |, and a row that only looks like one stays a row', async () => {
+  const p = await booted();
+  const row = (tag, ...cells) => ['tr', ...cells.map((c) => (c === '' ? [tag] : [tag, c]))];
+  const table = (...rows) => ['div.md-table', ['table', ['thead', row('th', 'a', 'b')], ['tbody', ...rows.map((cells) => row('td', ...cells))]]];
+  const [bullets, numbers, rows] = await repliesTo(p, ['| a | b |\n|---|---|\n| 1 | 2 |\n- x | y\n- z', 'a | b\n---|---\n1 | 2\n1. x | y', '| a | b |\n|---|---|\n| - | 2 |\n-1 | 1.5\n1.5 | -1']);
+  assert.deepEqual(mdTree(bullets), ['div.body.md', table(['1', '2']), ['ul', ['li', ['p', 'x | y']], ['li', ['p', 'z']]]], 'bullets');
+  assert.deepEqual(mdTree(numbers), ['div.body.md', table(['1', '2']), ['ol', ['li', ['span.md-n', '1.'], ['p', 'x | y']]]], 'numbers');
+  assert.deepEqual(mdTree(rows), ['div.body.md', table(['-', '2'], ['-1', '1.5'], ['1.5', '-1'])], 'a dash or a number inside a row starts no list');
 });
 
 await collected('V4: a numbered item shows the number it was written with and its . or ), never a number counted for it, and lists nest by indentation up to three levels', async () => {
@@ -5903,6 +7192,9 @@ const stopped = (play) => play.out.disconnected && play.oscillators.every((o) =>
 // The owner's press on the page, as the document hears it first; a press on one control: the document, then the control.
 const pressPage = (p, target) => p.onDocument('click', target ? { target } : {});
 const pressOn = (p, node) => { pressPage(p, node); node.fire('click'); };
+// Since 2026-12-24 a level-up leaves a transformation that is on the layer alone, so a case that reads a level-up soon
+// after one ends the scene first, as its time or a press on the figure does.
+const sceneOver = (p) => p.$('figure-frame').fire('click');
 const setHidden = (p, hidden) => { p.doc.hidden = hidden; p.onDocument('visibilitychange'); };
 const written = (p) => p.storage.calls.filter(([, key]) => key !== 'kairomone-console-session');
 // The two motifs as the page writes them, and which of them a play is, by its oscillators' pitches.
@@ -5913,6 +7205,35 @@ const motifOf = (play) => {
   const pitches = (name) => MOTIFS[name].flatMap((part) => part.notes.map((n) => hz(n[0]).toFixed(3))).sort().join(' ');
   return Object.keys(MOTIFS).find((name) => pitches(name) === heard) || 'neither';
 };
+
+// The bar to the next level (2026-12-24, piece "xp"): the server says how far, the page works nothing out.
+await collected('the bar to the next level shows what the server says, 0 included; it is hidden, never drawn empty, while that is unknown, at the last level and after a switch; it carries its name and value in words', async () => {
+  const at = (level_progress, more = {}) => ({ progression: { level: 7, level_cap: 999, total_xp: 125, xp_into_level: 5, xp_for_next_level: 20, stage: { id: 'hatchling', ja: '幼体' }, level_progress, ...more } });
+  const read = (p) => [p.$('st-next').hidden, Number(p.$('st-progress').value), p.$('st-progress').getAttribute('aria-valuetext')];
+  const p = await booted(grownTo(7, 'hatchling', at(25)), { graft: ['st-next'] });
+  assert.deepEqual(read(p), [false, 25, '100 のうち 25 まで来ました']);
+  const bar = p.$('st-progress'), name = p.$('st-next-word');
+  assert.deepEqual([bar.tagName, bar.getAttribute('max'), bar.getAttribute('aria-labelledby'), name.textContent], ['PROGRESS', '100', 'st-next-word', '次のレベルまで'], 'a native bar, named by the words beside it');
+  await refreshTo(p, grownTo(7, 'hatchling', at(0)));
+  assert.deepEqual(read(p), [false, 0, '100 のうち 0 まで来ました'], 'nothing yet into the level is known, and shown');
+  await refreshTo(p, grownTo(7, 'hatchling', at(100)));
+  assert.deepEqual(read(p).slice(0, 2), [false, 100]);
+  const gone = [true, 0, '未確認'];
+  for (const bad of [undefined, null, 101, -1, 2.5, '50', true]) {
+    await refreshTo(p, grownTo(7, 'hatchling', at(50)));
+    await refreshTo(p, grownTo(7, 'hatchling', at(bad)));
+    assert.deepEqual(read(p), gone, `${JSON.stringify(bad)} is unknown, and nothing else of the progression is read for it`);
+  }
+  await refreshTo(p, grownTo(7, 'hatchling', at(100, { level: 999 })));
+  assert.deepEqual(read(p), gone, 'the last level has no next one');
+  await refreshTo(p, grownTo(7, 'hatchling', at(50, { level: 1000 })));
+  assert.deepEqual(read(p), gone, 'nor has a level that is none');
+  await refreshTo(p, grownTo(7, 'hatchling', at(50)));
+  assert.deepEqual(read(p).slice(0, 2), [false, 50], 'fixture: shown again');
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual(read(p), gone, 'a switch hides it at once: it was about the one left');
+});
 
 await collected('V5: no moment at the first read in a tab, after a reload or after a switch, at a read about another individual, at a read with no known level or stage, nor at the next read after one: nothing on the frame, nothing said, no sound; nothing is written', async () => {
   const quiet = (p, what) => {
@@ -5954,12 +7275,12 @@ await collected('V5: no moment at the first read in a tab, after a reload or aft
   quiet(r, 'and the read after it, where nothing grew');
 });
 
-await collected('V5: a higher level at the same stage is a level-up: 「Lv {b} に上がりました」 on the frame and in the status region, with the level-up\'s motif; a read whose level did not rise says nothing; nothing is sent or written', async () => {
+await collected('V5: a higher level at the same stage is a level-up: 「Lv {b} に上がりました」, or how many levels when it is more than one, on the frame and in the status region, with the level-up\'s motif; a read whose level did not rise says nothing; nothing is sent or written', async () => {
   const p = await booted(grownTo(4, 'hatchling'), { audio: true, storage: {} });
   pressPage(p);
   await refreshTo(p, grownTo(7, 'hatchling'));
-  assert.deepEqual(sceneParts(p), { copy: 0, flash: 0, sparks: 0, words: ['Lv 7 に上がりました'] }, 'its words alone on the frame');
-  assert.deepEqual([layerOf(p).hidden, layerOf(p).className, momentSaid(p)], [false, 'moment', 'Lv 7 に上がりました'], 'and in the status region');
+  assert.deepEqual(sceneParts(p), { copy: 0, flash: 0, sparks: 0, words: ['3 レベル上がって、Lv 7 になりました'] }, 'its words alone on the frame');
+  assert.deepEqual([layerOf(p).hidden, layerOf(p).className, momentSaid(p)], [false, 'moment', '3 レベル上がって、Lv 7 になりました'], 'and in the status region');
   assert.deepEqual(plays(p).map(motifOf), ['level'], 'the level-up\'s motif');
   await refreshTo(p, grownTo(7, 'hatchling'));
   await refreshTo(p, grownTo(5, 'hatchling'));
@@ -5968,7 +7289,7 @@ await collected('V5: a higher level at the same stage is a level-up: 「Lv {b} �
   assert.deepEqual([onFrame(p), momentSaid(p), plays(p).map(motifOf)], [['Lv 6 に上がりました'], 'Lv 6 に上がりました', ['level', 'level']],
                    'a read is compared with the last read kept');
   await refreshTo(p, grownTo(9, 'hatchling'));
-  assert.deepEqual(onFrame(p), ['Lv 9 に上がりました'], 'several levels in one read: the level reached');
+  assert.deepEqual(onFrame(p), ['3 レベル上がって、Lv 9 になりました'], 'several levels in one read: how many, and the level reached');
   assert.equal(p.requests.filter((r) => r.method === 'POST').length, 0, 'nothing is sent');
   assert.deepEqual(written(p), [], 'nothing is written');
 });
@@ -5979,9 +7300,9 @@ await collected('V5: a later stage is a transformation: a copy of the figure fro
   await refreshTo(p, grownTo(7, 'hatchling', { layers: STARTER }));
   assert.equal(p.$('figure').hidden, false, 'the new figure is drawn underneath');
   assert.ok(p.$('figure').querySelectorAll('img').length >= 3, 'fixture: the layered starter');
-  assert.deepEqual(sceneParts(p), { copy: 1, flash: 1, sparks: 8, words: ['幼体になりました'] }, 'the copy, the flash, the ring and the words');
+  assert.deepEqual(sceneParts(p), { copy: 1, flash: 1, sparks: 8, words: ['3 レベル上がって、幼体になりました'] }, 'the copy, the flash, the ring and the words');
   assert.deepEqual(copiedImages(p).map((i) => i.src), [MOMO_ART], 'the copy is the egg the hero showed before the read');
-  assert.deepEqual([layerOf(p).className, layerOf(p).hidden, momentSaid(p)], ['moment stage', false, '幼体になりました']);
+  assert.deepEqual([layerOf(p).className, layerOf(p).hidden, momentSaid(p)], ['moment stage', false, '3 レベル上がって、幼体になりました']);
   assert.deepEqual(plays(p).map(motifOf), ['stage'], 'its own motif, though the level rose too');
   // From the layered starter the owner dressed: its layers, the still ones first, then the wear in force in its colour.
   choose(p, 'wear-head', 'flower');
@@ -5991,14 +7312,43 @@ await collected('V5: a later stage is a transformation: a copy of the figure fro
   assert.deepEqual(copiedImages(p).map((i) => [LAYER_NAMES.get(i.src), i.className]),
                    [['ground', 'layer'], ['wiggle', 'layer'], ['body', 'layer'], ['flower', 'wear tint-peach']], 'the starter as it was shown');
   assert.ok(copiedImages(p).every((i) => DATA_URI.test(i.src) && i.alt === ''), 'only checked data: SVG images, saying nothing');
-  assert.deepEqual([onFrame(p), momentSaid(p)], [['若者になりました'], '若者になりました']);
+  assert.deepEqual([onFrame(p), momentSaid(p)], [['15 レベル上がって、若者になりました'], '15 レベル上がって、若者になりました']);
   // A drawing in force does not change at a stage: the same figure glows back, and the words say the stage.
   const drawing = (stage) => ({ shown: 'drawing', data_uri: PIP_ART, stage, waiting: [], layers: null, egg_reason: null });
+  sceneOver(p);
   await refreshTo(p, grownTo(30, 'young', { art: drawing('young') }));
   await refreshTo(p, grownTo(41, 'adult', { art: drawing('adult') }));
   assert.deepEqual([copiedImages(p).map((i) => i.src), p.$('art').src, p.$('art').hidden], [[PIP_ART], PIP_ART, false], 'the drawing in force glows back');
-  assert.deepEqual(onFrame(p), ['成体になりました']);
+  assert.deepEqual(onFrame(p), ['11 レベル上がって、成体になりました']);
   assert.deepEqual(plays(p).map(motifOf), ['stage', 'stage', 'level', 'stage'], 'one motif per moment');
+});
+
+// Changed on 2026-12-24 (piece "xp"): one learning gains several levels, so the words count them. The cases around say
+// the new words; this one reads the count itself.
+await collected('V5: the words of a moment count the levels gained when they are more than one, from the level before the first held moment, in pieces a narrow frame can break between', async () => {
+  const p = await booted(grownTo(4, 'egg'), { audio: true });
+  await refreshTo(p, grownTo(5, 'hatchling'));
+  assert.deepEqual([onFrame(p), momentSaid(p)], [['幼体になりました'], '幼体になりました'], 'a stage reached by one level is not counted');
+  sceneOver(p); // a transformation on the layer is not replaced by a level-up
+  await refreshTo(p, grownTo(6, 'hatchling'));
+  assert.deepEqual(onFrame(p), ['Lv 6 に上がりました'], 'nor is one level');
+  await refreshTo(p, grownTo(25, 'young'));
+  assert.deepEqual([onFrame(p), momentSaid(p)], [['19 レベル上がって、若者になりました'], '19 レベル上がって、若者になりました']);
+  sceneOver(p);
+  await refreshTo(p, grownTo(31, 'young'));
+  assert.deepEqual(layerOf(p).querySelectorAll('p.moment-words')[0].children.map((n) => [n.tagName, n.textContent]),
+                   [['SPAN', '6 レベル'], ['SPAN', '上がって、'], ['SPAN', 'Lv 31 に'], ['SPAN', 'なりました']], 'no piece holds more than a word');
+  // Held moments add up from the first, also when a read comes before the page has heard that it is shown.
+  setHidden(p, true);
+  await refreshTo(p, grownTo(32, 'young'));
+  await refreshTo(p, grownTo(33, 'young'));
+  setHidden(p, false);
+  assert.deepEqual(onFrame(p), ['2 レベル上がって、Lv 33 になりました'], 'two held level-ups of one level are two levels');
+  setHidden(p, true);
+  await refreshTo(p, grownTo(35, 'young'));
+  p.doc.hidden = false;
+  await refreshTo(p, grownTo(36, 'young'));
+  assert.deepEqual(onFrame(p), ['3 レベル上がって、Lv 36 になりました'], 'the held one and the one that came with this read');
 });
 
 await collected('V5: a switch, a reload and a read about another individual end a scene and its sound at once', async () => {
@@ -6006,7 +7356,7 @@ await collected('V5: a switch, a reload and a read about another individual end 
     const p = await booted(grownTo(4, 'egg'), { audio: true });
     pressPage(p);
     await refreshTo(p, grownTo(7, 'hatchling'));
-    assert.deepEqual([onFrame(p), plays(p).length, stopped(plays(p)[0])], [['幼体になりました'], 1, false], 'fixture: a scene and its sound under way');
+    assert.deepEqual([onFrame(p), plays(p).length, stopped(plays(p)[0])], [['3 レベル上がって、幼体になりました'], 1, false], 'fixture: a scene and its sound under way');
     return p;
   };
   const ended = (p, what) => {
@@ -6040,17 +7390,18 @@ await collected('V5: moments while the page is hidden add up into one, a transfo
   await refreshTo(p, grownTo(8, 'hatchling', { layers: STARTER }));
   assert.deepEqual([layerOf(p).children.length, momentSaid(p), plays(p).length], [0, '', 0], 'nothing plays while the page is hidden');
   setHidden(p, false);
-  assert.deepEqual(sceneParts(p), { copy: 1, flash: 1, sparks: 8, words: ['幼体になりました'] }, 'one transformation when the page is shown');
+  assert.deepEqual(sceneParts(p), { copy: 1, flash: 1, sparks: 8, words: ['4 レベル上がって、幼体になりました'] }, 'one transformation when the page is shown');
   assert.deepEqual(copiedImages(p).map((i) => i.src), [MOMO_ART], 'from the figure before the first moment: the egg');
   assert.deepEqual(plays(p).map(motifOf), ['stage'], 'with one motif, its own');
   setHidden(p, true);
   setHidden(p, false);
   assert.equal(plays(p).length, 1, 'played once');
+  sceneOver(p);
   setHidden(p, true);
   await refreshTo(p, grownTo(9, 'hatchling', { layers: STARTER }));
   await refreshTo(p, grownTo(11, 'hatchling', { layers: STARTER }));
   setHidden(p, false);
-  assert.deepEqual([sceneParts(p), plays(p).map(motifOf)], [{ copy: 0, flash: 0, sparks: 0, words: ['Lv 11 に上がりました'] }, ['stage', 'level']],
+  assert.deepEqual([sceneParts(p), plays(p).map(motifOf)], [{ copy: 0, flash: 0, sparks: 0, words: ['3 レベル上がって、Lv 11 になりました'] }, ['stage', 'level']],
                    'level-ups alone add up into a level-up, to the level reached');
   setHidden(p, true);
   await refreshTo(p, grownTo(12, 'hatchling', { layers: STARTER }));
@@ -6071,7 +7422,7 @@ await collected('V5: moments while the page is hidden add up into one, a transfo
   await refreshTo(u, grownTo(7, 'hatchling'));
   await refreshTo(u, { ...grownTo(7, 'hatchling'), status: { schema_version: 2 } });
   setHidden(u, false);
-  assert.deepEqual([onFrame(u), plays(u).map(motifOf)], [['幼体になりました'], ['stage']],
+  assert.deepEqual([onFrame(u), plays(u).map(motifOf)], [['3 レベル上がって、幼体になりました'], ['stage']],
                    'a read with no known level clears what was kept and does not drop the held moment (only a switch or a reload does): it keeps its own words and plays as the page is shown');
   await refreshTo(u, grownTo(7, 'hatchling'));
   assert.equal(plays(u).length, 1, 'once: the next read with a level starts a new comparison and is no moment');
@@ -6082,19 +7433,65 @@ await collected('V5: moments while the page is hidden add up into one, a transfo
   await refreshTo(v, grownTo(12, 'hatchling'));
   await refreshTo(v, { ...grownTo(12, 'hatchling'), status: { schema_version: 2 } });
   setHidden(v, false);
-  assert.deepEqual([onFrame(v), plays(v).map(motifOf)], [['Lv 12 に上がりました'], ['level']], 'a level-up held across a read with no known level says the level it reached');
+  assert.deepEqual([onFrame(v), plays(v).map(motifOf)], [['4 レベル上がって、Lv 12 になりました'], ['level']], 'a level-up held across a read with no known level says the level it reached');
   await refreshTo(v, grownTo(3, 'egg'));
-  assert.deepEqual([onFrame(v), plays(v).length], [['Lv 12 に上がりました'], 1], 'and a later read at another level adds nothing and changes no word');
+  assert.deepEqual([onFrame(v), plays(v).length], [['4 レベル上がって、Lv 12 になりました'], 1], 'and a later read at another level adds nothing and changes no word');
+});
+
+// 2026-12-24: a backup restored takes levels away, and a held moment of what is no longer so must not play.
+await collected('V5: a moment held while the page is hidden ends when the level or the stage falls below what it speaks of, whatever was read between; a later rise starts one of its own', async () => {
+  const hiddenAt = async (level, stage) => { const p = await booted(grownTo(level, stage), { audio: true }); pressPage(p); setHidden(p, true); return p; };
+  const p = await hiddenAt(29, 'young');
+  await refreshTo(p, grownTo(30, 'adult'));
+  await refreshTo(p, grownTo(5, 'hatchling'));
+  setHidden(p, false);
+  assert.deepEqual([onFrame(p), momentSaid(p), plays(p).length], [[], '', 0], 'an adult was held and a hatchling is shown: nothing plays');
+  const q = await hiddenAt(29, 'young');
+  await refreshTo(q, grownTo(30, 'adult'));
+  await refreshTo(q, grownTo(5, 'hatchling'));
+  await refreshTo(q, grownTo(6, 'hatchling'));
+  setHidden(q, false);
+  assert.deepEqual([onFrame(q), plays(q).map(motifOf)], [['Lv 6 に上がりました'], ['level']], 'the rise after the fall is a level-up, and says its own level');
+  const u = await hiddenAt(10, 'hatchling');
+  await refreshTo(u, grownTo(12, 'hatchling'));
+  await refreshTo(u, { ...grownTo(12, 'hatchling'), status: { schema_version: 2 } });
+  await refreshTo(u, grownTo(11, 'hatchling'));
+  setHidden(u, false);
+  assert.deepEqual([onFrame(u), plays(u).length], [[], 0], 'a level alone that fell, seen across a read that told nothing');
+  const v = await hiddenAt(10, 'hatchling');
+  await refreshTo(v, grownTo(12, 'hatchling'));
+  await refreshTo(v, grownTo(12, 'hatchling'));
+  setHidden(v, false);
+  assert.deepEqual(onFrame(v), ['2 レベル上がって、Lv 12 になりました'], 'the same level is no fall, and the levels are counted from before what is held');
+});
+
+await collected('V5: a level-up that comes while a transformation is on the layer leaves it there, its words and its motif too; once it has ended a level-up is shown as ever', async () => {
+  const p = await booted(grownTo(4, 'egg'), { audio: true });
+  pressPage(p);
+  await refreshTo(p, grownTo(5, 'hatchling'));
+  const scene = sceneParts(p), words = momentSaid(p);
+  assert.deepEqual([scene, words, plays(p).map(motifOf)], [{ copy: 1, flash: 1, sparks: 8, words: ['幼体になりました'] }, '幼体になりました', ['stage']], 'fixture: a transformation on the layer');
+  await refreshTo(p, grownTo(6, 'hatchling'));
+  assert.deepEqual([sceneParts(p), momentSaid(p), plays(p).length, stopped(plays(p)[0])], [scene, words, 1, false], 'the level-up draws nothing, says nothing and plays nothing');
+  assert.equal(p.$('st-level').textContent, '6', 'the new level stands in the facts');
+  await refreshTo(p, grownTo(10, 'young'));
+  assert.deepEqual([onFrame(p), plays(p).map(motifOf)], [['4 レベル上がって、若者になりました'], ['stage', 'stage']], 'a second transformation takes the place of the first');
+  p.$('figure-frame').fire('click');
+  await refreshTo(p, grownTo(11, 'young'));
+  assert.deepEqual([onFrame(p), plays(p).map(motifOf)], [['Lv 11 に上がりました'], ['stage', 'stage', 'level']], 'the transformation ended: a level-up is shown');
+  await refreshTo(p, grownTo(12, 'young'));
+  assert.deepEqual(onFrame(p), ['Lv 12 に上がりました'], 'a level-up gives way to the next');
 });
 
 await collected('V5, V6: under reduced motion a moment is its words only, on the frame and in the status region, and its sound still plays', async () => {
   const p = await booted(grownTo(4, 'egg'), { audio: true, calm: true });
   pressPage(p);
   await refreshTo(p, grownTo(7, 'hatchling', { layers: STARTER }));
-  assert.deepEqual([sceneParts(p), copiedImages(p).length, momentSaid(p)], [{ copy: 0, flash: 0, sparks: 0, words: ['幼体になりました'] }, 0, '幼体になりました'],
+  assert.deepEqual([sceneParts(p), copiedImages(p).length, momentSaid(p)], [{ copy: 0, flash: 0, sparks: 0, words: ['3 レベル上がって、幼体になりました'] }, 0, '3 レベル上がって、幼体になりました'],
                    'a transformation: its words alone');
+  sceneOver(p);
   await refreshTo(p, grownTo(9, 'hatchling', { layers: STARTER }));
-  assert.deepEqual(sceneParts(p), { copy: 0, flash: 0, sparks: 0, words: ['Lv 9 に上がりました'] }, 'a level-up: its words');
+  assert.deepEqual(sceneParts(p), { copy: 0, flash: 0, sparks: 0, words: ['2 レベル上がって、Lv 9 になりました'] }, 'a level-up: its words');
   assert.deepEqual(plays(p).map(motifOf), ['stage', 'level'], 'reduced motion does not silence');
   const q = await booted(grownTo(4, 'egg'), { calm: false });
   await refreshTo(q, grownTo(7, 'hatchling', { layers: STARTER }));
@@ -6121,7 +7518,7 @@ await collected('V5: a scene ends by itself within three seconds, and at once at
   pressOn(p, p.$('figure-frame'));
   assert.deepEqual([layerOf(p).children.length, layerOf(p).hidden, p.$('figure').hidden], [0, true, false], 'a press on the figure ends it at once, the new figure alone');
   assert.deepEqual([messages(p).length, p.$('message').value], [0, box], 'and is taken from nothing else: nothing is sent or placed');
-  assert.equal(momentSaid(p), '若者になりました', 'the status region keeps the words');
+  assert.equal(momentSaid(p), '14 レベル上がって、若者になりました', 'the status region keeps the words');
 });
 
 await collected('V6: the 効果音 switch stands beside the figure frame, outside the layer, in both views; it starts on, off is kept in this tab only, turning it off stops a sound that is playing, and with it off a moment is silent and otherwise the same', async () => {
@@ -6148,8 +7545,9 @@ await collected('V6: the 効果音 switch stands beside the figure frame, outsid
   assert.equal(stopped(playing), false, 'fixture: a transformation\'s sound under way');
   pressOn(p, button);
   assert.deepEqual([button.getAttribute('aria-pressed'), stopped(playing)], ['false', true], 'turning it off stops the sound that is playing');
-  assert.deepEqual(onFrame(p), ['幼体になりました'], 'and leaves the scene');
+  assert.deepEqual(onFrame(p), ['3 レベル上がって、幼体になりました'], 'and leaves the scene');
   assert.deepEqual(written(p), [['set', 'kairomone-console-sound', 'off']], 'off is kept in this tab, under one key');
+  sceneOver(p);
   await refreshTo(p, grownTo(8, 'hatchling'));
   assert.deepEqual([onFrame(p), momentSaid(p), plays(p).length], [['Lv 8 に上がりました'], 'Lv 8 に上がりました', 1], 'with it off a moment is silent and otherwise the same');
   const r = await booted(grownTo(8, 'hatchling'), { reload: true, audio: true, storage: { 'kairomone-console-sound': 'off' } });
@@ -6169,11 +7567,12 @@ await collected('V6: the 効果音 switch stands beside the figure frame, outsid
 await collected('V6: no AudioContext is made before the owner\'s first press or key on the page, and a moment before it is silent and otherwise the same; the first press or key makes one, once, while the switch is on; one that is not running is woken at a press, and a moment while it does not run is silent', async () => {
   const p = await booted(grownTo(4, 'egg'), { audio: true });
   await refreshTo(p, grownTo(7, 'hatchling'));
-  assert.deepEqual([p.audio.made.length, onFrame(p), momentSaid(p)], [0, ['幼体になりました'], '幼体になりました'], 'a moment before any press: no context, the scene and its words as ever');
+  assert.deepEqual([p.audio.made.length, onFrame(p), momentSaid(p)], [0, ['3 レベル上がって、幼体になりました'], '3 レベル上がって、幼体になりました'], 'a moment before any press: no context, the scene and its words as ever');
   p.onDocument('keydown', { target: p.$('message'), key: 'a' });
   assert.equal(p.audio.made.length, 1, 'a key on the page makes it');
   pressPage(p);
   assert.equal(p.audio.made.length, 1, 'once');
+  sceneOver(p);
   await refreshTo(p, grownTo(9, 'hatchling'));
   assert.deepEqual(plays(p).map(motifOf), ['level'], 'a moment after it sounds');
   const q = await booted(grownTo(4, 'egg'), { audio: true });
@@ -6185,13 +7584,13 @@ await collected('V6: no AudioContext is made before the owner\'s first press or 
   const s = await booted(grownTo(4, 'egg'), { audio: 'stuck' });
   pressPage(s);
   await refreshTo(s, grownTo(7, 'hatchling'));
-  assert.deepEqual([s.audio.made[0].state, plays(s).length, onFrame(s)], ['suspended', 0, ['幼体になりました']], 'a moment with no running context is silent, and otherwise the same');
+  assert.deepEqual([s.audio.made[0].state, plays(s).length, onFrame(s)], ['suspended', 0, ['3 レベル上がって、幼体になりました']], 'a moment with no running context is silent, and otherwise the same');
   pressPage(s);
   assert.equal(s.audio.made[0].resumed, 2, 'and the next press tries to wake it again');
   const n = await booted(grownTo(4, 'egg'));
   pressPage(n);
   await refreshTo(n, grownTo(7, 'hatchling'));
-  assert.deepEqual(onFrame(n), ['幼体になりました'], 'a browser with no Web Audio: the scene alone');
+  assert.deepEqual(onFrame(n), ['3 レベル上がって、幼体になりました'], 'a browser with no Web Audio: the scene alone');
 });
 
 await collected('V6: one motif per moment, synthesised from the page\'s own note lists: a level-up plays its figure, under one second; a transformation plays its own rising sweep, sparkle and resolving chord, under three seconds, and not the level-up\'s; a new moment stops the motif before it; nothing is fetched', async () => {
@@ -6300,6 +7699,2683 @@ await collected('V3: a press\'s note goes when the individual shown is switched,
   assert.equal(notesBeside(offer).length, 1, 'fixture: the refusal is said beside it');
   await refreshTo(q, idle());
   assert.deepEqual([offer.hidden, notesBeside(offer)], [true, []], 'the branch is no longer due: the request is not shown, and its note went with it');
+});
+
+// 2026-12-24: presses that were lost, doubled or went unseen (log/kairomone_update_20261224, the piece "page-press").
+// A press as a browser gives it: the pointer goes down and up, and the click passes the document on its way down, where
+// a listener may stop it, before it reaches the button.
+const pointer = (p, type, target, event = {}) => p.onDocument(type, { target, ...event });
+const clickOn = (p, node) => {
+  let stopped = false;
+  p.onDocument('click', { target: node, stopPropagation() { stopped = true; } });
+  if (!stopped) node.fire('click');
+};
+const profileItem = (n, name) => ({ proposal: n.repeat(64), kind: 'profile', name, sha256: 'c'.repeat(64) });
+const listing = (...items) => idle({ waiting: { art: { shown: 'egg', data_uri: MOMO_ART, due: false, waiting: [] }, proposals: items } });
+const [ALPHA, BETA, GAMMA] = [profileItem('a', 'Alpha'), profileItem('b', 'Beta'), profileItem('d', 'Gamma')];
+const answerOf = (p, item) => answersIn(p.$('wait-list')).find((b) => b.getAttribute('data-asks').endsWith(item.proposal));
+const lostNotes = (p) => p.doc.querySelectorAll('p.press-note').map((n) => n.textContent);
+
+await collected('A1: a read that adds, removes or changes an item draws that item alone: the others are the very nodes they were, never put in again, in the order the read lists them; a button that asks for another item, and a picture that is another, are drawn anew though no word changed', async () => {
+  const p = await opened(listing(ALPHA));
+  const list = p.$('wait-list'), alpha = answerOf(p, ALPHA), li = alpha.parentNode;
+  const put = [], insert = list.insertBefore.bind(list), append = list.appendChild.bind(list);
+  list.insertBefore = (node, ref) => { put.push(node); return insert(node, ref); };
+  list.appendChild = (node) => { put.push(node); return append(node); };
+  const names = () => list.children.map((n) => /「(\w+)」/.exec(n.textContent)[1]);
+  for (const [what, items] of [['one below', [ALPHA, BETA]], ['one above', [GAMMA, ALPHA, BETA]], ['the one above gone', [ALPHA, BETA]],
+                               ['another in place of the one below', [ALPHA, GAMMA]], ['the one below gone', [ALPHA]]]) {
+    await refreshTo(p, listing(...items));
+    assert.deepEqual(names(), items.map((one) => one.name), `${what}: the list is as the read has it`);
+    assert.deepEqual([answerOf(p, ALPHA) === alpha, alpha.parentNode === li, li.parentNode === list, put.includes(li)], [true, true, true, false],
+                     `${what}: the item that stayed is the node it was, never taken out or put in again`);
+  }
+  // Several new ones at once before the one that stays: in the read's order.
+  await refreshTo(p, listing(BETA, GAMMA, profileItem('e', 'Delta'), ALPHA));
+  assert.deepEqual([names(), answerOf(p, ALPHA) === alpha, put.includes(li)], [['Beta', 'Gamma', 'Delta', 'Alpha'], true, false], 'three above at once');
+  await refreshTo(p, listing({ ...ALPHA, name: 'Alpha2' }, BETA));
+  assert.deepEqual([names(), answerOf(p, ALPHA) === alpha], [['Alpha2', 'Beta'], false], 'an item whose own words changed is drawn anew');
+  // Items that change places: each is there once, in the read's order, and each answer sends its own item.
+  for (const items of [[ALPHA, BETA], [BETA, ALPHA], [GAMMA, ALPHA, BETA], [BETA, GAMMA, ALPHA], [ALPHA, BETA, GAMMA]]) {
+    await refreshTo(p, listing(...items));
+    assert.deepEqual([names(), answersIn(list).map((b) => b.getAttribute('data-asks').slice(-64))], [items.map((one) => one.name), items.map((one) => one.proposal)],
+                     `the read lists ${items.map((one) => one.name).join(', ')}`);
+  }
+  await refreshTo(p, listing(BETA, ALPHA));
+  for (const item of [ALPHA, BETA]) assert.equal(await pressSent(p, answerOf(p, item)), `[Kairomone: momo]\nKairomone momo のプロフィールの案 ${item.proposal} を受け入れる`);
+  // A second one of its kind comes, and goes (2026-12-24): the start of its ID comes into the first one's label and leaves
+  // it again, and its button is the very node all the while.
+  await refreshTo(p, listing(ALPHA));
+  const alone = answerOf(p, ALPHA);
+  for (const [items, said] of [[[ALPHA, profileItem('f', 'Alpha')], ['プロフィールの案「Alpha」を受け入れる（aaaaaaaa）', 'プロフィールの案「Alpha」を受け入れる（ffffffff）']],
+                               [[ALPHA], ['プロフィールの案「Alpha」を受け入れる']]]) {
+    await refreshTo(p, listing(...items));
+    assert.deepEqual([labels(list), answerOf(p, ALPHA) === alone], [said, true]);
+  }
+  // What a button asks for tells two items apart where no word does: a twin restored from a backup holds the same
+  // proposals under the same IDs, and a status read comes to show it (the one shown before is no longer listed).
+  const q = await opened(answering());
+  const asked = () => answersIn(q.$('wait-list')).map((b) => b.getAttribute('data-asks').split(' ')[1]);
+  const words = labels(q.$('wait-list'));
+  assert.deepEqual(asked(), Array(8).fill('momo'), 'fixture: every answer names momo');
+  await refreshTo(q, { ...answering(), shown: 'twin', kairomones: [{ listing_id: 'twin', name: 'Momo' }],
+                       status: { ...answering().status, kairomone: { listing_id: 'twin', identity: 'momo' } } });
+  assert.deepEqual([labels(q.$('wait-list')), asked()], [words, Array(8).fill('twin')], 'the same words, and every answer now names the twin');
+  assert.equal(await pressSent(q, answersIn(q.$('wait-list'))[1]), `[Kairomone: twin]\nKairomone twin のプロフィールの案 ${ITEM.profile} を受け入れる`);
+  // The picture now shown beside a waiting drawing: the figure changed, and no word did.
+  const drawn = (now) => idle({ waiting: { art: { shown: 'egg', data_uri: now, due: false,
+    waiting: [{ proposal: ITEM.drawing, sha256: '8'.repeat(64), stage: 'hatchling', level: 10, data_uri: PIP_ART }] }, proposals: [] } });
+  const d = await opened(drawn(MOMO_ART));
+  const pictures = () => d.$('wait-list').querySelectorAll('img').map((i) => i.src);
+  assert.deepEqual(pictures(), [MOMO_ART, PIP_ART], 'fixture: the figure now, and the drawing');
+  const NEXT_ART = svgUri('next');
+  await refreshTo(d, drawn(NEXT_ART));
+  assert.deepEqual(pictures(), [NEXT_ART, PIP_ART], 'the picture beside it follows the figure');
+});
+
+await collected('A1: a press whose click never came because the page changed under it says so, sends nothing, and says it beside the button or, when that is gone, in the item now in its place, else after its list, and beside Send when none of these is in sight; a click that lands on another request button goes no further; a press drawn away from a button that stood still, and one the browser gave up, say nothing; the note goes at the next press and not as that press begins', async () => {
+  const p = await opened(listing(ALPHA, BETA), { observer: true });
+  const tops = new Map();
+  const stand = (button, top) => { tops.set(button, top); button.getBoundingClientRect = () => ({ left: 10, top: tops.get(button), width: 120, height: 44 }); };
+  const [alpha, beta] = [answerOf(p, ALPHA), answerOf(p, BETA)];
+  stand(alpha, 100); stand(beta, 200);
+  p.changed();
+  await sleep(450);
+  const settled = () => sleep(80);
+  // Drawn away from a button that stood still: the owner's own change of mind.
+  pointer(p, 'pointerdown', alpha); pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  assert.deepEqual([lostNotes(p), messages(p).length], [[], 0], 'drawn away: nothing sent, nothing said');
+  // The same while the page moved another button, and with a scroll of the owner's own under the press.
+  pointer(p, 'pointerdown', alpha);
+  tops.set(beta, 230);
+  p.changed();
+  assert.equal(offLook(alpha), true, 'fixture: the page moved a button, and the hold is on');
+  pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  assert.deepEqual(lostNotes(p), [], 'drawn away from a button that stood still while another moved');
+  await sleep(450);
+  pointer(p, 'pointerdown', alpha);
+  tops.set(alpha, 60); tops.set(beta, 190);
+  p.windowFire('scroll');
+  pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  assert.deepEqual([lostNotes(p), messages(p).length], [[], 0], 'the owner scrolled, and the page moved nothing');
+  // The button went while it was held down: the read no longer lists its item.
+  pointer(p, 'pointerdown', alpha);
+  await refreshTo(p, listing(BETA));
+  p.changed();
+  pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  const list = p.$('wait-list'), inPlace = beta.parentNode.lastElementChild;
+  assert.deepEqual([messages(p).length, lostNotes(p), inPlace.textContent], [0, [PRESS.HOLD], PRESS.HOLD], 'the item went: said once, in the item that came where it stood');
+  assert.deepEqual([inPlace.className, inPlace.getAttribute('role')], ['press-note', 'status'], 'as a press\'s note, announced');
+  await sleep(450);
+  assert.deepEqual(lostNotes(p), [PRESS.HOLD], 'it stays when the hold has passed: the press it speaks of was lost for good');
+  // The next press: the note is there as it begins (its going would move what is under the pointer) and goes with the click.
+  pointer(p, 'pointerdown', beta);
+  assert.deepEqual(lostNotes(p), [PRESS.HOLD], 'the next press begins: the note stands');
+  pointer(p, 'pointerup', beta);
+  clickOn(p, beta);
+  await settled();
+  assert.deepEqual([messages(p).length, lostNotes(p)], [1, []], 'its click sends, once, and takes the note away');
+  assert.match(messages(p)[0].body.text, new RegExp(BETA.proposal));
+  await taken(p, messages(p)[0]);
+  // The button moved from under the pointer: the click comes to no button.
+  pointer(p, 'pointerdown', beta);
+  tops.set(beta, 260);
+  p.changed();
+  pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  assert.deepEqual([messages(p).length, notesBeside(beta)], [1, [PRESS.HOLD]], 'moved from under the pointer: said beside the button');
+  await sleep(450);
+  // The click lands on what came under the pointer, after the hold has passed (a long press): it is stopped.
+  await refreshTo(p, listing(ALPHA, BETA));
+  const newer = answerOf(p, ALPHA);
+  stand(newer, 200);
+  p.changed();
+  pointer(p, 'pointerdown', beta);
+  await sleep(450);
+  assert.equal(offLook(newer), false, 'fixture: the hold has passed and the other button is on');
+  pointer(p, 'pointerup', newer);
+  clickOn(p, newer);
+  await settled();
+  assert.deepEqual([messages(p).length, notesBeside(beta), notesBeside(newer)], [1, [PRESS.HOLD], []], 'the press began on another button: nothing is sent');
+  clickOn(p, newer);
+  assert.equal(messages(p).length, 2, 'the next press, made on it, sends');
+  messages(p)[1].resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409);
+  await sleep(10);
+  // An item drawn anew under the press, its answer standing on: the note is beside the answer now there. When that item
+  // goes in turn, the note stays, after the list; and the owner's own Send, taken, ends it.
+  pointer(p, 'pointerdown', newer);
+  await refreshTo(p, listing({ ...ALPHA, name: 'Alpha2' }, BETA));
+  pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  assert.deepEqual([answerOf(p, ALPHA) === newer, notesBeside(answerOf(p, ALPHA))], [false, [`送れませんでした: ${CTL.TURN}`, PRESS.HOLD]], 'drawn anew: beside the answer for the same item, with the note of the press before');
+  await refreshTo(p, listing(BETA));
+  assert.deepEqual([lostNotes(p), list.nextSibling.textContent], [[PRESS.HOLD], PRESS.HOLD], 'its item gone too: the note stands after the list');
+  p.$('message').value = 'やあ';
+  p.$('send').fire('click');
+  await sleep(10);
+  await taken(p, messages(p).slice(-1)[0]);
+  assert.deepEqual([messages(p).length, lostNotes(p)], [3, []], 'a message the owner sent takes it away');
+  // Laid out, and nowhere in sight (scrolled away, or under the held box): said beside Send as well.
+  const make = p.doc.createElement;
+  p.doc.createElement = (tag) => Object.assign(make.call(p.doc, tag), { getBoundingClientRect: () => ({ left: 0, top: 2000, bottom: 2020, width: 100, height: 20 }) });
+  p.doc.elementFromPoint = () => null;
+  pointer(p, 'pointerdown', beta);
+  tops.set(beta, tops.get(beta) + 1);
+  p.changed();
+  pointer(p, 'pointerup', p.$('log'));
+  await settled();
+  assert.deepEqual([lostNotes(p), notesBeside(beta), p.$('send-msg').textContent], [[PRESS.HOLD], [PRESS.HOLD], PRESS.HOLD], 'beside its button, where it cannot be seen, and beside Send');
+  p.doc.createElement = make;
+  delete p.doc.elementFromPoint;
+  await sleep(450);
+  // Given up by the browser (a touch that became a scroll), and another mouse button.
+  for (const [what, down, up] of [['a touch that became a scroll', {}, 'pointercancel'], ['the other mouse button', { button: 2 }, 'pointerup']]) {
+    const said = lostNotes(p);
+    pointer(p, 'pointerdown', beta, down);
+    tops.set(beta, tops.get(beta) + 30);
+    p.changed();
+    pointer(p, up, beta);
+    await sleep(500);
+    assert.deepEqual(lostNotes(p), said, `${what}: nothing is said`);
+  }
+});
+
+await collected('A1: the space key\'s press is followed as the pointer\'s: a button that goes while the key is down says so, and a key held down begins one press', async () => {
+  const p = await opened(listing(ALPHA, BETA));
+  const key = (type, target, extra = {}) => p.onDocument(type, { target, key: ' ', ...extra });
+  key('keydown', answerOf(p, ALPHA));
+  await refreshTo(p, listing(BETA));
+  key('keydown', p.$('log'), { repeat: true });
+  key('keyup', p.$('log'));
+  await sleep(80);
+  assert.deepEqual([messages(p).length, notesBeside(answerOf(p, BETA))], [0, [PRESS.HOLD]]);
+  key('keydown', answerOf(p, BETA));
+  key('keyup', answerOf(p, BETA));
+  clickOn(p, answerOf(p, BETA));
+  await sleep(80);
+  assert.deepEqual([messages(p).length, lostNotes(p)], [1, []], 'on a button that stayed the key\'s click sends');
+  await taken(p, messages(p)[0]);
+  // The key-up never came (the focus went elsewhere): the next press, with Enter, is a press of its own.
+  key('keydown', answerOf(p, BETA));
+  p.onDocument('keydown', { target: quick(p, 'recent'), key: 'Enter' });
+  clickOn(p, quick(p, 'recent'));
+  await sleep(80);
+  assert.deepEqual([messages(p).length, lostNotes(p)], [2, []], 'Enter on another button sends, and nothing is said of a page that moved');
+  // A pointer's press is not ended by a key: its click on another button is still stopped.
+  await taken(p, messages(p)[1]);
+  pointer(p, 'pointerdown', answerOf(p, BETA));
+  p.onDocument('keydown', { target: p.$('log'), key: 'Shift' });
+  clickOn(p, quick(p, 'recent'));
+  assert.equal(messages(p).length, 2, 'the pointer began on another button: nothing is sent');
+});
+
+await collected('A6, B3: when the individual shown changes, by the owner\'s switch or because a status read shows another, no press\'s note stays, of any kind, and an untouched placed request leaves the box with one sentence beside Send; what the owner wrote stays, an edited text stays, a text that is on its way is not called taken out, and the first one shown leaves nobody', async () => {
+  const LEFT = '「Momo」の表示が終わったので、そのときに置いた頼みごとを、入力欄から外しました。';
+  const pip = () => ({ ...idle(), shown: 'pip', kairomones: [{ listing_id: 'pip', name: 'Pip' }],
+                       status: { ...idle().status, profile: { display_name: 'Pip' }, kairomone: { listing_id: 'pip', identity: 'pip' } } });
+  const bySwitch = async (p) => { p.$('kairomone-select').value = 'pip'; p.$('kairomone-select').fire('change'); await sleep(5); };
+  const byRead = (p) => refreshTo(p, pip());
+  for (const [how, change] of [['the owner\'s switch', bySwitch], ['a status read', byRead]]) {
+    const p = await opened(idle());
+    const [status, recent] = [quick(p, 'status'), quick(p, 'recent')];
+    status.fire('click');
+    await sleep(10);
+    messages(p)[0].resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409);
+    await sleep(10);
+    p.$('message').value = '書きかけ';
+    p.$('message').fire('input');
+    recent.fire('click');
+    await sleep(10);
+    assert.deepEqual([notesBeside(status), notesBeside(recent), p.$('send-msg').textContent], [[`送れませんでした: ${CTL.TURN}`], [PRESS.HELD], PRESS.HELD],
+                     `${how}: fixture: a refusal beside one press, a placed request beside another`);
+    await change(p);
+    assert.equal(p.$('kairomone-name').textContent, 'Pip', `${how}: fixture: Pip is shown`);
+    assert.deepEqual([notesBeside(status), notesBeside(recent), p.$('message').value, p.$('send-msg').textContent, p.$('send-msg').hidden], [[], [], '書きかけ', LEFT, false],
+                     `${how}: both notes went, the request about Momo went, the owner's words stayed, and one sentence says so`);
+    recent.fire('click');
+    await sleep(10);
+    assert.deepEqual([messages(p).length, /^書きかけ\nKairomone「Pip」/.test(p.$('message').value)], [1, true], `${how}: the words that stayed are still the owner's`);
+    // An edited text is the owner's own.
+    const e = await opened(idle());
+    e.$('message').value = '書きかけ';
+    quick(e, 'recent').fire('click');
+    e.$('message').value += '。'; // told by the text itself, whether or not an input event came with it
+    const own = e.$('message').value;
+    await change(e);
+    assert.deepEqual([e.$('message').value, e.$('send-msg').textContent], [own, PRESS.HELD], `${how}: an edited text stays, and nothing says it went`);
+    // A request that is being sent: it leaves the box, and is not called taken out.
+    const s = await opened(idle());
+    quick(s, 'status').fire('click');
+    await change(s);
+    assert.deepEqual([s.$('message').value, s.$('send-msg').hidden], ['', true], `${how}: a request on its way`);
+  }
+  // Nobody is shown any more, and a name with the marks the sentence itself uses: true words, and one pair of marks.
+  const gone = await opened({ ...idle(), kairomones: [{ listing_id: 'momo', name: 'Mo「mo」' }], status: { ...idle().status, profile: { display_name: 'Mo「mo」' } } });
+  gone.$('message').value = '書きかけ';
+  quick(gone, 'recent').fire('click');
+  await refreshTo(gone, NOBODY);
+  assert.deepEqual([gone.$('message').value, gone.$('send-msg').textContent], ['書きかけ', LEFT.replace('Momo', 'Mo mo')], 'the last one is no longer listed');
+  // Nothing placed: a switch says nothing, twice over.
+  const q = await opened(idle());
+  q.$('message').value = '私の言葉';
+  await bySwitch(q);
+  assert.deepEqual([q.$('message').value, q.$('send-msg').hidden], ['私の言葉', true]);
+  // The first one created: nobody was left, and a request placed with nobody shown stays.
+  const none = await opened(NOBODY);
+  none.$('message').value = '書きかけ';
+  none.$('message').fire('input');
+  none.$('create-place').fire('click');
+  await sleep(10);
+  const placed = none.$('message').value;
+  assert.match(placed, /^書きかけ\n新しい Kairomone の案を作って/, 'fixture: placed with nobody shown');
+  await refreshTo(none, idle());
+  assert.deepEqual([none.$('message').value, none.$('send-msg').textContent], [placed, PRESS.HELD], 'the first one shown: the text stays');
+});
+
+await collected('B6: between the console\'s 202 and the page\'s reading of that message every request button and Send stay off: a second fast press sends nothing and leaves nothing in the box, in either order of the two; a refusal and no answer end it at once', async () => {
+  const p = await opened(idle());
+  const [status, recent] = [quick(p, 'status'), quick(p, 'recent')];
+  const off = () => [offLook(status), offLook(recent), p.$('send').disabled];
+  status.fire('click');
+  await sleep(10);
+  messages(p)[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.deepEqual([off(), p.$('message').value, p.$('message').disabled], [[true, true, true], '', false], 'taken and not read yet: still on its way, and the owner can write');
+  for (const button of [status, recent]) {
+    button.fire('click');
+    await sleep(5);
+    assert.deepEqual([messages(p).length, p.$('message').value, notesBeside(button), p.$('send-msg').hidden], [1, '', [PRESS.ON_ITS_WAY], true], 'a second press sends nothing, places nothing and says why beside itself alone');
+  }
+  // Another event does not end it; the message does.
+  await p.emit({ kind: 'notice', text: 'Claude Code: something' });
+  assert.deepEqual(off(), [true, true, true]);
+  await p.emit({ kind: 'owner_message', text: messages(p)[0].body.text });
+  assert.deepEqual([off(), notesBeside(status)], [[false, false, false], []], 'read: the buttons follow the console again, and the notes went with their reason');
+  // The event read before the answer: the answer ends it.
+  status.fire('click');
+  await sleep(10);
+  await p.emit({ kind: 'owner_message', text: messages(p)[1].body.text });
+  assert.deepEqual(off(), [true, true, true], 'read before the console answered: on its way until the answer');
+  messages(p)[1].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.deepEqual(off(), [false, false, false]);
+  for (const answer of [(m) => m.resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409), (m) => m.reject()]) {
+    status.fire('click');
+    await sleep(10);
+    answer(messages(p).slice(-1)[0]);
+    await sleep(10);
+    assert.deepEqual(off(), [false, false, false], 'not taken, or not known: nothing to wait for');
+  }
+});
+
+await collected('B4: in one column a message moves the view to the conversation once the console has taken it, whatever sent it, and not when it is refused or unanswered, nor once the owner has pressed, typed or turned the wheel since; the page\'s own move is held as any other; in three columns nothing moves', async () => {
+  const watched = async (options) => {
+    const p = await opened(listing(ALPHA), options);
+    p.went = 0;
+    p.$('message').scrollIntoView = () => { p.went += 1; };
+    return p;
+  };
+  const p = await watched({ columns: 1, observer: true });
+  const alpha = answerOf(p, ALPHA);
+  const press = async (button, answer) => { button.fire('click'); await sleep(10); await answer(messages(p).slice(-1)[0]); await sleep(10); return p.went; };
+  assert.equal(await press(alpha, (m) => m.resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409)), 0, 'refused: the view stays with the note');
+  assert.equal(await press(alpha, (m) => m.reject()), 0, 'no answer: the same');
+  // The composer's own controls come with the move: while it lasts, and until they have stood still for the hold, the
+  // page takes no pointer (the style sheet's data-moving rule).
+  const moving = () => p.$('app').getAttribute('data-moving') === 'true';
+  let composer = 1500;
+  p.$('interrupt').getBoundingClientRect = () => ({ left: 200, top: composer, width: 80, height: 44 });
+  assert.equal(moving(), false, 'nothing moved yet');
+  assert.equal(await press(alpha, (m) => m.resolve({ accepted: true }, 202)), 1, 'taken: the view goes to the conversation, once');
+  assert.equal(moving(), true, 'from the moment it begins');
+  await sleep(300);
+  composer = 700;
+  p.windowFire('scroll');
+  await sleep(300);
+  assert.equal(moving(), true, 'the hold counts from the last time the composer moved');
+  p.changed();
+  await sleep(150);
+  assert.equal(moving(), false, 'it stood still: a change that moved it nowhere holds nothing longer');
+  composer = 760;
+  p.changed();
+  assert.equal(moving(), true, 'the log grew as the move ended');
+  // The move scrolls the page: what it brings under the pointer is held.
+  await p.emit({ kind: 'owner_message', text: 'x' });
+  let top = 900;
+  quick(p, 'status').getBoundingClientRect = () => ({ left: 10, top, width: 120, height: 44 });
+  p.changed();
+  await sleep(450);
+  assert.equal(offLook(quick(p, 'status')), false, 'fixture: the button stands still and is on');
+  top = 300;
+  p.windowFire('scroll');
+  assert.equal(offLook(quick(p, 'status')), true, 'the page\'s own scroll brought it here: held');
+  await sleep(1700);
+  top = 100;
+  composer = 100;
+  p.windowFire('scroll');
+  p.changed();
+  assert.deepEqual([offLook(quick(p, 'status')), moving()], [false, false], 'once the move is over a scroll is the owner\'s again: nothing is held');
+  // The owner's own Send, and a press inside the conversation (the stand-in's row stands in none, so it is given one).
+  p.$('message').value = 'やあ';
+  p.$('send').fire('click');
+  await sleep(10);
+  await taken(p, messages(p).slice(-1)[0]);
+  // (Until the fixes of 2026-12-24 these two moved nothing, and the hero covered the reply.)
+  assert.equal(p.went, 2, 'the owner\'s own Send moves the view too');
+  const convo = p.doc.createElement('section');
+  convo.className = 'convo';
+  const inside = quick(p, 'recent');
+  inside.parentNode.appendChild(convo);
+  inside.parentNode.removeChild(inside);
+  convo.appendChild(inside);
+  inside.fire('click');
+  await sleep(10);
+  await taken(p, messages(p).slice(-1)[0]);
+  assert.equal(p.went, 3, 'and a press in the conversation');
+  await sleep(450);
+  assert.equal(moving(), false, 'fixture: that move\'s hold has passed');
+  composer = 180;
+  p.windowFire('scroll');
+  assert.equal(moving(), true, 'a scroll meanwhile may still be the move');
+  await sleep(450);
+  p.windowFire('wheel');
+  composer = 260;
+  p.windowFire('scroll');
+  assert.equal(moving(), false, 'one the owner\'s wheel began is not: the pointer reaches the page');
+  // The page had the message from its poll, and the owner reads on elsewhere: the console's answer comes late and moves nobody.
+  for (const type of ['wheel', 'pointerdown', 'keydown']) {
+    const late = await watched({ columns: 1 });
+    answerOf(late, ALPHA).fire('click');
+    await sleep(10);
+    await late.emit({ kind: 'owner_message', text: messages(late)[0].body.text });
+    late.windowFire(type);
+    messages(late)[0].resolve({ accepted: true }, 202);
+    await sleep(10);
+    assert.deepEqual([late.went, late.$('app').getAttribute('data-moving')], [0, null], `${type} since the press`);
+  }
+  const wide = await watched({ columns: 3 });
+  answerOf(wide, ALPHA).fire('click');
+  await sleep(10);
+  await taken(wide, messages(wide)[0]);
+  assert.deepEqual([wide.went, wide.$('app').getAttribute('data-moving')], [0, null], 'three columns show everything: nothing moves, and no press is held off Interrupt and Stop');
+});
+
+await collected('B8: the held box\'s head holds Interrupt and Stop a second time: they are on and off with the pair beside Send, do what it does through the same functions, say in the box what became of it, and take no press before the box has stood still nor the later clicks of a double-click', async () => {
+  const p = await opened(idle(), { observer: true, confirm: true });
+  const [interruptHeld, stopHeld] = [p.$('held-interrupt'), p.$('held-stop')];
+  const pair = p.doc.createElement('div');
+  for (const b of [interruptHeld, stopHeld]) { b.parentNode.removeChild(b); pair.appendChild(b); }
+  p.$('pending').appendChild(pair);
+  let top = 400;
+  pair.getBoundingClientRect = () => (p.$('pending').hidden ? { left: 0, top: 0, width: 0, height: 0 } : { left: 200, top, width: 160, height: 44 });
+  const off = () => [interruptHeld.disabled, stopHeld.disabled];
+  const posts = () => p.requests.filter((r) => ['/interrupt', '/stop'].includes(r.url)).map((r) => r.url);
+  await p.emit({ kind: 'owner_message', text: 'x' }, { kind: 'accepting', value: false, reason: 'turn_in_progress' }, ctlRequest('r1'));
+  p.changed();
+  assert.deepEqual([p.$('pending').hidden, off(), p.$('interrupt').disabled], [false, [true, true], false], 'the box has just come under the pointer: the pair waits');
+  interruptHeld.fire('click');
+  assert.deepEqual(posts(), [], 'and a press that comes all the same does nothing');
+  await sleep(450);
+  assert.deepEqual(off(), [false, false], 'on once it stood still');
+  // Another request makes the box taller: the pair stands elsewhere.
+  top = 340;
+  await p.emit(ctlRequest('r2'));
+  p.changed();
+  assert.deepEqual(off(), [true, true], 'moved: it waits again');
+  await sleep(450);
+  p.changed();
+  assert.deepEqual(off(), [false, false], 'a change that moved it nowhere holds nothing');
+  interruptHeld.listeners.click.forEach((fn) => fn({ detail: 2 }));
+  assert.deepEqual(posts(), [], 'the second click of a double-click does nothing');
+  interruptHeld.fire('click');
+  assert.deepEqual(posts(), ['/interrupt']);
+  ctlPostsTo(p, '/interrupt')[0].resolve({ error: 'refused', reason: 'not_started' }, 409);
+  await sleep(10);
+  assert.deepEqual([p.$('held-msg').textContent, p.$('held-msg').hidden, p.$('send-msg').textContent], [p.$('send-msg').textContent, false, '中断できませんでした（Claude Code がまだ始まっていません）。'], 'said beside Send and in the box');
+  stopHeld.fire('click');
+  await sleep(10);
+  assert.deepEqual([posts(), off(), p.$('stop').disabled, p.$('held-msg').textContent], [['/interrupt', '/stop'], [true, true], true, '停止を送っています…'], 'Stop asks as the other does, and both pairs are off');
+  // The box goes with its last request, and what was said in it does not come back with the next.
+  const q = await opened(idle());
+  await q.emit(ctlRequest('r1'));
+  q.$('held-interrupt').fire('click');
+  ctlPostsTo(q, '/interrupt')[0].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.equal(q.$('held-msg').textContent, '中断を受け付けました。');
+  await q.emit({ kind: 'permission_answered', request_id: 'r1', decision: 'deny', by: 'owner' });
+  await q.emit(ctlRequest('r2'));
+  assert.deepEqual([q.$('held-msg').textContent, q.$('held-msg').hidden], ['', true]);
+  q.$('interrupt').fire('click');
+  ctlPostsTo(q, '/interrupt')[1].resolve({ accepted: true }, 202);
+  await sleep(10);
+  assert.deepEqual([q.$('send-msg').textContent, q.$('held-msg').hidden], ['中断を受け付けました。', true], 'a press beside Send is said beside Send alone');
+});
+
+// The fourth review of the owner page (decision sheet of 2026-12-03, B7 item 8): two weaker rules for when an edit makes
+// the box the owner's passed every case. Each step here is one the weaker rule gets wrong.
+await collected('B7: any edit makes a refused request\'s text the owner\'s own: a part cut and typed back, with the box never empty, and the whole text cut and put back', async () => {
+  for (const edits of [(text) => [text.slice(0, -3), text], (text) => ['', text], (text) => [text]]) {
+    const p = await opened(idle());
+    const box = p.$('message');
+    quick(p, 'status').fire('click');
+    await sleep(10);
+    messages(p)[0].resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409);
+    await sleep(10);
+    const text = box.value;
+    for (const value of edits(text)) { box.value = value; box.fire('input'); }
+    quick(p, 'recent').fire('click');
+    await sleep(10);
+    assert.deepEqual([messages(p).length, box.value, p.$('send-msg').textContent], [1, `${text}\nKairomone「Momo」（識別子: momo）が最近覚えたことを見せて`, PRESS.HELD],
+                     `after ${edits(text).length} edit(s) that end with the same words: kept, and nothing sent`);
+  }
+});
+
+// Design 2026-12-20 (log/kairomone_model_effort_20261220/design_v0_1.md): the model and the effort. The selects show
+// what the console's events say (the start values, then what Claude Code named), a change posts its word alone, the
+// selects are off while a call or a change is open and during a turn, and an answer that does not confirm is said.
+const CHOICE_GRAFT = ['model-select', 'effort-select', 'choice-detail', 'choice-note'];
+const choiceStart = [{ kind: 'choice', what: 'model', word: 'opus', resolved: null, source: 'start' },
+                     { kind: 'choice', what: 'effort', word: 'low', source: 'start' }, { kind: 'choosing', value: true, reason: null }];
+const selects = (p) => [p.$('model-select').value, p.$('effort-select').value, p.$('model-select').disabled, p.$('effort-select').disabled];
+const pick = async (p, what, word) => { p.$(`${what}-select`).value = word; p.$(`${what}-select`).fire('change'); await sleep(10); };
+
+await collected('2026-12-20: the selects show the start values, a change posts the word alone, and the log and the row show what Claude Code named', async () => {
+  const p = await ctlLive({ graft: CHOICE_GRAFT });
+  const seq = numbered(p, CTL_LIVE.length);
+  // Nothing reported yet: 不明, never the first of the list, and an owner cannot choose it.
+  const unknown = ['model', 'effort'].map((what) => p.$(`${what}-select`)).map((s) => [s.value, s.options[s.selectedIndex || 0].textContent, s.options[0].disabled]);
+  assert.deepEqual([unknown, p.$('choice-detail').textContent], [Array(2).fill(['', '不明', true]), 'まだ分かりません。']);
+  await p.emit(...choiceStart);
+  assert.deepEqual(selects(p), ['opus', 'low', false, false], 'the start values, and a change can be chosen between turns');
+  assert.equal(p.$('choice-detail').textContent, 'いま: Opus・low');
+  await pick(p, 'model', 'sonnet');
+  assert.deepEqual(ctlPostsTo(p, '/model').map((r) => r.body), [{ model: 'sonnet' }], 'the word alone is posted');
+  assert.deepEqual(selects(p), ['sonnet', 'low', true, true], 'while the call is in flight both selects are off, the one chosen on its word');
+  const opening = seq.next();
+  ctlPostsTo(p, '/model')[0].resolve({ sent: true, seq: opening }, 202);
+  await sleep(10);
+  await p.emit({ kind: 'choice_request', request: 'km-model-2', what: 'model', target: 'sonnet' }, { kind: 'choosing', value: false, reason: 'choice_change_pending' });
+  assert.match(p.$('choice-note').textContent, /モデルの切り替えを Claude Code に頼んでいます/);
+  assert.equal(p.$('model-select').disabled, true, 'a change is open: off');
+  await p.emit({ kind: 'choice', what: 'model', word: 'sonnet', resolved: 'claude-sonnet-5-5', source: 'owner' },
+               { kind: 'choice_request_closed', request: 'km-model-2', what: 'model', target: 'sonnet', outcome: 'confirmed', value: 'claude-sonnet-5-5' },
+               { kind: 'choosing', value: true, reason: null });
+  assert.deepEqual(selects(p), ['sonnet', 'low', false, false], 'confirmed: the select stays on it, and both can be chosen again');
+  assert.equal(p.$('choice-detail').textContent, 'いま: Sonnet（claude-sonnet-5-5）・low');
+  assert.equal(p.$('choice-note').hidden, true, 'a confirmed change leaves nothing to say');
+  assert.ok(p.$('log').textContent.includes('モデル: Sonnet（claude-sonnet-5-5） — 切り替えへの応答'), 'the log says what the replies after it are written on');
+  assert.ok(!p.$('log').textContent.includes('起動したときの値'), 'the start values are not repeated in the log');
+  assert.ok(!p.$('log').textContent.includes('知らない種類の出来事'), 'every new kind of event is known to the page');
+  // A model of no family the page knows: its full name beside the row, and the select stands on none of the words, so
+  // that each of them can be chosen. The same when the console names none at all.
+  await p.emit({ kind: 'choice', what: 'model', word: null, resolved: 'claude-nova-1', source: 'init' });
+  assert.deepEqual([...selects(p), p.$('choice-detail').textContent], ['', 'low', false, false, 'いま: claude-nova-1・low']);
+  await pick(p, 'model', 'sonnet');
+  assert.deepEqual(ctlPostsTo(p, '/model').map((r) => r.body), [{ model: 'sonnet' }, { model: 'sonnet' }], 'the one shown before can be chosen again');
+  ctlPostsTo(p, '/model')[1].resolve({ error: 'refused', reason: 'turn_in_progress' }, 409);
+  await sleep(10);
+  assert.equal(p.$('model-select').value, '', 'refused: unknown as before, not the one pressed');
+  await p.emit({ kind: 'choice', what: 'effort', word: null, source: 'init' });
+  assert.deepEqual([p.$('effort-select').value, p.$('choice-detail').textContent], ['', 'いま: claude-nova-1・不明']);
+});
+
+await collected('2026-12-20: a refused call says why and the select goes back; during a turn the selects are off and the row says why; another value is said', async () => {
+  const p = await ctlLive({ graft: CHOICE_GRAFT });
+  const seq = numbered(p, CTL_LIVE.length);
+  await p.emit(...choiceStart);
+  await pick(p, 'effort', 'max');
+  ctlPostsTo(p, '/effort')[0].resolve({ error: 'refused', reason: 'turn_in_progress' }, 409);
+  await sleep(10);
+  assert.equal(p.$('choice-note').textContent, '返事の途中は切り替えられません。返事が終わってから選んでください。');
+  assert.deepEqual(selects(p), ['opus', 'low', false, false], 'the select is back on the value running');
+  await p.emit({ kind: 'choosing', value: false, reason: 'turn_in_progress' });
+  assert.deepEqual(selects(p).slice(2), [true, true], 'during a turn both are off');
+  assert.equal(p.$('choice-detail').textContent, '返事の途中は選べません。', 'and the row says why, in few words: the selects show the values running');
+  await p.emit({ kind: 'choosing', value: true, reason: null });
+  await pick(p, 'effort', 'high');
+  ctlPostsTo(p, '/effort')[1].resolve({ sent: true, seq: seq.next() }, 202);
+  await sleep(10);
+  await p.emit({ kind: 'choice_request', request: 'km-effort-3', what: 'effort', target: 'high' }, { kind: 'choosing', value: false, reason: 'choice_change_pending' },
+               { kind: 'choice', what: 'effort', word: 'xhigh', source: 'owner' },
+               { kind: 'choice_request_closed', request: 'km-effort-3', what: 'effort', target: 'high', outcome: 'other_value', value: 'xhigh' },
+               { kind: 'choosing', value: true, reason: null });
+  assert.deepEqual(selects(p), ['opus', 'xhigh', false, false], 'the value Claude Code named is shown');
+  assert.equal(p.$('choice-note').textContent, '頼んだ値とは別の値になったと Claude Code が答えました。表示はその値です。');
+  await p.emit({ kind: 'choice_request', request: 'km-model-4', what: 'model', target: 'fable' },
+               { kind: 'choice_request_closed', request: 'km-model-4', what: 'model', target: 'fable', outcome: 'refused' });
+  assert.equal(p.$('model-select').value, 'opus', 'a refused change leaves the value running');
+  assert.equal(p.$('choice-note').textContent, 'Claude Code が切り替えを受け付けませんでした。前の値のままです。');
+});
+
+// Update of 2026-12-24 (PROGRAM.md, stream "memory"): the memory card of the detailed view. It says the switch and how
+// to change it in words, lists what is kept with its text in a fold, and its delete button asks the owner first and
+// then sends one fixed text that names the memory by its ID.
+const MEMORY_GRAFT = ['sec-memory'];
+const kept = (id, text, extra = {}) => ({ request_id: id, at: '2026-12-24T01:03:00Z', state: 'completed', text, ...extra });
+const withMemories = (memories, on = true, extra = {}) => idle({ status: { ...idle().status, companion: { memory_enabled: on } }, memories, ...extra });
+const FORGET_HELD = '入力欄に書きかけの文があるので、消す頼みは送りませんでした。書きかけの文を送るか消してから、押してください。'; // console.html, FORGET_HELD
+const memoryLines = (p) => p.$('memory-list').children.map((li) => li.textContent);
+
+await collected('memories: the card says the switch and how to change it in words, and lists what is kept, newest first as read, each text in a closed fold; not read is never said as none', async () => {
+  const hostile = '<b>苔</b>が好き\n「ok」';
+  const p = await opened(withMemories({ count: 3, list: [kept('mem_b', hostile), kept('mem_a', null, { state: 'reserved' })] }), { graft: MEMORY_GRAFT });
+  const KEEP = '残したいときは、会話の欄に「この記憶を残して」と書いてください。';
+  assert.match(p.$('memory-switch').textContent, /^いまのスイッチはオンです。.*認めるまで、会話はこの子の記憶に残りません。.*「会話の記憶をオフにして」と書いてください。$/);
+  const [first, second] = p.$('memory-list').children;
+  assert.match(first.textContent, /^2026年12月2[34]日 \d+:\d\dに覚えたこと: <b>苔<\/b>が好き 「ok」覚えている文を読む/, 'the day and the time it was kept, and how it begins, as text on one line');
+  assert.match(second.textContent, /^2026年12月2[34]日 \d+:\d\dに覚えたこと覚えるか消すかの途中で/, 'no beginning where the text is gone');
+  const [fold] = first.querySelectorAll('details');
+  assert.deepEqual([fold.children.map((n) => n.tagName), fold.getAttribute('open'), fold.children[1].textContent, fold.children[1].children.length],
+                   [['SUMMARY', 'P'], null, hostile, 0], 'its text is in a closed fold, as text');
+  assert.ok(second.textContent.includes('途中で止まっています。消すと片づきます。') && second.textContent.includes('覚えている文は読めませんでした。'), second.textContent);
+  assert.equal(second.querySelectorAll('details').length, 0);
+  assert.equal(p.$('memory-list').textContent.includes(KEEP), false, 'nothing to keep where the text is gone, and nothing to say where it is kept');
+  assert.deepEqual([...labels(first), ...labels(second)], ['この記憶を消す', 'この記憶を消す'], 'the stopped one can be deleted as well');
+  assert.equal(p.$('memory-more').textContent, '新しいものから 2 件を並べています（全部で 3 件）。');
+  await refreshTo(p, withMemories({ count: 0, list: [] }, false));
+  assert.match(p.$('memory-switch').textContent, /^いまのスイッチはオフです。.*「会話の記憶をオンにして」と書いてください。$/);
+  assert.deepEqual([memoryLines(p), p.$('memory-more').hidden], [['まだ覚えている会話はありません'], true]);
+  await refreshTo(p, withMemories(null, null));
+  assert.deepEqual([memoryLines(p), p.$('memory-switch').textContent], [['会話の記憶を確かめられませんでした'], 'スイッチがオンかオフかを確かめられませんでした。']);
+  await refreshTo(p, withMemories({ count: 1, list: [kept('mem_a', 'whole', { state: 'reserved' })] }));
+  assert.ok(memoryLines(p)[0].includes('消すと片づきます。' + KEEP), 'stopped halfway with its whole text: how to keep it is said beside how to delete it');
+  await refreshTo(p, withMemories({ count: 2, list: [kept('Not An ID', 'x'), kept('mem_c', 'y')] }));
+  assert.deepEqual([answersIn(p.$('memory-list')).length, memoryLines(p).length], [1, 2], 'an ID of another shape makes no button, and the memory is still shown');
+  // Two of the same time are told apart unopened (2026-12-24), by at most twenty characters of each.
+  await refreshTo(p, withMemories({ count: 2, list: [kept('mem_e', '旅の荷物の話をした。\n本を一冊だけ持っていくなら、短いお話の本。'), kept('mem_d', '北の庭の苔の話をした。')] }));
+  assert.deepEqual(p.$('memory-list').children.map((li) => li.children[0].textContent.split('に覚えたこと: ')[1]), ['旅の荷物の話をした。本を一冊だけ持ってい…', '北の庭の苔の話をした。']);
+});
+
+await collected('memories: the delete button asks first, saying that it cannot be undone and what still holds the text; only OK sends, once, the text that names the memory by its ID and never its words; with the owner\'s words in the box it asks nothing and sends nothing', async () => {
+  const list = withMemories({ count: 1, list: [kept('mem_a', '秘密の庭')] });
+  const no = await opened(list, { graft: MEMORY_GRAFT });
+  answersIn(no.$('memory-list'))[0].fire('click');
+  await sleep(10);
+  assert.deepEqual([messages(no).length, no.$('message').value, notesBeside(answersIn(no.$('memory-list'))[0])], [0, '', []], 'not OK: nothing is sent, placed or said');
+  assert.equal(no.confirms.length, 1);
+  assert.match(no.confirms[0], /^この会話の記憶を消しますか？\n\n2026年12月2[34]日 \d+:\d\dに覚えたものです。消すと、元には戻せません。\n\n.*バックアップ.*Claude Code が残している会話の記録からは消えません。$/);
+  const p = await opened(list, { graft: MEMORY_GRAFT, confirm: true });
+  const button = answersIn(p.$('memory-list'))[0];
+  p.$('message').value = '書きかけ';
+  button.fire('click');
+  await sleep(10);
+  assert.deepEqual([p.confirms.length, messages(p).length, p.$('message').value, notesBeside(button)], [0, 0, '書きかけ', [FORGET_HELD]]);
+  p.$('message').value = '';
+  button.fire('click');
+  await sleep(10);
+  assert.deepEqual([p.confirms.length, messages(p).map((r) => r.body.text)], [1, ['[Kairomone: momo]\nKairomone momo の会話の記憶 mem_a を消して']]);
+  button.fire('click');
+  await sleep(10);
+  assert.equal(messages(p).length, 1, 'a second press while it is on its way sends nothing');
+  await taken(p, messages(p)[0]);
+  assert.deepEqual([p.$('message').value, notesBeside(button)], ['', []], 'it was never in the box, and nothing is left beside it');
+});
+
+await collected('memories: what a press said beside a delete button stays beside that memory when the list is drawn anew, and goes with its button when a read fails', async () => {
+  const p = await opened(withMemories({ count: 2, list: [kept('mem_b', 'b'), kept('mem_a', 'a')] }), { graft: MEMORY_GRAFT });
+  const pressed = answersIn(p.$('memory-list'))[1];
+  p.$('message').value = '書きかけ';
+  pressed.fire('click');
+  assert.deepEqual(notesBeside(pressed), [FORGET_HELD], 'fixture: the press sent nothing and said why');
+  await refreshTo(p, withMemories({ count: 2, list: [kept('mem_c', 'c'), kept('mem_a', 'a')] }));
+  const [other, same] = answersIn(p.$('memory-list'));
+  assert.deepEqual([notesBeside(other), notesBeside(same)], [[], [FORGET_HELD]], 'the list was drawn anew: the note is beside the button of the same memory');
+  const n = statusRequests(p).length;
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  statusRequests(p)[n].reject();
+  await sleep(20);
+  assert.deepEqual([answersIn(p.$('memory-list')).length, p.$('memory-list').textContent.includes(FORGET_HELD)], [0, false], 'no sentence about a button that is gone');
+});
+
+await collected('memories: the same read leaves an open fold and its button standing, a failed read takes the delete buttons away, and a switch empties the card until its own read', async () => {
+  const two = { count: 2, list: [kept('mem_b', 'b'), kept('mem_a', 'a')] };
+  const p = await opened(withMemories(two), { graft: MEMORY_GRAFT });
+  const before = [...p.$('memory-list').children];
+  await refreshTo(p, withMemories(two));
+  assert.ok(p.$('memory-list').children.every((li, i) => li === before[i]), 'the very same items');
+  const n = statusRequests(p).length;
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  statusRequests(p)[n].reject();
+  await sleep(20);
+  assert.deepEqual([answersIn(p.$('memory-list')).length, p.$('memory-list').children.length], [0, 2], 'no button of a read that is not the latest, and what was read stays');
+  await refreshTo(p, withMemories(two));
+  assert.equal(answersIn(p.$('memory-list')).length, 2);
+  await refreshTo(p, withMemories({ count: 9, list: two.list }));
+  p.$('kairomone-select').value = 'pip';
+  p.$('kairomone-select').fire('change');
+  assert.deepEqual([memoryLines(p), p.$('memory-switch').textContent, p.$('memory-more').hidden], [['読み込んでいます…'], '—', true], 'nothing of the one left stands under the new name');
+});
+
+// The turns the console starts and 「自分からすること」 (2026-12-24): a signal is shown as the console's, the switches and
+// the plan of signals show only what the console's acts event says, and a poll says whom the page shows and whether its
+// owner is typing.
+const ACTS_GRAFT = ['acts', 'learn-topic', 'reply-row'];
+const SIGNAL = (act, id = 'momo') => ({ kind: 'console_turn', act, kairomone: id, text: `[Kairomone console: ${act} ${id}]\n\nコンソールからの合図です。持ち主の言葉ではありません。` });
+const signalTurn = (act, calls = [], end = { subtype: 'success', is_error: false }) => [SIGNAL(act), { kind: 'accepting', value: false, reason: 'turn_in_progress' },
+  ...calls.flat(), { kind: 'assistant_text', text: 'こんにちは。' }, { kind: 'turn_end', ...end }, { kind: 'accepting', value: true, reason: null }];
+// Since the additions of 2026-12-24 the console's acts event also says which boxes it holds for a waiting creation draft
+// (birth, null when none) and how often a day its column in use allows (plan; on the owner's own machine the paid one).
+const PLAN = {
+  free: { row: 'free', greet: { a_day: 1 }, diary: { a_day: 1, week: false }, walk: { a_day: 1, apart_hours: 0, binds_asked: true } },
+  paid: { row: 'paid', greet: { a_day: 3 }, diary: { a_day: 1, week: true }, walk: { a_day: 3, apart_hours: 3, binds_asked: false } }
+};
+const actsEvent = (kairomones = {}, more = {}) => ({ kind: 'acts', offered: ['greet', 'diary', 'walk'], kairomones, learn: null, trouble: null, birth: null, plan: PLAN.paid, ...more });
+const AUTO = { kind: 'mode', word: 'auto', asking: false, source: 'echo' };
+const actBoxes = (p) => ['greet', 'diary', 'walk'].map((act) => [p.$(`act-${act}`).checked, p.$(`act-${act}`).disabled]);
+const flip = async (p, act, on) => { p.$(`act-${act}`).checked = on; p.$(`act-${act}`).fire('change'); await sleep(10); };
+
+await collected('2026-12-24: a turn the console started has its own header, its whole text one press away, and the replies after it carry the name and drawing of the one it names', async () => {
+  const p = await opened(idle(), { server: 'kairos-chain', graft: ACTS_GRAFT });
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nやあ' }, { kind: 'turn_end', subtype: 'success' });
+  await p.emit(SIGNAL('walk', 'pip'), { kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  const li = p.$('log').children.find((n) => n.className === 'msg signal');
+  assert.equal(li.children[0].children[0].textContent, 'コンソールの合図（散歩）');
+  assert.ok(!li.textContent.includes('あなた'), 'never shown as the owner\'s');
+  assert.equal(li.children[1].textContent, '宛先: Pip（pip）');
+  const box = li.children[2];
+  assert.deepEqual([box.tagName, box.getAttribute('open'), box.children[0].textContent, box.children[1].textContent], ['DETAILS', null, '合図の全文', SIGNAL('walk', 'pip').text]);
+  assert.equal(p.$('reason').textContent, 'コンソールの合図（散歩）で動いています。終わるまで待つか、「中断」で止められます。');
+  // Its reply is shown while it is written, as one to the owner is, and the finished text takes the same entry.
+  await p.written({ rev: 1, text: '行って' });
+  const drawn = p.$('log').children.filter((n) => n.className === 'msg assistant').slice(-1)[0];
+  assert.ok(drawn.textContent.includes('Pip（Claude Code）') && p.$('thinking-text').textContent === '返事を書いています', 'the walker\'s, while it is written');
+  await p.written({ rev: 2, text: null }, { kind: 'assistant_text', text: '行ってきました。' });
+  const reply = p.$('log').children.filter((n) => n.className === 'msg assistant').slice(-1)[0];
+  assert.equal(reply, drawn, 'one entry');
+  assert.ok(reply.children[1].children[0].textContent.startsWith('Pip（Claude Code）'), 'the reply is the walker\'s');
+  await p.emit({ kind: 'console_turn_over', act: 'walk', kairomone: 'pip' });
+  const over = p.$('log').lastElementChild;
+  assert.deepEqual([over.className, over.children[0].textContent], ['line keep', 'コンソールの合図（散歩）が決めた時間を過ぎたので、止めました。']);
+  await p.emit({ kind: 'turn_end', subtype: 'success' }, { kind: 'owner_message', text: '[Kairomone: momo]\nおかえり' }, { kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  assert.match(p.$('reason').textContent, /^Claude が応答しています/, 'the owner\'s own turn is said as before');
+  assert.ok(!p.$('log').textContent.includes('知らない種類の出来事'));
+});
+
+await collected('2026-12-24: the answers the owner has not given yet stay through a turn the console started; what that turn made joins them, the newer of a kind in place of the older; the same row after a replay', async () => {
+  const p = await opened(answering(), { server: 'kairos-chain', graft: ACTS_GRAFT });
+  const row = p.$('reply-row'), skill = 'スキルの案「苔を数える」を受け入れる';
+  await p.emit(...replyTurn([MADE.profile(ITEM.profile)]));
+  const [before] = labels(row);
+  await p.emit(...signalTurn('greet'));
+  assert.deepEqual(labels(row), [before], 'a greeting takes nothing away');
+  await p.emit(...signalTurn('learn', [MADE.skill(ITEM.skill)]));
+  assert.deepEqual(labels(row), [before, skill]);
+  await p.emit(...signalTurn('greet', [], { subtype: 'error_during_execution', is_error: true }));
+  assert.deepEqual(labels(row), [before, skill], 'nor does one that was cut');
+  await p.emit(...signalTurn('learn', [MADE.profile(ITEM.profile2)]));
+  assert.deepEqual(labels(row).length, 2);
+  assert.ok(labels(row)[0].includes('ポポ三世') && labels(row)[1] === skill, 'the newer profile stands for the older');
+  // What a refused press said beside the row stays through a read that changes nothing.
+  answersIn(row)[1].fire('click');
+  await sleep(10);
+  messages(p)[0].resolve({ error: 'not_accepting', reason: 'turn_in_progress' }, 409);
+  await sleep(10);
+  const refused = notesBeside(answersIn(row)[1]);
+  assert.equal(refused.length, 1, 'fixture: said beside the row');
+  await refreshTo(p, answering());
+  assert.deepEqual([labels(row).length, notesBeside(answersIn(row)[1])], [2, refused], 'the answers and the note stand as they stood');
+  const replay = page({ reload: true, graft: ACTS_GRAFT });
+  await sleep(20);
+  statusRequests(replay)[0].resolve(answering());
+  await sleep(20);
+  await replay.emit({ kind: 'child_started', session_id: 's', resumed: false, mcp_server: 'kairos-chain' }, { kind: 'accepting', value: true, reason: null },
+                    ...replyTurn([MADE.profile(ITEM.profile)]), ...signalTurn('greet'), ...signalTurn('learn', [MADE.skill(ITEM.skill)]), ...signalTurn('learn', [MADE.profile(ITEM.profile2)]));
+  assert.deepEqual(labels(replay.$('reply-row')), labels(row));
+  await p.emit(...replyTurn([]));
+  assert.deepEqual(labels(row), [], 'the owner\'s next message starts the row afresh, as before');
+  // A walk the console started: the finds it brought back can be answered in the row like those of a walk the owner asked for,
+  // and they stay there through a greeting.
+  const walked = await opened(walking(), { server: 'kairos-chain', graft: ACTS_GRAFT }), finds = [...FIND_LABELS, 'おみやげは、どれも残さない'];
+  await walked.emit(...signalTurn('walk', [toolCall(KC + 'kairomone_growth', { command: 'walk_finds', kairomone: 'momo', finds: [] },
+    { success: true, walk: 'walk_x', proposal: WALK, finds: FIND, kairomone: { listing_id: 'momo', identity: 'momo' } })]));
+  assert.deepEqual(labels(walked.$('reply-row')), finds);
+  await walked.emit(...signalTurn('greet'));
+  assert.deepEqual(labels(walked.$('reply-row')), finds);
+});
+
+await collected('2026-12-24: the switches are off and unknown until the console says, follow its event for the one shown, post one press alone, work during a turn, and go back when the press is refused', async () => {
+  const p = await ctlLive({ graft: ACTS_GRAFT, answer: idle() });
+  const seq = numbered(p, CTL_LIVE.length);
+  assert.deepEqual(actBoxes(p), [[false, true], [false, true], [false, true]]);
+  assert.equal(p.$('act-greet-said').textContent, '未確認');
+  assert.equal(p.$('acts').getAttribute('open'), null, 'closed: the usual view gains one line');
+  // The one act that does not wait for the ten quiet minutes (scheduler.rb quiet?) is said beside them.
+  assert.match(p.$('acts-note').textContent, /会話が10分ほど静かになるのを待ち、.*ただし、コンソールを起動してからまだ何も話していないときは、画面を開いてすぐにあいさつすることがあります。$/);
+  // The note's sentence about the boxes of a creation draft, as the fix pass of 2026-12-24 worded it: of the one shown
+  // (この子), and from its making (the page says 生まれて of leaving the egg, and the switches are on before that).
+  assert.ok(p.$('acts-note').textContent.includes('利用枠を使います。この子を作るときに「新しい Kairomone」の欄でチェックを入れてあったものは、最初からオンになっています。スイッチをオンにしても、'),
+            'what stood ticked when this one was made is on from the start');
+  const last = new Date(2026, 11, 24, 9, 5);
+  await p.emit(actsEvent({ momo: { greet: { on: true, last: last.toISOString() } }, pip: { walk: { on: true, last: null } } }));
+  assert.deepEqual(actBoxes(p), [[true, false], [false, false], [false, false]], 'pip\'s walk is not momo\'s');
+  assert.deepEqual([p.$('act-greet-said').textContent, p.$('act-walk-said').textContent], ['前回: 12月24日9時05分', '前回: まだありません']);
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  await flip(p, 'walk', true);
+  assert.deepEqual(ctlPostsTo(p, '/acts').map((r) => r.body), [{ act: 'walk', kairomone: 'momo', on: true }]);
+  assert.deepEqual(actBoxes(p), [[true, true], [false, true], [true, true]], 'on its way: as pressed, and no second press');
+  ctlPostsTo(p, '/acts')[0].resolve({ sent: true, seq: seq.next() }, 202);
+  await sleep(10);
+  await p.emit(actsEvent({ momo: { greet: { on: true, last: null }, walk: { on: true, last: null } } }));
+  assert.deepEqual(actBoxes(p), [[true, false], [false, false], [true, false]]);
+  // Off is how the owner takes the permission back: it goes out as off, for the one shown, and the box follows the console.
+  await flip(p, 'greet', false);
+  assert.deepEqual([ctlPostsTo(p, '/acts')[1].body, actBoxes(p)[0]], [{ act: 'greet', kairomone: 'momo', on: false }, [false, true]]);
+  ctlPostsTo(p, '/acts')[1].resolve({ sent: true, seq: seq.next() }, 202);
+  await sleep(10);
+  await p.emit(actsEvent({ momo: { greet: { on: false, last: null }, walk: { on: true, last: null } } }));
+  assert.deepEqual(actBoxes(p), [[false, false], [false, false], [true, false]]);
+  await flip(p, 'diary', true);
+  ctlPostsTo(p, '/acts')[2].resolve({ error: 'refused', reason: 'unwritable' }, 409);
+  await sleep(10);
+  assert.deepEqual([actBoxes(p)[1], p.$('acts-msg').hidden, p.$('acts-msg').textContent], [[false, false], false, '設定を保存できないので、オンにできませんでした。']);
+  await p.emit(actsEvent({}, { trouble: 'unreadable', offered: ['greet'] }));
+  assert.equal(p.$('acts-msg').textContent, '前の設定を読めなかったので、上のスイッチはすべてオフにしてあります。');
+  assert.deepEqual(['greet', 'diary', 'walk'].map((act) => p.$(`act-${act}-row`).hidden), [false, true, true], 'what this console does not offer is not shown');
+  assert.equal(messages(p).length, 0, 'a switch sends no message');
+  // No answer at all: the page does not know, says so, and shows the console's last word.
+  await flip(p, 'greet', true);
+  ctlPostsTo(p, '/acts')[3].reject();
+  await sleep(10);
+  assert.deepEqual([actBoxes(p)[0], p.$('acts-msg').textContent], [[false, false], 'コンソールから返事がありませんでした。切り替えが届いたかどうかは分かりません。表示が変わるか確かめてください。']);
+  // A page that closes takes back what it had only just pressed.
+  await flip(p, 'greet', true);
+  ctlPostsTo(p, '/acts')[4].resolve({}, 403);
+  await sleep(10);
+  assert.deepEqual(actBoxes(p)[0], [false, true]);
+});
+
+await collected('2026-12-24: a walk now is the owner\'s own request; learning at intervals is asked for in one fixed sentence with the time and its zone, tomorrow when the time has passed, and only within its bounds', async () => {
+  const p = await opened(idle(), { graft: ACTS_GRAFT });
+  await p.emit(AUTO, actsEvent());
+  const set = (minutes, times, end) => { p.$('every-minutes').value = minutes; p.$('every-times').value = times; p.$('every-end').value = end; };
+  assert.deepEqual(['every-minutes', 'every-times', 'every-end'].map((id) => p.$(id).value), ['60', '6', '22:00'], 'the markup\'s own start values');
+  const press = async (id) => {
+    const before = messages(p).length;
+    p.$(id).fire('click');
+    await sleep(10);
+    const sent = messages(p).slice(before);
+    for (const m of sent) await taken(p, m);
+    return sent.map((m) => m.body.text);
+  };
+  assert.deepEqual(await press('walk-now'), ['[Kairomone: momo]\nKairomone「Momo」（識別子: momo）を散歩に行かせて']);
+  const two = (n) => String(n).padStart(2, '0');
+  const said = (d) => {
+    const off = -d.getTimezoneOffset();
+    return `${d.getMonth() + 1}月${d.getDate()}日${d.getHours()}時${two(d.getMinutes())}分（${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}:00` +
+      `${off < 0 ? '-' : '+'}${two(Math.floor(Math.abs(off) / 60))}:${two(Math.abs(off) % 60)}）`;
+  };
+  // A minute that has just passed is tomorrow's; 23 hours on, the end is within the day whatever the hour now is.
+  const past = new Date(Date.now() - 60000), tomorrow = new Date(past.getFullYear(), past.getMonth(), past.getDate() + 1, past.getHours(), past.getMinutes());
+  set('90', '6', `${two(past.getHours())}:${two(past.getMinutes())}`);
+  assert.deepEqual(await press('every-start'), [`[Kairomone: momo]\nKairomone「Momo」（識別子: momo）に、90分おきに6回、${said(tomorrow)}まで学習させて`]);
+  p.$('learn-topic').value = ' 苔の「育ち方」 ';
+  assert.deepEqual(await press('every-start'), [`[Kairomone: momo]\nKairomone「Momo」（識別子: momo）に「苔の 育ち方」について、90分おきに6回、${said(tomorrow)}まで学習させて`]);
+  const soon = new Date(Date.now() + 30 * 60000), late = `${two(soon.getHours())}:${two(soon.getMinutes())}`;
+  for (const [values, words] of [[['9', '6', '22:00'], /^間隔は 10 から 720/], [['721', '6', '22:00'], /^間隔は/], [['60', '0', '22:00'], /^回数は 1 から 999/],
+                                 [['60', '6', ''], /^終わりの時刻を入れて/], [['60', '6', late], /2回目が来ません/]]) {
+    set(...values);
+    assert.deepEqual(await press('every-start'), [], values.join(' '));
+    assert.match(p.$('every-msg').textContent, words);
+    assert.equal(p.$('every-msg').hidden, false);
+  }
+  set('60', '1', late);
+  assert.equal((await press('every-start')).length, 1, 'one time needs no second');
+  assert.equal(p.$('every-msg').hidden, true);
+  // A cycle that the end cuts learns nothing, so each asked for needs its room before the end.
+  const clock = (ms) => { const d = new Date(Date.now() + ms); return `${two(d.getHours())}:${two(d.getMinutes())}`; };
+  set('60', '1', clock(10 * 60000));
+  assert.deepEqual([await press('every-start'), p.$('every-msg').textContent], [[], '終わりの時刻まで15分以上あけてください。']);
+  set('60', '2', clock(70 * 60000));
+  assert.deepEqual([await press('every-start'), p.$('every-msg').textContent],
+                   [[], '終わりの時刻の15分前までに2回目が来ません。間隔を短くするか、終わりの時刻を遅くしてください。']);
+  set('60', '2', clock(77 * 60000));
+  assert.equal((await press('every-start')).length, 1);
+  // A topic that is too long is said, never dropped.
+  p.$('learn-topic').value = '苔'.repeat(121);
+  assert.deepEqual([await press('every-start'), p.$('every-msg').hidden, p.$('every-msg').textContent], [[], false, '話題は 120 文字までで書いてください。']);
+  p.$('learn-topic').value = '苔'.repeat(120);
+  assert.equal((await press('every-start')).length, 1);
+});
+
+await collected('2026-12-24: 「この間隔で学習を頼む」 sends nothing and says why while a run is live, before the console has said that it can signal, while signals run, and in the asking mode', async () => {
+  const off = async (p, words, what) => {
+    p.$('every-start').fire('click');
+    await sleep(10);
+    assert.deepEqual([messages(p).length, notesBeside(p.$('every-start'))], [0, [words]], what);
+  };
+  const live = await opened(undefined, { graft: ACTS_GRAFT });
+  await live.emit(AUTO, actsEvent());
+  await off(live, 'この子はもう学習中なので、送りませんでした。新しく始めるには、先に止めるか、終わるのを待ってください。', 'a run is live');
+  const p = await opened(idle(), { graft: ACTS_GRAFT });
+  await off(p, 'コンソールの合図が使えることをまだ確かめられないので、送りませんでした。', 'no acts event: a console without signals');
+  await p.emit(actsEvent());
+  await off(p, '定期の学習は「確認なし（auto）」のときだけ動くので、送りませんでした。', 'the asking mode');
+  await p.emit(AUTO, actsEvent({}, { learn: { kairomone: 'pip', every: 60, cycles: 6, state: 'armed', why: null, signals: 0, end_at: '2026-12-24T21:00:00Z', next_at: null } }));
+  await off(p, '定期の学習がもう動いているので、送りませんでした。先に止めてください。', 'signals run already');
+});
+
+await collected('2026-12-24: the line of the signals says what is planned, whose, when the next comes and that none comes, and every end in its own words; 「合図を止める」 stands only while signals run and sends no message', async () => {
+  const p = await opened(idle(), { graft: ACTS_GRAFT });
+  const end = new Date(2036, 11, 24, 22, 0), next = new Date(2036, 11, 24, 14, 5);
+  const plan = (more) => actsEvent({}, { learn: { kairomone: 'momo', every: 60, cycles: 6, state: 'live', why: null, signals: 1, unread: false, end_at: end.toISOString(), next_at: next.toISOString(), ...more } });
+  const line = p.$('every-state');
+  assert.deepEqual([line.hidden, p.$('every-stop').hidden], [true, true]);
+  await p.emit(AUTO, plan());
+  assert.equal(line.textContent, '60分おきに6回、12月24日22時00分まで。次の合図は12月24日14時05分ごろです。');
+  assert.deepEqual([p.$('every-stop').hidden, p.$('every-stop').disabled], [false, false]);
+  await p.emit(plan({ next_at: new Date(Date.now() - 60000).toISOString() }));
+  assert.equal(line.textContent, '60分おきに6回、12月24日22時00分まで。会話が落ち着いたら、次の合図を送ります。', 'a time that has passed is not named as the next');
+  await p.emit(plan({ next_at: null }));
+  assert.equal(line.textContent, '60分おきに6回、12月24日22時00分まで。合図はもうありません。');
+  await p.emit(plan({ state: 'armed' }));
+  assert.match(line.textContent, /1回目の学習が終わると、次の合図の時刻を出します。$/);
+  await p.emit(plan({ unread: true }));
+  assert.match(line.textContent, /学習のようすを読めないので、合図を休んでいます。$/);
+  await p.emit(plan({ kairomone: 'pip' }));
+  assert.match(line.textContent, /^Pip: 60分おきに/, 'another one\'s plan carries its name');
+  await p.emit({ kind: 'mode', word: 'default', asking: true, source: 'echo' }, plan());
+  assert.match(line.textContent, /いまは「確認あり」なので、合図を休んでいます。$/);
+  p.$('every-stop').fire('click');
+  await sleep(10);
+  assert.deepEqual(ctlPostsTo(p, '/acts').map((r) => r.body), [{ act: 'learn', kairomone: 'momo', on: false }]);
+  assert.equal(messages(p).length, 0);
+  // The plan of another one is stopped under its own ID, not under that of the one shown.
+  const others = await opened(idle(), { graft: ACTS_GRAFT });
+  await others.emit(AUTO, plan());
+  const stopNote = () => [others.$('every-stop-note').hidden, others.$('every-stop-note').textContent];
+  assert.deepEqual(stopNote(), [false, '合図はすぐ止まります。残りの回数も取り消すときは「学習を止める」を押します。'], 'the one shown is the one learning');
+  await others.emit(plan({ kairomone: 'pip' }));
+  assert.deepEqual(stopNote(), [false, '合図はすぐ止まります。残りの回数も取り消すときは、表示を Pip に切り替えてから、「学習を止める」を押します。'],
+                   '「学習を止める」 speaks to the one shown, so the other one is to be shown first');
+  others.$('every-stop').fire('click');
+  await sleep(10);
+  assert.deepEqual(ctlPostsTo(others, '/acts').map((r) => r.body), [{ act: 'learn', kairomone: 'pip', on: false }]);
+  const said = {};
+  for (const why of ['owner', 'time', 'count', 'run_ended', 'no_run', 'no_progress', 'exited', 'error', 'restarted', 'later']) {
+    await p.emit(plan({ state: 'ended', why, next_at: null }));
+    said[why] = line.textContent;
+    assert.equal(p.$('every-stop').hidden, true, why);
+  }
+  assert.deepEqual(said, {
+    owner: '合図を止めました。', time: '決めた時刻になったので、合図を終わりました。', count: '決めた回数を使ったので、合図を終わりました。',
+    run_ended: '学習が終わったので、合図も終わりました。', no_run: '頼んだ学習が始まっていないので、合図は送りません。',
+    no_progress: '合図を2回送っても学習が進まなかったので、止めました。会話の欄を確かめてください。', exited: 'Claude Code が終了したので、合図も終わりました。',
+    error: '合図の仕組みに問題が起きたので、合図を止めました。', restarted: 'コンソールを起動し直したので、合図は止まっています。続けるには、もう一度頼んでください。', later: '合図を終わりました。' });
+  const live = await opened(undefined, { graft: ACTS_GRAFT });
+  await live.emit(plan({ state: 'ended', why: 'restarted', next_at: null }));
+  assert.match(live.$('every-state').textContent, /「学習を止める」を押してから、もう一度頼んでください。$/, 'the button is named only while a run is live');
+});
+
+await collected('2026-12-24: a poll names the one shown and says when the owner types; typing that begins and a switch end the open poll at once without a word of a lost connection', async () => {
+  // runsOut: the clock is two minutes on after so many readings.
+  let later = 0, reads = 0, runsOut = Infinity;
+  const p = await opened(idle(), { graft: ACTS_GRAFT, pollAbort: true, clock: { now: () => performance.now() + later + ((reads += 1) > runsOut ? 120000 : 0) } });
+  try {
+    const url = async () => { for (let i = 0; i < 50 && !p.polls.length; i += 1) await sleep(10); return p.polls[0].url; };
+    await p.emit(actsEvent());
+    await sleep(270);
+    assert.match(await url(), /^\/events\?after=\d+&draft=0&kairomone=momo$/);
+    p.$('message').value = 'こ';
+    p.$('message').fire('input');
+    await sleep(20);
+    assert.deepEqual([p.polls.length, /&kairomone=momo&typing=1$/.test(await url())], [1, true], 'told at once');
+    assert.equal(p.$('conn').textContent, '接続中', 'and no word of a lost connection');
+    const typed = p.polls[0];
+    p.$('message').value = 'こん';
+    p.$('message').fire('input');
+    await sleep(20);
+    assert.equal(p.polls[0], typed, 'the next key ends no poll');
+    later = 110000;
+    await p.emit(actsEvent());
+    await sleep(270);
+    assert.match(await url(), /&typing=1$/, 'still thinking about the next word');
+    later = 121000;
+    await p.emit(actsEvent());
+    await sleep(270);
+    assert.doesNotMatch(await url(), /typing/, 'a draft left in the box for two minutes holds nothing back');
+    p.$('message').value = '';
+    p.$('message').fire('input');
+    await p.emit(actsEvent());
+    await sleep(270);
+    assert.doesNotMatch(await url(), /typing/, 'an empty box is no typing');
+    // Typed again soon after the box was emptied: the open poll said that nobody types, so the console is told at once.
+    p.$('message').value = 'ま';
+    p.$('message').fire('input');
+    await sleep(20);
+    assert.deepEqual([p.polls.length, /&typing=1$/.test(await url())], [1, true], 'told at once again');
+    // What the poll says and what the page holds that it said are one reading (2026-12-24): when the typing time ran out
+    // between two of them, typing that went on was told to nobody. Here it runs out after each number of readings in turn.
+    const seen = new Set();
+    for (let after = 0; after < 40; after += 1) {
+      p.$('message').fire('input');
+      await sleep(5);
+      reads = 0;
+      runsOut = after;
+      await p.emit(actsEvent());
+      const typing = /&typing=1$/.test(await url()), open = p.polls[0];
+      later += 120000;
+      runsOut = Infinity;
+      p.$('message').fire('input');
+      await sleep(5);
+      assert.deepEqual([/&typing=1$/.test(await url()), p.polls[0] === open], [true, typing], `after ${after} readings: a poll that did not say it is ended by the next key, and one that did is not`);
+      seen.add(typing);
+    }
+    assert.equal(seen.size, 2, 'fixture: the time ran out before the poll was asked and after it');
+    p.$('message').value = '';
+    p.$('message').fire('input');
+    p.$('kairomone-select').value = 'pip';
+    p.$('kairomone-select').fire('change');
+    await sleep(20);
+    assert.match(await url(), /&kairomone=pip$/);
+  } finally {
+    // This page's polls end when it aborts them, so it would go on asking for ever: its session is ended.
+    for (let i = 0; i < 50 && !p.polls.length; i += 1) await sleep(50);
+    if (p.polls.length) p.polls[0].answer(403, { error: 'forbidden' });
+    await sleep(10);
+  }
+});
+
+await collected('2026-12-24: over the open requests of a turn the console started the page says that they end unanswered, and over the owner\'s that they wait; one that ended with its turn says so', async () => {
+  const p = await opened(idle(), { graft: [...ACTS_GRAFT, 'pending-help'] });
+  const WAITS = p.$('pending-help').textContent, asks = (id) => ({ kind: 'permission_request', request_id: id, tool_use_id: `t-${id}`, tool_name: 'Read', input: {}, exact: true });
+  const ENDS = '許可すると、ここに表示された入力のまま実行されます。コンソールの合図で動いているので、しばらく答えがなければ、許可せずに終わります。';
+  assert.equal(WAITS, walkMarkup(MARKUP).find((n) => n.attrs.id === 'pending-help').children[0].text, 'the script says it in the markup\'s own words');
+  assert.match(WAITS, /答えるまで待ち続け、時間切れで許可されることはありません。$/);
+  await p.emit(SIGNAL('greet'), { kind: 'accepting', value: false, reason: 'turn_in_progress' }, asks('r1'));
+  assert.equal(p.$('pending-help').textContent, ENDS);
+  await p.emit({ kind: 'permission_answered', request_id: 'r1', decision: 'deny', by: 'act_limit' });
+  assert.ok(p.$('log').textContent.includes('拒否（コンソールの合図が終わったため）'));
+  await p.emit({ kind: 'turn_end', subtype: 'success' });
+  assert.equal(p.$('pending-help').textContent, WAITS, 'the markup\'s own words come back');
+  // The act is over as well when the owner writes and when Claude Code has gone.
+  await p.emit(SIGNAL('greet'), { kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nやあ' }, asks('r2'));
+  assert.equal(p.$('pending-help').textContent, WAITS);
+  assert.match(p.$('reason').textContent, /^Claude が応答しています/);
+  await p.emit(SIGNAL('greet'), { kind: 'child_exited', status: 0 });
+  assert.equal(p.$('pending-help').textContent, WAITS);
+});
+
+await collected('2026-12-24: a run whose end time has passed, or whose count is used with no cycle open, is shown as over and lets the owner start anew; the end of the signals has the page read it', async () => {
+  const run = (more) => idle({ status: { ...fixture('momo').status, autonomy: { live: true, used_cycles: 4, max_cycles: 6, remaining_cycles: 2, active_claim: null, queue: null,
+    run: { run_id: 'run_1', stop: { cycles: 6, end_at: new Date(Date.now() - 1000).toISOString() } }, policy: { declared: false }, ...more } } });
+  const until = (ms) => new Date(Date.now() + ms).toISOString(), open = { run: { run_id: 'run_1', stop: { cycles: 6, end_at: until(3600000) } } };
+  const said = async (answer) => {
+    const p = await opened(answer, { graft: ACTS_GRAFT, timers: true });
+    await p.emit(AUTO, actsEvent());
+    p.$('every-end').value = '12:00';
+    p.$('every-times').value = '1';
+    const words = [p.$('st-growth').textContent, p.$('st-now').textContent, p.$('st-remaining').textContent];
+    p.$('learn-start').fire('click');
+    await sleep(10);
+    p.dropTimers(); // the read at the run's end time would keep the process
+    return [...words, messages(p).length];
+  };
+  const OVER = ['いま動いている学習はありません', 'いまは学習していません', '—', 1], LIVE = 'いま学んでいます';
+  assert.deepEqual(await said(run()), OVER, 'its time has passed');
+  assert.deepEqual(await said(run({ active_claim: { expires_at: until(-1000) } })), OVER);
+  assert.deepEqual(await said(run({ ...open, used_cycles: 6, active_claim: { expires_at: until(-1000) } })), OVER, 'its last cycle was cut');
+  for (const [answer, what] of [[run(open), 'time and count left'], [run({ ...open, used_cycles: 6, active_claim: { expires_at: until(60000) } }), 'its last cycle is open'],
+                                [run({ ...open, used_cycles: 60, max_cycles: null, run: { run_id: 'run_1', stop: { cycles: null, end_at: until(60000) } } }), 'no count']]) {
+    const got = await said(answer);
+    assert.deepEqual([got[1], got[3]], [LIVE, 0], what);
+  }
+  // The end time passes while the page is open: the console says that the signals are over, and the page reads again.
+  const p = await opened(run(open), { graft: ACTS_GRAFT });
+  await p.emit(AUTO, actsEvent({}, { learn: { kairomone: 'momo', every: 60, cycles: 6, state: 'live', why: null, signals: 3, unread: false, end_at: until(3600000), next_at: null } }));
+  const reads = statusRequests(p).length;
+  await p.emit(actsEvent({}, { learn: { kairomone: 'momo', every: 60, cycles: 6, state: 'ended', why: 'time', signals: 3, unread: false, end_at: until(0), next_at: null } }));
+  await sleep(560);
+  assert.equal(statusRequests(p).length, reads + 1);
+  statusRequests(p)[reads].resolve(run());
+  await sleep(20);
+  p.$('every-times').value = '1';
+  const soon = new Date(Date.now() + 40 * 60000);
+  p.$('every-end').value = `${String(soon.getHours()).padStart(2, '0')}:${String(soon.getMinutes()).padStart(2, '0')}`;
+  p.$('every-start').fire('click');
+  await sleep(10);
+  assert.equal(messages(p).length, 1, 'asked for again at once');
+});
+
+await collected('2026-12-24: a page that closes during a change of the model or the effort shows the value last confirmed again, whether its call was on its way or the change was open', async () => {
+  const p = await ctlLive({ graft: CHOICE_GRAFT });
+  await p.emit(...choiceStart);
+  await pick(p, 'effort', 'max');
+  assert.deepEqual(selects(p), ['opus', 'max', true, true], 'fixture: the call is on its way');
+  await ctlLose(p);
+  assert.deepEqual(selects(p), ['opus', 'low', true, true], 'the page is lost: the select says what the row says');
+  assert.equal(p.$('choice-detail').textContent, 'いま: Opus・low');
+  const q = await ctlLive({ graft: CHOICE_GRAFT });
+  await q.emit(...choiceStart, { kind: 'choice_request', request: 'km-model-2', what: 'model', target: 'fable' }, { kind: 'choosing', value: false, reason: 'choice_change_pending' });
+  assert.equal(q.$('model-select').value, 'fable', 'fixture: a change is open');
+  await ctlLose(q);
+  assert.equal(q.$('model-select').value, 'opus', 'nothing will say how it ended: the value last confirmed');
+});
+
+// ---------------------------------------------------------------------------
+// The two additions of 2026-12-24 (log/kairomone_update_20261224/design/ADDITIONS.md). The boxes of a waiting creation
+// draft: the console holds three ticks for the draft its acts event names (birth), the page shows them in that draft's
+// item and posts one tick at a press, and a Kairomone made from the draft on this page starts with those acts switched
+// on. And how often a day: the numbers of the console's column, which the same event carries (plan). The sentences are
+// written here as the page says them, not read from it.
+const BIRTH_GRAFT = [...ACTS_GRAFT, 'reply-says', 'sec-diary'];
+const WAITING = { ...NOBODY, creation_draft: DRAFT };
+const HELD = (ticks = {}, draft = ITEM.draft) => ({ draft, kairomone: 'popo', acts: { greet: true, diary: true, walk: true, ...ticks } });
+const draftItem = (p) => p.$('create-draft').children[0];
+const birthBox = (p) => (draftItem(p) ? draftItem(p).children.find((n) => n.className === 'birth') : undefined);
+// The boxes the owner sees, as [act, ticked, off]: none while the row is not in the item or not laid out.
+const boxNodes = (p) => { const node = birthBox(p); return node && !node.children[0].hidden ? node.querySelectorAll('input[type=checkbox]').filter((b) => !b.parentNode.hidden) : []; };
+const boxes = (p) => boxNodes(p).map((b) => [b.getAttribute('data-act'), b.checked, b.disabled]);
+const tick = async (p, act, on) => { const box = boxNodes(p).find((b) => b.getAttribute('data-act') === act); box.checked = on; box.fire('change'); await sleep(10); };
+// What stands under the boxes: the card's sentences, then what became of a press. Nothing where the row is not in the item.
+const boxSays = (p) => (birthBox(p) ? birthBox(p).children.filter((n) => n.tagName === 'P' && !n.hidden).map((n) => n.textContent) : []);
+// The sentence in the boxes' own row that says why they are off while a turn is open, or '' while it is not laid out.
+const turnSays = (p) => {
+  const row = birthBox(p) && birthBox(p).children[0], line = row && row.children.find((n) => n.className === 'caption birth-turn');
+  return row && !row.hidden && line && !line.hidden ? line.textContent : '';
+};
+// The fix pass of 2026-12-24 changed LATER (the new one is chosen first: the fold shows the one shown) and added AUTO
+// (the diary and the walk run in auto only), TURN and TURN_REFUSED (no box is changed while a turn is open, T1).
+// (Moved in the second fix pass of 2026-12-24, N3: WHEN said 「…この画面を開いているあいだだけ動き…」. An act comes only for
+// the Kairomone the page shows, and after a second birth the page goes on showing the first one, so the sentence now
+// names the one shown.)
+const BOX_WORDS = {
+  LEAD: '受け入れると、自分からすること:',
+  WHAT: 'あいさつは、相棒のほうから話しかけること。日記は、学んだことを相棒が自分で書くこと。散歩は、外のページを見に出かけて、見つけたものを持ち帰ることです。',
+  WHEN: 'どれも、コンソールが動いていて、この画面にその子を表示しているあいだだけ動き、あなたの Claude の利用枠を使います。',
+  AUTO: '日記と散歩は、「確認なし（auto）」のときだけ動きます。',
+  LATER: 'あとからは、その子を表示して、学習の欄の「自分からすること」で切り替えられます。',
+  PAID: '回数は、あいさつが1日3回まで、日記が1日1回と週のふりかえり、散歩が1日3回までです。',
+  FREE: '回数は、どれも1日1回です。',
+  TURN: '返事の途中はチェックを変えられません。返事が終わってから選んでください。',
+  TURN_REFUSED: '返事の途中だったので、チェックを変えられませんでした。返事が終わってから選んでください。',
+  NO_DRAFT: 'この案は、新しい案に替わったか、もう待っていないので、チェックを変えられませんでした。',
+  BROKEN: '合図の仕組みが止まっているので、チェックを変えられませんでした。コンソールを起動し直すと戻ります。',
+  UNSURE: 'コンソールから返事がありませんでした。チェックが変わったかどうかは分かりません。表示が変わるか確かめてください。'
+};
+// The line under the 返事 row, for the acts whose ticks the boxes show.
+const startsOn = (...names) => (names.length ? `受け入れると、${names.join('・')}がオンになります。「新しい Kairomone」の欄で選べます。` :
+  '受け入れても、自分からすることはオンになりません。「新しい Kairomone」の欄で選べます。');
+// That line as the owner reads it: its words, '' while it is not laid out.
+const lineSays = (p) => (p.$('reply-says').hidden ? '' : p.$('reply-says').textContent);
+// The turn that stored the waiting draft on a host that lists nobody: its answer then stands in the 返事 row, where the
+// line under it has its place (since the fix pass of 2026-12-24 the line stands nowhere else, L1).
+const draftedTurn = () => replyTurn([MADE.draft(ITEM.draft)], undefined, '(none shown)');
+
+await collected('2026-12-24, B1 and B4: on a host that lists nobody the waiting draft\'s item gets its three boxes only for the draft the console\'s acts event names as held, ticked as that event says; with no event, an event without an entry, an entry for another draft, an entry out of form or a scheduler that stopped, no box is drawn and nothing is said to start; the row comes into the item that stands, changes and goes at an acts event, with no status read, and never draws the item\'s two buttons anew; the boxes are off while nothing can be made here and through the hold their coming starts', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  const [show, answer] = draftItem(p).querySelectorAll('button');
+  const stands = (what) => { const now = draftItem(p).querySelectorAll('button'); assert.ok(now.length === 2 && now[0] === show && now[1] === answer, `${what}: the item's two buttons are the nodes they were`); };
+  // (Whether the row stands in the item is asked as yes or no: a failed comparison of the node itself would print the whole page.)
+  const nothing = (what) => assert.deepEqual([boxes(p), !!birthBox(p), p.$('reply-says').hidden, p.$('reply-says').textContent], [[], false, true, ''], `${what}: no box, and nothing is said to start`);
+  assert.deepEqual([p.$('kairomone-select').options.map((o) => o.textContent), actBoxes(p).map((b) => b[1])], [['まだいません'], [true, true, true]],
+                   'fixture: nobody is listed, so no switch of 「自分からすること」 can be pressed');
+  nothing('no acts event yet');
+  await p.emit(actsEvent());
+  nothing('an event whose entry is null');
+  const { birth: none, plan: unsaid, ...older } = actsEvent();
+  await p.emit(older);
+  nothing('an event of a console that knows no boxes');
+  await p.emit(actsEvent({}, { birth: HELD({}, '5'.repeat(64)) }));
+  nothing('an entry for another draft');
+  const reads = statusRequests(p).length;
+  await p.emit(actsEvent({}, { birth: HELD({ diary: false }) }));
+  assert.deepEqual(boxes(p), [['greet', true, false], ['diary', false, false], ['walk', true, false]], 'the event names this draft: its ticks, and the boxes can be pressed with nobody shown');
+  assert.deepEqual(draftItem(p).children.map((n) => n.className), ['', 'hash-box', 'birth', 'place', 'answer'], 'the row stands over the item\'s two buttons');
+  // (Changed in the fix pass of 2026-12-24: T1 put a fifth part into the row, the sentence of an open turn, which is
+  // not laid out while none is open. Until then the row held the lead and the three boxes.)
+  assert.deepEqual(birthBox(p).children[0].children.map((n) => [n.textContent, n.hidden]),
+                   [[BOX_WORDS.LEAD, false], ['あいさつ', false], ['日記', false], ['散歩', false], [BOX_WORDS.TURN, true]]);
+  assert.equal(turnSays(p), '', 'no turn is open: nothing says that the boxes cannot be changed');
+  stands('the row came');
+  await p.emit(actsEvent({}, { birth: HELD({ greet: false, diary: false }) }));
+  assert.deepEqual(boxes(p).map((b) => b[1]), [false, false, true], 'the ticks follow the next event');
+  stands('a tick changed');
+  await refreshTo(p, WAITING);
+  assert.deepEqual(boxes(p).map((b) => b[1]), [false, false, true], 'a status read that changes nothing leaves the row');
+  stands('a status read');
+  for (const [entry, what] of [[{ ...HELD(), draft: 'popo' }, 'a draft ID that is no hash'], [{ ...HELD(), kairomone: 'Popo' }, 'a listing ID out of form'],
+                               [{ ...HELD(), acts: { greet: true, diary: 'yes', walk: true } }, 'a tick that is neither yes nor no'],
+                               [{ ...HELD(), acts: { greet: true, walk: true } }, 'a tick that is missing'], [[HELD()], 'a list'], ['held', 'a word']]) {
+    await p.emit(actsEvent({}, { birth: entry }));
+    nothing(what);
+    stands(what);
+    await p.emit(actsEvent({}, { birth: HELD() }));
+    assert.equal(boxes(p).length, 3, `${what}: fixture: the boxes are back`);
+  }
+  // A scheduler in trouble adopts nothing. Its event then names no entry; one that named one all the same draws no box.
+  for (const trouble of ['error', 'unwritable', 'unreadable']) {
+    await p.emit(actsEvent({}, { birth: HELD(), trouble }));
+    nothing(`trouble ${trouble}`);
+    await p.emit(actsEvent({}, { birth: HELD() }));
+    assert.equal(boxes(p).length, 3, `${trouble}: fixture: the boxes are back once the trouble is over`);
+  }
+  assert.equal(statusRequests(p).length, reads + 1, 'and none of it read the status (the one read is the case\'s own)');
+  // The item goes and the row with it; drawn again, it takes the row from the event the page holds.
+  await refreshTo(p, NOBODY);
+  nothing('the draft no longer waits');
+  await refreshTo(p, WAITING);
+  assert.deepEqual([boxes(p).length, draftItem(p).children.map((n) => n.className)], [3, ['', 'hash-box', 'birth', 'place', 'answer']], 'the item is first drawn: the row comes with it');
+  await p.emit(EXITED);
+  assert.deepEqual(boxes(p).map((b) => b[2]), [true, true, true], 'Claude Code has gone: nothing can be made here, and the boxes are off');
+  // A read that fails takes the item's answer away and not its boxes, which are the console's word and not that read's;
+  // the read after it draws the item anew, and the row stands in the new one as it stood.
+  const again = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  await again.emit(actsEvent({}, { birth: HELD({ greet: false }) }));
+  const failing = statusRequests(again).length;
+  again.$('status-refresh').fire('click');
+  await sleep(20);
+  statusRequests(again)[failing].reject();
+  await sleep(20);
+  assert.deepEqual([answersIn(draftItem(again)).length, boxes(again).map((b) => b[1])], [0, [false, true, true]], 'a failed read: no answer stands, and the boxes stay');
+  await refreshTo(again, WAITING);
+  assert.deepEqual([draftItem(again).children.map((n) => n.className), boxes(again).map((b) => b[1])], [['', 'hash-box', 'birth', 'place', 'answer'], [false, true, true]],
+                   'the item drawn anew takes the row, over its two buttons');
+  // The row's coming moves the item's buttons down: they are held, and so are the boxes, which stand where one stood.
+  const held = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT, observer: true });
+  const button = answersIn(draftItem(held))[0];
+  let top = 100;
+  button.getBoundingClientRect = () => ({ left: 10, top, width: 120, height: 44 });
+  held.changed();
+  assert.equal(offLook(button), true, 'an answer just drawn is held as everything the page has just put somewhere: that hold covers the moment before the console\'s word on its boxes');
+  await sleep(450);
+  assert.equal(offLook(button), false, 'fixture: the answer stands still and is on');
+  await held.emit(actsEvent({}, { birth: HELD() }));
+  top = 260;
+  held.changed();
+  assert.deepEqual([offLook(button), boxes(held).map((b) => b[2])], [true, [true, true, true]], 'the answer moved under the row: it is held, and the boxes with it');
+  await sleep(450);
+  assert.deepEqual([offLook(button), boxes(held).map((b) => b[2])], [false, [false, false, false]], 'the hold passes');
+});
+
+await collected('2026-12-24, B3: a press on a box posts that one tick with the draft\'s ID, and nothing of it is ever part of a message: the acceptance is the fixed sentence whatever the ticks; the box shows the press until the console\'s event and all three are off meanwhile; a press that was refused or got no answer is said beside the boxes, which go back to the console\'s word; a refusal that the console holds no boxes for this draft has the card read again, and its sentence stays where the boxes stood until the item goes', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  const seq = numbered(p, 3), posts = () => ctlPostsTo(p, '/acts');
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  // The turn that stored the draft has ended, and its answer stands in the 返事 row: the line under it is laid out (L1).
+  await p.emit(...draftedTurn());
+  await refreshTo(p, WAITING);
+  assert.deepEqual([labels(p.$('reply-row')), lineSays(p)], [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')], 'fixture: the creation answer and the line under it');
+  await tick(p, 'walk', false);
+  assert.deepEqual(posts().map((r) => [r.method, r.body]), [['POST', { act: 'walk', draft: ITEM.draft, on: false }]], 'one tick, named by the draft and by no individual');
+  assert.deepEqual(boxes(p), [['greet', true, true], ['diary', true, true], ['walk', false, true]], 'on its way: as pressed, and no second press on any of the three');
+  // (Changed in the fix pass of 2026-12-24, P5: until then the line said what the console held while a tick was on its
+  // way, here all three, beside a box that showed the press. The two said different things of one act.)
+  assert.equal(lineSays(p), startsOn('あいさつ', '日記'), 'the line says what the boxes show, also while the tick is on its way');
+  posts()[0].resolve({ sent: true, seq: seq.next() }, 202);
+  await sleep(10);
+  assert.deepEqual([boxes(p).map((b) => b[2]), lineSays(p)], [[true, true, true], startsOn('あいさつ', '日記')], 'taken, its event not read yet: still off, and the line as the boxes');
+  await p.emit(actsEvent({}, { birth: HELD({ walk: false }) }));
+  assert.deepEqual(boxes(p), [['greet', true, false], ['diary', true, false], ['walk', false, false]], 'the console\'s event: the tick is its word now');
+  assert.equal(lineSays(p), startsOn('あいさつ', '日記'));
+  assert.equal(messages(p).length, 0, 'a box sends no message');
+  // The other order (added in the second fix pass of 2026-12-24: the inside review ran every suite on a copy of the
+  // page without the line that settles such a call, and all stayed green). The open poll hands the console's event
+  // over before the POST is answered, so the 202 names a number the page has read already: nothing is left to wait
+  // for, and the call is settled with that answer. The same holds for a 202 that carries no number. An unsettled call
+  // would keep all three boxes off for as long as the draft's item stands.
+  await tick(p, 'walk', true);
+  const early = seq.next();
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  assert.deepEqual(boxes(p).map((b) => b[2]), [true, true, true], 'the event is read, the POST is not answered yet: still off');
+  posts()[1].resolve({ sent: true, seq: early }, 202);
+  await sleep(10);
+  assert.deepEqual([boxes(p), lineSays(p)], [[['greet', true, false], ['diary', true, false], ['walk', true, false]], startsOn('あいさつ', '日記', '散歩')],
+                   'the event was read before the 202: the call is settled, and the boxes are on');
+  await tick(p, 'walk', false);
+  posts()[2].resolve({ sent: true }, 202);
+  await sleep(10);
+  assert.deepEqual(boxes(p).map((b) => b[2]), [false, false, false], 'a 202 with no number: nothing is waited for');
+  await p.emit(actsEvent({}, { birth: HELD({ walk: false }) }));
+  assert.deepEqual([boxes(p), lineSays(p)], [[['greet', true, false], ['diary', true, false], ['walk', false, false]], startsOn('あいさつ', '日記')], 'fixture: the tick is the console\'s word again');
+  // Refused, or not answered: said beside the boxes, and the box goes back to the console's word, and the line with it.
+  const pressed = async (answer, words, what) => {
+    const n = posts().length;
+    await tick(p, 'greet', false);
+    assert.equal(lineSays(p), startsOn('日記'), `${what}: on its way, the line says what the boxes show`);
+    answer(posts()[n]);
+    await sleep(10);
+    assert.deepEqual([boxSays(p).slice(2), boxes(p)[0], lineSays(p)], [[words], ['greet', true, false], startsOn('あいさつ', '日記')], what);
+  };
+  await pressed((r) => r.resolve({ error: 'refused', reason: 'broken' }, 409), BOX_WORDS.BROKEN, 'the scheduler has stopped');
+  // T1 of the fix pass: the console takes no tick while a turn is open. A press that reached it in one, which the page
+  // did not know of yet, is told in words of its own.
+  await pressed((r) => r.resolve({ error: 'refused', reason: 'turn_in_progress' }, 409), BOX_WORDS.TURN_REFUSED, 'a turn was open at the console');
+  await pressed((r) => r.resolve({ error: 'refused', reason: 'invalid_value' }, 409), 'チェックを変えられませんでした（invalid_value）。', 'another refusal: the page\'s lead, then the console\'s word');
+  await pressed((r) => r.fail(), 'チェックの変更がどうなったか分かりません（stand-in failure）。', 'a status at which the console may have acted');
+  await pressed((r) => r.reject(), BOX_WORDS.UNSURE, 'no answer at all');
+  await p.emit(actsEvent({}, { birth: HELD({ walk: false }) }));
+  assert.deepEqual(boxSays(p).slice(2), [], 'the console\'s newer word on these boxes takes what was said');
+  // The console holds no boxes for this draft: said, the card is read again, and the sentence outlives the row.
+  const reads = statusRequests(p).length;
+  await tick(p, 'diary', false);
+  posts().slice(-1)[0].resolve({ error: 'refused', reason: 'no_draft' }, 409);
+  await sleep(30);
+  assert.deepEqual([boxSays(p).slice(2), statusRequests(p).length], [[BOX_WORDS.NO_DRAFT], reads + 1], 'said in the page\'s own words, and the status is asked for');
+  await p.emit(actsEvent());
+  assert.deepEqual([boxes(p), boxSays(p), p.$('reply-says').hidden], [[], [BOX_WORDS.NO_DRAFT], true], 'the boxes go with the entry; what the press was told stays where they stood');
+  statusRequests(p)[reads].resolve(NOBODY);
+  await sleep(20);
+  assert.deepEqual([p.$('create-draft').children.length, p.$('create-draft').hidden], [0, true], 'the draft no longer waits: its item goes, and the sentence with it');
+  await refreshTo(p, WAITING);
+  assert.deepEqual([!!draftItem(p), boxSays(p)], [true, []], 'the draft waits again: what was said of the old press went with the item it stood in');
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  assert.deepEqual([boxes(p).length, boxSays(p).slice(2)], [3, []], 'and its boxes come with nothing said');
+  // A page that closes takes back what it had only just pressed.
+  const closing = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  await closing.emit(actsEvent({}, { birth: HELD() }));
+  await tick(closing, 'greet', false);
+  ctlPostsTo(closing, '/acts')[0].resolve({}, 403);
+  await sleep(10);
+  assert.deepEqual(boxes(closing), [['greet', true, true], ['diary', true, true], ['walk', true, true]], 'the console\'s last word, and off');
+  // The acceptance: fixed words and the two identifiers, the same with every tick and with none.
+  for (const ticks of [{}, { greet: false, diary: false, walk: false }]) {
+    const fresh = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+    await fresh.emit(actsEvent({}, { birth: HELD(ticks) }));
+    assert.equal(await pressSent(fresh, answersIn(draftItem(fresh))[0]), `[Kairomone: (none shown)]\n新しい Kairomone の案 ${ITEM.draft}（識別子: popo）を受け入れて作って`,
+                 `ticks ${JSON.stringify(ticks)}: the acceptance carries no word of them`);
+    assert.deepEqual(fresh.requests.filter((r) => r.method === 'POST').map((r) => r.url), ['/message'], 'and the press posts nothing else');
+  }
+});
+
+// (Changed in the fix pass of 2026-12-24. The card's second paragraph also says that the diary and the walk run in auto
+// only, and its last sentence that the new one is shown first. L1 took away the state in which the line stood alone
+// under an empty 返事 row: it stands only under the draft's creation answer. Each pin that held the line alone says so
+// where it moved.)
+// (Changed in the second fix pass of 2026-12-24. N3: the card's sentence about when the three run names the Kairomone
+// the page shows, and this case's name says so with it. Until then both said "this page is open". And one more column
+// is read for the card's counts, one of each a day with a week's reflection: the inside review ran every suite on a
+// copy of the page that did not ask for the week there, and all stayed green.)
+await collected('2026-12-24, B5: under the boxes the card says what the three acts are, that they run only while the console runs and this page shows that Kairomone and use the owner\'s Claude plan, that the diary and the walk run in auto only, how often a day by the console\'s column, and where each is switched later, and with no plan it names no number; the line under the 返事 row, an element of its own right after it, stands only while the row holds the draft\'s creation answer, says which acts start on, follows the console\'s ticks and goes with the entry and with the answer; an act this console does not offer has no box and no word', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  const line = p.$('reply-says');
+  await p.emit(actsEvent({}, { birth: HELD(), plan: PLAN.paid }));
+  assert.deepEqual(boxSays(p), [BOX_WORDS.WHAT, BOX_WORDS.WHEN + BOX_WORDS.AUTO + BOX_WORDS.PAID + BOX_WORDS.LATER], 'the paid column');
+  await p.emit(actsEvent({}, { birth: HELD(), plan: PLAN.free }));
+  assert.deepEqual(boxSays(p), [BOX_WORDS.WHAT, BOX_WORDS.WHEN + BOX_WORDS.AUTO + BOX_WORDS.FREE + BOX_WORDS.LATER], 'the free column');
+  await p.emit(actsEvent({}, { birth: HELD(), plan: { ...PLAN.paid, greet: { a_day: 2 }, diary: { a_day: 1, week: false } } }));
+  assert.equal(boxSays(p)[1], `${BOX_WORDS.WHEN}${BOX_WORDS.AUTO}回数は、あいさつが1日2回まで、日記が1日1回、散歩が1日3回までです。${BOX_WORDS.LATER}`, 'whatever small numbers a column has');
+  // One of each a day is said in the short sentence only where no week's reflection comes with the diary.
+  await p.emit(actsEvent({}, { birth: HELD(), plan: { row: 'paid', greet: { a_day: 1 }, diary: { a_day: 1, week: true }, walk: { a_day: 1, apart_hours: 0, binds_asked: true } } }));
+  assert.equal(boxSays(p)[1], `${BOX_WORDS.WHEN}${BOX_WORDS.AUTO}回数は、あいさつが1日1回、日記が1日1回と週のふりかえり、散歩が1日1回です。${BOX_WORDS.LATER}`,
+               'one of each a day and a week\'s reflection: the reflection is named, so the three are not said as one a day each and no more');
+  const { plan: unsaid, ...bare } = actsEvent({}, { birth: HELD() });
+  await p.emit(bare);
+  assert.deepEqual(boxSays(p), [BOX_WORDS.WHAT, BOX_WORDS.WHEN + BOX_WORDS.AUTO + BOX_WORDS.LATER], 'an event without a plan: the boxes stand, and no number is named');
+  // Three names apart (Claude, Kairomone, and the mode by the name its switch bears), the card's words are Japanese, and
+  // no bracket stands inside another.
+  for (const said of [...Object.values(BOX_WORDS), startsOn('あいさつ'), startsOn()]) {
+    assert.doesNotMatch(said.replace(/Claude|Kairomone|「確認なし（auto）」/g, ''), /。）|（[^）]*（|[A-Za-z]{2,}/, `${said}: no stacked brackets, no English word`);
+  }
+  const composer = walkMarkup(MARKUP).find((n) => n.attrs.class === 'composer');
+  assert.deepEqual(composer.children.filter((c) => c.tag).slice(0, 2).map((c) => [c.tag, c.attrs.id, 'hidden' in c.attrs, c.children.length]),
+                   [['div', 'reply-row', true, 0], ['p', 'reply-says', true, 0]], 'the markup: an element of its own right after the 返事 row, which stays the composer\'s first child');
+  // (Moved, L1: until the fix pass the line stood here, [true, false, the sentence], "for the owner may type their
+  // acceptance". Alone under an empty row the sentence names nothing, so that state is gone.)
+  assert.deepEqual([p.$('reply-row').hidden, line.hidden, line.textContent], [true, true, ''], 'the row holds no answer: no line, though the console holds the boxes');
+  // The turn that stored the draft fills the row: the line stands under its answer, and follows the ticks.
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  await p.emit(...draftedTurn());
+  await refreshTo(p, WAITING);
+  assert.deepEqual([labels(p.$('reply-row')), lineSays(p)], [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')]);
+  assert.ok(p.$('reply-row').children.every((b) => b.tagName === 'BUTTON' && b.className === 'answer'), 'the row still holds answer buttons only');
+  await p.emit(actsEvent({}, { birth: HELD({ greet: false }) }));
+  assert.equal(lineSays(p), startsOn('日記', '散歩'), 'it follows the ticks');
+  await p.emit(actsEvent({}, { birth: HELD({ greet: false, diary: false, walk: false }) }));
+  assert.equal(lineSays(p), startsOn(), 'none ticked: nothing starts on, and the card is still where to change it');
+  await p.emit(actsEvent({}, { birth: HELD(), offered: ['greet', 'walk'] }));
+  assert.deepEqual([boxes(p).map((b) => b[0]), lineSays(p)], [['greet', 'walk'], startsOn('あいさつ', '散歩')], 'what this console does not offer has no box and is not said to start');
+  await p.emit(actsEvent());
+  assert.deepEqual([labels(p.$('reply-row')).length, line.hidden, line.textContent], [1, true, ''], 'the console holds no boxes any more: the line goes, and the answer stays');
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  assert.equal(lineSays(p), startsOn('あいさつ', '日記', '散歩'), 'fixture: the boxes are held again, and the line is back under the answer');
+  // The row empties at the owner's next message, and the line goes with its answer.
+  // (Moved, L1: until the fix pass [true, false], the line alone under the emptied row.)
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: (none shown)]\nあとで決めます' });
+  assert.deepEqual([p.$('reply-row').hidden, line.hidden, line.textContent], [true, true, '']);
+});
+
+await collected('2026-12-24, B5: in one column, when the page itself brings the 返事 row into view, the line under it is brought with it: what is brought in is the lower end of the two; a line the acts event draws after that move is brought in once, within a moment, and only to an owner who has touched nothing since', async () => {
+  let later = 0;
+  const turned = async () => {
+    const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT, columns: 1, clock: { now: () => performance.now() + later } });
+    p.went = [];
+    for (const id of ['reply-row', 'reply-says']) {
+      p.$(id).scrollIntoView = () => { p.went.push(id); };
+      p.$(id).getBoundingClientRect = () => ({ left: 0, top: 2000, bottom: 2040, width: 300, height: 40 });
+    }
+    return p;
+  };
+  // The owner's message from the box, which the console takes; its turn stores the draft and ends; the read names the draft.
+  const proposed = async (p) => {
+    p.$('message').value = '新しい子を作って';
+    p.$('send').fire('click');
+    await sleep(10);
+    await taken(p, messages(p).slice(-1)[0]);
+    await sleep(450); // the page's move to the conversation has ended
+    await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, ...MADE.draft(ITEM.draft), { kind: 'assistant_text', text: '作りました。' },
+                 { kind: 'turn_end', subtype: 'success', is_error: false }, { kind: 'accepting', value: true, reason: null });
+    await refreshTo(p, WAITING);
+    assert.deepEqual(labels(p.$('reply-row')), ['この案で「ポポ」を作る'], 'fixture: the row holds the creation answer');
+  };
+  const first = await turned();
+  await first.emit(actsEvent({}, { birth: HELD() }));
+  await proposed(first);
+  assert.deepEqual(first.went, ['reply-says'], 'the line stands under the row: it is the lower end, and the row comes into the window with it');
+  const late = await turned();
+  await proposed(late);
+  assert.deepEqual(late.went, ['reply-row'], 'no line yet: the row itself');
+  await late.emit(actsEvent({}, { birth: HELD() }));
+  await sleep(450);
+  assert.deepEqual(late.went, ['reply-row', 'reply-says'], 'the acts event came after the status answer: the line is brought in after the row');
+  await late.emit(actsEvent({}, { birth: HELD({ walk: false }) }));
+  await sleep(450);
+  assert.equal(late.went.length, 2, 'once');
+  // The same once the page's move to the row is over: the batch that reads the event brings the line in.
+  const moved = await turned();
+  await proposed(moved);
+  await sleep(450);
+  await moved.emit(actsEvent({}, { birth: HELD() }));
+  assert.deepEqual(moved.went, ['reply-row', 'reply-says'], 'the event came half a second after the row was shown');
+  const away = await turned();
+  await proposed(away);
+  away.windowFire('wheel');
+  await away.emit(actsEvent({}, { birth: HELD() }));
+  await sleep(450);
+  assert.deepEqual(away.went, ['reply-row'], 'the owner has turned the wheel since: they read elsewhere, and nothing moves');
+  const slow = await turned();
+  await proposed(slow);
+  later = 4000;
+  await slow.emit(actsEvent({}, { birth: HELD() }));
+  await sleep(450);
+  assert.deepEqual(slow.went, ['reply-row'], 'an event that comes seconds later moves nothing');
+});
+
+await collected('2026-12-24, C8: the captions under the three switches say how often a day from the plan of the console\'s acts event, the walk\'s by whether a walk the owner asks for is bound, the diary\'s with the week\'s reflection where the column has one, which the diary card\'s caption says too; before any event, with an event without a plan, and with a plan that holds a value the page does not expect, they name no number', async () => {
+  const p = await opened(idle(), { graft: BIRTH_GRAFT });
+  const NONE = { greet: 'この画面を開いているときに話しかけます。「確認あり」のときは、先に許可を求めることがあります。',
+                 diary: 'この画面を開いているときに、新しく学んだことがあれば書きます。「確認なし（auto）」のときだけです。',
+                 walk: 'この画面を開いているときに出かけて、見つけたものを持ち帰ります。「確認なし（auto）」のときだけです。前のおみやげが返事を待っているあいだは、自分からは出かけません。下のボタンで行かせると、前のおみやげは、新しいおみやげに替わります。' };
+  const CARD = '自分の学習やできごとをもとに、この Kairomone が書いた日記です。1 日に 1 つまでで、経験値は増えません。会話の中身は書かない決まりです。';
+  const said = () => Object.fromEntries(['greet', 'diary', 'walk'].map((act) => [act, p.$(`act-${act}-row`).children[1].textContent]));
+  const card = () => p.$('sec-diary').children[1].textContent;
+  assert.deepEqual([said(), card()], [NONE, CARD], 'no acts event yet: the markup\'s own words');
+  for (const words of Object.values(NONE)) assert.doesNotMatch(words, /[0-9０-９]/, 'which name no number');
+  await p.emit(actsEvent({}, { plan: PLAN.free }));
+  assert.deepEqual(said(), { greet: `1日1回、${NONE.greet}`, diary: `1日1回、${NONE.diary}`,
+                             walk: `1日1回、${NONE.walk}あなたが頼んだ散歩も、この回数に数えます。回数を使ったあとは、頼んでも出かけません。` }, 'the free column: one a day each, and a walk the owner asks for is one of them');
+  assert.equal(card(), CARD, 'and no week\'s reflection');
+  await p.emit(actsEvent({}, { plan: PLAN.paid }));
+  // (Three sentences moved in the fix pass of 2026-12-24. The two of the week's reflection promised one for every week's
+  // end, though one comes only for a week with two diary entries or more:
+  //   「週の終わりには、その週のふりかえりも書きます。」 under the switch, 「週の終わりには、その週のふりかえりも 1 つ書きます。」 in the card.
+  // The walk's left out that a walk the owner asks for is one of the day's:
+  //   「あなたが頼んだ散歩は、この回数を使ったあとでも出かけます。」)
+  assert.deepEqual(said(), { greet: `1日3回まで（朝・昼・夜に1回ずつ）、${NONE.greet}`, diary: `1日1回、${NONE.diary}土曜か日曜には、その週の日記が2つ以上あれば、週のふりかえりも書きます。`,
+                             walk: `1日3回まで、前の散歩から3時間以上あけて、${NONE.walk}あなたが頼んだ散歩も、この回数に数えます。回数を使ったあとでも、頼めば出かけます。` }, 'the paid column');
+  assert.equal(card(), `${CARD}週のふりかえりは、その週の日記が 2 つ以上あるときに、週に 1 つ書きます。`, 'the diary card says the week\'s reflection where the column has it, with its condition');
+  await p.emit(actsEvent({}, { plan: { row: 'paid', greet: { a_day: 2 }, diary: { a_day: 1, week: false }, walk: { a_day: 2, apart_hours: 0, binds_asked: true } } }));
+  assert.deepEqual([said().greet, said().walk.slice(0, 7)], [`1日2回まで、${NONE.greet}`, '1日2回まで、'], 'a number is said as the event gives it, and the parts of the day only for three');
+  const BAD = [['no plan in the event', undefined], ['none', null], ['a column of another name', { ...PLAN.paid, row: 'gold' }], ['no greeting a day', { ...PLAN.paid, greet: { a_day: 0 } }],
+               ['a number written as a word', { ...PLAN.paid, greet: { a_day: '3' } }], ['half a walk', { ...PLAN.paid, walk: { ...PLAN.paid.walk, a_day: 1.5 } }],
+               ['a number that is not small', { ...PLAN.paid, walk: { ...PLAN.paid.walk, a_day: 25 } }], ['hours below none', { ...PLAN.paid, walk: { ...PLAN.paid.walk, apart_hours: -1 } }],
+               ['a week that is neither yes nor no', { ...PLAN.paid, diary: { a_day: 1, week: 'yes' } }], ['no word on a walk the owner asks for', { ...PLAN.paid, walk: { a_day: 3, apart_hours: 3 } }],
+               ['no diary', { row: 'paid', greet: PLAN.paid.greet, walk: PLAN.paid.walk }], ['a list', [PLAN.paid]],
+               // (Added in the second fix pass of 2026-12-24: no row had a wrong number for the diary alone, so the
+               // page's check of that one number was held by nothing.)
+               ['no diary a day', { ...PLAN.paid, diary: { a_day: 0, week: true } }]];
+  for (const [what, plan] of BAD) {
+    await p.emit(actsEvent({}, { plan: PLAN.paid }));
+    assert.notDeepEqual(said(), NONE, `${what}: fixture: the numbers stand`);
+    await p.emit(actsEvent({}, { plan }));
+    assert.deepEqual([said(), card()], [NONE, CARD], `${what}: no number is named`);
+  }
+});
+
+await collected('2026-12-24, W5: a week\'s reflection stands in the diary card among the days\' entries, by the day it was written and under its own label, in the fold of the earlier entries too; a day\'s entry carries no label; a turn the console starts for it is named 週のふりかえり', async () => {
+  const day = (n, text, more = {}) => ({ id: `diary_202612${n}`, date: `2026-12-${n}`, text, span: 'day', ...more });
+  const week = (n, text) => day(n, text, { span: 'week', week: '2026-W52' });
+  // The fold's reflection has an empty week (changed in the second fix pass of 2026-12-24): that is what the library
+  // hands out for a record marked as a week's whose week is no week's name. It is a reflection all the same, never a
+  // day's entry, so the label goes by the mark alone. Until then both reflections here named their week, and a label
+  // that also asked for the name passed.
+  const p = await opened(idle({ status: { ...idle().status, diary: { count: 5, written_today: true, entries: [week('27', '今週は<b>苔</b>を三つ学んだ。'), day('27', '霧の日'), day('26', '石の日')] } },
+                                diary_older: [{ ...week('20', '先週のこと。'), week: '' }, { id: 'diary_20261219', date: '2026-12-19', text: '印のない日' }] }), { graft: BIRTH_GRAFT });
+  const lines = (id) => p.$(id).children.map((li) => li.children.map((n) => n.textContent));
+  assert.deepEqual(lines('diary-list'), [['2026年12月27日\u3000週のふりかえり', '今週は<b>苔</b>を三つ学んだ。'], ['2026年12月27日', '霧の日'], ['2026年12月26日', '石の日']],
+                   'the week\'s entry: its date as a day\'s, then its label; the day\'s entry of the same date beside it');
+  assert.deepEqual(lines('diary-older-list'), [['2026年12月20日\u3000週のふりかえり', '先週のこと。'], ['2026年12月19日', '印のない日']],
+                   'in the fold as well, also for a reflection whose week is empty, and an entry without the mark is a day\'s');
+  assert.equal(p.$('diary-list').querySelectorAll('b').length, 0, 'text, never markup');
+  assert.equal(p.$('diary-more').hidden, true, 'five entries, five listed');
+  await p.emit(SIGNAL('week'), { kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  const head = p.$('log').children.find((n) => n.className === 'msg signal').children[0].children[0].textContent;
+  assert.equal(head, 'コンソールの合図（週のふりかえり）', 'the week\'s signal by its Japanese name');
+  assert.equal(p.$('reason').textContent, 'コンソールの合図（週のふりかえり）で動いています。終わるまで待つか、「中断」で止められます。');
+  await p.emit({ kind: 'console_turn_over', act: 'week', kairomone: 'momo' });
+  assert.equal(p.$('log').lastElementChild.children[0].textContent, 'コンソールの合図（週のふりかえり）が決めた時間を過ぎたので、止めました。');
+});
+
+// ---------------------------------------------------------------------------
+// The fix pass of 2026-12-24 on the two additions, after an outside round of five models and an inside review. On the
+// page: no box is changed while a turn is open (T1), the line under the 返事 row stands only under the draft's creation
+// answer (L1), the console's word on the boxes of a draft stored in a turn is asked for at that turn's end, a call for
+// one box is kept until it has settled, and the draft's item is the list's first element.
+await collected('2026-12-24, the fix pass, T1: while a turn is open the three boxes are off, ticked as they were, and one sentence in their row says why. It comes with a message of the owner, with a turn the console started and with the console\'s word that a turn is in progress, and it goes with that turn\'s end or with Claude Code, with no status read and without drawing the item\'s two buttons anew. Its going moves the buttons under the row, which are held for it, and the boxes stay off through that hold', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  const [show, answer] = draftItem(p).querySelectorAll('button');
+  const stands = (what) => { const now = draftItem(p).querySelectorAll('button'); assert.ok(now.length === 2 && now[0] === show && now[1] === answer, `${what}: the item's two buttons are the nodes they were`); };
+  await p.emit(actsEvent({}, { birth: HELD({ walk: false }) }));
+  const ON = [['greet', true, false], ['diary', true, false], ['walk', false, false]], OFF = ON.map(([act, ticked]) => [act, ticked, true]);
+  assert.deepEqual([boxes(p), turnSays(p)], [ON, ''], 'fixture: between turns the boxes can be pressed, and nothing is said in their row');
+  const reads = statusRequests(p).length, BUSY = { kind: 'accepting', value: false, reason: 'turn_in_progress' };
+  const ENDS = [{ kind: 'turn_end', subtype: 'success', is_error: false }, { kind: 'accepting', value: true, reason: null }];
+  for (const [what, begins] of [['a message of the owner', [{ kind: 'owner_message', text: '[Kairomone: (none shown)]\nこんにちは' }, BUSY]],
+                                ['a turn the console started', [SIGNAL('greet', 'popo'), BUSY]],
+                                ['the console\'s word that a turn is in progress', [BUSY]]]) {
+    await p.emit(...begins);
+    assert.deepEqual([boxes(p), turnSays(p)], [OFF, BOX_WORDS.TURN], `${what}: the boxes are off, ticked as they were, and the sentence stands in their row`);
+    stands(what);
+    await p.emit(...ENDS);
+    assert.deepEqual([boxes(p), turnSays(p)], [ON, ''], `${what}, ended: the boxes can be pressed again, and the sentence has gone`);
+    stands(`${what}, ended`);
+  }
+  assert.equal(statusRequests(p).length, reads, 'and none of it read the status: the sentence is the page\'s own knowledge of the turn');
+  // A turn that Claude Code did not outlive: no reply is under way any more, and nothing can be made here.
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: (none shown)]\nこんにちは' }, BUSY);
+  assert.equal(turnSays(p), BOX_WORDS.TURN, 'fixture: a turn is open');
+  await p.emit(EXITED);
+  assert.deepEqual([boxes(p), turnSays(p)], [OFF, ''], 'Claude Code has gone: the sentence of the turn goes, and the boxes stay off');
+  // The sentence stands under the boxes: its going moves the item's two buttons up, and they are held for it as for any
+  // move. The boxes, which did not move, are off through the same hold.
+  const held = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT, observer: true });
+  await held.emit(actsEvent({}, { birth: HELD() }));
+  const button = answersIn(draftItem(held))[0];
+  let top = 260;
+  button.getBoundingClientRect = () => ({ left: 10, top, width: 120, height: 44 });
+  held.changed();
+  await sleep(450);
+  assert.deepEqual([offLook(button), boxes(held).map((b) => b[2])], [false, [false, false, false]], 'fixture: the answer stands still and is on, and so are the boxes');
+  await held.emit({ kind: 'owner_message', text: '[Kairomone: (none shown)]\nこんにちは' }, BUSY);
+  top = 300;
+  held.changed();
+  assert.deepEqual([offLook(button), boxes(held).map((b) => b[2]), turnSays(held)], [true, [true, true, true], BOX_WORDS.TURN], 'the turn is open: the sentence came, and nothing can be pressed');
+  await sleep(450);
+  await held.emit(...ENDS);
+  top = 260;
+  held.changed();
+  assert.deepEqual([offLook(button), boxes(held).map((b) => b[2]), turnSays(held)], [true, [true, true, true], ''], 'the sentence has gone and the answer moved up: it is held, and the boxes with it');
+  await sleep(450);
+  assert.deepEqual([offLook(button), boxes(held).map((b) => b[2])], [false, [false, false, false]], 'the hold passes');
+});
+
+await collected('2026-12-24, the fix pass, L1: the line under the 返事 row stands only while that row holds the creation answer of the draft whose boxes the console holds and no other answer: not under an empty row, not under the answer to a profile proposal or under a walk\'s answers while a draft\'s boxes are held, not where another answer stands beside the creation answer, not under the answer to a draft whose boxes the console does not hold, and not while a turn is open. It is written with every drawing of the row, so a row that a failed read empties takes the line with it at once', async () => {
+  // momo is shown. A profile proposal and a creation draft wait, and the console holds the draft's boxes.
+  const p = await opened(answering(), { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  const row = p.$('reply-row'), ALL = startsOn('あいさつ', '日記', '散歩');
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  assert.equal(boxes(p).length, 3, 'fixture: the boxes of the waiting draft stand in the create card');
+  assert.deepEqual([row.hidden, lineSays(p)], [true, ''], 'an empty row: no line');
+  // The inside review's finding: right under the answer to a profile proposal the sentence read as that answer's small
+  // print, as if accepting the profile switched the three acts on.
+  await p.emit(...replyTurn([MADE.profile(ITEM.profile)]));
+  await refreshTo(p, answering());
+  assert.deepEqual([labels(row).map((label) => label.slice(0, 20)), lineSays(p)], [['プロフィールの案「ポポ二世」を受け入れる'], ''], 'the answer to a profile proposal: no line under it');
+  await p.emit(...replyTurn([MADE.draft(ITEM.draft)]));
+  await refreshTo(p, answering());
+  assert.deepEqual([labels(row), lineSays(p)], [['この案で「ポポ」を作る'], ALL], 'the creation answer of the draft whose boxes are held: the line');
+  // A turn the console started leaves the row as it stands, and nothing can be accepted while it runs.
+  await p.emit(SIGNAL('greet'), { kind: 'accepting', value: false, reason: 'turn_in_progress' });
+  assert.deepEqual([labels(row).length, lineSays(p)], [1, ''], 'a turn is open: no line, though the row holds the creation answer');
+  await p.emit({ kind: 'assistant_text', text: 'こんにちは。' }, { kind: 'turn_end', subtype: 'success', is_error: false }, { kind: 'accepting', value: true, reason: null });
+  assert.deepEqual([labels(row).length, lineSays(p)], [1, ALL], 'that turn has ended: the line is back under the answer');
+  await refreshTo(p, answering());
+  await p.emit(actsEvent({}, { birth: HELD({}, '5'.repeat(64)) }));
+  assert.deepEqual([labels(row), lineSays(p)], [['この案で「ポポ」を作る'], ''], 'the console holds the boxes of another draft than the one answered here: no line');
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  assert.equal(lineSays(p), ALL, 'fixture: this draft\'s boxes are held again');
+  // A read that fails takes every answer away, and no refresh follows it: the line goes with the drawing of the row.
+  const failing = statusRequests(p).length;
+  p.$('status-refresh').fire('click');
+  await sleep(20);
+  statusRequests(p)[failing].reject();
+  await sleep(20);
+  assert.deepEqual([row.hidden, lineSays(p), boxes(p).length], [true, '', 3], 'a failed read empties the row: the line goes at once, and the boxes, which are the console\'s word, stay');
+  await refreshTo(p, answering());
+  assert.deepEqual([labels(row), lineSays(p)], [['この案で「ポポ」を作る'], ALL], 'the next read that succeeds brings both back');
+  // One turn that stored a draft and proposed a profile: the two answers stand side by side, and the sentence's verb
+  // is the profile answer's (the page verifier's finding beside the first). No line under such a row.
+  await p.emit(...replyTurn([MADE.draft(ITEM.draft), MADE.profile(ITEM.profile)]));
+  await refreshTo(p, answering());
+  assert.deepEqual([labels(row).map((label) => label.slice(0, 20)), lineSays(p)], [['この案で「ポポ」を作る', 'プロフィールの案「ポポ二世」を受け入れる'], ''],
+                   'the creation answer with a profile\'s answer beside it: no line');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nあとで決めます' });
+  assert.deepEqual([row.hidden, lineSays(p)], [true, ''], 'the owner\'s next message empties the row, and the line goes with its answer');
+  // The same under a walk's answers: momo's walk brought its finds while a draft's boxes are held.
+  const walked = await opened(walking([], {}, { creation_draft: DRAFT }), { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  await walked.emit(actsEvent({}, { birth: HELD() }));
+  assert.equal(boxes(walked).length, 3, 'fixture: the draft\'s boxes are held');
+  await walked.emit(...replyTurn([toolCall(KC + 'kairomone_growth', { command: 'walk_finds', kairomone: 'momo', finds: [] },
+    { success: true, walk: 'walk_x', proposal: WALK, finds: FIND, kairomone: { listing_id: 'momo', identity: 'momo' } })]));
+  await refreshTo(walked, walking([], {}, { creation_draft: DRAFT }));
+  assert.deepEqual([labels(walked.$('reply-row')), lineSays(walked)], [[...FIND_LABELS, 'おみやげは、どれも残さない'], ''], 'a walk\'s answers: no line under them');
+  // A creation answer the owner has not given yet stays in the row through a turn the console started, and what that
+  // turn made joins it: here the finds of a walk of its own. The line that stood under the creation answer goes.
+  await walked.emit(...replyTurn([MADE.draft(ITEM.draft)]));
+  await refreshTo(walked, walking([], {}, { creation_draft: DRAFT }));
+  assert.deepEqual([labels(walked.$('reply-row')), lineSays(walked)], [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')], 'fixture: the creation answer alone, and the line');
+  await walked.emit(...signalTurn('walk', [toolCall(KC + 'kairomone_growth', { command: 'walk_finds', kairomone: 'momo', finds: [] },
+    { success: true, walk: 'walk_x', proposal: WALK, finds: FIND, kairomone: { listing_id: 'momo', identity: 'momo' } })]));
+  assert.deepEqual([labels(walked.$('reply-row')), lineSays(walked)], [['この案で「ポポ」を作る', ...FIND_LABELS, 'おみやげは、どれも残さない'], ''],
+                   'the creation answer with a walk\'s answers beside it: no line');
+});
+
+// (Since the third fix pass the draft's answers no longer rest on that hold alone: they wait for the console's word,
+// whatever the read takes, as the cases of that pass hold further down. This case keeps what it held: the read at once,
+// and a console whose word comes within the hold.)
+await collected('2026-12-24, the fix pass: at the end of a turn that stored a creation draft the status is read at once when the console could hold that draft\'s boxes and holds none, so its word on them comes while the answer just drawn in the 返事 row is still held: the boxes and the line stand before that answer can be pressed. With the boxes held already, with no draft waiting, with no word of the console on its acts and with its scheduler in trouble the read comes half a second after the turn, as before', async () => {
+  const p = await opened(NOBODY, { server: 'kairos-chain', graft: BIRTH_GRAFT, observer: true });
+  await p.emit(actsEvent());
+  // The turn: the owner asks, the propose call stores the draft, and the reply is written. The read the page makes
+  // inside the turn lists the draft, and the console takes no boxes while a turn is open.
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: (none shown)]\n新しい子を作って' }, { kind: 'accepting', value: false, reason: 'turn_in_progress' }, ...MADE.draft(ITEM.draft));
+  await refreshTo(p, WAITING);
+  assert.deepEqual([!!draftItem(p), boxes(p), p.$('reply-row').hidden], [true, [], true], 'inside the turn: the card lists the draft, no box stands, and the row is empty');
+  const reads = statusRequests(p).length;
+  await p.emit({ kind: 'assistant_text', text: '作りました。' }, { kind: 'turn_end', subtype: 'success', is_error: false }, { kind: 'accepting', value: true, reason: null });
+  const answer = answersIn(p.$('reply-row'))[0];
+  assert.ok(answer && answer.textContent === 'この案で「ポポ」を作る', 'the turn\'s end draws the draft\'s answer in the row, from the read made inside the turn');
+  answer.getBoundingClientRect = () => ({ left: 10, top: 500, width: 160, height: 44 });
+  p.changed();
+  await sleep(20);
+  assert.deepEqual([offLook(answer), statusRequests(p).length, boxes(p), lineSays(p)], [true, reads + 1, [], ''],
+                   'the answer just drawn is held, no box stands yet, and the status is asked for at once, not half a second later');
+  // The console takes the boxes at that read and says so.
+  statusRequests(p)[reads].resolve(WAITING);
+  await sleep(20);
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  assert.deepEqual([offLook(answer), boxes(p).length, lineSays(p)], [true, 3, startsOn('あいさつ', '日記', '散歩')],
+                   'the console\'s word came within the hold: the boxes and the line stand while the answer still cannot be pressed');
+  await sleep(450);
+  assert.equal(offLook(answer), false, 'the hold has passed: the answer can be pressed, with its boxes in the card and the line under it');
+  // Where no read would bring boxes, or they are held already, the read comes half a second after the turn, as before.
+  const after = async (what, first, events, turn, soon) => {
+    const q = await opened(first, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+    if (events.length) await q.emit(...events);
+    const before = statusRequests(q).length;
+    await q.emit(...turn);
+    await sleep(100);
+    assert.equal(statusRequests(q).length, before + (soon ? 1 : 0), `${what}: ${soon ? 'read at once' : 'no read at the turn\'s end'}`);
+    await sleep(520);
+    assert.equal(statusRequests(q).length, before + 1, `${what}: one read in all`);
+  };
+  await Promise.all([
+    after('a draft waits and the console holds no boxes for it', WAITING, [actsEvent()], draftedTurn(), true),
+    after('the boxes are held', WAITING, [actsEvent({}, { birth: HELD() })], draftedTurn(), false),
+    after('no draft waits', NOBODY, [actsEvent()], replyTurn([], undefined, '(none shown)'), false),
+    after('the console has said nothing of its acts', WAITING, [], draftedTurn(), false),
+    after('the scheduler is in trouble', WAITING, [actsEvent({}, { trouble: 'error' })], draftedTurn(), false)
+  ]);
+});
+
+await collected('2026-12-24, the fix pass: a call for one box that has not settled is kept when the card comes to list another draft, so no box of that draft can be pressed until the call has settled, by a refusal or by the event its answer names. What the call was told is about the draft it was pressed for and is not said beside another', async () => {
+  const OTHER = '5'.repeat(64), other = { ...NOBODY, creation_draft: { ...DRAFT, draft: OTHER, listing_id: 'pipi', name: 'ピピ' } };
+  const held = { draft: OTHER, kairomone: 'pipi', acts: { greet: true, diary: true, walk: true } };
+  for (const [what, settle] of [['a refusal', async (p, call) => { call.resolve({ error: 'refused', reason: 'no_draft' }, 409); await sleep(30); }],
+                                ['the event its answer names', async (p, call, seq) => { call.resolve({ sent: true, seq: seq.next() }, 202); await sleep(10); await p.emit(actsEvent({}, { birth: held })); }]]) {
+    const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+    const seq = numbered(p, 3);
+    await p.emit(actsEvent({}, { birth: HELD() }));
+    await tick(p, 'walk', false);
+    const call = ctlPostsTo(p, '/acts')[0];
+    assert.deepEqual(boxes(p).map((b) => b[2]), [true, true, true], 'fixture: the tick is on its way');
+    // Another draft takes the place of the one the box was pressed for, in the card and at the console, before the
+    // console has answered the call.
+    await refreshTo(p, other);
+    await p.emit(actsEvent({}, { birth: held }));
+    assert.deepEqual(boxes(p), [['greet', true, true], ['diary', true, true], ['walk', true, true]],
+                     `${what}: the other draft's boxes stand ticked as the console holds them, and off: the call has not settled`);
+    await settle(p, call, seq);
+    assert.deepEqual([boxes(p), boxSays(p).slice(2), ctlPostsTo(p, '/acts').length], [[['greet', true, false], ['diary', true, false], ['walk', true, false]], [], 1],
+                     `${what}: the call has settled, the boxes can be pressed, and nothing is said beside them of the draft that went`);
+  }
+});
+
+await collected('2026-12-24, the fix pass: the draft\'s item is the first element of the create card\'s list, so a text node that stands before it there does not take the boxes from it', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  const list = p.$('create-draft'), item = list.children[0];
+  const gap = list.insertBefore(p.doc.createTextNode('\n'), item);
+  assert.deepEqual(list.children.map((n) => n.tagName), ['#TEXT', 'LI'], 'fixture: the item is no longer the list\'s first node');
+  await p.emit(actsEvent({}, { birth: HELD({ diary: false }) }));
+  assert.deepEqual(item.children.map((n) => n.className), ['', 'hash-box', 'birth', 'place', 'answer'], 'the row of boxes stands in the item, over its two buttons');
+  const row = item.children.find((n) => n.className === 'birth');
+  assert.deepEqual(row.querySelectorAll('input[type=checkbox]').map((b) => [b.getAttribute('data-act'), b.checked, b.disabled]),
+                   [['greet', true, false], ['diary', false, false], ['walk', true, false]], 'ticked as the console holds them, and on');
+  assert.equal(gap.children.length, 0, 'and nothing was put into the text node');
+});
+
+await collected('2026-12-24, the fix pass, W-b: the diary\'s refusal of a week given without its span is read by the page\'s own table as an argument refusal, which says that nothing but the form of a value was wrong and that Claude can put it right, and not as the catch-all, which leaves open whether something was written', async () => {
+  // The refusal as the library words it since the fix pass (lib/kairomone/diary.rb, diary_write).
+  const REFUSAL = 'week must be given only with span "week"';
+  const Z3 = 'Claude が道具に渡した値の形が決まりに合わないので、断られました。Claude はこの答えを受け取っていて、頼み方を直せます（どの値かは原文にあります）。';
+  const p = await opened(undefined, { server: 'kairos-chain' });
+  await p.emit(...toolErrorEvents('w1', REFUSAL, {}, KC + 'kairomone_companion'));
+  const card = p.$('log').querySelectorAll('li.tool')[0], shown = shownBlock(card, 'the refusal on its tool card');
+  assert.deepEqual([shown.tag.textContent, shown.sentence, shown.jumps.length], ['断られました', Z3, 0], 'said as a refusal of the values Claude gave');
+  assert.ok(card.textContent.includes(errorBody(REFUSAL)), 'with the tool\'s own answer after it');
+  const want = outcome('tool_error', REFUSAL);
+  assert.deepEqual([want.id, want.cls, want.japanese], ['Z3', 'refusal', Z3], 'by the table\'s own rule it is row Z3, which no row was added for');
+  // As the library worded it until then, no row read it: the owner was told that it could not be known whether
+  // something was written, though the check stands before any write.
+  assert.equal(outcome('tool_error', 'week is given only with span "week"').id, 'Z9', 'the wording it had fell to the catch-all');
+});
+
+await collected('2026-12-24, the fix pass, T2: once Claude Code has exited the console holds no boxes and its acts event names no birth. With that event the boxes and the line are gone, so nothing is said to start on a page where nothing can be accepted until the console is started again', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT });
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  await p.emit(...draftedTurn());
+  await refreshTo(p, WAITING);
+  assert.deepEqual([boxes(p).length, lineSays(p)], [3, startsOn('あいさつ', '日記', '散歩')], 'fixture: the boxes in the card, and the line under the creation answer');
+  await p.emit(EXITED);
+  assert.deepEqual(boxes(p).map((b) => b[2]), [true, true, true], 'Claude Code has gone: the boxes are off at once, by the page\'s own knowledge');
+  // The console's next look: it holds no boxes any more, and says so.
+  await p.emit(actsEvent());
+  assert.deepEqual([boxes(p), !!birthBox(p), lineSays(p)], [[], false, ''], 'the event names no birth: the boxes and the line are gone');
+  assert.deepEqual(answersIn(p.$('reply-row')).map(offLook), [true], 'and the answer left in the row looks off');
+});
+
+// The second fix pass of 2026-12-24 (N4). On a host that lists somebody the inside review found the card with the
+// draft's boxes out of reach: the line under the 返事 row names the card 「新しい Kairomone」, the hero said nothing of the
+// draft, and in one column that card lies two to four windows below the line. Until then the hero's waiting line
+// spoke of a creation draft only where nobody is listed. It does so whoever is listed now, while nothing else waits.
+await collected('2026-12-24, the second fix pass, N4: with somebody listed and a creation draft waiting alone, the hero\'s waiting line speaks of the draft and leads to the create card, which the usual view lays out, and a press on it sends and places nothing. With another item waiting as well the line counts that item and leads to the wait card, as before. With no draft and nothing waiting it says nothing', async () => {
+  // What waits for momo beside the host's draft: nothing here, one profile proposal in the fixture's own list.
+  const nothing = { art: { shown: 'egg', data_uri: MOMO_ART, waiting: [] }, proposals: [] };
+  const DRAFT_WAITS = '新しい Kairomone の案が、あなたの返事を待っています';
+  const p = await opened(idle({ waiting: nothing, creation_draft: DRAFT }));
+  const note = p.$('wait-note'), went = { create: 0, wait: 0 };
+  const said = () => (note.hidden ? null : [note.textContent, note.getAttribute('data-jump')]);
+  p.$('sec-create').scrollIntoView = () => { went.create += 1; };
+  p.$('sec-wait').scrollIntoView = () => { went.wait += 1; };
+  assert.deepEqual([p.$('kairomone-select').value, said()], ['momo', [DRAFT_WAITS, 'create']], 'somebody is shown and only the draft waits: the line speaks of it and leads to its card');
+  assert.deepEqual([p.$('sec-create').className, p.$('sec-wait').className, answerText(p)], ['card panel', 'card panel none', '案'],
+                   'the usual view lays the create card out and not the wait card, which lists no draft, and the 案 button counts nothing');
+  note.fire('click');
+  assert.deepEqual([went, p.$('view').className, messages(p).length, p.$('message').value], [{ create: 1, wait: 0 }, 'view usual', 0, ''],
+                   'a press moves the page to the create card, in the view the owner is in, and sends and places nothing');
+  await refreshTo(p, idle({ creation_draft: DRAFT }));
+  assert.deepEqual(said(), ['返事を待っている案: プロフィールが 1 件', 'wait'], 'a profile proposal waits as well: the line counts it, as before, and names no draft');
+  note.fire('click');
+  assert.deepEqual(went, { create: 1, wait: 1 }, 'and it leads to the wait card');
+  await refreshTo(p, idle({ waiting: nothing, creation_draft: DRAFT }));
+  assert.deepEqual(said(), [DRAFT_WAITS, 'create'], 'the proposal no longer waits: the line speaks of the draft again');
+  // (2026-12-25) A read that cannot say what waits turns the line to its other sentence. It leads to the wait card then,
+  // which says the same, and no longer to the create card, where a press would also have changed the view of an owner whose draft is gone.
+  await refreshTo(p, idle({ waiting: null, error: 'momo: unreadable' }));
+  assert.deepEqual(said(), ['待っている案を確かめられませんでした', 'wait'], 'what waits could not be read: the line leads to the wait card');
+  note.fire('click');
+  assert.deepEqual([went, p.$('view').className], [{ create: 1, wait: 2 }, 'view usual'], 'and a press on it leaves the view as it is');
+  await refreshTo(p, idle({ waiting: nothing, creation_draft: DRAFT }));
+  assert.deepEqual(said(), [DRAFT_WAITS, 'create'], 'read again: the line speaks of the draft');
+  await refreshTo(p, idle({ waiting: nothing }));
+  assert.equal(said(), null, 'no draft and nothing waiting: no line');
+});
+
+// The third fix pass of 2026-12-24 on the two additions (E4 and E5), after the readers of the first one.
+// E4: the first pass read the status at once at the end of a turn that stored a draft, and rested on the console's word
+// on the boxes reaching the page within the 0.4 s for which the answer just drawn is held. A status read takes about
+// 1.45 ms for each knowledge entry of the Kairomone shown, so with a few hundred entries both answers looked on before
+// the boxes came, and a press there made a Kairomone with every switch off. The draft's two answers now wait for the
+// console's word. E5: an acceptance pressed while a tick was still on its way was taken before that tick, and the
+// Kairomone started with the ticks from before the press, though the box showed the press. The answers are held until
+// the call for the box has settled. The stand-in lays nothing out, so no hold of a moved button is in force in these
+// cases: what keeps an answer off here is the wait or the call alone, and a press there reads the sentence that the
+// page is settling. (In a browser the note's own coming moves the buttons, and the hold's sentence takes its place.)
+const ACCEPTS = `[Kairomone: (none shown)]\n新しい Kairomone の案 ${ITEM.draft}（識別子: popo）を受け入れて作って`;
+// A turn that stores a creation draft and then writes its reply, as a real model's does.
+const DRAFT_TURN = {
+  begins: (to = '(none shown)') => [{ kind: 'owner_message', text: `[Kairomone: ${to}]\n新しい子を作って` }, { kind: 'accepting', value: false, reason: 'turn_in_progress' }, ...MADE.draft(ITEM.draft)],
+  ends: () => [{ kind: 'assistant_text', text: '作りました。' }, { kind: 'turn_end', subtype: 'success', is_error: false }, { kind: 'accepting', value: true, reason: null }]
+};
+// The draft's two answers as they stand now: the 返事 row's, then the card's.
+const draftAnswers = (p) => [answersIn(p.$('reply-row'))[0], answersIn(draftItem(p))[0]];
+const ANSWER_WORDS = ['この案で「ポポ」を作る', 'この案で「ポポ」を作る'];
+// The page as such a turn has ended: the console's acts event has named no boxes, the read made inside the turn listed
+// the draft in the card, and the status asked for at the turn's end is not answered yet (read). Its timers are listed,
+// so a case drops them when it is done with the page.
+const afterDraftTurn = async (options = {}, { first = NOBODY, listed = WAITING, to } = {}) => {
+  const p = await opened(first, { server: 'kairos-chain', graft: BIRTH_GRAFT, timers: true, ...options });
+  await p.emit(actsEvent());
+  await p.emit(...DRAFT_TURN.begins(to));
+  await refreshTo(p, listed);
+  const reads = statusRequests(p).length;
+  await p.emit(...DRAFT_TURN.ends());
+  await sleep(20);
+  const answers = draftAnswers(p);
+  assert.deepEqual([statusRequests(p).length, answers.map((b) => b && b.textContent)], [reads + 1, ANSWER_WORDS],
+                   'fixture: the turn\'s end draws the draft\'s answer in the 返事 row beside the one in the card, and asks for the status at once');
+  return { p, answers, reads, read: statusRequests(p)[reads] };
+};
+// The page's timer for the end of the five seconds that the wait lasts at most, while it is set and has not run.
+const fiveSeconds = (p) => p.timers.filter((t) => !t.done && t.ms > 5000 && t.ms < 5100);
+
+await collected('2026-12-24, the third fix pass, E4: at the end of a turn that stored a creation draft both answers to it, in the 返事 row and in the card, wait for the console\'s word on its boxes: a press on either sends nothing and says that the page is settling, and the request to see the draft is not held. The wait ends with the console\'s word, or 0.4 s after the status read asked for at the turn\'s end was answered with no such word, or five seconds after the turn\'s end, when the page writes the look again by itself. A read answered late in those five seconds does not lengthen them', async () => {
+  // The console's word ends the wait, whether or not the read has been answered.
+  {
+    const { p, answers } = await afterDraftTurn();
+    const [show] = draftItem(p).querySelectorAll('button');
+    assert.deepEqual([answers.map(offLook), offLook(show), boxes(p), lineSays(p)], [[true, true], false, [], ''],
+                     'at the turn\'s end no box stands: both answers to the draft wait, and the request to see it does not');
+    for (const answer of answers) {
+      answer.fire('click');
+      await sleep(10);
+      assert.deepEqual([messages(p).length, p.$('message').value, notesBeside(answer)], [0, '', [PRESS.SETTLING]],
+                       'a press on an answer that waits sends nothing, places nothing and says that the page is settling: the wait has no sentence of its own');
+    }
+    await p.emit(actsEvent({}, { birth: HELD() }));
+    assert.deepEqual([answers.map(offLook), answers.map(notesBeside), boxes(p).length, lineSays(p)], [[false, false], [[], []], 3, startsOn('あいさつ', '日記', '散歩')],
+                     'the console\'s word on the boxes: they and the line stand, both answers can be pressed, and each note has gone with its reason');
+    assert.equal(await pressSent(p, answers[0]), ACCEPTS, 'and a press now sends the fixed sentence');
+    p.dropTimers();
+  }
+  // The read is answered and the console says nothing of boxes: the wait ends 0.4 s after that answer, not with it.
+  {
+    const { p, answers, read } = await afterDraftTurn();
+    await sleep(450);
+    assert.deepEqual([answers.map(offLook), fiveSeconds(p).length], [[true, true], 1], 'the read is not answered yet: the answers wait on, past the 0.4 s for which an answer just drawn is held');
+    read.resolve(WAITING);
+    await sleep(100);
+    assert.deepEqual([answers.map(offLook), boxes(p)], [[true, true], []], 'the read is answered with no word of the console on the boxes: the word may still be on its way, and the answers wait');
+    assert.equal(fiveSeconds(p).length, 0, 'the wait has a nearer end now, and one timer: the one for the five seconds is taken back');
+    await sleep(380);
+    assert.deepEqual([answers.map(offLook), boxes(p)], [[false, false], []], '0.4 s after that answer the wait is over: both answers can be pressed, with no box on the page');
+    assert.equal(await pressSent(p, answers[1]), ACCEPTS);
+    p.dropTimers();
+  }
+  // Five seconds after the turn's end the wait is over whatever has come. The page's clock stands still here and is
+  // moved by hand, and the page's own timer for the wait's end is run by hand: on a page where nothing happens,
+  // nothing else writes the buttons' look again.
+  {
+    const clock = { t: 1000, now() { return this.t; } };
+    const { p, answers } = await afterDraftTurn({ clock });
+    clock.t += 4990;
+    await p.emit(actsEvent());
+    assert.deepEqual(answers.map(offLook), [true, true], '4.99 s after the turn\'s end, with the read not answered and no word of the console on the boxes, the answers still wait');
+    const ends = fiveSeconds(p);
+    assert.equal(ends.length, 1, 'the page has set one timer for the end of the five seconds');
+    clock.t += 20;
+    ends[0].run();
+    assert.deepEqual([answers.map(offLook), boxes(p)], [[false, false], []], 'five seconds have passed: the page writes the look again by itself, and both answers can be pressed');
+    assert.equal(await pressSent(p, answers[0]), ACCEPTS);
+    p.dropTimers();
+  }
+  // A read answered 4.8 s after the turn's end: the five seconds stay the limit, not 0.4 s after that answer.
+  {
+    const clock = { t: 1000, now() { return this.t; } };
+    const { p, answers, read } = await afterDraftTurn({ clock });
+    clock.t += 4800;
+    read.resolve(WAITING);
+    await sleep(20);
+    assert.deepEqual(answers.map(offLook), [true, true], 'fixture: the read is answered 4.8 s after the turn\'s end with no word of the console, and the answers still wait');
+    clock.t += 210;
+    await p.emit(actsEvent());
+    assert.deepEqual(answers.map(offLook), [false, false], '5.01 s after the turn\'s end the wait is over, though the read was answered only 0.21 s before: a late answer does not lengthen the five seconds');
+    p.dropTimers();
+  }
+});
+
+await collected('2026-12-24, the third fix pass, E4: which read can end that wait. A read still on its way at the turn\'s end may have reached the console inside the turn, when it takes no boxes, and may be the one that first lists the draft: the wait begins for it too, the answers it draws wait, and the status is asked for again at once. A read answered while another is already asked for does not end the wait either: the one to come may bring the console\'s word', async () => {
+  // The read made inside the turn is still on its way when the turn ends. The console answered it while the turn was
+  // open, so it took no boxes at it.
+  {
+    const p = await opened(NOBODY, { server: 'kairos-chain', graft: BIRTH_GRAFT, timers: true });
+    await p.emit(actsEvent());
+    await p.emit(...DRAFT_TURN.begins());
+    const reads = statusRequests(p).length;
+    p.$('status-refresh').fire('click');
+    await sleep(20);
+    assert.equal(statusRequests(p).length, reads + 1, 'fixture: the read made inside the turn is on its way');
+    await p.emit(...DRAFT_TURN.ends());
+    await sleep(20);
+    assert.deepEqual([answersIn(p.$('reply-row')).length, !!draftItem(p), statusRequests(p).length], [0, false, reads + 1],
+                     'the turn has ended and that read is not answered: no answer is drawn yet, and no second read goes beside the first');
+    statusRequests(p)[reads].resolve(WAITING);
+    await sleep(20);
+    const answers = draftAnswers(p);
+    assert.deepEqual([answers.map((b) => b && b.textContent), answers.map(offLook), boxes(p), statusRequests(p).length], [ANSWER_WORDS, [true, true], [], reads + 2],
+                     'that read lists the draft and draws both answers: they wait, and the status is asked for once more at once, without the half second');
+    await sleep(450);
+    assert.deepEqual(answers.map(offLook), [true, true], 'the answer of the read made inside the turn does not end the wait: the console could take no boxes at it');
+    statusRequests(p)[reads + 1].resolve(WAITING);
+    await sleep(10);
+    await p.emit(actsEvent({}, { birth: HELD() }));
+    assert.deepEqual([answers.map(offLook), boxes(p).length], [[false, false], 3], 'the read made after the turn lets the console take the boxes: its word ends the wait');
+    p.dropTimers();
+  }
+  // momo is shown, and its signals for learning end while the read asked for at the turn's end is on its way: the page
+  // asks for the status once more half a second later (handleActs). The first read's answer does not end the wait.
+  {
+    const listed = idle({ creation_draft: DRAFT });
+    const { p, answers, reads, read } = await afterDraftTurn({}, { first: idle(), listed, to: 'momo' });
+    await p.emit(actsEvent({}, { learn: { kairomone: 'momo', every: 60, cycles: 6, state: 'ended', why: 'time', signals: 3, unread: false, end_at: new Date().toISOString(), next_at: null } }));
+    read.resolve(listed);
+    await sleep(450);
+    assert.deepEqual(answers.map(offLook), [true, true], 'a read answered while another is already asked for: the answers wait on, past 0.4 s after that answer');
+    await sleep(100);
+    assert.equal(statusRequests(p).length, reads + 2, 'fixture: the read that was asked for has gone to the console');
+    statusRequests(p)[reads + 1].resolve(listed);
+    await sleep(100);
+    assert.deepEqual(answers.map(offLook), [true, true], 'that read is answered, with no word of the console on the boxes: the answers wait');
+    await sleep(380);
+    assert.deepEqual(answers.map(offLook), [false, false], '0.4 s after the answer of the last read asked for, the wait is over');
+    p.dropTimers();
+  }
+});
+
+await collected('2026-12-24, the third fix pass, E5: while the page\'s call for one box of the waiting draft has not settled, both answers to that draft are held, with no sentence of their own: a press on either sends nothing and says that the page is settling, and the request to see the draft is not held. Once the call has settled, by the console\'s event, by a refusal or with no answer at all, the answers are on again and a press sends the fixed sentence', async () => {
+  const p = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT, timers: true });
+  const seq = numbered(p, 3);
+  await p.emit(actsEvent({}, { birth: HELD() }));
+  // The turn that stored the draft has ended: its answer stands in the 返事 row as well as in the card.
+  await p.emit(...draftedTurn());
+  await refreshTo(p, WAITING);
+  const answers = draftAnswers(p), [show] = draftItem(p).querySelectorAll('button');
+  assert.deepEqual([answers.map((b) => b && b.textContent), answers.map(offLook), boxes(p).map((b) => b[2])], [ANSWER_WORDS, [false, false], [false, false, false]],
+                   'fixture: the console holds the draft\'s boxes, and both answers and the three boxes can be pressed');
+  await tick(p, 'walk', false);
+  const call = ctlPostsTo(p, '/acts')[0];
+  assert.deepEqual([boxes(p), lineSays(p), answers.map(offLook), offLook(show)],
+                   [[['greet', true, true], ['diary', true, true], ['walk', false, true]], startsOn('あいさつ', '日記'), [true, true], false],
+                   'the tick is on its way: the box and the line show the press, and both answers are held with the three boxes. The request to see the draft is not');
+  for (const answer of answers) {
+    answer.fire('click');
+    await sleep(10);
+    assert.deepEqual([messages(p).length, p.$('message').value, notesBeside(answer)], [0, '', [PRESS.SETTLING]],
+                     'a press on an answer held for the tick sends nothing, places nothing and says that the page is settling');
+  }
+  // (2026-12-25, the fourth outside round) Typed words can accept the draft as well, so Send waits for the tick too. The
+  // buttons that ask for something else do not.
+  const typed = p.$('message'), send = p.$('send');
+  typed.value = 'その案で作って';
+  send.fire('click');
+  await sleep(10);
+  assert.deepEqual([send.disabled, typed.disabled, messages(p).length, typed.value], [true, false, 0, 'その案で作って'],
+                   'Send is off while the tick is on its way: nothing goes out, and what was typed stays in the box, which can be written in');
+  call.resolve({ sent: true, seq: seq.next() }, 202);
+  await sleep(10);
+  assert.deepEqual([answers.map(offLook), send.disabled], [[true, true], true], 'the console took the tick, and the page has not read its event yet: still held');
+  await p.emit(actsEvent({}, { birth: HELD({ walk: false }) }));
+  assert.equal(send.disabled, false, 'the call has settled: Send is on');
+  typed.value = '';
+  assert.deepEqual([boxes(p), answers.map(offLook), answers.map(notesBeside)], [[['greet', true, false], ['diary', true, false], ['walk', false, false]], [false, false], [[], []]],
+                   'the console\'s event: the call has settled, the tick is its word, both answers can be pressed, and each note has gone with its reason');
+  assert.equal(await pressSent(p, answers[0]), ACCEPTS, 'and a press now sends the fixed sentence, with no word of the ticks');
+  p.dropTimers();
+  // A call that ends in a refusal, or with no answer at all, has settled as well: what became of it is said beside the
+  // boxes, which are the console's word again, and the answers are on.
+  for (const [what, settle] of [['a refusal', (post) => post.resolve({ error: 'refused', reason: 'broken' }, 409)], ['no answer at all', (post) => post.reject()]]) {
+    const q = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT, timers: true });
+    await q.emit(actsEvent({}, { birth: HELD() }));
+    const answer = answersIn(draftItem(q))[0];
+    await tick(q, 'greet', false);
+    assert.deepEqual([offLook(answer), q.$('send').disabled], [true, true], `${what}: fixture: the answer and Send are held while the call has not settled`);
+    settle(ctlPostsTo(q, '/acts')[0]);
+    await sleep(10);
+    assert.deepEqual([offLook(answer), q.$('send').disabled, boxes(q)[0]], [false, false, ['greet', true, false]], `${what}: the call has settled: the box is the console's word again, and the answer and Send can be pressed`);
+    assert.equal(await pressSent(q, answer), ACCEPTS, what);
+    q.dropTimers();
+  }
+  // A press that asks for something else accepts nothing, and the box's call does not hold it.
+  const r = await opened(WAITING, { server: 'kairos-chain', graft: BIRTH_GRAFT, timers: true });
+  await r.emit(actsEvent({}, { birth: HELD() }));
+  await tick(r, 'walk', false);
+  assert.equal(r.$('send').disabled, true, 'fixture: the call is under way');
+  draftItem(r).querySelectorAll('button')[0].fire('click');
+  await sleep(10);
+  assert.equal(messages(r).length, 1, 'the request to see the draft goes out meanwhile');
+  r.dropTimers();
+});
+
+// ---------------------------------------------------------------------------
+// The log that follows its end (log/kairomone_night_20261209/specs/log-follows-end.md). The stand-in lays nothing out
+// (`opened()` leaves the log with no sizes, so ingest's reading is NaN there): a case gives the log its sizes and
+// fires the log's own scroll event after it moves scrollTop, as a browser does after any change of it, the owner's or
+// the page's. A browser also clamps scrollTop to scrollHeight - clientHeight; the stand-in keeps what the page wrote,
+// so a case clamps it back itself where that matters. Each case starts with one batch that pins.
+const logSizes = (p, sizes) => Object.assign(p.$('log'), sizes);
+const logScroll = (p, scrollTop) => { p.$('log').scrollTop = scrollTop; p.$('log').fire('scroll'); };
+
+await collected('the log follows its end: a batch pins it there; a scroll up of less than 120 px still follows, as today; a scroll up of 120 px or more keeps the owner\'s place through the next batches, and so does a scroll down that stays that far from the end; a scroll back within 120 px follows again, even when the content then grows by more than that with no scroll; and a batch that finds the end within 120 px follows again, as the reading at every batch does today', async () => {
+  const p = await opened();
+  const log = p.$('log');
+  const reply = (text) => p.emit({ kind: 'assistant_text', text });
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await reply('一つ目');
+  assert.equal(log.scrollTop, 1000, 'a batch puts the log at its end');
+  logScroll(p, 600);
+  await reply('二つ目');
+  assert.equal(log.scrollTop, 1000, 'the browser\'s clamp back to the end is a scroll that keeps it following');
+  logScroll(p, 600);
+  logScroll(p, 500);
+  await reply('三つ目');
+  assert.equal(log.scrollTop, 1000, '100 px up still follows, as today');
+  logScroll(p, 600);
+  logScroll(p, 300);
+  await reply('四つ目');
+  assert.equal(log.scrollTop, 300, '300 px up keeps the owner\'s place through a batch');
+  logScroll(p, 450);
+  await reply('五つ目');
+  assert.equal(log.scrollTop, 450, 'and so does a scroll down that stays 150 px from the end');
+  logScroll(p, 500);
+  logSizes(p, { scrollHeight: 1200 });
+  await reply('六つ目');
+  assert.equal(log.scrollTop, 1200, 'a scroll back within 120 px follows again: the batch pins though its own reading found the end 300 px away');
+  logScroll(p, 800);
+  logScroll(p, 500);
+  await reply('七つ目');
+  assert.equal(log.scrollTop, 500, 'fixture: 300 px up again, the log keeps its place');
+  logSizes(p, { scrollHeight: 1000 });
+  await reply('八つ目');
+  assert.equal(log.scrollTop, 1000, 'the end came within 120 px with no scroll (a box that grew, content that shrank unclamped): the batch\'s reading follows again');
+});
+
+await collected('the log follows the owner\'s message: scrolled 500 px up, a reply keeps the owner\'s place, and the owner\'s own message (the event the console sends for every message, typed or a request button\'s) puts the log at its end; the reply after it is followed too', async () => {
+  const p = await opened();
+  const log = p.$('log');
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await p.emit({ kind: 'assistant_text', text: 'こんにちは。' });
+  logScroll(p, 600);
+  logScroll(p, 100);
+  await p.emit({ kind: 'assistant_text', text: 'もう少しあります。' });
+  assert.equal(log.scrollTop, 100, 'fixture: scrolled 500 px up, a reply keeps the owner\'s place');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' });
+  assert.equal(log.scrollTop, 1000, 'the owner\'s message puts the log at its end');
+  logSizes(p, { scrollHeight: 1600 });
+  await p.emit({ kind: 'assistant_text', text: 'こんにちは。' });
+  assert.equal(log.scrollTop, 1600, 'and the reply after it is followed, though that batch\'s own reading found the end 200 px away');
+});
+
+await collected('the log follows its end when its box gets smaller and when an image in it has loaded: the page watches the log\'s size and listens on the log for its own scroll and an image\'s load, and on the document for nothing more; while it follows, a box that got smaller puts the log at its end, and the first size read or a box that grew does not move it; a log the owner scrolled up stays where the owner put it', async () => {
+  const p = await opened(undefined, { sizes: true });
+  const log = p.$('log');
+  // Compared as a boolean: a failing assert.equal on a stand-in node inspects the whole stand-in document, for minutes.
+  assert.ok(p.sizes.node === log, 'the page watches the log\'s size');
+  assert.deepEqual(Object.keys(log.listeners).sort(), ['load', 'scroll', 'toggle'], 'on the log it listens for its own scroll, for an image in it that loaded and for a detail opened in it');
+  assert.deepEqual([...log.capturing].sort(), ['load', 'toggle'], 'the two that do not bubble are heard with capture: without it a browser never calls the log\'s listener');
+  assert.deepEqual(['load', 'scroll', 'toggle'].filter((type) => p.docListeners[type]), [], 'and it sets none of them on the document (U3\'s two are set only with the change observer; the growth moments\' own are others)');
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await p.emit({ kind: 'assistant_text', text: 'こんにちは。' });
+  log.scrollTop = 100;
+  p.resized(300);
+  assert.equal(log.scrollTop, 100, 'the first size read only records it');
+  p.resized(250);
+  assert.equal(log.scrollTop, 1000, 'a box that got smaller puts the log at its end');
+  log.scrollTop = 100;
+  p.resized(400);
+  assert.equal(log.scrollTop, 100, 'a box that grew does not move it');
+  log.fire('load');
+  assert.equal(log.scrollTop, 1000, 'an image in the log that loaded puts it at its end');
+  logScroll(p, 600);
+  logScroll(p, 100);
+  p.resized(200);
+  assert.equal(log.scrollTop, 100, 'scrolled up 500 px, a box that got smaller leaves the log where the owner put it');
+  log.fire('load');
+  assert.equal(log.scrollTop, 100, 'and so does an image that loaded');
+});
+
+// Added in the candidate's review round 1 (log/kairomone_night_20261209/candidates/log-follows-end/review_r1_*.md): a slow
+// scroll reaches the page as many scroll events of 1 px or less, and a batch can be handled after a scroll moved the
+// log but before that scroll's event is dispatched. Both keep the owner's place, as today's reading at every batch does.
+await collected('the log follows its end: a slow scroll up, one pixel or half a pixel per scroll event, stops the following once it leaves the end 120 px or more away, so the next batch keeps the owner\'s place; each reading is compared with the one before it, with no tolerance', async () => {
+  const p = await opened();
+  const log = p.$('log');
+  const reply = (text) => p.emit({ kind: 'assistant_text', text });
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await reply('一つ目');
+  logScroll(p, 600);
+  for (let top = 599; top >= 480; top -= 1) logScroll(p, top);
+  await reply('二つ目');
+  assert.equal(log.scrollTop, 480, 'scrolled up 1 px per event until the end is 120 px away, a batch keeps the owner\'s place');
+  logScroll(p, 600);
+  await reply('三つ目');
+  assert.equal(log.scrollTop, 1000, 'fixture: back within 120 px of the end, the log follows again');
+  logScroll(p, 600);
+  for (let top = 599.5; top >= 479.5; top -= 0.5) logScroll(p, top);
+  await reply('四つ目');
+  assert.equal(log.scrollTop, 479.5, 'and so does a scroll of half a pixel per event');
+});
+
+await collected('the log follows its end: a batch handled after a scroll moved the log up, but before that scroll\'s event, reads the move itself and keeps the owner\'s place, and the event that comes after it changes nothing; a move back within 120 px of the end, read the same way, follows again', async () => {
+  const p = await opened();
+  const log = p.$('log');
+  const reply = (text) => p.emit({ kind: 'assistant_text', text });
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await reply('一つ目');
+  logScroll(p, 600);
+  log.scrollTop = 300;
+  await reply('二つ目');
+  assert.equal(log.scrollTop, 300, 'the log moved 300 px up and its scroll event has not come yet: the batch keeps the owner\'s place');
+  log.fire('scroll');
+  await reply('三つ目');
+  assert.equal(log.scrollTop, 300, 'the scroll event that comes after the batch changes nothing');
+  log.scrollTop = 550;
+  await reply('四つ目');
+  assert.equal(log.scrollTop, 1000, 'a move back within 120 px of the end, before its event, follows again at the batch, as the reading at every batch does today');
+});
+
+// A detail opened in the log (port of 2026-12-24): a browser sends `toggle` at the details element, which does not bubble,
+// so the log hears it with capture; a case calls those listeners with the element as the target.
+await collected('the log stops following its end while a detail the owner opened in it is open, near the end or not, for new events, a box that got smaller and an image that loaded; the owner\'s scroll down to the end itself, or the owner\'s message, follows again; closed again near the end, the log follows as before', async () => {
+  const p = await opened(undefined, { sizes: true });
+  const log = p.$('log');
+  const reply = (text) => p.emit({ kind: 'assistant_text', text });
+  const toggle = (details, open) => { details.open = open; log.listeners.toggle.forEach((fn) => fn({ target: details })); };
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await p.emit({ kind: 'tool_use', tool_use_id: 't1', name: 'Bash', input: { command: 'date' } });
+  p.resized(400);
+  logScroll(p, 600);
+  const detail = log.querySelectorAll('details.work-box')[0];
+  assert.ok(detail && !detail.open, 'fixture: the work group is closed, and the log is at its end');
+  toggle(detail, true);
+  logSizes(p, { scrollHeight: 1080 });
+  await reply('一つ目');
+  assert.equal(log.scrollTop, 600, 'opened 80 px from the end, a new event does not pull the log away');
+  p.resized(300);
+  log.fire('load');
+  assert.equal(log.scrollTop, 600, 'nor does a box that got smaller or an image that loaded');
+  logScroll(p, 640);
+  await reply('二つ目');
+  assert.equal(log.scrollTop, 640, 'nor after a small scroll while reading that leaves the end 140 px away');
+  logScroll(p, 760);
+  await reply('三つ目');
+  assert.equal(log.scrollTop, 760, 'nor 20 px from the end');
+  logScroll(p, 780);
+  await reply('四つ目');
+  assert.equal(log.scrollTop, 1080, 'the owner scrolled down to the end: it follows again');
+  // Opened again, and the owner's message.
+  logScroll(p, 780);
+  toggle(detail, false);
+  toggle(detail, true);
+  await reply('五つ目');
+  assert.equal(log.scrollTop, 780, 'fixture: opened again, the log stays');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nこんにちは' });
+  assert.equal(log.scrollTop, 1080, 'the owner\'s message puts the log at its end');
+  logSizes(p, { scrollHeight: 1600 });
+  await reply('六つ目');
+  assert.equal(log.scrollTop, 1600, 'and the reply after it is followed, the detail still open');
+  // Closed again with no scroll of its own: the usual reading decides, so the next event is followed.
+  logScroll(p, 1300);
+  toggle(detail, false);
+  toggle(detail, true);
+  await reply('七つ目');
+  assert.equal(log.scrollTop, 1300, 'fixture: reading at the end');
+  toggle(detail, false);
+  await reply('八つ目');
+  assert.equal(log.scrollTop, 1600, 'closed again at the end, the log follows as before');
+});
+
+// Review of 2026-12-24, P1: only the detail opened last was remembered, so one opened and closed inside another brought the
+// following back while the outer one was still being read.
+await collected('the log stops following while any detail the owner opened is open: one opened and closed inside another, or after it, brings nothing back while the first is still open; once all are closed the 120 px decide again, and a detail left open inside a closed one does not count', async () => {
+  const p = await opened(undefined, { sizes: true });
+  const log = p.$('log');
+  const reply = (text) => p.emit({ kind: 'assistant_text', text });
+  const toggle = (details, open) => { details.open = open; log.listeners.toggle.forEach((fn) => fn({ target: details })); };
+  const batchLeaves = async (what) => { logScroll(p, 520); await reply('返事'); assert.equal(log.scrollTop, 520, what); };
+  logSizes(p, { scrollHeight: 1000, clientHeight: 400, scrollTop: 0 });
+  await p.emit({ kind: 'tool_use', tool_use_id: 't1', name: 'Bash', input: { command: 'date' } });
+  await reply('一つ目');
+  await p.emit({ kind: 'tool_use', tool_use_id: 't2', name: 'Bash', input: { command: 'date' } });
+  logScroll(p, 600);
+  const [group, second] = log.querySelectorAll('details.work-box');
+  const inner = group.querySelectorAll('details')[0];
+  assert.ok(second && inner, 'fixture: two work groups, and a detail inside the first');
+  toggle(group, true);
+  toggle(inner, true);
+  toggle(inner, false);
+  await batchLeaves('80 px from the end, the group still open: a detail opened and closed inside it brings nothing back');
+  toggle(second, true);
+  toggle(second, false);
+  await batchLeaves('nor does another group opened and closed after it');
+  toggle(inner, true);
+  toggle(group, false);
+  logScroll(p, 520);
+  await reply('返事');
+  assert.equal(log.scrollTop, 1000, 'the group closed over a detail left open inside it: nothing is being read, and the log follows');
+});
+
+await collected('while the log\'s first sentence is still in it the start\'s lines do not scroll it away; what takes the sentence is followed as ever', async () => {
+  const p = await booted(undefined, { graft: ['log'] });
+  const log = p.$('log');
+  logSizes(p, { scrollHeight: 300, clientHeight: 120, scrollTop: 0 });
+  await p.emit({ kind: 'child_started', session_id: 'session-fixture', resumed: false }, { kind: 'mode', word: 'auto', asking: false, source: 'echo' });
+  assert.deepEqual([log.children[0].id, log.scrollTop], ['log-empty', 0], 'the sentence stays in sight');
+  await p.emit({ kind: 'assistant_text', text: 'こんにちは。' });
+  assert.equal(log.scrollTop, 300, 'a reply takes it, and the log is at its end');
+});
+
+// The night candidate first-run-screen, as ported on 2026-12-24: the listing's 「まだいません」 and the hero's warning box are
+// another change's; here the sentences that say where the first one is made, and the picture column that holds nothing.
+await collected('first-run screen: on a host read as having nobody the hero and the conversation\'s first sentence name the card where the first one is made, by the card\'s own title, and the empty picture column goes; an unread listing says neither; someone listed brings the conversation\'s usual sentence and the column back; an item in the log takes either sentence', async () => {
+  const USUAL = walkMarkup(MARKUP).find((n) => n.attrs.id === 'log-empty').children.map((c) => c.text || '').join('');
+  const graft = ['log', 'st-first', 'figure-col', 'create-title'];
+  const said = (p) => [p.$('st-first').hidden, p.$('log-empty').textContent === USUAL, p.$('figure-col').className];
+  const p = await booted(NOBODY, { graft });
+  assert.deepEqual(said(p), [false, false, 'figure-col nobody'], 'nobody listed, read as a list');
+  const card = '「' + p.$('create-title').textContent + '」の欄';
+  assert.equal(card, '「新しい Kairomone」の欄', 'fixture: the create card\'s title');
+  assert.ok(p.$('st-first').textContent.includes(card), 'the hero names the card, which stays laid out while a request waits');
+  assert.ok(p.$('log-empty').textContent.includes(card) && !/学習/.test(p.$('log-empty').textContent), 'the conversation names it too, and speaks of no learning');
+  assert.equal(p.$('sec-create').className, 'card panel', 'the card they name is laid out in the usual view');
+  // A draft waits there already: the conversation sends the owner to it, and asks for no other (2026-12-24).
+  const asks = p.$('log-empty').textContent;
+  await refreshTo(p, { ...NOBODY, creation_draft: DRAFT });
+  assert.equal(p.$('log-empty').textContent, `新しい Kairomone の案ができています。${card}で見て、決めてください。`);
+  await refreshTo(p, NOBODY);
+  assert.equal(p.$('log-empty').textContent, asks, 'the draft has gone: as before');
+  // The console's own unread answer keeps what was read; read first, it is no word that nobody is here.
+  const unread = { data_dir: '/fixture', kairomones: [], shown: null, status: null, error: 'stand-in: the host could not be read' };
+  const q = await booted(unread, { graft });
+  assert.deepEqual(said(q), [true, true, 'figure-col'], 'an unread listing is unknown, not nobody');
+  await refreshTo(p, fixture('momo', 'Momo', '1'.repeat(64)));
+  assert.deepEqual(said(p), [true, true, 'figure-col'], 'someone listed');
+  await refreshTo(p, NOBODY);
+  assert.deepEqual(said(p), [false, false, 'figure-col nobody'], 'nobody again');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: (none shown)]\n新しい Kairomone を作って' });
+  assert.equal(p.$('log').children.some((li) => li.id === 'log-empty'), false, 'the owner\'s message takes the sentence');
+  assert.equal(p.$('st-first').hidden, false, 'and the hero still says where');
+});
+
+// What the figure shown is a picture of (the fixes of 2026-12-24): art.layers names it, and says whether the profile's own
+// word chose it. Until then the page called a koala shown for a rabbit 「この種類の姿」.
+await collected('the line under the name says which library figure is shown and whether it is borrowed, before a drawing and beside one; a shipped starter and a name that is no text keep the sentence of the kind; the name is text', async () => {
+  const says = (p) => [p.$('st-form').textContent, p.$('figure').getAttribute('aria-label')];
+  const layers = (more) => ({ ...LIBRARY, ...more });
+  const p = await opened(libraryAt(7, 'hatchling', { layers: layers({ name: '垂れ耳ウサギ', named: true }) }), { storage: {} });
+  assert.deepEqual(says(p), ['「垂れ耳ウサギ」の姿です（まだ受け入れた絵はありません）', 'Momoの絵（「垂れ耳ウサギ」の姿）'], 'its own word chose it');
+  assert.deepEqual(p.$('st-form').querySelectorAll('span.whole').map((n) => n.textContent), ['（まだ受け入れた絵はありません）'], 'the bracket is a piece of its own, which the style sheet keeps whole');
+  await refreshTo(p, libraryAt(7, 'hatchling', { layers: layers({ name: '垂れ耳ウサギ', named: false }) }));
+  assert.equal(says(p)[0], 'いまは「垂れ耳ウサギ」の姿を借りています（まだ受け入れた絵はありません）', 'the same pictures, now by chance: the line follows the read');
+  await refreshTo(p, libraryAt(7, 'hatchling', { layers: layers({ name: 'コアラ」<b>x</b>', named: 'yes' }) }));
+  assert.equal(says(p)[0], 'いまは「コアラ <b>x</b>」の姿を借りています（まだ受け入れた絵はありません）', 'text only, its marks cannot close the page\'s, and only true is true');
+  for (const name of [undefined, 7, '']) {
+    await refreshTo(p, libraryAt(7, 'hatchling', { layers: layers({ name, named: true }) }));
+    assert.equal(says(p)[0], 'この種類の姿です（まだ受け入れた絵はありません）', `no name (${name})`);
+  }
+  await refreshTo(p, libraryAt(30, 'young', { shown: 'drawing', data_uri: PIP_ART, form: 'A small fern', layers: layers({ name: 'コアラ', named: false }) }));
+  p.$('picture-figure').fire('click');
+  assert.equal(says(p)[0], 'いまは「コアラ」の姿を借りています', 'beside a drawing, with 姿 chosen');
+  p.$('picture-drawing').fire('click');
+  assert.equal(says(p)[0], 'いまの絵: A small fern', 'and not over the drawing');
+  const starter = await opened(layered(STARTER), { storage: {} });
+  assert.match(says(starter)[0], /^この種類の姿です/, 'a shipped starter has no name');
+  assert.ok(fs.readFileSync(path.join(root, 'console.html'), 'utf8').includes('「ウサギ」のように生きものの名前を書くと、その姿がこの画面にあれば、卵からその姿でかえります。ないときは、最初の絵を受け入れるまで、同じ種類のほかの姿を借ります。'), 'and the create card says so before');
+});
+
+// The fixes of 2026-12-24: the first thing to do stood last, and beside a waiting draft the page still offered to make one.
+await collected('an empty host: the page is marked so that the create card comes first with its fold open, once, so the owner can close it; the hero says what a Kairomone is; the 学習 button shows the view that has the card; while a creation draft waits the way to a new one goes, and the hero\'s line speaks of the draft and leads to its card; with the first one listed all is as before', async () => {
+  const p = await opened(NOBODY, { graft: ['st-first'] });
+  const said = () => [p.$('app').getAttribute('data-nobody'), p.$('create-fold').open === true, p.$('q-create').hidden, p.$('wait-note').hidden ? null : [p.$('wait-note').textContent, p.$('wait-note').getAttribute('data-jump')]];
+  assert.deepEqual(said(), ['true', true, false, null], 'nobody');
+  assert.match(p.$('st-first').textContent, /^Kairomone は、卵から生まれて、学ぶほど育つ小さな相棒です。/);
+  p.$('create-fold').open = false;
+  await refreshTo(p, NOBODY);
+  assert.equal(p.$('create-fold').open, false, 'a later read leaves the fold as the owner left it');
+  await refreshTo(p, { ...NOBODY, creation_draft: DRAFT });
+  assert.deepEqual(said(), ['true', false, true, ['新しい Kairomone の案が、あなたの返事を待っています', 'create']], 'a draft waits');
+  let went = 0;
+  p.$('sec-create').scrollIntoView = () => { went += 1; };
+  p.$('wait-note').fire('click');
+  assert.deepEqual([went, p.$('view').className], [1, 'view usual'], 'the line leads to the card, which the usual view lays out');
+  p.$('sec-learn').scrollIntoView = () => {};
+  jumpTo(p, 'learn').fire('click');
+  assert.equal(p.$('view').className, 'view', '学習 leads to a card that only the detailed view lays out now');
+  await refreshTo(p, answering());
+  assert.deepEqual([said().slice(0, 3), p.$('wait-note').getAttribute('data-jump')], [['false', false, true], 'wait'], 'the first one is there');
+  assert.doesNotMatch(p.$('wait-note').textContent, /新しい Kairomone/);
+});
+
+// The night candidate drawing-zoom, ported on 2026-12-24 with another mechanism: since 0.10.0 the button that accepts a
+// drawing stands right under its pictures, so a picture no longer grows in the card. It opens in one layer over the
+// page (.zoom), which takes no room in it (how it is laid out: assets/test_console_browser.mjs).
+await collected('drawing-zoom: a press on a waiting drawing\'s picture shows that picture large in the one layer, sending, placing and moving nothing; a press on the layer or Escape closes it, and the request buttons it uncovers are held for ARM_MS; the second press of a quick pair neither closes nor opens it; it outlives a list read again while its picture is listed and goes with one that no longer holds it', async () => {
+  const waits = (n, uri = PIP_ART) => fixture('momo', 'Momo', '1'.repeat(64), 'momo', { waiting: { art: { shown: 'egg', data_uri: MOMO_ART, stage: 'hatchling', egg_reason: null, layers: null,
+    waiting: [{ proposal: n.repeat(64), sha256: '8'.repeat(64), stage: 'hatchling', data_uri: uri }] }, proposals: [] } });
+  const p = await opened(waits('7'), { graft: ['zoom', 'wait-title'], observer: true });
+  const cells = () => p.$('wait-list').querySelectorAll('button.cell');
+  const large = () => { const img = p.$('zoom').querySelectorAll('img')[0]; return [p.$('zoom').hidden, img ? img.src : null]; };
+  const click = (node, detail) => (node.listeners.click || []).forEach((fn) => fn({ target: node, detail }));
+  const key = (name, more = {}) => p.onDocument('keydown', { key: name, isComposing: false, ...more });
+  const posted = () => p.requests.filter((r) => r.method !== 'GET').length;
+  const CLOSED = [true, null];
+  assert.deepEqual([cells().length, large()], [2, CLOSED], 'the pair, いま and 案, and nothing large');
+  assert.deepEqual(cells().map((c) => c.getAttribute('aria-label')), ['いまの姿を大きく見る', '絵の案を大きく見る']);
+  await sleep(450);
+  const [sent, box, seen] = [posted(), p.$('message').value, p.doc.querySelectorAll('button.answer')[0]];
+  assert.equal(seen.getAttribute('aria-disabled'), 'false', 'fixture: the drawing\'s answer button is on');
+  // The page listens for keys of its own as well (the sound's, and the space key's press since 2026-12-24).
+  const keys = p.docListeners.keydown.length;
+  click(cells()[1], 1);
+  assert.deepEqual(p.docListeners.keydown.length, keys + 1, 'open, the page listens for Escape');
+  assert.deepEqual(large(), [false, PIP_ART], 'the proposal is shown large');
+  assert.equal(p.$('zoom-said').textContent, '絵の案。どこかを押すと閉じます。');
+  assert.ok(p.doc.activeElement === p.$('zoom'), 'the keyboard is on the layer');
+  click(p.$('zoom'), 2);
+  assert.deepEqual(large(), [false, PIP_ART], 'the second press of a double press does not close it at once');
+  assert.deepEqual(cells().map((c) => c.className), ['cell', 'cell'], 'the pictures in the card stay as they were');
+  // Closed by a press.
+  click(p.$('zoom'), 1);
+  assert.deepEqual(large(), CLOSED);
+  assert.ok(p.doc.activeElement === cells()[1], 'the keyboard is back on the picture');
+  assert.equal(seen.getAttribute('aria-disabled'), 'true', 'what the layer uncovers is held');
+  click(cells()[0], 2);
+  assert.deepEqual(large(), CLOSED, 'and the second press of a double press opens nothing');
+  await sleep(450);
+  assert.equal(seen.getAttribute('aria-disabled'), 'false', 'on again once ARM_MS has passed');
+  // Escape, and no other key; not the Escape that ends an input method's composition.
+  click(cells()[0], 1);
+  assert.deepEqual(large(), [false, MOMO_ART], 'the one shown now is shown large');
+  key('Enter');
+  key('Escape', { isComposing: true });
+  assert.deepEqual(large(), [false, MOMO_ART]);
+  key('Escape');
+  assert.deepEqual(large(), CLOSED);
+  assert.deepEqual(p.docListeners.keydown.length, keys, 'closed, the page listens for no Escape');
+  // The keyboard moving on (review of 2026-12-24): to the box of waiting requests, which lies over the layer, it stays; to
+  // anything the layer hides, it closes, the request buttons are held, and the keyboard is left where it went.
+  click(cells()[1], 1);
+  p.onDocument('focusin', { target: p.$('zoom') });
+  p.onDocument('focusin', { target: p.$('pending') });
+  assert.deepEqual(large(), [false, PIP_ART], 'on the layer itself, or in the box over it');
+  const accept = p.doc.querySelectorAll('button.answer')[0];
+  accept.focus();
+  p.onDocument('focusin', { target: accept });
+  assert.deepEqual(large(), CLOSED, 'on the button that accepts, under it');
+  assert.ok(p.doc.activeElement === accept && accept.getAttribute('aria-disabled') === 'true', 'which has the keyboard and is held');
+  assert.deepEqual(p.docListeners.focusin, [], 'closed, the page listens for no moving on');
+  // A list read again.
+  click(cells()[1], 1);
+  await refreshTo(p, waits('6'));
+  assert.deepEqual(large(), [false, PIP_ART], 'the list drawn anew still holds the picture: it stays large');
+  await refreshTo(p, waits('6', MOMO_ART));
+  assert.deepEqual(large(), CLOSED, 'a list that no longer holds it closes it');
+  assert.ok(p.doc.activeElement === p.$('wait-title'), 'and the keyboard goes to the card\'s title');
+  assert.deepEqual([posted(), p.$('message').value], [sent, box], 'nothing was sent or placed by any of it');
+});
+
+// A reply that is shown while it is written (2026-12-24; the operator's words of 2026-12-18: 「一文字ずつ表示する形式」).
+// The console's answer carries what is known of it beside the events; the finished text is an event, as before.
+const entries = (p) => p.$('log').children.map((li) => li.className);
+const lastReply = (p) => p.$('log').children.filter((li) => li.className === 'msg assistant').slice(-1)[0];
+// Its timers are listed, so that the one that gives a poll up does not keep the suite waiting at its end.
+const streamPage = async (options = {}) => {
+  const p = await opened(undefined, { calm: true, timers: true, ...options });
+  ctlPages.push(p);
+  return p;
+};
+const writingPage = async (options = {}) => {
+  const p = await streamPage(options);
+  await p.emit({ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: momo]\nやあ' });
+  return p;
+};
+
+await collected('streaming: the reply grows in one entry, in its markdown form and as the one it was sent to; the finished text takes that entry\'s place, once, and the strip says what is going on', async () => {
+  const p = await writingPage();
+  assert.equal(p.$('thinking-text').textContent, '考えています', 'nothing is written yet');
+  assert.match(p.polls.length ? p.polls[0].url : '', /^\/events\?after=\d+&draft=0&kairomone=momo$/, 'the page asks for the reply being written and names what it has drawn');
+  await p.written({ rev: 3, text: '# 緑茶と' });
+  const li = lastReply(p);
+  assert.equal(replyBodies(p).length, 1);
+  assert.deepEqual(replyBodies(p)[0].children.map((n) => [n.tagName, n.textContent]), [['H4', '緑茶と']], 'in the form it will have');
+  assert.equal(li.querySelectorAll('span')[0].textContent, 'Momo（Claude Code）', 'and as the one the message was sent to');
+  assert.equal(li.getAttribute('aria-live'), 'off', 'not read aloud piece by piece');
+  assert.equal(p.$('thinking-text').textContent, '返事を書いています');
+  await sleep(20);
+  assert.match(p.polls[0].url, /&draft=3&/, 'it asks again at once, for what comes after the one drawn');
+  await p.written({ rev: 9, text: '# 緑茶と紅茶\n\n- **製法**: 緑' });
+  assert.equal(replyBodies(p).length, 1, 'one entry, not one for each piece');
+  assert.equal(lastReply(p), li, 'the same one');
+  assert.equal(replyBodies(p)[0].querySelectorAll('strong')[0].textContent, '製法');
+  assert.equal(li.querySelectorAll('time').length, 0, 'no time while it is unfinished');
+  await p.written({ rev: 10, text: null }, { kind: 'assistant_text', text: '# 緑茶と紅茶\n\n- **製法**: 緑茶は加熱します。' });
+  assert.equal(replyBodies(p).length, 1, 'no second copy of the reply');
+  assert.equal(lastReply(p), li, 'the finished text stands where it was being written');
+  assert.equal(replyBodies(p)[0].textContent, '緑茶と紅茶製法: 緑茶は加熱します。');
+  assert.equal(li.querySelectorAll('time').length, 1);
+  assert.equal(li.children[1].children.length, 2, 'its header and its body, nothing left of the draft');
+  assert.equal(li.getAttribute('aria-live'), 'polite', 'the finished reply is announced as any other');
+  assert.equal(p.$('thinking-text').textContent, '考えています');
+  // A second reply of the same turn begins in the answer that finishes the first.
+  await p.written({ rev: 11, text: 'つぎ' });
+  await p.written({ rev: 14, text: 'さらに' }, { kind: 'assistant_text', text: 'つぎの話' });
+  assert.deepEqual(replyBodies(p).map((n) => n.textContent), ['緑茶と紅茶製法: 緑茶は加熱します。', 'つぎの話', 'さらに']);
+  await p.emit({ kind: 'assistant_text', text: 'さらに話' }, { kind: 'turn_end', subtype: 'success', is_error: false });
+  assert.deepEqual(replyBodies(p).map((n) => n.textContent), ['緑茶と紅茶製法: 緑茶は加熱します。', 'つぎの話', 'さらに話'], 'an answer that names no draft has no news of one, and the finished text is enough');
+  assert.equal(p.$('thinking').hidden, true);
+});
+
+await collected('streaming: a page opened in the middle of a reply shows what is finished and then what is being written, and ends as the page that saw it all', async () => {
+  const told = [{ kind: 'accepting', value: false, reason: 'turn_in_progress' }, { kind: 'owner_message', text: '[Kairomone: pip]\nやあ' }, { kind: 'assistant_text', text: 'まず' }];
+  const p = await streamPage({ reload: true });
+  await p.written({ rev: 41, text: 'つづき' }, ...told);
+  assert.deepEqual(entries(p).slice(-3), ['msg owner', 'msg assistant', 'msg assistant']);
+  assert.deepEqual(replyBodies(p).map((n) => n.textContent), ['まず', 'つづき']);
+  assert.equal(lastReply(p).querySelectorAll('span')[0].textContent, 'Pip（Claude Code）');
+  assert.equal(p.$('thinking-text').textContent, '返事を書いています');
+  await p.written({ rev: 42, text: null }, { kind: 'assistant_text', text: 'つづきの話' });
+  const q = await streamPage();
+  await q.emit(...told, { kind: 'assistant_text', text: 'つづきの話' });
+  const words = (page) => page.$('log').children.map((li) => li.textContent);
+  assert.deepEqual(words(p), words(q));
+});
+
+await collected('streaming: what comes while a reply is written stands above it, tool cards still share their group, and markup in it stays text', async () => {
+  const p = await writingPage();
+  await p.emit({ kind: 'tool_use', tool_use_id: 'a1', name: 'Bash', input: { command: 'date' } }, { kind: 'tool_result', tool_use_id: 'a1', content: 'ok' });
+  await p.written({ rev: 2, text: '<script>window.x=1</script><img src=x onerror=alert(1)>' });
+  assert.equal(replyBodies(p)[0].textContent, '<script>window.x=1</script><img src=x onerror=alert(1)>');
+  assert.equal(replyBodies(p)[0].querySelectorAll('script').length + replyBodies(p)[0].querySelectorAll('img').length, 0);
+  await p.emit({ kind: 'notice', text: 'something' });
+  assert.deepEqual(entries(p).slice(-3), ['work', 'notice', 'msg assistant'], 'the reply being written stays last');
+  await p.written({ rev: 3, text: null });
+  assert.deepEqual(entries(p).slice(-2), ['work', 'notice'], 'and nothing of it is left when it ended without a finished text');
+  // A tool use right after a group, with a reply under way between two reads, still joins the group.
+  const q = await writingPage();
+  await q.emit({ kind: 'tool_use', tool_use_id: 'b1', name: 'Bash', input: { command: 'date' } });
+  await q.written({ rev: 2, text: 'え' });
+  await q.written({ rev: 3, text: null }, { kind: 'tool_use', tool_use_id: 'b2', name: 'Read', input: { file_path: '/x' } });
+  assert.equal(entries(q).filter((name) => name === 'work').length, 1);
+  assert.equal(q.$('thinking-text').textContent, '道具を使っています');
+});
+
+await collected('streaming: a turn the owner interrupted ends in a calm line that says so, with the word about tools only when that turn called one; any other cut turn keeps its words', async () => {
+  const p = await writingPage();
+  const end = async (...events) => { await p.emit(...events); return p.$('log').children.slice(-1)[0]; };
+  const said = (li) => li.children[0].textContent;
+  const cut = { kind: 'turn_end', subtype: 'error_during_execution', is_error: true };
+  const tool = { kind: 'tool_use', tool_use_id: 'a1', name: 'Bash', input: { command: 'date' } };
+  const plain = await end({ kind: 'assistant_text', text: '途中' }, { ...cut, interrupted_by: 'owner' });
+  assert.deepEqual([plain.className, said(plain)], ['turn-end keep', '応答の終わり: あなたが中断しました。']);
+  const used = await end(tool, { ...cut, interrupted_by: 'owner' });
+  assert.equal(used.className, 'turn-end keep');
+  assert.match(said(used), /^応答の終わり: あなたが中断しました。中断する前に道具が使われたかもしれません。.*確かめてもらってください。$/);
+  assert.equal(said(await end({ ...cut, interrupted_by: 'owner' })), '応答の終わり: あなたが中断しました。', 'the tool was the turn\'s before');
+  for (const other of [cut, { ...cut, interrupted_by: 'console' }]) {
+    const li = await end(other);
+    assert.equal(li.className, 'turn-end bad');
+    assert.match(said(li), /^応答の終わり: 応答の途中で問題が起き、.*（error_during_execution） · エラー$/);
+  }
+  // An interrupt that came too late, or beside another end, does not change what that end was.
+  assert.equal(said(await end({ kind: 'turn_end', subtype: 'success', is_error: false, interrupted_by: 'owner' })), '応答の終わり');
+  assert.match(said(await end({ kind: 'turn_end', subtype: 'error_max_turns', is_error: false, interrupted_by: 'owner' })), /上限に達した/);
+});
+
+await collected('2026-12-24: a turn the console started and stopped at its time limit ends in a calm line that says so, never as a fault of Claude Code, with the word about tools only when that turn called one', async () => {
+  const p = await opened(idle(), { server: 'kairos-chain', graft: ACTS_GRAFT });
+  const cut = { kind: 'turn_end', subtype: 'error_during_execution', is_error: true, interrupted_by: 'act_limit' };
+  const tool = { kind: 'tool_use', tool_use_id: 'a1', name: 'Bash', input: { command: 'date' } };
+  const over = async (act, ...events) => {
+    await p.emit(SIGNAL(act, 'pip'), ...events, { kind: 'console_turn_over', act, kairomone: 'pip' }, cut);
+    return p.$('log').children.slice(-2).map((li) => [li.className, li.children[0].textContent]);
+  };
+  const calm = '応答の終わり: 時間切れのため、コンソールが止めました。';
+  assert.deepEqual(await over('greet', { kind: 'assistant_text', text: 'おは' }), [['line keep', 'コンソールの合図（あいさつ）が決めた時間を過ぎたので、止めました。'], ['turn-end keep', calm]]);
+  const [, used] = await over('walk', tool);
+  assert.deepEqual(used, ['turn-end keep', calm + '止める前に道具が使われたかもしれません。何が済んだかは、上の道具の記録を見るか、Claude に確かめてもらってください。']);
+  assert.deepEqual((await over('diary'))[1], ['turn-end keep', calm], 'the tool was the turn\'s before');
+  // A limit that came as the turn ended otherwise does not change what that end was.
+  await p.emit(SIGNAL('greet', 'pip'), { ...cut, subtype: 'success', is_error: false });
+  assert.equal(p.$('log').lastElementChild.children[0].textContent, '応答の終わり');
+});
+
+await collected('streaming: the two lines a screen reader is told of are written only when they change, though an answer comes ten times a second', async () => {
+  const p = await writingPage();
+  await p.written({ rev: 1, text: 'a' });
+  const writes = { reason: 0, conn: 0 };
+  for (const id of Object.keys(writes)) {
+    let value = p.$(id).textContent;
+    assert.ok(value, `fixture: #${id} says something`);
+    Object.defineProperty(p.$(id), 'textContent', { get: () => value, set: (v) => { writes[id] += 1; value = v; } });
+  }
+  for (let rev = 2; rev < 8; rev += 1) await p.written({ rev, text: 'a'.repeat(rev) });
+  assert.deepEqual(writes, { reason: 0, conn: 0 });
+  await p.failPoll();
+  assert.equal(writes.conn, 1, 'and still when they do');
+  assert.ok(writes.reason >= 1);
+});
+
+await collected('streaming: words that never got a finished text go away (the stream died, the turn ended, Claude Code exited), and what is written again starts anew', async () => {
+  const p = await writingPage();
+  await p.written({ rev: 5, text: '途中まで書いた' });
+  await p.written({ rev: 7, text: 'べつの書き出し' });
+  assert.deepEqual(replyBodies(p).map((n) => n.textContent), ['べつの書き出し'], 'a reply tried again replaces the cut one');
+  await p.written({ rev: 8, text: null });
+  assert.equal(replyBodies(p).length, 0);
+  assert.equal(p.$('thinking-text').textContent, '考えています');
+  await p.written({ rev: 9, text: '   \n' });
+  assert.equal(replyBodies(p).length, 0, 'spaces alone are no words yet');
+  await p.written({ rev: 10, text: 'また途中' });
+  await p.emit({ kind: 'turn_end', subtype: 'error_during_execution', is_error: true });
+  assert.equal(replyBodies(p).length, 0, 'a turn that ended');
+  const q = await writingPage();
+  await q.written({ rev: 5, text: '途中まで書いた' });
+  await q.emit({ kind: 'child_exited', status: 1 });
+  assert.equal(replyBodies(q).length, 0, 'a child that exited');
+  // An owner's interrupt in the middle of the words: what was written is the reply.
+  const r = await writingPage();
+  await r.written({ rev: 5, text: '途中ま' });
+  await r.written({ rev: 8, text: null }, { kind: 'assistant_text', text: '途中まで' }, { kind: 'turn_end', subtype: 'error_during_execution', is_error: true });
+  assert.deepEqual(replyBodies(r).map((n) => n.textContent), ['途中まで']);
+});
+
+await collected('streaming: on a page that closes, a half reply stays, whole as it was read, with a line that says no more of it came', async () => {
+  const p = await writingPage({ calm: false });
+  await p.written({ rev: 5, text: 'むかしむかし、あるところに、小さな庭がありました。' });
+  for (let i = 0; i < 50 && !p.polls.length; i += 1) await sleep(5);
+  p.polls.shift().answer(403, { error: 'forbidden' });
+  await sleep(20);
+  assert.equal(p.$('conn').className, 'conn lost', 'fixture: the page closed');
+  const bubble = lastReply(p).children[1];
+  assert.deepEqual(bubble.children.slice(1).map((n) => n.textContent), ['むかしむかし、あるところに、小さな庭がありました。', 'この画面に届いたのは、ここまでです。']);
+  assert.equal(p.$('thinking').hidden, true, 'nothing says that it is still being written');
+  await sleep(150);
+  assert.equal(lastReply(p).children[1].children.length, 3, 'and a closed page does not change again');
+  // A console that cannot be reached is no closed page: the words stand while it is tried again, and go on after.
+  const q = await writingPage();
+  await q.written({ rev: 5, text: 'むかし' });
+  await q.failPoll();
+  assert.deepEqual([replyBodies(q)[0].textContent, lastReply(q).children[1].children.length], ['むかし', 2]);
+  for (let i = 0; i < 300 && !q.polls.length; i += 1) await sleep(5);
+  await q.written({ rev: 6, text: 'むかしむかし' });
+  assert.deepEqual([replyBodies(q)[0].textContent, q.$('thinking-text').textContent], ['むかしむかし', '返事を書いています']);
+});
+
+await collected('streaming: new words are spread over the time to the next answer and no longer, never between the halves of a character; a hidden page, reduced motion, a long reply and the finished text are drawn at once', async () => {
+  const long = 'あいうえおかきくけこさしすせそたちつてと';
+  const clock = { t: 5000, now() { return this.t; } };
+  const p = await writingPage({ calm: false, clock });
+  const shown = () => replyBodies(p).slice(-1)[0].textContent;
+  // The page's own step comes at a real time; what it draws is a matter of the clock alone.
+  const at = (ms) => { clock.t += ms; p.runTimers(25); return shown(); };
+  await p.written({ rev: 1, text: long });
+  assert.deepEqual([shown(), at(25), at(25), at(25)], [long.slice(0, 5), long.slice(0, 10), long.slice(0, 15), long], 'a quarter at once and the whole 75 ms later');
+  // What goes on is spread from where the words stood; a character of two halves is never cut; a step that comes late
+  // draws all it missed.
+  const marks = '🐌🌱🐌🌱🐌';
+  await p.written({ rev: 2, text: long + marks });
+  const parts = [shown(), at(25), at(25)];
+  assert.deepEqual(parts.map((part) => part.slice(long.length)), ['🐌🌱', '🐌🌱🐌', '🐌🌱🐌🌱'], 'the words already there stay, and no half of a character is drawn');
+  await p.written({ rev: 3, text: long + marks + long });
+  assert.notEqual(shown(), long + marks + long);
+  assert.equal(at(3000), long + marks + long);
+  // The finished text does not wait for the steps, and no step is left to write over it.
+  await p.written({ rev: 4, text: long + marks + long + long });
+  assert.notEqual(shown(), long + marks + long + long, 'fixture: its steps are under way');
+  await p.written({ rev: 5, text: null }, { kind: 'assistant_text', text: '終わり' });
+  assert.equal(shown(), '終わり');
+  at(100);
+  await sleep(60);
+  assert.deepEqual(replyBodies(p).map((n) => n.textContent), ['終わり']);
+  // Hidden before it comes, and hidden in the middle of its steps.
+  p.doc.hidden = true;
+  await p.written({ rev: 6, text: long });
+  assert.equal(replyBodies(p)[1].textContent, long, 'a hidden page draws it at once');
+  p.doc.hidden = false;
+  await p.written({ rev: 7, text: long + long + long });
+  assert.notEqual(replyBodies(p)[1].textContent, long + long + long, 'fixture: its steps are under way');
+  p.doc.hidden = true;
+  p.onDocument('visibilitychange');
+  assert.equal(replyBodies(p)[1].textContent, long + long + long, 'and one hidden in the middle of the steps draws the rest');
+  p.doc.hidden = false;
+  await p.written({ rev: 8, text: 'い'.repeat(6001) });
+  assert.equal(replyBodies(p)[1].textContent.length, 6001, 'a long reply is drawn once an answer');
+  const q = await writingPage({ calm: true });
+  await q.written({ rev: 1, text: long });
+  assert.equal(replyBodies(q)[0].textContent, long, 'under reduced motion nothing moves');
+});
+
+await collected('streaming: the log follows the words from its end, and an owner who has scrolled up, however little, is left where they are until they are back at the end', async () => {
+  const p = await writingPage();
+  const log = p.$('log');
+  Object.assign(log, { clientHeight: 200, scrollHeight: 1000, scrollTop: 800 });
+  // As a browser: no place below the end.
+  let top = 800;
+  Object.defineProperty(log, 'scrollTop', { get: () => top, set: (v) => { top = Math.max(0, Math.min(v, log.scrollHeight - log.clientHeight)); } });
+  await p.written({ rev: 1, text: 'a' });
+  log.scrollHeight = 1040;
+  await p.written({ rev: 2, text: 'ab' });
+  assert.equal(top, 840, 'at the end it follows');
+  top = 834;
+  log.scrollHeight = 1060;
+  await p.written({ rev: 3, text: 'abc' });
+  await p.written({ rev: 4, text: 'abcd' });
+  assert.equal(top, 834, 'six pixels up are the owner\'s, and stay');
+  top = 860;
+  log.scrollHeight = 1100;
+  await p.written({ rev: 5, text: 'abcde' });
+  assert.equal(top, 860, 'not yet: the end had moved on');
+  top = 900;
+  await p.written({ rev: 6, text: 'abcdef' });
+  log.scrollHeight = 1130;
+  await p.written({ rev: 7, text: 'abcdefg' });
+  assert.equal(top, 930, 'back at the end it follows again');
+  // Each reply begins anew: one left scrolled up says nothing of the next, which is followed from near the end as any
+  // entry is.
+  top = 900;
+  log.scrollHeight = 1160;
+  await p.written({ rev: 8, text: 'abcdefgh' });
+  assert.equal(top, 900, 'fixture: the owner scrolled this one up');
+  await p.written({ rev: 9, text: null });
+  await p.written({ rev: 10, text: 'つ' });
+  assert.equal(top, 960, 'the next one is followed, 60 pixels from the end');
+
+  // Where this meets the log that follows its end: one following, with one state. The owner's few pixels up while the
+  // words come hold through the finished text and the turn's end (the 120 px would have pulled them down at both), the
+  // turn's end in the same answer or in one of its own; the page's own scroll event changes nothing.
+  const scrolled = (to) => { top = to; log.fire('scroll'); };
+  scrolled(960);
+  scrolled(950);
+  await p.written({ rev: 11, text: null }, { kind: 'assistant_text', text: 'つぎの話' });
+  await p.emit({ kind: 'turn_end', subtype: 'success', is_error: false });
+  log.fire('scroll');
+  await p.emit({ kind: 'notice', text: 'something' });
+  assert.equal(top, 950, 'ten pixels up stay through the finished text, the turn\'s end and what comes after it');
+  // Back at the end, the log follows as ever, and with no reply under way the 120 px decide again.
+  scrolled(960);
+  scrolled(900);
+  await p.emit({ kind: 'notice', text: 'something' });
+  assert.equal(top, 960, '60 pixels up with no reply being written still follow');
+  // The owner's message follows, and so does the reply after it.
+  await p.written({ rev: 12, text: 'さ' });
+  scrolled(950);
+  await p.emit({ kind: 'assistant_text', text: 'さて' });
+  assert.equal(top, 950, 'fixture: the owner scrolled up again');
+  await p.emit({ kind: 'owner_message', text: '[Kairomone: momo]\nつづけて' });
+  assert.equal(top, 960, 'the owner\'s message puts the log at its end');
+  // A detail the owner opened holds the log against the words too; closed again near the end, it follows again.
+  await p.emit({ kind: 'tool_use', tool_use_id: 'd1', name: 'Bash', input: { command: 'date' } });
+  await p.written({ rev: 13, text: 'い' });
+  const detail = log.querySelectorAll('details.work-box').slice(-1)[0];
+  detail.open = true;
+  log.listeners.toggle.forEach((fn) => fn({ target: detail }));
+  log.scrollHeight = 1200;
+  await p.written({ rev: 14, text: 'いま' });
+  assert.equal(top, 960, 'the words do not pull the log from under an open detail');
+  detail.open = false;
+  await p.written({ rev: 15, text: 'いまは' });
+  assert.equal(top, 1000, 'closed again, 40 pixels from the end, the words are followed');
+
+  // A page that closes puts the line under a half reply, and the gate over the log, after the last words: a log that
+  // followed them stands at its end again, and one the owner scrolled up stays.
+  const close = async (from) => {
+    const q = await writingPage(), log = q.$('log');
+    let at = 800;
+    Object.assign(log, { clientHeight: 200, scrollHeight: 1000 });
+    Object.defineProperty(log, 'scrollTop', { get: () => at, set: (v) => { at = Math.max(0, Math.min(v, log.scrollHeight - log.clientHeight)); } });
+    await q.written({ rev: 1, text: 'a' });
+    at = from;
+    for (let i = 0; i < 50 && !q.polls.length; i += 1) await sleep(5);
+    let height = 1000;
+    Object.defineProperty(log, 'scrollHeight', { get: () => (/ここまでです。$/.test(log.textContent) ? 1024 : height), set: (v) => { height = v; } });
+    q.$('gate').scrollIntoView = () => { log.clientHeight = 180; };
+    q.polls.shift().answer(403, { error: 'forbidden' });
+    await sleep(20);
+    assert.equal(q.$('conn').className, 'conn lost', 'fixture: the page closed');
+    return at;
+  };
+  assert.equal(await close(800), 844, 'the line is in view');
+  assert.equal(await close(780), 780, 'twenty pixels up are the owner\'s');
+});
+
+// (2026-12-25) The reader of the second fix pass found that a press on the hero's waiting line, made twice at the same
+// place, accepts the creation draft: the page counted the scroll that such a press begins as the owner's own, so nothing
+// held what it brought under the pointer. A sweep of every button that leads to another place of the page, in a
+// browser, found the same on two more of them (the browser suite's case of this day). The move is the page's own now,
+// whichever place it leads to, as the move to the conversation after a message has been. Unlike that one it is over once
+// the page has stood still for the hold: an owner who scrolls on with a finger right after it is not held for it.
+await collected('2026-12-25: the move that a button leading to another place of the page begins is the page\'s own, whichever place it is: what it brings is held as after a message, and once it is over a scroll is the owner\'s again', async () => {
+  const PLACES = { convo: 'message', wait: 'sec-wait', learn: 'sec-learn', record: 'sec-record', top: 'app', create: 'sec-create' };
+  await Promise.all(Object.entries(PLACES).map(async ([key, place]) => {
+    const p = await opened(listing(ALPHA), { columns: 1, observer: true, frames: true });
+    const button = p.doc.querySelectorAll('button.jump').find((b) => b.getAttribute('data-jump') === key), status = quick(p, 'status');
+    assert.ok(button, `${key}: a button leads there`);
+    let went = 0, composer = 1500, top = 900;
+    p.$(place).scrollIntoView = () => { went += 1; };
+    p.$('interrupt').getBoundingClientRect = () => ({ left: 200, top: composer, width: 80, height: 44 });
+    status.getBoundingClientRect = () => ({ left: 10, top, width: 120, height: 44 });
+    const held = () => [offLook(status), p.$('app').getAttribute('data-moving') === 'true'];
+    const scrolledTo = (a, b) => { top = a; composer = b; p.windowFire('scroll'); };
+    p.changed();
+    await sleep(450);
+    scrolledTo(860, 1460);
+    assert.deepEqual(held(), [false, false], `${key}, fixture: a scroll the owner began holds nothing`);
+    button.fire('click');
+    assert.deepEqual([went, held()[1]], [1, true], `${key}: the press moves the page once, and from that moment the page takes no pointer`);
+    scrolledTo(300, 700);
+    assert.deepEqual(held(), [true, true], `${key}: what the move brought is held, the request buttons and the composer's own controls`);
+    // A page that was busy hears of its scrolling late: in the frame after the time in which none had come.
+    await sleep(450);
+    scrolledTo(200, 600);
+    p.frame();
+    assert.deepEqual(held(), [true, true], `${key}: a scroll the page hears of in that frame is still the move's`);
+    await sleep(450);
+    p.frame();
+    scrolledTo(100, 500);
+    assert.deepEqual(held(), [false, false], `${key}: it stood still for the hold, so the move is over: a press reaches it again, and a scroll is the owner's`);
+    // (2026-12-25, the fourth outside round) A place that is in view already does not scroll: the move is over as soon.
+    button.fire('click');
+    assert.deepEqual([went, held()[1]], [2, true], `${key}: pressed again`);
+    await sleep(450);
+    p.frame();
+    scrolledTo(300, 700);
+    assert.deepEqual(held(), [false, false], `${key}: nothing scrolled, and what scrolls after that is the owner's`);
+    assert.equal(messages(p).length, 0, `${key}: nothing was sent`);
+  }));
 });
 
 // The file ends with a non-zero status when a case run through `collected` failed (every case above it that is not

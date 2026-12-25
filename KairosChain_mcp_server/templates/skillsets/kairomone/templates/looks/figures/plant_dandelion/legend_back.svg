@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_dandelion legend back</title>
+<ellipse cx="100" cy="185" rx="90" ry="4.5" fill="#dfe0d0"/>
+<g id="plant_dandelion_legend_back_clock" stroke="#97a59f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-74 100 102) translate(100 46)">
+    <path d="M0 18 V0" fill="none"/>
+    <path d="M0 0 Q-13.5 -6.5 -21.5 -18 Q-22.5 -26 -15.5 -25.5 Q-13 -33.5 -6 -29.5 Q0 -37 6 -29.5 Q13 -33.5 15.5 -25.5 Q22.5 -26 21.5 -18 Q13.5 -6.5 0 0 Z" fill="#d3dcd8"/>
+    <path d="M0 -3 Q-10 -8 -16.5 -18 Q-9 -26 0 -26.5 Q9 -26 16.5 -18 Q10 -8 0 -3 Z" fill="#f1f5f2" stroke="none"/>
+    <path d="M0 -6 V-22 M-3 -7.5 L-10 -18.5 M3 -7.5 L10 -18.5" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+  <g transform="rotate(74 100 102) translate(100 46)">
+    <path d="M0 18 V0" fill="none"/>
+    <path d="M0 0 Q-13.5 -6.5 -21.5 -18 Q-22.5 -26 -15.5 -25.5 Q-13 -33.5 -6 -29.5 Q0 -37 6 -29.5 Q13 -33.5 15.5 -25.5 Q22.5 -26 21.5 -18 Q13.5 -6.5 0 0 Z" fill="#d3dcd8"/>
+    <path d="M0 -3 Q-10 -8 -16.5 -18 Q-9 -26 0 -26.5 Q9 -26 16.5 -18 Q10 -8 0 -3 Z" fill="#f1f5f2" stroke="none"/>
+    <path d="M0 -6 V-22 M-3 -7.5 L-10 -18.5 M3 -7.5 L10 -18.5" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+  <g transform="rotate(-37 100 102) translate(100 46)">
+    <path d="M0 18 V0" fill="none"/>
+    <path d="M0 0 Q-13.5 -6.5 -21.5 -18 Q-22.5 -26 -15.5 -25.5 Q-13 -33.5 -6 -29.5 Q0 -37 6 -29.5 Q13 -33.5 15.5 -25.5 Q22.5 -26 21.5 -18 Q13.5 -6.5 0 0 Z" fill="#d3dcd8"/>
+    <path d="M0 -3 Q-10 -8 -16.5 -18 Q-9 -26 0 -26.5 Q9 -26 16.5 -18 Q10 -8 0 -3 Z" fill="#f1f5f2" stroke="none"/>
+    <path d="M0 -6 V-22 M-3 -7.5 L-10 -18.5 M3 -7.5 L10 -18.5" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+  <g transform="rotate(37 100 102) translate(100 46)">
+    <path d="M0 18 V0" fill="none"/>
+    <path d="M0 0 Q-13.5 -6.5 -21.5 -18 Q-22.5 -26 -15.5 -25.5 Q-13 -33.5 -6 -29.5 Q0 -37 6 -29.5 Q13 -33.5 15.5 -25.5 Q22.5 -26 21.5 -18 Q13.5 -6.5 0 0 Z" fill="#d3dcd8"/>
+    <path d="M0 -3 Q-10 -8 -16.5 -18 Q-9 -26 0 -26.5 Q9 -26 16.5 -18 Q10 -8 0 -3 Z" fill="#f1f5f2" stroke="none"/>
+    <path d="M0 -6 V-22 M-3 -7.5 L-10 -18.5 M3 -7.5 L10 -18.5" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+  <g transform="translate(100 46)">
+    <path d="M0 18 V0" fill="none"/>
+    <path d="M0 0 Q-13.5 -6.5 -21.5 -18 Q-22.5 -26 -15.5 -25.5 Q-13 -33.5 -6 -29.5 Q0 -37 6 -29.5 Q13 -33.5 15.5 -25.5 Q22.5 -26 21.5 -18 Q13.5 -6.5 0 0 Z" fill="#d3dcd8"/>
+    <path d="M0 -3 Q-10 -8 -16.5 -18 Q-9 -26 0 -26.5 Q9 -26 16.5 -18 Q10 -8 0 -3 Z" fill="#f1f5f2" stroke="none"/>
+    <path d="M0 -6 V-22 M-3 -7.5 L-10 -18.5 M3 -7.5 L10 -18.5" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+</g>
+<g id="plant_dandelion_legend_back_root" stroke="#86694d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28 167 C28 174 22 178 13 181 Q9.5 184 14 187 C26 188.5 38 187 46 185 Q58 188.5 72 187 Q86 188.5 100 187 Q114 188.5 130 187 Q144 188 154 185 C162 187 174 188.5 186 187 Q190.5 184 187 181 C178 178 172 174 172 167 Z" fill="#b3906a"/>
+  <ellipse cx="100" cy="167" rx="72" ry="12" fill="#dbd6bd"/>
+  <path d="M34 178 Q30 182 23 183.5 M166 179 Q170 182.500 177 183.5 M76 182 Q75 184 72 184.500 M118 182.5 Q119 184 122 184.5" fill="none" stroke-width="2" opacity="0.6"/>
+</g>
+<g fill="none" stroke="#b3906a" stroke-width="1.8" opacity="0.8">
+  <ellipse cx="99" cy="167" rx="58" ry="8.6"/>
+  <ellipse cx="101" cy="167" rx="42" ry="5.2"/>
+</g>
+<ellipse cx="100" cy="164.5" rx="46" ry="4.5" fill="#86694d" opacity="0.25"/>
+<g id="plant_dandelion_legend_back_seedling" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M166 176 Q175 170 178 155" fill="none" stroke="#71835f"/>
+  <path d="M172.5 169 Q179 162.500 186 167 Q181 173 172.5 169 Z" fill="#aebd8d" stroke="#71835f"/>
+  <g transform="translate(178 149)">
+    <path d="M6 -2.5 Q10 0 6 2.5 Q7.2 7.2 2.5 6 Q0 10 -2.5 6 Q-7.2 7.2 -6 2.5 Q-10 0 -6 -2.5 Q-7.2 -7.2 -2.5 -6 Q0 -10 2.5 -6 Q7.2 -7.2 6 -2.5 Z" fill="#fdf9ec" stroke="#a39b7f"/>
+    <path d="M0 0 V-4.5 M0 0 L-4 -1.5 M0 0 L4 -1.5" fill="none" stroke="#c4bc9e" stroke-width="1.6"/>
+    <circle cx="0" cy="1" r="1.6" fill="#b3906a"/>
+  </g>
+</g>
+</svg>

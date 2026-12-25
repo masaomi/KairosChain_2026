@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling legend back</title>
+<ellipse cx="100" cy="184" rx="80" ry="5.5" fill="#e9dfcc"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_duckling_legend_back_cattails">
+    <path d="M36 170 Q26 126 23 82 M20.6 52 L19.6 42 M164 170 Q176 120 178 64 M180 34 L181 24" fill="none" stroke="#8a9a62" stroke-width="3.8"/>
+    <g fill="#b87346" stroke="#94704a">
+      <rect x="15.5" y="50" width="13" height="35" rx="6.5" transform="rotate(-5 22 67)"/>
+      <rect x="172.5" y="32" width="13" height="36" rx="6.5" transform="rotate(4 179 50)"/>
+    </g>
+    <path d="M19 59 L20 71 M177.2 41 L176.4 53" fill="none" stroke="#e79f62" stroke-width="2.6" opacity="0.8"/>
+  </g>
+  <g id="animal_duckling_legend_back_reeds">
+    <g fill="#c5cf9a" stroke="#8a9a62">
+      <path d="M54 170 C52 130 54 84 42 50 C33 84 34 130 40 170 Z"/>
+      <path d="M40 170 C30 142 24 118 12 92 C9 120 16 150 26 172 Z"/>
+      <path d="M146 170 C148 130 146 84 158 48 C166 82 166 130 160 170 Z"/>
+      <path d="M160 170 C170 140 176 112 188 84 C191 116 184 146 174 172 Z"/>
+    </g>
+    <path d="M42.5 68 Q46 96 46 126 M16 112 Q20 134 28 152 M157.5 66 Q154.5 80 154.5 100 M184 106 Q180 132 172 152" fill="none" stroke="#8a9a62" stroke-width="2.2" opacity="0.55"/>
+  </g>
+  <g id="animal_duckling_legend_back_plumes">
+    <g fill="#f3d894" stroke="#b1874b">
+      <path d="M94 66 C82 59 71 48 65 36 C60 25 50 18 41 21 C34 23.5 33 32 39 34 C42 35 44.5 32.5 43.5 30 C49.5 31 50.5 37 53.5 42 C61 55 76 64 94 69 Z"/>
+      <path d="M104 66 C116 58 126 46 132 34 C137 23 147 15.5 156 18.5 C163 21 164 30 158 32 C155 33 152.7 30.5 153.7 28 C147.5 29 147 35 144 40 C137 54 122 64 104 68 Z"/>
+    </g>
+    <path d="M76 55.5 Q64 47 58.5 36 Q55 29.5 49.5 26.5 M123 53.5 Q134 45 139 34 Q142.5 27 148 24" fill="none" stroke="#cda25c" stroke-width="2.4"/>
+  </g>
+  <g id="animal_duckling_legend_back_nest">
+    <ellipse cx="100" cy="162" rx="86" ry="20" fill="#d6b487" stroke="#94704a"/>
+    <ellipse cx="100" cy="165" rx="76" ry="14" fill="#fcefc6"/>
+    <ellipse cx="101" cy="166" rx="50" ry="4.8" fill="#cda25c" opacity="0.35"/>
+  </g>
+</g>
+</svg>

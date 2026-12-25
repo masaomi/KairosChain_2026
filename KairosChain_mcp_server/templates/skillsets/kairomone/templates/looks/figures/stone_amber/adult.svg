@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_amber adult</title>
+<defs>
+  <linearGradient id="stone_amber_adult_flow" gradientUnits="userSpaceOnUse" x1="100" y1="61" x2="100" y2="107">
+    <stop offset="0" stop-color="#eab464" stop-opacity="0"/>
+    <stop offset="0.15" stop-color="#eab464"/>
+    <stop offset="1" stop-color="#dc9e53"/>
+  </linearGradient>
+</defs>
+<g id="stone_amber_adult_mantle" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M86.2 61.2 C80.5 68 60.5 75.5 52.6 91 C49.2 98.2 52.8 103.8 58.6 103.8 C67.5 103.8 66.8 94.5 73 88.5 C77.2 84.4 78 77.5 84.5 77.5 C89 77.5 87.8 81.5 92 81.5 C97.5 81.5 96.5 72 107 72 C121.5 72 119.5 95.5 128 95.5 C133.6 95.5 131.8 90.5 136 90.5 C140.8 90.5 137 107 143.6 107 C149.6 107 153 101.5 150.4 95 C144.5 81.5 121 70 113 61.2" fill="url(#stone_amber_adult_flow)" stroke="#ab7642" stroke-width="2.8"/>
+  <g fill="none" stroke="#fff3d4">
+    <path d="M57 95 Q60.5 85.5 72.5 76" stroke-width="4"/>
+    <path d="M126 89 Q125.4 85.4 123.8 82.4" stroke-width="2.6" opacity="0.8"/>
+    <path d="M143.4 100 Q144 96 142.2 92.4" stroke-width="2.6" opacity="0.8"/>
+  </g>
+</g>
+</svg>

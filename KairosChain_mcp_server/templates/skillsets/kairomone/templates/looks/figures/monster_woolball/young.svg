@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_woolball young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_woolball_young_winding" fill="none">
+    <path d="M52 93 C72 75 122 71 146.5 87.5" stroke="#6d958b" stroke-width="8"/>
+    <path d="M52 93 C72 75 122 71 146.5 87.5" stroke="#9dbfb4" stroke-width="3.2"/>
+    <path d="M50.5 99.5 C72 81 122 77 149 94" stroke="#6d958b" stroke-width="8"/>
+    <path d="M50.5 99.5 C72 81 122 77 149 94" stroke="#9dbfb4" stroke-width="3.2"/>
+  </g>
+  <g id="monster_woolball_young_loops" fill="none">
+    <path d="M115 57 C121 53 123 45 128 45 C133 46 129 54 118 58" stroke="#9c7444" stroke-width="8"/>
+    <path d="M115 57 C121 53 123 45 128 45 C133 46 129 54 118 58" stroke="#f0d294" stroke-width="2.8"/>
+    <path d="M110 57 C99 48 97 31 104.5 30.5 C112 30.5 112 44 112 57" stroke="#9c7444" stroke-width="8"/>
+    <path d="M110 57 C99 48 97 31 104.5 30.5 C112 30.5 112 44 112 57" stroke="#f0d294" stroke-width="2.8"/>
+  </g>
+  <g id="monster_woolball_young_tie">
+    <ellipse cx="113.5" cy="58" rx="9.8" ry="4.6" transform="rotate(6 113.5 58)" fill="#9dbfb4" stroke="#6d958b" stroke-width="2.8"/>
+    <path d="M108 57.6 Q113.5 59.6 119 58.8" fill="none" stroke="#6d958b" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

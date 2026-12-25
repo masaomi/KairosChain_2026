@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>prism</title>
+<path d="M103 88.5 L79.1 82.3 Q76.6 81.6 75.9 84.1 Q73.4 94.9 75.4 106.1 Q76 108.6 78.1 107 Z" fill="#d98f88"/>
+<path d="M103 88.5 L75 88.4 Q73.8 97.5 75.4 106.1 Q76 108.6 78.1 107 Z" fill="#e9c684"/>
+<path d="M103 88.5 L74.6 95 Q74.6 100.8 75.4 106.1 Q76 108.6 78.1 107 Z" fill="#a8b98c"/>
+<path d="M103 88.5 L74.8 101.6 L75.4 106.1 Q76 108.6 78.1 107 Z" fill="#a596ba"/>
+<g stroke="#64808d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M103 88.5 L79.1 82.3 Q76.6 81.6 75.9 84.1 Q73.4 94.9 75.4 106.1 Q76 108.6 78.1 107 Z" fill="none"/>
+  <path d="M101 71.5 L105 69.1 Q107.5 67.5 108.6 70.3 L124.4 111.5 Q125.5 114.3 122.9 115.9 L119 118.3 H84.9 Q81.5 118.3 82.8 115.2 Z" fill="#a9c2c5"/>
+  <path d="M101 71.5 L119 118.3 H84.9 Q81.5 118.3 82.8 115.2 Z" fill="#d7e4e0"/>
+  <path d="M99.9 84.4 L97.3 90.6" fill="none" stroke="#ffffff" stroke-width="3"/>
+</g>
+</svg>

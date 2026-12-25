@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo young</title>
+<g stroke="#76885c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M131 98 Q139 89 146 76" fill="none" stroke-width="4"/>
+  <path d="M143 82 C149 72 158 70 169 75 C163 86 153 89 143 82 Z" fill="#a2b67d"/>
+  <path d="M150 80 Q156 77 161 77" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M146 77 C139 65 143 53 154 46 C160 58 157 70 146 77 Z" fill="#c5d39b"/>
+  <path d="M152 55 Q148 62 148 69" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g stroke="#917c58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M141 86 C130 85 121 92 120 102 C126 108 134 109 139 107 C140 100 138 93 141 86 Z" fill="#d6ba88"/>
+  <path d="M132 92 Q127 96 126 101" fill="none" stroke-width="2.2" opacity="0.4"/>
+</g>
+</svg>

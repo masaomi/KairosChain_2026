@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_seaglass legend back</title>
+<defs>
+  <linearGradient id="stone_seaglass_legend_back_wave" gradientUnits="userSpaceOnUse" x1="84" y1="12" x2="104" y2="162">
+    <stop offset="0" stop-color="#b8dacd"/>
+    <stop offset="0.5" stop-color="#9cc9bd"/>
+    <stop offset="1" stop-color="#84b2a7"/>
+  </linearGradient>
+  <clipPath id="stone_seaglass_legend_back_clip">
+    <path d="M80 163 L24 163 C13 163 10 153 18 147 C36 134 40 112 44 90 C49 62 56 40 74 26 C95 11 130 7 155 16 C178 26 191 47 188 68 C186.5 79 174.5 82 172 74 C169.5 66 166 58.5 158.5 59 C150 59.6 144.5 69 144 79 C143.6 90 144.5 101 147 110 L130 130 L80 150 Z"/>
+  </clipPath>
+</defs>
+<ellipse cx="44" cy="165" rx="30" ry="5" fill="#d9e1d8"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_seaglass_legend_back_great_wave">
+    <path d="M80 163 L24 163 C13 163 10 153 18 147 C36 134 40 112 44 90 C49 62 56 40 74 26 C95 11 130 7 155 16 C178 26 191 47 188 68 C186.5 79 174.5 82 172 74 C169.5 66 166 58.5 158.5 59 C150 59.6 144.5 69 144 79 C143.6 90 144.5 101 147 110 L130 130 L80 150 Z" fill="url(#stone_seaglass_legend_back_wave)"/>
+    <g clip-path="url(#stone_seaglass_legend_back_clip)">
+      <path d="M0 163 C44 154 53 118 58 92 C64 62 76 44 96 34 C118 24 142 24 168 36 L194 0 L0 0 Z" fill="#f0f5e8" opacity="0.4"/>
+      <path d="M150 128 C130 104 119 84 120 66 C121 48 136 37 154 38 C167 39 176 50 176 64 L176 96 Z" fill="#84b2a7" opacity="0.6"/>
+    </g>
+    <path d="M52 100 C54.5 80 60 64 69 52" fill="none" stroke="#84b2a7" stroke-width="1.6" opacity="0.6"/>
+    <path d="M144 27 C151 30 156 35 158 42" fill="none" stroke="#84b2a7" stroke-width="1.6" opacity="0.6"/>
+    <path d="M88 24.4 C101 18.4 118 16.6 133 18" fill="none" stroke="#f0f5e8" stroke-width="3.4"/>
+    <path d="M22 155 Q30 151.5 36 146" fill="none" stroke="#f0f5e8" stroke-width="2.4"/>
+    <g fill="none">
+      <path d="M64.5 35.3 L74 39.5 L80.5 34.5 L91 38 M74 39.5 L75.5 47" stroke="#a98545" stroke-width="3.6"/>
+      <path d="M64.5 35.3 L74 39.5 L80.5 34.5 L91 38 M74 39.5 L75.5 47" stroke="#e9c46f" stroke-width="2"/>
+    </g>
+    <path d="M177.4 32.6 C185.8 42.8 189.8 55.4 188 68 C186.5 79 174.5 82 172 74 C170.75 70 169.25 66.1 167.1 63.3 Q160 57 166.5 51.5 Q161 44 169.5 40.5 Q168 33 177.4 32.6 Z" fill="#f0f5e8" stroke="#668f86" stroke-width="2.8"/>
+    <path d="M178 46 C181 52 182.4 59 181.6 66" fill="none" stroke="#b8dacd" stroke-width="2.4"/>
+    <path d="M80 163 L24 163 C13 163 10 153 18 147 C36 134 40 112 44 90 C49 62 56 40 74 26 C95 11 130 7 155 16 C178 26 191 47 188 68 C186.5 79 174.5 82 172 74 C169.5 66 166 58.5 158.5 59 C150 59.6 144.5 69 144 79 C143.6 90 144.5 101 147 110" fill="none" stroke="#668f86" stroke-width="2.8"/>
+  </g>
+  <g id="stone_seaglass_legend_back_drop">
+    <path d="M158.4 60 L158 70" fill="none" stroke="#a98545" stroke-width="2.2"/>
+    <path d="M158 70 C161 75.5 164.6 79 164.6 84 C164.6 88.6 162 91.4 158 91.4 C154 91.4 151.4 88.6 151.4 84 C151.4 79 155 75.5 158 70 Z" fill="#8fb4d6" stroke="#5f83a8" stroke-width="2.4"/>
+    <path d="M155 84.4 Q155 81.4 157 79" fill="none" stroke="#f0f5e8" stroke-width="1.8"/>
+    <circle cx="158" cy="69.6" r="2.3" fill="#e9c46f" stroke="#a98545" stroke-width="1.6"/>
+  </g>
+</g>
+</svg>

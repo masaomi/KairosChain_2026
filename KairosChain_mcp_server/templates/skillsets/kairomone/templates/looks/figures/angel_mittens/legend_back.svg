@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mittens legend back</title>
+<defs>
+  <linearGradient id="angel_mittens_legend_back_snow" x1="40%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0.15" stop-color="#c2d5e1"/>
+    <stop offset="1" stop-color="#e3edf3"/>
+  </linearGradient>
+  <radialGradient id="angel_mittens_legend_back_glow">
+    <stop offset="0.3" stop-color="#f3dc9b" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#f3dc9b" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="104" cy="41" r="32" fill="url(#angel_mittens_legend_back_glow)"/>
+<g id="angel_mittens_legend_back_wing_left" stroke="#8fa7b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M80 80 C80 52 75 13 60 11 C52 10 46 14 44 19 C38 12 27 11 20 18 C13 25 13 35 16 43 C8 50 7 68 15 76 C8.5 83 8.5 101 14 108 C8 116 9 133 17 140 C11 150 18 166 34 165 C46 172 62 168 74 156 Z" fill="url(#angel_mittens_legend_back_snow)"/>
+  <path d="M17 140 Q23 145 31 143 M34 165 Q41 162 45 155" fill="none" stroke="#b4c8d4" stroke-width="2.4"/>
+</g>
+<g id="angel_mittens_legend_back_wing_right" transform="matrix(-1 0 0 1 200 0)" stroke="#8fa7b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M80 80 C80 52 75 13 60 11 C52 10 46 14 44 19 C38 12 27 11 20 18 C13 25 13 35 16 43 C8 50 7 68 15 76 C8.5 83 8.5 101 14 108 C8 116 9 133 17 140 C11 150 18 166 34 165 C46 172 62 168 74 156 Z" fill="url(#angel_mittens_legend_back_snow)"/>
+  <path d="M17 140 Q23 145 31 143 M34 165 Q41 162 45 155" fill="none" stroke="#b4c8d4" stroke-width="2.4"/>
+</g>
+<ellipse cx="118" cy="183" rx="66" ry="6" fill="#dbe2e6"/>
+<g id="angel_mittens_legend_back_snowdrops_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M55 72 C58 60 64 51 74 49 C74 58 68 68 60 74 Z" fill="#a3bd97" stroke="#6f8f6c" stroke-width="2.6"/>
+  <g fill="none">
+    <path d="M56 74 C53 46 52 10.5 44 11 C39 11.2 37 13 37 17 M52.6 38 C51.5 22 62 12 63 23" stroke="#6f8f6c" stroke-width="5"/>
+    <path d="M56 74 C53 46 52 10.5 44 11 C39 11.2 37 13 37 17 M52.6 38 C51.5 22 62 12 63 23" stroke="#a3bd97" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(37 14)" fill="#fbfdfe" stroke="#8fa7b6" stroke-width="2.6">
+    <path d="M0 5 C-7 5 -10 13 -7.5 19 C-4 18 -1 13 0 5 Z M0 5 C7 5 10 13 7.5 19 C4 18 1 13 0 5 Z"/>
+    <path d="M0 5 C-5 9 -5 17 0 21 C5 17 5 9 0 5 Z"/>
+    <ellipse cx="0" cy="3.5" rx="3" ry="3" fill="#a3bd97" stroke="#6f8f6c" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(63 22)" fill="#fbfdfe" stroke="#8fa7b6" stroke-width="2.6">
+    <path d="M0 5 C-7 5 -10 13 -7.5 19 C-4 18 -1 13 0 5 Z M0 5 C7 5 10 13 7.5 19 C4 18 1 13 0 5 Z"/>
+    <path d="M0 5 C-5 9 -5 17 0 21 C5 17 5 9 0 5 Z"/>
+    <ellipse cx="0" cy="3.5" rx="3" ry="3" fill="#a3bd97" stroke="#6f8f6c" stroke-width="2.2"/>
+  </g>
+</g>
+<g id="angel_mittens_legend_back_snowdrops_right" transform="matrix(-1 0 0 1 200 0)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M55 72 C58 60 64 51 74 49 C74 58 68 68 60 74 Z" fill="#a3bd97" stroke="#6f8f6c" stroke-width="2.6"/>
+  <g fill="none">
+    <path d="M56 74 C53 46 52 10.5 44 11 C39 11.2 37 13 37 17 M52.6 38 C51.5 22 62 12 63 23" stroke="#6f8f6c" stroke-width="5"/>
+    <path d="M56 74 C53 46 52 10.5 44 11 C39 11.2 37 13 37 17 M52.6 38 C51.5 22 62 12 63 23" stroke="#a3bd97" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(37 14)" fill="#fbfdfe" stroke="#8fa7b6" stroke-width="2.6">
+    <path d="M0 5 C-7 5 -10 13 -7.5 19 C-4 18 -1 13 0 5 Z M0 5 C7 5 10 13 7.5 19 C4 18 1 13 0 5 Z"/>
+    <path d="M0 5 C-5 9 -5 17 0 21 C5 17 5 9 0 5 Z"/>
+    <ellipse cx="0" cy="3.5" rx="3" ry="3" fill="#a3bd97" stroke="#6f8f6c" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(63 22)" fill="#fbfdfe" stroke="#8fa7b6" stroke-width="2.6">
+    <path d="M0 5 C-7 5 -10 13 -7.5 19 C-4 18 -1 13 0 5 Z M0 5 C7 5 10 13 7.5 19 C4 18 1 13 0 5 Z"/>
+    <path d="M0 5 C-5 9 -5 17 0 21 C5 17 5 9 0 5 Z"/>
+    <ellipse cx="0" cy="3.5" rx="3" ry="3" fill="#a3bd97" stroke="#6f8f6c" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

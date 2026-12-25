@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_sunrise wiggle</title>
+<g stroke="#a97b80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path transform="translate(64 110) rotate(-107)" d="M0 0 C-9 -12 -10 -30 1 -33 C7.5 -34 7.5 -16 0 0 Z" fill="#f7dc9f"/>
+    <path transform="translate(64 110) rotate(-83)" d="M0 0 C-10.5 -15 -11.5 -38 1 -41 C8.5 -42 8.5 -20.5 0 0 Z" fill="#f3bf9b"/>
+    <path transform="translate(64 110) rotate(-62)" d="M0 0 C-11 -17.5 -12 -44.5 1 -48 C9 -49 9 -24 0 0 Z" fill="#e5a4a1"/>
+    <path transform="translate(64 110) rotate(-41)" d="M0 0 C-11 -20 -12 -51 1 -55 C9 -56 9 -28 0 0 Z" fill="#c6aecb"/>
+    <path d="M60 96 C56 90 51.5 84.5 47.5 80.5 C42.5 81 39.5 86.5 41.5 92 C36 93.5 34.5 101 38.5 104.8 C36.5 110 40.5 116 47 115.5 L62 118 Z" fill="#fcefd6"/>
+    <path d="M32.5 73.8 L37.6 79.8 M26.9 90.7 L32 93.5 M28 106.6 L33 107.2" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.55"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path transform="translate(64 110) rotate(-107)" d="M0 0 C-9 -12 -10 -30 1 -33 C7.5 -34 7.5 -16 0 0 Z" fill="#f7dc9f"/>
+    <path transform="translate(64 110) rotate(-83)" d="M0 0 C-10.5 -15 -11.5 -38 1 -41 C8.5 -42 8.5 -20.5 0 0 Z" fill="#f3bf9b"/>
+    <path transform="translate(64 110) rotate(-62)" d="M0 0 C-11 -17.5 -12 -44.5 1 -48 C9 -49 9 -24 0 0 Z" fill="#e5a4a1"/>
+    <path transform="translate(64 110) rotate(-41)" d="M0 0 C-11 -20 -12 -51 1 -55 C9 -56 9 -28 0 0 Z" fill="#c6aecb"/>
+    <path d="M60 96 C56 90 51.5 84.5 47.5 80.5 C42.5 81 39.5 86.5 41.5 92 C36 93.5 34.5 101 38.5 104.8 C36.5 110 40.5 116 47 115.5 L62 118 Z" fill="#fcefd6"/>
+    <path d="M32.5 73.8 L37.6 79.8 M26.9 90.7 L32 93.5 M28 106.6 L33 107.2" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.55"/>
+  </g>
+</g>
+</svg>

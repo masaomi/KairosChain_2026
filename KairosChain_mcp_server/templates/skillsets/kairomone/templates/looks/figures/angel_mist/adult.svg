@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mist adult</title>
+<defs>
+  <linearGradient id="angel_mist_adult_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#7d5c4e"/>
+    <stop offset="1" stop-color="#674a40"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_adult_mist" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#f1f4fa" stop-opacity="0.3"/>
+    <stop offset="0.35" stop-color="#f1f4fa"/>
+    <stop offset="1" stop-color="#dde4f1"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_adult_mistline" x1="100%" y1="0%" x2="40%" y2="60%">
+    <stop offset="0.1" stop-color="#b4c0da" stop-opacity="0"/>
+    <stop offset="0.6" stop-color="#b4c0da"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_mist_adult_trails" stroke-width="2.6">
+    <g>
+      <path d="M37 61 C26 52 13 60 14 74 C15 84 8 88 9 97 C10 105 21 105 22 97 C22.500 90 19 86 20 78 C21 69 27 62 37 61 Z" fill="url(#angel_mist_adult_mist)" stroke="url(#angel_mist_adult_mistline)"/>
+      <path d="M12.800 97 C13 92.500 18.500 93 18.500 97 C18.500 99.500 15.200 99.500 15.200 97.500" fill="none" stroke="#b4c0da" stroke-width="2" opacity="0.75"/>
+    </g>
+    <g transform="matrix(-1 0 0 1 200 0)">
+      <path d="M37 61 C26 52 13 60 14 74 C15 84 8 88 9 97 C10 105 21 105 22 97 C22.500 90 19 86 20 78 C21 69 27 62 37 61 Z" fill="url(#angel_mist_adult_mist)" stroke="url(#angel_mist_adult_mistline)"/>
+      <path d="M12.800 97 C13 92.500 18.500 93 18.500 97 C18.500 99.500 15.200 99.500 15.200 97.500" fill="none" stroke="#b4c0da" stroke-width="2" opacity="0.75"/>
+    </g>
+  </g>
+  <g id="angel_mist_adult_stole" stroke="#b8995a" stroke-width="2.4">
+    <path d="M78.500 137.600 C77 143 75.500 148 75 153 Q80 157 85.500 154 C86 149 87.500 144 88.500 139.400" fill="#efd592"/>
+    <path d="M121.500 137.600 C123 143 124.500 148 125 153 Q120 157 114.500 154 C114 149 112.500 144 111.500 139.400" fill="#efd592"/>
+    <path d="M79.500 148.500 L82.500 149 M120.500 148.500 L117.500 149" fill="none" stroke="#faecc0"/>
+  </g>
+  <g id="angel_mist_adult_bun">
+    <path d="M82 43 C71 43 69 33 75 29 C70 21 78 12 87 15 C91 7 107 6 111 14 C121 12 128 21 123 28 C130 33 127 42 118 42 Q100 46 82 43 Z" fill="url(#angel_mist_adult_hair)" stroke="#4f3932" stroke-width="2.8"/>
+    <path d="M79.500 24.500 Q80.500 20 85 19.500" fill="none" stroke="#a58170" stroke-width="3.6"/>
+    <path d="M103 23 C104 19 111 19 111 23 C111 26 107 26 107 24 M85 34 C86 30.500 92 30.500 92 34" fill="none" stroke="#a58170" stroke-width="2.4" opacity="0.6"/>
+  </g>
+  <g id="angel_mist_adult_ribbon" fill="#b7c3e2" stroke="#7785ab" stroke-width="2.2">
+    <path d="M77.500 40.500 Q99 47 121 38.500 L121.500 45 Q100 54 78 47.500 Z" fill="#98a7cf"/>
+    <path d="M97.500 48 Q93 52.500 86 51.500 L88.500 55.500 Q96 56 100.500 50 Z"/>
+    <path d="M102.500 48 Q107 51 113.500 49.500 L112 53.500 Q104.500 55.500 99.500 50 Z"/>
+    <path d="M98 46 C92 37 84 35.500 83.500 41 C83 48 90 51 98 47.500 Z"/>
+    <path d="M102 46 C107 36.500 115.500 34.500 116.500 39.500 C117.500 46 110.500 50 102 47.500 Z"/>
+    <path d="M95 45.500 L90.500 43.200 M105 45 L109.500 42.200" fill="none" stroke-width="1.800" opacity="0.6"/>
+    <ellipse cx="100" cy="46.800" rx="3.400" ry="3.800"/>
+  </g>
+  <g id="angel_mist_adult_stars" fill="#faecc0" stroke="#b8995a" stroke-width="2.2">
+    <path d="M73 49 Q75.500 56.500 83 59 Q75.500 61.500 73 69 Q70.500 61.500 63 59 Q70.500 56.500 73 49 Z"/>
+    <path d="M132 39.500 Q133.700 44.300 138.500 46 Q133.700 47.700 132 52.500 Q130.300 47.700 125.500 46 Q130.300 44.300 132 39.500 Z"/>
+  </g>
+</g>
+</svg>

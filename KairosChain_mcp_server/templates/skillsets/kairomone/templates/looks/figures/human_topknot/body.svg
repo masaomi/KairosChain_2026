@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_topknot body</title>
+<defs>
+  <linearGradient id="human_topknot_body_skin" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.45" stop-color="#fbe6d4"/>
+    <stop offset="1" stop-color="#f3cdb3"/>
+  </linearGradient>
+  <linearGradient id="human_topknot_body_hair" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#a58e8c"/>
+    <stop offset="0.6" stop-color="#857073"/>
+  </linearGradient>
+  <linearGradient id="human_topknot_body_kimono" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#bccae0"/>
+    <stop offset="1" stop-color="#a3b3d1"/>
+  </linearGradient>
+</defs>
+<g stroke="#7483a6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="159" rx="11" ry="6.8" fill="#f9f0df"/>
+  <ellipse cx="119" cy="159" rx="11" ry="6.8" fill="#f9f0df"/>
+  <path d="M66 124 C60 133 57 143 56 150 Q56 154 62 155 Q100 159 138 155 Q144 154 144 150 C143 143 140 133 134 124 Z" fill="url(#human_topknot_body_kimono)"/>
+  <path d="M85 152 L82 156" fill="none" stroke-width="2.4"/>
+  <path d="M80.3 126 L91.4 126 L102.9 136.6 L96.9 141.2 Z" fill="#f9f0df" stroke-width="2.4"/>
+  <path d="M110.5 126 L122.7 126 L96.8 146 L84.6 146 Z" fill="#f9f0df" stroke-width="2.4"/>
+  <path d="M58 142 Q100 147 142 142 L143.6 150 Q100 155 56.4 150 Z" fill="#e3a696" stroke="#b67a6d"/>
+  <path d="M70 126 Q57 123 48 128 Q43 139 45 151 Q55 156 66 149 Z" fill="#a3b3d1"/>
+  <path d="M130 126 Q143 123 152 128 Q157 139 155 151 Q145 156 134 149 Z" fill="#a3b3d1"/>
+  <ellipse cx="48" cy="138.5" rx="4.5" ry="9.5" fill="#8a9abd" stroke-width="2.4"/>
+  <ellipse cx="152" cy="138.5" rx="4.5" ry="9.5" fill="#8a9abd" stroke-width="2.4"/>
+</g>
+<ellipse cx="45.5" cy="138.5" rx="5" ry="4.5" fill="#f3cdb3"/>
+<g stroke="#c0907a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M150 135 C154 131 163 132 165 138 C166 144 160 147 154 145 Q148 142 150 135 Z" fill="#fbe6d4"/>
+  <ellipse cx="51" cy="105" rx="7" ry="8" fill="#f3cdb3"/>
+  <ellipse cx="149" cy="105" rx="7" ry="8" fill="#f3cdb3"/>
+  <path d="M100 53 C130 53 149 74 149 97 C149 120 130 133 100 133 C70 133 51 120 51 97 C51 74 70 53 100 53 Z" fill="url(#human_topknot_body_skin)"/>
+</g>
+<g stroke="#635257" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M90 52 C78 47 82 29 100 29 C118 29 122 47 110 52 Z" fill="#857073"/>
+  <path d="M50 102 C46 72 68 50 100 50 C132 50 154 72 150 102 Q143 97 141 86 Q131 93 119 84 Q113 94 97 94 Q102 89 102 84 Q88 96 72 93 Q76 90 77 86 Q67 89 61 87 Q59 97 50 102 Z" fill="url(#human_topknot_body_hair)"/>
+  <path d="M112 62 Q124 66 131 75 M103 62 Q107 67 108 73" fill="none" stroke-width="2.2" opacity="0.45"/>
+  <path d="M97 45 Q106 45 109 39" fill="none" stroke-width="2.2" opacity="0.45"/>
+</g>
+<g fill="none" stroke="#f9f0df" stroke-linecap="round" opacity="0.45">
+  <path d="M65 74 Q71 65 81 60" stroke-width="4"/>
+  <path d="M89 40 Q91 35 97 34" stroke-width="3"/>
+</g>
+<path d="M88 47 Q100 51 112 47 Q115 51 112 55 Q100 59 88 55 Q85 51 88 47 Z" fill="#e3a696" stroke="#b67a6d" stroke-width="2.6" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="118" rx="7" ry="4"/><ellipse cx="132" cy="118" rx="7" ry="4"/>
+</g>
+</svg>

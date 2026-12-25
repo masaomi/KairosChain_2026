@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_nightcap ground</title>
+<defs>
+  <radialGradient id="angel_nightcap_ground_glow">
+    <stop offset="0" stop-color="#dfe1f3"/>
+    <stop offset="0.72" stop-color="#e9eaf7" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e9eaf7" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#angel_nightcap_ground_glow)"/>
+<ellipse cx="100" cy="165" rx="54" ry="6" fill="#dddbe7"/>
+</svg>

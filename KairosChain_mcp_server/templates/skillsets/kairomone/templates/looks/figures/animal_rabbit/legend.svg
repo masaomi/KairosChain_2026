@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_rabbit legend</title>
+<g id="animal_rabbit_legend_ears" fill="#c09782">
+  <path d="M27.2 80 C25.8 93 24.6 105 20.5 118 L37 116.5 L42.8 115.4 L45.2 114 C49.5 103 50.4 90 52 80 Z"/>
+  <path d="M172.8 80 C174.2 93.5 175.4 106.5 179.5 120 L163 118.8 L157.2 117.6 L154.8 115.5 C150.5 104 149.6 90.5 148 80.5 Z"/>
+</g>
+<g id="animal_rabbit_legend_inner_ears" fill="#e5b7ab">
+  <path d="M35 78 C33.6 91 32.4 104 28.4 117.2 L38.6 116.2 C43 104 43.6 91 45.4 78 Z"/>
+  <path d="M165 78 C166.4 91 167.6 105 171.6 119.2 L161.4 118.2 C157 105 156.4 92 154.6 78.5 Z"/>
+</g>
+<g id="animal_rabbit_legend_ear_edges" fill="none" stroke="#97705f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M27.2 80 C25.8 93 24.6 105 20.5 118"/>
+  <path d="M52 80 C50.4 90 49.5 103 45.2 114"/>
+  <path d="M172.8 80 C174.2 93.5 175.4 106.5 179.5 120"/>
+  <path d="M148 80.5 C149.6 90.5 150.5 104 154.8 115.5"/>
+</g>
+</svg>

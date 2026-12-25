@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>lute</title>
+<g stroke="#7e5140" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M115.6 68.2 V72 M121.3 68.2 V80" fill="none" stroke-width="3.4"/>
+  <path d="M101 84.2 L111.6 71.5 Q112.5 70.4 114 70.4 L123.8 71.2 Q125.7 71.5 125.6 74.3 Q125.5 77 123.6 77.2 L116.7 77.8 L108 89.7 Z" fill="#a2674b"/>
+  <g transform="rotate(38 100 100)">
+    <path d="M93.7 84 V72.8 M97.3 84 V72.8" fill="none" stroke="#fbeed2" stroke-width="1.5"/>
+    <path d="M91 85 C84 90 78.5 97.5 78.5 107.5 C78.5 116 86 120.8 95.5 120.8 C105 120.8 112.5 116 112.5 107.5 C112.5 97.5 107 90 100 85 Z" fill="#bb7550" stroke="none"/>
+    <path d="M91 85 C84 90 78.5 97.5 78.5 107.5 C78.5 114.8 85 118.3 93.5 118.3 C103 118.3 108.8 114 108.8 107 C108.8 98.5 106 91 100 85 Z" fill="#ebbd80" stroke="none"/>
+    <path d="M91 85 C84 90 78.5 97.5 78.5 107.5 C78.5 116 86 120.8 95.5 120.8 C105 120.8 112.5 116 112.5 107.5 C112.5 97.5 107 90 100 85 Z" fill="none"/>
+    <path d="M86.2 96.5 Q83 101 82.9 106.5" fill="none" stroke="#f8dfae" stroke-width="2.8"/>
+    <circle cx="95.5" cy="111.3" r="3.7" fill="#7e5140" stroke="#bb7550" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

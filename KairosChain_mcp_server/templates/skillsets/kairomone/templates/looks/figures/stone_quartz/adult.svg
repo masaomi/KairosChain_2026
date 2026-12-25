@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_quartz adult</title>
+<defs>
+  <linearGradient id="stone_quartz_adult_point" x1="50%" y1="100%" x2="50%" y2="0%">
+    <stop offset="0" stop-color="#a5bbc6"/>
+    <stop offset="0.75" stop-color="#e3edef"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_quartz_adult_tall">
+    <path d="M110 59 L112.4 45.3 Q113 42.3 115 40.1 L123.5 30.5 Q125.9 27.9 127.2 31.2 L132 43.1 Q133.1 45.9 132.6 48.9 L127 80.7 Z" fill="url(#stone_quartz_adult_point)"/>
+    <path d="M125.6 29.8 L113.2 42.5 L123.6 47.9 Z" fill="#f9e9d3" opacity="0.85"/>
+    <path d="M125.6 29.8 L132.7 46.2 L123.6 47.9 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M123.6 47.9 L132.7 46.2 L127 80.7 L119.5 71.2 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M125.4 31.2 L123.6 47.9 L119.5 71.2 M113.5 42.9 L123.6 47.9 L132.3 46.4" stroke="#a5b1c3" stroke-width="1.8"/>
+    <path d="M117 51.5 L115.6 59.5" stroke="#fdfefe" stroke-width="2.4"/>
+    <path d="M110 59 L127 80.7" stroke="#a5b1c3" stroke-width="2.2"/>
+    <path d="M110 59 L112.4 45.3 Q113 42.3 115 40.1 L123.5 30.5 Q125.9 27.9 127.2 31.2 L132 43.1 Q133.1 45.9 132.6 48.9 L127 80.7" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+  <g id="stone_quartz_adult_left">
+    <path d="M64.5 92.1 L57.7 64.9 Q57 62 57.7 59.1 L59.5 51.6 Q60.3 48.3 62.6 50.8 L67.7 56.7 Q69.7 58.9 70.4 61.8 L74 76.2 Z" fill="url(#stone_quartz_adult_point)"/>
+    <path d="M60.7 50.4 L57.3 62 L64.7 63.2 Z" fill="#f9e9d3" opacity="0.85"/>
+    <path d="M60.7 50.4 L69.5 59 L64.7 63.2 Z" fill="#9faac3" opacity="0.18"/>
+    <path d="M64.7 63.2 L69.5 59 L74 76.2 L69.7 83.4 Z" fill="#9faac3" opacity="0.36"/>
+    <path d="M61 51.6 L64.7 63.2 L69.7 83.4 M57.6 62.1 L64.7 63.2 L69.2 59.3" stroke="#a5b1c3" stroke-width="1.6"/>
+    <path d="M64.5 92.1 L74 76.2" stroke="#a5b1c3" stroke-width="2.2"/>
+    <path d="M64.5 92.1 L57.7 64.9 Q57 62 57.7 59.1 L59.5 51.6 Q60.3 48.3 62.6 50.8 L67.7 56.7 Q69.7 58.9 70.4 61.8 L74 76.2" stroke="#8490a4" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

@@ -231,7 +231,8 @@ class KairomoneIndependentIntegrationTest
     assert_raises(Kairomone::Error) { commit(claimed['claim_token']) }
     assert_equal 0, @store.status[:knowledge][:count]
     assert_equal 'abandoned', growth.status['last_result']['state']
-    assert_equal 10, @store.progression_status[:total_xp], 'the entry that landed counts under its identity'
+    # 20, not 10, since 2026-12-24: the learning was new, and new content counts twice (piece "xp").
+    assert_equal 20, @store.progression_status[:total_xp], 'the entry that landed counts under its identity'
     refute growth.status['live']
   end
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary salamander legend</title>
+<g fill="none" stroke-linecap="round">
+  <g stroke="#f2b66d">
+    <path d="M66.8 94.6 Q70.5 90.5 75.8 87.8 M87 81.5 Q91.5 79 96.5 79 M105.6 78.2 Q110.8 76.8 116 78.2 M125.2 81.6 Q131 85 134 92.2" stroke-width="7" opacity="0.3"/>
+    <path d="M66.8 94.6 Q70.5 90.5 75.8 87.8 M87 81.5 Q91.5 79 96.5 79 M105.6 78.2 Q110.8 76.8 116 78.2 M125.2 81.6 Q131 85 134 92.2" stroke-width="3.4"/>
+  </g>
+  <path d="M66.8 94.6 Q70.5 90.5 75.8 87.8 M87 81.5 Q91.5 79 96.5 79 M105.6 78.2 Q110.8 76.8 116 78.2 M125.2 81.6 Q131 85 134 92.2" stroke="#fde7ae" stroke-width="1.4"/>
+</g>
+<g fill="#f2b66d">
+  <ellipse cx="77" cy="161" rx="3.8" ry="3" opacity="0.35"/>
+  <ellipse cx="123" cy="161" rx="3.8" ry="3" opacity="0.35"/>
+  <ellipse cx="77" cy="161" rx="2.3" ry="1.8"/>
+  <ellipse cx="123" cy="161" rx="2.3" ry="1.8"/>
+</g>
+<g fill="#f2b66d" opacity="0.35">
+  <ellipse cx="27" cy="172.5" rx="13" ry="8.5"/>
+  <ellipse cx="168" cy="171" rx="19" ry="11.5"/>
+</g>
+<g fill="#9c7d75" stroke="#6f5550" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M173 174 C172 168 177 166 181 167 C186 168 187 174 184 176 C180 178 175 178 173 174 Z"/>
+  <path d="M154 172 C153 164 159 160 165 162 C171 161 175 167 173 173 C170 177.500 157 177.500 154 172 Z"/>
+  <path d="M19 173 C18 167 23 165 28 167 C34 167 36 172 34 175 C30 178 21 178 19 173 Z"/>
+</g>
+<g fill="none" stroke-linecap="round">
+  <path d="M159 171 Q163 166.500 168 168.500 M178 173 Q180 171 182.300 172 M23.500 173 Q26.500 170.500 30 172" stroke="#f2b66d" stroke-width="3.4"/>
+  <path d="M160.500 169.900 Q163.500 167.400 166.500 168.200 M25 172.200 Q26.800 171.200 28.500 171.700" stroke="#fde7ae" stroke-width="1.4"/>
+</g>
+</svg>

@@ -362,10 +362,11 @@ class KairomoneControlStateSessionTest < Minitest::Test
       assert_equal [[], false], [added, value], "#{what}: a second exit is not taken and adds nothing"
       assert_lawful(what)
     end
-    # With no request open, the exit's change is as today: child_exited, then accepting (R12's order).
+    # With no request open, the exit's change is as today: child_exited, then accepting (R12's order). Since design
+    # 2026-12-20 the refresh before accepting also says that no model or effort change is taken any more (choosing).
     confirmed
     assert_equal ['confirmed'], closes.map { |c| c['outcome'] }, 'the console\'s first request was confirmed and closed'
-    assert_equal %w[child_exited accepting], exit!.map { |e| e['kind'] }, 'an exit with no request open closes nothing'
+    assert_equal %w[child_exited choosing accepting], exit!.map { |e| e['kind'] }, 'an exit with no request open closes nothing'
   end
 
   # §7 "Session": "an exit that reaches the memory limit still closes the open request in its change" (the exit event

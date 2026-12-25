@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_griffin body</title>
+<defs>
+  <linearGradient id="imaginary_griffin_body_plumage" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fbf0dd"/>
+    <stop offset="1" stop-color="#ecd1ac"/>
+  </linearGradient>
+  <linearGradient id="imaginary_griffin_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eac38a"/>
+    <stop offset="1" stop-color="#cc9a62"/>
+  </linearGradient>
+  <linearGradient id="imaginary_griffin_body_feather" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c3a186"/>
+    <stop offset="1" stop-color="#a17d65"/>
+  </linearGradient>
+  <linearGradient id="imaginary_griffin_body_beak" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eeb75f"/>
+    <stop offset="1" stop-color="#da9848"/>
+  </linearGradient>
+</defs>
+<g stroke="#80624e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 94 C57 84 45 78 34 79.5 Q29.5 80.5 31 84.5 Q33 88.5 38 90 Q32 91 33 95 Q35 99.5 43 100 Q39.5 102.5 42 105.5 Q48 110 62 107.5 Z" fill="url(#imaginary_griffin_body_feather)"/>
+  <path d="M134 94 C143 84 155 78 166 79.5 Q170.5 80.5 169 84.5 Q167 88.5 162 90 Q168 91 167 95 Q165 99.5 157 100 Q160.5 102.5 158 105.5 Q152 110 138 107.5 Z" fill="url(#imaginary_griffin_body_feather)"/>
+  <path d="M38 90 L47 92.3 M43 100 L50 100.4 M162 90 L153 92.3 M157 100 L150 100.4" fill="none" stroke-width="2.2"/>
+  <path d="M92 70 Q88 62.5 90 57.5 Q94.5 58 96.7 61.5 Q96.7 54.5 100 51 Q103.3 54.5 103.3 61.5 Q105.5 58 110 57.5 Q112 62.5 108 70 Z" fill="url(#imaginary_griffin_body_feather)"/>
+</g>
+<g stroke="#a5794f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M71 82 C61 71.5 55 56.5 57 44.5 Q58.5 39.5 63 42 C72.5 48 80.5 58 85 71.5 Z" fill="url(#imaginary_griffin_body_fur)"/>
+  <path d="M129 82 C139 71.5 145 56.5 143 44.5 Q141.5 39.5 137 42 C127.5 48 119.5 58 115 71.5 Z" fill="url(#imaginary_griffin_body_fur)"/>
+  <path d="M71.5 80 C65.5 71 62.5 60 63 50.5 C70.5 55 76.5 62 80 72.5 Z M128.5 80 C134.5 71 137.5 60 137 50.5 C129.5 55 123.5 62 120 72.5 Z" fill="#dca590" stroke="none"/>
+  <ellipse cx="77" cy="159" rx="13" ry="7.8" fill="#cc9a62"/>
+  <ellipse cx="123" cy="159" rx="13" ry="7.8" fill="#cc9a62"/>
+  <path d="M73.5 162.3 V165 M80.5 162.3 V165 M119.5 162.3 V165 M126.5 162.3 V165" fill="none" stroke-width="2.2"/>
+  <path d="M58 108 C51 117 46.5 129 48.5 140.5 C51 153.5 73 159.5 100 159.5 C127 159.5 149 153.5 151.5 140.5 C153.5 129 149 117 142 108 Z" fill="url(#imaginary_griffin_body_fur)"/>
+  <path d="M66 124.5 C59 123 51.5 123.8 48 126.5 Q44.8 133.5 47.8 141 C53 144.5 60 144 67 140 Z" fill="#ecd1ac"/>
+  <path d="M100 66 C83 66 68 74 61 88 C57.5 95 54.8 99.5 54 104 C53.5 110 52 114.5 48.5 118 Q53 121.2 56 120.3 C58.8 126 59.2 132 55.5 137.5 Q61 140 66.5 137.2 C69.8 141 70.4 145 68 149.3 Q73.8 151.2 79 148 C80.2 152 81.8 155.8 84 158.6 Q92 159.5 100 159.5 Q108 159.5 116 158.6 C118.2 155.8 119.8 152 121 148 Q126.2 151.2 132 149.3 C129.6 145 130.2 141 133.5 137.2 Q139 140 144.5 137.5 C140.8 132 141.2 126 144 120.3 Q147 121.2 151.5 118 C148 114.5 146.5 110 146 104 C145.2 99.5 142.5 95 139 88 C132 74 117 66 100 66 Z" fill="url(#imaginary_griffin_body_plumage)"/>
+  <path d="M69.5 92 Q74 82 84 77" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M90.5 118.5 C90.5 112.5 109.5 112.5 109.5 118.5 C109.5 122 104 123.2 102.4 126.8 C101.4 129 98.6 129 97.6 126.8 C96 123.2 90.5 122 90.5 118.5 Z" fill="url(#imaginary_griffin_body_beak)" stroke="#ae773a"/>
+  <path d="M95.5 118 Q97.5 116.4 100.5 116.4" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bigwings wiggle</title>
+<defs>
+  <linearGradient id="angel_bigwings_wiggle_feather" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#f7f4ec"/>
+    <stop offset="1" stop-color="#d0d9e2"/>
+  </linearGradient>
+</defs>
+<g id="angel_bigwings_wiggle_right" transform="matrix(1.06 0 0 1.06 -6.96 -7.68)" stroke="#97a2b4" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M116 128 C116 100 126 72 142 54 C151 44 160 33 169 34 C178 36 176 49 168 58 C174 56 181 60 180 67 C179 75 174 81 169 84 C175 83 181 88 179 95 C177 103 171 108 165 109 C171 110 174 116 170 121 C166 128 159 130 153 129 C157 132 157 138 151 141 C142 146 128 142 118 134 Z" fill="url(#angel_bigwings_wiggle_feather)"/>
+  <path d="M168 58 Q162 62 157.5 67 M169 84 Q162 88 155 91 M165 109 Q157 111 151 110 M153 129 Q146 126 142 120" fill="none"/>
+  <path d="M116 128 C116 100 126 72 142 54 C145.6 50 149.2 45.8 152.8 42.4 C160 46 160 56 154 62 C161 66 160 76 153 81 C158 86 156 96 149 100 C153 105 151 113 145 117 Q132 126 116 128 Z" fill="#f7f4ec"/>
+  <path d="M146 68 Q150 71 148 76 M144 87 Q148 90 146 95" fill="none" stroke="#d0d9e2"/>
+  <path d="M138.500 69 Q143 60 149.500 52.500" fill="none" stroke="#ffffff" stroke-width="3.600"/>
+</g>
+<g id="angel_bigwings_wiggle_left" transform="matrix(-1.06 0 0 1.06 206.96 -7.68)" stroke="#97a2b4" stroke-width="2.64" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M116 128 C116 100 126 72 142 54 C151 44 160 33 169 34 C178 36 176 49 168 58 C174 56 181 60 180 67 C179 75 174 81 169 84 C175 83 181 88 179 95 C177 103 171 108 165 109 C171 110 174 116 170 121 C166 128 159 130 153 129 C157 132 157 138 151 141 C142 146 128 142 118 134 Z" fill="url(#angel_bigwings_wiggle_feather)"/>
+  <path d="M168 58 Q162 62 157.5 67 M169 84 Q162 88 155 91 M165 109 Q157 111 151 110 M153 129 Q146 126 142 120" fill="none"/>
+  <path d="M116 128 C116 100 126 72 142 54 C145.6 50 149.2 45.8 152.8 42.4 C160 46 160 56 154 62 C161 66 160 76 153 81 C158 86 156 96 149 100 C153 105 151 113 145 117 Q132 126 116 128 Z" fill="#f7f4ec"/>
+  <path d="M146 68 Q150 71 148 76 M144 87 Q148 90 146 95" fill="none" stroke="#d0d9e2"/>
+  <path d="M138.500 69 Q143 60 149.500 52.500" fill="none" stroke="#ffffff" stroke-width="3.600"/>
+</g>
+</svg>

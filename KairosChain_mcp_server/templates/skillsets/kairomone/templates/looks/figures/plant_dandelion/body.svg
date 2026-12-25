@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_dandelion body</title>
+<defs>
+<linearGradient id="plant_dandelion_body_fluff" x1="30%" y1="0%" x2="65%" y2="100%">
+<stop offset="0" stop-color="#fdf9ec"/>
+<stop offset="0.45" stop-color="#fdf9ec"/>
+<stop offset="1" stop-color="#dbd6bd"/>
+</linearGradient>
+<radialGradient id="plant_dandelion_body_air" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="126">
+<stop offset="0.7" stop-color="#fdf9ec" stop-opacity="0.9"/>
+<stop offset="1" stop-color="#fdf9ec" stop-opacity="0.3"/>
+</radialGradient>
+</defs>
+<g stroke="#71835f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="80" cy="157" rx="12" ry="8" fill="#93a677"/>
+<ellipse cx="120" cy="157" rx="12" ry="8" fill="#93a677"/>
+<g transform="rotate(-6 62 140)">
+<path d="M67 146 Q51 145 45.5 135.5 L37 140 Q34 131 38 122.5 L30.5 124.5 Q27.5 108 34.5 94 Q48 101 49.5 116 L43 117.5 Q50 121 54 128 L50 130 Q56 136 67 138 Z" fill="#aebd8d"/>
+<path d="M58 141 Q41 132 37.5 107" fill="none" stroke-width="2.2" opacity="0.7"/>
+</g>
+</g>
+<g transform="translate(100 114) scale(0.5)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-100 73 A124 124 0 1 1 100 73 L60 56 H-60 Z" fill="url(#plant_dandelion_body_air)"/>
+<g stroke="#a39b7f" stroke-width="3.2">
+<path transform="rotate(-120)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-104)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-88)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-72)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-56)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-40)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-24)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(-8)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(8)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(24)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(40)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(56)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(72)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(88)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(104)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3M12 -87l3 -23m-7 2l6 9l8 -7m-18 4l10 3l10 -1"/>
+<path transform="rotate(120)" d="M0 -88v-37m-8 3l8 10l8 -10m-21 7l13 3l13 -3"/>
+</g>
+</g>
+<g stroke="#a39b7f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+<path d="M100 70 L101 50" fill="none"/>
+<g transform="translate(101 51) rotate(4)">
+<path d="M0 0 Q-7 -4 -11 -10.5 Q-9 -14 -5.5 -12.5 Q-4 -16.5 0 -15.5 Q4 -16.5 5.5 -12.5 Q9 -14 11 -10.5 Q7 -4 0 0 Z" fill="#fdf9ec"/>
+<path d="M0 -3 V-10.5 M-2 -4 L-5.5 -8.5 M2 -4 L5.5 -8.5" fill="none" stroke="#c4bc9e" stroke-width="1.6"/>
+</g>
+</g>
+<path d="M55 114 C55 89 75 69 100 69 C125 69 145 89 145 114 C145 147 128 159 100 159 C72 159 55 147 55 114 Z" fill="url(#plant_dandelion_body_fluff)" stroke="#c4bc9e" stroke-width="2.6"/>
+<g transform="translate(100 114) scale(0.5)" fill="none" stroke="#c4bc9e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<path transform="rotate(-32)" d="M0 -50v-28m-8 2l8 9l8 -9m-18 8h20"/>
+<path d="M0 -50v-28m-8 2l8 9l8 -9m-18 8h20"/>
+<path transform="rotate(32)" d="M0 -50v-28m-8 2l8 9l8 -9m-18 8h20"/>
+<path transform="rotate(64)" d="M0 -50v-28m-8 2l8 9l8 -9m-18 8h20"/>
+<path d="M0 -46V-51M24 -39L27 -43M-24 -39L-27 -43M41 -20L46 -22" stroke="#b3906a" stroke-width="6.5"/>
+<path d="M68 42Q62 56 50 62" stroke-width="5"/>
+</g>
+<path d="M64.5 104 Q65.5 94 72 88" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+<ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

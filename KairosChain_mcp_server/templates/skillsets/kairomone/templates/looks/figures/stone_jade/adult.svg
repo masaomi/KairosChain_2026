@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_jade adult</title>
+<defs>
+  <linearGradient id="stone_jade_adult_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d3e8da"/>
+    <stop offset="1" stop-color="#90c0aa"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_jade_adult_comma">
+    <path d="M73.800 58.500 C79.200 60 85.500 56.100 86.200 49.900 C87 39.700 80 31.200 69.900 30.400 C62.100 29.600 56.600 35.100 58.900 40.500 C60.500 44.400 65.200 44.400 67.500 41.300 C69.900 39 73.800 41.300 73.800 46 C73.800 50.700 71.400 53.800 73.800 58.500 Z" fill="url(#stone_jade_adult_fill)" stroke="#62907f" stroke-width="2.8"/>
+    <path d="M69.500 35 Q76 36 79.500 41.500" fill="none" stroke="#eff8f0" stroke-width="2.6"/>
+  </g>
+  <g id="stone_jade_adult_tassel">
+    <path d="M142 51 Q134 56.500 125.800 55.500" fill="none" stroke="#ab6c60" stroke-width="6.4"/>
+    <path d="M142 51 Q134 56.500 125.800 55.500" fill="none" stroke="#dc9a88" stroke-width="2.8"/>
+    <path d="M134.500 57 Q136 63 135 69" fill="none" stroke="#ab6c60" stroke-width="2.8"/>
+    <path d="M132 76 H138 Q141 84 141.500 93 Q135 96 128.500 93 Q129 84 132 76 Z" fill="#dc9a88" stroke="#ab6c60" stroke-width="2.6"/>
+    <path d="M133.500 83 L133 90 M137 83 L137.500 90" fill="none" stroke="#ab6c60" stroke-width="1.6" opacity="0.6"/>
+    <circle cx="135" cy="72.500" r="4.600" fill="#dc9a88" stroke="#ab6c60" stroke-width="2.6"/>
+    <circle cx="133.800" cy="71.200" r="1.300" fill="#f2c4b3"/>
+  </g>
+</g>
+</svg>

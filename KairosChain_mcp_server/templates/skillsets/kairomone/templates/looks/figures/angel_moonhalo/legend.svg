@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_moonhalo legend</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_moonhalo_legend_forelock">
+    <path d="M99 61.800 C106 66 109.500 74 108.500 82 C107.500 90 102 96.500 92 99 C95 96 97 93 98 89 Q102 83 101 76 C101 70.500 99.500 66 96 62 Z" fill="#d5dbe6" stroke="#5f4843" stroke-width="2.4"/>
+    <path d="M104.500 72 Q106.500 81 102.500 89" fill="none" stroke="#f1f4f9" stroke-width="2.4"/>
+  </g>
+  <path id="angel_moonhalo_legend_strands" d="M64 99 Q71 99 77 96.500 M50 105 Q49 99 52 94" fill="none" stroke="#d5dbe6" stroke-width="2.6"/>
+  <g id="angel_moonhalo_legend_braid" stroke="#5f4843">
+    <path d="M147.500 148 C143.500 153 145 159 151.500 163.500 C157 159 158 153 154 148 Z" fill="#f1f4f9"/>
+    <path d="M150.800 152 Q150 155 151.300 158" fill="none" stroke="#8f98b0" stroke-width="2.2" opacity="0.7"/>
+    <ellipse cx="150.500" cy="141" rx="6.800" ry="5.400" transform="rotate(-22 150.500 141)" fill="#f1f4f9"/>
+    <ellipse cx="150" cy="134" rx="7" ry="5.400" transform="rotate(22 150 134)" fill="#d5dbe6"/>
+    <ellipse cx="149.500" cy="127" rx="7" ry="5.400" transform="rotate(-22 149.500 127)" fill="#a98a7b"/>
+    <ellipse cx="149" cy="120" rx="6.800" ry="5.400" transform="rotate(22 149 120)" fill="#806259"/>
+    <rect x="146" y="145.500" width="9.600" height="4.600" rx="2.300" fill="#ebcf8c" stroke="#b3925a" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

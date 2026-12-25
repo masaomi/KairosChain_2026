@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lapis legend</title>
+<g id="stone_lapis_legend_cap_top" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M123.900 53 L128 44 Q131 39 135 43 L141.800 52 L131.700 55.500 Z" fill="#f4f1e8"/>
+  <path d="M132 41 L135 43 L141.800 52 L131.700 55.500 Z" fill="#cfd5e6"/>
+  <path d="M125 53.400 L131.700 55.500 L140.800 52.400" fill="none" stroke="#e6bf69" stroke-width="1.800"/>
+  <path d="M123.900 53 L128 44 Q131 39 135 43 L141.800 52" fill="none" stroke="#3f5290" stroke-width="2.8"/>
+</g>
+<g id="stone_lapis_legend_cap_right" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M151.500 66.500 L156 62 Q160 58 163 63 L166.500 70 L157 70.500 Z" fill="#f4f1e8"/>
+  <path d="M161 61 L163 63 L166.500 70 L157 70.500 Z" fill="#cfd5e6"/>
+  <path d="M152.400 67.200 L157 70.500 L165.500 70.100" fill="none" stroke="#e6bf69" stroke-width="1.800"/>
+  <path d="M151.500 66.500 L156 62 Q160 58 163 63 L166.500 70" fill="none" stroke="#3f5290" stroke-width="2.8"/>
+</g>
+<g id="stone_lapis_legend_cap_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M34.300 79 L37 71 Q40 66 45 69 L48.500 71.700 L43.500 77.200 Z" fill="#f4f1e8"/>
+  <path d="M38 70 L43.500 77.200 L34.300 79 L37 71 Z" fill="#cfd5e6"/>
+  <path d="M35.400 78.800 L43.500 77.200 L47.800 72.500" fill="none" stroke="#e6bf69" stroke-width="1.800"/>
+  <path d="M34.300 79 L37 71 Q40 66 45 69 L48.500 71.700" fill="none" stroke="#3f5290" stroke-width="2.8"/>
+</g>
+<g id="stone_lapis_legend_seams" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M151.500 122 L146 126 L147 135 M144 143 L135 149 L132 155" stroke="#c99d4f" stroke-width="4.200"/>
+  <path d="M151.500 122 L146 126 L147 135 M144 143 L135 149 L132 155" stroke="#e6bf69" stroke-width="2.800"/>
+  <path d="M146.200 127 L146.800 132 M141 145 L136.500 148" stroke="#f8e3a8" stroke-width="1.200"/>
+  <path d="M69 149 L75 151 L78 156" stroke="#c99d4f" stroke-width="3.600"/>
+  <path d="M69 149 L75 151 L78 156" stroke="#e6bf69" stroke-width="2.300"/>
+</g>
+<g id="stone_lapis_legend_sprout_tall">
+  <path d="M160 166 V156 Q160 153 162 150 L167 143 Q170 140 173 143 L178 151 Q180 154 180 157 V165 Q180 169 176 169 H164 Q160 169 160 166 Z" fill="#8198d3"/>
+  <path d="M160 157 Q160 153 162 150 L167 143 Q168.500 141.500 170 141.500 L168 156 Z" fill="#b9c9f0" opacity="0.75"/>
+  <path d="M170 141.500 L173 143 L178 151 Q180 154 180 157 V165 Q180 169 176 169 H169 L168 156 Z" fill="#4a61a3" opacity="0.5"/>
+  <path d="M173 154 L176 153 L177 157 L174 158 Z" fill="#e6bf69" stroke="#e6bf69" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M160 166 V156 Q160 153 162 150 L167 143 Q170 140 173 143 L178 151 Q180 154 180 157 V165 Q180 169 176 169 H164 Q160 169 160 166 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="stone_lapis_legend_sprout_small">
+  <path d="M149 165 L152 158 Q154 155 157 156 L162 158 Q165 160 165 163 V167 Q164 171 160 171 H153 Q148 171 149 165 Z" fill="#9db1e4"/>
+  <path d="M157 156 L162 158 Q165 160 165 163 V167 Q164 171 160 171 H156 L158 163 Z" fill="#4a61a3" opacity="0.4"/>
+  <circle cx="154" cy="165" r="1.200" fill="#e6bf69"/>
+  <path d="M149 165 L152 158 Q154 155 157 156 L162 158 Q165 160 165 163 V167 Q164 171 160 171 H153 Q148 171 149 165 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

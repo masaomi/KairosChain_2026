@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_unicorn legend</title>
+<defs>
+  <linearGradient id="imaginary_unicorn_legend_gold" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#fbe9b8"/>
+    <stop offset="1" stop-color="#e2bd7f"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_legend_crest" x1="0%" y1="0%" x2="100%" y2="60%">
+    <stop offset="0.45" stop-color="#e0d4ec"/>
+    <stop offset="1" stop-color="#c5b2da"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_legend_silver" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.2" stop-color="#e0d4ec"/>
+    <stop offset="1" stop-color="#c5b2da"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_unicorn_legend_horn" stroke="#ae8751" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88.5 64 C92.5 48 96.5 33 99.6 19 Q101.5 14.5 103.4 19 C106.8 33 110.5 48 114 64 Z" fill="url(#imaginary_unicorn_legend_gold)" stroke-width="2.8"/>
+  <path d="M91.3 53.5 Q102 57 110.2 47.5 M93.7 44 Q102 47 108.2 38.5 M95.8 35 Q102 37 106 29.5 M97.8 26.5 Q101.8 28 104 21.5" fill="none" stroke-width="2.2"/>
+</g>
+<g id="imaginary_unicorn_legend_mane" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M120 79 C128 81 137 84 140.5 92" fill="none" stroke="#e0d4ec" stroke-width="2.4"/>
+  <path d="M104 66 C118 49 147 48 155 62 C160 71 164 78 175 75 C171 87 159 91 150 84 C143 78 143 71 134 69.5 C125 68.5 116 72 110 78 Z" fill="url(#imaginary_unicorn_legend_crest)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M121 63.5 C135 59.5 146 63 149 71 C151 77.5 156 81.5 162 81.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M128 57 Q138 55.5 145 59.5" fill="none" stroke="#ffffff" stroke-width="2.6" opacity="0.8"/>
+</g>
+<g id="imaginary_unicorn_legend_forelock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85.5 67 C82.5 77 85 89 93.5 94 C99.5 97.5 109.5 97 117 92 C110.5 90 108 85 110 79 C112 73 118 70 117 61.5 C110.5 53 91 51.5 85.5 67 Z" fill="url(#imaginary_unicorn_legend_silver)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M102 64 C95.5 70 94.5 81 100.5 89.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M90 72 Q90.5 65.5 94.5 62.5" fill="none" stroke="#ffffff" stroke-width="2.8" opacity="0.8"/>
+</g>
+</svg>

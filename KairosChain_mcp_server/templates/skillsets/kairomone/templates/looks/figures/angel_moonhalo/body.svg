@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_moonhalo body</title>
+<defs>
+  <linearGradient id="angel_moonhalo_body_skin" x1="35%" y1="0%" x2="62%" y2="100%">
+    <stop offset="0" stop-color="#dfb18a"/>
+    <stop offset="0.55" stop-color="#dfb18a"/>
+    <stop offset="1" stop-color="#c9966f"/>
+  </linearGradient>
+  <linearGradient id="angel_moonhalo_body_robe" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#d3d6e9"/>
+    <stop offset="1" stop-color="#b3b8d6"/>
+  </linearGradient>
+  <radialGradient id="angel_moonhalo_body_moonglow">
+    <stop offset="0" stop-color="#faedc6" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#faedc6" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="100" cy="38" rx="42" ry="26" fill="url(#angel_moonhalo_body_moonglow)"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#966a50">
+    <ellipse cx="81" cy="160" rx="11" ry="7" fill="#c9966f"/>
+    <ellipse cx="120" cy="160" rx="11" ry="7" fill="#c9966f"/>
+    <path d="M100 66 C131 66 149 84 151 110 C153 138 138 158 100 158 C62 158 47 138 49 110 C51 84 69 66 100 66 Z" fill="url(#angel_moonhalo_body_skin)"/>
+    <ellipse cx="161" cy="141" rx="7" ry="6.5" fill="#dfb18a"/>
+  </g>
+  <g stroke="#8084a6">
+    <path d="M53 135 Q100 146 147 135 C152 142 154 150 153 154 Q100 167 47 154 C46 150 48 142 53 135 Z" fill="url(#angel_moonhalo_body_robe)"/>
+    <path d="M62 137 C56 131 49 129 43 131 Q41 138 45 146 C51 150 59 151 65 148" fill="#d3d6e9"/>
+    <path d="M138 137.3 C144 132 151 131 157 133 Q161 140 157 148 C151 152 143 152 137 149" fill="#b3b8d6"/>
+    <path d="M76 152 Q75 155 76 157.500 M125 152 Q126 155 125 157.500" fill="none" stroke-width="2.4" opacity="0.45"/>
+  </g>
+  <g stroke="#5f4843">
+    <path d="M52 119 C44 117 42 106 46 100 C43 90 49 80 57 78 C60 68 72 62 81 64 C88 61 104 60 111 62 C122 60 136 67 140 77 C150 80 156 91 153 100 C158 107 155 117 148 119 C143 115 141 108 141 102 C134 101 127 97 123 91 C117 97 104 101 92 99 C95 96 97 93 98 89 C90 97 74 104 59 103 C59 109 57 115 52 119 Z" fill="#806259"/>
+    <path d="M98 89 Q102 83 101 76 M123 91 Q125 88 125 85" fill="none" stroke-width="2.4" opacity="0.6"/>
+    <path d="M65 85 Q70 76 80 73" fill="none" stroke="#a98a7b" stroke-width="4"/>
+  </g>
+  <g id="angel_moonhalo_body_moon" transform="translate(100 38) rotate(-12)">
+    <path d="M-11.800 -13.600 A28 15 0 1 0 22.900 -8.600 A21 10.500 0 1 1 -11.800 -13.600 Z" fill="#ebcf8c" stroke="#b3925a"/>
+    <path d="M-22.500 -3 Q-20.500 4.500 -10 8" fill="none" stroke="#faedc6"/>
+    <ellipse cx="3" cy="9.700" rx="2.400" ry="1.700" fill="#b3925a" opacity="0.35" stroke="none"/>
+    <circle cx="11" cy="8.300" r="1.300" fill="#b3925a" opacity="0.35" stroke="none"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.65">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

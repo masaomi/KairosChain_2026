@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_puffs_sweater legend back</title>
+<defs>
+  <radialGradient id="human_puffs_sweater_legend_back_hair" gradientUnits="userSpaceOnUse" cx="49" cy="51" r="41">
+    <stop offset="0.66" stop-color="#54423f"/>
+    <stop offset="1" stop-color="#7d655d"/>
+  </radialGradient>
+  <linearGradient id="human_puffs_sweater_legend_back_knit" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#b98b4c"/>
+    <stop offset="1" stop-color="#cfa25c"/>
+  </linearGradient>
+  <radialGradient id="human_puffs_sweater_legend_back_light">
+    <stop offset="0" stop-color="#ffd982" stop-opacity="0.7"/>
+    <stop offset="1" stop-color="#ffd982" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="100" cy="181" rx="76" ry="6" fill="#e9e0d0"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_puffs_sweater_legend_back_hem" fill="none">
+    <path d="M58 150 C48 154 33 157 30 167 C28 177 56 181 100 181 C144 181 172 177 170 167 C167 157 152 154 142 150 Z" fill="url(#human_puffs_sweater_legend_back_knit)" stroke="#98733f"/>
+    <path d="M53 160.5 Q46 163 43.5 167 M147 160.5 Q154 163 156.5 167" stroke="#98733f" stroke-width="2.2" opacity="0.6"/>
+    <path d="M33 168 C40 177 68 179 100 179 C132 179 160 177 167 168" stroke="#98733f" stroke-width="10.4"/>
+    <path d="M33 168 C40 177 68 179 100 179 C132 179 160 177 167 168" stroke="#edd094" stroke-width="5"/>
+    <path d="M42 172.6 V174.6 M49.5 174.6 V176.6 M57.5 176 V178 M67 177 V179 M77.5 177.6 V179.6 M88.5 178 V180 M100 178 V180 M111.5 178 V180 M122.5 177.6 V179.6 M133 177 V179 M142.5 176 V178 M150.5 174.6 V176.6 M158 172.6 V174.6" stroke="#b98b4c" stroke-width="2.2"/>
+  </g>
+  <g id="human_puffs_sweater_legend_back_left">
+    <path d="M16 146 Q15 156 18.8 158.6 Q22.4 156 21.6 146 Z" fill="#54423f" stroke="#3f3135"/>
+    <path d="M24 72 Q14.6 78 17.6 86 Q11.2 91 14.7 97 Q9.4 102 13.2 108 Q8.6 113 12.6 119 Q8.6 124 12.7 130 L14.6 136 H22.6 Q26.8 130 22.6 124.5 Q26.8 119 22.8 113.5 Q27.2 108 23.8 102.5 Q28.8 97 26 91.5 Q31.6 86 29.5 74 Z" fill="#54423f" stroke="#3f3135"/>
+    <path d="M19.6 86.6 Q22.6 87.4 24.4 90 M16.8 97.6 Q20 98.4 22 101 M15.4 108.6 Q18.8 109.4 21 112 M14.8 119.6 Q18.4 120.4 20.8 123" fill="none" stroke="#7d655d" stroke-width="2.2"/>
+    <g fill="#93bab2" stroke="#5f8882" stroke-width="2.4"><ellipse cx="18.8" cy="146" rx="5" ry="4.2"/><ellipse cx="18.5" cy="138" rx="5.8" ry="4.6"/></g>
+    <path d="M22.2 73.5 A7.8 7.8 0 0 1 15.6 61.5 A7.8 7.8 0 0 1 14.1 47.9 A7.9 7.9 0 0 1 18 34.8 A7.7 7.7 0 0 1 26.5 24.2 A7.8 7.8 0 0 1 38.5 17.6 A7.9 7.9 0 0 1 52.1 16.1 A7.7 7.7 0 0 1 65.2 20 A7.8 7.8 0 0 1 75.8 28.5 A7.8 7.8 0 0 1 82.4 40.5 A7.8 7.8 0 0 1 83.9 54.1 A7.8 7.8 0 0 1 80 67.2 A7.8 7.8 0 0 1 71.5 77.8 A7.8 7.8 0 0 1 59.5 84.4 A7.8 7.8 0 0 1 45.9 85.9 A7.8 7.8 0 0 1 32.8 82 A7.8 7.8 0 0 1 22.2 73.5 Z" fill="url(#human_puffs_sweater_legend_back_hair)" stroke="#3f3135"/>
+    <path d="M25.3 70.9 A31 31 0 0 1 29.1 27.3 A31 31 0 0 1 72.7 31.1" fill="none" stroke="#ffd982" stroke-width="11" opacity="0.24"/>
+    <path d="M25.3 70.9 Q16.6 68.8 19.4 60.3 Q23.7 53.8 18.1 48.3 Q13.5 40.6 21.5 36.7 Q29.1 35 29.1 27.3 Q31.2 18.6 39.7 21.4 Q46.2 25.7 51.7 20.1 Q59.4 15.5 63.3 23.5 Q65 31.1 72.7 31.1 M25.3 70.9 Q26.6 63.3 19.4 60.3 Q12.2 55 18.1 48.3 Q24.5 43.9 21.5 36.7 Q20.1 27.8 29.1 27.3 Q36.7 28.6 39.7 21.4 Q45 14.2 51.7 20.1 Q56.1 26.5 63.3 23.5 Q72.2 22.1 72.7 31.1" fill="none" stroke="#fff3cc" stroke-width="2.2"/>
+  </g>
+  <g id="human_puffs_sweater_legend_back_right" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M16 146 Q15 156 18.8 158.6 Q22.4 156 21.6 146 Z" fill="#54423f" stroke="#3f3135"/>
+    <path d="M24 72 Q14.6 78 17.6 86 Q11.2 91 14.7 97 Q9.4 102 13.2 108 Q8.6 113 12.6 119 Q8.6 124 12.7 130 L14.6 136 H22.6 Q26.8 130 22.6 124.5 Q26.8 119 22.8 113.5 Q27.2 108 23.8 102.5 Q28.8 97 26 91.5 Q31.6 86 29.5 74 Z" fill="#54423f" stroke="#3f3135"/>
+    <path d="M19.6 86.6 Q22.6 87.4 24.4 90 M16.8 97.6 Q20 98.4 22 101 M15.4 108.6 Q18.8 109.4 21 112" fill="none" stroke="#7d655d" stroke-width="2.2"/>
+    <g fill="#93bab2" stroke="#5f8882" stroke-width="2.4"><ellipse cx="18.8" cy="146" rx="5" ry="4.2"/><ellipse cx="18.5" cy="138" rx="5.8" ry="4.6"/></g>
+    <path d="M22.2 73.5 A7.8 7.8 0 0 1 15.6 61.5 A7.8 7.8 0 0 1 14.1 47.9 A7.9 7.9 0 0 1 18 34.8 A7.7 7.7 0 0 1 26.5 24.2 A7.8 7.8 0 0 1 38.5 17.6 A7.9 7.9 0 0 1 52.1 16.1 A7.7 7.7 0 0 1 65.2 20 A7.8 7.8 0 0 1 75.8 28.5 A7.8 7.8 0 0 1 82.4 40.5 L80 67.2 L59.5 84.4 A7.8 7.8 0 0 1 45.9 85.9 A7.8 7.8 0 0 1 32.8 82 A7.8 7.8 0 0 1 22.2 73.5 Z" fill="url(#human_puffs_sweater_legend_back_hair)" stroke="#3f3135"/>
+    <path d="M25.3 70.9 A31 31 0 0 1 29.1 27.3 A31 31 0 0 1 72.7 31.1" fill="none" stroke="#ffd982" stroke-width="11" opacity="0.24"/>
+    <path d="M25.3 70.9 Q16.6 68.8 19.4 60.3 Q23.7 53.8 18.1 48.3 Q13.5 40.6 21.5 36.7 Q29.1 35 29.1 27.3 Q31.2 18.6 39.7 21.4 Q46.2 25.7 51.7 20.1 Q59.4 15.5 63.3 23.5 Q65 31.1 72.7 31.1 M25.3 70.9 Q26.6 63.3 19.4 60.3 Q12.2 55 18.1 48.3 Q24.5 43.9 21.5 36.7 Q20.1 27.8 29.1 27.3 Q36.7 28.6 39.7 21.4 Q45 14.2 51.7 20.1 Q56.1 26.5 63.3 23.5 Q72.2 22.1 72.7 31.1" fill="none" stroke="#fff3cc" stroke-width="2.2"/>
+  </g>
+</g>
+<g fill="url(#human_puffs_sweater_legend_back_light)"><circle cx="18.5" cy="141" r="10"/><circle cx="181.5" cy="141" r="10"/></g>
+<g fill="#fff3cc"><circle cx="17" cy="136.8" r="1.5"/><circle cx="180" cy="136.8" r="1.5"/></g>
+</svg>

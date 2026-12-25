@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_seaglass young</title>
+<defs>
+  <linearGradient id="stone_seaglass_young_wave" x1="40%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#b8dacd"/>
+    <stop offset="1" stop-color="#9cc9bd"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_seaglass_young_curl" stroke="#668f86" stroke-width="2.8">
+    <path d="M97 59 C95 47 101 37 111 37 C121 37 127 47 121 55 C119 57 116.5 56.5 116 55 C117.5 51 115 48 112 49.5 C108.5 52 111 58 117 65 Q106 68 97 59 Z" fill="url(#stone_seaglass_young_wave)"/>
+    <path d="M111 37 C121 37 127 47 121 55 C119 57 116.5 56.5 116 55 C117.5 51 115 48 112 49.5 Q110 46 113 43.5 Q109.5 41 111 37 Z" fill="#f0f5e8"/>
+    <path d="M105 58 Q103 51 106.5 46" fill="none" stroke="#f0f5e8" stroke-width="2.2"/>
+  </g>
+  <g id="stone_seaglass_young_chip">
+    <path d="M127 86 C130 83.5 136 87 137 91 C138 95.5 133 98 129 96.5 C125 95 124.5 88.5 127 86 Z" fill="#e5c08e" stroke="#ad8a5f" stroke-width="2.4"/>
+    <path d="M128.8 89.2 Q130 88 131.6 88.4" fill="none" stroke="#f0f5e8" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

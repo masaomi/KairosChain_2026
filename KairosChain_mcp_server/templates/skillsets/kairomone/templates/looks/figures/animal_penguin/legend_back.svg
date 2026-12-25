@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_penguin legend back</title>
+<defs>
+  <linearGradient id="animal_penguin_legend_back_ice" x1="35%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#c5d8e6"/>
+    <stop offset="1" stop-color="#e3ebf2"/>
+  </linearGradient>
+</defs>
+<g id="animal_penguin_legend_back_home" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M17 166 C16 142 14 122 21 104 C28 88 30 62 40 41 C47 26 56 17 65 18.5 C75 20 80 35 88 46 C94 54 104 60 112 70 L112 166 Z" fill="url(#animal_penguin_legend_back_ice)"/>
+  <path d="M65 19 C62 40 51 60 48 90 C46 112 41 132 41 162 L108 162 L108 68 C100 58 93 53 88 46 C80 35 75 20.5 65 19 Z" fill="#e3ebf2" opacity="0.65"/>
+  <path d="M17 166 C16 142 14 122 21 104 C28 88 30 62 40 41 C47 26 56 17 65 18.5 C75 20 80 35 88 46 C94 54 104 60 112 70" fill="none" stroke="#adc2d3"/>
+  <path d="M46 43 Q50 33 56 27.5" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+  <path d="M42.6 51 L42.3 51.8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+  <path d="M116 166 L116 72 C122 62 126 52 133 44 C136 31 150 25 158 33 C168 31 176 40 172.5 48.5 C181 50 185 60 180.5 68 C188 73 189 84 184 90.5 C190 98 190 110 185 116.5 C190 125 190 138 185.5 144 C189 151 188 160 185 166 Z" fill="#f2efea" stroke="#cbc4bd"/>
+  <path d="M151 40 Q154.5 44 158 40.5 Q161.5 44.5 165.5 40.5 M168 101 Q171.5 105 175 101.5 Q178 105 181 102 M166 146 Q169.5 150 173 146.5" fill="none" stroke="#cbc4bd" stroke-width="2"/>
+  <path d="M11 168 C11 158 40 153 100 153 C160 153 189 158 189 168 C189 175 186 180 179 182.5 C152 190 48 190 21 182.5 C14 180 11 175 11 168 Z" fill="#c5d8e6" stroke="#adc2d3"/>
+  <ellipse cx="100" cy="167.5" rx="86" ry="13.2" fill="#f2efea"/>
+  <ellipse cx="101" cy="167" rx="55" ry="7.5" fill="#adc2d3" opacity="0.55"/>
+</g>
+<g id="animal_penguin_legend_back_nest" stroke-width="2.4">
+  <ellipse cx="55" cy="159" rx="9" ry="6" fill="#8799ae" stroke="#62748a"/>
+  <ellipse cx="147" cy="159" rx="9" ry="6" fill="#b6aeab" stroke="#8b8381"/>
+</g>
+<g id="animal_penguin_legend_back_cowlick" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 64 C90 48 91 23 108 13 C106 21 108 26.5 112 29 C115 21 122 16 132 18 C126 23 124.5 28 126 33 C132 30 139 32 144 38 C137 40 133 45 131.5 52 Q130 58 128 65 Z" fill="#ddd6cd" stroke="#8b8381" stroke-width="2.8"/>
+  <path d="M100.5 32 Q101.5 27 104 23.5" fill="none" stroke="#f2efea" stroke-width="2.6"/>
+</g>
+</svg>

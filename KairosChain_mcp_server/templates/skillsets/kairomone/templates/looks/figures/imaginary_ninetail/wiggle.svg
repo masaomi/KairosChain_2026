@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_ninetail wiggle</title>
+<defs>
+  <linearGradient id="imaginary_ninetail_wiggle_fur" x1="90%" y1="90%" x2="20%" y2="10%">
+    <stop offset="0" stop-color="#868dba"/>
+    <stop offset="1" stop-color="#a9b0d6"/>
+  </linearGradient>
+  <linearGradient id="imaginary_ninetail_wiggle_flame" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#fde3b3"/>
+    <stop offset="0.5" stop-color="#f3b887"/>
+    <stop offset="1" stop-color="#de8f72"/>
+  </linearGradient>
+</defs>
+<g stroke="#6e75a0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_ninetail_wiggle_centre">
+    <path d="M92 84 C92 72 89 62 89.5 51 C90 42 97.5 39 97 27 C105 33.5 111.5 42 110.5 52 C109.5 63 107 73 107 84 Z" fill="url(#imaginary_ninetail_wiggle_fur)"/>
+    <path d="M89.5 51 C90 42 97.5 39 97 27 C105 33.5 111.5 42 110.5 52 Q107.5 50.5 106.5 46.5 Q104.5 54 100.5 58.5 Q96 54 94.5 47 Q93 50.5 89.5 51 Z" fill="url(#imaginary_ninetail_wiggle_flame)" stroke="none"/>
+    <path d="M89.5 51 C90 42 97.5 39 97 27 C105 33.5 111.5 42 110.5 52" fill="none"/>
+  </g>
+  <g id="imaginary_ninetail_wiggle_left">
+    <path d="M78 127 C62 117 40.5 105 31.7 89.2 C27 80.8 26.8 71.5 31 63 C33 69.5 43 69.5 48.3 78.8 C54 88.8 66 102 86 114 Z" fill="url(#imaginary_ninetail_wiggle_fur)"/>
+    <path d="M31.7 89.2 C27 80.8 26.8 71.5 31 63 C33 69.5 43 69.5 48.3 78.8 Q45.2 79 42.6 77.1 Q44.6 83.5 43.4 90.2 Q37.9 87.7 32.6 83.3 Q34.2 87 31.7 89.2 Z" fill="url(#imaginary_ninetail_wiggle_flame)" stroke="none"/>
+    <path d="M31.7 89.2 C27 80.8 26.8 71.5 31 63 C33 69.5 43 69.5 48.3 78.8" fill="none"/>
+    <path d="M80 129 C64 127.5 42.5 129.5 30.7 121.5 C24.5 117.3 20.5 107.5 23 97.5 C26 104.5 34.6 102 41.3 106.5 C48 111 62 112.5 84 114 Z" fill="url(#imaginary_ninetail_wiggle_fur)"/>
+    <path d="M30.7 121.5 C24.5 117.3 20.5 107.5 23 97.5 C26 104.5 34.6 102 41.3 106.5 Q38.6 107.7 35.5 106.9 Q39.8 112 41.5 118.3 Q35.6 118 29.1 115.9 Q32.1 118.7 30.7 121.5 Z" fill="url(#imaginary_ninetail_wiggle_flame)" stroke="none"/>
+    <path d="M30.7 121.5 C24.5 117.3 20.5 107.5 23 97.5 C26 104.5 34.6 102 41.3 106.5" fill="none"/>
+  </g>
+  <g id="imaginary_ninetail_wiggle_right" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M78 127 C62 117 40.5 105 31.7 89.2 C27 80.8 26.8 71.5 31 63 C33 69.5 43 69.5 48.3 78.8 C54 88.8 66 102 86 114 Z" fill="url(#imaginary_ninetail_wiggle_fur)"/>
+    <path d="M31.7 89.2 C27 80.8 26.8 71.5 31 63 C33 69.5 43 69.5 48.3 78.8 Q45.2 79 42.6 77.1 Q44.6 83.5 43.4 90.2 Q37.9 87.7 32.6 83.3 Q34.2 87 31.7 89.2 Z" fill="url(#imaginary_ninetail_wiggle_flame)" stroke="none"/>
+    <path d="M31.7 89.2 C27 80.8 26.8 71.5 31 63 C33 69.5 43 69.5 48.3 78.8" fill="none"/>
+    <path d="M80 129 C64 127.5 42.5 129.5 30.7 121.5 C24.5 117.3 20.5 107.5 23 97.5 C26 104.5 34.6 102 41.3 106.5 C48 111 62 112.5 84 114 Z" fill="url(#imaginary_ninetail_wiggle_fur)"/>
+    <path d="M30.7 121.5 C24.5 117.3 20.5 107.5 23 97.5 C26 104.5 34.6 102 41.3 106.5 Q38.6 107.7 35.5 106.9 Q39.8 112 41.5 118.3 Q35.6 118 29.1 115.9 Q32.1 118.7 30.7 121.5 Z" fill="url(#imaginary_ninetail_wiggle_flame)" stroke="none"/>
+    <path d="M30.7 121.5 C24.5 117.3 20.5 107.5 23 97.5 C26 104.5 34.6 102 41.3 106.5" fill="none"/>
+  </g>
+</g>
+</svg>

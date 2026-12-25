@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lapis adult</title>
+<g id="stone_lapis_adult_vein" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M143 90 L131 90 L124 97 L115 95 L109 84" stroke="#c99d4f" stroke-width="4.200"/>
+  <path d="M143 90 L131 90 L124 97 L115 95 L109 84" stroke="#e6bf69" stroke-width="2.800"/>
+  <path d="M130 90 L124.500 95.500" stroke="#f8e3a8" stroke-width="1.300"/>
+</g>
+<g id="stone_lapis_adult_right_small">
+  <path d="M149 97 L164 90 Q169 88 170 93 L170 98 Q170 102 166 104 L153 110 Q148 104 149 97 Z" fill="#7790d0"/>
+  <path d="M170 94 V98 Q170 102 166 104 L153 110 Q150 107 149 103 Z" fill="#4a61a3" opacity="0.5"/>
+  <path d="M149 97 L164 90 Q169 88 170 93 L170 98 Q170 102 166 104 L153 110 Q148 104 149 97 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="stone_lapis_adult_right_large">
+  <path d="M138 80 L156 62 Q160 58 163 63 L168 73 Q170 77 167 81 L151 101 Q141 94 138 80 Z" fill="#8198d3"/>
+  <path d="M138 80 L156 62 Q159 59 161 61 L146 95 Q140 89 138 80 Z" fill="#b9c9f0" opacity="0.6"/>
+  <path d="M161 61 L163 63 L168 73 Q170 77 167 81 L151 101 Q148 99 146 95 Z" fill="#4a61a3" opacity="0.5"/>
+  <path d="M158 77 L161 75 L163 79 L159 81 Z" fill="#e6bf69" stroke="#e6bf69" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M138 80 L156 62 Q160 58 163 63 L168 73 Q170 77 167 81 L151 101 Q141 94 138 80 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="stone_lapis_adult_left">
+  <path d="M63 83 L45 69 Q40 66 37 71 L34 80 Q33 84 36 87 L50 101 Q60 96 63 83 Z" fill="#8198d3"/>
+  <path d="M63 83 L45 69 Q41 66 38 70 L57 95 Q61 91 63 83 Z" fill="#b9c9f0" opacity="0.65"/>
+  <path d="M38 70 L34 80 Q33 84 36 87 L50 101 Q54 99 57 95 Z" fill="#4a61a3" opacity="0.4"/>
+  <path d="M41 82 L44 81 L45 85 L42 86 Z" fill="#e6bf69" stroke="#e6bf69" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M63 83 L45 69 Q40 66 37 71 L34 80 Q33 84 36 87 L50 101 Q60 96 63 83 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

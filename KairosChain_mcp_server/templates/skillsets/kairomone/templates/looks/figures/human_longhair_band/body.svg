@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human longhair band body</title>
+<defs>
+  <linearGradient id="human_longhair_band_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#dcae88"/>
+    <stop offset="1" stop-color="#c8946f"/>
+  </linearGradient>
+  <linearGradient id="human_longhair_band_body_arm" gradientUnits="userSpaceOnUse" x1="42" y1="114" x2="50" y2="138">
+    <stop offset="0" stop-color="#dcae88"/>
+    <stop offset="1" stop-color="#c8946f"/>
+  </linearGradient>
+  <linearGradient id="human_longhair_band_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#7c6661"/>
+    <stop offset="1" stop-color="#5e4d4e"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M83 140 V160 H92.5 V140 Z M107.5 140 V160 H117 V140 Z" fill="#c8946f" stroke="#97684f"/>
+  <g fill="#dcb067" stroke="#ab854e">
+    <ellipse cx="86.5" cy="161" rx="10" ry="4.8"/>
+    <ellipse cx="113.5" cy="161" rx="10" ry="4.8"/>
+  </g>
+  <g stroke="#5f837a">
+    <path d="M74 123.5 C71 132 62.5 137.5 55.5 139.9 Q52.3 142.2 55.8 143.2 Q63 147.5 72 144.8 Q81 149.3 90.5 146.2 Q100 150.3 109.5 146.2 Q119 149.3 128 144.8 Q137 147.5 144.2 143.2 Q147.7 142.2 144.5 139.9 C137.5 137.5 129 132 126 123.5 Z" fill="#a3c3b6"/>
+    <path d="M67 133.5 Q74 142.2 83 139.2 Q91.5 143 100 139.9 Q108.5 143 117 139.2 Q126 142.2 133 133.5 Z" fill="#86aba0" stroke="none" opacity="0.5"/>
+    <path d="M83 110 L81.5 122.5 C78.5 127.5 72 129.7 65.5 131.3 Q62.3 133.5 65.8 134.5 Q74 139 83 136 Q91.5 139.8 100 136.7 Q108.5 139.8 117 136 Q126 139 134.2 134.5 Q137.7 133.5 134.5 131.3 C128 129.7 121.5 127.5 118.5 122.5 L117 110 Z" fill="#c5d9cd"/>
+    <path d="M84.4 112 L83 124.6 Q100 126.6 117 124.6 L115.6 112 Z" fill="#a3c3b6" stroke="none"/>
+    <path d="M72 144.8 Q72.2 142.3 74 140.8 M128 144.8 Q127.8 142.3 126 140.8" fill="none" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <g fill="url(#human_longhair_band_body_skin)" stroke="#97684f">
+    <path d="M72 116.4 C67 121.6 62.5 125 58.5 125 Q55 124.6 50.4 121.6 C46 120.5 41 121 40.6 124.5 C40.4 128 43 129.8 46.4 130.2 C50.5 133.4 55 135.6 59 135.4 C65 135 70.5 131.5 73 127.5 Z" fill="url(#human_longhair_band_body_arm)"/>
+    <path d="M129 117.4 C135 120.4 141.6 122.8 146.8 126 C147 122.8 150.4 121.2 152.2 123.4 C153 124.6 153 126.2 152.6 127.4 C157.4 126.8 161 130.2 160.4 134.6 C159.8 139.6 154.6 142 150 140.4 C147.2 139.4 145.2 137.4 144 135 C138.5 133.6 132 131 127 127.6 Z"/>
+    <path d="M152.6 127.4 Q152.4 130 150.6 131.4" fill="none" stroke-width="2.2"/>
+    <path d="M146.8 126 Q143 129.4 144 135" fill="none" stroke-width="1.8" opacity="0.55"/>
+  </g>
+  <g fill="#a3c3b6" stroke="#5f837a">
+    <ellipse cx="73" cy="122" rx="9" ry="7.8"/>
+    <ellipse cx="127" cy="122" rx="9" ry="7.8"/>
+  </g>
+  <path d="M53 78 C48.5 109 64 118 100 118 C136 118 151.5 109 147 78 Z" fill="url(#human_longhair_band_body_skin)" stroke="#97684f"/>
+  <path d="M59 84 V91.5 Q100 94.5 141 91.5 V84 Z" fill="#c8946f" opacity="0.6"/>
+  <path d="M46 109.5 C42.8 97 42.3 86 45 75 C50 47 72 31 100 31 C128 31 150 47 155 75 C157.7 86 157.2 97 154 109.5 Q147.5 113 141 111.5 C142.8 102 141.5 93 137 84.5 Q132 86.6 127 87 L124 81 L121 87.6 Q110 89 98.5 88.6 L95 81.5 L91.5 88.3 Q84 88 78 87.3 L75.2 82 L72.4 86.7 Q67.5 85.9 63 84.5 C58.5 93 57.2 102 59 111.5 Q52.5 113 46 109.5 Z" fill="url(#human_longhair_band_body_hair)" stroke="#483b3e"/>
+  <path d="M95 81.5 Q94.8 74 96.5 67 M75.2 82 Q74.8 77 76 73 M124 81 Q124 75.5 122.5 71.5 M50.5 90 Q49.3 98 50.8 105 M149.5 90 Q150.7 98 149.2 105" fill="none" stroke="#483b3e" stroke-width="2.2"/>
+  <path d="M65 46.5 Q70.5 41.8 79 39.5 M64.5 75 Q67.5 69.5 74 67 M80.5 65.3 L83 64.7" fill="none" stroke="#a8908a" stroke-width="3.6"/>
+  <g fill="#ecca88" stroke="#ab854e">
+    <path d="M45.2 69 C56 52.5 76 45 100 45 C124 45 144 52.5 154.8 69 L157.2 81.8 C146 65 126 56.5 100 56.5 C74 56.5 54 65 42.8 81.8 Z"/>
+    <path d="M58 60 Q66 53.8 76 51.3" fill="none" stroke="#f9ecd0" stroke-width="2.6"/>
+    <g transform="translate(137 53) rotate(26)" stroke-width="2.6">
+      <path d="M0 1 C-6 -9 -12 -9 -11.5 -3 C-11 3 -5 4.5 0 1 Z M0 1 C6 -9 12 -9 11.5 -3 C11 3 5 4.5 0 1 Z"/>
+      <ellipse cx="0" cy="0" rx="3.2" ry="3.6" fill="#dcb067"/>
+    </g>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="69" cy="106.5" rx="6.5" ry="3.8"/><ellipse cx="131" cy="106.5" rx="6.5" ry="3.8"/>
+</g>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_strawberry legend back</title>
+<defs>
+  <linearGradient id="plant_strawberry_legend_back_far" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e2ebc8"/>
+    <stop offset="1" stop-color="#d0dcb6"/>
+  </linearGradient>
+  <linearGradient id="plant_strawberry_legend_back_leaf" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#c0d09f"/>
+    <stop offset="1" stop-color="#93ab7b"/>
+  </linearGradient>
+  <linearGradient id="plant_strawberry_legend_back_berry" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eda195"/>
+    <stop offset="1" stop-color="#cc6f6c"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_strawberry_legend_back_canopy" stroke="#a8bb91" stroke-width="2.6" fill="url(#plant_strawberry_legend_back_far)">
+    <path d="M88 112 C80 80 60 56 40 52 C34 50 29 49.5 24 50 L27 56.5 C20 57.5 14.5 61 11.5 67 L18 69 C12.5 75 10 82 10 89.5 L17 88 C13 95 12.5 103 15 110.5 L21.5 107 C20.5 114 22.5 121 27 127 L33 121.5 C40 128 60 128 88 112 Z"/>
+    <path d="M112 112 C120 80 140 56 160 52 C166 50 171 49.5 176 50 L173 56.5 C180 57.5 185.5 61 188.5 67 L182 69 C187.5 75 190 82 190 89.5 L183 88 C187 95 187.5 103 185 110.5 L178.5 107 C179.5 114 177.5 121 173 127 L167 121.5 C160 128 140 128 112 112 Z"/>
+    <path d="M75 106 Q45 98 21 98 M125 106 Q155 98 179 98" fill="none" stroke-width="2.2" opacity="0.55"/>
+    <path d="M100 104 C128 97 152 85 160 66 L152 67 C158.5 60 162.5 52 163 42 L155 45.5 C158 37 157.5 28.5 154 21 L147 26.5 C146 20.5 143 16 139 12.5 L133 18.5 C129 13.5 123 10.5 116.5 10 L113 15.5 C109.5 12.5 105 10.5 100 9.8 C95 10.5 90.5 12.5 87 15.5 L83.5 10 C77 10.5 71 13.5 67 18.5 L61 12.5 C57 16 54 20.5 53 26.5 L46 21 C42.5 28.5 42 37 45 45.5 L37 42 C37.5 52 41.5 60 48 67 L40 66 C48 85 72 97 100 104 Z"/>
+    <path d="M100 100 V21 M100 74 Q128 62 150 40 M100 74 Q72 62 50 40 M100 48 Q120 38 134 25 M100 48 Q80 38 66 25" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <g id="plant_strawberry_legend_back_fruit">
+    <path d="M62 74 C50 50 25 46 24 70 M138 74 C150 50 175 48 176 74" fill="none" stroke="#6f8760" stroke-width="5.6"/>
+    <path d="M62 74 C50 50 25 46 24 70 M138 74 C150 50 175 48 176 74" fill="none" stroke="#93ab7b" stroke-width="1.8"/>
+    <g stroke="#a35a5b" stroke-width="2.4" fill="url(#plant_strawberry_legend_back_berry)">
+      <path d="M24 71 C29 69 33 72 32.5 77 C32 82 28 87 24 88.5 C20 87 16 82 15.5 77 C15 72 19 69 24 71 Z"/>
+      <path d="M176 75 C181 73 185 76 184.5 81 C184 86 180 91 176 92.5 C172 91 168 86 167.5 81 C167 76 171 73 176 75 Z"/>
+    </g>
+    <g fill="#fae8bf">
+      <ellipse cx="20.5" cy="79" rx="1" ry="1.5"/><ellipse cx="27.5" cy="79" rx="1" ry="1.5"/><ellipse cx="24" cy="83.5" rx="1" ry="1.5"/>
+      <ellipse cx="172.5" cy="83" rx="1" ry="1.5"/><ellipse cx="179.5" cy="83" rx="1" ry="1.5"/><ellipse cx="176" cy="87.5" rx="1" ry="1.5"/>
+    </g>
+    <g stroke="#6f8760" stroke-width="2" fill="#c0d09f">
+      <path d="M24 70.5 C21 68.5 18 69 16.5 71.5 C18.5 74 21 74.5 22 73.5 L24 76.5 L26 73.5 C27 74.5 29.5 74 31.5 71.5 C30 69 27 68.5 24 70.5 Z"/>
+      <path d="M176 74.5 C173 72.5 170 73 168.5 75.5 C170.5 78 173 78.5 174 77.5 L176 80.5 L178 77.5 C179 78.5 181.5 78 183.5 75.5 C182 73 179 72.5 176 74.5 Z"/>
+    </g>
+  </g>
+  <g id="plant_strawberry_legend_back_straw">
+    <path d="M32 167 L13 157 M46 162 L31 151 M174 171 L189 164" fill="none" stroke="#cdb483" stroke-width="5.6"/>
+    <path d="M32 167 L13 157 M46 162 L31 151 M174 171 L189 164" fill="none" stroke="#f0e1b8" stroke-width="1.8"/>
+    <path d="M16 171 C20 159 46 151 100 151 C154 151 180 159 184 171 C184 178 150 181 100 181 C50 181 16 178 16 171 Z" fill="#f0e1b8" stroke="#cdb483" stroke-width="2.6"/>
+    <ellipse cx="100" cy="165.5" rx="45" ry="5" fill="#cdb483" opacity="0.45"/>
+    <path d="M27 170 Q41 165 55 169 M72 176 Q94 173 116 176 M134 174 Q146 170 158 173" fill="none" stroke="#cdb483" stroke-width="2.2" opacity="0.75"/>
+  </g>
+  <g id="plant_strawberry_legend_back_seedling" stroke="#6f8760">
+    <path d="M122 146 C138 140 158 141 168 163" fill="none" stroke-width="5.6"/>
+    <path d="M122 146 C138 140 158 141 168 163" fill="none" stroke="#93ab7b" stroke-width="1.8"/>
+    <g stroke-width="2.4" fill="url(#plant_strawberry_legend_back_leaf)">
+      <path d="M168 163 C160 165 153 161 152 153 C160 151 167 155 168 163 Z"/>
+      <path d="M168 163 C176 165 183 161 184 153 C176 151 169 155 168 163 Z"/>
+      <path d="M168 162 C162 158 159.5 153 160.5 147.5 L163.5 148.5 C163.5 145 165.3 142 168 140 C170.7 142 172.5 145 172.5 148.5 L175.5 147.5 C176.5 153 174 158 168 162 Z"/>
+    </g>
+    <path d="M168 157 V148" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+</g>
+</svg>

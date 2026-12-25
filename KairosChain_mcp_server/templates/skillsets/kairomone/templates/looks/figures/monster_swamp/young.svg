@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_swamp young</title>
+<defs>
+  <linearGradient id="monster_swamp_young_weed" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c2cc8f"/>
+    <stop offset="1" stop-color="#97a86b"/>
+  </linearGradient>
+  <linearGradient id="monster_swamp_young_petal" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fcefec"/>
+    <stop offset="1" stop-color="#eebcc4"/>
+  </linearGradient>
+</defs>
+<g stroke="#6c7e4b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_swamp_young_lock">
+    <path d="M150 107 C159 111 165 120 163 128 C162 133 161 136 158 141 C151 136 149 130 149 124 C149 118 147 112 148 107 Z" fill="url(#monster_swamp_young_weed)"/>
+    <path d="M157 133 Q157 124 153 116" fill="none" stroke="#81935a" stroke-width="2.2"/>
+  </g>
+  <g id="monster_swamp_young_bud" transform="translate(149 109) rotate(28)" stroke-width="2.4">
+    <path d="M0 1 C-6 -2 -6 -9 0 -14 C6 -9 6 -2 0 1 Z" fill="url(#monster_swamp_young_petal)" stroke="#bf8a94"/>
+    <path d="M0 2 C-5 1 -6.5 -3 -5.5 -6.5 C-2 -5 0 -2 0 2 C0 -2 2 -5 5.5 -6.5 C6.5 -3 5 1 0 2 Z" fill="#b5cf9c"/>
+  </g>
+  <g id="monster_swamp_young_crest">
+    <path d="M101 55 C100 45 92 37 79 36 C86 41 92 47 93 56 Z" fill="#b5cf9c"/>
+    <path d="M106 53 L107.6 48.5" fill="none"/>
+    <path d="M111 39 L112.2 35.8" fill="none" stroke="#8c684e"/>
+    <rect x="105.2" y="38.6" width="8" height="11" rx="4" transform="rotate(20 109.2 44.1)" fill="#b98e6a" stroke="#8c684e"/>
+    <path d="M109 42.4 L108.1 44.8" fill="none" stroke="#d9b48f" stroke-width="1.8"/>
+    <path d="M94 59 C92 54 96 49 100 52 C102 47 109 48 110 54 C114 56 113 62 108 62 C105 66 96 65 94 59 Z" fill="url(#monster_swamp_young_weed)"/>
+    <path d="M99 56 Q101 54 103 55" fill="none" stroke="#e2e9bb" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

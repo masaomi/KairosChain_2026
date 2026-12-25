@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_moonhalo legend back</title>
+<defs>
+  <linearGradient id="angel_moonhalo_legend_back_disc" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#d3d6e9"/>
+    <stop offset="1" stop-color="#b3b8d6"/>
+  </linearGradient>
+  <linearGradient id="angel_moonhalo_legend_back_wing" gradientUnits="userSpaceOnUse" x1="10" y1="90" x2="60" y2="100">
+    <stop offset="0" stop-color="#f1f4f9"/>
+    <stop offset="0.25" stop-color="#d5dbe6"/>
+    <stop offset="0.7" stop-color="#bfd6e4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_moonhalo_legend_back_oldmoon">
+    <circle cx="100" cy="80" r="70" fill="url(#angel_moonhalo_legend_back_disc)" stroke="#8f98b0"/>
+    <path d="M37.200 63.200 A65 65 0 0 1 77.800 18.900" fill="none" stroke="#f1f4f9" stroke-width="3"/>
+    <g fill="none" stroke="#8084a6" stroke-width="2.2" opacity="0.35">
+      <path d="M43.200 64 A58 58 0 0 1 78 25.400"/>
+      <path d="M130 30.500 A58 58 0 0 1 145 44"/>
+      <path d="M50 69 A49 49 0 0 1 72 37.500"/>
+      <path d="M134 45.800 A49 49 0 0 1 143.500 60.500"/>
+    </g>
+    <g fill="#b3b8d6">
+      <ellipse cx="58" cy="43" rx="4.200" ry="3.500"/>
+      <circle cx="67.500" cy="32.500" r="2.200"/>
+      <ellipse cx="137" cy="62" rx="3.200" ry="2.700"/>
+    </g>
+    <path d="M114.400 11.500 A70 70 0 1 1 42.200 119.600 A66 66 0 1 0 114.400 11.500 Z" fill="#ebcf8c" stroke="#b3925a"/>
+    <path d="M146.500 33.600 A65.500 65.500 0 0 1 160.700 55.500" fill="none" stroke="#faedc6" stroke-width="2.4"/>
+    <circle cx="154" cy="52" r="1.700" fill="#b3925a" opacity="0.35"/>
+  </g>
+  <g id="angel_moonhalo_legend_back_left" stroke="#86a3b6">
+    <path d="M68 104 C58 82 38 54 18 43 C11.500 40.500 9.800 46 10.200 53 C11 62 16 70 23 74 C14 75 10 84 12 93 C14 102 19 108 25 110 C18 112 17 120 20 127 C23 135 30 139 37 139 C35 145 38 150 44 151.500 C53 153.500 63 149 69 142 Z" fill="url(#angel_moonhalo_legend_back_wing)"/>
+    <path d="M50 82 C42 70 31 59 19 52 M21 95 Q17.500 90 17.500 84 M28 129 Q24 125 24 119" fill="none" stroke-width="2.4" opacity="0.5"/>
+  </g>
+  <g id="angel_moonhalo_legend_back_right" transform="translate(200 0) scale(-1 1)" stroke="#86a3b6">
+    <path d="M68 104 C58 82 38 54 18 43 C11.500 40.500 9.800 46 10.200 53 C11 62 16 70 23 74 C14 75 10 84 12 93 C14 102 19 108 25 110 C18 112 17 120 20 127 C23 135 30 139 37 139 C35 145 38 150 44 151.500 C53 153.500 63 149 69 142 Z" fill="url(#angel_moonhalo_legend_back_wing)"/>
+    <path d="M50 82 C42 70 31 59 19 52 M21 95 Q17.500 90 17.500 84 M28 129 Q24 125 24 119" fill="none" stroke-width="2.4" opacity="0.5"/>
+  </g>
+</g>
+</svg>

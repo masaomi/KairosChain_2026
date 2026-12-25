@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_cloudseat adult</title>
+<defs>
+  <linearGradient id="angel_cloudseat_adult_hair" gradientUnits="userSpaceOnUse" x1="80" y1="63.2" x2="89.2" y2="116.6">
+    <stop offset="0" stop-color="#a2775f"/>
+    <stop offset="1" stop-color="#7d5645"/>
+  </linearGradient>
+  <linearGradient id="angel_cloudseat_adult_cloud" x1="40%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#f6fafc"/>
+    <stop offset="1" stop-color="#cbdae6"/>
+  </linearGradient>
+</defs>
+<g stroke="#b89f87" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_cloudseat_adult_wing_right">
+    <path d="M155 87 C147 73 149 54 159 48.5 A7.5 7.5 0 0 1 170.5 54.5 A9.8 9.8 0 0 1 171.5 71.5 L162 84 Z" fill="#efe0c9"/>
+    <path d="M170.5 54.5 Q166.5 55.5 164 58.5" fill="none" stroke-width="2.2"/>
+    <path d="M158 86 C155 77 157 66 164 62 A6.3 6.3 0 0 1 172.3 69 A8.4 8.4 0 0 1 170.5 83.5 L162 88 Z" fill="#f5ead7"/>
+    <path d="M172.3 69 Q168 70.5 166 74" fill="none" stroke-width="2.2"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5 L156 94 Z" fill="#fbf3e5" stroke="none"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5" fill="none"/>
+    <path d="M169.5 89.5 Q164 89.5 160 92.5" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="angel_cloudseat_adult_wing_left" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M155 87 C147 73 149 54 159 48.5 A7.5 7.5 0 0 1 170.5 54.5 A9.8 9.8 0 0 1 171.5 71.5 L162 84 Z" fill="#efe0c9"/>
+    <path d="M170.5 54.5 Q166.5 55.5 164 58.5" fill="none" stroke-width="2.2"/>
+    <path d="M158 86 C155 77 157 66 164 62 A6.3 6.3 0 0 1 172.3 69 A8.4 8.4 0 0 1 170.5 83.5 L162 88 Z" fill="#f5ead7"/>
+    <path d="M172.3 69 Q168 70.5 166 74" fill="none" stroke-width="2.2"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5 L156 94 Z" fill="#fbf3e5" stroke="none"/>
+    <path d="M151.1 86.1 C155.4 81.3 160.4 77.6 166 76 A7.6 7.6 0 0 1 169.5 89.5" fill="none"/>
+    <path d="M169.5 89.5 Q164 89.5 160 92.5" fill="none" stroke-width="2.2"/>
+  </g>
+</g>
+<g stroke="#8fa5b8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_cloudseat_adult_puff_left">
+    <path d="M21.5 102 A5 5 0 0 1 20.5 92.3 A6.6 6.6 0 0 1 32 91.2 A5.5 5.5 0 0 1 32.5 102 Q27 102.8 21.5 102 Z" fill="url(#angel_cloudseat_adult_cloud)"/>
+    <path d="M23.4 97.6 A4.4 4.4 0 0 1 28.6 95.4" fill="none" stroke-width="2.2" opacity="0.65"/>
+  </g>
+  <g id="angel_cloudseat_adult_puff_right" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M21.5 102 A5 5 0 0 1 20.5 92.3 A6.6 6.6 0 0 1 32 91.2 A5.5 5.5 0 0 1 32.5 102 Q27 102.8 21.5 102 Z" fill="url(#angel_cloudseat_adult_cloud)"/>
+    <path d="M23.4 97.6 A4.4 4.4 0 0 1 28.6 95.4" fill="none" stroke-width="2.2" opacity="0.65"/>
+  </g>
+</g>
+<g id="angel_cloudseat_adult_curls" stroke="#5f4034" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#angel_cloudseat_adult_hair)" stroke="none">
+    <path d="M62.8 82 A8.4 8.4 0 0 0 49.5 79 A7.4 7.4 0 0 0 43.5 90 A7.8 7.8 0 0 0 51 101.2 L53.6 101.4 L59.4 97 L63.2 87 Z"/>
+    <path d="M137.2 82 A8.4 8.4 0 0 1 150.5 79 A7.4 7.4 0 0 1 156.5 90 A7.8 7.8 0 0 1 149 101.2 L146.4 101.4 L140.8 97 L136.8 87 Z"/>
+    <path d="M103.5 83.5 C104 90 100 94 95 94 C89.5 94 85.5 90.5 85.5 85 L90 82 L100 81 Z"/>
+    <path d="M122 87 C122.5 92.5 118 95.5 113 95 C107.5 94.4 103.8 90 103.5 83.5 L108 85 L118 86 Z"/>
+  </g>
+  <path d="M62.8 82 A8.4 8.4 0 0 0 49.5 79 A7.4 7.4 0 0 0 43.5 90 A7.8 7.8 0 0 0 51 101.2 M137.2 82 A8.4 8.4 0 0 1 150.5 79 A7.4 7.4 0 0 1 156.5 90 A7.8 7.8 0 0 1 149 101.2 M122 87 C122.5 92.5 118 95.5 113 95 C107.5 94.4 103.8 90 103.5 83.5 C104 90 100 94 95 94 C89.5 94 85.5 90.5 85.5 85" fill="none" stroke-width="2.8"/>
+  <path d="M49.5 85.5 A6 6 0 0 0 57 88.5 M48.5 94 A5.5 5.5 0 0 0 55.5 95.5 M150.5 85.5 A6 6 0 0 1 143 88.5 M151.5 94 A5.5 5.5 0 0 1 144.5 95.5" fill="none" stroke-width="2.2"/>
+  <path d="M52 81.6 Q54.4 80 57 80.6" fill="none" stroke="#c49b81" stroke-width="2.4"/>
+</g>
+</svg>

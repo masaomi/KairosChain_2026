@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_papercrane legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_papercrane_legend_gilt_tips" fill="#ecd2a0" stroke="#a07886" stroke-width="2.8">
+    <path d="M49.2 43.2 L43 30 L42.8 44 Z"/>
+    <path d="M150.8 43.2 L157 30 L157.2 44 Z"/>
+    <path d="M38 57.1 L31 48 L33.1 58.2 Z"/>
+    <path d="M162 57.1 L169 48 L166.9 58.2 Z"/>
+  </g>
+  <path d="M100 65.5 L105 71 L100 78.5 L95 71 Z" fill="#ecd2a0"/>
+  <g id="imaginary_papercrane_legend_fledgling_left">
+    <ellipse cx="43" cy="180" rx="13" ry="3" fill="#e6dbdd"/>
+    <g stroke="#a07886" stroke-width="1.8">
+      <path d="M43 174 l-8 -15 l2 15 z" fill="#b9cde0"/>
+      <path d="M52.5 164 l4.5 4.5 l-5 -.5 l-3 7 l-6 5 l-6 -5 l-6.5 -11 l10.5 9 h5 z" fill="#b9cde0"/>
+      <path d="M48 174 l-3 -17 l-7 17 z" fill="#fbf2ef"/>
+    </g>
+    <path d="M45 159 l-5.5 14 h3.5 z" fill="#b9cde0"/>
+  </g>
+  <g id="imaginary_papercrane_legend_fledgling_right">
+    <ellipse cx="157" cy="180" rx="13" ry="3" fill="#e6dbdd"/>
+    <g stroke="#a07886" stroke-width="1.8">
+      <path d="M157 174 l8 -15 l-2 15 z" fill="#c2d5b6"/>
+      <path d="M147.5 164 l-4.5 4.5 l5 -.5 l3 7 l6 5 l6 -5 l6.5 -11 l-10.5 9 h-5 z" fill="#c2d5b6"/>
+      <path d="M152 174 l3 -17 l7 17 z" fill="#fbf2ef"/>
+    </g>
+    <path d="M155 159 l5.5 14 h-3.5 z" fill="#c2d5b6"/>
+  </g>
+</g>
+</svg>

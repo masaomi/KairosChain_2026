@@ -13,6 +13,8 @@ module Kairomone
       CONFIG_LIMIT = 1_048_576
       LOCK_NAME = 'kairomone_console.lock'
       LOG_NAME = 'kairomone_console.log'
+      # The owner's switches for what a Kairomone does by itself, and when each was last done (Scheduler).
+      ACTS_NAME = 'kairomone_console_acts.json'
       # What a detached console would have shown at a terminal, through its
       # output filter (0.9 N8).
       DETACHED_LOG_NAME = 'kairomone_console_detached.log'
@@ -181,6 +183,10 @@ module Kairomone
 
       def log_path
         File.join(@run_dir, LOG_NAME)
+      end
+
+      def acts_path
+        File.join(@run_dir, ACTS_NAME)
       end
 
       def detached_log_path

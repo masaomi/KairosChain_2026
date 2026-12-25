@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>lantern</title>
+<defs>
+  <radialGradient id="items_4_lantern_glow" gradientUnits="userSpaceOnUse" cx="100" cy="91" r="23">
+    <stop offset="0" stop-color="#fff3c4"/>
+    <stop offset="1" stop-color="#f3ba66"/>
+  </radialGradient>
+</defs>
+<g stroke="#6b574a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M89.5 77 V75 Q89.5 67.9 100 67.9 Q110.5 67.9 110.5 75 V77" fill="none" stroke-width="3.4"/>
+  <path d="M83.5 81 Q79.5 96 83.5 111 H116.5 Q120.5 96 116.5 81 Z" fill="url(#items_4_lantern_glow)"/>
+  <path d="M95 95 H105 V109 H95 Z" fill="#fbf3dd" stroke="none"/>
+  <path d="M100.5 85 C101.2 87.6 104.6 88.8 104.6 91.6 C104.6 94.2 102.6 95.8 100 95.8 C97.4 95.8 95.4 94.2 95.4 91.6 C95.4 89.2 99.4 88.6 100.5 85 Z" fill="#e58a4f" stroke="none"/>
+  <ellipse cx="100" cy="92.6" rx="1.9" ry="2.1" fill="#fff3c4" stroke="none"/>
+  <path d="M86.6 89 Q85.2 95.8 86.5 102.5" fill="none" stroke="#fff3c4"/>
+  <path d="M78.7 79.8 Q83 74.6 91 74.6 H109 Q117 74.6 121.3 79.8 Q123.2 82.6 120.8 82.6 H79.2 Q76.8 82.6 78.7 79.8 Z" fill="#a08672"/>
+  <path d="M82.4 109.4 H117.6 Q121.3 109.6 121.4 114 Q121.4 118.4 117.4 118.5 H82.6 Q78.6 118.4 78.6 114 Q78.7 109.6 82.4 109.4 Z" fill="#a08672"/>
+  <path d="M86.6 78.8 Q89 77.8 93.5 77.8" fill="none" stroke="#c3ad9a" stroke-width="2.2"/>
+</g>
+</svg>

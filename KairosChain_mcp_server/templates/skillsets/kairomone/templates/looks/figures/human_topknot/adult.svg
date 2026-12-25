@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_topknot adult</title>
+<g id="human_topknot_adult_long_topknot" stroke="#635257" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M99 37 C98 20 116 11 134 15 C156 20 169 46 165 80 C164 88 161 94 156 98 C157 92 157 88 155 84 C154 87 152 89 150 90 C154 68 148 50 133 45 C125 42 118 44 113 46" fill="#857073"/>
+  <path d="M111 34 C130 24 150 38 157 68" fill="none" stroke-width="2.2" opacity="0.45"/>
+  <path d="M112 25 Q122 19 133 22" fill="none" stroke="#f9f0df" stroke-width="3.4" opacity="0.45"/>
+</g>
+<g id="human_topknot_adult_long_sleeve">
+  <path d="M155 150 Q158 156 156 161 Q143 165 131 160 Q134 152 133 143" fill="#a3b3d1" stroke="#7483a6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#f9f0df">
+    <circle cx="144" cy="152.400" r="2.100"/>
+    <circle cx="146.500" cy="154.200" r="2.100"/>
+    <circle cx="145.500" cy="157.100" r="2.100"/>
+    <circle cx="142.500" cy="157.100" r="2.100"/>
+    <circle cx="141.500" cy="154.200" r="2.100"/>
+  </g>
+  <circle cx="144" cy="155" r="1.500" fill="#e3a696"/>
+</g>
+<g id="human_topknot_adult_sash_cord" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M73 147.600 Q100 149.400 129 147.600" fill="none" stroke="#f9f0df" stroke-width="2.600"/>
+  <circle cx="100" cy="148.500" r="4" fill="#f9f0df" stroke="#b67a6d" stroke-width="2.400"/>
+</g>
+</svg>

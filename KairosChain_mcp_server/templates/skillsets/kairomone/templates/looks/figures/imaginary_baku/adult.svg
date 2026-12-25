@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_baku adult</title>
+<defs>
+  <linearGradient id="imaginary_baku_adult_mane" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#dccfec"/>
+    <stop offset="1" stop-color="#bca9da"/>
+  </linearGradient>
+</defs>
+<g stroke="#6d74a2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_baku_adult_crest_curl">
+    <path d="M108 68.5 C102 62 98 50 97.2 36 C96.8 29.5 92.5 25 87 25 C81 25 76.9 29.4 77 35 C77.1 40.8 81.4 45 87 44.9 C87.5 52 90 60.5 94 66.5 Q97.5 71 101.5 68.5 Q105 71.5 108 68.5 Z" fill="url(#imaginary_baku_adult_mane)"/>
+    <path d="M87 44.9 C91.8 44.6 93 39.8 91 36.2 C89 32.8 83.8 32.9 82.6 36.6 C82 39.2 84.4 40.9 86.6 39.6" fill="none" stroke-width="2.4"/>
+    <path d="M100.5 64.5 C97 60 94.4 54.5 93.2 49.5" fill="none" stroke-width="2.2" opacity="0.45"/>
+  </g>
+  <g id="imaginary_baku_adult_mane_right">
+    <path d="M135.2 78.2 A9 9 0 1 1 150.4 86.4 A8.1 8.1 0 0 1 143.5 100.9 C139.5 98.5 136.8 95 138.5 91.2 C132.8 90.6 130.8 82.6 135.2 78.2 Z" fill="url(#imaginary_baku_adult_mane)"/>
+    <path d="M150.4 86.4 C147 89.6 141 88 140.2 83 C139.8 78.6 144.4 76 147.2 78.6 C149 80.6 147.8 83.6 145.2 83.4" fill="none" stroke-width="2.4"/>
+  </g>
+  <g id="imaginary_baku_adult_mane_left" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M135.2 78.2 A9 9 0 1 1 150.4 86.4 A8.1 8.1 0 0 1 143.5 100.9 C139.5 98.5 136.8 95 138.5 91.2 C132.8 90.6 130.8 82.6 135.2 78.2 Z" fill="url(#imaginary_baku_adult_mane)"/>
+    <path d="M150.4 86.4 C147 89.6 141 88 140.2 83 C139.8 78.6 144.4 76 147.2 78.6 C149 80.6 147.8 83.6 145.2 83.4" fill="none" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

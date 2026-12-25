@@ -71,6 +71,12 @@ class KairomoneEggBirthTest < Minitest::Test
     with_draws(roll: roll, value: value) { create(id, profile: profile) }
   end
 
+  # The same, as 0.10.0 made it: a birth without a look of the picture library.
+  # Changed for the library: the tests that say which shipped egg a pattern
+  # shows, or that the value chooses nothing, say it of these. What a look
+  # adds is test_kairomone_looks.rb's.
+  def created_classic(...) = classic_births { created(...) }
+
   # An individual as Host#create assembles it, with the opening block's birth
   # (and a second record in it, passed as lineage) given by the test.
   def crafted(id, birth: nil, second: nil, later: nil, profile: PROFILE)
@@ -209,12 +215,12 @@ class KairomoneEggBirthTest < Minitest::Test
   # in a second block; draw inside open_new! for every origin; draw twice in
   # a creation.
   def test_a_creation_leaves_one_birth_in_the_opening_block_and_an_import_or_a_fusion_none
-    with_draws(roll: 0, value: VALUE_A) { Kairomone::Instance.new(bind: false).init(kairomone_id: 'solo', display_name: 'Solo') }
+    classic_births { with_draws(roll: 0, value: VALUE_A) { Kairomone::Instance.new(bind: false).init(kairomone_id: 'solo', display_name: 'Solo') } }
     assert_equal({ pattern: 1, value: 1 }, @draws, 'kairomone_init draws each once')
     solo = Kairomone::Instance.new(host_root: @host, kairomone: 'solo')
-    alpha = created('alpha', roll: 0)
+    alpha = created_classic('alpha', roll: 0)
     assert_equal({ pattern: 1, value: 1 }, @draws, 'kairomone_create draws each once')
-    beta = created('beta', roll: 0, value: VALUE_B)
+    beta = created_classic('beta', roll: 0, value: VALUE_B)
     { solo => 'flat', alpha => 'animal', beta => 'animal' }.each do |store, odds|
       found = births(store)
       assert_equal 1, found.length, store.listing_id
@@ -483,7 +489,7 @@ class KairomoneEggBirthTest < Minitest::Test
   # egg follows the value; a creation records a constant, or a value made
   # from the listing ID, the kind or the pattern.
   def test_a_birth_is_self_contained_and_its_value_is_its_own_draw
-    store = created('momo', roll: roll_for('animal', 'p05'))
+    store = created_classic('momo', roll: roll_for('animal', 'p05'))
     record = births(store).first.first
     original = BIRTH.method(:odds!)
     BIRTH.define_singleton_method(:odds!) { |*| raise Kairomone::Error, 'odds withdrawn' }
@@ -508,9 +514,9 @@ class KairomoneEggBirthTest < Minitest::Test
     end
 
     another_host
-    a = frozen_time { created('momo', roll: roll_for('animal', 'p05'), value: VALUE_A) && [surfaces('momo'), egg_images('momo')] }
+    a = frozen_time { created_classic('momo', roll: roll_for('animal', 'p05'), value: VALUE_A) && [surfaces('momo'), egg_images('momo')] }
     another_host
-    b = frozen_time { created('momo', roll: roll_for('animal', 'p05'), value: VALUE_B) && [surfaces('momo'), egg_images('momo')] }
+    b = frozen_time { created_classic('momo', roll: roll_for('animal', 'p05'), value: VALUE_B) && [surfaces('momo'), egg_images('momo')] }
     assert_equal a, b, 'another usable value changes no step-one result'
     assert_equal [egg_of('p05')] + [Kairomone::Art.data_uri(egg_of('p05'))] * 2, b.last, 'nor the egg'
 
@@ -633,14 +639,43 @@ class KairomoneEggBirthTest < Minitest::Test
     assert_empty births(store), 'the fixture was written by 0.9.1'
     now = JSON.parse(JSON.generate({ 'status' => store.status, 'art' => store.art_get, 'public' => store.status_public,
                                      'tools' => read_tools('momo').to_h { |key, klass, args| [key, tool(klass, args)] } }))
+    # Changed for the owner's words of 2026-12-21 (a limit on skills that
+    # grows with the level) and 2026-12-18 (skills it proposes by itself):
+    # the status has a key 'skills', and the skill tool says the limit of the
+    # stage instead of the fixed one and whether an unasked skill is due. None
+    # of it is about a birth, so these keys are read here and then set aside;
+    # everything else is compared as before.
+    room = { 'cap' => 2, 'accepted' => 0, 'in_force' => 0, 'more_next_stage' => true }
+    assert_equal [room, room], [now['status'].delete('skills'), now['tools']['status'].delete('skills')]
+    %w[skill_list skill_material].each do |key|
+      assert_equal room, now['tools'][key].slice(*room.keys), key
+      [old, now].each { |r| r['tools'][key].reject! { |k, _| %w[in_force_max cap accepted more_next_stage unasked note].include?(k) } }
+    end
+    # What the update of 2026-12-24 adds, empty here, is named and taken out: the walk that waits and the diary in the
+    # status, and the diary in what an export leaves out (its count, and its place in the sentence of what never goes in).
+    [now['status'], now['tools']['status']].each do |status|
+      assert_equal [nil, { 'count' => 0, 'written_today' => false, 'entries' => [] }], [status.fetch('walk'), status['diary']]
+      status.delete('walk')
+      status.delete('diary')
+    end
+    # The names of the figures of the picture library (same update): the host's material lists them and says how to use them,
+    # that of an individual without a birth does neither.
+    host_material = now['tools']['profile_material_host']
+    assert_equal Kairomone::Vocabulary.kinds.length - 2, host_material.delete('figures').length, 'every kind but unknown and other'
+    host_material['note'] = host_material['note'].delete_suffix(" #{Kairomone::Looks::NAMES_NOTE}")
+    left_out = now['tools']['exchange_preview']['left_out']
+    assert_equal 0, left_out.delete('diary_entries')
+    left_out['never'] = left_out['never'].sub(' diary entries, walks and their finds,', '')
     # Set aside: the package version, wherever a result states it (key
     # 'version'), and exchange_preview's 'exported_at', the time of the call
     # to the second (exchange.rb, Time.now), which differs whenever the 0.9.1
     # call and this one fall in different seconds; besides what scrub sets
-    # aside (times, ledger hashes).
+    # aside (times, ledger hashes); and, since 2026-12-24, what the progression
+    # says of the rule: 'level_progress' (new) and the sentence 'basis'. The
+    # numbers themselves are still compared.
     drop = lambda do |value|
       case value
-      when Hash then value.each_with_object({}) { |(k, v), h| h[k] = drop.call(v) unless %w[version exported_at].include?(k) }
+      when Hash then value.each_with_object({}) { |(k, v), h| h[k] = drop.call(v) unless %w[version exported_at level_progress basis].include?(k) }
       when Array then value.map { |v| drop.call(v) }
       else value
       end
@@ -687,7 +722,7 @@ class KairomoneEggBirthTest < Minitest::Test
 
     # 0.9.1 code writing to a ledger that holds a birth keeps the record, and
     # its writes land.
-    born = created('born', roll: roll_for('animal', 'p09'))
+    born = created_classic('born', roll: roll_for('animal', 'p09'))
     first = opening_data(born)
     blocks = born.chain.chain.length
     with_091(<<~RUBY)
@@ -746,6 +781,13 @@ class KairomoneEggBirthTest < Minitest::Test
     refute_match(ODDS_WORDS, given, 'results: nothing of the odds')
     assert_empty births(Kairomone::Instance.new(host_root: @host, kairomone: 'momo'))
     assert_equal results[0], results[1], 'a rare and a normal birth give the same results'
+    # Changed 2026-12-24: one born with the picture library is told the names of the figures it can be shown as, all of them
+    # and never which one it has; one without a birth is not. Taken out here, everything else is compared as before.
+    results.first(2).each do |r|
+      material = r['profile_material']
+      assert_equal material.delete('figures'), r['profile_material_host']['figures']
+      material['note'] = material['note'].delete_suffix(" #{Kairomone::Looks::NAMES_NOTE}")
+    end
     assert_equal results[0], results[2], 'a birth and no birth give the same results'
 
     inits = %w[p09 p01].map do |pattern|
@@ -836,7 +878,7 @@ class KairomoneEggBirthTest < Minitest::Test
     end
     assert_equal (BIRTH::PATTERNS.map { |p| "#{p}.svg" } + ['odds.json']).sort, Dir.children(EGGS).sort
 
-    store = created('momo', roll: roll_for('animal', 'p08'))
+    store = created_classic('momo', roll: roll_for('animal', 'p08'))
     horns = egg_of('p08')
     assert_equal ['egg', horns], store.art_get.values_at(:shown, :svg), 'the egg stage'
     assert_equal(-1, store.send(:art_shown, store.chain)[2], 'an egg shown as an egg answers no milestone')
@@ -844,7 +886,7 @@ class KairomoneEggBirthTest < Minitest::Test
     assert_equal Kairomone::Art.data_uri(horns), store.send(:art_page, store.chain, 1)[:data_uri]
     grow_exactly(store, 5)
     assert_equal 'starter', store.art_get[:shown], 'a starter figure comes before the egg'
-    odd = created('odd', roll: roll_for('other', 'p03'), profile: PROFILE.merge('kind' => 'other', 'kind_label' => 'Teapot'))
+    odd = created_classic('odd', roll: roll_for('other', 'p03'), profile: PROFILE.merge('kind' => 'other', 'kind_label' => 'Teapot'))
     grow_exactly(odd, 10)
     assert_equal ['egg', egg_of('p03'), true], odd.art_get.values_at(:shown, :svg, :due), 'hatched with no starter figure'
     assert_equal(-1, odd.send(:art_shown, odd.chain)[2], 'an egg shown as an egg answers no milestone')
@@ -866,7 +908,7 @@ class KairomoneEggBirthTest < Minitest::Test
     File.delete(File.join(missing, 'p08.svg'))
     { 'failing' => failing, 'missing' => missing }.each do |id, dir|
       with_egg_dir(dir) do
-        fresh = created(id, roll: roll_for('animal', 'p08'))
+        fresh = created_classic(id, roll: roll_for('animal', 'p08'))
         assert_equal ['egg', Kairomone::Art::EGG], fresh.art_get.values_at(:shown, :svg)
         page = fresh.send(:art_page, fresh.chain, 1)
         assert_equal bare.send(:art_page, bare.chain, 1).except(:data_uri), page.except(:data_uri)
@@ -923,7 +965,7 @@ class KairomoneEggBirthTest < Minitest::Test
     leaky = egg_copy
     File.write(File.join(leaky, 'p02.svg'), egg_of('p02').sub('</title>', "</title><desc>drawn in #{@host}/notes</desc>"))
     with_egg_dir(leaky) do
-      store = created('momo', roll: roll_for('animal', 'p02'))
+      store = created_classic('momo', roll: roll_for('animal', 'p02'))
       assert Kairomone::Art.valid?(store.art_get[:svg]), 'it passes the art check'
       public_status = store.status_public
       assert_equal({ 'shown' => 'egg' }, public_status['drawing'])
@@ -937,7 +979,10 @@ class KairomoneEggBirthTest < Minitest::Test
   # individuals alike but for their births (two rares and two normal
   # patterns, under different values and odds names, and one with no birth)
   # are written to alike up to level 10. While they are, nothing but
-  # egg_text reads a birth; and no file of the package but birth.rb names the
+  # egg_text, library_parts and library_names reads a birth (changed for the
+  # picture library: the second gives the figure of one born with it, the third
+  # the names of all the figures there are for it, and these five were not);
+  # and no file of the package but birth.rb and the suites names the
   # birth, and only host.rb calls into Birth (the draw). After it, every
   # surface with its images (at level 10 none of them is an egg), the level,
   # the profession and the offer it makes, the request of a growth cycle, the
@@ -946,7 +991,7 @@ class KairomoneEggBirthTest < Minitest::Test
   # limit for a rare; a starter figure that follows the birth.
   def test_a_birth_changes_nothing_but_the_egg
     package_names = Dir[File.join(PACKAGE, '**', '*')].select { |f| File.file?(f) }
-                                                       .reject { |f| f.start_with?(File.join(PACKAGE, 'test') + '/') || f.end_with?('lib/kairomone/birth.rb') }
+                                                       .reject { |f| f.start_with?(File.join(PACKAGE, 'test') + '/', File.join(PACKAGE, 'assets/test_')) || f.end_with?('lib/kairomone/birth.rb') }
                                                        .flat_map { |f| File.read(f, encoding: 'BINARY').scan(/Birth\.\w+|Birth::\w+|kairomone_birth/).map { |m| [f.delete_prefix("#{PACKAGE}/"), m] } }
     assert_equal [['lib/kairomone/host.rb', 'Birth.draw']] * 2, package_names, 'only host.rb calls into Birth, and only to draw'
 
@@ -981,7 +1026,7 @@ class KairomoneEggBirthTest < Minitest::Test
       BIRTH.define_singleton_method(:of, reader)
     end
     refute_nil readers.find { |label| label.end_with?('egg_text') }, 'egg_text read the births while they were eggs'
-    assert_empty readers.reject { |label| label.end_with?('egg_text') }.uniq, 'nothing but egg_text reads a birth'
+    assert_empty readers.reject { |label| label.end_with?('egg_text', 'library_parts', 'library_names') }.uniq, 'nothing but what is about pictures reads a birth'
     first = results.first.last
     assert_equal 10, first['progression']['level']
     refute_nil first['offer'], 'an offer is made at level 10'

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_slime legend back</title>
+<defs>
+  <linearGradient id="monster_slime_legend_back_tide" gradientUnits="userSpaceOnUse" x1="70" y1="10" x2="120" y2="186">
+    <stop offset="0" stop-color="#e3f5e4"/>
+    <stop offset="0.45" stop-color="#cce8d7"/>
+    <stop offset="1" stop-color="#a3d2be"/>
+  </linearGradient>
+  <radialGradient id="monster_slime_legend_back_pearl" cx="38%" cy="34%" r="70%">
+    <stop offset="0" stop-color="#fdf0cc"/>
+    <stop offset="1" stop-color="#f0d091"/>
+  </radialGradient>
+</defs>
+<ellipse cx="101" cy="181" rx="86" ry="7" fill="#dae3d9"/>
+<g id="monster_slime_legend_back_wave">
+  <path d="M44 157.6 C34 157 12 158 11 168 C10 177 24 179 38 178 C50 177.4 56 184 74 185 C94 186 104 180 122 180.6 C140 181.4 148 186 164 183.4 C176 181.6 190 180 190 171 C190 165.6 186 164.5 183 161.5 C176.6 155 175 146 177 134 C180 116 188 102 188 80 C188 40 150 10 104 10 C62 10 26 26 24 52 C23.6 58 14.5 61 14.5 70.5 C14.5 77.4 20 83 27 83 C34 83 39.5 77.4 39.5 70.5 C39.5 63 35.6 61.5 36.2 56 C37 48.5 41.6 43.6 48 43.6 C58 43.6 63 57 67 79 L57 104 L54 145 L52 157 Z" fill="url(#monster_slime_legend_back_tide)" fill-opacity="0.92"/>
+  <path d="M177 134 C180 116 188 102 188 80 C188 40 150 10 104 10 C146 16 176 44 176 82 C176 102 172 116 177 134 Z" fill="#91c5b0" opacity="0.4"/>
+  <ellipse cx="101.5" cy="164.5" rx="65" ry="6.5" fill="#91c5b0" opacity="0.65"/>
+  <path d="M44 157.6 C34 157 12 158 11 168 C10 177 24 179 38 178 C50 177.4 56 184 74 185 C94 186 104 180 122 180.6 C140 181.4 148 186 164 183.4 C176 181.6 190 180 190 171 C190 165.6 186 164.5 183 161.5 C176.6 155 175 146 177 134 C180 116 188 102 188 80 C188 40 150 10 104 10 C62 10 26 26 24 52 C23.6 58 14.5 61 14.5 70.5 C14.5 77.4 20 83 27 83 C34 83 39.5 77.4 39.5 70.5 C39.5 63 35.6 61.5 36.2 56 C37 48.5 41.6 43.6 48 43.6 C58 43.6 63 57 67 79" fill="none" stroke="#7cb19d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="monster_slime_legend_back_gloss" fill="none" stroke="#f9fef7" stroke-linecap="round">
+  <path d="M36 43 Q44 26 70 20" stroke-width="5"/>
+  <path d="M19 168.4 Q21 164.4 31 163.6" stroke-width="3"/>
+  <path d="M150 177.4 Q168 178.4 180 173.4" stroke-width="3" opacity="0.75"/>
+  <path d="M62 178 Q76 180.4 92 177.8" stroke-width="2.6" opacity="0.6"/>
+</g>
+<circle cx="79.5" cy="18.6" r="2.3" fill="#f9fef7"/>
+<g id="monster_slime_legend_back_pearls" fill="url(#monster_slime_legend_back_pearl)" stroke="#c79d5c" stroke-width="1.9">
+  <circle cx="27" cy="70.5" r="6.2"/>
+  <circle cx="133" cy="27" r="3"/>
+  <circle cx="152.4" cy="41" r="4.6"/>
+  <circle cx="163.4" cy="66" r="7"/>
+  <circle cx="168" cy="91" r="4.4"/>
+  <circle cx="167.4" cy="109" r="2.7"/>
+</g>
+<g fill="#f9fef7">
+  <circle cx="25" cy="68.3" r="1.7"/>
+  <circle cx="132.2" cy="26.2" r="0.8"/>
+  <circle cx="151" cy="39.5" r="1.3"/>
+  <circle cx="161.2" cy="63.6" r="1.9"/>
+  <circle cx="166.7" cy="89.6" r="1.2"/>
+  <circle cx="166.7" cy="108.3" r="0.7"/>
+</g>
+</svg>

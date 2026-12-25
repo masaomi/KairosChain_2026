@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone two pebbles ground</title>
+<defs>
+  <radialGradient id="stone_twopebbles_ground_halo">
+    <stop offset="0" stop-color="#e7e2d4"/>
+    <stop offset="0.72" stop-color="#eee9dd" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#eee9dd" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#stone_twopebbles_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="53" ry="6" fill="#e0dbd0"/>
+</svg>

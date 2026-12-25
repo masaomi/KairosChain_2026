@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_cotton paw</title>
+<defs>
+  <linearGradient id="plant_cotton_paw_sepal" x1="20%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#c79d76"/>
+    <stop offset="1" stop-color="#a97c5a"/>
+  </linearGradient>
+</defs>
+<g stroke="#87624a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M76 157 C56 158 38 148 32 126 C48 127 66 137 76 157 Z" fill="url(#plant_cotton_paw_sepal)" stroke-width="2.8"/>
+  <path d="M67 150 Q56 141 44 135" fill="none" stroke-width="2.2" opacity="0.5"/>
+</g>
+</svg>

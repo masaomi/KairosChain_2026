@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mittens legend</title>
+<g id="angel_mittens_legend_long_scarf" fill="none" stroke-linejoin="round">
+  <path d="M66.6 173.5 L62.2 172.9 M66 178 L61.5 177.3 M65.4 182.5 L60.9 181.8" stroke="#98545f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M131 143 C141 153 151 157.5 164 158.5 C182 160 184 178 160 179 C130 180.5 100 183 66 178" stroke="#98545f" stroke-width="16"/>
+  <path d="M131 143 C141 153 151 157.5 164 158.5 C182 160 184 178 160 179 C130 180.5 100 183 66 178" stroke="#cf828b" stroke-width="10.4"/>
+  <path d="M66.9 171.5 L65.1 184.5" stroke="#98545f" stroke-width="2.8" stroke-linecap="round"/>
+  <g stroke-linecap="round" stroke-width="2.4">
+    <path d="M73.6 175.4 L72.6 182.4 M79.4 176.2 L78.6 183.2 M114.5 177.4 L114.7 184.4 M120.5 177.2 L120.7 184.2" stroke="#f4d3cf"/>
+    <path d="M150 155.5 Q157 157.8 164 158.2 M170.5 163.5 Q174.5 167 171 171.5" stroke="#b96c77"/>
+    <path d="M132 177.6 Q142 177 152 176.5 M88 177.4 Q95 178 102 177.9" stroke="#e4a3a5"/>
+  </g>
+</g>
+<g id="angel_mittens_legend_knot" stroke="#98545f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M124 134.5 C127.5 131.5 134 131.5 136.5 135 C139.5 140 139 146.5 135.5 149.5 C131.5 152 126 151.5 123.5 148.5 C120.5 144 121 138 124 134.5 Z" fill="#cf828b"/>
+  <path d="M127 139 Q129.5 142.5 128 146.5" fill="none" stroke="#b96c77" stroke-width="2.4"/>
+</g>
+</svg>

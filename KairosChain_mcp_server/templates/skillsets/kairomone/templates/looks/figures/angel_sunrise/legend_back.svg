@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_sunrise legend back</title>
+<defs>
+  <linearGradient id="angel_sunrise_legend_back_cloud" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.2" stop-color="#fdf5e9"/>
+    <stop offset="1" stop-color="#f9ddd0"/>
+  </linearGradient>
+  <linearGradient id="angel_sunrise_legend_back_hair" x1="25%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#97735f"/>
+    <stop offset="1" stop-color="#7b5a4b"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="80" r="71" fill="#e3d6e8"/>
+<circle cx="100" cy="80" r="61" fill="#f4cdc8"/>
+<circle cx="100" cy="80" r="51" fill="#fbe4c6"/>
+<path d="M12 152 C9 142 16 134 25 136 C29 127 42 125 50 132 L150 132 C158 125 171 127 175 136 C184 134 191 142 188 152 L186 165 L14 165 Z" fill="#f4cdc8"/>
+<g stroke="#a97b80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M58 116 C40 120 21 117 12 107 C7.5 101 12.5 95.5 18.5 98 C30 102 46 106 62 106 Z" fill="#f7dc9f"/>
+    <path d="M58 112 C38 110 17 99 10.5 80 C8.5 73 15 69.5 20 74 C30 84 46 94 62 102 Z" fill="#f3bf9b"/>
+    <path d="M58 110 C36 100 14 78 10.5 50 C10 43 17 40.5 21 46 C30 62 46 82 64 100 Z" fill="#e5a4a1"/>
+    <path d="M60 108 C38 92 17 58 20 24 C21 17.5 28 16.5 31 22 C40 40 58 72 70 100 Z" fill="#c6aecb"/>
+    <path d="M26 26 C26.5 33 28.5 39 31.5 45 M14.8 51 L17 57.5 M14.8 79 L18.2 83.5 M15.8 102.8 L20.5 105" fill="none" stroke="#ffffff" stroke-width="2.6" opacity="0.55"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M58 116 C40 120 21 117 12 107 C7.5 101 12.5 95.5 18.5 98 C30 102 46 106 62 106 Z" fill="#f7dc9f"/>
+    <path d="M58 112 C38 110 17 99 10.5 80 C8.5 73 15 69.5 20 74 C30 84 46 94 62 102 Z" fill="#f3bf9b"/>
+    <path d="M58 110 C36 100 14 78 10.5 50 C10 43 17 40.5 21 46 C30 62 46 82 64 100 Z" fill="#e5a4a1"/>
+    <path d="M60 108 C38 92 17 58 20 24 C21 17.5 28 16.5 31 22 C40 40 58 72 70 100 Z" fill="#c6aecb"/>
+    <path d="M26 26 C26.5 33 28.5 39 31.5 45 M14.8 51 L17 57.5 M14.8 79 L18.2 83.5 M15.8 102.8 L20.5 105" fill="none" stroke="#ffffff" stroke-width="2.6" opacity="0.55"/>
+  </g>
+</g>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28 183 C15 183 9.8 174 13 166 C10.5 156 19 149 28 150.5 C31 141 44 138 52 144 L148 144 C156 138 169 141 172 150.5 C181 149 189.5 156 187 166 C190.2 174 185 183 172 183 C164 188 150 188 143 184.5 C130 189 112 189 100 185.5 C88 189 70 189 57 184.5 C50 188 36 188 28 183 Z" fill="url(#angel_sunrise_legend_back_cloud)" stroke="#c9a3a4"/>
+  <path d="M22 168 C24.5 162.5 31 161.5 35 165 M45 177 C49 173 55 173 59 176.5 M143 178 C147 174 153 174 157 177.5" fill="none" stroke="#c9a3a4" stroke-width="2.2" opacity="0.5"/>
+  <ellipse cx="100" cy="165" rx="53" ry="6" fill="#e9ddd1"/>
+  <path d="M156 138 C155 154 160 166 168 172 C175 176.5 183 174 187 167 C181 168 177.5 164 176.5 158 C175.5 151 174 146 171 136 Z" fill="url(#angel_sunrise_legend_back_hair)" stroke="#664a3e"/>
+  <path d="M168 146 C168 157 171 165 177.5 169.5 C174 164 172 156 171.5 146 Z" fill="#d8cbc4" stroke="#664a3e" stroke-width="1.6"/>
+  <path d="M162.5 152 C163.2 159 165.5 164.5 169.5 168.5" fill="none" stroke="#664a3e" stroke-width="2.2" opacity="0.45"/>
+</g>
+</svg>

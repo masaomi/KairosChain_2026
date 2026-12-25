@@ -25,6 +25,10 @@
 # Changed for Kairomone 0.9 (design log/kairomone_0_9_screens_and_generated_growth_design_v0.2_20261102.md,
 # N2): kairomone_skill joins the tools, so the registered list names fifteen.
 # No other check in this file changed.
+#
+# Changed for the update of 2026-12-24 (a new Kairomone's memory switch is on
+# from birth, as revision 1 of its settings): its backup carries the two
+# companion settings files from the start. No other check changed.
 
 require 'json'
 require 'tmpdir'
@@ -142,7 +146,7 @@ Dir.mktmpdir('kairomone-independent-') do |tmp|
   check('owned backup creates and verifies') { backup['success'] && backup['verified'] }
   file=backup.fetch('file')
   archive=JSON.parse(File.read(backup.fetch('path')))
-  check('backup only includes profile, canonical records, owned ledger') { archive['files'].map{|x|x['path']}.sort==["profile/#{st.dig('profile','sha256')}.json",'storage/blockchain.json',"context/kairomone/#{obs['id']}/#{obs['id']}.md",'knowledge/review_knowledge/review_knowledge.md'].sort }
+  check('backup only includes profile, settings, canonical records, owned ledger') { archive['files'].map{|x|x['path']}.sort==["profile/#{st.dig('profile','sha256')}.json",'companion/memory-gate.json','companion/state.json','storage/blockchain.json',"context/kairomone/#{obs['id']}/#{obs['id']}.md",'knowledge/review_knowledge/review_knowledge.md'].sort }
   check('backup is signed with the host archive key, which it never carries') { archive.dig('signature','algorithm')=='HMAC-SHA256' && File.file?(File.join(host,'kairomone-keys','archive.key')) && !File.read(backup.fetch('path')).include?(Base64.strict_encode64(File.binread(File.join(host,'kairomone-keys','archive.key')))) }
   check('backup verification succeeds through registered tool') { invoke(reg,'kairomone_backup',{'command'=>'verify','file'=>file})['verified'] }
   active=tree(own)

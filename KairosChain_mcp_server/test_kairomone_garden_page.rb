@@ -60,7 +60,8 @@ class KairomoneGardenPageTest < Minitest::Test
   CHANNELS = %w[text notice refused reason turn exit tool].freeze
   CLASSES = %w[refusal fault written_pending other].freeze
   # §8, the rows in table order (the order matching takes): id => [channel, class, jump]. R4 moves N1-N24 to the
-  # notice channel, R2 makes F3 written_pending (its record jump kept), R6 removes K3a: 93 rows.
+  # notice channel, R2 makes F3 written_pending (its record jump kept), R6 removes K3a: 93 rows. The update of
+  # 2026-12-24 adds S1 and S2, what a skill's limit and a skill proposed unasked are refused for: 95 rows.
   ROWS = {
     'P1' => %w[text written_pending], 'P2' => %w[text written_pending], 'P3' => %w[text written_pending], 'P4' => %w[text written_pending],
     'P5' => %w[text written_pending], 'P6' => %w[text written_pending], 'P7' => %w[text written_pending],
@@ -79,10 +80,19 @@ class KairomoneGardenPageTest < Minitest::Test
     'K16' => %w[text refusal], 'L3' => %w[text other], 'L4' => %w[text refusal], 'L5' => %w[text fault], 'L6' => %w[text other],
     'F1' => %w[text fault record], 'F3' => %w[text written_pending record], 'F4' => %w[text fault], 'F5' => %w[text fault],
     'B3' => %w[text fault], 'B6' => %w[text refusal], 'B7' => %w[text fault record], 'E5' => %w[text refusal], 'E7' => %w[text refusal],
-    'Q1' => %w[text refusal wait], 'Q3' => %w[text fault], 'A2' => %w[text fault], 'A4' => %w[text refusal],
+    'Q1' => %w[text refusal wait], 'Q3' => %w[text fault], 'S1' => %w[text refusal], 'S2' => %w[text refusal], 'A2' => %w[text fault], 'A4' => %w[text refusal],
     'G10' => %w[text refusal], 'G12' => %w[text refusal], 'G13' => %w[text refusal], 'G14' => %w[text other], 'G17' => %w[text refusal],
     'G18' => %w[text refusal], 'G23' => %w[text refusal], 'G24' => %w[text fault], 'G15' => %w[text other], 'N30' => %w[text refusal],
-    'M3' => %w[text refusal], 'M5' => %w[text refusal], 'M7' => %w[text refusal], 'O1' => %w[text other], 'O2' => %w[text other],
+    'M3' => %w[text refusal], 'M5' => %w[text refusal], 'M7' => %w[text refusal],
+    # The walk's and the diary's refusals (update of 2026-12-24).
+    'W1' => %w[text refusal], 'W2' => %w[text refusal], 'W3' => %w[text refusal], 'W4' => %w[text refusal], 'W5' => %w[text refusal],
+    # What the free and the paid column refuse (additions of 2026-12-24): a second walk of the day where the column binds
+    # every walk, and the four refusals of a week's reflection.
+    'W6' => %w[text refusal], 'W7' => %w[text refusal], 'W8' => %w[text refusal], 'W9' => %w[text refusal], 'W10' => %w[text refusal],
+    # The fifth refusal of a week's reflection, which the library gives beyond the four of the note: a week named that is
+    # still to come (added at the closing of the additions).
+    'W11' => %w[text refusal],
+    'O1' => %w[text other], 'O2' => %w[text other],
     'Z1' => %w[tool refusal], 'Z2' => %w[tool refusal], 'Z3' => %w[tool refusal]
   }.freeze
   FALLBACKS = { 'P0' => %w[written_pending], 'Z9' => %w[other record], 'Z8' => %w[fault], 'D0' => %w[refusal], 'N0' => %w[other] }.freeze
@@ -125,7 +135,9 @@ class KairomoneGardenPageTest < Minitest::Test
           depth -= 1 if rest[i] == '}'
           depth.zero?
         end
-        media[rest[at + 6...open].strip] = rest[open + 1...close]
+        # One condition may head several blocks (2026-12-24): a new rule stands in a block of its own beside the long one,
+        # as the diary card's order does, and adds to the first.
+        (media[rest[at + 6...open].strip] ||= +'') << rest[open + 1...close]
         rest = rest[close + 1..]
       end
       [top, media]
@@ -223,10 +235,23 @@ class KairomoneGardenPageTest < Minitest::Test
       next unless body.key?('animation') || body.key?('animation-name')
 
       selectors.split(',').map(&:strip).select { |s| s.include?('.wiggle') }.each do |s|
-        assert_match(/\A\.k-[a-z]+ \.wiggle\z/, s, 'the wiggle group moves only by its kind\'s rule') unless body.values.all? { |v| v.start_with?('none') }
+        assert_match(/\A\.(?:k-[a-z]+|looks) \.wiggle\z/, s, 'the wiggle group moves only by its kind\'s rule or the picture library\'s') unless body.values.all? { |v| v.start_with?('none') }
       end
     end
+    # A figure of the picture library names its own point, in even numbers from 10 to 90 (looks.rb, block): each has its
+    # class once, and the one rule reads them.
+    library = declarations(top, '.looks .wiggle')
+    assert_equal ['var(--px) var(--py)', 'flutter'], [library['transform-origin'], library.fetch('animation').split.first]
+    %w[x y].each do |axis|
+      assert_equal (10..90).step(2).map { |n| [n.to_s, "--p#{axis}:#{n}%"] }, css.scan(/\.p#{axis}-(\d+)\{([^}]*)\}/), axis
+    end
+    assert_operator css.index('.looks .wiggle{'), :>, css.index('.k-monster .wiggle{'), 'after the kinds\' rules'
     %w[sway bob].each { |frames| assert_match(/@keyframes #{frames}\s*\{/, css, "#{frames} stays") }
+  end
+
+  def milliseconds(token)
+    value = css.match(/#{Regexp.escape(token)}:\s*(\d*\.?\d+)(ms|s)\s*;/) or flunk "no #{token} token"
+    value[2] == 's' ? Float(value[1]) * 1000 : Float(value[1])
   end
 
   def test_nothing_animates_under_reduced_motion
@@ -236,6 +261,67 @@ class KairomoneGardenPageTest < Minitest::Test
     assert_equal ['none!important', 'none!important', 'auto!important'], stop.values_at('animation', 'transition', 'scroll-behavior')
     %w[*::before *::after].each { |s| assert_equal 'none!important', declarations(block, s)['animation'], s }
     assert_equal 1, css.scan('prefers-reduced-motion').length, 'one rule, which covers the whole page'
+  end
+
+  # The figure's own motion (2026-12-24, ported from the night of 2026-12-09). The hop class a fresh reply puts on the
+  # picture stays on longer than the hop it starts; the hop is lifted by at most 8px, for in three columns the left
+  # column clips 21px above the picture and in a turn the hop rides on the bob.
+  def test_the_hop_is_low_and_its_class_outlasts_it
+    class_ms = Integer(script[/\bHOP_MS = (\d+)/, 1] || flunk('no HOP_MS in the script'))
+    assert_operator class_ms, :>, milliseconds('--motion-hop'), 'HOP_MS outlasts --motion-hop'
+    frames = css[/@keyframes hop\{((?:[^{}]*\{[^{}]*\})+)\}/, 1] or flunk 'no hop keyframes'
+    assert_equal ['0 0', '0 max(-6%,-8px)'], frames.scan(/translate:([^}]+)\}/).flatten,
+                 'up by 6% of the picture and 8px at most, and back: a higher hop is cut at the column\'s edge'
+  end
+
+  # The hop is named beside the sway or the bob for both pictures: the one image (#art: the egg, an accepted drawing) and
+  # the layered figure's sway group. A rule that is gone, or that forgets the motion it rides on, would show nowhere else.
+  def test_either_picture_hops_at_rest_and_in_a_turn
+    top, = split_css
+    { '.creature.hop' => 'sway', '.creature.busy.hop' => 'bob', '.figure.hop .sway' => 'sway', '.figure.busy.hop .sway' => 'bob' }.each do |selector, under|
+      names = declarations(top, selector)['animation'].to_s.split(/,(?![^(]*\))/).map { |one| one[/\A\s*([\w-]+)/, 1] }
+      assert_equal [under, 'hop'], names, "#{selector} hops, and goes on with the #{under}"
+    end
+  end
+
+  # The sizes per stage: each a little more than the one before. All eight shipped starters were looked at as legends at
+  # the top of a hop that meets the top of the bob (2026-12-24): seven stay inside the frame, and the plant's flower goes
+  # past its upper edge, which is what the 14px are for (at 10px its tip was cut). The scene that shows a transformation
+  # keeps the size of the stage before by the same rules.
+  def test_each_stage_is_a_little_larger_and_the_clip_leaves_room_for_the_tallest
+    top, = split_css
+    sizes = %w[young adult legend].map do |stage|
+      rule = declarations(top, ".figure.grown-#{stage}>.sway")
+      assert_equal rule['scale'], declarations(top, ".moment-figure>.grown-#{stage}")['scale'], "#{stage}: the scene's copy has the same size"
+      clip = declarations(top, ".figure.grown-#{stage}")
+      assert_equal %w[clip 14px], clip.values_at('overflow', 'overflow-clip-margin'), "#{stage}: the scaled boxes make nothing scroll"
+      Float(rule['scale'])
+    end
+    assert_equal [1.06, 1.1, 1.12], sizes
+    listed = script[/var GROWN_KINDS = \{([^}]*)\}/, 1].to_s.scan(/(\w+): true/).flatten
+    assert_equal JSON.parse(File.read(MANIFEST))['kinds'].keys.sort, listed.sort, 'the sizes are the shipped starters\' own, and every one of them has them'
+  end
+
+  # A press's steps and the turn back to the front each have the time their transition takes.
+  def test_the_steps_of_a_press_and_the_turn_back_outlast_their_transitions
+    top, = split_css
+    assert_equal 'rotate .11s ease-out', declarations(top, '.figure .sway')['transition']
+    assert_operator Integer(script[/\bPOKE_MS = (\d+)/, 1]), :>=, 110, 'a step of the rocking'
+    assert_operator Integer(script[/\bSPIN_BACK_MS = (\d+)/, 1]), :>, milliseconds('--motion-quick'), 'the turn back'
+    steps = Integer(script[/\bSPIN_STEPS = (\d+)/, 1])
+    assert_equal 360, steps * 20, 'the last step is one full turn'
+    assert_equal((1..steps).map { |i| "y #{i * 20}deg" }, (1..steps).map { |i| declarations(top, ".spin-#{i}")['rotate'] }, 'every step has its angle')
+  end
+
+  # The grab hand and the sideways drag are the picture's only where the frame says that it turns (paintTurns), and the
+  # words that say so stand in the script alone: the markup promises nothing before the page knows.
+  def test_the_turn_is_offered_only_through_the_frames_class_and_promises_no_view_from_behind
+    grabs = all_rules.select { |_, body| body['cursor'] == 'grab' || body.key?('touch-action') }.map(&:first)
+    assert_equal ['.frame.turns .creature,.frame.turns .figure'], grabs
+    %w[art figure].each { |id| refute_match(/\btitle=/, markup[/<[^>]*\bid="#{id}"[^>]*>/], "##{id} carries no tooltip of its own") }
+    hint = script[/var TURN_HINT = '([^']+)'/, 1] or flunk 'no TURN_HINT'
+    assert_match(/後ろ姿の絵はない/, hint)
+    assert_match(/左右逆/, hint)
   end
 
   # --- script and markup -----------------------------------------------------------
@@ -303,8 +389,9 @@ class KairomoneGardenPageTest < Minitest::Test
         next unless reaches.call(last)
 
         seen << s
-        %w[transform filter contain will-change].each do |property|
-          refute body.key?(property) && body[property] != 'none', "#{s} sets #{property}: the held box would be fixed to it, not to the window"
+        # translate, rotate, scale and perspective too: the figure's own motion uses the first three (2026-12-24).
+        %w[transform translate rotate scale perspective filter contain will-change].each do |property|
+          refute body.key?(property) && body[property].sub(/\s*!\s*important\z/, '') != 'none', "#{s} sets #{property}: the held box would be fixed to it, not to the window"
         end
       end
     end
@@ -335,7 +422,7 @@ class KairomoneGardenPageTest < Minitest::Test
     # (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): answer buttons accept or choose, at
     # once; consent to remember is never a button (until then: no button sent an acceptance or a choice).
     assert_match(/押すとその文をすぐ送ります/, hint, 'it says that a request button sends its sentence at once')
-    assert_match(/案を受け入れる・作る・候補を選ぶボタンも、押すとその返事をすぐ送ります/, hint, 'that an answer button sends its acceptance or choice at once')
+    assert_match(/頼みごとのボタンと返事のボタンは、押すとその文をすぐ送ります/, hint, 'that an answer button sends its acceptance or choice at once')
     assert_match(/会話を覚えてよいという返事は、ボタンでは送りません/, hint, 'and that consent to remember is never a button')
     refute_match(/受け入れる返事や、選ぶ返事は、ボタンでは送りません/, hint, 'it no longer says that no button accepts or chooses')
     refute_match(/左右のパネル/, hint, 'not untrue in one column')
@@ -370,11 +457,26 @@ class KairomoneGardenPageTest < Minitest::Test
   end
 
   def test_the_rows_and_fallback_lines_are_the_designs_in_its_order
-    assert_equal 93, ROWS.length, 'the design keeps 93 rows (R6 removed K3a)'
-    assert_equal ROWS.keys, plain.map(&:first), 'the 93 rows, in the order matching takes them'
+    # 100 since the update of 2026-12-24: S1 and S2 of the skills, and W1-W5, a walk's three refusals and the diary's
+    # two, all of the text channel. 105 since the additions of the same day (100 and 57 text rows until then): W6, the
+    # walk a column refuses, and W7-W10, the four refusals of a week's reflection; without a row of its own each would
+    # be read as the catch-all sentence that something went wrong. 106 and 63 text rows since the closing of those
+    # additions (105 and 62 until then): W11, the refusal the library gives beyond the note's four when the week named is
+    # still to come (a made-up name, or a clock that went back), so that every refusal of a week's reflection has its row.
+    assert_equal 106, ROWS.length, 'the design keeps 93 rows (R6 removed K3a), and the update of 2026-12-24 adds the skills\' 2, the walk\'s and diary\'s 5 and the columns\' 6'
+    assert_equal ROWS.keys, plain.map(&:first), 'the 106 rows, in the order matching takes them'
     plain.each { |id, channel, _pattern, klass, _japanese, jump| assert_equal ROWS[id], [channel, klass, jump].compact, id }
-    assert_equal({ 'text' => 50, 'notice' => 20, 'refused' => 7, 'reason' => 8, 'turn' => 4, 'exit' => 1, 'tool' => 3 },
-                 plain.map { |r| r[1] }.tally, 'the channel counts R4 gives')
+    assert_equal({ 'text' => 63, 'notice' => 20, 'refused' => 7, 'reason' => 8, 'turn' => 4, 'exit' => 1, 'tool' => 3 },
+                 plain.map { |r| r[1] }.tally, 'the channel counts R4 gives, with the rows added since')
+    # Each of the six is anchored at the beginning of the refusal as the library words it (the fixture holds each whole;
+    # that each is the sentence the library raises is held in test_kairomone_shipped_rules.rb).
+    { 'W6' => "^This Kairomone has taken today's walk; on this host's plan it walks once a day",
+      'W7' => "^A week's reflection is not part of this host's plan", 'W8' => "^This week's reflection is already written",
+      'W9' => '^This week has fewer than two diary entries', 'W10' => '^That week is over', 'W11' => '^That week has not begun' }.each do |id, pattern|
+      assert_equal pattern, plain.find { |r| r[0] == id }[2], id
+      sample = fixture.fetch('samples').find { |s| s['row'] == id } or flunk "no sample for #{id}"
+      assert_match Regexp.new(pattern), sample['text'], "#{id}: its sample is the refusal it reads"
+    end
     assert_equal ROWS.keys.grep(/\AN\d+\z/) - ['N30'], plain.select { |r| r[1] == 'notice' }.map(&:first),
                  'the notice channel is the console\'s own notices, N1-N24 (N30 is a Kairomone message)'
     refute_includes plain.map(&:first), 'K3a', 'none is a valid listing ID: no row says nobody is shown'
@@ -497,7 +599,7 @@ class KairomoneGardenPageTest < Minitest::Test
   # passed) are pinned by the guard, as are those of the other rows R11 rewords.
   R11_SENTENCES = {
     'N12' => '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' \
-             'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。',
+             'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまでメッセージは送れません。',
     'G13' => '学習 {1} は、いま動いている学習ではありません。終わった学習は再開しません。',
     'G17' => 'この学習では、これ以上の回を始められません。',
     'P10' => 'あなたの判断の記録を、記録帳で確かめられませんでした。記録が残ったかどうかは分かりません。' \
@@ -512,7 +614,9 @@ class KairomoneGardenPageTest < Minitest::Test
     refute_match(/使い切|時刻|ください/, sentence('G17'), 'G17 names no cause and gives no advice')
     hint = markup[%r{<p\b[^>]*\bid="st-l0-hint"[^>]*>(.*?)</p>}m, 1] or flunk 'no #st-l0-hint'
     hint = hint.gsub(/<[^>]+>/, '')
-    assert hint.start_with?('新しい学習は始められず、動いている学習も次の段階で止まります。'), "the L0 hint as R11 gives it: #{hint}"
+    # 段階 is the word for the companion's growth, so a run's step is not called one (2026-12-24; R11 and R12 said 段階).
+    assert hint.start_with?('新しい学習は始められず、動いている学習も次の区切りで止まります。'), "the L0 hint as R11 gives it: #{hint}"
+    refute_match(/次の段階|取りかかる段階/, html, 'no step of a run is called 段階')
     refute_includes hint, '止まっています', 'the hint does not say that learning has stopped'
     fold = markup[%r{<details\b[^>]*\bid="wardrobe"[^>]*>.*?</details>}m] or flunk 'no #wardrobe fold'
     caption = fold.scan(%r{<p\b[^>]*\bclass="[^"]*\bcaption\b[^"]*"[^>]*>(.*?)</p>}m).flatten.map { |t| t.gsub(/<[^>]+>/, '') }
@@ -531,7 +635,7 @@ class KairomoneGardenPageTest < Minitest::Test
   # Nothing read is unknown, not none: the wait card's markup says 「未確認」. The sources each reworded row rests on (the
   # commit needs the run and the cycle's claim; a transplant that still finds no host record stays pending; the request
   # path queues without reading the policy, which the claim reads) are pinned by the guard.
-  R12_WORDS = '学習の依頼を受け付けても、取りかかる段階ですべて断られます'
+  R12_WORDS = '学習の依頼を受け付けても、取りかかるところですべて断られます'
   R12_SENTENCES = {
     'P3' => '学習の結果を知識として書き、記録帳で確かめるところまで、うまくいったと確かめられませんでした。知識が書かれたかどうかも、記録が残ったかどうかも分かりません。' \
             '先に、保留中の記録を確かめるよう Claude に頼んでください。そのあと同じ学習の確定をもう一度頼むと、記録を仕上げ直そうとします（学習とその回がまだ続いている場合に限ります）。',
@@ -564,8 +668,8 @@ class KairomoneGardenPageTest < Minitest::Test
   # reason word per fact (stopped for the console's own stop, child_exited for a Claude Code that exited). P6's ground is
   # now the pending transplant's own note, which no longer promises: the guard pins it, and no anchor pins the old
   # promise. The note itself, the tool description and the guide are read in test_kairomone_garden_review_r1.rb.
-  R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、会話は送れません。'
-  R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。'
+  R13_ASKING = '「確認あり」になったと Claude Code が報告するまで、メッセージは送れません。'
+  R13_AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、メッセージは送れません。'
   R13_DOUBT = 'この報告のあとの切り替えは、受け付けられたかどうか確かめられていません。'
 
   def test_review_round_four_r13_one_word_per_fact_an_unconfirmed_switch_and_p6s_ground

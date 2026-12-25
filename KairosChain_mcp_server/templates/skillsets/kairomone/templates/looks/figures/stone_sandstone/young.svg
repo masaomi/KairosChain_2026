@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>sandstone young</title>
+<defs>
+  <clipPath id="stone_sandstone_young_clip">
+    <path d="M64.8 57.3 C64 53.8 64.6 50 66.2 46.8 C67.6 44 70.8 42.6 74.6 42.9 C79 43.3 82.6 42.5 86 41.5 C90 40.4 92.8 42.4 93.4 46 C94 49.4 94.9 52.8 97.2 56 L97 58.6 C88 61 76 61.6 64.8 60 Z"/>
+  </clipPath>
+</defs>
+<g clip-path="url(#stone_sandstone_young_clip)">
+  <rect x="60" y="38" width="40" height="25" fill="#eec8a3"/>
+  <path d="M60 48.4 C67 51.6 76 51 83 49 C88.6 47.4 93.6 47.4 99 49 V63 H60 Z" fill="#faecd4"/>
+  <path d="M60 52.8 C67 56 76 55.4 83 53.4 C88.6 51.8 93.6 51.8 99 53.4 V63 H60 Z" fill="#d2967e"/>
+</g>
+<path d="M64.8 57.3 C64 53.8 64.6 50 66.2 46.8 C67.6 44 70.8 42.6 74.6 42.9 C79 43.3 82.6 42.5 86 41.5 C90 40.4 92.8 42.4 93.4 46 C94 49.4 94.9 52.8 97.2 56" fill="none" stroke="#a37060" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

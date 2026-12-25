@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_mummy wiggle</title>
+<g stroke="#a48c70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M134 138 C146 141 154 149 168 150 L166.5 154 L170.5 156.5 L165.5 161 C152 161 144 154 134 147 Z" fill="#cdb794"/>
+  <path d="M134 132 C150 134 156 141 163 137 Q168 134 168.5 125.5 L172 128.5 L175 124.5 L178 128 Q178 143 167 148 C156 152 146 146 134 145 Z" fill="#e3d2b4"/>
+  <path d="M158 143.5 Q167 143.5 171.5 136" fill="none" stroke="#cdb794" stroke-width="2.2"/>
+</g>
+</svg>

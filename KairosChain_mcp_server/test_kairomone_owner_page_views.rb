@@ -39,15 +39,26 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
   PAGE = File.join(PACKAGE, 'assets', 'console.html')
 
   # What the usual view may take out of the layout, and nothing else.
-  USUAL_HIDES = ['.usual #sec-record.fine', '.usual #sec-wait.none', '.usual .full-only', '.usual .hero .eyebrow', '.usual .log>li.line',
-                 '.usual .log>li.turn-end', '.usual .wardrobe'].freeze
-  # What is laid out in both views whatever the state (U1, U2): by id, then by class. The 返事 row, the branch notice
-  # and its request since the fixes after the owner's local check (design 2026-12-17 V1, V7).
-  ALWAYS_IDS = %w[view-toggle mode-badge conn gate kairomone-name kairomone-select hero art figure st-name st-form st-stages st-brief st-now
+  # The note on accepting a drawing that names the wardrobe goes where the wardrobe goes, one column, and the same note
+  # without it is laid out in its place (2026-12-24).
+  # On a host read as having nobody the learn card and the stepper say nothing yet and go (2026-12-24, the empty host).
+  # What each mode means goes in a low window of three columns alone (2026-12-24: the conversation had three lines there);
+  # the badge at the window's top, the switch and both reports stay (LOW, below).
+  USUAL_HIDES = ['.usual #sec-record.fine', '.usual #sec-wait.none', '.usual .accept-note.with-wear',
+                 '.usual .app[data-nobody="true"] #sec-learn', '.usual .app[data-nobody="true"] #st-stages', '.usual .full-only', '.usual .hero .eyebrow',
+                 '.usual .log>li.line',
+                 '.usual .log>li.turn-end', '.usual .mode-help', '.usual .wardrobe'].freeze
+  # A low window of three columns: a small laptop's.
+  LOW = '(min-width:1280px) and (min-height:721px) and (max-height:800px)'
+  # What is laid out in both views whatever the state of the one shown (U1, U2): by id, then by class. The 返事 row, the branch notice
+  # and its request since the fixes after the owner's local check (design 2026-12-17 V1, V7); 「自分からすること」, one
+  # closed line of the learn card, since 2026-12-24; the line under the 返事 row (reply-says) since the additions of
+  # the same day.
+  ALWAYS_IDS = %w[view-toggle mode-badge conn gate kairomone-name kairomone-select hero art figure st-name st-form st-first st-stages st-brief st-next st-progress st-now
                   wait-note st-warn mode-row auto-switch mode-detail mode-note log thinking pending pending-list message reason send-msg
                   send interrupt stop sec-learn learn-topic learn-cycles learn-start learn-stop learn-msg st-growth st-used st-max st-remaining
                   st-lifetime st-policy st-learned q-create q-learn q-wait q-status q-recent q-backup q-draw
-                  reply-row branch-note q-offer].freeze
+                  reply-row reply-says branch-note q-offer acts thinking-topic st-topic].freeze
   ALWAYS_CLASSES = %w[mode-help pending-help hint quick composer].freeze
   # Laid out unless a fact says there is nothing in them for the owner: only by the two rules above.
   BY_FACT = { 'sec-wait' => 'none', 'sec-record' => 'fine' }.freeze
@@ -146,12 +157,34 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     # are laid out again by a later rule of the same weight or more.
     shown = rules.select { |_, selector, body| selector.include?('.usual') && body['display'] == 'flex' }.map { |_, s, _| s }.sort
     assert_equal ['.usual .log>li.line.keep', '.usual .log>li.line.warn', '.usual .log>li.turn-end.bad', '.usual .log>li.turn-end.keep'], shown
+    # The log's first sentence stays through what these two rules leave out, and only that (narratesOnly in the page's
+    # script): per kind the usual view takes out, the marks a later rule lays out again.
+    mirror = script[/function narratesOnly\(node\) \{(.*?)\n  \}/m, 1] or flunk 'no narratesOnly'
+    said = mirror.split('||').to_h { |clause| clause.scan(/indexOf\(' ([a-z-]+) '\)/).flatten.then { |kind, *marks| [kind, marks.sort] } }
+    again = shown.filter_map { |s| s.match(/\A\.usual \.log>li\.([a-z-]+)\.([a-z-]+)\z/)&.captures }
+    left_out = hides.filter_map { |s| s[/\A\.usual \.log>li\.([a-z-]+)\z/, 1] }
+    assert_equal left_out.to_h { |kind| [kind, again.filter_map { |k, mark| mark if k == kind }.sort] }, said,
+                 'the log keeps its first sentence through exactly what the usual view leaves out of it'
     turn = script[/function handleTurnEnd\(ev\) \{(.*?)\n  \}/m, 1] or flunk 'no handleTurnEnd'
     assert_includes turn, "cut = !!subtype && subtype !== 'success';", 'a turn that did not end as a success'
     assert_includes turn, "el('li', 'turn-end' + (ev.is_error === true ? ' bad' : cut ? ' keep' : ''))", 'is marked to be laid out, whatever is_error says'
     assert_includes script, "addLine('line keep', 'Claude Code が終了しました（終了の状態: 0）。', ev.at)", 'and so is the child\'s exit'
     assert_operator css.index('.usual .log>li.line.warn'), :>, css.index('.usual .log>li.line,'), 'the rule that shows them comes after the one that hides'
     USUAL_HIDES.each { |selector| refute_match(/\.(?:msg|notice|alert|work|pending|mode-row|composer|warn-box|request)\b/, selector, selector) }
+  end
+
+  # The numbers stand in one condition, whose rules are the usual view's alone. How high the conversation is then, that
+  # nothing changes in a higher window, and that a waiting request or answer still takes the requests away, is measured
+  # in a browser: the first rule must weigh no more than .quick itself, or it would lay them out again.
+  def test_a_low_window_of_three_columns_is_one_condition_and_leaves_out_the_modes_explanation_alone
+    low = rules.select { |media, _, _| media == LOW }
+    assert_equal 1, css.scan('max-height:800px').length, 'the numbers stand in one place'
+    assert_equal [LOW], rules.select { |_, s, _| s.include?('.mode-help') && s != '.mode-help' }.map(&:first), 'the explanation leaves the layout nowhere else'
+    assert_equal [':where(.usual) .quick:where(:not(.reply))', '.usual .quick:not(.reply) button', '.usual #message', '.usual .mode-help'], low.map { |_, s, _| s }
+    assert_equal ['.usual .mode-help'], low.select { |_, _, body| body['display'] == 'none' }.map { |_, s, _| s }
+    assert_equal 'content', low[2][2]['field-sizing'], 'the message box is as high as what it holds, from two lines up'
+    assert_equal 'calc(100vh - 581px)', low[2][2]['max-height'], 'and only as far as the column has room (measured in a browser)'
+    assert_operator Integer(low[2][2]['min-height'][/\A(\d+)px\z/, 1]), :<, 80, 'below the least height it has elsewhere'
   end
 
   def test_what_needs_the_owner_carries_no_mark_of_the_detailed_view
@@ -181,7 +214,47 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     # A failed read lays the record card out: what it shows is then older than now.
     failed = script[/\}\)\.catch\(function \(\) \{(.*?)\}\)\.then\(function \(\) \{\s*state\.statusBusy = false;/m, 1] or flunk 'no failed-read branch'
     assert_includes failed, 'recordCard(false);'
-    assert_equal 10, all.count { |node, _| classes(node).include?('full-only') }, 'the parts only the detailed view lays out (a new one is a decision)'
+    # 12 since 2026-12-24: the memory card (the saved conversation summaries and their delete buttons) and the diary
+    # card (#sec-diary).
+    assert_equal 12, all.count { |node, _| classes(node).include?('full-only') }, 'the parts only the detailed view lays out (a new one is a decision)'
+  end
+
+  # The accept note and the wardrobe leave the usual view under the same condition, and the other sentence comes under it.
+  def test_the_accept_note_names_the_wardrobe_only_where_the_style_sheet_lays_the_wardrobe_out
+    where = ->(selector, shown) { rules.select { |_, s, body| s == selector && body['display'] == shown }.map(&:first) }
+    gone = where.call('.usual .wardrobe', 'none')
+    assert_equal 1, gone.length
+    assert_equal gone, where.call('.usual .accept-note.with-wear', 'none'), 'the note that names it goes with it'
+    assert_equal gone, where.call('.usual .accept-note.no-wear', 'block'), 'and the note without it stands instead'
+    assert_equal [nil], where.call('.accept-note.no-wear', 'none'), 'everywhere else only the first is laid out'
+  end
+
+  # The mode row (2026-12-24): the switch and the two selects on one line, the explanation and the two reports as one
+  # text under it. How high it is, and that Interrupt and Stop stay in the window, is measured in a browser.
+  def test_the_mode_row_holds_the_switch_and_the_two_selects_then_one_text
+    row = nodes.find { |node, _| node[1]['id'] == 'mode-row' }.first
+    assert_equal [%w[label switch], %w[label choice], %w[label choice], %w[div mode-says], %w[p mode-note], %w[p mode-note]],
+                 row[2].map { |child| [child[0], child[1]['class']] }
+    assert_equal [%w[mode-help], %w[mode-detail], %w[choice-detail]], row[2][3][2].map { |child| classes(child) }
+    declared = %w[.mode-help .mode-detail .choice-detail].map { |s| rules.find { |media, selector, _| media.nil? && selector == s }&.last&.fetch('display', nil) }
+    assert_equal %w[inline inline inline], declared, 'the three run on as one text'
+    help = markup[%r{<p class="mode-help">(.*?)</p>}m, 1]
+    ['「読むだけ」と判断したコマンドを除き、道具を使う前に確認します', '自動で判断し、確認しません'].each { |words| assert_includes help, words, 'what each mode means is said beside the switch' }
+  end
+
+  # What 「この画面について」 says is what the page does (2026-12-24): the texts found untrue by the reviews of 2026-12-02
+  # and 2026-12-18.
+  def test_the_notes_on_this_page_say_what_the_page_does
+    notes = markup[%r{<section\b[^>]*\bid="sec-notes".*?</section>}m].to_s.gsub(/<[^>]+>/, '')
+    kinds = script[/var REPLY_KINDS = \[(.*?)\];/, 1].to_s.scan(/'(\w+)'/).flatten
+    refute_includes kinds, 'drawing', 'fixture: a drawing is never answered under the conversation'
+    assert_includes notes, '種類ごとにいちばん新しいものの返事のボタンが出ます。絵の案の返事のボタンだけは、そこには出ず、「待っている案」の欄の絵のそばに出ます。'
+    assert_includes notes, 'あなたが書いた文か、あなたが手を入れた文があるときは送らず', 'an edit makes a placed text the owner\'s (the input listener)'
+    assert_includes notes, 'ボタンが置いたままの文は、次に押したボタンの文に置き換わります。'
+    assert_includes notes, '起動のコマンドに --ask を付けたときは、「確認あり」で始まります。', 'the page does not always start in auto'
+    assert_includes notes, '起動のときにコンソールが頼んだ auto を', 'only the console\'s own first request falls back to asking'
+    assert_includes notes, 'Claude Code が最後に報告したモードです。', 'the badge is the last report, not what is so now'
+    refute_match(/それがいまのモードです|案のぶんだけ出ます|この画面は「確認なし（auto）」で始まります。道具を/, notes)
   end
 
   def test_no_assistant_text_is_moved_and_the_mode_row_is_laid_out_by_the_style_sheet_alone
@@ -192,7 +265,10 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     assert_equal 1, card.scan('group.list.appendChild').length, 'a work group takes tool cards and nothing else'
     refute_match(/\$\('mode-row'\)/, script, 'the script writes nothing to the mode row')
     row = rules.select { |_, selector, _| selector.match?(/\.mode-row\b/) && selector.include?('.usual') }
-    assert_equal ['.usual .mode-row'], row.map { |_, s, _| s }
+    # The other one rounds it with the card's corners in one column (2026-12-24) and says nothing else.
+    assert_equal ['.usual .mode-row'] * 2, row.map { |_, s, _| s }
+    round, row = row.partition(&:first)
+    assert_equal [%w[border-radius]], round.map { |_, _, body| body.keys }
     refute row.first[2].key?('display'), 'the usual view lays the mode row out'
     assert_equal '1', row.first[2]['order'], 'at the foot of the conversation'
   end
@@ -250,6 +326,48 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     assert_includes markup, '<section id="hero" class="card hero"'
     app = nodes.find { |node, _| node[1]['id'] == 'app' } or flunk 'no #app'
     assert_equal %w[view], app[1].map { |n| n[1]['id'] }.compact, 'the page\'s app, which carries the asking mark, is inside the view'
+  end
+
+  # The hero takes `alert` as a layout class only (heroAlert: in the flow while it holds a warning). A warning's look
+  # is given to the log's alert items, so a warning in the hero leaves its name and level line in the page's ink and
+  # its warning box alone says what is wrong. (How it renders: assets/test_console_browser.mjs.)
+  def test_a_warnings_look_is_given_to_the_logs_alert_items_and_never_to_the_hero
+    named = rules.map { |_, selector, _| selector }.select { |s| s.gsub(':not(.alert)', '').match?(/\.alert(?![\w-])/) }
+    refute_empty named, 'the log\'s alert items keep a look'
+    stray = named.reject { |s| s.match?(/(?:\A|\s)\.log>li\.alert(?![\w-])/) }
+    assert_empty stray, 'a warning\'s look would reach the hero, which takes alert as a layout class'
+  end
+
+  # jp-line-breaks: the hero's line-break rules as written. The page's own words in the one line are pieces that do
+  # not break inside from 320 px wide up, the narrowest size the browser tests try; narrower, the line breaks where
+  # it did (a stored profession name always wraps as before). The wardrobe line moves down whole, every stage chip
+  # stretches to the row's one height with 「つぎ」 hung under its chip and clear of its border, and the run line's
+  # rule no longer reaches the current chip. Where a browser puts the lines is checked in assets/test_console_browser.mjs.
+  def test_the_heros_line_break_rules_are_as_written
+    rule = lambda do |selector|
+      found = rules.find { |media, s, _| media.nil? && s == selector } or flunk "no #{selector} rule"
+      found[2]
+    end
+    assert_equal 'nowrap', rule.call('.brief .whole')['white-space'], 'まだ職業はない is never broken inside'
+    narrow = rules.find { |media, s, _| media == '(max-width:319px)' && s == '.brief .whole' } or flunk 'no rule for .brief .whole under 320 px'
+    assert_equal 'normal', narrow[2]['white-space'], 'under 320 px a piece wider than the line breaks inside the hero, as before, instead of running past it'
+    assert_equal 'anywhere', rule.call('.brief')['overflow-wrap'], 'a stored profession name longer than the line still wraps inside the hero'
+    refute rule.call('.brief').key?('word-break'), 'the rest of the line breaks where it did'
+    assert_includes script, "el('span', 'whole', professionText(s))", 'it is made as its own piece'
+    refute_includes script, '会話の記憶オン', 'the memory switch, on from birth, has no word in the one line (the memory card, 2026-12-24)'
+    assert_equal %w[inline-block 100%], rule.call('.wear-now').values_at('display', 'max-width'), 'the wardrobe line moves down whole'
+    assert_empty rules.select { |_, s, body| (s.include?('.stages') && body.key?('align-items')) || (s.include?('.stage') && body.key?('align-self')) },
+                 'every stage chip stretches to the one height of the row'
+    assert_equal '16px', rule.call('.stages:has(.next)')['padding-bottom'], 'the row keeps room under itself only while a chip is next'
+    assert_equal 'relative', rule.call('.stage.next')['position']
+    assert_equal %w[absolute nowrap], rule.call('.stage-next').values_at('position', 'white-space'), 'the label adds no line inside the chip'
+    assert_equal '4px', rule.call('.stage-next')['margin-top'], 'and hangs clear of the chip\'s dashed border'
+    # 2026-12-24: the bracket under the name, and each kind in the line for what waits, go to the next line whole.
+    ['.form .whole', '.wait-note .whole'].each { |selector| assert_equal 'inline-block', rule.call(selector)['display'], selector }
+    assert_equal [['(max-width:374px)', 'inline']], rules.select { |media, s, _| media && s == '.form .whole' }.map { |media, _, body| [media, body['display']] },
+                 'where the bracket is wider than its line it breaks where it did, and costs the hero no line'
+    assert_nil rules.find { |media, s, _| media.nil? && s == '.now' }, 'the run line\'s rule names its paragraph, so the current chip takes none of it'
+    assert_equal '13px', rule.call('p.now')['font-size'], 'and the run line keeps its own size'
   end
 
   def test_a_request_button_sends_through_the_one_send_and_never_the_owners_words
@@ -318,17 +436,26 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     # Design 2026-12-17 V1: each item of the wait card gains its answer button after its request button, the draft
     # likewise; an answer button is made in one place, keeps what it answers as a wait card's button does, sends its
     # own text through the one handler and ask(), and starts off by its look.
-    answer = script[/function answerButton\(key, values, name\) \{(.*?)\n  \}/m, 1] or flunk 'no answerButton(key, values, name)'
+    answer = script[/function answerButton\(key, values, name, several\) \{(.*?)\n  \}/m, 1] or flunk 'no answerButton(key, values, name, several)'
     assert_includes answer, "if (!keys.every(function (k) { return answerValue(k, values[k]); })) return null;", 'a value that fails its pattern makes no button'
-    assert_includes answer, "button = el('button', 'answer', fill(ANSWER_LABEL[key], shown));", 'its label is set as text'
+    assert_includes answer, "button.appendChild(el('span', '', fill(ANSWER_LABEL[key], shown)));", 'its label is set as text'
+    # Since 2026-12-24 the start of the item's ID ends it only where several of its kind wait, in a part of its own.
+    assert_includes answer, "button.appendChild(el('span', 'id-mark', several ? '（' + values.proposal.slice(0, 8) + '）' : ''));"
     assert_includes answer, "button.setAttribute('data-asks', key + ' ' + keys.map(function (k) { return values[k]; }).join(' '));"
     assert_includes answer, 'looksOff(button, true);'
     assert_includes answer, 'onPress(button, function (note) { ask(text, note); });'
-    assert_equal 1, script.scan(/el\('button', 'answer'/).length, 'one place makes an answer button'
+    # Since 2026-12-24 a second place makes a button of that class, the memory card's delete button: it is held and
+    # dropped as an answer is, and it alone asks the owner before it sends.
+    assert_equal 2, script.scan(/el\('button', 'answer'/).length, 'one place makes an answer button, and one the delete button of a memory'
+    forget = script[/function forgetButton\(id, when\) \{(.*?)\n  \}/m, 1] or flunk 'no forgetButton(id, when)'
+    assert_includes forget, 'if (!ID.test(str(state.shown)) || !ID.test(str(id))) return null;', 'an ID of another shape makes no button'
+    assert_includes forget, 'looksOff(button, true);'
+    assert_includes forget, 'if (window.confirm(fill(FORGET_CONFIRM, { when: when }))) ask(words, note);', 'only OK sends, through ask()'
+    assert_equal 1, script.scan('fill(FORGET,').length
     waiting = script[/function renderWaiting\(waiting, failed\) \{(.*?)\n  \}/m, 1] or flunk 'no renderWaiting'
     assert_match(/waitButton\('見せてもらう', 'drawing', .*?\n(?:\s*\/\/[^\n]*\n)*\s*var answer = drawn && state\.shown \? answerButton\('drawing', /m, waiting,
                  'a drawing\'s answer after its request, only where its picture is shown')
-    assert_match(/waitButton\('見せてもらう', 'proposal', .*?\n\s*var answer = state\.shown \? proposalAnswer\(p\) : null;/m, waiting)
+    assert_match(/waitButton\('見せてもらう', 'proposal', .*?\n\s*var answer = state\.shown \? proposalAnswer\(p, proposals\) : null;/m, waiting)
     assert_match(/waitButton\('くわしく聞く', 'offer', .*?\n\s*if \(choices\[i\]\) li\.appendChild\(choices\[i\]\);/m, waiting)
     draft = script[/function renderDraft\(d\) \{(.*?)\n  \}/m, 1] or flunk 'no renderDraft'
     assert_match(/waitButton\('見せてもらう', 'draftShow', \{ draft: d\.draft \}\)\);\s*if \(answer\) li\.appendChild\(answer\);/, draft)
@@ -372,7 +499,8 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     assert_match(/buttons\.forEach\(function \(button\) \{ if \(button\) fresh\.push\(button\); \}\);/, fill)
     assert_match(/drawList\(row, fresh\);\s*row\.hidden = !row\.firstChild;/, fill, 'drawn through drawList, which leaves alone what would not change')
     refute_match(/clear\(row\)|row\.appendChild/, fill, 'the row is neither emptied nor filled outside drawList')
-    assert_equal ['draftAnswer(read.draft)', 'choiceAnswers(read.offer)', 'map(proposalAnswer)'], fill.scan(/draftAnswer\(read\.draft\)|choiceAnswers\(read\.offer\)|map\(proposalAnswer\)/),
+    assert_equal ['draftAnswer(read.draft)', 'choiceAnswers(read.offer)', 'proposalAnswer(p, read.proposals)'],
+                 fill.scan(/draftAnswer\(read\.draft\)|choiceAnswers\(read\.offer\)|proposalAnswer\([^)]*\)/),
                  'what the row appends is answer buttons, made from the latest read, and nothing else'
     assert_equal [%w[q-create create], %w[q-learn learn], %w[q-wait wait]], moves.map { |b| b[1].values_at('id', 'data-jump') }
     assert(moves.none? { |b| b[1].key?('data-place') || classes(b).include?('q') }, 'no button of the first row sends')
@@ -389,8 +517,56 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     assert_match(/押すとその文をすぐ送ります/, hint, 'the visible sentence says what a press sends')
     # Design 2026-12-17 V1: answer buttons accept or choose, at once; consent to remember is never a button (until then
     # the sentence said that no button sent an acceptance or a choice).
-    assert_match(/案を受け入れる・作る・候補を選ぶボタンも、押すとその返事をすぐ送ります/, hint, 'what an answer button sends')
+    assert_match(/頼みごとのボタンと返事のボタンは、押すとその文をすぐ送ります/, hint, 'what an answer button sends')
     assert_match(/会話を覚えてよいという返事は、ボタンでは送りません/, hint, 'and what no button sends')
+  end
+
+  # The two additions of 2026-12-24 (log/kairomone_update_20261224/design/ADDITIONS.md), as the page's own text holds
+  # them: the boxes of a waiting creation draft are the console's (drawn from its acts event at every refresh, posted
+  # as one tick, no part of any message), they never draw the item's two buttons anew, and the line that says what
+  # they start is an element of its own right after the 返事 row. What a press does, and where a browser puts the boxes
+  # and the line, is driven in the two page suites.
+  def test_the_drafts_boxes_post_one_tick_and_the_line_under_the_reply_row_is_an_element_of_its_own
+    composer = nodes.find { |node, _| classes(node).include?('composer') }&.first or flunk 'no composer'
+    first, second = composer[2].first(2)
+    assert_equal %w[reply-row reply-says], [first[1]['id'], second[1]['id']], 'the line is the element right after the 返事 row'
+    assert_equal ['p', %w[reply-says], 'status', true, []], [second[0], classes(second), second[1]['role'], second[1].key?('hidden'), second[2]],
+                 'a paragraph of its own, announced, which takes no room until the script gives it words'
+    controls = script[/function refreshControls\(\) \{(.*?)\n  \}/m, 1] or flunk 'no refreshControls'
+    assert_match(/renderActs\(\);\s*renderBirth\(\);/, controls, 'the boxes are written at every refresh, as the switches are')
+    drawn = script[/function drawnAs\(node\) \{(.*?)\n  \}/m, 1] or flunk 'no drawnAs'
+    assert_includes drawn, "if (/(^| )(press-note|id-mark|birth)( |$)/.test(String(node.className || ''))) return '';",
+                    'the row of boxes is no part of an item as drawList compares it, so it never draws the item\'s buttons anew'
+    held = script[/function birthHeld\(\) \{(.*?)\n  \}/m, 1] or flunk 'no birthHeld'
+    assert_includes held, 'acts && !acts.trouble ? acts.birth : null', 'no entry is read from an event that says of a trouble'
+    assert_includes held, 'entry.draft === state.draftId', 'and only the entry for the draft the card lists'
+    # One tick, named by the draft: all that a box posts, and never through the one place that sends a message.
+    box = script[/function requestBox\(act, on\) \{(.*?)\n  \}/m, 1] or flunk 'no requestBox'
+    assert_includes box, "control('/acts', { act: act, draft: entry.draft, on: on })"
+    assert_equal 2, script.scan("control('/acts',").length, 'two places post to /acts: a switch of one Kairomone, and a box of the draft'
+    # (birthTick and renderSays came with the fix pass of 2026-12-24: the tick a box shows, and the line under the 返事
+    # row, which is written with every drawing of that row.)
+    %w[requestBox renderBirth buildBirth birthSays birthCounts birthTick renderSays].each do |name|
+      body = script[/  function #{name}\([^)]*\) \{(.*?)\n  \}/m, 1] or flunk "no #{name}"
+      refute_match(%r{\bask\(|askKey\(|\bsend\(|\bplace\(|'/message'}, body, "#{name}: nothing of the boxes is ever part of a message")
+    end
+    # The fix pass of 2026-12-24 (L1): the line stands by what the 返事 row holds, so the one place that draws the row
+    # writes it, and every refresh does (through renderBirth).
+    replies = script[/function renderReplies\(\) \{(.*?)\n  \}/m, 1] or flunk 'no renderReplies'
+    assert_match(/keepNotes\(row\);.*?renderSays\(\);\s*\z/m, replies, 'the row\'s drawing ends by writing the line under it')
+    assert_includes script[/function renderBirth\(\) \{(.*?)\n  \}/m, 1], 'renderSays();', 'and so does every refresh'
+    assert_equal '新しい Kairomone の案 {draft}（識別子: {id}）を受け入れて作って', script[/var ANSWER = \{.*?create: '([^']*)'/m, 1],
+                 'the acceptance stays the fixed sentence with its two identifiers'
+    # Each box is a checkbox in a label of the switches' class, whose 44px no rule of the boxes changes.
+    build = script[/function buildBirth\(\) \{(.*?)\n  \}/m, 1] or flunk 'no buildBirth'
+    assert_includes build, "var label = el('label', 'switch'), box = el('input');"
+    assert_includes build, "box.type = 'checkbox';"
+    assert_equal '44px', rules.find { |media, selector, _| media.nil? && selector == '.switch' }[2]['min-height']
+    boxes = rules.select { |_, selector, _| selector.include?('.birth') }
+    refute_empty boxes
+    boxes.each { |_, selector, body| refute body.key?('min-height'), "#{selector} sets no other height" }
+    assert_equal ['(min-width:1280px) and (min-height:721px)'], rules.select { |_, selector, body| selector.include?('.reply-says') && body['display'] == 'none' }.map(&:first),
+                 'the line leaves the layout only where the 返事 row does for a waiting request: in three columns'
   end
 
   # Design 2026-12-17 V3, §5 (log/kairomone_check_fixes_20261216/check_fixes_design_v0.3_20261217.md): a press is never
@@ -439,6 +615,77 @@ class KairomoneOwnerPageViewsTest < Minitest::Test
     jumps.each { |node, _| refute(node[1].key?('aria-disabled') || node[1].key?('disabled'), "#{node[1]['id'] || node[1]['data-jump']} is never off") }
     jump_button = script[/function jumpButton\(key, label, cls\) \{(.*?)\n  \}/m, 1] or flunk 'no jumpButton'
     refute_match(/aria-disabled|looksOff|onPress/, jump_button)
+  end
+
+  # A topic is as long as its request made it. In the learn card and in the strip it stays on one line, cut at its end,
+  # and the learn card's line is as high empty as with words, so neither moves what stands under it. (Measured in a
+  # browser: assets/test_console_browser.mjs.)
+  def test_a_topic_takes_one_line_and_the_learn_cards_line_keeps_its_room
+    ['.topic-line', '.thinking .topic'].each do |selector|
+      rule = rules.find { |media, s, _| media.nil? && s == selector } or flunk "no #{selector} rule"
+      assert_equal %w[hidden nowrap ellipsis], rule[2].values_at('overflow', 'white-space', 'text-overflow'), selector
+    end
+    line = rules.find { |media, s, _| media.nil? && s == '.topic-line' }[2]
+    assert_equal ['1.6em', '1.6'], line.values_at('min-height', 'line-height'), 'one line high, words or none'
+  end
+
+  # The wait card's buttons send at once (U3). The one that asks looks as the card buttons styled .place-soft do
+  # (#lean-clear, #learn-stop), the one that accepts or chooses (0.10.0's answer buttons) as the filled .place-main
+  # does, so the two are told apart; both at the page's 44px, the same at every size, on the row under the item's own
+  # words (the night candidate put its one button at the row's right end, which two buttons cannot share), and a line
+  # between the card's items but none above the note that more drawings wait, which belongs to the drawings above it.
+  # A title breaks inside a long word: the list has one column as wide as its widest item, so one name with a long
+  # unbroken word would widen every item past the card and take every button with it.
+  # The hold reads where request buttons stand only after a change to the document, and a pointed-at, pressed or
+  # focused state changes nothing in it. So a rule in such a state, anywhere on the page, sets only paint (colours,
+  # backgrounds, border colours and radii, outlines, shadows, text decoration, opacity, cursor, transitions); a
+  # transform moves only its own box and what is in it, so it may be set too, but never on a subject that can be the
+  # button or an ancestor of it (read as the held box's ancestors are read in test_kairomone_garden_page.rb). Anything
+  # else fails, whether or not it would move a button today. Other states (:checked, :target) are not read.
+  def test_the_wait_cards_buttons_look_like_the_cards_other_request_buttons
+    own = rules.select { |_, selector, _| selector == '.wait-list button.place' }
+    assert_equal [nil], own.map(&:first), 'one rule styles the wait card\'s buttons, outside every @media block'
+    soft = rules.find { |media, selector, _| media.nil? && selector == '.place-soft' } or flunk 'no .place-soft rule'
+    %w[min-height padding border border-radius background font-size color].each do |property|
+      assert_equal soft[2][property], own[0][2][property], property
+    end
+    assert_equal '44px', own[0][2]['min-height']
+    answer = rules.select { |_, selector, _| selector == '.wait-list button.answer' }
+    assert_equal [nil], answer.map(&:first), 'one rule styles its answer buttons, outside every @media block'
+    main = rules.find { |media, selector, _| media.nil? && selector == '.place-main' } or flunk 'no .place-main rule'
+    %w[min-height border border-radius background color font-weight].each do |property|
+      assert_equal main[2][property], answer[0][2][property], "an answer: #{property}"
+    end
+    refute_equal own[0][2]['background'], answer[0][2]['background'], 'asking and accepting are told apart'
+    ['.wait-list li>span', '.wait-list li>.hash-box'].each do |selector|
+      own_row = rules.find { |media, s, _| media.nil? && s == selector } or flunk "no #{selector} rule"
+      assert_equal '1 1 100%', own_row[2]['flex'], 'the item\'s words take their own row, and the buttons start the next'
+    end
+    assert(rules.any? { |media, selector, body| media.nil? && selector == '.wait-list>li+li:not(.more)' && body['border-top'] },
+           'a line between items, none above the note that more drawings wait')
+    assert(rules.any? { |media, selector, body| media.nil? && selector == '.wait-list li>span' && body['overflow-wrap'] == 'anywhere' },
+           'a title breaks inside a long word, so no name carries the buttons past the card')
+    paint = /\A(?:color|background(?:-[a-z]+)*|border(?:-[a-z]+)*-(?:color|radius)|outline(?:-[a-z]+)*|box-shadow|text-decoration(?:-[a-z]+)*|opacity|cursor|transition(?:-[a-z]+)*)\z/
+    turn = /\A(?:transform|translate|scale|rotate)\z/
+    tags = /\A(?:html|body|div|aside|section|ul|li|button)(?![\w-])/i
+    classes = %w[view usual app asking layout side card panel wait-list drawing draft place answer]
+    ids = %w[view app sec-wait wait-list sec-create create-draft]
+    reaches = lambda do |last|
+      bare = last.gsub(/::?[\w-]+(\([^()]*(\([^()]*\)[^()]*)*\))?/, '').gsub(/\[[^\]]*\]/, '')
+      bare.empty? || bare == '*' || bare.match?(tags) || ids.any? { |i| bare.match?(/##{i}(?![\w-])/) } ||
+        classes.any? { |k| bare.match?(/\.#{k}(?![\w-])/) }
+    end
+    assert reaches.call('button.place:active') && reaches.call('#sec-wait') && reaches.call('div') && reaches.call('.drawing'),
+           'the reading reaches the button and every ancestor it has'
+    refute reaches.call('.figure:hover') || reaches.call('.hero') || reaches.call('.placed'), 'and no other'
+    assert paint.match?('outline-offset') && paint.match?('border-top-color') && paint.match?('background'), 'paint passes'
+    refute paint.match?('border-top') || paint.match?('order') || paint.match?('--tint') || paint.match?('animation'), 'and nothing else'
+    moved = rules.select { |_, selector, _| selector.match?(/:(?:hover|active|focus(?:-visible|-within)?)\b/i) }.flat_map do |_, selector, body|
+      last = selector.split(/\s+|>|\+|~/).reject(&:empty?).last.to_s
+      body.keys.map(&:downcase).reject { |p| p.match?(paint) || (p.match?(turn) && !reaches.call(last)) }
+          .map { |p| "#{selector} sets #{p}" }
+    end
+    assert_empty moved, 'a pointed-at, pressed or focused state sets only paint, and a transform only off the wait button and its ancestors'
   end
 end
 

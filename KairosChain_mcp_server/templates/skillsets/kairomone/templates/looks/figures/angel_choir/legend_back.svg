@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_choir legend back</title>
+<defs>
+  <linearGradient id="angel_choir_legend_back_wing" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.1" stop-color="#fbf3e4"/>
+    <stop offset="0.8" stop-color="#f6ecd0"/>
+  </linearGradient>
+  <linearGradient id="angel_choir_legend_back_cloud" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.45" stop-color="#fafaf6"/>
+    <stop offset="1" stop-color="#d9dfe4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_choir_legend_back_great_wings" stroke="#b5935a">
+    <path d="M92 122 C86 92 72 62 52 48 C40 40 24 35 11 36 C3 37 2.500 45 9 48.500 Q13 50.500 18 51.500 C12 52 6 53 4.800 57.500 C3.500 62.500 8 66 19 67 C13 68 6.500 70 6 74.500 C5.500 79.500 12 82.500 22 82 C15 84 9 87 9.500 91.500 C10 96.500 17 98 27 96 C20 99 13.500 102 14.500 106.500 C16 111.500 25 112 34 109 C50 120 70 130 92 130 Z" fill="url(#angel_choir_legend_back_wing)"/>
+    <path d="M18 51.500 Q27 53.500 35 53 M19 67 Q29 67 38 62.500 M22 82 Q33 79.500 41 72" fill="none" stroke-width="2.4"/>
+    <path d="M23 43.200 C35 45 45 50.500 52 59" fill="none" stroke="#ecd08a" stroke-width="2.4"/>
+    <g transform="translate(200 0) scale(-1 1)">
+      <path d="M92 122 C86 92 72 62 52 48 C40 40 24 35 11 36 C3 37 2.500 45 9 48.500 Q13 50.500 18 51.500 C12 52 6 53 4.800 57.500 C3.500 62.500 8 66 19 67 C13 68 6.500 70 6 74.500 C5.500 79.500 12 82.500 22 82 C15 84 9 87 9.500 91.500 C10 96.500 17 98 27 96 C20 99 13.500 102 14.500 106.500 C16 111.500 25 112 34 109 C50 120 70 130 92 130 Z" fill="url(#angel_choir_legend_back_wing)"/>
+      <path d="M18 51.500 Q27 53.500 35 53 M19 67 Q29 67 38 62.500 M22 82 Q33 79.500 41 72" fill="none" stroke-width="2.4"/>
+      <path d="M23 43.200 C35 45 45 50.500 52 59" fill="none" stroke="#ecd08a" stroke-width="2.4"/>
+    </g>
+  </g>
+  <g id="angel_choir_legend_back_cloudbank">
+    <path d="M20 195 C10 196 3 190 4 182 C4.500 174 12 170 19 172 C22 163 34 159 43 165 C48 156 60 153 68 157 H132 C140 153 152 156 157 165 C166 159 178 163 181 172 C188 170 195.500 174 196 182 C197 190 190 196 180 195 C172 198 160 197 152 194 C138 198 116 198 100 195 C84 198 62 198 48 194 C40 197 28 198 20 195 Z" fill="url(#angel_choir_legend_back_cloud)" stroke="#9fa6b0"/>
+    <path d="M43 165 Q48 166 50 170 M157 165 Q152 166 150 170" fill="none" stroke="#9fa6b0" stroke-width="2.4"/>
+    <ellipse cx="100" cy="177" rx="48" ry="5" fill="#d9dfe4"/>
+    <g fill="#9fa6b0" opacity="0.4">
+      <ellipse cx="21" cy="190.300" rx="12.500" ry="2.800"/>
+      <ellipse cx="179" cy="190.300" rx="12.500" ry="2.800"/>
+    </g>
+  </g>
+</g>
+</svg>

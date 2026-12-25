@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_meteorite wiggle</title>
+<defs>
+  <linearGradient id="stone_meteorite_wiggle_trail" x1="20%" y1="90%" x2="80%" y2="10%">
+    <stop offset="0" stop-color="#e6ab86"/>
+    <stop offset="1" stop-color="#f2cd9f"/>
+  </linearGradient>
+</defs>
+<path d="M126 90 C140 82 151 66 156 40 Q157 36 158.500 40 C163 52 163 62 160 71 C165 67 169 62 171 57 Q172.500 54 173.500 58 C177 74 174 88 167 97 Q170 96 172 94 Q175 91 175 95 C175 115 162 136 128 142 Z" fill="url(#stone_meteorite_wiggle_trail)" stroke="#bd8466" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M130 100 C143 92 152 78 155.500 60 C157 70 156 79 153 86 C160 83 165 78 168 72 C169 86 164 97 157 105 C161 105 165 104 168 102 C165 118 152 130 130 134 Z" fill="#f9e7c4"/>
+</svg>

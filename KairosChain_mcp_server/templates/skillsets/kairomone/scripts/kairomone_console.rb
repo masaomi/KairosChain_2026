@@ -57,10 +57,13 @@ CLAUDE_ENV = 'KAIROMONE_CONSOLE_CLAUDE'
 BROWSER_ENV = 'KAIROMONE_CONSOLE_BROWSER'
 
 default_claude = ENV.fetch(CLAUDE_ENV, '')
+choices = Kairomone::Console::Session::CHOICES
+starts = Kairomone::Console::Session::START_CHOICES
 options = { project: Dir.pwd, project_given: false, port: 0, resume: nil, claude: default_claude.empty? ? 'claude' : default_claude,
-            open: false, detach: false, stop: false, ask: false }
+            open: false, detach: false, stop: false, ask: false, model: nil, effort: nil }
 parser = OptionParser.new do |p|
-  p.banner = 'Usage: kairomone_console.rb [--project DIR] [--port N] [--resume SESSION_ID] [--claude PATH] [--ask] [--open [--detach] | --stop]'
+  p.banner = 'Usage: kairomone_console.rb [--project DIR] [--port N] [--resume SESSION_ID] [--claude PATH] [--ask] ' \
+             '[--model WORD] [--effort WORD] [--open [--detach] | --stop]'
   p.separator ''
   p.separator 'Serves the Kairomone console on 127.0.0.1 and supervises one Claude Code session for it.'
   p.separator 'Run it yourself at a terminal; it prints a one-time URL for your browser, or with --open hands it to the browser.'
@@ -75,6 +78,10 @@ parser = OptionParser.new do |p|
   p.on('--ask', 'Start in the asking mode: Claude Code asks on the page before a tool use (commands it judges read-only excepted). ' \
                 'Without it the console starts in auto mode (Claude Code\'s own check decides, and the page asks nothing), ' \
                 'or in the asking mode when Claude Code does not confirm auto') { options[:ask] = true }
+  p.on('--model WORD', "The model Claude Code starts on: #{choices['model'].join(', ')} (default: #{starts['model']}). " \
+                       'The page can change it between turns; the next start begins here again') { |v| options[:model] = v }
+  p.on('--effort WORD', "The effort Claude Code starts on: #{choices['effort'].join(', ')} (default: #{starts['effort']}). " \
+                        'The page can change it between turns; the next start begins here again') { |v| options[:effort] = v }
   p.on('--open', 'Hand the one-time URL to your browser and print only that it opened; stop if the browser cannot be launched') { options[:open] = true }
   p.on('--detach', 'With --open: keep running in the background (stop it with --stop; a new URL means stop and start again)') { options[:detach] = true }
   p.on('--stop', 'Stop the console running for this folder (the process its lock names, only when that is this script)') { options[:stop] = true }
@@ -91,6 +98,14 @@ begin
   if options[:stop] && (options[:open] || options[:detach] || options[:resume] || options[:port] != 0 || options[:ask])
     raise OptionParser::InvalidOption, '--stop takes no other option but --project'
   end
+  raise OptionParser::InvalidOption, '--stop takes no other option but --project' if options[:stop] && (options[:model] || options[:effort])
+  %w[model effort].each do |what|
+    word = options[what.to_sym]
+    next if word.nil? || choices[what].include?(word)
+    raise OptionParser::InvalidArgument, "--#{what} #{word} (choose one of #{choices[what].join(', ')})"
+  end
+  options[:model] ||= starts['model']
+  options[:effort] ||= starts['effort']
 rescue OptionParser::ParseError => e
   warn "Kairomone console: #{e.message}"
   warn parser.banner
@@ -144,7 +159,8 @@ begin
   project.start_check!
   rules = project.restrictive_rules
   settings = Kairomone::Console::Gate.flag_settings(server: project.server_name, rules: rules)
-  argv = Kairomone::Console::Child.argv(project: project, flag_settings: settings, resume: options[:resume], claude: options[:claude])
+  argv = Kairomone::Console::Child.argv(project: project, flag_settings: settings, resume: options[:resume], claude: options[:claude],
+                                        model: options[:model], effort: options[:effort])
   lock = project.lock!
   log_io = begin
     File.open(project.log_path, File::WRONLY | File::APPEND | File::CREAT | File::NOFOLLOW, 0o600)
@@ -217,7 +233,8 @@ end
 
 outgoing = Queue.new
 child = Kairomone::Console::ChildProcess.new(argv: argv, cwd: project.dir)
-session = Kairomone::Console::Session.new(writer: ->(message) { outgoing << message }, log: log, server: project.server_name)
+session = Kairomone::Console::Session.new(writer: ->(message) { outgoing << message }, log: log, server: project.server_name,
+                                          model: options[:model], effort: options[:effort])
 stops = Queue.new
 status_reader = lambda do |kairomone = nil|
   Kairomone::Console::View.payload(project.data_dir, kairomone)
@@ -231,6 +248,12 @@ rescue StandardError => e
   { 'data_dir' => project.data_dir, 'kairomones' => listed, 'shown' => nil, 'status' => nil, 'error' => e.message }
 end
 art_reader = ->(kairomone) { Kairomone::Console::View.art_history(project.data_dir, kairomone) }
+# What starts the console's own turns: the acts whose switch is on (by the owner's press, or from birth by the boxes they
+# left ticked beside the creation draft on the page), as often a day as the column in use gives (Kairomone::Plan), and the
+# next cycles of the learning they asked for. It also holds those boxes: where the page shows them, it has them from here.
+scheduler = Kairomone::Console::Scheduler.new(
+  session: session, path: project.acts_path, log: log, **Kairomone::Console::Scheduler.reads(project.data_dir)
+)
 opener = Kairomone::Console::Launch::Opener.new(command: ENV.fetch(BROWSER_ENV, ''))
 
 server = nil
@@ -273,6 +296,7 @@ end
 
 begin
   server = Kairomone::Console::Server.new(session: session, secret: secret, status_reader: status_reader, art_reader: art_reader,
+                                           scheduler: scheduler,
                                            page_path: File.join(project.package_root, 'assets', 'console.html'),
                                            port: options[:port], on_stop: ->(by) { stops << by.to_s }).start
   %w[INT TERM HUP].each { |signal| trap(signal) { stops << signal.downcase } }
@@ -306,6 +330,7 @@ begin
   end
   # The start mode is the owner's choice at launch (design 2026-11-30 U1): auto unless --ask.
   session.start!(resumed: !options[:resume].nil?, session_id: options[:resume], mode: options[:ask] ? 'ask' : 'auto')
+  scheduler.start!
   managed = project.managed_policy_paths
   unless managed.empty?
     session.notice("Organization-managed Claude Code settings are present (#{managed.join(', ')}). They bind this session whatever " \

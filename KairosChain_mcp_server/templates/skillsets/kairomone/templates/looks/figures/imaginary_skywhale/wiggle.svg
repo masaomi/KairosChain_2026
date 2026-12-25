@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_skywhale wiggle</title>
+<defs>
+  <linearGradient id="imaginary_skywhale_wiggle_tail" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b9c9e3"/>
+    <stop offset="1" stop-color="#97abce"/>
+  </linearGradient>
+</defs>
+<g transform="translate(-3 0) rotate(28 150 70)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M145 63 C143 55 132 55 126 45 C123 40 127 37 131 37 C139 37 147 41 150 48 C153 41 161 37 169 37 C173 37 177 40 174 45 C168 55 157 55 155 63 C155 76 157 90 160 104 L134 104 C138 90 144 76 145 63 Z" fill="url(#imaginary_skywhale_wiggle_tail)" stroke="#7084a8" stroke-width="2.8"/>
+  <path d="M150 54 V61" fill="none" stroke="#879abf" stroke-width="2.4"/>
+  <path d="M132 42 Q138 43 142 47" fill="none" stroke="#eaf2f8" stroke-width="2.6"/>
+  <circle cx="163" cy="45" r="1.7" fill="#f9e8b2"/>
+</g>
+</svg>

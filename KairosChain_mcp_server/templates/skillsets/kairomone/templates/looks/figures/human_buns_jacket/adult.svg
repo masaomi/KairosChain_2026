@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_buns_jacket adult</title>
+<defs>
+  <linearGradient id="human_buns_jacket_adult_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#927a6c"/>
+    <stop offset="1" stop-color="#75605a"/>
+  </linearGradient>
+  <clipPath id="human_buns_jacket_adult_behind_head">
+    <path d="M0 0 H200 V104 H152 C156 66 132 44 100 44 C68 44 44 66 48 104 H0 Z"/>
+  </clipPath>
+</defs>
+<g stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round">
+  <g clip-path="url(#human_buns_jacket_adult_behind_head)">
+    <g id="human_buns_jacket_adult_ribbon" stroke="#a96b54">
+      <path d="M54 47 C40 46 32 52 27 64 L33 64.500 L37 69 Q42 60 54 58 Z" fill="#d08f72"/>
+      <path d="M54 52 C38 54 29 64 31 76 Q32 84 27 91 L34.500 90.500 L39 95 Q44 84 41 75 Q40 66 54 62 Z" fill="#e6a98a"/>
+      <path d="M36 69 Q35 75 36.500 81" fill="none" stroke="#d08f72" stroke-width="2.200"/>
+    </g>
+    <g id="human_buns_jacket_adult_buns" fill="url(#human_buns_jacket_adult_hair)" stroke="#5f4c45">
+      <circle cx="55" cy="47" r="21"/>
+      <circle cx="145" cy="47" r="21"/>
+    </g>
+    <g id="human_buns_jacket_adult_flicks" fill="#927a6c" stroke="#5f4c45">
+      <path d="M44.200 30.200 Q36 21.500 28 29.500 Q34 31 36.400 39.700"/>
+      <path d="M155.800 30.200 Q164 21.500 172 29.500 Q166 31 163.600 39.700"/>
+    </g>
+    <g fill="none" stroke="#5f4c45" stroke-width="2.200" opacity="0.55">
+      <path d="M44 53 Q40.500 39 53 36.500 Q65 36.500 62.500 46.500 Q59 52 52.500 47.500"/>
+      <path d="M156 53 Q159.500 39 147 36.500 Q135 36.500 137.500 46.500 Q141 52 147.500 47.500"/>
+      <path d="M47 61 Q40 57 38.500 50"/>
+      <path d="M153 61 Q160 57 161.500 50"/>
+    </g>
+    <g fill="none" stroke="#b8a090" stroke-width="3">
+      <path d="M42.500 43 Q44.500 36.500 51 33.500"/>
+      <path d="M130 43 Q132 35.500 139 32"/>
+    </g>
+    <g id="human_buns_jacket_adult_ties" fill="#e6a98a" stroke="#a96b54">
+      <ellipse cx="63.500" cy="57" rx="15" ry="8.500" transform="rotate(-42 63.500 57)"/>
+      <ellipse cx="136.500" cy="57" rx="15" ry="8.500" transform="rotate(42 136.500 57)"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#5f4c45">
+    <path d="M49.940 78.590 C54.750 62.300 66.520 51.300 81.920 46.590"/>
+    <path d="M150.060 78.590 C145.250 62.300 133.480 51.300 118.080 46.590"/>
+  </g>
+  <g id="human_buns_jacket_adult_hem" fill="none" stroke="#f3e3bf" stroke-width="2.200">
+    <path d="M97 156 Q83 156 72 153.700 Q68.500 152.700 69.500 149.600"/>
+    <path d="M103 156 Q117 156 128 153.700 Q131.500 152.700 130.500 149.600"/>
+  </g>
+  <g id="human_buns_jacket_adult_sprig">
+    <path d="M116 153.500 Q121 151 123.500 145 M84 153.500 Q79 151 76.500 145" fill="none" stroke="#f3e3bf" stroke-width="2"/>
+    <g fill="#f3e3bf">
+      <ellipse cx="117.500" cy="148.500" rx="3" ry="1.700" transform="rotate(50 117.500 148.500)"/>
+      <ellipse cx="125" cy="151" rx="3" ry="1.700" transform="rotate(-12 125 151)"/>
+      <ellipse cx="82.500" cy="148.500" rx="3" ry="1.700" transform="rotate(-50 82.500 148.500)"/>
+      <ellipse cx="75" cy="151" rx="3" ry="1.700" transform="rotate(12 75 151)"/>
+    </g>
+  </g>
+  <g id="human_buns_jacket_adult_hem_blossoms" fill="#fbe6dc">
+    <circle cx="124" cy="140.800" r="2"/>
+    <circle cx="126.600" cy="142.700" r="2"/>
+    <circle cx="125.600" cy="145.700" r="2"/>
+    <circle cx="122.400" cy="145.700" r="2"/>
+    <circle cx="121.400" cy="142.700" r="2"/>
+    <circle cx="76" cy="140.800" r="2"/>
+    <circle cx="73.400" cy="142.700" r="2"/>
+    <circle cx="74.400" cy="145.700" r="2"/>
+    <circle cx="77.600" cy="145.700" r="2"/>
+    <circle cx="78.600" cy="142.700" r="2"/>
+  </g>
+  <g fill="#e6a98a">
+    <circle cx="124" cy="143.500" r="1.600"/>
+    <circle cx="76" cy="143.500" r="1.600"/>
+    <circle cx="130.500" cy="149.600" r="1.600"/>
+    <circle cx="69.500" cy="149.600" r="1.600"/>
+  </g>
+</g>
+</svg>

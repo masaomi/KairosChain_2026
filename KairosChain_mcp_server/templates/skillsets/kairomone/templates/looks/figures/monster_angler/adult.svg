@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_angler adult</title>
+<g id="monster_angler_adult_fan_left" stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M61 82 C52 76 42 71 31 70 Q31 77 34 81 Q29 84 27 89 Q32 92 36 93 Q35 98 37 103 C44 105 50 105 55 103 Q62 94 61 82 Z" fill="#88b7b3"/>
+  <path d="M33 72 Q39 72.800 44 75 Q40 78 36 80 Q33.500 76 33 72 Z M29.500 88.200 Q32 84.500 36 83 Q39 87 38.500 91.500 Q33.500 91 29.500 88.200 Z" fill="#c3dfd6" stroke="none"/>
+  <path d="M53 86 L44 80.500 M51 92 L42 89.500 M50 98 L42.500 98.500" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g id="monster_angler_adult_fan_right" transform="matrix(-1 0 0 1 202 0)" stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M61 82 C52 76 42 71 31 70 Q31 77 34 81 Q29 84 27 89 Q32 92 36 93 Q35 98 37 103 C44 105 50 105 55 103 Q62 94 61 82 Z" fill="#88b7b3"/>
+  <path d="M33 72 Q39 72.800 44 75 Q40 78 36 80 Q33.500 76 33 72 Z M29.500 88.200 Q32 84.500 36 83 Q39 87 38.500 91.500 Q33.500 91 29.500 88.200 Z" fill="#c3dfd6" stroke="none"/>
+  <path d="M53 86 L44 80.500 M51 92 L42 89.500 M50 98 L42.500 98.500" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g id="monster_angler_adult_tail_tips" fill="#c3dfd6">
+  <path d="M167 140.500 Q170 139.600 173.300 139.500 Q172.600 144 169.600 147 Q169.500 143 167 140.500 Z"/>
+  <path d="M169.600 151 Q172.400 155 172.600 159.600 Q169 159.900 166 159 Q169 156.500 169.600 151 Z"/>
+</g>
+</svg>

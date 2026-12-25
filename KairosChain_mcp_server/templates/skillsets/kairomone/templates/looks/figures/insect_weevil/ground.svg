@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_weevil ground</title>
+<defs>
+  <radialGradient id="insect_weevil_ground_halo">
+    <stop offset="0" stop-color="#dbeae1"/>
+    <stop offset="0.72" stop-color="#e6f0e8" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e6f0e8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#insect_weevil_ground_halo)"/>
+<ellipse cx="97" cy="165" rx="53" ry="6" fill="#dde0d6"/>
+</svg>

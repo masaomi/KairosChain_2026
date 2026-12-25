@@ -312,7 +312,7 @@ module Kairomone
         id ||= "obs_#{Time.now.utc.strftime('%Y%m%d_%H%M%S')}_#{SecureRandom.hex(5)}"
         now = Time.now.utc.iso8601
         raw = document(id, title, content, 'L2', now)
-        record_identities!([xp_entry('L2', id, Progression.fingerprint(content), raw)])
+        record_identities!([scored(xp_entry('L2', id, Progression.fingerprint(content), raw), content)])
         write_l2_raw!(id, raw)
         { success: true, id: id, layer: 'L2', canonical: true, recorded_on_chain: false, created_at: now, kairomone: address }
       end
@@ -342,7 +342,7 @@ module Kairomone
         raise Error, "Cannot write knowledge: dedicated ledger is #{before.load_state}" unless %i[absent readable].include?(before.load_state)
         BodyHistory.close!(before, -> { chain })
         raw = document(id, title, content, 'L1', Time.now.utc.iso8601)
-        record_identities!([xp_entry('L1', id, Progression.fingerprint(content), raw)])
+        record_identities!([scored(xp_entry('L1', id, Progression.fingerprint(content), raw), content)])
         write_l1_raw(id, raw, 'Explicit Kairomone basic knowledge creation').merge(kairomone: address)
       end
     end
@@ -403,7 +403,10 @@ module Kairomone
       missing_ids = ledger_knowledge_ids(ledger) - knowledge.map { |entry| entry['id'] }
       pending = knowledge.count { |entry| !entry['recorded'] } + missing_ids.length
       result[:knowledge] = { count: knowledge.length, items: knowledge, available: true }
-      result[:observations] = { count: observations.length, recent: recent_observations(observations), available: true }
+      # A diary entry is no observation: it is counted and listed on its own.
+      kinds = l2_kinds(ledger)
+      observed = observations.reject { |entry| kinds[entry['id']] == Diary::KIND }
+      result[:observations] = { count: observed.length, recent: recent_observations(observed), available: true }
       details = ['L1 and L2 are read through dedicated canonical providers. Host knowledge_get does not search this instance.',
                  'The chain check is local consistency, not independent authenticity. L2 observations are not chain-recorded.']
       details << 'L1/ledger correspondence is incomplete: content is missing or has no matching current canonical ledger hash.' if pending.positive?
@@ -438,6 +441,10 @@ module Kairomone
       result[:companion] = companion_status[:companion]
       result[:chat_memory] = { count: verified_chat_entries.length, pending_count: companion_state['memories'].values.count { |m| m['state'] == 'reserved' }, xp_eligible: false }
       result[:art] = art_view(ledger, level: result[:progression][:level])
+      result[:skills] = skill_room(ledger, level: result[:progression][:level])
+      present = observations.map { |entry| entry['id'] }
+      result[:walk] = walk_waiting(ledger, present)
+      result[:diary] = diary_view(ledger, present)
       # The page is the shareable snapshot (0.9 Inv 10, N6): it carries only
       # status_public, never this result; drawings reach it as data: images
       # checked as they leave (Inv 6). The caller still gets the full status.
@@ -517,7 +524,7 @@ module Kairomone
       raise Error, "#{field} must be valid UTF-8"
     end
 
-    # The ten newest L2 entries of any kind, newest first: by the instant of
+    # The ten newest L2 entries but the diary's, newest first: by the instant of
     # created_at, ties broken by ID. observation_entries come in ID order,
     # which is time order only for the obs_<time>_<hex> IDs kairomone_observe
     # makes (a growth cycle's evidence entry is growth_<request_id>). Every

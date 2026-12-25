@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_turban adult</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_turban_adult_crest" stroke="#5d8380">
+    <path d="M106 42 C98 37 92 31 90 25.500 Q94 20.500 101 22.500 Q106 17.500 112 20.500 Q118 18 122 23 Q127 24.500 127 29.500 C123 35 118 39 112 43 Z" fill="#b8d6cf"/>
+    <path d="M107 38 L101 23.500 M109.500 37.500 L112 21.500 M112 38 L121.500 24" fill="none" stroke-width="2.2"/>
+    <path d="M91 40 C99 34.500 118 35.500 127 43.500 C118 50 99 49 91 40 Z" fill="#a3c7c1"/>
+    <path d="M100 41 Q108 41 116 43.500" fill="none" stroke="#dceee8" stroke-width="2.6"/>
+  </g>
+  <g id="human_turban_adult_stole">
+    <g fill="#d99a74" stroke="#a3694e">
+      <path d="M72 123 C71 131 70.500 138 70.500 145 Q78 147.300 86 147.500 C86 140 87 133 89 127.500 Z"/>
+      <path d="M128 123 C129 131 129.500 138 129.500 145 Q122 147.300 114 147.500 C114 140 113 133 111 127.500 Z"/>
+    </g>
+    <path d="M73.500 140 Q78 141.500 83.500 141.700 M126.500 140 Q122 141.500 116.500 141.700" fill="none" stroke="#efc39c" stroke-width="2.4"/>
+    <path d="M65 116.500 C71.500 122.700 82.400 127 100 127 C117.600 127 128.500 122.700 135 116.500" fill="none" stroke="#744d39"/>
+  </g>
+</g>
+</svg>

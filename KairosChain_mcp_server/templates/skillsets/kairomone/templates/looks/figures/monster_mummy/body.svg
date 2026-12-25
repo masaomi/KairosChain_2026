@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_mummy body</title>
+<defs>
+  <linearGradient id="monster_mummy_body_skin" gradientUnits="userSpaceOnUse" x1="78" y1="45" x2="124" y2="158">
+    <stop offset="0" stop-color="#b7dccd"/>
+    <stop offset="0.45" stop-color="#b7dccd"/>
+    <stop offset="1" stop-color="#8cbcae"/>
+  </linearGradient>
+  <linearGradient id="monster_mummy_body_cloth" gradientUnits="userSpaceOnUse" x1="78" y1="45" x2="124" y2="160">
+    <stop offset="0" stop-color="#f3e8d2"/>
+    <stop offset="1" stop-color="#e3d2b4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#5f8c82">
+    <ellipse cx="80" cy="157" rx="12" ry="8" fill="#7aab9d"/>
+    <path d="M56 82 C40 76 32 60 36 47 Q39 40 47 44 C60 50 70 58 76 64 Z" fill="#8cbcae"/>
+    <path d="M144 82 C160 76 168 60 164 47 Q161 40 153 44 C140 50 130 58 124 64 Z" fill="#8cbcae"/>
+    <ellipse cx="155" cy="122" rx="10" ry="7.5" transform="rotate(25 155 122)" fill="#7aab9d"/>
+  </g>
+  <path d="M56 74 C46 69 40 59 41.5 50 Q53 54 63 63 Z M144 74 C154 69 160 59 158.5 50 Q147 54 137 63 Z" fill="#dba89c" stroke="none"/>
+  <g stroke="#a48c70">
+    <path d="M144.5 47 Q157 50 166.5 59 Q166 64 162.5 69 Q150 58 135 53 Q139 49 144.5 47 Z" fill="#f3e8d2"/>
+    <ellipse cx="121" cy="157" rx="12" ry="8" fill="#e3d2b4"/>
+  </g>
+  <path d="M100 48 C128 48 144 70 150 96 C154 112 155 128 148 139 C140 153 122 158 100 158 C78 158 60 153 52 139 C45 128 46 112 50 96 C56 70 72 48 100 48 Z" fill="url(#monster_mummy_body_skin)" stroke="#5f8c82"/>
+  <path d="M50 104 Q75 96 101 97 Q129 98 150 105 L150.5 111 Q128 103 101 102.5 Q74 102 49.5 110 Z" fill="#7aab9d" stroke="none" opacity="0.4"/>
+  <g fill="url(#monster_mummy_body_cloth)" stroke="#a48c70">
+    <path d="M69.5 58 C78 49.5 88 45.5 100 45.5 C116 45.5 128 51 136 62 L134 66 Q104 56 69.5 58 Z"/>
+    <path d="M61.5 66 Q55 77 52 88 Q80 77 104 76 Q130 76 147.5 82 Q144 71 135 61 Q118 57 98 58 Q78 60 61.5 66 Z"/>
+    <path d="M51 85 Q47 95 46 105 Q74 95 101 96.5 Q130 98 154 107 Q154 99 151 92 Q126 81 100 79.5 Q74 79 51 85 Z"/>
+    <path d="M54.5 144 Q104 152 144.5 146 Q140 153 130 156 Q116 160 100 160 Q80 160 67 155.5 Q58 152 54.5 144 Z"/>
+    <path d="M48.5 136 Q100 142.5 154.5 128 Q155 134 151 139.5 Q104 152 54 146 Q49.5 142 48.5 136 Z"/>
+  </g>
+  <g fill="none" stroke="#cdb794" stroke-width="2.2">
+    <path d="M110 66.5 Q121 67 130 70.5"/>
+    <path d="M120 91 Q131 93 141 97"/>
+    <path d="M58 93 Q65 90.5 73 89.5"/>
+    <path d="M137 136.5 Q143 135 148 133"/>
+    <path d="M126 158.5 Q128 161 127 163"/>
+  </g>
+  <path d="M65 74 Q72 69 82 67" fill="none" stroke="#fdf7ea" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="68" cy="124" rx="7" ry="4"/><ellipse cx="132" cy="124" rx="7" ry="4"/>
+</g>
+<g stroke="#a48c70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56 125 Q60 131 56.5 138 Q47 143 39 138 Q33 131 40 125 Q48 121 56 125 Z" fill="#f3e8d2"/>
+</g>
+</svg>

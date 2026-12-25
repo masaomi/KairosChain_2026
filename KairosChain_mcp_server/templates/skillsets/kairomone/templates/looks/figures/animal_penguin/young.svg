@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_penguin young</title>
+<g id="animal_penguin_young_brows" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f0d38a" stroke="#c39b57" stroke-width="2.6">
+    <path d="M83 89 C76 80.5 60 75.5 45 85 C49 85.8 53 87.3 55.5 90 C52 91.8 49.5 94.5 48 98 C54.5 95.3 61 94.8 67 95 C74 95.2 80 93.5 83 89 Z"/>
+    <path d="M120 89 C127 80.5 143 75.5 158 85 C154 85.8 150 87.3 147.5 90 C151 91.8 153.5 94.5 155 98 C148.5 95.3 142 94.8 136 95 C129 95.2 123 93.5 120 89 Z"/>
+  </g>
+  <path d="M75 87.5 Q68 83.5 60 84 M128 87.5 Q135 83.5 143 84" fill="none" stroke="#f9e8b9" stroke-width="2.4"/>
+</g>
+</svg>

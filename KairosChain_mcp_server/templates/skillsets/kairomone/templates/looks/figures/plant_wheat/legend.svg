@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_wheat legend</title>
+<defs>
+  <linearGradient id="plant_wheat_legend_grain" x1="0" y1="0.2" x2="1" y2="0.8">
+    <stop offset="0" stop-color="#f3d99b"/>
+    <stop offset="1" stop-color="#d8aa63"/>
+  </linearGradient>
+</defs>
+<g stroke="#7b8a5c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_wheat_legend_shoulder_leaf">
+    <path d="M106 66 C120 61 135 70 139 93 C130 81 118 79 106 73 Z" fill="#a9b982"/>
+    <path d="M115 70.500 C122 71 128 74.500 132 80" fill="none" stroke-width="2.2"/>
+  </g>
+  <path id="plant_wheat_legend_collar" d="M84 60 C91 58 97 61 100 66 C103 61 109 58 116 60 C115 69 109 75 100 75 C91 75 85 69 84 60 Z" fill="#a9b982"/>
+</g>
+<g id="plant_wheat_legend_collar_grain" transform="translate(100 63) rotate(90)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z" fill="url(#plant_wheat_legend_grain)" stroke="#a67f4a" stroke-width="2.6"/>
+  <path d="M5 1.800 L8.500 2" fill="none" stroke="#fbecc4" stroke-width="2"/>
+</g>
+<g id="plant_wheat_legend_drift_awns" fill="none" stroke="#c79a58" stroke-width="2.2" stroke-linecap="round">
+  <path transform="translate(20 26) rotate(-48)" d="M16 0 L21 0"/>
+  <path transform="translate(50 17) rotate(-14)" d="M16 0 L21 0"/>
+  <path transform="translate(15 78) rotate(62)" d="M16 0 L21 0"/>
+  <path transform="translate(182 28) rotate(-118)" d="M16 0 L21 0"/>
+  <path transform="translate(185 82) rotate(108)" d="M16 0 L21 0"/>
+  <path transform="translate(184 124) rotate(100)" d="M16 0 L21 0"/>
+</g>
+<g id="plant_wheat_legend_drift_grains" fill="url(#plant_wheat_legend_grain)" stroke="#a67f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(20 26) rotate(-48)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(50 17) rotate(-14)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(15 78) rotate(62)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(182 28) rotate(-118)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(185 82) rotate(108)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(184 124) rotate(100)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+</g>
+<g fill="none" stroke="#fbecc4" stroke-width="2" stroke-linecap="round">
+  <path transform="translate(20 26) rotate(-48)" d="M5 -1.800 L8.500 -2.200"/>
+  <path transform="translate(50 17) rotate(-14)" d="M5 -1.800 L8.500 -2.200"/>
+  <path transform="translate(15 78) rotate(62)" d="M5 1.600 L8.500 1.800"/>
+  <path transform="translate(182 28) rotate(-118)" d="M5 -1.800 L8.500 -2.200"/>
+  <path transform="translate(185 82) rotate(108)" d="M5 1.600 L8.500 1.800"/>
+  <path transform="translate(184 124) rotate(100)" d="M5 1.600 L8.500 1.800"/>
+</g>
+<g id="plant_wheat_legend_drift_leaf" transform="translate(128 17) rotate(-8)" stroke="#7b8a5c" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 C5 -8 16 -8 22 0 C15 4 7 4 0 0 Z" fill="#a9b982" stroke-width="2.6"/>
+  <path d="M6 -1.500 C9 -2.600 12 -2.600 15 -1.500" fill="none" stroke-width="1.8"/>
+</g>
+</svg>

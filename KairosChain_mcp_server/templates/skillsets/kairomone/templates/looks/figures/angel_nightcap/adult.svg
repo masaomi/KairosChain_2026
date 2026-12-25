@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_nightcap adult</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_nightcap_adult_feathers" fill="#fffaef" stroke="#bfa884">
+    <path d="M43.6 91.3 C36.4 87.9 28.7 88.1 24 92 C23.2 92.8 22.6 93.7 22.3 94.6 C16.8 92.6 15.8 85.8 20.2 82.2 C27 77 39 81 43.6 91.3 Z"/>
+    <path d="M156.4 91.3 C163.6 87.9 171.3 88.1 176 92 C176.8 92.8 177.4 93.7 177.7 94.6 C183.2 92.6 184.2 85.8 179.8 82.2 C173 77 161 81 156.4 91.3 Z"/>
+  </g>
+  <path d="M24 86.4 C27.4 84.4 31.4 84.2 34.8 85.4 M176 86.4 C172.6 84.4 168.6 84.2 165.2 85.4" fill="none" stroke="#ecdfc9" stroke-width="2.4"/>
+</g>
+<g id="angel_nightcap_adult_halo" fill="none" stroke-linejoin="round">
+  <path d="M96.9 36.4 A33 8 10 0 0 68.2 41.5 M131 52.6 A33 8 10 0 0 121.9 42.7" stroke="#b38f5b" stroke-width="6.8"/>
+  <path d="M96.9 36.4 A33 8 10 0 0 68.2 41.5 M131 52.6 A33 8 10 0 0 121.9 42.7" stroke="#f3d583" stroke-width="3"/>
+  <path d="M80.9 42.2 C86.5 37.2 93 33.2 100 31 L99 41.5 L86 44.5 Z M121.9 33.5 C125.8 36.9 127.8 42.2 127.5 48 L127.7 50.4 L118.5 49.5 L119 36 Z" fill="#b5bbdf"/>
+  <path d="M80.9 42.2 C86.5 37.2 93 33.2 100 31 M121.9 33.5 C125.8 36.9 127.8 42.2 127.5 48 C127.6 49.6 127.9 51.4 128.4 53.2" stroke="#757daf" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M67.5 39.3 A33 8 10 0 0 132.5 50.7" stroke="#b38f5b" stroke-width="6.8"/>
+  <path d="M67.5 39.3 A33 8 10 0 0 132.5 50.7" stroke="#f3d583" stroke-width="3"/>
+  <path d="M72 44.2 Q76.4 47 83 48.8" stroke="#fbeec5" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+</svg>

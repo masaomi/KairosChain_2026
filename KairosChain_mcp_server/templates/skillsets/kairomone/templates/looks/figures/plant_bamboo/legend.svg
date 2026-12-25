@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo legend</title>
+<defs>
+  <radialGradient id="plant_bamboo_legend_brow">
+    <stop offset="0" stop-color="#dcee6e" stop-opacity="0.85"/>
+    <stop offset="0.55" stop-color="#dcee6e" stop-opacity="0.45"/>
+    <stop offset="1" stop-color="#dcee6e" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 68 Q85.500 73 84.500 78 M98 74 Q95.500 76.500 94.500 79.500 M121 75.500 Q112 80.500 107.500 88 M127 81.500 Q121.500 85.500 119 90.500 M67.500 87 Q75.500 89.500 80 96 M67 94.500 Q70.500 95.500 73 98 M132 92 Q127 96 126 101" stroke="#dcee6e" stroke-width="6.2" opacity="0.5"/>
+  <path d="M88 68 Q85.500 73 84.500 78 M98 74 Q95.500 76.500 94.500 79.500 M121 75.500 Q112 80.500 107.500 88 M127 81.500 Q121.500 85.500 119 90.500 M67.500 87 Q75.500 89.500 80 96 M67 94.500 Q70.500 95.500 73 98 M132 92 Q127 96 126 101" stroke="#dcee6e" stroke-width="4"/>
+  <path d="M88 68 Q85.500 73 84.500 78 M98 74 Q95.500 76.500 94.500 79.500 M121 75.500 Q112 80.500 107.500 88 M127 81.500 Q121.500 85.500 119 90.500 M67.500 87 Q75.500 89.500 80 96 M67 94.500 Q70.500 95.500 73 98 M132 92 Q127 96 126 101" stroke="#f9ffc9" stroke-width="2"/>
+</g>
+<ellipse cx="99.500" cy="102" rx="18" ry="9" fill="url(#plant_bamboo_legend_brow)"/>
+<g fill="#dcee6e" stroke="#a9c23f" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M97.500 98.500 C92 98 88 101.500 87 107 C92.500 107.500 96.800 104.500 97.500 98.500 Z"/>
+  <path d="M101.500 98.500 C107 98 111 101.500 112 107 C106.500 107.500 102.200 104.500 101.500 98.500 Z"/>
+  <path d="M99.500 98 C95.800 102 96 106.500 99.500 110 C103 106.500 103.200 102 99.500 98 Z"/>
+</g>
+<path d="M99.500 101.800 V106 M94.500 101.500 Q92 102.500 90.500 104.500 M104.500 101.500 Q107 102.500 108.500 104.500" fill="none" stroke="#f9ffc9" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

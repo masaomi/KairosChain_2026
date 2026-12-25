@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_strawberry adult</title>
+<defs>
+  <linearGradient id="plant_strawberry_adult_leaf" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#c0d09f"/>
+    <stop offset="1" stop-color="#93ab7b"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_strawberry_adult_mantle" stroke="#6f8760">
+    <path d="M50.8 68.3 C46.5 69.8 42.8 73.5 40.6 78 L44.3 80.6 C40 82.2 36.8 85.6 35 90 C38.8 92.3 43.6 92.4 48 90.2 L47.2 94.6 C52.2 94.2 57.4 91.8 61.4 87.3 L61.2 92.2 C67 91 72 87 74.5 80.4 Q74.1 76.9 75 73 C65.3 75.9 56.4 73.6 50.8 68.3 Z" fill="url(#plant_strawberry_adult_leaf)"/>
+    <path d="M149.2 68.3 C153.5 69.8 157.2 73.5 159.4 78 L155.7 80.6 C160 82.2 163.2 85.6 165 90 C161.2 92.3 156.4 92.4 152 90.2 L152.8 94.6 C147.8 94.2 142.6 91.8 138.6 87.3 L138.8 92.2 C133 91 128 87 125.5 80.4 Q125.9 76.9 125 73 C134.7 75.9 143.6 73.6 149.2 68.3 Z" fill="url(#plant_strawberry_adult_leaf)"/>
+    <path d="M67.5 79.5 Q54.5 81.5 42.5 87.5 M132.5 79.5 Q145.5 81.5 157.5 87.5" fill="none" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <g id="plant_strawberry_adult_blossom" stroke="#bfa683">
+    <path d="M126.3 55.9 A4.45 4.45 0 1 1 133 56.8 A4.45 4.45 0 1 1 134.2 63.5 A4.45 4.45 0 1 1 128.2 66.7 A4.45 4.45 0 1 1 123.3 62 A4.45 4.45 0 1 1 126.3 55.9 Z" fill="#fdf7ea"/>
+    <circle cx="129" cy="61" r="3.8" fill="#edc677" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

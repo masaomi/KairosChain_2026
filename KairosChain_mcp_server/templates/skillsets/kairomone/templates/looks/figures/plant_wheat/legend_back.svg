@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_wheat legend back</title>
+<defs>
+  <radialGradient id="plant_wheat_legend_back_blade" gradientUnits="userSpaceOnUse" cx="100" cy="105" r="102">
+    <stop offset="0.35" stop-color="#b9c08a"/>
+    <stop offset="0.7" stop-color="#eee3b0"/>
+    <stop offset="1" stop-color="#f3d99b"/>
+  </radialGradient>
+  <linearGradient id="plant_wheat_legend_back_grain" x1="0" y1="0.2" x2="1" y2="0.8">
+    <stop offset="0" stop-color="#f3d99b"/>
+    <stop offset="1" stop-color="#d8aa63"/>
+  </linearGradient>
+</defs>
+<g id="plant_wheat_legend_back_blades" fill="url(#plant_wheat_legend_back_blade)" stroke="#8c8f5e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 134 C44 138 22 142 11 166 C26 157 44 158 64 156 Z"/>
+  <path d="M140 134 C158 138 178 142 189 166 C174 157 156 158 136 156 Z"/>
+  <path d="M88 90 C80 30 30 4 10 60 C28 34 56 48 66 100 Z"/>
+  <path d="M112 90 C122 22 176 4 190 66 C172 34 146 40 134 100 Z"/>
+</g>
+<g fill="none" stroke="#8c8f5e" stroke-width="2.2" stroke-linecap="round" opacity="0.5">
+  <path d="M58 145 C42 146 27 151 19 159"/>
+  <path d="M144 145 C160 146 173 151 181 159"/>
+  <path d="M76 90 C70 42 34 22 16 50"/>
+  <path d="M124 90 C134 34 168 18 184 54"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 80 L100 46" stroke="#7b8a5c" stroke-width="8"/>
+  <path d="M100 80 L100 46" stroke="#c9c98f" stroke-width="3"/>
+  <path d="M100 16 L100 9.500 M91.500 21.500 L88 15.500 M108.500 21.500 L112 15.500 M91.500 30.500 L87 25 M108.500 30.500 L113 25" stroke="#c79a58" stroke-width="2.2"/>
+</g>
+<g id="plant_wheat_legend_back_great_ear" fill="url(#plant_wheat_legend_back_grain)" stroke="#a67f4a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="translate(100 31) rotate(-90)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(100 35) rotate(-122)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(100 35) rotate(-58)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(100 44) rotate(-122)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(100 44) rotate(-58)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(100 53) rotate(-122)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+  <path transform="translate(100 53) rotate(-58)" d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z"/>
+</g>
+<g id="plant_wheat_legend_back_loose_grain" transform="translate(15 119) rotate(84)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M16 0 L21 0" fill="none" stroke="#c79a58" stroke-width="2.2"/>
+  <path d="M0 0 C2 -6.5 11 -7 16 0 C11 6 2 6 0 0 Z" fill="url(#plant_wheat_legend_back_grain)" stroke="#a67f4a" stroke-width="2.6"/>
+  <path d="M5 -1.800 L8.500 -2.200" fill="none" stroke="#fbecc4" stroke-width="2"/>
+</g>
+</svg>

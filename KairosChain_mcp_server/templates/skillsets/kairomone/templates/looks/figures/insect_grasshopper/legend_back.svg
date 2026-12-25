@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_grasshopper legend_back</title>
+<g id="insect_grasshopper_legend_back_meadow">
+  <ellipse cx="100" cy="167" rx="90" ry="10" fill="#dbe3a6"/>
+  <ellipse cx="100" cy="165.500" rx="76" ry="5.500" fill="#aebf7c" opacity="0.6"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_grasshopper_legend_back_left">
+    <path d="M98 64 Q92 44 90 20 Q82.700 9 70 13 Q58.200 5.600 49 16 Q34.700 14.400 30 28 Q16 32.400 17 47 Q5.500 56 12 69 Q6 82 16 91 Q36 106 62 118 Z" fill="#e8ab92"/>
+    <path d="M98 64 Q93.200 48 91 29.400 C64 12 36 23 26 52 C21 64 19 80 24.200 96.900 Q41.200 108.400 62 118 Z" fill="#f1f0d0"/>
+    <path d="M80 96 Q77 50 70 13 M78 96 Q66 50 49 16 M76 97 Q55 56 30 28 M74 98 Q48 66 17 47 M72 100 Q44 78 12 69" fill="none" stroke="#a87d5b" stroke-width="1.8" opacity="0.4"/>
+    <path d="M98 64 Q92 44 90 20 Q82.700 9 70 13 Q58.200 5.600 49 16 Q34.700 14.400 30 28 Q16 32.400 17 47 Q5.500 56 12 69 Q6 82 16 91 Q36 106 62 118" fill="none" stroke="#7f8f5b" stroke-width="2.8"/>
+    <path d="M28 169 C20 167 13 162 10.500 154 C18 156 26 161 31 166 Z" fill="#b7c684" stroke="#7f8f5b" stroke-width="2.4"/>
+    <path d="M31 165 C27 161 22 157 19 152 M34 164 C29 150 25 138 22 128" fill="none" stroke="#7f8f5b" stroke-width="2.8"/>
+    <g transform="translate(19 152) rotate(-16) scale(0.7)" fill="#ecc66e" stroke="#a87d5b" stroke-width="3">
+      <ellipse cx="0" cy="-25" rx="3.200" ry="5"/>
+      <ellipse cx="-3.600" cy="-18" rx="3.200" ry="5" transform="rotate(-24 -3.600 -18)"/>
+      <ellipse cx="3.600" cy="-18" rx="3.200" ry="5" transform="rotate(24 3.600 -18)"/>
+      <ellipse cx="-3.600" cy="-11" rx="3.200" ry="5" transform="rotate(-24 -3.600 -11)"/>
+      <ellipse cx="3.600" cy="-11" rx="3.200" ry="5" transform="rotate(24 3.600 -11)"/>
+      <ellipse cx="-3.600" cy="-4" rx="3.200" ry="5" transform="rotate(-24 -3.600 -4)"/>
+      <ellipse cx="3.600" cy="-4" rx="3.200" ry="5" transform="rotate(24 3.600 -4)"/>
+    </g>
+    <g transform="translate(22 128) rotate(-14)" fill="#ecc66e" stroke="#a87d5b" stroke-width="2.200">
+      <ellipse cx="0" cy="-25" rx="3.200" ry="5"/>
+      <ellipse cx="-3.600" cy="-18" rx="3.200" ry="5" transform="rotate(-24 -3.600 -18)"/>
+      <ellipse cx="3.600" cy="-18" rx="3.200" ry="5" transform="rotate(24 3.600 -18)"/>
+      <ellipse cx="-3.600" cy="-11" rx="3.200" ry="5" transform="rotate(-24 -3.600 -11)"/>
+      <ellipse cx="3.600" cy="-11" rx="3.200" ry="5" transform="rotate(24 3.600 -11)"/>
+      <ellipse cx="-3.600" cy="-4" rx="3.200" ry="5" transform="rotate(-24 -3.600 -4)"/>
+      <ellipse cx="3.600" cy="-4" rx="3.200" ry="5" transform="rotate(24 3.600 -4)"/>
+    </g>
+  </g>
+  <g id="insect_grasshopper_legend_back_right" transform="translate(200 0) scale(-1 1)">
+    <path d="M98 64 Q92 44 90 20 Q82.700 9 70 13 Q58.200 5.600 49 16 Q34.700 14.400 30 28 Q16 32.400 17 47 Q5.500 56 12 69 Q6 82 16 91 Q36 106 62 118 Z" fill="#e8ab92"/>
+    <path d="M98 64 Q93.200 48 91 29.400 C64 12 36 23 26 52 C21 64 19 80 24.200 96.900 Q41.200 108.400 62 118 Z" fill="#f1f0d0"/>
+    <path d="M80 96 Q77 50 70 13 M78 96 Q66 50 49 16 M76 97 Q55 56 30 28 M74 98 Q48 66 17 47 M72 100 Q44 78 12 69" fill="none" stroke="#a87d5b" stroke-width="1.8" opacity="0.4"/>
+    <path d="M98 64 Q92 44 90 20 Q82.700 9 70 13 Q58.200 5.600 49 16 Q34.700 14.400 30 28 Q16 32.400 17 47 Q5.500 56 12 69 Q6 82 16 91 Q36 106 62 118" fill="none" stroke="#7f8f5b" stroke-width="2.8"/>
+    <path d="M28 169 C20 167 13 162 10.500 154 C18 156 26 161 31 166 Z" fill="#b7c684" stroke="#7f8f5b" stroke-width="2.4"/>
+    <path d="M34 164 C29 150 25 138 22 128" fill="none" stroke="#7f8f5b" stroke-width="2.8"/>
+    <g transform="translate(22 128) rotate(-14)" fill="#ecc66e" stroke="#a87d5b" stroke-width="2.200">
+      <ellipse cx="0" cy="-25" rx="3.200" ry="5"/>
+      <ellipse cx="-3.600" cy="-18" rx="3.200" ry="5" transform="rotate(-24 -3.600 -18)"/>
+      <ellipse cx="3.600" cy="-18" rx="3.200" ry="5" transform="rotate(24 3.600 -18)"/>
+      <ellipse cx="-3.600" cy="-11" rx="3.200" ry="5" transform="rotate(-24 -3.600 -11)"/>
+      <ellipse cx="3.600" cy="-11" rx="3.200" ry="5" transform="rotate(24 3.600 -11)"/>
+      <ellipse cx="-3.600" cy="-4" rx="3.200" ry="5" transform="rotate(-24 -3.600 -4)"/>
+      <ellipse cx="3.600" cy="-4" rx="3.200" ry="5" transform="rotate(24 3.600 -4)"/>
+    </g>
+  </g>
+</g>
+</svg>

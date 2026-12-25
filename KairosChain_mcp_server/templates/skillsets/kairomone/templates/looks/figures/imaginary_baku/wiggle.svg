@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_baku wiggle</title>
+<defs>
+  <linearGradient id="imaginary_baku_wiggle_tail" x1="50%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#dccfec"/>
+    <stop offset="0.5" stop-color="#bca9da"/>
+    <stop offset="0.85" stop-color="#8089ba"/>
+  </linearGradient>
+</defs>
+<g stroke="#6d74a2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M136 138 C145 135 149.3 126 149.5 115.5 C149.6 108 154.6 103 161.5 103 C168.6 103 173.6 108.4 173.5 115.2 C173.4 122 168.2 127.2 161.6 127.2 C167.5 138 157.5 146 138 143 Z" fill="url(#imaginary_baku_wiggle_tail)" stroke-width="2.8"/>
+  <path d="M161.6 127.2 C156.4 127 154.4 122.4 155.6 118 C156.9 113.4 161 111 164.6 112.4 C168 113.8 168.4 118.2 165.6 120.2 C163.4 121.6 160.9 120.4 160.8 118" fill="none" stroke-width="2.4"/>
+</g>
+</svg>

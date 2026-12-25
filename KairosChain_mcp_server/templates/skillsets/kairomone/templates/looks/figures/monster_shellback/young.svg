@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_shellback young</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_shellback_young_knobs" fill="#edd3a8" stroke="#98704f">
+    <g transform="translate(115.5 44.2) rotate(-6)">
+      <path d="M-9.8 2.6 C-8.6 -6 -4.5 -14 0 -14 C4.5 -14 8.6 -6 9.8 2.6 C5.6 6.4 -5.6 6.4 -9.8 2.6 Z"/>
+      <path d="M-5.2 -1.5 Q0 1 5.2 -1.5" fill="none" stroke-width="2" opacity="0.5"/>
+      <path d="M-3.8 -6 Q-2.8 -9 -1 -10.4" fill="none" stroke="#faedd2" stroke-width="2.2"/>
+    </g>
+    <g transform="translate(146.1 56.1) rotate(45.3)">
+      <path d="M-10 2.6 C-9 -6 -4.8 -15 0 -15 C4.8 -15 9 -6 10 2.6 C5.8 6.4 -5.8 6.4 -10 2.6 Z"/>
+      <path d="M-5.4 -1.5 Q0 1 5.4 -1.5" fill="none" stroke-width="2" opacity="0.5"/>
+      <path d="M-4 -6.4 Q-3 -9.8 -1 -11.2" fill="none" stroke="#faedd2" stroke-width="2.2"/>
+    </g>
+    <g transform="translate(160.1 80.6) rotate(73.5)">
+      <path d="M-9.8 2.6 C-8.6 -5.6 -4.8 -12.5 0 -12.5 C4.8 -12.5 8.6 -5.6 9.8 2.6 C5.6 6.4 -5.6 6.4 -9.8 2.6 Z"/>
+      <path d="M-5.2 -1.2 Q0 1.2 5.2 -1.2" fill="none" stroke-width="2" opacity="0.5"/>
+      <path d="M-3.8 -5.4 Q-2.8 -8 -1 -9" fill="none" stroke="#faedd2" stroke-width="2.2"/>
+    </g>
+  </g>
+  <g id="monster_shellback_young_moss">
+    <path d="M150 59 C153.5 56 159.5 58 159.3 62.5 C164 63.5 165.3 69.5 161.5 72 C161.8 76.5 156 78.5 153.3 75.5 C150 78.5 145 75.5 146 71.5 C141.8 70 142.5 63.8 146.8 63.5 C146 61 147.8 59 150 59 Z" fill="#a9b67f" stroke="#76875c"/>
+    <path d="M150.5 63.6 Q153 61.6 155.4 63.2" fill="none" stroke="#c8d2a0" stroke-width="2.2"/>
+    <circle cx="154" cy="69.4" r="2.3" fill="#f0a9a0"/>
+    <circle cx="154" cy="69.4" r="0.9" fill="#f6ebcf"/>
+  </g>
+  <g id="monster_shellback_young_horns" fill="#f6ebcf" stroke="#a98e69">
+    <path d="M57.8 79.5 C54 72.5 51.6 63 53.4 55.2 C54 52.4 57 52 58.4 54.5 C60.4 60 65.5 64 69.3 70 C69.6 76 63.6 81.4 57.8 79.5 Z"/>
+    <path d="M123.7 79.5 C127.5 72.5 129.9 63 128.1 55.2 C127.5 52.4 124.5 52 123.1 54.5 C121.1 60 116 64 112.2 70 C111.9 76 117.9 81.4 123.7 79.5 Z"/>
+    <path d="M56.4 68.4 Q60.4 69.2 62.9 66 M125.1 68.4 Q121.1 69.2 118.6 66" fill="none" stroke="#d9c397" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

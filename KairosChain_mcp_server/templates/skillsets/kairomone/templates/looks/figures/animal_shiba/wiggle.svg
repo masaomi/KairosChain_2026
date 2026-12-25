@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_shiba wiggle</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M128 142 C150 151 176 145 176 123 C176 110 168 103 157 103 C148 103 140 106 134 112 Z" fill="#d99f6a" stroke="#a87a52" stroke-width="2.8"/>
+  <path d="M142 134 C156 138 167 131 167 121 C167 112.5 158.5 112 158.5 119 L146 122 Z" fill="#fbefdb"/>
+  <path d="M142 134 C156 138 167 131 167 121 C167 112.5 158.5 112 158.5 119 Q159 123 162 122" fill="none" stroke="#a87a52" stroke-width="2.6"/>
+  <path d="M164 108 Q169.5 110.5 171.3 116" fill="none" stroke="#fbe3bd" stroke-width="2.6"/>
+</g>
+</svg>

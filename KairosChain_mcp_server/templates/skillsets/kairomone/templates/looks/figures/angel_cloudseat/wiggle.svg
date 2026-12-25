@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_cloudseat wiggle</title>
+<g transform="rotate(8 101 39)" fill="none">
+  <ellipse cx="101" cy="39" rx="24" ry="8.4" stroke="#b3914f" stroke-width="8"/>
+  <ellipse cx="101" cy="39" rx="24" ry="8.4" stroke="#e9c97f" stroke-width="3.4"/>
+  <path d="M78.4 36.1 A24 8.4 0 0 1 90.9 31.4" stroke="#fbedc4" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<g stroke="#5f4034" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88.5 74 C86 64 88.5 55.2 96.5 54.8 C102.6 54.5 106 58.6 104.4 62 C103 64.6 99 64.4 98.4 61.8 C96.4 61.4 95 63.4 95.4 66 C95.7 69 96.5 71 97.5 74 Z" fill="#a2775f" stroke-width="2.8"/>
+  <path d="M98.4 61.8 C98.4 60 100 59.2 101.3 60" fill="none" stroke-width="2"/>
+  <path d="M91.2 64 Q91.3 59 95.8 58" fill="none" stroke="#c49b81" stroke-width="2.2"/>
+</g>
+</svg>

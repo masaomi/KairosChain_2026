@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_stagbeetle wiggle</title>
+<g stroke="#6f5249" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_stagbeetle_wiggle_antenna_left">
+    <path d="M68 90 L48 83 Q41 80 40 69" fill="none" stroke-width="4.4"/>
+    <ellipse cx="40" cy="61" rx="3.6" ry="7" transform="rotate(-75 40 68)" fill="#ebc88d"/>
+    <ellipse cx="40" cy="61" rx="3.6" ry="7" transform="rotate(-15 40 68)" fill="#ebc88d"/>
+    <ellipse cx="40" cy="60.5" rx="3.8" ry="7.5" transform="rotate(-45 40 68)" fill="#ebc88d"/>
+  </g>
+  <g id="insect_stagbeetle_wiggle_antenna_right">
+    <path d="M132 90 L152 83 Q159 80 160 69" fill="none" stroke-width="4.4"/>
+    <ellipse cx="160" cy="61" rx="3.6" ry="7" transform="rotate(75 160 68)" fill="#ebc88d"/>
+    <ellipse cx="160" cy="61" rx="3.6" ry="7" transform="rotate(15 160 68)" fill="#ebc88d"/>
+    <ellipse cx="160" cy="60.5" rx="3.8" ry="7.5" transform="rotate(45 160 68)" fill="#ebc88d"/>
+  </g>
+</g>
+</svg>

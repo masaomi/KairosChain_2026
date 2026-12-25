@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_clover legend back</title>
+<defs>
+  <linearGradient id="plant_clover_legend_back_leaf" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.1" stop-color="#a9c6b5"/>
+    <stop offset="0.9" stop-color="#7a9f8c"/>
+  </linearGradient>
+  <linearGradient id="plant_clover_legend_back_moss" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.2" stop-color="#dbe9c1"/>
+    <stop offset="1" stop-color="#b3ce9a"/>
+  </linearGradient>
+  <linearGradient id="plant_clover_legend_back_petals" x1="50%" y1="100%" x2="50%" y2="0%">
+    <stop offset="0.1" stop-color="#e1acb5"/>
+    <stop offset="0.75" stop-color="#eaf1ea"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="178" rx="80" ry="7" fill="#dce2d0"/>
+<g fill="none" stroke="#eaf1ea" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_clover_legend_back_low_left" transform="translate(100 90) rotate(-106)">
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" stroke="#587d6e" stroke-width="10.6"/>
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" fill="url(#plant_clover_legend_back_leaf)"/>
+    <path d="M-28.4 -43 C-28.4 -58 -20.4 -66.7 -12.5 -66.2 C-6.5 -65.6 -2.2 -61.3 0 -55.9 C2.2 -61.3 6.5 -65.6 12.5 -66.2 C20.4 -66.7 28.4 -58 28.4 -43" stroke-width="2.4" opacity="0.6"/>
+  </g>
+  <g id="plant_clover_legend_back_low_right" transform="translate(100 90) rotate(106)">
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" stroke="#587d6e" stroke-width="10.6"/>
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" fill="url(#plant_clover_legend_back_leaf)"/>
+    <path d="M-28.4 -43 C-28.4 -58 -20.4 -66.7 -12.5 -66.2 C-6.5 -65.6 -2.2 -61.3 0 -55.9 C2.2 -61.3 6.5 -65.6 12.5 -66.2 C20.4 -66.7 28.4 -58 28.4 -43" stroke-width="2.4" opacity="0.6"/>
+  </g>
+  <g id="plant_clover_legend_back_top_left" transform="translate(100 90) rotate(-34)">
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" stroke="#587d6e" stroke-width="10.6"/>
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" fill="url(#plant_clover_legend_back_leaf)"/>
+    <path d="M-28.4 -43 C-28.4 -58 -20.4 -66.7 -12.5 -66.2 C-6.5 -65.6 -2.2 -61.3 0 -55.9 C2.2 -61.3 6.5 -65.6 12.5 -66.2 C20.4 -66.7 28.4 -58 28.4 -43" stroke-width="2.4" opacity="0.6"/>
+  </g>
+  <g id="plant_clover_legend_back_top_right" transform="translate(100 90) rotate(34)">
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" stroke="#587d6e" stroke-width="10.6"/>
+    <path d="M0 0 C-11.4 -15 -38.7 -22.6 -38.7 -46.9 C-38.7 -66.2 -26.2 -77.6 -13.8 -77 C-6.2 -76.3 -1.7 -72.5 0 -67.5 C1.7 -72.5 6.2 -76.3 13.8 -77 C26.2 -77.6 38.7 -66.2 38.7 -46.9 C38.7 -22.6 11.4 -15 0 0 Z" fill="url(#plant_clover_legend_back_leaf)"/>
+    <path d="M-28.4 -43 C-28.4 -58 -20.4 -66.7 -12.5 -66.2 C-6.5 -65.6 -2.2 -61.3 0 -55.9 C2.2 -61.3 6.5 -65.6 12.5 -66.2 C20.4 -66.7 28.4 -58 28.4 -43" stroke-width="2.4" opacity="0.6"/>
+  </g>
+  <path d="M80 92 C68 87 54 91 48.5 80" stroke="#64845d" stroke-width="7.6"/>
+  <path d="M80 92 C68 87 54 91 48.5 80" stroke="#b3ce9a" stroke-width="2.6"/>
+  <g transform="translate(48 79) rotate(-14)" fill="url(#plant_clover_legend_back_petals)" stroke="#b17d89" stroke-width="2.6">
+    <path transform="rotate(-98)" d="M0 0 C-3 -4 -6 -9 0 -14 C6 -9 3 -4 0 0 Z"/>
+    <path transform="rotate(98)" d="M0 0 C-3 -4 -6 -9 0 -14 C6 -9 3 -4 0 0 Z"/>
+    <path transform="rotate(-62)" d="M0 0 C-4 -5 -7 -11 0 -18 C7 -11 4 -5 0 0 Z"/>
+    <path transform="rotate(62)" d="M0 0 C-4 -5 -7 -11 0 -18 C7 -11 4 -5 0 0 Z"/>
+    <path transform="rotate(-30)" d="M0 0 C-4 -6 -8 -14 0 -22 C8 -14 4 -6 0 0 Z"/>
+    <path transform="rotate(30)" d="M0 0 C-4 -6 -8 -14 0 -22 C8 -14 4 -6 0 0 Z"/>
+    <path d="M0 1 C-5 -5 -8 -14 0 -23 C8 -14 5 -5 0 1 Z"/>
+  </g>
+</g>
+<path d="M30 174 C22 172 22 161 32 160 C34 152 46 149 53 154 C70 147 130 147 148 153 C156 148 168 152 169 160 C179 161 179 172 170 174 C160 181 146 182 136 179 C124 184 108 184 98 180 C86 185 72 184 62 179 C52 183 38 181 30 174 Z" fill="url(#plant_clover_legend_back_moss)" stroke="#7d9a72" stroke-width="2.8" stroke-linejoin="round"/>
+<ellipse cx="101" cy="165" rx="46" ry="5" fill="#7d9a72" opacity="0.35"/>
+</svg>

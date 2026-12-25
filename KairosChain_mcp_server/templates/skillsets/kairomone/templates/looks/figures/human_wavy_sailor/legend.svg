@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_wavy_sailor legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_wavy_sailor_legend_silver">
+    <path d="M109 58 C112 72 98 89 71 91.5 C88 85 98 74 101 60 Z" fill="#ebe4dd" opacity="0.85"/>
+    <path d="M94 66 C91 74 86 80 80 84" fill="none" stroke="#ebe4dd" stroke-width="2.4" opacity="0.7"/>
+    <path d="M57 81 C53 88 58 95 55 102" fill="none" stroke="#ebe4dd" stroke-width="3" opacity="0.85"/>
+    <path d="M146 80 C150 90 143 101 147.5 112" fill="none" stroke="#ebe4dd" stroke-width="3.2" opacity="0.85"/>
+  </g>
+  <g id="human_wavy_sailor_legend_cap" transform="rotate(-14 82 50)" fill="none">
+    <path d="M60 45 C74 50 90 50 104 45" stroke="#a8803f" stroke-width="4.8"/>
+    <path d="M60 45 C74 50 90 50 104 45" stroke="#e8bd6a" stroke-width="2.4"/>
+    <g stroke="#a8803f" stroke-width="4.6">
+      <circle cx="82" cy="31.4" r="1.7"/>
+      <path d="M82 33.4 L82 43 M78.4 35.8 L85.6 35.8 M75.8 38.4 C76.4 41.8 79 43.2 82 43.2 C85 43.2 87.6 41.8 88.2 38.4"/>
+    </g>
+    <g stroke="#e8bd6a" stroke-width="2.2">
+      <circle cx="82" cy="31.4" r="1.7"/>
+      <path d="M82 33.4 L82 43 M78.4 35.8 L85.6 35.8 M75.8 38.4 C76.4 41.8 79 43.2 82 43.2 C85 43.2 87.6 41.8 88.2 38.4"/>
+    </g>
+  </g>
+  <path id="human_wavy_sailor_legend_cuff" d="M148.5 135.3 C147 139.5 145 143 142 146.5" fill="none" stroke="#e8bd6a" stroke-width="2.4"/>
+</g>
+</svg>

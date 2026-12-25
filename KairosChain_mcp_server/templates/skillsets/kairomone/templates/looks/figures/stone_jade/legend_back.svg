@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_jade legend_back</title>
+<defs>
+  <linearGradient id="stone_jade_legend_back_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a8d0bd"/>
+    <stop offset="1" stop-color="#74a995"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_jade_legend_back_crest">
+    <path d="M72 150 C34 144 10 120 10 86 C10 42 54 10 106 10 C154 10 190 34 190 68 C190 86 184 98 174 98 C165 98 165 90 164 83 C162 71 148 71 147 82 C146.600 88 147 92 144 98 L100 140 Z" fill="url(#stone_jade_legend_back_fill)" stroke="#62907f" stroke-width="2.8"/>
+    <path d="M148 34 C160 42 168 54 169 68" fill="none" stroke="#62907f" stroke-width="2.6" opacity="0.32"/>
+    <path d="M18.500 80 Q20 56 37 42" fill="none" stroke="#eff8f0" stroke-width="4" opacity="0.85"/>
+    <path d="M19 90 L19.200 91" fill="none" stroke="#eff8f0" stroke-width="4" opacity="0.85"/>
+    <path d="M100 20 C138 17 178 36 180 68 C180.500 80 176 89 171 85" fill="none" stroke="#b08a45" stroke-width="4.800"/>
+    <path d="M100 20 C138 17 178 36 180 68 C180.500 80 176 89 171 85" fill="none" stroke="#e6bf6a" stroke-width="2.600"/>
+    <path d="M124 21 Q142 24 156 33" fill="none" stroke="#f8e6b4" stroke-width="1.200"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_seal body</title>
+<defs>
+  <linearGradient id="animal_seal_body_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bccdd8"/>
+    <stop offset="1" stop-color="#8199ac"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 46 C130 46 150 68 150 98 C150 111 144 118 144 127 C152 134 159 144 155 153 C151 162 128 163 100 163 C72 163 49 162 45 153 C41 144 48 134 56 127 C56 118 50 111 50 98 C50 68 70 46 100 46 Z" fill="url(#animal_seal_body_coat)" stroke="#5d7387" stroke-width="2.8"/>
+  <path d="M100 112 C107 109 118 111 120 119 C121 126 118 130 116 132 C123 138 128 148 126 155 Q124 161.6 100 161.6 Q76 161.6 74 155 C72 148 77 138 84 132 C82 130 79 126 80 119 C82 111 93 109 100 112 Z" fill="#f3ebdd"/>
+  <path d="M62 78 Q68 64 81 57" fill="none" stroke="#e4edf2" stroke-width="4"/>
+  <path d="M136 134 C146 134 158 142 166 153 Q171 160 163 161 C150 163 138 158 133 148 Q129 137 136 134 Z" fill="#8fa5b6" stroke="#5d7387" stroke-width="2.8"/>
+  <path d="M157 151 L162 156 M150 153 L154 157" fill="none" stroke="#6f879a" stroke-width="2.2"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="66" cy="115" rx="7" ry="4"/><ellipse cx="134" cy="115" rx="7" ry="4"/>
+</g>
+<g fill="none" stroke="#5d7387" stroke-width="1.9" stroke-linecap="round">
+  <path d="M84 119.5 Q64 122 44 115"/>
+  <path d="M84 123 Q65 128.5 47 126"/>
+  <path d="M116 119.5 Q136 122 155 115"/>
+  <path d="M116 123 Q135 128.5 153 126"/>
+</g>
+<path d="M95 113 Q95 110.4 100 110.4 Q105 110.4 105 113 Q104 116.8 100 117 Q96 116.8 95 113 Z" fill="#5a5551"/>
+<ellipse cx="98.4" cy="112.3" rx="1.6" ry="0.8" fill="#ffffff" opacity="0.6"/>
+</svg>

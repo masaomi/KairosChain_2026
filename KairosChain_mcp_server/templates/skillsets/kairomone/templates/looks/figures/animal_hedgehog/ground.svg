@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog ground</title>
+<defs>
+  <radialGradient id="animal_hedgehog_ground_halo">
+    <stop offset="0" stop-color="#eddccb"/>
+    <stop offset="0.72" stop-color="#f2e6d9" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f2e6d9" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#animal_hedgehog_ground_halo)"/>
+<ellipse cx="104" cy="165" rx="55" ry="6" fill="#e6dacd"/>
+</svg>

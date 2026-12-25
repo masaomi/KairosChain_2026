@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_puffs_sweater wiggle</title>
+<defs>
+  <linearGradient id="human_puffs_sweater_wiggle_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a06a4f"/>
+    <stop offset="1" stop-color="#8b5942"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M139 133.5 C146 135.5 151 133 153 127.5 L169 137 C165.5 146.5 155 151.5 140 150.5 Z" fill="#e2bd7a" stroke="#98733f"/>
+  <path d="M153.5 144.5 Q159 143 161.5 138.5" fill="none" stroke="#b98b4c" stroke-width="2.2"/>
+  <g transform="rotate(31 161 131)">
+    <path d="M156.2 129 C155.6 126.6 153.6 125.6 152.2 123 C150.9 120.5 151.7 117.8 153.7 117.6 C155.2 117.5 156 118.6 156.6 120 C155.2 114.4 156.6 109.3 161 109 C166 108.7 168.4 113 167.8 118.4 C167.3 122.6 166.6 126 166 129 Z" fill="url(#human_puffs_sweater_wiggle_skin)" stroke="#57362b"/>
+    <ellipse cx="161.8" cy="120" rx="3.4" ry="3.2" fill="#c48e70" opacity="0.45"/>
+    <path d="M159.6 110.4 L159.8 113.6 M163.6 110.4 L163.5 113.6" fill="none" stroke="#57362b" stroke-width="1.8"/>
+    <rect x="151.6" y="126.6" width="18.8" height="9" rx="4.4" fill="#edd094" stroke="#98733f"/>
+    <path d="M157 129.6 V132.6 M161 129.6 V132.6 M165 129.6 V132.6" fill="none" stroke="#b98b4c" stroke-width="2"/>
+  </g>
+</g>
+</svg>

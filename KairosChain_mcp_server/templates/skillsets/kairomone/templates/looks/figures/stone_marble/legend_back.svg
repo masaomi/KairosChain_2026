@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_marble legend back</title>
+<defs>
+  <linearGradient id="stone_marble_legend_back_slab" x1="25%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f3e9e0"/>
+    <stop offset="0.45" stop-color="#e6dcd5"/>
+    <stop offset="1" stop-color="#cbb8b0"/>
+  </linearGradient>
+  <radialGradient id="stone_marble_legend_back_light">
+    <stop offset="0" stop-color="#ffdf9c"/>
+    <stop offset="0.5" stop-color="#ffdf9c" stop-opacity="0.7"/>
+    <stop offset="1" stop-color="#ffdf9c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse cx="100" cy="166" rx="90" ry="8" fill="#e6dcd5"/>
+<circle cx="107.8" cy="20" r="12" fill="url(#stone_marble_legend_back_light)"/>
+<g id="stone_marble_legend_back_right" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M130 162 L136 74 C137 58 142 42 150 35 C156 30 164 32 168 40 C176 56 182 84 183 112 C184 132 183 150 180 158 C178 161 174 162 168 162 Z" fill="url(#stone_marble_legend_back_slab)"/>
+  <path d="M159 32.5 C163 33 166 36 168 40 C176 56 182 84 183 112 C184 132 183 150 180 158 C178 161 174 162 168 162 C171 140 171 110 167 84 C165 66 162 50 159 32.5 Z" fill="#cbb8b0" opacity="0.6"/>
+  <path d="M182 108 C175 106 172 113 164 112" fill="none" stroke="#9fa9b0" stroke-width="5" opacity="0.24"/>
+  <path d="M130 162 L136 74 C137 58 142 42 150 35 C156 30 164 32 168 40 C176 56 182 84 183 112 C184 132 183 150 180 158 C178 161 174 162 168 162 Z" fill="none" stroke="#9a8680" stroke-width="2.8"/>
+  <path d="M143.5 62 Q145.5 50 151 42.5" fill="none" stroke="#ffffff" stroke-width="3.6" opacity="0.85"/>
+</g>
+<g id="stone_marble_legend_back_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 162 L62 90 C60 78 55 68 47 65 C39 62 31 68 27 79 C20 97 16 118 16 136 C16 148 18 155 21 159 C23 162 27 162 32 162 Z" fill="url(#stone_marble_legend_back_slab)"/>
+  <path d="M50 66.5 C56 70 60 78 62 90 L70 162 L58 162 C58 130 56 96 50 66.5 Z" fill="#cbb8b0" opacity="0.6"/>
+  <path d="M18 129 C24 125 27 132 34 129" fill="none" stroke="#9fa9b0" stroke-width="5" opacity="0.24"/>
+  <path d="M70 162 L62 90 C60 78 55 68 47 65 C39 62 31 68 27 79 C20 97 16 118 16 136 C16 148 18 155 21 159 C23 162 27 162 32 162 Z" fill="none" stroke="#9a8680" stroke-width="2.8"/>
+  <path d="M29.5 87 Q31.5 79 36.5 73.5" fill="none" stroke="#ffffff" stroke-width="3.4" opacity="0.85"/>
+</g>
+<g id="stone_marble_legend_back_veins" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M152 100 C158 94 160 86 158 76 C156 66 164 58 161 46 C160.3 43 160.5 41 161 39 M158 76 C164 81 169 78 175 85 M50 105 C42 101 40 92 43 84 C45 78 42 75 44 70 M41.3 93 C34 97 31 95 24.5 104" stroke="#ffdf9c" stroke-width="9" opacity="0.38"/>
+  <path d="M152 100 C158 94 160 86 158 76 C156 66 164 58 161 46 C160.3 43 160.5 41 161 39 M158 76 C164 81 169 78 175 85 M50 105 C42 101 40 92 43 84 C45 78 42 75 44 70 M41.3 93 C34 97 31 95 24.5 104" stroke="#ffdf9c" stroke-width="5.6" opacity="0.65"/>
+  <path d="M152 100 C158 94 160 86 158 76 C156 66 164 58 161 46 C160.3 43 160.5 41 161 39 M50 105 C42 101 40 92 43 84 C45 78 42 75 44 70" stroke="#d0ab72" stroke-width="3"/>
+  <path d="M158 76 C164 81 169 78 175 85 M41.3 93 C34 97 31 95 24.5 104" stroke="#d0ab72" stroke-width="2.2"/>
+  <path d="M152 100 C158 94 160 86 158 76 C156 66 164 58 161 46 C160.3 43 160.5 41 161 39 M50 105 C42 101 40 92 43 84 C45 78 42 75 44 70" stroke="#fff4d2" stroke-width="1.1"/>
+</g>
+<g id="stone_marble_legend_back_moss" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#b0c2ac" stroke="#7e927c" stroke-width="2.8">
+    <path d="M10 166 C10 160 15 157 20 158.5 C23 154.5 31 155 33 159 C38 158 42 162 41 166 C32 168.5 18 168.5 10 166 Z"/>
+    <path d="M160 166.5 C159 162 164 158.5 168 160 C170 155 178 154.5 181 158.5 C186 157 190.5 161 190 166 C181 169 169 169 160 166.5 Z"/>
+  </g>
+  <path d="M23.5 160 Q25.5 158.4 28 158.8 M172 160 Q174 158.2 176.8 158.6" fill="none" stroke="#f3e9e0" stroke-width="1.8" opacity="0.85"/>
+</g>
+</svg>

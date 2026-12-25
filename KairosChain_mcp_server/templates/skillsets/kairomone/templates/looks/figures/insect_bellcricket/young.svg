@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bellcricket young</title>
+<defs>
+  <radialGradient id="insect_bellcricket_young_cover" gradientUnits="userSpaceOnUse" cx="42.7" cy="123.4" r="48">
+    <stop offset="0.625" stop-color="#f6e8c6" stop-opacity="0"/>
+    <stop offset="0.7" stop-color="#f6e8c6"/>
+    <stop offset="0.92" stop-color="#ecd2a0"/>
+    <stop offset="1" stop-color="#d3ae7e"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_bellcricket_young_wing_buds">
+    <g>
+      <path d="M59.68 84.78 C56 81 49 79.5 42 80 C27 81 17 90 19 105 A30 30 0 0 1 55 96 C56.2 92 57.76 88.24 59.68 84.78 Z" fill="url(#insect_bellcricket_young_cover)"/>
+      <path d="M59.68 84.78 C56 81 49 79.5 42 80 C27 81 17 90 19 105" fill="none" stroke="#ab8c62" stroke-width="2.8"/>
+      <g stroke="#ab8c62" stroke-width="1.3" fill="none" opacity="0.8">
+        <path d="M57.5 90.5 Q48 84.5 38 84.5"/>
+        <path d="M56 94 Q42 87 27.5 90.5"/>
+      </g>
+      <path d="M24.5 92 Q27.5 85.8 34 84" fill="none" stroke="#fbf3e2" stroke-width="2.4"/>
+    </g>
+    <g transform="translate(200 0) scale(-1 1)">
+      <path d="M59.68 84.78 C56 81 49 79.5 42 80 C27 81 17 90 19 105 A30 30 0 0 1 55 96 C56.2 92 57.76 88.24 59.68 84.78 Z" fill="url(#insect_bellcricket_young_cover)"/>
+      <path d="M59.68 84.78 C56 81 49 79.5 42 80 C27 81 17 90 19 105" fill="none" stroke="#ab8c62" stroke-width="2.8"/>
+      <g stroke="#ab8c62" stroke-width="1.3" fill="none" opacity="0.8">
+        <path d="M57.5 90.5 Q48 84.5 38 84.5"/>
+        <path d="M56 94 Q42 87 27.5 90.5"/>
+      </g>
+      <path d="M24.5 92 Q27.5 85.8 34 84" fill="none" stroke="#fbf3e2" stroke-width="2.4"/>
+    </g>
+  </g>
+  <g stroke="#574a55" stroke-width="2.8" fill="none">
+    <path d="M70.75 71.5 C63.25 77.5 58 86 55 96"/>
+    <path d="M129.25 71.5 C136.75 77.5 142 86 145 96"/>
+  </g>
+  <g id="insect_bellcricket_young_antennae" fill="none">
+    <g stroke="#574a55" stroke-width="2.8">
+      <path d="M62 35 C50 35 45 45 35 45 C27 45 25 36 32 34"/>
+      <path d="M138 35 C150 35 155 43 165 42 C173 41 175 32 168 30"/>
+    </g>
+  </g>
+</g>
+</svg>

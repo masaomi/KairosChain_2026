@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+<title>Kairomone egg</title>
+<defs>
+  <clipPath id="e1">
+    <path d="M60 24 C85 24 107 56 107 85 C107 112 92 126 60 126 C28 126 13 112 13 85 C13 56 35 24 60 24Z"/>
+  </clipPath>
+  <radialGradient id="e2" gradientUnits="userSpaceOnUse" cx="39" cy="49" r="88">
+    <stop offset="0" stop-color="#f3e6dc"/>
+    <stop offset=".43" stop-color="#dcc3b2"/>
+    <stop offset=".76" stop-color="#c3a390"/>
+    <stop offset="1" stop-color="#a98672"/>
+  </radialGradient>
+  <radialGradient id="e3" gradientUnits="userSpaceOnUse" cx="41" cy="52" r="82">
+    <stop offset=".49" stop-color="#6b4a3c" stop-opacity="0"/>
+    <stop offset=".86" stop-color="#6b4a3c" stop-opacity=".19"/>
+    <stop offset="1" stop-color="#6b4a3c" stop-opacity=".05"/>
+  </radialGradient>
+  <radialGradient id="e4">
+    <stop offset="0" stop-color="#fffefa" stop-opacity=".96"/>
+    <stop offset=".48" stop-color="#fffefa" stop-opacity=".76"/>
+    <stop offset="1" stop-color="#fffefa" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="e5" gradientUnits="userSpaceOnUse" x1="60" y1="113" x2="62" y2="125">
+    <stop offset="0" stop-color="#fff4dc" stop-opacity="0"/>
+    <stop offset="1" stop-color="#fff4dc" stop-opacity=".58"/>
+  </linearGradient>
+  <radialGradient id="e6">
+    <stop offset="0" stop-color="#91858d" stop-opacity=".32"/>
+    <stop offset=".48" stop-color="#a4999d" stop-opacity=".19"/>
+    <stop offset="1" stop-color="#afa4a4" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="e7" x1="0" y1="0" x2=".8" y2="1">
+    <stop offset="0" stop-color="#9a6e59"/>
+    <stop offset=".54" stop-color="#835b49"/>
+    <stop offset="1" stop-color="#6c4839"/>
+  </linearGradient>
+</defs>
+<ellipse cx="60" cy="130" rx="41" ry="6" fill="url(#e6)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M77 32 C79 24 84 20 86 8 M82 21 C87 20 92 17 94 12 M43 32 C41 24 36 20 34 8 M38 21 C33 20 28 17 26 12" stroke="#94765a" stroke-width="7"/>
+  <path d="M77 32 C79 24 84 20 86 8 M82 21 C87 20 92 17 94 12 M43 32 C41 24 36 20 34 8 M38 21 C33 20 28 17 26 12" stroke="#f5e8d0" stroke-width="4.6"/>
+</g>
+<g stroke="#5f7f50" stroke-width="1" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M90 20 C95 18.5 101 21 103 27 C97 28.5 91.5 26 90 20Z" fill="#94b67d"/>
+  <path d="M92.5 21.5 L99 25" fill="none"/>
+</g>
+<g fill="url(#e7)" stroke="#5f3f32" stroke-width="1.15" stroke-linejoin="round">
+  <path d="M50 28 C49 24 47.5 22 45 21 C49 19.5 53 22 55 27Z"/>
+  <path d="M53 28 C51 18 56 9 65 8.5 C71 8.5 73.5 14 70 17 C67.5 19 64.5 17 65.5 14.5 C61 15 61 22 66.5 28Z"/>
+</g>
+<g clip-path="url(#e1)">
+  <rect x="12" y="23" width="96" height="104" fill="url(#e2)"/>
+  <rect x="12" y="23" width="96" height="104" fill="url(#e3)"/>
+  <path d="M31 112 C46 124 78 125 96 106 C87 124 52 132 31 112Z" fill="url(#e5)"/>
+  <ellipse cx="39" cy="41" rx="10" ry="4.5" transform="rotate(-45 39 41)" fill="url(#e4)"/>
+</g>
+<path d="M60 24 C85 24 107 56 107 85 C107 112 92 126 60 126 C28 126 13 112 13 85 C13 56 35 24 60 24Z" fill="none" stroke="#8f6c59" stroke-width="2.1"/>
+<g fill="#f0a9a0" opacity=".52">
+  <ellipse cx="36.5" cy="82.8" rx="6.7" ry="3.6" transform="rotate(9 36.5 82.8)"/>
+  <ellipse cx="83.5" cy="82.8" rx="6.7" ry="3.6" transform="rotate(-9 83.5 82.8)"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="48" cy="75.5" rx="4.8" ry="6.2"/>
+  <ellipse cx="72" cy="75.5" rx="4.8" ry="6.2"/>
+</g>
+<g fill="#fffefa">
+  <circle cx="46.5" cy="73.1" r="1.9"/>
+  <circle cx="49.7" cy="78" r=".9"/>
+  <circle cx="70.5" cy="73.1" r="1.9"/>
+  <circle cx="73.7" cy="78" r=".9"/>
+</g>
+<path d="M56.2 81.8 C57.8 85.1 62.2 85.1 63.8 81.8" fill="none" stroke="#665247" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster patchwork legend back</title>
+<defs>
+  <clipPath id="monster_patchwork_legend_back_clip">
+    <path d="M126 156 C144 167 170 167 181 149 C190 134 190.5 110 189.5 90 C188.8 70 187 52 187 37 C187 22 175 10 160 10 C145 10 133 22 133 37 C133 52 145 64 160 64 L140 80 L130 120 Z"/>
+  </clipPath>
+</defs>
+<ellipse cx="148" cy="165" rx="37" ry="5.6" fill="#dbe2d9"/>
+<g id="monster_patchwork_legend_back_tail" stroke="#648a7e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g clip-path="url(#monster_patchwork_legend_back_clip)" stroke="none">
+    <rect x="100" y="60" width="95" height="85" fill="#cfc0dc"/>
+    <path d="M184 80 C185.5 98 185 114 182 130 M174.5 84 C176 102 175.5 118 173 134 M165 86 C166.5 103 166 118 164 136 M155.5 86 C157 103 156.5 118 155 137" fill="none" stroke="#8d7a9f" stroke-width="2" opacity="0.32"/>
+    <path d="M100 136 L145 136 Q168 140 192 126 V172 H100 Z" fill="#88aea1"/>
+    <path d="M130 84 L150 84 Q172 88 192 76 V30 H130 Z" fill="#e4b6aa"/>
+    <path d="M160 37 L174 46 Q182 47 192 42 V5 H142.3 L153 23.5 Z" fill="#f7ebd3"/>
+    <path d="M160 37 L153 23.5 L142.3 5 H128 V46.2 L130 46 Q141 44.5 147.6 40 Z" fill="#c5ded1"/>
+    <path d="M158 64 C170 62 177 50 176 37 C175 27 168 21 160 21.5 C152 22 146.5 28 147 36 L147.6 40 Q141 44.5 130 46 V67 H158 Z" fill="#e5c88f"/>
+    <path d="M126 156 C144 167 170 167 181 149 C190 134 190.5 110 189.5 90 C188.8 70 187 52 187 37" fill="none" stroke="#648a7e" stroke-width="12" opacity="0.15"/>
+  </g>
+  <path d="M180.5 55 h0.01 M173 64 h0.01 M182.5 66 h0.01 M174.5 75 h0.01" fill="none" stroke="#f7ebd3" stroke-width="3" opacity="0.8"/>
+  <path d="M155.6 16.2 L160 15.7 M164.4 16.2 L168.7 17.5 M172.5 19.8 L175.8 22.7 M178.4 26.4 L180.3 30.4 M181.2 34.8 L181.4 38" fill="none" stroke="#ad7a6e" stroke-width="1.8"/>
+  <path d="M139 32 Q140.2 25 144.2 20.6" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.5"/>
+  <path d="M145 136 Q168 140 188 128.2 M150 84 Q172 88 189 77.6 M175 46 Q181 46.8 187.2 44.2 M153 23.5 L147 13.3 M147.6 40 Q141 44.5 134.4 45.3" fill="none" stroke-width="1.8" opacity="0.7"/>
+  <path d="M158 64 C170 62 177 50 176 37 C175 27 168 21 160 21.5 C152 22 146.5 28 147 36 C147.5 44 153 49 160 48.5 C166 48 170 43 169.5 37" fill="none" stroke-width="2.4"/>
+  <path d="M126 156 C144 167 170 167 181 149 C190 134 190.5 110 189.5 90 C188.8 70 187 52 187 37 C187 22 175 10 160 10 C145 10 133 22 133 37 C133 52 145 64 160 64" fill="none"/>
+  <path d="M177.5 130 L179.5 136 M184.2 126.6 L186.4 132.2 M170.5 81 L171.5 87.2 M177.3 79.8 L179 85.8 M184 77 L186.4 82.4 M179 43 L179.6 49 M184 42 L185 47.8 M148.7 22.2 L153.9 19.2 M146.2 17.9 L151.4 14.9 M142.3 39.7 L144.7 44.9 M137.3 41.7 L139.3 47.1" fill="none" stroke-width="2.2"/>
+</g>
+<g id="monster_patchwork_legend_back_button" stroke="#ad7a6e" stroke-linecap="round">
+  <circle cx="159" cy="35.5" r="7.4" fill="#e4b6aa" stroke-width="2.4"/>
+  <path d="M156.7 33.2 h0.01 M161.3 33.2 h0.01 M156.7 37.8 h0.01 M161.3 37.8 h0.01" fill="none" stroke-width="2.4"/>
+</g>
+</svg>

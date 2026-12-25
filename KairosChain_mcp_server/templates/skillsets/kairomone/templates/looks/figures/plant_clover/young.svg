@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_clover young</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_clover_young_bud_stem">
+    <path d="M127 87.5 C135 87.5 146 88 150 80.5" stroke="#64845d" stroke-width="7.6"/>
+    <path d="M127 87.5 C135 87.5 146 88 150 80.5" stroke="#b3ce9a" stroke-width="2.6"/>
+  </g>
+  <g id="plant_clover_young_bud" transform="translate(150.5 82) rotate(20)">
+    <path d="M-6.3 -5 C-8.6 -11.5 -5 -17.5 0 -17.5 C5 -17.5 8.6 -11.5 6.3 -5 Z" fill="#f8dfdb" stroke="#b17d89" stroke-width="2.8"/>
+    <path d="M-2.4 -14 Q-3.2 -11 -2.2 -8 M2.4 -14 Q3.2 -11 2.2 -8" stroke="#b17d89" stroke-width="2" opacity="0.55"/>
+    <path d="M-6.8 -7 Q-3.6 -3.6 0 -6.6 Q3.6 -3.6 6.8 -7 C7 -1.8 3.8 1 0 1 C-3.8 1 -7 -1.8 -6.8 -7 Z" fill="#84a97b" stroke="#64845d" stroke-width="2.6"/>
+  </g>
+  <g id="plant_clover_young_side_leaf" transform="translate(114 81.5) rotate(112)">
+    <path d="M0 0 C-3 -4.5 -8 -6.5 -8 -12.6 C-8 -17.8 -4.4 -20.6 0 -20.4 C4.4 -20.6 8 -17.8 8 -12.6 C8 -6.5 3 -4.5 0 0 Z" fill="#b3ce9a" stroke="#64845d" stroke-width="2.8"/>
+    <path d="M0 -6.5 V-13.5" stroke="#64845d" stroke-width="2" opacity="0.5"/>
+  </g>
+</g>
+</svg>

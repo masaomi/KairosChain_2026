@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog wiggle</title>
+<g id="animal_frog_wiggle_hand" stroke="#628b6d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M137 112 L147 108 C151.5 105 153.6 101 153.8 95.5 L159.5 95.5 Q162.5 100 166.8 97.5 L170.8 99 Q165 102.3 171.3 105.3 L170.3 112.8 C165.5 117 159 118.8 152 118 L138 121 Z" fill="#9cc69a"/>
+  <g fill="#f3c79b">
+    <circle cx="157" cy="92.5" r="4.6"/>
+    <circle cx="170.5" cy="95.4" r="4.6"/>
+    <circle cx="172.5" cy="109.1" r="4.6"/>
+  </g>
+</g>
+</svg>

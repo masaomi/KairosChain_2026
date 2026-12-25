@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_lotus adult</title>
+<defs>
+  <linearGradient id="plant_lotus_adult_petal" gradientUnits="userSpaceOnUse" x1="100" y1="26" x2="100" y2="56">
+    <stop offset="0" stop-color="#e2a2b0"/>
+    <stop offset="0.8" stop-color="#ecbac1"/>
+  </linearGradient>
+</defs>
+<path id="plant_lotus_adult_tall_petal" d="M87.1 56.4 C77.5 46 94 40 101 26 C108.5 40 124.3 46 114.5 56.4 C108.6 51.9 103.7 47.5 102 42 C99.5 47.5 93.7 51.9 87.1 56.4 Z" fill="url(#plant_lotus_adult_petal)" stroke="#ae7383" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="plant_lotus_adult_stamens" fill="none" stroke-linecap="round">
+  <path d="M72.5 66.7 L68.6 60.2 M81.3 60.3 L78.4 55 M91.6 53.2 L90.4 45.2 M97.2 48.5 L96 40.6 M105.7 48.5 L106.9 40.6 M110.4 53.2 L111.6 45.2 M119.8 60.3 L122.7 55 M127.9 66.7 L131.8 60.2" stroke="#b58b4e" stroke-width="5"/>
+  <path d="M72.5 66.7 L68.6 60.2 M81.3 60.3 L78.4 55 M91.6 53.2 L90.4 45.2 M97.2 48.5 L96 40.6 M105.7 48.5 L106.9 40.6 M110.4 53.2 L111.6 45.2 M119.8 60.3 L122.7 55 M127.9 66.7 L131.8 60.2" stroke="#f2cf85" stroke-width="2.5"/>
+</g>
+<path d="M61 79 C71.7 62 96 55 102 42 C106 55 128.3 62 139 79" fill="none" stroke="#ae7383" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

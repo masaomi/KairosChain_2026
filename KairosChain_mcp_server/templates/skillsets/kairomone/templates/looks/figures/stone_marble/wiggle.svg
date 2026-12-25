@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_marble wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="167" cy="123.5" rx="5.8" ry="5.5" fill="#b0c2ac" stroke="#7e927c"/>
+  <ellipse cx="165" cy="135" rx="8.6" ry="8" fill="#e0b5a9" stroke="#ab7c72"/>
+  <ellipse cx="155" cy="147" rx="12.5" ry="10" fill="#cbb8b0" stroke="#9a8680"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M160.5 133 Q162 130.6 164.5 130.2" stroke="#f3e9e0" stroke-width="2"/>
+  <path d="M170 132.5 C167.5 134 169 136.5 166.5 138" stroke="#f3e9e0" stroke-width="1.4" opacity="0.8"/>
+  <path d="M164.8 122 Q165.6 120.8 167 120.6" stroke="#f3e9e0" stroke-width="1.6"/>
+  <path d="M163 143.5 C159.5 145.5 161.5 149 157.5 151.5" stroke="#9fa9b0" stroke-width="1.6" opacity="0.8"/>
+</g>
+</svg>

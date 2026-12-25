@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>pet brush</title>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(20 100 100)">
+    <path d="M95.2 96 H104.8 L106.4 112 Q106.4 118.7 100 118.7 Q93.6 118.7 93.6 112 Z" fill="#d2a06f" stroke="#85593c"/>
+    <path d="M98 109.5 V113.5" fill="none" stroke="#edc99c"/>
+    <circle cx="100" cy="83.5" r="17" fill="#d2a06f" stroke="#85593c"/>
+    <circle cx="100" cy="83.5" r="12.2" fill="#7fa39b" stroke="#85593c"/>
+    <path d="M96 75.8 V78.4 M104 75.8 V78.4 M92.6 82 V84.6 M100 82 V84.6 M107.4 82 V84.6 M96 88.2 V90.8 M104 88.2 V90.8" fill="none" stroke="#f7ecd4" stroke-width="3"/>
+  </g>
+  <path d="M82 85 Q76 83 78 77.5 Q78 71 84.5 71.5 Q89 67 93 72 Q97 75 94 79.5 Q95 85 89 84.5 Q86 88 82 85 Z" fill="#f1e0c0" stroke="#a88c69"/>
+  <path d="M83.5 79 Q86.5 75.5 89.5 78.5" fill="none" stroke="#a88c69" stroke-width="2.2"/>
+</g>
+</svg>

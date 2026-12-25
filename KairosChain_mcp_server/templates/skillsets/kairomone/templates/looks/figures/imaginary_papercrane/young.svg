@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_papercrane young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_papercrane_young_feather_right">
+    <path d="M145 97 L149 74 L169 48 L163 77 Z" fill="#fbf2ef"/>
+    <path d="M145 97 L169 48 L163 77 Z" fill="#dcc0c9"/>
+    <path d="M145 97 L169 48" fill="none" stroke="#a07886" stroke-width="1.6" opacity="0.7"/>
+    <path d="M145 97 L149 74 L169 48 L163 77 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+  </g>
+  <g id="imaginary_papercrane_young_feather_left">
+    <path d="M55 97 L51 74 L31 48 L37 77 Z" fill="#fbf2ef"/>
+    <path d="M55 97 L31 48 L37 77 Z" fill="#dcc0c9"/>
+    <path d="M55 97 L31 48" fill="none" stroke="#a07886" stroke-width="1.6" opacity="0.7"/>
+    <path d="M55 97 L51 74 L31 48 L37 77 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

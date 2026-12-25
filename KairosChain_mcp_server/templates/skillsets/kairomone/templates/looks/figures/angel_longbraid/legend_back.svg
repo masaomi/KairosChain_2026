@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_longbraid legend back</title>
+<defs>
+  <linearGradient id="angel_longbraid_legend_back_feather" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0.15" stop-color="#fdfaf3"/>
+    <stop offset="0.9" stop-color="#d3dfe8"/>
+  </linearGradient>
+  <linearGradient id="angel_longbraid_legend_back_strand" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0.2" stop-color="#ecc68a"/>
+    <stop offset="1" stop-color="#d09e63"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="179" rx="84" ry="10" fill="#dfdedb"/>
+<g fill="url(#angel_longbraid_legend_back_feather)" stroke="#98a8b5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M72 92 C50 78 36 44 46 10 C52 32 64 48 84 58 Z"/>
+  <path d="M64 100 C34 88 10 54 17 13 C30 26 48 46 70 58 Z"/>
+  <g transform="matrix(-1 0 0 1 200 0)">
+    <path d="M72 92 C50 78 36 44 46 10 C52 32 64 48 84 58 Z"/>
+    <path d="M64 100 C34 88 10 54 17 13 C30 26 48 46 70 58 Z"/>
+  </g>
+  <g transform="translate(14.8 77) rotate(-6) scale(0.9)">
+    <path d="M0 10 C-7 6 -6.5 -7 2 -15 C7 -6 6.5 5 0 10 Z"/>
+    <path d="M1.2 -7 Q1.6 2 0 9" fill="none" stroke-width="1.6"/>
+    <path d="M0 10 V15" stroke="#a07748"/>
+    <ellipse cy="10.3" rx="2.4" ry="1.7" fill="#e2a49b" stroke="#b3766f" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(19.5 119) rotate(-28)">
+    <path d="M0 10 C-7 6 -6.5 -7 2 -15 C7 -6 6.5 5 0 10 Z"/>
+    <path d="M1.2 -7 Q1.6 2 0 9" fill="none" stroke-width="1.6"/>
+    <path d="M0 10 V15" stroke="#a07748"/>
+    <ellipse cy="10.3" rx="2.4" ry="1.7" fill="#e2a49b" stroke="#b3766f" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(185 74) rotate(7) scale(0.9)">
+    <path d="M0 10 C-7 6 -6.5 -7 2 -15 C7 -6 6.5 5 0 10 Z"/>
+    <path d="M1.2 -7 Q1.6 2 0 9" fill="none" stroke-width="1.6"/>
+    <path d="M0 10 V15" stroke="#a07748"/>
+    <ellipse cy="10.3" rx="2.4" ry="1.7" fill="#e2a49b" stroke="#b3766f" stroke-width="1.8"/>
+  </g>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30.5 162.5 C24 160 20 155 19 145 C10 150 8.5 166 26.5 171.5 Z" fill="#ecc68a" stroke="#a07748" stroke-width="2.8"/>
+  <path d="M25 165.4 C20 162.6 17.4 158.4 17 153.4" fill="none" stroke="#b28450" stroke-width="1.8"/>
+  <path d="M172 155 C186 160 182 172 165 174 C130 179 70 180 34 170 M167.2 157.3l6.6 -0.2M179.7 154.1v6.6M175.3 161.6l3 5.9M173.9 172.5l6.6 -0.2M170.5 167.7l-3.7 5.5M160.6 175.8l6 2.8M158.4 170.7l-4.7 4.7M147.5 177.4l5.7 3.4M145.8 172.2l-5 4.3M134.4 178.3l5.5 3.7M133 172.9l-5.1 4.2M121.4 178.7l5.3 3.9M120.2 173.3l-5.3 4M108.4 178.7l5.3 4M107.2 173.3l-5.3 4M95.4 178.7l5.3 4M94.2 173.3l-5.3 3.9M82.4 178.3l5.1 4.2M81.4 172.9l-5.5 3.7M69.3 177.6l5 4.3M68.5 172.1l-5.6 3.5M56.3 176.4l4.8 4.5M55.8 170.8l-5.8 3.2M43.5 174.1l4.3 5M43.9 168.8l-6.2 2.3M31.5 170l3.2 5.8" fill="none" stroke="#a07748" stroke-width="14"/>
+  <g fill="url(#angel_longbraid_legend_back_strand)" stroke="#b28450" stroke-width="1.8">
+<ellipse rx="8" ry="4.7" transform="translate(170.5 157.2) rotate(-2)"/>
+<ellipse rx="8" ry="4.7" transform="translate(179.7 157.4) rotate(90)"/>
+<ellipse rx="8" ry="4.7" transform="translate(176.8 164.5) rotate(63)"/>
+<ellipse rx="8" ry="4.7" transform="translate(177.2 172.4) rotate(178)"/>
+<ellipse rx="8" ry="4.7" transform="translate(168.6 170.4) rotate(124)"/>
+<ellipse rx="8" ry="4.7" transform="translate(163.6 177.2) rotate(205)"/>
+<ellipse rx="8" ry="4.7" transform="translate(156.1 173) rotate(135)"/>
+<ellipse rx="8" ry="4.7" transform="translate(150.3 179.1) rotate(211)"/>
+<ellipse rx="8" ry="4.7" transform="translate(143.3 174.3) rotate(139)"/>
+<ellipse rx="8" ry="4.7" transform="translate(137.1 180.1) rotate(214)"/>
+<ellipse rx="8" ry="4.7" transform="translate(130.4 175) rotate(141)"/>
+<ellipse rx="8" ry="4.7" transform="translate(124 180.6) rotate(216)"/>
+<ellipse rx="8" ry="4.7" transform="translate(117.5 175.3) rotate(143)"/>
+<ellipse rx="8" ry="4.7" transform="translate(111 180.7) rotate(217)"/>
+<ellipse rx="8" ry="4.7" transform="translate(104.5 175.3) rotate(143)"/>
+<ellipse rx="8" ry="4.7" transform="translate(98 180.7) rotate(217)"/>
+<ellipse rx="8" ry="4.7" transform="translate(91.5 175.2) rotate(144)"/>
+<ellipse rx="8" ry="4.7" transform="translate(84.9 180.4) rotate(219)"/>
+<ellipse rx="8" ry="4.7" transform="translate(78.6 174.7) rotate(146)"/>
+<ellipse rx="8" ry="4.7" transform="translate(71.8 179.7) rotate(221)"/>
+<ellipse rx="8" ry="4.7" transform="translate(65.7 173.8) rotate(148)"/>
+<ellipse rx="8" ry="4.7" transform="translate(58.7 178.6) rotate(223)"/>
+<ellipse rx="8" ry="4.7" transform="translate(52.9 172.4) rotate(151)"/>
+<ellipse rx="8" ry="4.7" transform="translate(45.6 176.6) rotate(229)"/>
+<ellipse rx="8" ry="4.7" transform="translate(40.8 169.9) rotate(160)"/>
+<ellipse rx="7.6" ry="4.6" transform="translate(33.1 172.9) rotate(241)"/>
+  </g>
+  <ellipse rx="3" ry="6.2" transform="translate(28.6 167.6) rotate(30)" fill="#e2a49b" stroke="#b3766f" stroke-width="2.6"/>
+</g>
+</svg>

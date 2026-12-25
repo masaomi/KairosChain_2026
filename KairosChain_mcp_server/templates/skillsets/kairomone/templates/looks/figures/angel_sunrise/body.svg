@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_sunrise body</title>
+<defs>
+  <linearGradient id="angel_sunrise_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e0b190"/>
+    <stop offset="1" stop-color="#bc855e"/>
+  </linearGradient>
+  <linearGradient id="angel_sunrise_body_hair" x1="25%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#97735f"/>
+    <stop offset="1" stop-color="#7b5a4b"/>
+  </linearGradient>
+  <linearGradient id="angel_sunrise_body_robe" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#fdf5e9"/>
+    <stop offset="1" stop-color="#f2d6c4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f4cf7d" stroke="#bb9150" stroke-width="2.6">
+    <path d="M95 40 L98.6 30.4 Q100 28 101.4 30.4 L105 40 Z"/>
+    <path transform="rotate(-66 100 80)" d="M95 40 L98.6 30.4 Q100 28 101.4 30.4 L105 40 Z"/>
+    <path transform="rotate(-33 100 80)" d="M95 40 L98.6 30.4 Q100 28 101.4 30.4 L105 40 Z"/>
+    <path transform="rotate(33 100 80)" d="M95 40 L98.6 30.4 Q100 28 101.4 30.4 L105 40 Z"/>
+    <path transform="rotate(66 100 80)" d="M95 40 L98.6 30.4 Q100 28 101.4 30.4 L105 40 Z"/>
+  </g>
+  <circle cx="100" cy="80" r="39" fill="none" stroke="#bb9150" stroke-width="8.4"/>
+  <circle cx="100" cy="80" r="39" fill="none" stroke="#f4cf7d" stroke-width="3.2"/>
+  <path d="M70.1 55 A39 39 0 0 1 84.1 44.4" fill="none" stroke="#fdebb6" stroke-width="1.8"/>
+  <g fill="#b07a53" stroke="#875c3e">
+    <ellipse cx="81" cy="157.5" rx="11.5" ry="7.8"/>
+    <ellipse cx="119" cy="157.5" rx="11.5" ry="7.8"/>
+  </g>
+  <path d="M100 61 C127 61 146 81 149 109 C152 135 143 156 100 156 C57 156 48 135 51 109 C54 81 73 61 100 61 Z" fill="url(#angel_sunrise_body_skin)" stroke="#875c3e"/>
+  <path d="M52.5 111.5 C84 108.5 105 99 112.5 85.5 C119 102 138 109.5 147.5 112 L147 100 L112 76 L53 100 Z" fill="#b07a53" opacity="0.35"/>
+  <path d="M51.5 131 C64 139 82 141.5 100 141.5 C118 141.5 136 139 148.5 131 C151.5 142 149 151.5 138 155 C127 158.3 113 158.5 100 158.5 C87 158.5 73 158.3 62 155 C51 151.5 48.5 142 51.5 131 Z" fill="url(#angel_sunrise_body_robe)" stroke="#b58c78"/>
+  <path d="M78 151 Q78.5 154 77 156.5 M121 151 Q121.5 154 123 156.3" fill="none" stroke="#b58c78" stroke-width="2.2" opacity="0.5"/>
+  <ellipse cx="154.5" cy="151.5" rx="6" ry="5" fill="#d49e78" stroke="#875c3e"/>
+  <g fill="url(#angel_sunrise_body_robe)" stroke="#b58c78">
+    <path d="M134 141 C137.5 133 145 128.5 151 130 C156.5 132.5 161 140 162 146.5 C158 150.5 152 151.5 146 149.5 C142 148 137 145.5 134 141 Z"/>
+    <path d="M66 141 C62.5 133 55 128.5 48.5 129.5 C44.5 133.5 43.5 140.5 46.5 146 C53.5 149.5 62 147.5 66 141 Z"/>
+  </g>
+  <path d="M53.5 107.5 C50 108 49.2 104 49.3 99 C49.5 80.5 69 59.2 96 59 C98.5 54.8 104.5 52 112.5 53.4 C109.3 55 107.6 57 107.7 59.6 C133 60.8 150.5 80 150.7 99 C150.9 104 150 108.5 146.5 108 C138 105.5 119 98 112.5 80.5 C105 95 84 104.5 53.5 107.5 Z" fill="url(#angel_sunrise_body_hair)" stroke="#664a3e"/>
+  <path d="M112 78 C111.5 72.5 109.8 67.5 107 63.5 M103 76 C95 88 80 95.5 63 97.5 M121.5 76 C125.5 86.5 133.5 93.5 142.5 96.5" fill="none" stroke="#664a3e" stroke-width="2.2" opacity="0.45"/>
+  <path d="M64.5 84 Q69 74.5 80 69.6" fill="none" stroke="#b3907b" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

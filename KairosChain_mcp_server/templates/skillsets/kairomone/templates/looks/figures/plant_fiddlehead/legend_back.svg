@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_fiddlehead legend back</title>
+<g id="plant_fiddlehead_legend_back_fronds_right" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#718b68" stroke-width="11.2">
+    <path d="M112 112Q150 92 185 86M145.9 76.7L141.9 98.3L156.4 109M155.6 73.5L150.7 95L165.5 106.9M164.6 72.8L159.4 92.1L172.2 103.3M172.9 74.5L168.1 89.8L177.6 98.7M180 78.2L176.6 87.6L182.2 93.3"/>
+  </g>
+  <g stroke="#86ad88" stroke-width="6.2">
+    <path d="M112 112Q150 92 185 86M145.9 76.7L141.9 98.3L156.4 109M155.6 73.5L150.7 95L165.5 106.9M164.6 72.8L159.4 92.1L172.2 103.3M172.9 74.5L168.1 89.8L177.6 98.7M180 78.2L176.6 87.6L182.2 93.3"/>
+  </g>
+  <path d="M112 112Q150 92 185 86" stroke="#adca8f" stroke-width="2.2"/>
+  <path d="M104 98Q126 44 164 18M113.4 77.5L133.3 75.9M107.5 46.8L118.6 68.1L140.6 67.5M114.3 37.4L124.2 59.3L146.2 59.9M122.1 30.5L130 51L149.9 52.7M130.2 24.2L136.2 43.3L154 45.9M138.5 19.6L142.6 36.1L157.8 39.3M147.1 16.7L149.4 29.5L160.9 32.8" stroke="#718b68" stroke-width="11.2"/>
+  <path d="M104 98Q126 44 164 18M113.4 77.5L133.3 75.9M107.5 46.8L118.6 68.1L140.6 67.5M114.3 37.4L124.2 59.3L146.2 59.9M122.1 30.5L130 51L149.9 52.7M130.2 24.2L136.2 43.3L154 45.9M138.5 19.6L142.6 36.1L157.8 39.3M147.1 16.7L149.4 29.5L160.9 32.8" stroke="#86ad88" stroke-width="6.2"/>
+  <path d="M104 98Q126 44 164 18" stroke="#adca8f" stroke-width="2.2"/>
+</g>
+<g id="plant_fiddlehead_legend_back_fronds_left" transform="translate(200 0) scale(-1 1)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112 112Q150 92 185 86M145.9 76.7L141.9 98.3L156.4 109M155.6 73.5L150.7 95L165.5 106.9M164.6 72.8L159.4 92.1L172.2 103.3M172.9 74.5L168.1 89.8L177.6 98.7M180 78.2L176.6 87.6L182.2 93.3" stroke="#718b68" stroke-width="11.2"/>
+  <path d="M112 112Q150 92 185 86M145.9 76.7L141.9 98.3L156.4 109M155.6 73.5L150.7 95L165.5 106.9M164.6 72.8L159.4 92.1L172.2 103.3M172.9 74.5L168.1 89.8L177.6 98.7M180 78.2L176.6 87.6L182.2 93.3" stroke="#86ad88" stroke-width="6.2"/>
+  <path d="M112 112Q150 92 185 86" stroke="#adca8f" stroke-width="2.2"/>
+  <path d="M104 98Q126 44 164 18M113.4 77.5L133.3 75.9M107.5 46.8L118.6 68.1L140.6 67.5M114.3 37.4L124.2 59.3L146.2 59.9M122.1 30.5L130 51L149.9 52.7M130.2 24.2L136.2 43.3L154 45.9M138.5 19.6L142.6 36.1L157.8 39.3M147.1 16.7L149.4 29.5L160.9 32.8" stroke="#718b68" stroke-width="11.2"/>
+  <path d="M104 98Q126 44 164 18M113.4 77.5L133.3 75.9M107.5 46.8L118.6 68.1L140.6 67.5M114.3 37.4L124.2 59.3L146.2 59.9M122.1 30.5L130 51L149.9 52.7M130.2 24.2L136.2 43.3L154 45.9M138.5 19.6L142.6 36.1L157.8 39.3M147.1 16.7L149.4 29.5L160.9 32.8" stroke="#86ad88" stroke-width="6.2"/>
+  <path d="M104 98Q126 44 164 18" stroke="#adca8f" stroke-width="2.2"/>
+</g>
+<g id="plant_fiddlehead_legend_back_blossoms" fill="#fbe5a8" stroke="#b98b4e" stroke-width="2.4">
+  <g transform="translate(165 21) rotate(20)">
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(72)"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(144)"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(216)"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(288)"/>
+    <circle cx="0" cy="0" r="3.2" fill="#f2c45f" stroke-width="1.8"/>
+  </g>
+  <g transform="translate(35 21) rotate(-20)">
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(72)"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(144)"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(216)"/>
+    <ellipse cx="0" cy="-5.4" rx="4" ry="4.6" transform="rotate(288)"/>
+    <circle cx="0" cy="0" r="3.2" fill="#f2c45f" stroke-width="1.8"/>
+  </g>
+</g>
+<g id="plant_fiddlehead_legend_back_moss" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="100" cy="180" rx="86" ry="7" fill="#dfe1d0"/>
+  <path d="M16 173 C14 163 25 157 35 160 C44 152 60 151 70 155 L130 155 C140 151 156 152 165 160 C175 157 186 163 184 173 C184 179 176 181 166 181 H34 C24 181 16 179 16 173 Z" fill="#adca8f" stroke="#718b68" stroke-width="2.8"/>
+  <ellipse cx="100" cy="165.5" rx="48" ry="5" fill="#718b68" opacity="0.3"/>
+  <path d="M39 164 Q46 158 54 157.5 M108 175.5 Q118 173 128 174.5" fill="none" stroke="#d4e3b2" stroke-width="3"/>
+</g>
+</svg>

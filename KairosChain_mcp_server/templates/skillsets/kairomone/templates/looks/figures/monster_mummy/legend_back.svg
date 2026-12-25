@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_mummy legend back</title>
+<defs>
+  <linearGradient id="monster_mummy_legend_back_night" gradientUnits="userSpaceOnUse" x1="60" y1="12" x2="176" y2="126">
+    <stop offset="0" stop-color="#6f7fac"/>
+    <stop offset="1" stop-color="#525f8c"/>
+  </linearGradient>
+  <linearGradient id="monster_mummy_legend_back_cloth" gradientUnits="userSpaceOnUse" x1="20" y1="12" x2="30" y2="98">
+    <stop offset="0" stop-color="#f3e8d2"/>
+    <stop offset="1" stop-color="#e3d2b4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_mummy_legend_back_trail">
+    <path d="M70 154 C54 163 38 159 20 165 L23.5 169 L18 173 L24 178 C44 173 60 179 86 167 Z" fill="#e3d2b4" stroke="#a48c70"/>
+    <path d="M36 169.5 Q50 167.5 62 168.5" fill="none" stroke="#cdb794" stroke-width="2.2"/>
+  </g>
+  <g id="monster_mummy_legend_back_sky_strip">
+    <path d="M142 140 C176 134 188 106 188 72 C188 30 174 12 146 11 C125 10.500 104 19 84 18.500 C66 18 54 10.500 36 11 L22 37 C44 35 62 44 84 45 C106 46 122 36 138 37 C154 39 161 54 161 72 C161 94 156 106 142 112 Z" fill="#f3e8d2" stroke="#a48c70"/>
+    <path d="M142 135.500 C172 130 184 104 184 72 C184 36 170 17 145 15 C124 14.500 104 23 84 22.500 C66 22 54 15 34 15 L20 33 C44 31 63 40 84 41 C105 42 122 32 139 33 C157 35 165 53 165 72 C165 96 158 110 142 116 Z" fill="url(#monster_mummy_legend_back_night)"/>
+  </g>
+  <path d="M82.500 31 L86 31 M89.500 30.800 L93 30.300 M150 23.500 L153.500 24.500 M157 26 L160 27.800 M172.500 38 L173.500 42 M174.300 46.500 L174.700 50.500 M174.800 66 L174.600 68 M174.400 71 L174.300 72.500 M174.200 87.700 L174.300 90.800" fill="none" stroke="#fbe6a2" stroke-width="1.8" opacity="0.85"/>
+  <g id="monster_mummy_legend_back_stars" fill="#fbe6a2" stroke="#fbe6a2" stroke-width="1.2">
+    <path d="M142 19 q1.2 3.8 5 5 q-3.8 1.2 -5 5 q-1.2 -3.8 -5 -5 q3.8 -1.2 5 -5 Z"/>
+    <path d="M174 75 q1.2 3.8 5 5 q-3.8 1.2 -5 5 q-1.2 -3.8 -5 -5 q3.8 -1.2 5 -5 Z"/>
+    <path d="M54 22.600 q0.8 2.6 3.4 3.4 q-2.6 0.8 -3.4 3.4 q-0.8 -2.6 -3.4 -3.4 q2.6 -0.8 3.4 -3.4 Z"/>
+    <path d="M175 55.600 q0.8 2.6 3.4 3.4 q-2.6 0.8 -3.4 3.4 q-0.8 -2.6 -3.4 -3.4 q2.6 -0.8 3.4 -3.4 Z"/>
+    <path d="M174.500 93.600 q0.8 2.6 3.4 3.4 q-2.6 0.8 -3.4 3.4 q-0.8 -2.6 -3.4 -3.4 q2.6 -0.8 3.4 -3.4 Z"/>
+  </g>
+  <g id="monster_mummy_legend_back_wrapped_moon" stroke="#a48c70">
+    <circle cx="71" cy="30.700" r="8.500" fill="#fbe6a2" stroke-width="2"/>
+    <path d="M62.900 29.600 Q71 25.500 79.100 29 L79.300 32.600 Q71 29.500 62.800 33.400 Z" fill="#f3e8d2" stroke-width="1.6"/>
+    <path d="M66 36 Q71 34 76.500 35.400" fill="none" stroke="#cdb794" stroke-width="1.6"/>
+  </g>
+  <g id="monster_mummy_legend_back_loose_end">
+    <path d="M36 11 Q20 17 10.500 37 C10 54 17 64 14.500 78 L12 94 L17.500 91 L21.500 97 L26.500 91.500 L32 95 C37 78 30 64 33 48 C34.500 36 36 24 36 11 Z" fill="url(#monster_mummy_legend_back_cloth)" stroke="#a48c70"/>
+    <path d="M18 38 Q17.500 48 21 58 M25.500 68 Q27 76 25.500 83" fill="none" stroke="#cdb794" stroke-width="2.2"/>
+    <path d="M28 20.500 Q22 25 18.500 31" fill="none" stroke="#fdf7ea" stroke-width="3"/>
+  </g>
+  <g id="monster_mummy_legend_back_ruff" fill="#8cbcae" stroke="#5f8c82">
+    <path d="M58 78 Q42 79 31 89 Q37 90 40 92.500 Q31 97 27 106 Q34 105.500 38 107 Q33 112 32 119 Q44 120 58 112 Z"/>
+    <path d="M142 78 Q158 79 169 89 Q163 90 160 92.500 Q169 97 173 106 Q166 105.500 162 107 Q167 112 168 119 Q156 120 142 112 Z"/>
+  </g>
+</g>
+</svg>

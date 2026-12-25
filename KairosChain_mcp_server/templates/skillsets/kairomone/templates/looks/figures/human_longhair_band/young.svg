@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human longhair band young</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_longhair_band_young_skirt_layer" stroke="#5f837a">
+    <path d="M58.3 144.5 Q64.5 147 72 144.8 Q81 149.3 90.5 146.2 Q100 150.3 109.5 146.2 Q119 149.3 128 144.8 Q135.5 147 141.7 144.5 C143.7 147.2 147 149.2 151 150.4 Q154.2 152.4 151 153.7 Q143 157.8 134 155.1 Q125.5 159.2 117 156.2 Q108.5 160.1 100 156.8 Q91.5 160.1 83 156.2 Q74.5 159.2 66 155.1 Q57 157.8 49 153.7 Q45.8 152.4 49 150.4 C53 149.2 56.3 147.2 58.3 144.5 Z" fill="#86aba0"/>
+    <path d="M66 155.1 Q66.2 152.8 67.8 151.2 M134 155.1 Q133.8 152.8 132.2 151.2" fill="none" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <g id="human_longhair_band_young_bow" transform="translate(137 53) rotate(26)" fill="#ecca88" stroke="#ab854e">
+    <path d="M-3 0 C-7 -10 -16 -15 -20 -10 C-23 -6 -21 4 -17 6.5 C-12 9 -6 5 -3 0 Z M3 0 C7 -10 16 -15 20 -10 C23 -6 21 4 17 6.5 C12 9 6 5 3 0 Z"/>
+    <path d="M-8 -1.5 Q-11 -3.5 -14 -3.5 M8 -1.5 Q11 -3.5 14 -3.5" fill="none" stroke-width="2.2"/>
+    <path d="M-4.5 -4.5 Q0 -6.5 4.5 -4.5 Q6 0 4.5 4.5 Q0 6.5 -4.5 4.5 Q-6 0 -4.5 -4.5 Z" fill="#dcb067"/>
+  </g>
+</g>
+</svg>

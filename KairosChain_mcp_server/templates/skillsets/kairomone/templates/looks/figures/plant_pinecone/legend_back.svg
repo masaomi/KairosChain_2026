@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_pinecone legend back</title>
+<defs>
+  <linearGradient id="plant_pinecone_legend_back_scale" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="192" y2="0">
+    <stop offset="0.02" stop-color="#e5c29b"/>
+    <stop offset="0.17" stop-color="#cfa480"/>
+    <stop offset="0.3" stop-color="#a37b62"/>
+    <stop offset="0.7" stop-color="#a37b62"/>
+    <stop offset="0.83" stop-color="#cfa480"/>
+    <stop offset="0.98" stop-color="#e5c29b"/>
+  </linearGradient>
+  <linearGradient id="plant_pinecone_legend_back_canopy" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.1" stop-color="#8fa87a"/>
+    <stop offset="1" stop-color="#78916a"/>
+  </linearGradient>
+  <linearGradient id="plant_pinecone_legend_back_amber" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0.1" stop-color="#f6d58c"/>
+    <stop offset="1" stop-color="#e2a348"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_pinecone_legend_back_scales" fill="url(#plant_pinecone_legend_back_scale)" stroke="#93705a" stroke-width="2.8">
+    <path d="M66 138 C52 136 32 138 26 146 Q23 155 32 159 C44 164 60 160 70 156 Z"/>
+    <path d="M134 138 C148 136 168 138 174 146 Q177 155 168 159 C156 164 140 160 130 156 Z"/>
+    <path d="M62 112 C46 106 22 106 13 117 Q7 129 16 139 C28 149 50 146 62 142 Z"/>
+    <path d="M138 112 C154 106 178 106 187 117 Q193 129 184 139 C172 149 150 146 138 142 Z"/>
+    <path d="M66 84 C52 78 26 74 15 84 Q8 94 16 104 C28 116 52 112 66 108 Z"/>
+    <path d="M134 84 C148 78 174 74 185 84 Q192 94 184 104 C172 116 148 112 134 108 Z"/>
+  </g>
+  <path d="M17 92 Q17.5 87.5 22 85.5 M178 85.5 Q182.5 87.5 183 92" fill="none" stroke="#f6e0bf" stroke-width="3"/>
+  <g id="plant_pinecone_legend_back_resin" fill="url(#plant_pinecone_legend_back_amber)" stroke="#a37b62" stroke-width="2.2">
+    <path d="M22 107 C21 111 17.5 113 17.5 117 C17.5 123 26.5 123 26.5 117 C26.5 113 23 111 22 107 Z"/>
+    <path d="M178 107 C177 111 173.5 113 173.5 117 C173.5 123 182.5 123 182.5 117 C182.5 113 179 111 178 107 Z"/>
+  </g>
+  <g fill="#ffffff" opacity="0.8"><circle cx="20.6" cy="116" r="1.1"/><circle cx="176.6" cy="116" r="1.1"/></g>
+  <g id="plant_pinecone_legend_back_canopy_pads" fill="url(#plant_pinecone_legend_back_canopy)" stroke="#5f7556" stroke-width="2.8">
+    <path d="M20 74 C10 74 7 62 16 57 C14 47 26 41 33 46 C38 36 54 36 57 45 C67 42 75 51 70 59 C77 65 73 75 63 74 C56 79 46 79 42 75 C36 80 25 79 20 74 Z"/>
+    <path d="M180 70 C190 70 193 58 184 53 C186 43 174 37 167 42 C162 32 146 32 143 41 C133 38 125 47 130 55 C123 61 127 71 137 70 C144 75 154 75 158 71 C164 76 175 75 180 70 Z"/>
+    <path d="M58 48 C46 47 43 34 54 30 C53 20 66 15 74 20 C79 9 97 7 103 14 C112 7 128 11 129 21 C141 18 151 28 146 37 C152 45 143 54 133 50 C122 56 110 54 100 50 C88 56 68 56 58 48 Z"/>
+  </g>
+  <path d="M20.5 54 Q21 49.5 26 48.5 M39.5 45 Q43 41.5 48 42.5 M150 38.5 Q153.5 37 157.5 38.5 M172 44 Q178 44 179.5 49 M58.5 27 Q60.5 22.5 66 22.5 M79.5 18.5 Q84 13.5 91 14 M110 15.5 Q117 13 122 17.5" fill="none" stroke="#b9cb98" stroke-width="3" opacity="0.8"/>
+  <g id="plant_pinecone_legend_back_boughs" fill="none">
+    <path d="M92 72 C80 62 60 78 40 69 M108 72 C120 60 140 74 160 65 M100 68 Q103 54 99 40" stroke="#93705a" stroke-width="7"/>
+    <path d="M92 72 C80 62 60 78 40 69 M108 72 C120 60 140 74 160 65 M100 68 Q103 54 99 40" stroke="#b78b6d" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

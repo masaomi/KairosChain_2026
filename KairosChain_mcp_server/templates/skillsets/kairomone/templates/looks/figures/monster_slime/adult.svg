@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_slime adult</title>
+<defs>
+  <linearGradient id="monster_slime_adult_goo" x1="20%" y1="5%" x2="60%" y2="60%">
+    <stop offset="0" stop-color="#bde0cd"/>
+    <stop offset="1" stop-color="#91c5b0"/>
+  </linearGradient>
+</defs>
+<g id="monster_slime_adult_goo_mane">
+  <path d="M131.4 62 C131.7 69.4 141 72.2 146 79.4 C149.6 84.6 152.4 90 153.4 95.2 C154 98.4 159.6 99.6 159.6 104.2 C159.6 108.2 156.5 110.8 152.6 110.8 C148.7 110.8 145.4 108.2 145.4 104.2 C145.4 100.6 146.6 98.8 145.4 95.4 C143.8 90.8 140.4 83 135.9 83 C133.2 83 132.8 85.4 132.8 87.6 C132.8 90.4 130.7 92.4 128 92.4 C125.3 92.4 123.2 90.4 123.2 87.6 C123.2 84.4 124.6 83 123.6 79.2 C122 73.2 118.4 70.4 117.4 64.7 L119.6 66.6 L128.4 62 Z" fill="url(#monster_slime_adult_goo)"/>
+  <path d="M131.4 62 C131.7 69.4 141 72.2 146 79.4 C149.6 84.6 152.4 90 153.4 95.2 C154 98.4 159.6 99.6 159.6 104.2 C159.6 108.2 156.5 110.8 152.6 110.8 C148.7 110.8 145.4 108.2 145.4 104.2 C145.4 100.6 146.6 98.8 145.4 95.4 C143.8 90.8 140.4 83 135.9 83 C133.2 83 132.8 85.4 132.8 87.6 C132.8 90.4 130.7 92.4 128 92.4 C125.3 92.4 123.2 90.4 123.2 87.6 C123.2 84.4 124.6 83 123.6 79.2 C122 73.2 118.4 70.4 117.4 64.7" fill="none" stroke="#659786" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M135.4 75 Q142.4 79.4 146 87.4" fill="none" stroke="#f9fef7" stroke-width="2.8" stroke-linecap="round"/>
+  <ellipse cx="149.9" cy="103.4" rx="1.5" ry="2.4" fill="#f9fef7"/>
+  <ellipse cx="126.6" cy="86.8" rx="1.1" ry="1.9" fill="#f9fef7"/>
+</g>
+</svg>

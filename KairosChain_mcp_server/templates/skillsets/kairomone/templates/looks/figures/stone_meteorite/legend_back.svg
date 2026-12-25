@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_meteorite legend back</title>
+<defs>
+  <linearGradient id="stone_meteorite_legend_back_sky" x1="90%" y1="90%" x2="15%" y2="15%">
+    <stop offset="0" stop-color="#656a98"/>
+    <stop offset="1" stop-color="#868cba"/>
+  </linearGradient>
+  <clipPath id="stone_meteorite_legend_back_clip">
+    <path d="M134 150 C164 150 185 130 188 98 C192 50 168 10 108 11 C84 9.500 58 10 36 19 Q31 21.500 36 23 C43 24 48 26 52 30 C34 34 17 46 12 66 Q11 73 16 71 C26 62 36 57 47 55 C36 64 28 78 26 93 Q25.500 98.500 30 94.500 C39 87 52 85 66 86 L100 120 Z"/>
+  </clipPath>
+</defs>
+<g id="stone_meteorite_legend_back_night_trail">
+  <path d="M134 150 C164 150 185 130 188 98 C192 50 168 10 108 11 C84 9.500 58 10 36 19 Q31 21.500 36 23 C43 24 48 26 52 30 C34 34 17 46 12 66 Q11 73 16 71 C26 62 36 57 47 55 C36 64 28 78 26 93 Q25.500 98.500 30 94.500 C39 87 52 85 66 86 L100 120 Z" fill="#656a98"/>
+  <path d="M146 140 C168 134 179 118 180 96 C183 56 162 19 108 18.500 C88 17.500 66 16 48 21 C58 23 64 28 66 34 C46 36 28 46 20 62 C32 52 46 48 60 50 C47 58 37 70 33 86 C44 79 56 78 70 80 L110 110 Z" fill="url(#stone_meteorite_legend_back_sky)"/>
+</g>
+<g id="stone_meteorite_legend_back_iron_lattice" clip-path="url(#stone_meteorite_legend_back_clip)" fill="none" stroke="#fff4d6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-26 8 L56 150 M0 8 L82 150 M26 8 L108 150 M52 8 L134 150 M78 8 L160 150 M104 8 L186 150 M130 8 L212 150 M156 8 L238 150" stroke-width="2" opacity="0.14"/>
+  <path d="M26 8 L-56 150 M52 8 L-30 150 M78 8 L-4 150 M104 8 L22 150 M130 8 L48 150 M156 8 L74 150 M182 8 L100 150 M208 8 L126 150 M234 8 L152 150" stroke-width="2" opacity="0.14"/>
+  <path d="M39 75.500 L52 53 L65 30.500 L143 30.500 L181 97.500 M26 53 L52 53" stroke-width="1.600" opacity="0.75"/>
+</g>
+<path d="M134 150 C164 150 185 130 188 98 C192 50 168 10 108 11 C84 9.500 58 10 36 19 Q31 21.500 36 23 C43 24 48 26 52 30 C34 34 17 46 12 66 Q11 73 16 71 C26 62 36 57 47 55 C36 64 28 78 26 93 Q25.500 98.500 30 94.500 C39 87 52 85 66 86 L100 120 Z" fill="none" stroke="#4c507a" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="stone_meteorite_legend_back_star_glow" fill="#fff4d6" opacity="0.24">
+  <circle cx="65" cy="30.500" r="9.500"/>
+  <circle cx="91" cy="30.500" r="9.500"/>
+  <circle cx="143" cy="30.500" r="9.500"/>
+  <circle cx="26" cy="53" r="6"/>
+  <circle cx="52" cy="53" r="6"/>
+  <circle cx="39" cy="75.500" r="6"/>
+  <circle cx="181" cy="98" r="5.500"/>
+</g>
+<g id="stone_meteorite_legend_back_star_flecks" fill="#fff4d6" stroke="#fff4d6" stroke-width="1" stroke-linejoin="round">
+  <path d="M59 29.500 L66.500 24.500 L71 31 L63.500 36.500 Z"/>
+  <path d="M85 29.500 L92.500 24.500 L97 31 L89.500 36.500 Z"/>
+  <path d="M137 29.500 L144.500 24.500 L149 31 L141.500 36.500 Z"/>
+  <path d="M22 52.300 L27 49.300 L30 53.300 L25 57.300 Z"/>
+  <path d="M48 52.300 L53 49.300 L56 53.300 L51 57.300 Z"/>
+  <path d="M35 74.800 L40 71.800 L43 75.800 L38 79.800 Z"/>
+  <path d="M177.500 97.500 L182 94.500 L184.500 98.300 L180 102 Z"/>
+</g>
+</svg>

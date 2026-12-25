@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_otter adult</title>
+<defs>
+  <linearGradient id="animal_otter_adult_crest_fur" x1="11.9%" y1="55.1%" x2="94.6%" y2="436.6%">
+    <stop offset="0" stop-color="#d3b398"/>
+    <stop offset="1" stop-color="#a98670"/>
+  </linearGradient>
+  <linearGradient id="animal_otter_adult_left_fur" x1="-31.5%" y1="-88.6%" x2="145.5%" y2="409.7%">
+    <stop offset="0" stop-color="#d3b398"/>
+    <stop offset="1" stop-color="#a98670"/>
+  </linearGradient>
+  <linearGradient id="animal_otter_adult_right_fur" x1="-82.2%" y1="-231.4%" x2="94.8%" y2="267%">
+    <stop offset="0" stop-color="#d3b398"/>
+    <stop offset="1" stop-color="#a98670"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_otter_adult_crest">
+    <path d="M97.6 50 C101.6 44.6 102.6 36.4 96.6 26.2 C109.4 28 118 39.4 112.8 51.3 L112.2 56.4 C107 57 101 55.6 97.6 50 Z" fill="url(#animal_otter_adult_crest_fur)"/>
+    <path d="M104.2 33.6 Q108.4 37 109 42.4" fill="none" stroke="#edd9c4" stroke-width="2.8"/>
+    <path d="M97.6 50 C101.6 44.6 102.6 36.4 96.6 26.2 C109.4 28 118 39.4 112.8 51.3" fill="none" stroke="#836656" stroke-width="2.8"/>
+  </g>
+  <g id="animal_otter_adult_cheek_left">
+    <path d="M56.9 85.2 C54.4 88.8 50.6 91.4 45.6 92.4 C47.4 94.6 49.4 95.8 51.8 96.4 C50.2 100 47.2 103.2 42.8 105 C45.8 106.8 48.6 107.2 51.5 106.4 C57.5 107 63.5 103 63.5 96 C63.5 89 61.3 85.6 56.9 85.2 Z" fill="url(#animal_otter_adult_left_fur)"/>
+    <path d="M56.9 85.2 C54.4 88.8 50.6 91.4 45.6 92.4 C47.4 94.6 49.4 95.8 51.8 96.4 C50.2 100 47.2 103.2 42.8 105 C45.8 106.8 48.6 107.2 51.5 106.4" fill="none" stroke="#836656" stroke-width="2.8"/>
+  </g>
+  <g id="animal_otter_adult_cheek_right">
+    <path d="M143.1 85.2 C145.6 88.8 149.4 91.4 154.4 92.4 C152.6 94.6 150.6 95.8 148.2 96.4 C149.8 100 152.8 103.2 157.2 105 C154.2 106.8 151.4 107.2 148.5 106.4 C142.5 107 136.5 103 136.5 96 C136.5 89 138.7 85.6 143.1 85.2 Z" fill="url(#animal_otter_adult_right_fur)"/>
+    <path d="M143.1 85.2 C145.6 88.8 149.4 91.4 154.4 92.4 C152.6 94.6 150.6 95.8 148.2 96.4 C149.8 100 152.8 103.2 157.2 105 C154.2 106.8 151.4 107.2 148.5 106.4" fill="none" stroke="#836656" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_goldwings young</title>
+<defs>
+  <linearGradient id="angel_goldwings_young_hair" gradientUnits="userSpaceOnUse" x1="78.4" y1="48.7" x2="89.4" y2="113.3">
+    <stop offset="0" stop-color="#55494e"/>
+    <stop offset="1" stop-color="#3b3237"/>
+  </linearGradient>
+  <linearGradient id="angel_goldwings_young_hair_right" gradientUnits="userSpaceOnUse" x1="121.6" y1="48.7" x2="110.6" y2="113.3">
+    <stop offset="0" stop-color="#55494e"/>
+    <stop offset="1" stop-color="#3b3237"/>
+  </linearGradient>
+</defs>
+<g id="angel_goldwings_young_curls_left" fill="none" stroke="#2a2327" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M49.5 106.4 A7 7 0 0 1 43 97 A9 9 0 0 1 41 83 A9.5 9.5 0 0 1 49 68 A10 10 0 0 1 65 60 A11 11 0 0 1 83 56 L82.5 58.5 Q72 60 67 67.5 Q58 74 57 86 Q57 98 51.8 104.2 Z" fill="url(#angel_goldwings_young_hair)" stroke="none"/>
+  <path d="M49.5 106.4 A7 7 0 0 1 43 97 A9 9 0 0 1 41 83 A9.5 9.5 0 0 1 49 68 A10 10 0 0 1 65 60 A11 11 0 0 1 83 56"/>
+  <path d="M48 92 Q47 85 53 85 Q58 88 54 92" stroke-width="2.4"/>
+  <path d="M48 78 Q50 72 56 70" stroke="#7c6c72" stroke-width="3.2"/>
+</g>
+<g id="angel_goldwings_young_curls_right" transform="matrix(-1 0 0 1 200 0)" fill="none" stroke="#2a2327" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M49.5 106.4 A7 7 0 0 1 43 97 A9 9 0 0 1 41 83 A9.5 9.5 0 0 1 49 68 A10 10 0 0 1 64 60 A11 11 0 0 1 81 56 L80.5 58.5 Q70 60 66 67.5 Q57.5 74 57 86 Q57 98 51.8 104.2 Z" fill="url(#angel_goldwings_young_hair_right)" stroke="none"/>
+  <path d="M49.5 106.4 A7 7 0 0 1 43 97 A9 9 0 0 1 41 83 A9.5 9.5 0 0 1 49 68 A10 10 0 0 1 64 60 A11 11 0 0 1 81 56"/>
+  <path d="M48 92 Q47 85 53 85 Q58 88 54 92" stroke-width="2.4"/>
+  <path d="M50 76 Q52 72 56 71" stroke="#7c6c72" stroke-width="2.4"/>
+</g>
+<g id="angel_goldwings_young_laurel" transform="matrix(-1 0 0 1 200 0)" fill="#f7dd98" stroke="#a5783a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(58 93) rotate(-75)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(63 82) rotate(-50)"/>
+</g>
+</svg>

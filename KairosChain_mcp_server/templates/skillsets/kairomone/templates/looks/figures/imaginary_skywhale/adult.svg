@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_skywhale adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_skywhale_adult_wing">
+    <path d="M150 108 C158 97 169 87 180 84 C186 83 189 87 187 92 C189 100 186 106 180 107 C182 115 177 121 171 121 C172 130 166 135 159 134 C158 139 153 141 149 138 C152 130 152 118 150 108 Z" fill="#a9bcda" stroke="#7084a8" stroke-width="2.8"/>
+    <path d="M180 107 L174 104 M171 121 L165 117 M159 134 L156 129" fill="none" stroke="#879abf" stroke-width="2.4"/>
+    <path d="M160 102 Q168 93 178 89" fill="none" stroke="#eaf2f8" stroke-width="2.6"/>
+    <path transform="translate(162 111) rotate(12) scale(0.62)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z" fill="#f9e8b2" stroke="#f9e8b2" stroke-width="1.4"/>
+  </g>
+  <g id="imaginary_skywhale_adult_plume">
+    <path d="M95 66 C96 57 92 54 86 54 C78 54 75 46 79 40 C82 35 88 34 92 37 C90 29 94 23 100 23 C106 23 110 29 108 37 C112 34 118 35 121 40 C125 46 122 54 114 54 C108 54 104 57 105 66 Q100 69 95 66 Z" fill="#eaf2f8" stroke="#7084a8" stroke-width="2.8"/>
+    <path d="M97 51 Q98 55 98 60 M103 51 Q102 55 102 60" fill="none" stroke="#b9c9e3" stroke-width="2.4"/>
+    <path d="M84 45 Q86 41 90 42 M116 45 Q114 41 110 42" fill="none" stroke="#b9c9e3" stroke-width="2.4"/>
+    <path transform="translate(100 37) scale(1.45)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z" fill="#f9e8b2" stroke="#cbaa69" stroke-width="1.5"/>
+  </g>
+  <path id="imaginary_skywhale_adult_constellation" d="M101 89 L107 84 M118.500 80.500 L127 81.500 M130.500 86.500 L129 89.500 M93 84.500 L95 88" fill="none" stroke="#f9e8b2" stroke-width="1.6"/>
+</g>
+</svg>

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_jackalope legend</title>
+<defs>
+  <linearGradient id="imaginary_jackalope_legend_horn" gradientUnits="userSpaceOnUse" x1="84" y1="77" x2="74" y2="42">
+    <stop offset="0" stop-color="#dcbf8b"/>
+    <stop offset="1" stop-color="#ecd6a8"/>
+  </linearGradient>
+  <clipPath id="imaginary_jackalope_legend_above_head">
+    <path d="M0 0 H200 V79.5 H128.5 C120 74.5 110 72 100 72 C90 72 80 74.5 71.5 80 H0 Z"/>
+  </clipPath>
+</defs>
+<g id="imaginary_jackalope_legend_antlers" clip-path="url(#imaginary_jackalope_legend_above_head)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <g stroke="#a6875c">
+      <path d="M83.6 82 C83.2 71 79.5 61.5 75 51.5" stroke-width="13.4"/>
+      <path d="M75 51.5 C71.5 43.7 67 36.5 62.5 27.5 C60 22.5 54 19 46 18.5" stroke-width="12.4"/>
+      <path d="M46 18.5 C36 18 29.5 16 27 7 M36 17 C29 17.5 22 18 16.5 21 M60 24 C57.5 19 56 14 56.5 7.5 M69 41 C70.5 35 74.5 31 76.5 26.5 C78.5 21.5 77.5 14 75 8 M76 53 C77.5 46.5 79.5 43.5 83 38.8 C88 32 92 24 91 15 M84.5 78 C84.6 68 87 60 90.4 52 L92 49" stroke-width="11"/>
+    </g>
+    <g stroke="url(#imaginary_jackalope_legend_horn)">
+      <path d="M83.6 82 C83.2 71 79.5 61.5 75 51.5" stroke-width="7.8"/>
+      <path d="M75 51.5 C71.5 43.7 67 36.5 62.5 27.5 C60 22.5 54 19 46 18.5" stroke-width="6.8"/>
+      <path d="M46 18.5 C36 18 29.5 16 27 7 M36 17 C29 17.5 22 18 16.5 21 M60 24 C57.5 19 56 14 56.5 7.5 M69 41 C70.5 35 74.5 31 76.5 26.5 C78.5 21.5 77.5 14 75 8 M76 53 C77.5 46.5 79.5 43.5 83 38.8 C88 32 92 24 91 15 M84.5 78 C84.6 68 87 60 90.4 52 L92 49" stroke-width="5.4"/>
+    </g>
+    <path d="M70.6 46 Q67 39 63.6 32 M46 17 Q39 16.6 34.6 14.2 M88 30.5 Q90 25 89.9 19" stroke="#f8e9c6" stroke-width="2"/>
+  </g>
+  <g transform="rotate(4 116 80) translate(200 0) scale(-1 1)">
+    <g stroke="#a6875c">
+      <path d="M83.6 82 C83.2 71 79.5 61.5 75 51.5" stroke-width="13.4"/>
+      <path d="M75 51.5 C71.5 43.7 67 36.5 62.5 27.5 C60 22.5 54 19 46 18.5" stroke-width="12.4"/>
+      <path d="M46 18.5 C36 18 29.5 16 27 7 M36 17 C29 17.5 22 18 16.5 21 M60 24 C57.5 19 56 14 56.5 7.5 M69 41 C70.5 35 74.5 31 76.5 26.5 C78.5 21.5 77.5 14 75 8 M76 53 C77.5 46.5 79.5 43.5 83 38.8 C88 32 92 24 91 15 M84.5 78 C84.6 68 87 60 90.4 52 L92 49" stroke-width="11"/>
+    </g>
+    <g stroke="url(#imaginary_jackalope_legend_horn)">
+      <path d="M83.6 82 C83.2 71 79.5 61.5 75 51.5" stroke-width="7.8"/>
+      <path d="M75 51.5 C71.5 43.7 67 36.5 62.5 27.5 C60 22.5 54 19 46 18.5" stroke-width="6.8"/>
+      <path d="M46 18.5 C36 18 29.5 16 27 7 M36 17 C29 17.5 22 18 16.5 21 M60 24 C57.5 19 56 14 56.5 7.5 M69 41 C70.5 35 74.5 31 76.5 26.5 C78.5 21.5 77.5 14 75 8 M76 53 C77.5 46.5 79.5 43.5 83 38.8 C88 32 92 24 91 15 M84.5 78 C84.6 68 87 60 90.4 52 L92 49" stroke-width="5.4"/>
+    </g>
+    <path d="M70.6 46 Q67 39 63.6 32 M46 17 Q39 16.6 34.6 14.2 M88 30.5 Q90 25 89.9 19" stroke="#f8e9c6" stroke-width="2"/>
+  </g>
+</g>
+<path d="M71.5 80 C77 76.4 83.2 74.1 89.6 72.9 M128.5 79.5 C123 76.3 116.8 74.1 110.4 72.9" fill="none" stroke="#8e7264" stroke-width="2.8" stroke-linecap="round"/>
+<g id="imaginary_jackalope_legend_outer_blossoms" stroke-width="2.2" stroke-linejoin="round">
+  <g transform="translate(57.5 21) scale(0.9)">
+    <path d="M2 2 C8 1 11 5 11 10 C5 11 1 8 2 2 Z" fill="#a9b98c" stroke="#74855f"/>
+    <g fill="#f8e0d6" stroke="#a6875c">
+      <circle cx="0" cy="-3.8" r="2.6"/><circle cx="3.6" cy="-1.2" r="2.6"/><circle cx="2.2" cy="3.1" r="2.6"/><circle cx="-2.2" cy="3.1" r="2.6"/><circle cx="-3.6" cy="-1.2" r="2.6"/>
+    </g>
+    <circle r="3.6" fill="#f8e0d6"/><circle r="1.8" fill="#d8a297"/>
+  </g>
+  <g transform="translate(146.5 23) scale(-0.9 0.9)">
+    <path d="M2 2 C8 1 11 5 11 10 C5 11 1 8 2 2 Z" fill="#a9b98c" stroke="#74855f"/>
+    <g fill="#f8e0d6" stroke="#a6875c">
+      <circle cx="0" cy="-3.8" r="2.6"/><circle cx="3.6" cy="-1.2" r="2.6"/><circle cx="2.2" cy="3.1" r="2.6"/><circle cx="-2.2" cy="3.1" r="2.6"/><circle cx="-3.6" cy="-1.2" r="2.6"/>
+    </g>
+    <circle r="3.6" fill="#f8e0d6"/><circle r="1.8" fill="#d8a297"/>
+  </g>
+</g>
+<g id="imaginary_jackalope_legend_inner_blossoms" stroke-width="2.2" stroke-linejoin="round">
+  <g transform="translate(80.5 60) scale(0.9)">
+    <path d="M-2 2 C-8 1 -11 5 -11 10 C-5 11 -1 8 -2 2 Z" fill="#a9b98c" stroke="#74855f"/>
+    <g fill="#f8e0d6" stroke="#a6875c">
+      <circle cx="0" cy="-3.8" r="2.6"/><circle cx="3.6" cy="-1.2" r="2.6"/><circle cx="2.2" cy="3.1" r="2.6"/><circle cx="-2.2" cy="3.1" r="2.6"/><circle cx="-3.6" cy="-1.2" r="2.6"/>
+    </g>
+    <circle r="3.6" fill="#f8e0d6"/><circle r="1.8" fill="#d8a297"/>
+  </g>
+  <g transform="translate(120.9 60.3) scale(-0.9 0.9)">
+    <path d="M-2 2 C-8 1 -11 5 -11 10 C-5 11 -1 8 -2 2 Z" fill="#a9b98c" stroke="#74855f"/>
+    <g fill="#f8e0d6" stroke="#a6875c">
+      <circle cx="0" cy="-3.8" r="2.6"/><circle cx="3.6" cy="-1.2" r="2.6"/><circle cx="2.2" cy="3.1" r="2.6"/><circle cx="-2.2" cy="3.1" r="2.6"/><circle cx="-3.6" cy="-1.2" r="2.6"/>
+    </g>
+    <circle r="3.6" fill="#f8e0d6"/><circle r="1.8" fill="#d8a297"/>
+  </g>
+</g>
+</svg>

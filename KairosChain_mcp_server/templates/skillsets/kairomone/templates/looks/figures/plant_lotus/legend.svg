@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_lotus legend</title>
+<defs>
+  <linearGradient id="plant_lotus_legend_leaf" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#c6d4a8"/>
+    <stop offset="1" stop-color="#9fb58a"/>
+  </linearGradient>
+  <linearGradient id="plant_lotus_legend_bud" gradientUnits="userSpaceOnUse" x1="51" y1="157" x2="54" y2="179">
+    <stop offset="0" stop-color="#e2a2b0"/>
+    <stop offset="0.4" stop-color="#f3cdce"/>
+    <stop offset="0.8" stop-color="#fae5df"/>
+    <stop offset="1" stop-color="#ecbac1"/>
+  </linearGradient>
+  <linearGradient id="plant_lotus_legend_fallen" gradientUnits="userSpaceOnUse" x1="112" y1="178" x2="142" y2="176">
+    <stop offset="0" stop-color="#ecbac1"/>
+    <stop offset="0.6" stop-color="#fae5df"/>
+    <stop offset="1" stop-color="#f3cdce"/>
+  </linearGradient>
+</defs>
+<g id="plant_lotus_legend_daughter_leaf" stroke-linecap="round">
+  <ellipse cx="52" cy="177" rx="24" ry="6.2" fill="url(#plant_lotus_legend_leaf)" stroke="#768b6b" stroke-width="2.8"/>
+  <ellipse cx="52.5" cy="178.3" rx="13.5" ry="2.8" fill="#768b6b" opacity="0.28"/>
+  <path d="M33.5 176.5 H37.5 M67 178 H70.5" fill="none" stroke="#dfe8c6" stroke-width="2"/>
+</g>
+<g id="plant_lotus_legend_daughter_bud" stroke="#ae7383" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M39 164.5 C38.5 171.5 42 177.5 49 178.3 L50 170 C46 169.5 42 167.5 39 164.5 Z" fill="#e2a2b0"/>
+  <path d="M65 164.5 C65.5 171.5 62 177.5 55 178.3 L54 170 C58 169.5 62 167.5 65 164.5 Z" fill="#e2a2b0"/>
+  <path d="M52 157.5 C53.5 162 61.5 165 62 171 C62.4 176 58 178.6 52 178.6 C46 178.6 41.6 176 42 171 C42.5 165 50.5 162 52 157.5 Z" fill="url(#plant_lotus_legend_bud)"/>
+</g>
+<path d="M52 163 Q51.4 165.5 51.7 168" fill="none" stroke="#cf8f9e" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+<path d="M45.8 170.5 Q46.4 168.3 48 167" fill="none" stroke="#fff3ec" stroke-width="2" stroke-linecap="round"/>
+<g id="plant_lotus_legend_fallen_petal" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112 178 C118 172 132 171 142 176 C134 183.5 120 184 112 178 Z" fill="url(#plant_lotus_legend_fallen)" stroke="#ae7383" stroke-width="2.4"/>
+  <path d="M117 178 H121" fill="none" stroke="#cf8f9e" stroke-width="1.8" opacity="0.8"/>
+  <ellipse cx="129" cy="176.2" rx="3.8" ry="2.9" fill="#f2cf85" stroke="#b58b4e" stroke-width="1.6"/>
+  <circle cx="127.9" cy="175.3" r="0.8" fill="#ffffff"/>
+</g>
+</svg>

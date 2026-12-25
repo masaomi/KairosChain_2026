@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_skywhale ground</title>
+<defs>
+  <radialGradient id="imaginary_skywhale_ground_halo">
+    <stop offset="0" stop-color="#d5dff0"/>
+    <stop offset="0.72" stop-color="#e2e9f5" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e2e9f5" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#imaginary_skywhale_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#dcdfe6"/>
+</svg>

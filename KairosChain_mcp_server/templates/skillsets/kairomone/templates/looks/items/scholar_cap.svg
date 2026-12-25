@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>scholar cap</title>
+<g stroke="#4a4a66" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M87.2 85 C86 91 85.7 97 86.2 102.7 Q100 97.3 113.8 102.7 C114.3 97 114 91 112.8 84 Z" fill="#60607f"/>
+  <path d="M89.9 93 Q89.3 95.8 89.4 98" fill="none" stroke="#757594"/>
+  <path d="M80.6 82.7 L97.6 74.1 Q99.4 73.2 101.3 73.8 L119.3 80 Q121.2 80.6 119.4 81.5 L102.4 90.1 Q100.6 91 98.7 90.4 L80.7 84.2 Q78.8 83.6 80.6 82.7 Z" fill="#757594"/>
+  <path d="M89.6 82.4 L95 79.7" fill="none" stroke="#a7a7c1"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="100" cy="82.1" rx="3.2" ry="2.4" fill="#e3b765"/>
+  <path d="M100 82.1 Q109 80.9 115.6 85.6" fill="none" stroke="#e3b765" stroke-width="3"/>
+  <path d="M116 86 C113.6 88 112.9 90.6 112.6 93.4 L111.8 102.1 Q116 105.1 120.2 102.1 L119.4 93.4 C119.1 90.6 118.4 88 116 86 Z" fill="#e3b765" stroke="#a57b3e" stroke-width="2.6"/>
+  <path d="M113.2 93.4 H118.8 M116 97.4 V101.2" fill="none" stroke="#a57b3e" stroke-width="2.2"/>
+</g>
+</svg>

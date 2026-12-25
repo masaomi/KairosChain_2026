@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_pumice wiggle</title>
+<defs>
+  <linearGradient id="stone_pumice_wiggle_tail" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#f3ecdf"/>
+    <stop offset="1" stop-color="#c4b5a6"/>
+  </linearGradient>
+</defs>
+<path d="M126 147 C148 158 170 151 175.5 132 C179 120 174 110.5 167 110.5 C159 110.5 156.5 119.5 160 126.5 C162 132 153 139 130 137 Z M163 121 a4.3 4.3 0 1 0 8.6 0 a4.3 4.3 0 1 0 -8.6 0 Z" fill="url(#stone_pumice_wiggle_tail)" fill-rule="evenodd" stroke="#978778" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="163" cy="139.5" rx="2.8" ry="2.5" fill="#b3a495"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>watering can</title>
+<defs>
+  <linearGradient id="watering_can_metal" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#abcfc7"/>
+    <stop offset="1" stop-color="#7aa9a6"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M101 88 C97.5 76.5 103.5 69.9 111 69.9 C119.5 69.9 122.3 77.5 121.6 86 C121.1 92.5 119.5 98 115.5 102" stroke="#4f787b" stroke-width="7.8"/>
+  <path d="M101 88 C97.5 76.5 103.5 69.9 111 69.9 C119.5 69.9 122.3 77.5 121.6 86 C121.1 92.5 119.5 98 115.5 102" stroke="#abcfc7" stroke-width="2.8"/>
+  <path d="M102.6 73.7 Q104.6 71.4 108.4 70.3" stroke="#e4f2ea" stroke-width="2.6"/>
+</g>
+<g stroke="#4f787b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M87 79.8 Q86.6 85.5 88.2 88.4 L97 103 L91 110 L83 92.4 Q80.5 89.6 75 89.2 Z" fill="url(#watering_can_metal)"/>
+  <path d="M96.5 88 Q91.6 100 89.7 111.6 Q88.6 118.7 95.6 118.7 H116.4 Q123.4 118.7 122.3 111.6 Q120.4 100 115.5 88 Z" fill="url(#watering_can_metal)"/>
+  <ellipse cx="106" cy="87.6" rx="10.8" ry="4.2" fill="#6a9594"/>
+  <path d="M93.4 110.6 Q106 113.6 118.6 110.6" fill="none" stroke="#e6bf76" stroke-width="3.2"/>
+  <path d="M86.8 94.6 L89 99.4" fill="none" stroke="#e4f2ea" stroke-width="2"/>
+  <ellipse cx="81" cy="84.5" rx="7.6" ry="3.9" transform="rotate(-38 81 84.5)" fill="#e6bf76"/>
+</g>
+<g transform="rotate(-38 81 84.5)" fill="#4f787b">
+  <circle cx="77.2" cy="84.5" r="1.1"/><circle cx="81" cy="84.5" r="1.1"/><circle cx="84.8" cy="84.5" r="1.1"/>
+</g>
+</svg>

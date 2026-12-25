@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_strawberry legend</title>
+<defs>
+  <linearGradient id="plant_strawberry_legend_berry" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eda195"/>
+    <stop offset="1" stop-color="#cc6f6c"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_strawberry_legend_blossoms" stroke="#bfa683">
+    <path d="M56.9 67.3 A3.2 3.2 0 1 0 52.1 68 A3.2 3.2 0 1 0 51.3 72.8 A3.2 3.2 0 1 0 55.6 75.1 A3.2 3.2 0 1 0 59.1 71.7 A3.2 3.2 0 1 0 56.9 67.3 Z" fill="#fdf7ea" stroke-width="2.4"/>
+    <circle cx="55" cy="71" r="2.6" fill="#edc677" stroke-width="1.5"/>
+    <path d="M68.3 56.9 A4.45 4.45 0 1 1 75 57.8 A4.45 4.45 0 1 1 76.2 64.5 A4.45 4.45 0 1 1 70.2 67.7 A4.45 4.45 0 1 1 65.3 63 A4.45 4.45 0 1 1 68.3 56.9 Z" fill="#fdf7ea" stroke-width="2.8"/>
+    <circle cx="71" cy="62" r="3.8" fill="#edc677" stroke-width="1.8"/>
+  </g>
+  <g id="plant_strawberry_legend_fruit">
+    <path d="M142 63 C146 61.5 148.8 64 149 70" fill="none" stroke="#6f8760" stroke-width="2.8"/>
+    <path d="M149 71 C154 69 158 72 157.5 77 C157 82 153 87 149 88.5 C145 87 141 82 140.5 77 C140 72 144 69 149 71 Z" fill="url(#plant_strawberry_legend_berry)" stroke="#a35a5b" stroke-width="2.6"/>
+    <g fill="#fae8bf">
+      <ellipse cx="145.5" cy="79" rx="1" ry="1.5"/><ellipse cx="152.5" cy="79" rx="1" ry="1.5"/><ellipse cx="149" cy="83.5" rx="1" ry="1.5"/>
+    </g>
+    <path d="M149 70.5 C146 68.5 143 69 141.5 71.5 C143.5 74 146 74.5 147 73.5 L149 76.5 L151 73.5 C152 74.5 154.5 74 156.5 71.5 C155 69 152 68.5 149 70.5 Z" fill="#c0d09f" stroke="#6f8760" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

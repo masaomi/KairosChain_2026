@@ -87,13 +87,20 @@ require 'kairos_mcp/skillset_manager'
 KairosMcp.data_dir = data
 result = KairosMcp::SkillSetManager.new(skillsets_dir: File.join(data, 'skillsets')).install(pkg)
 abort("install failed: #{result.inspect}") unless result[:success]
-Kairomone::Instance.new(host_root: data, bind: false).init(kairomone_id: 'console_dot', display_name: 'Console fixture') if init == 'init'
 # Optional fixture steps for the garden page's cases (a JSON object): a kind named by an accepted
 # profile, a level reached by distinct L1 entries, a drawing proposed and left waiting (its proposal
-# ID goes to reports/proposal.txt for a later acceptance).
-if init == 'init' && steps && !steps.empty?
-  require 'json'
-  plan = JSON.parse(steps)
+# ID goes to reports/proposal.txt for a later acceptance). look: the birth's random value, for an
+# individual born with the picture library; without it the birth is one of 0.10.0's, so that the cases
+# about the shipped starters and eggs do not depend on a draw.
+require 'json'
+plan = steps && !steps.empty? ? JSON.parse(steps) : {}
+if plan['look']
+  Kairomone::Birth.define_singleton_method(:value_roll) { plan['look'] }
+else
+  Kairomone::Looks.define_singleton_method(:birth_version) { nil }
+end
+Kairomone::Instance.new(host_root: data, bind: false).init(kairomone_id: 'console_dot', display_name: 'Console fixture') if init == 'init'
+if init == 'init' && !plan.empty?
   store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
   if plan['kind']
     fields = { 'name' => 'Console fixture', 'kind' => plan['kind'], 'kind_label' => 'Fox', 'appearance' => 'A small round fox',
@@ -122,7 +129,7 @@ Kairomone::Instance.new(host_root: data, kairomone: 'console_dot').accept_art(pr
 
 // Speaks the stream-json measured on 2026-10-21 (log/kairomone_console_probes_20261021/).
 // Owner messages are scripts: PLAIN <text>, SAY <json string>, RESULT <spec>, ASKJSON <spec>, ASK2 [<spec>, <spec>],
-// XSS, FOREIGN, HOLD, FAIL, CUT, NOECHO, after the line naming the Kairomone shown that the page
+// XSS, FOREIGN, HOLD, WRITE <spec>, FAIL, CUT, NOECHO, after the line naming the Kairomone shown that the page
 // puts first (0.9 N7; recorded in ../reports/to.jsonl). A spec is {"tool","display_name","description","input","then"}:
 // "then" is asked right after the first is answered, as the CLI does for the next
 // tool use. Files in ../reports switch the k-th mode answer: hold_mode_<k> holds
@@ -147,9 +154,14 @@ def append(name, value)
   File.open(report(name), 'a') { |f| f.puts(JSON.generate(value)) }
 end
 
+# The full names Claude Code 2.1.353 gave for the four words (design 2026-12-20, Facts).
+MODELS = { 'opus' => 'claude-opus-5-5', 'fable' => 'claude-fable-5-2', 'sonnet' => 'claude-sonnet-5-5', 'haiku' => 'claude-haiku-5-5' }.freeze
+
 class Fake
   def initialize
     @mode = 'default'
+    @model = MODELS.fetch(((i = ARGV.index('--model')) && ARGV[i + 1]).to_s, 'claude-opus-5-5')
+    @effort = (i = ARGV.index('--effort')) && ARGV[i + 1]
     @n = 0
     @modes = 0
     @waiting = {}
@@ -216,10 +228,36 @@ class Fake
     id = message['request_id']
     if request['subtype'] == 'set_permission_mode'
       set_mode(id, request['mode'])
+    # Shaped as Claude Code 2.1.353 answered them (design 2026-12-20, Facts). choice_error refuses the next one.
+    elsif %w[set_model apply_flag_settings get_settings].include?(request['subtype'])
+      choice(id, request)
     else
       emit('type' => 'control_response', 'response' => { 'subtype' => 'success', 'request_id' => id })
-      finish('error_during_execution', true) if request['subtype'] == 'interrupt' && @in_turn
+      cut_off if request['subtype'] == 'interrupt' && @in_turn
     end
+  end
+
+  def choice(id, request)
+    append('choices.jsonl', request)
+    if flag?('choice_error')
+      File.delete(report('choice_error'))
+      emit('type' => 'control_response', 'response' => { 'subtype' => 'error', 'request_id' => id, 'error' => 'refused by the fake' })
+      return
+    end
+    body = case request['subtype']
+           when 'set_model'
+             @model = MODELS.fetch(request['model'].to_s, request['model'])
+             { 'model' => @model }
+           when 'apply_flag_settings'
+             effort = request['settings'].is_a?(Hash) ? request['settings']['effortLevel'] : nil
+             @effort = effort if effort
+             nil
+           else
+             { 'applied' => { 'model' => @model, 'effort' => @effort } }
+           end
+    response = { 'subtype' => 'success', 'request_id' => id }
+    response['response'] = body if body
+    emit('type' => 'control_response', 'response' => response)
   end
 
   # manual is echoed as default, and a change is followed by system/status (m8, m9).
@@ -263,6 +301,8 @@ class Fake
     when 'RESULT'
       # A tool use and its result, with no permission asked (as a tool the settings allow): {"tool","input","text"}.
       # "hold": true keeps the turn open after the result, as HOLD does: an interrupt then ends it as an error.
+      # "until": a name: the turn stays open after the result until ../reports/<name> is there, and then ends as a
+      # success, as the turn of a real model does that writes its reply after a tool's result.
       spec = JSON.parse(argument)
       id = "toolu_fake_result_#{@n}"
       emit(assistant([{ 'type' => 'tool_use', 'id' => id, 'name' => spec['tool'], 'input' => spec['input'] || {} }]))
@@ -270,6 +310,7 @@ class Fake
       if spec['hold']
         say('holding the turn open')
       else
+        sleep 0.02 until !spec['until'] || flag?(spec['until']) || $term
         say('after the result')
         finish
       end
@@ -299,10 +340,49 @@ class Fake
     when 'XSS' then xss
     when 'FOREIGN' then foreign
     when 'HOLD' then say('holding the turn open')
+    when 'WRITE'
+      # A reply as Claude Code 2.1.357 writes it with --include-partial-messages: {"pieces": [...], "every": seconds
+      # between two of them, "hold": true to leave it unfinished until an interrupt, "steps": true to wait for
+      # ../reports/finish_<n> before the finished text and for end_<n> before the turn's end}.
+      spec = JSON.parse(argument)
+      piece('type' => 'message_start', 'message' => { 'id' => "msg_#{@n}", 'role' => 'assistant', 'content' => [] })
+      piece('type' => 'content_block_start', 'index' => 0, 'content_block' => { 'type' => 'text', 'text' => '' })
+      @written = +''
+      spec['pieces'].each do |text|
+        break if $term
+        @written << text
+        piece('type' => 'content_block_delta', 'index' => 0, 'delta' => { 'type' => 'text_delta', 'text' => text })
+        sleep(spec['every'] || 0.02)
+      end
+      append('written.jsonl', { 'n' => @n })
+      unless spec['hold']
+        sleep 0.02 until !spec['steps'] || flag?("finish_#{@n}") || $term
+        say(@written)
+        @written = nil
+        piece('type' => 'content_block_stop', 'index' => 0)
+        piece('type' => 'message_stop')
+        sleep 0.02 until !spec['steps'] || flag?("end_#{@n}") || $term
+        finish
+      end
     else
       say("unknown #{command}")
       finish
     end
+  end
+
+  def piece(event) = emit('type' => 'stream_event', 'event' => event, 'session_id' => @session, 'parent_tool_use_id' => nil, 'uuid' => SecureRandom.uuid)
+
+  # An interrupted turn as Claude Code 2.1.357 ends it (captured 2026-12-24): the text written so far as a finished
+  # line, a user line of its own that carries no mark of where it comes from, and the result.
+  def cut_off
+    if @written
+      emit(assistant([{ 'type' => 'text', 'text' => @written }]).merge('aborted' => true))
+      piece('type' => 'message_stop')
+      @written = nil
+    end
+    emit('type' => 'user', 'message' => { 'role' => 'user', 'content' => [{ 'type' => 'text', 'text' => '[Request interrupted by user]' }] },
+         'parent_tool_use_id' => nil, 'session_id' => @session, 'uuid' => SecureRandom.uuid)
+    finish('error_during_execution', true)
   end
 
   def payload = JSON.parse(File.read(report('payload.json')))['text']
@@ -367,7 +447,7 @@ class Fake
   def init_line
     { 'type' => 'system', 'subtype' => 'init', 'cwd' => Dir.pwd, 'session_id' => @session,
       'tools' => %w[Bash Glob Grep Read ToolSearch], 'mcp_servers' => [{ 'name' => 'kairos-chain', 'status' => 'connected' }],
-      'model' => 'claude-haiku-5-5', 'permissionMode' => @mode, 'slash_commands' => [], 'apiKeySource' => 'none',
+      'model' => @model, 'permissionMode' => @mode, 'slash_commands' => [], 'apiKeySource' => 'none',
       'claude_code_version' => '2.1.303', 'output_style' => 'default', 'uuid' => SecureRandom.uuid }
   end
 
@@ -500,11 +580,16 @@ async function makeHost({ init = true, steps = null } = {}) {
   return host;
 }
 
-async function startConsole(host, args = []) {
+// row: the column of the free and paid table this console runs in ('free' or 'paid', lib/kairomone/plan.rb), set as
+// a host that serves that plan sets it. A case that names none runs with none set, whatever the runner's own environment
+// holds: how often a day the acts come is the case's to choose, never its runner's.
+async function startConsole(host, args = [], { row = null } = {}) {
   const entry = path.join(host.data, 'skillsets', 'kairomone', 'scripts', 'kairomone_console.rb');
   const env = { ...process.env, HOME: host.home, PATH: `${host.bin}${path.delimiter}${process.env.PATH || ''}`, KAIROMONE_CONSOLE_CLAUDE: host.fake,
                 KAIROMONE_CONSOLE_BROWSER: host.opener };
   delete env.KAIROS_DATA_DIR;
+  delete env.KAIROMONE_PLAN_ROW;
+  if (row) env.KAIROMONE_PLAN_ROW = row;
   const handed = path.join(host.reports, 'urls.txt');
   const before = fsSync.existsSync(handed) ? fsSync.readFileSync(handed, 'utf8').length : 0;
   const child = spawn(RUBY, ['-I', CORE_LIB, entry, '--open', ...args], { cwd: host.project, env, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -607,7 +692,7 @@ async function withConsole(options, body) {
     if (options.prepare) await options.prepare(host);
     // Every case written for a console that starts in the asking mode starts it with --ask (design 2026-11-30 U5:
     // without it the console asks for auto first); the cases of the default start pass args: [].
-    const con = await startConsole(host, options.args || ['--ask']);
+    const con = await startConsole(host, options.args || ['--ask'], { row: options.row });
     context = await newContext([con.origin, ...(options.origins || [])], options.context || {});
     await body({ host, con, context });
   } finally {
@@ -864,7 +949,10 @@ test('a double-click on Allow cannot answer a request that appears under the poi
 // the second the negation of the first). The one-column list begins with the sizes just under each floor.
 const THREE_COLUMNS = [[1280, 721], [1280, 800], [1280, 900], [1366, 768], [1440, 900], [1512, 830], [1512, 860], [1512, 900], [1512, 982], [1728, 1117], [1920, 1080]];
 const ONE_COLUMN = [[1279, 900], [1512, 720], [1240, 800], [1181, 721], [1180, 900], [1366, 650], [1024, 768], [900, 900], [768, 1024], [480, 800], [375, 667], [320, 568]];
+const LOW_WINDOWS = [[800, 480], [667, 375], [568, 320]];
 const ANSWERS = ['#pending-list article.request button.allow', '#pending-list article.request button.deny'];
+// The second pair of Interrupt and Stop, in the held box's head (2026-12-24): one column only.
+const HELD_TURN = ['#held-interrupt', '#held-stop'];
 // A request whose card is taller than the room the page can give it at most sizes.
 const TALL = { command: 'ls -la ./build ./dist && du -sh ./build ./dist && wc -l ./build/*.log',
                description: 'List the build folders and their sizes before the next step of the task',
@@ -872,6 +960,14 @@ const TALL = { command: 'ls -la ./build ./dist && du -sh ./build ./dist && wc -l
 
 // The page has been laid out and painted as it now is: two animation frames, not a guessed wait.
 const painted = (page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+// The page has not scrolled for 0.6 s: a move of its own is over, and so is the hold after it (ARM_MS is 0.4 s).
+const pageStill = async (page) => {
+  for (let at = await page.evaluate(() => scrollY), since = Date.now(); Date.now() - since < 600;) {
+    await sleep(50);
+    const now = await page.evaluate(() => scrollY);
+    if (now !== at) { at = now; since = Date.now(); }
+  }
+};
 // The window takes a size and the page is laid out at it. => how many columns the layout then has.
 async function sized(page, width, height) {
   await page.setViewportSize({ width, height });
@@ -908,9 +1004,22 @@ for (const usual of [false, true]) test(`with a request waiting, its Allow and D
       // Three columns: nothing scrolls the page, so the turn's controls are in the window too.
       assert.deepEqual(await blocked(page, [...ANSWERS, '#interrupt', '#stop']), [], `three columns at ${width}x${height}`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight), true, `the page does not scroll at ${width}x${height}`);
+      assert.equal(await page.locator('.held-turn').isVisible(), false, `the pair beside Send is in view: no second one at ${width}x${height}`);
     }
-    for (const [width, height] of ONE_COLUMN) {
+    for (const [width, height] of [...ONE_COLUMN, ...LOW_WINDOWS]) {
       assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+      // The box may cover the pair beside Send: its own pair is in the window and uncovered wherever the page and the box
+      // itself are scrolled, with the request's answers.
+      for (const [page_, box] of [[0, 0], [1, 1], [0, 1], [1, 0]]) {
+        await page.evaluate(([a, b]) => {
+          window.scrollTo(0, a * document.documentElement.scrollHeight);
+          document.getElementById('pending').scrollTop = b * document.getElementById('pending').scrollHeight;
+        }, [page_, box]);
+        await painted(page);
+        assert.deepEqual(await blocked(page, [...HELD_TURN, ...ANSWERS]), [], `one column at ${width}x${height}, the page at its ${page_ ? 'end' : 'top'}, the box at its ${box ? 'end' : 'top'}`);
+      }
+      await page.evaluate(() => { document.getElementById('pending').scrollTop = 0; });
+      if (height <= 480) continue; // the pair beside Send is not promised here: that the box's own can be pressed is the point
       // One column: the page scrolls, and the request is held at the window's lower edge wherever the page is.
       assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('interrupt')).scrollMarginTop), '0px', `while a request waits nothing keeps room for the hero at ${width}x${height}`);
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -925,10 +1034,312 @@ for (const usual of [false, true]) test(`with a request waiting, its Allow and D
       assert.deepEqual(await blocked(page, ['#interrupt', '#stop']), [], `one column at ${width}x${height}, the turn's controls scrolled into view`);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}x${height}`);
     }
-    // And the button under the pointer answers: Deny, at the last and smallest size.
+    // And the button under the pointer answers: Deny, at the smallest size.
+    assert.equal(await sized(page, 320, 568), 1);
     await page.locator(ANSWERS[1]).click();
     const no = await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
     assert.equal(no.response.response.behavior, 'deny');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The conversation column has least room while a reply is being made in the detailed view: every row of the composer and
+// the strip under the log are laid out. On 2026-12-24 the mode row with the two selects was 153px high at 1280x721 and
+// Stop ended below the window; before them the row was 90px.
+// Since the additions of 2026-12-24 a creation draft waits here as well, its boxes held by the console.
+// (Changed in the fix pass of the same day, L1: until then the line under the 返事 row stood through the turn, alone
+// under the empty row, as one more line of the composer. It stands only under the draft's creation answer now and
+// never while a turn is open, so the composer is no higher here for the draft that waits. The case after this one has
+// the answer and the line.)
+test('with a turn running, Interrupt and Stop are in the window and uncovered at every three-column size, in both views, also while a change of the mode is said; the mode row keeps to its height at every width', { timeout: 180000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 10 }, prepare: (host) => draftOn(host) }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    // Level 10: a drawing and the first profession are due, so the row of requests is as high as it gets.
+    await waitFor('the requests for a drawing and a profession that are due, and the boxes of the waiting draft', async () =>
+      (await page.locator('#q-draw').isVisible()) && (await page.locator('#q-offer').isVisible()) && (await draftBoxes(page)).length === 3);
+    assert.equal(await page.locator('#reply-says').isVisible(), false, 'the 返事 row is empty: no line under it, though the console holds the draft\'s boxes (L1)');
+    await send(page, host, 'HOLD');
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    assert.equal(await page.locator('#thinking').isVisible(), true, 'fixture: the strip that says a reply is being made');
+    assert.equal(await page.locator('#pending').isHidden(), true, 'fixture: nothing waits');
+    const row = () => page.evaluate(() => Math.round(document.getElementById('mode-row').getBoundingClientRect().height));
+    const lineHigh = () => page.evaluate(() => document.getElementById('reply-says').getBoundingClientRect().height);
+    for (const cls of ['view', 'view usual']) {
+      if (await page.locator('#view').getAttribute('class') !== cls) await page.click('#view-toggle');
+      assert.equal(await page.locator('#view').getAttribute('class'), cls, 'fixture: the view under test');
+      for (const [width, height] of THREE_COLUMNS) {
+        assert.equal(await sized(page, width, height), 3, `three columns at ${width}x${height}`);
+        // (Moved, L1: until the fix pass the line was laid out through the turn, and this read "> 0".)
+        assert.equal(await lineHigh(), 0, `no line of the waiting draft's boxes is laid out while a turn is open (${cls} at ${width}x${height})`);
+        assert.deepEqual(await blocked(page, ['#interrupt', '#stop']), [], `${cls} at ${width}x${height}`);
+        const at = await row();
+        assert.ok(at <= 105, `${cls} at ${width}x${height}: the mode row is ${at}px high`);
+      }
+      for (const [width, height, most] of [[1240, 800, 112], [820, 1180, 112], [600, 900, 130], [390, 844, 195], [360, 640, 195]]) {
+        assert.equal(await sized(page, width, height), 1, `one column at ${width}x${height}`);
+        const at = await row();
+        assert.ok(at <= most, `${cls} at ${width}x${height}: the mode row is ${at}px high`);
+        // The card is not clipped here: what lies at its corners is rounded with them (2026-12-24).
+        const corners = await page.evaluate(() => {
+          const card = document.querySelector('.convo').getBoundingClientRect();
+          return ['mode-row', 'composer'].map((c) => document.querySelector(`.${c}`)).flatMap((n) => {
+            const r = n.getBoundingClientRect(), s = getComputedStyle(n);
+            return [r.top - card.top < 3 ? ['top', s.borderTopLeftRadius, s.borderTopRightRadius] : null, card.bottom - r.bottom < 3 ? ['bottom', s.borderBottomLeftRadius, s.borderBottomRightRadius] : null].filter(Boolean);
+          });
+        });
+        assert.deepEqual(corners, (cls === 'view' ? ['top', 'bottom'] : ['bottom']).map((end) => [end, '13px', '13px']), `${cls} at ${width}x${height}`);
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `no sideways scroll at ${width}x${height}`);
+      }
+      await sized(page, 1280, 721);
+    }
+    // The row grows by a line while a change of the mode is on its way or was refused.
+    await page.click('#view-toggle');
+    assert.equal(await page.locator('#view').getAttribute('class'), 'view', 'fixture: the detailed view');
+    await page.evaluate(() => { const note = document.getElementById('mode-note'); note.textContent = '切り替えを受け付けました。表示は Claude Code の報告で変わります。'; note.hidden = false; });
+    await painted(page);
+    assert.deepEqual(await blocked(page, ['#interrupt', '#stop']), [], 'with the line that says a change was taken');
+    // A request waiting in three columns: the 返事 row gives its room to the request, and a rule of the layout takes the
+    // line under it away with the row. In one column nothing is taken away.
+    // (Changed in the fix pass, L1: the script lays the line out only between turns, where no request waits, so this
+    // rule no longer meets a line by itself. The row and the line are laid out by hand here, for as long as the
+    // measuring takes, so that the rule alone is read. Until then the line stood here by itself, with its words.)
+    await page.click('#interrupt');
+    await waitBoxOpen(page);
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    assert.equal(await page.locator('#reply-says').isHidden(), true, 'a turn is open: the script lays no line out');
+    const heights = () => page.evaluate(() => {
+      const row = document.getElementById('reply-row'), line = document.getElementById('reply-says'), was = [row.hidden, line.hidden, line.textContent];
+      row.hidden = false;
+      line.hidden = false;
+      line.textContent = '受け入れると、あいさつ・日記・散歩がオンになります。「新しい Kairomone」の欄で選べます。';
+      const high = [row, line].map((node) => Math.round(node.getBoundingClientRect().height));
+      row.hidden = was[0];
+      line.hidden = was[1];
+      line.textContent = was[2];
+      return high;
+    });
+    assert.equal(await sized(page, 1280, 721), 3);
+    assert.deepEqual(await heights(), [0, 0], 'with a request waiting neither the row nor a line under it has any height');
+    assert.deepEqual(await blocked(page, [...ANSWERS, '#interrupt', '#stop']), [], 'and the request\'s answers are in the window');
+    assert.equal(await sized(page, 1240, 800), 1);
+    assert.ok((await heights())[1] > 0, 'one column takes nothing away: a line there is laid out beside the held box');
+    await page.locator(ANSWERS[1]).click();
+    await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// With the box open the row of Send, Interrupt and Stop must never lie over the line being typed: the browser takes a
+// line under it for visible and does not scroll the column to it (2026-12-24, a review finding: the row rested at the
+// column's edge at all times). The composer is highest at level 10 with an answer in the 返事 row: since the additions of
+// 2026-12-24 the creation draft's, whose line under the row (what its boxes start) is one more line of the composer.
+test('with nothing running, every line typed into the message box can be read as it is typed, at the lowest three-column sizes in both views, with every row of the composer laid out that the page lays out there; the row of Send rests at the edge only while a turn runs', { timeout: 120000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 10 }, prepare: (host) => rubyStep(host, 'items.rb', ITEMS_RB, []) }, async ({ host, con, context }) => {
+    const items = JSON.parse(await fs.readFile(path.join(host.reports, 'items.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    const rests = () => page.evaluate(() => getComputedStyle(document.querySelector('.composer-row')).position);
+    await send(page, host, `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: items.drafted })}`);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    await waitBoxOpen(page);
+    await waitFor('the creation answer in the 返事 row, its line, and the two requests that are due', async () => (await page.locator('#reply-row button.answer').isVisible()) &&
+      (await page.locator('#reply-says').isVisible()) && (await page.locator('#q-draw').isVisible()) && (await page.locator('#q-offer').isVisible()));
+    assert.deepEqual(await page.locator('#reply-row button.answer').allTextContents(), ['この案で「ポポ」を作る'], 'fixture: the answer is the creation draft\'s');
+    // Is the middle of the last line, where the caret is, inside the window with nothing over it?
+    const caretLine = () => page.evaluate(() => {
+      const box = document.getElementById('message'), r = box.getBoundingClientRect(), style = getComputedStyle(box);
+      const lines = box.value.split('\n').length, high = parseFloat(style.lineHeight) || (box.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / Math.max(lines, box.rows);
+      const y = r.top + box.clientTop + parseFloat(style.paddingTop) + (lines - 0.5) * high - box.scrollTop;
+      const at = document.elementFromPoint(r.left + 24, y);
+      return at === box ? null : `line ${lines} at ${Math.round(y)} is under ${at ? at.className || at.tagName : 'the window\'s edge'}`;
+    });
+    for (const cls of ['view', 'view usual']) {
+      if (await page.locator('#view').getAttribute('class') !== cls) await page.click('#view-toggle');
+      for (const [width, height] of [[1280, 721], [1300, 740], [1366, 768]]) {
+        assert.equal(await sized(page, width, height), 3, `three columns at ${width}x${height}`);
+        const [answer, line] = await page.evaluate(() => ['reply-row', 'reply-says'].map((id) => document.getElementById(id).getBoundingClientRect().height));
+        assert.ok(answer > 0 && line > 0, `fixture: the creation answer and its line are laid out (${cls} at ${width}x${height})`);
+        // With all three ticked the sentence is at its longest, and it takes one line of this column: each line of the
+        // composer is one the conversation gives up.
+        assert.ok(line < 24, `the line under the row is one line high (${line}px, ${cls} at ${width}x${height})`);
+        assert.equal(await rests(), 'static', 'nothing runs: the row stands where it is in the composer');
+        await page.fill('#message', '');
+        await page.evaluate(() => { document.activeElement.blur(); document.querySelector('.convo').scrollTop = 0; });
+        await page.focus('#message');
+        for (let line = 1; line <= 7; line += 1) {
+          await page.keyboard.type(`line ${line}`);
+          await painted(page);
+          assert.equal(await caretLine(), null, `${cls} at ${width}x${height}`);
+          if (line < 7) await page.keyboard.press('Enter');
+        }
+      }
+    }
+    await send(page, host, 'HOLD');
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    assert.equal(await rests(), 'sticky', 'while a turn runs the row rests at the edge, and nothing can be typed');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// A small laptop's window (2026-12-24): at 1280x721 the conversation had room for three lines, under more than 480px of
+// buttons, message box, hint and mode row. In a low window of three columns the usual view gives these less room; one
+// column, where the page scrolls, had enough, and a higher window and the detailed view stay as they were.
+test('in a small laptop\'s window the usual view leaves the conversation room for a reply, at least 220px at 1280x721 and at 1366x650: the buttons run on in two lines, the message box is two lines high and grows with what is typed, and what each mode means is left to the detailed view; a waiting answer or request still takes the quick requests away; in a higher window, in one column and in the detailed view nothing of this holds', { timeout: 180000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5 }, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    for (let i = 0; i < 2; i += 1) {
+      await send(page, host, `PLAIN ${i} ${'ことば'.repeat(40)}`);
+      await waitFor('the turn to end', async () => (await turnEnds(page)) === i + 1);
+      await waitBoxOpen(page);
+    }
+    const view = async (usual) => { if ((await page.locator('#view').getAttribute('class') === 'view usual') !== usual) await page.click('#view-toggle'); await painted(page); };
+    const read = () => page.evaluate(() => {
+      const box = (selector) => document.querySelector(selector).getBoundingClientRect(), text = document.getElementById('message'), style = getComputedStyle(text);
+      const buttons = Array.from(document.querySelectorAll('.composer .quick:not(.reply) button')).map((b) => b.getBoundingClientRect()).filter((r) => r.height > 0);
+      const lines = [...new Set(buttons.map((r) => Math.round(r.top)))].length, hero = box('#hero');
+      const stuck = getComputedStyle(document.getElementById('hero')).position === 'sticky' ? hero.bottom : 0;
+      return { log: Math.round(box('#log').height), inSight: Math.round(Math.min(innerHeight, box('#log').bottom) - Math.max(stuck, 0, box('#log').top)), lines,
+               box: Math.round((box('#message').height - 2 - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / parseFloat(style.lineHeight) * 10) / 10,
+               help: box('.mode-help').height > 0, reports: ['mode-detail', 'choice-detail'].every((id) => box(`#${id}`).height > 0) };
+    });
+    // Low and three columns: the usual view alone.
+    const LOW_ONES = [[1280, 721], [1300, 740], [1366, 768], [1440, 788], [1280, 800]];
+    for (const [width, height] of LOW_ONES) {
+      assert.equal(await sized(page, width, height), 3, `three columns at ${width}x${height}`);
+      await view(true);
+      const at = await read();
+      assert.ok(at.log >= 220 && at.inSight === at.log, `the conversation is ${at.log}px high at ${width}x${height} (${JSON.stringify(at)})`);
+      assert.ok(at.lines <= 2 && at.box >= 1.9 && at.box <= 2.1, `two lines of buttons at most, and an empty message box of two lines, at ${width}x${height} (${JSON.stringify(at)})`);
+      assert.deepEqual([at.help, at.reports], [false, true], `the two reports without the explanation at ${width}x${height}`);
+      await view(false);
+      const full = await read();
+      assert.ok(full.box > 2.9 && full.help, `the detailed view is as it was at ${width}x${height} (${JSON.stringify(full)})`);
+    }
+    await view(true);
+    // The box grows as the owner writes, and is two lines again once it is empty.
+    assert.equal(await sized(page, 1280, 721), 3);
+    await page.fill('#message', Array.from({ length: 5 }, (_, i) => `line ${i}`).join('\n'));
+    await painted(page);
+    const five = await read();
+    assert.ok(five.box >= 4.9 && five.box <= 5.1 && five.log >= 120, `five lines stand in the box, and the conversation gives way (${JSON.stringify(five)})`);
+    assert.deepEqual(await blocked(page, ['#message', '#send', '#interrupt', '#stop']), [], 'and all of it is in the window with the row of Send');
+    await page.fill('#message', '');
+    await painted(page);
+    assert.ok((await read()).box <= 2.1, 'empty again');
+    // However long the text, the row of Send and the mode row stay where they are: they went down by 113px with twelve
+    // lines, and came back under the pointer once the text was sent (2026-12-24, the last look).
+    const rows = () => page.evaluate(() => ['send', 'mode-row', 'effort-select'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top)));
+    for (const [width, height] of [[1280, 721], [1366, 768], [1280, 800]]) {
+      await sized(page, width, height);
+      const empty = await rows();
+      for (const lines of [6, 12, 20]) {
+        await page.fill('#message', Array.from({ length: lines }, (_, i) => `line ${i}`).join('\n'));
+        await painted(page);
+        assert.deepEqual(await rows(), empty, `${lines} lines move no row under the box at ${width}x${height}`);
+      }
+      assert.deepEqual(await blocked(page, ['#message', '#send', '#interrupt', '#stop']), [], `all of it in the window at ${width}x${height}`);
+      await page.fill('#message', '');
+      await painted(page);
+    }
+    // One column: a 1366 x 768 laptop's window. The page scrolls; as it stands after a message, that much is in sight.
+    for (const [width, height, columns] of [[1366, 650, 1], [1280, 720, 1], [1280, 801, 3], [1440, 900, 3]]) {
+      assert.equal(await sized(page, width, height), columns, `${width}x${height}`);
+      if (columns === 1) await page.evaluate(() => document.getElementById('message').scrollIntoView({ block: 'end' }));
+      await painted(page);
+      const at = await read();
+      assert.ok(at.log >= 220 || height === 801, `the conversation is ${at.log}px high at ${width}x${height}`);
+      if (height === 650) assert.ok(at.inSight >= 220, `${at.inSight}px of it in sight above the message box at ${width}x${height}`);
+      assert.ok(at.box > 2.9 && at.help && at.reports, `the box and the mode row as they were at ${width}x${height} (${JSON.stringify(at)})`);
+      const apart = await page.evaluate(() => document.getElementById('q-status').getBoundingClientRect().top - document.getElementById('q-learn').getBoundingClientRect().bottom);
+      assert.ok(apart > 0, `the buttons that send in a row of their own at ${width}x${height}`);
+    }
+    // What waits still goes first: the requests give their room to an answer, and both rows to a permission request.
+    assert.equal(await sized(page, 1280, 721), 3);
+    const laid = () => page.evaluate(() => ['q-learn', 'q-status', 'q-recent', 'q-backup'].filter((id) => document.getElementById(id).getBoundingClientRect().height > 0));
+    assert.deepEqual(await laid(), ['q-learn', 'q-status', 'q-recent', 'q-backup']);
+    await page.evaluate(() => { document.getElementById('reply-row').hidden = false; });
+    assert.deepEqual(await laid(), ['q-learn'], 'an answer to give');
+    await page.evaluate(() => { document.getElementById('reply-row').hidden = true; });
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    await painted(page);
+    assert.deepEqual(await laid(), [], 'a request');
+    assert.deepEqual(await blocked(page, [...ANSWERS, '#interrupt', '#stop']), []);
+    // The time in the request's head is as small as the other times (it was 16px).
+    assert.deepEqual(await page.evaluate(() => ['#pending-list .request-top .at', '#log .who .at'].map((s) => getComputedStyle(document.querySelector(s)).fontSize)), ['12px', '12px']);
+    await page.locator(ANSWERS[1]).click();
+    await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    // Since the additions of 2026-12-24 a creation draft's answer in the 返事 row has one line under it, which says what
+    // the draft's boxes start. That line is all the conversation gives up for it: one line of small print and its
+    // margin, 30px at most (25 in Chromium), never a second line.
+    // (Changed in the fix pass of the same day, L1: until then the line also stood alone, under an empty row, as soon as
+    // a draft waited, and cost the conversation its 25px there. A draft that waits with nothing in the row costs the
+    // conversation nothing now.)
+    await waitBoxOpen(page);
+    await painted(page);
+    const before = await read();
+    const { drafted } = await draftOn(host);
+    await refreshStatus(page);
+    await waitFor('the boxes of the waiting draft', async () => (await draftBoxes(page)).length === 3);
+    await painted(page);
+    const alone = await read();
+    assert.deepEqual([await page.locator('#reply-says').isVisible(), alone.log, alone.inSight], [false, before.log, before.log],
+                     `a draft waits and the row is empty: no line, and the conversation is as high as without the draft (${JSON.stringify(alone)})`);
+    const ends = await turnEnds(page);
+    await send(page, host, `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: drafted })}`);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === ends + 1);
+    await waitBoxOpen(page);
+    await waitFor('the creation answer and its line', async () => (await page.locator('#reply-row button.answer').isVisible()) && (await page.locator('#reply-says').isVisible()));
+    await painted(page);
+    const answered = await read();
+    assert.ok(before.log - answered.log <= 30 && answered.inSight === answered.log,
+              `with the creation answer and its line the conversation is ${answered.log}px high at 1280x721, ${before.log} without them (${JSON.stringify(answered)})`);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The small findings of the picture page of 2026-12-24: lines that broke inside a bracket or before a count, and small
+// print 4px under a button.
+test('the hero\'s lines break between their pieces, and small print keeps off the button above it: the bracket under the name and each kind that waits stand whole on one line at 1440x900, 1280x721 and 390x844; at 320 px the hero is no line higher for it', { timeout: 120000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5, propose_art: true }, context: { usual: true } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await page.evaluate(() => { document.getElementById('acts').open = true; });
+    const lines = (selector) => page.evaluate((s) => Array.from(document.querySelectorAll(s)).map((n) => [n.textContent, Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight))]), selector);
+    for (const [width, height, columns] of [[1440, 900, 3], [1280, 721, 3], [390, 844, 1]]) {
+      assert.equal(await sized(page, width, height), columns);
+      assert.deepEqual(await lines('#st-form .whole'), [['（まだ受け入れた絵はありません）', 1]], `the bracket at ${width}x${height}`);
+      assert.deepEqual(await lines('#wait-note .whole'), [['絵が 1 件', 1]], `the kind that waits at ${width}x${height}`);
+      assert.equal(await page.evaluate(() => { const n = document.getElementById('wait-note'), s = getComputedStyle(n); return n.textContent === '返事を待っている案: 絵が 1 件' && n.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom) < 1.5 * parseFloat(s.lineHeight); }), true,
+                   `one kind: the whole line is one, at ${width}x${height}`);
+      // From the lower edge of what holds the button to the first line of small print laid out under it.
+      const gaps = await page.evaluate(() => ['#learn-start', '#learn-stop', '#every-start'].map((selector) => {
+        const button = document.querySelector(selector), row = button.parentNode.matches('.learn-row') ? button.parentNode : button;
+        let print = row.nextElementSibling;
+        while (print && print.getBoundingClientRect().height === 0) print = print.nextElementSibling;
+        return [print.matches('p.caption'), Math.round(print.getBoundingClientRect().top - row.getBoundingClientRect().bottom)];
+      }));
+      assert.deepEqual(gaps, Array(3).fill([true, 10]), `as far as a button keeps off what stands above it, at ${width}x${height}`);
+    }
+    // The sentence that comes between a button and its small print keeps off the button as well.
+    await looksOn(page, '#learn-start');
+    await page.fill('#learn-cycles', '0');
+    await page.click('#learn-start');
+    assert.deepEqual(await page.evaluate(() => { const said = document.getElementById('learn-msg'); return [said.textContent.slice(0, 5), Math.round(said.getBoundingClientRect().top - said.previousElementSibling.getBoundingClientRect().bottom)]; }), ['回数は 1', 10]);
+    // Where the bracket is wider than its line it breaks where it did.
+    assert.equal(await sized(page, 320, 568), 1);
+    const form = () => page.evaluate(() => document.getElementById('st-form').getBoundingClientRect().height);
+    const now = await form();
+    await page.evaluate(() => { const n = document.getElementById('st-form'); n.textContent = String(n.textContent); });
+    assert.equal(await form(), now, 'as high as the same words in one piece');
+    assert.equal(await noSideways(page), true);
     await assertCleanPage(page, rec, con.origin);
   });
 });
@@ -937,7 +1348,6 @@ for (const usual of [false, true]) test(`with a request waiting, its Allow and D
 // (design log/kairomone_owner_page_20261130, §4). What it must never cost: the turn's controls and the message
 // box can always be brought clear of it. In a window at most 480px high the hero is in the flow, so nothing
 // of the window is taken from the conversation there.
-const LOW_WINDOWS = [[800, 480], [667, 375], [568, 320]];
 test('the usual view, nothing waiting, a turn running: the hero at the window\'s top never covers Interrupt, Stop, the message box or Send once they are scrolled into view, and in a low window it is in the flow', { timeout: 180000 }, async () => {
   await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
@@ -971,6 +1381,23 @@ test('the usual view, nothing waiting, a turn running: the hero at the window\'s
         assert.equal(end.position, 'static', `the hero is in the flow in a low window, ${width}x${height}`);
         assert.ok(end.bottom <= 0, `and scrolls away with the page at ${width}x${height} (${JSON.stringify(end)})`);
       }
+      // jp-line-breaks: the stage chips share one top and one height, 「つぎ」 hangs whole under its chip, clear of the
+      // chip's dashed border (its ink starts about half a pixel above its box), and above the one line, and the page's
+      // own words in that line are each on one line.
+      const row = await page.evaluate(() => {
+        const r1 = (n) => Math.round(n * 10) / 10;
+        const spread = (list) => r1(Math.max(...list) - Math.min(...list));
+        const chips = Array.from(document.querySelectorAll('#st-stages li.stage')).map((li) => li.getBoundingClientRect());
+        const label = document.querySelector('#st-stages .stage-next'), brief = document.getElementById('st-brief');
+        if (!label) return null;
+        const chip = label.parentNode.getBoundingClientRect(), mark = label.getBoundingClientRect();
+        return { tops: spread(chips.map((c) => c.top)), heights: spread(chips.map((c) => c.height)), under: r1(mark.top - chip.bottom),
+                 above: brief.hidden ? null : r1(brief.getBoundingClientRect().top - mark.bottom),
+                 oneLine: mark.height < 1.5 * parseFloat(getComputedStyle(label).lineHeight),
+                 words: Array.from(brief.querySelectorAll('.whole')).map((s) => s.getClientRects().length) };
+      });
+      assert.ok(row && row.tops <= 0.5 && row.heights <= 0.5 && row.under >= 2.5 && (row.above === null || row.above >= 0) && row.oneLine && row.words.every((n) => n === 1),
+        `the stage chips share one top and one height, and つぎ sits whole under its chip, clear of its border, and above the one line at ${width}x${height}: ${JSON.stringify(row)}`);
       for (const [id, pair] of [['interrupt', ['#interrupt', '#stop']], ['message', ['#message']], ['send', ['#send']]]) {
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
         await page.evaluate((target) => document.getElementById(target).scrollIntoView({ block: 'start' }), id);
@@ -1008,6 +1435,9 @@ test('the usual view, nothing waiting, a turn running: the hero at the window\'s
       await painted(page);
       const landed = await below('#learn-title');
       assert.ok(landed.ok, `the jump lands the learn card's heading in the window and below the hero at ${width}x${height} (${JSON.stringify(landed)})`);
+      // (2026-12-25) The jump is the page's own move: while it lasts, and until the page has stood still for the hold, the page
+      // takes no pointer, and what is scrolled meanwhile counts as that move. What follows here scrolls by script at once.
+      await pageStill(page);
     }
     // The console's own status answer, passed on with a warning or with a long name of the form.
     const tweak = { notice: false, form: false };
@@ -1025,6 +1455,10 @@ test('the usual view, nothing waiting, a turn running: the hero at the window\'s
     tweak.notice = true;
     await refresh();
     await waitFor('the hero to hold a warning', async () => (await page.locator('#hero').getAttribute('class')) === 'card hero alert');
+    const ink = await page.evaluate(() => ['#st-name', '#st-brief', '#hero .caption', 'html', '#sec-lean .caption']
+      .map((selector) => getComputedStyle(document.querySelector(selector)).color));
+    assert.deepEqual(ink.slice(0, 3), [ink[3], ink[3], ink[4]],
+      `a hero that holds a warning keeps its name and level line in the page's ink and its captions in a caption's colour (${JSON.stringify(ink)})`);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await painted(page);
     const warned = await hero();
@@ -1109,8 +1543,8 @@ test('auto asks for confirmation and the badge moves only when the CLI reports t
     await page.click('#auto-switch');
     await waitFor('the confirmation', () => rec.dialogs.length === 1);
     assert.equal(rec.dialogs[0].type, 'confirm');
-    assert.match(rec.dialogs[0].message, /分類器/, 'the confirmation says Claude Code\'s classifier decides');
-    assert.match(rec.dialogs[0].message, /問うことはありません/, 'the confirmation says nothing asks the owner');
+    assert.match(rec.dialogs[0].message, /Claude Code が自動で判断します/, 'the confirmation says Claude Code decides');
+    assert.match(rec.dialogs[0].message, /あなたに確認することはありません/, 'the confirmation says nothing asks the owner');
     await sleep(500);
     assert.equal(await page.isChecked('#auto-switch'), false, 'a dismissed confirmation leaves the switch off');
     assert.equal(rec.requests.filter((r) => r.url.endsWith('/mode')).length, 0, 'nothing is posted when dismissed');
@@ -1133,6 +1567,100 @@ test('auto asks for confirmation and the badge moves only when the CLI reports t
     await waitBoxOpen(page);
     assert.equal(rec.dialogs.length, 2, 'only turning auto on asks');
     assert.deepEqual(await modeRequests(host), ['manual', 'auto', 'manual']);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// Design 2026-12-20 (log/kairomone_model_effort_20261220/design_v0_1.md): the console's start options, the selects, and
+// what reaches the CLI. The fake answers as Claude Code 2.1.353 did, and records every request it gets in choices.jsonl.
+test('2026-12-20: the model and effort start as given, a choice reaches the CLI as its word alone, and the row shows what the CLI named', { timeout: 120000 }, async () => {
+  await withConsole({ args: ['--ask', '--effort', 'medium'] }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBadge(page, ASKING);
+    await waitBoxOpen(page);
+    const shown = () => page.evaluate(() => ['model-select', 'effort-select', 'choice-detail', 'choice-note'].map((id) => {
+      const node = document.getElementById(id);
+      return node.tagName === 'SELECT' ? node.value : node.hidden ? '' : node.textContent;
+    }));
+    await waitFor('the selects to show the start values', async () => (await shown()).slice(0, 2).join() === 'opus,medium');
+    assert.deepEqual(await shown(), ['opus', 'medium', 'いま: Opus・medium', ''], 'the start values; nothing to say yet');
+
+    await page.selectOption('#model-select', 'haiku');
+    await waitFor('the row to show the model the CLI named', async () => (await shown())[2] === 'いま: Haiku（claude-haiku-5-5）・medium');
+    assert.deepEqual(await jsonl(host, 'choices.jsonl'), [{ subtype: 'set_model', model: 'haiku' }], 'the word alone reached the CLI');
+    await page.selectOption('#effort-select', 'high');
+    await waitFor('the row to show the effort the CLI reported', async () => (await shown())[2] === 'いま: Haiku（claude-haiku-5-5）・high');
+    assert.deepEqual((await jsonl(host, 'choices.jsonl')).slice(1), [{ subtype: 'apply_flag_settings', settings: { effortLevel: 'high' } }, { subtype: 'get_settings' }],
+                     'the effort goes in a settings change of that one key, then it is read back');
+    const lines = await logTexts(page);
+    assert.ok(lines.some((t) => t.includes('モデル: Haiku（claude-haiku-5-5） — 切り替えへの応答')), lines.join('\n'));
+    assert.ok(lines.some((t) => t.includes('考える深さ（effort）: high — 切り替えへの応答')), lines.join('\n'));
+
+    await setFlag(host, 'choice_error');
+    await page.selectOption('#model-select', 'fable');
+    await waitFor('the refusal to be said', async () => (await shown())[3] === 'Claude Code が切り替えを受け付けませんでした。前の値のままです。');
+    assert.deepEqual((await shown()).slice(0, 3), ['haiku', 'high', 'いま: Haiku（claude-haiku-5-5）・high'], 'the value running stays');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The turns the console starts (2026-12-24): 「自分からすること」 in the learn card. One closed line until it is opened;
+// opened, nothing in it is wider than the window at the smallest phone, in the wide layout and in either view; a switch
+// is the console's word and is there after a reload; and the request for learning at intervals leaves as the owner's.
+test('2026-12-24: 「自分からすること」 is one closed line, fits every window when open, keeps a switch through a reload and in a second page, and asks for learning at intervals in one request', { timeout: 150000 }, async () => {
+  await withConsole({ args: [], context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBadge(page, '確認なし（auto）');
+    await waitBoxOpen(page);
+    await waitFor('the console to say what it does by itself', async () => (await page.locator('#act-greet-said').textContent()) === '前回: まだありません');
+    const all = await page.evaluate(() => Array.from(document.querySelectorAll('#acts input, #acts button')).map((n) => n.id));
+    assert.deepEqual(all, ['act-greet', 'act-diary', 'act-walk', 'walk-now', 'every-minutes', 'every-times', 'every-end', 'every-start', 'every-stop']);
+    for (const [width, height] of [[360, 640], [1280, 721]]) {
+      await page.setViewportSize({ width, height });
+      if (await page.evaluate(() => document.getElementById('acts').open)) await page.click('#acts > summary');
+      const closed = await page.evaluate(() => document.getElementById('acts').getBoundingClientRect().height);
+      assert.ok(closed >= 44 && closed <= 64 && !(await page.locator('#act-greet').isVisible()), `one line while closed at ${width}x${height} (${closed})`);
+      await page.click('#acts > summary');
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+      const out = await page.evaluate(() => {
+        const card = document.getElementById('sec-learn').getBoundingClientRect();
+        return Array.from(document.querySelectorAll('#acts input, #acts button, #acts label, #acts p')).filter((n) => {
+          const r = n.getBoundingClientRect();
+          return r.width > 0 && (r.left < card.left || r.right > card.right + 0.5 || n.scrollWidth > n.clientWidth + 1 && n.tagName !== 'INPUT' ||
+                                 (n.matches('button, .learn-row input, label.switch') && r.height < 43.5));
+        }).map((n) => n.id || n.textContent);
+      });
+      assert.deepEqual(out, [], `everything is inside the card and large enough to press at ${width}x${height}`);
+    }
+    // The switch: pressed by its words, shown as the console's event says it, kept in the file, and there for every page.
+    await page.click('#act-walk-row label');
+    await waitFor('the switch to be the console\'s word', async () => page.evaluate(() => document.getElementById('act-walk').checked && !document.getElementById('act-walk').disabled));
+    const kept = JSON.parse(await fs.readFile(path.join(host.data, 'run', 'kairomone_console_acts.json'), 'utf8'));
+    const [[id, acts]] = Object.entries(kept.kairomones);
+    assert.deepEqual(acts, { walk: { on: true, last: null } });
+    const second = await context.newPage();
+    await second.addInitScript(([key, value]) => sessionStorage.setItem(key, value), ['kairomone-console-session', await page.evaluate(() => sessionStorage.getItem('kairomone-console-session'))]);
+    await second.goto(`${con.origin}/`);
+    for (const one of [second, page]) {
+      if (one === page) await page.reload();
+      await waitFor('the switch after a replay', async () => one.evaluate(() => document.getElementById('act-walk').checked && !document.getElementById('act-greet').checked));
+    }
+    await second.close();
+    // The request: one message of the owner's, which arms the signals; this CLI starts no run, and the page says so.
+    await waitBoxOpen(page);
+    await page.click('#acts > summary');
+    await page.fill('#every-minutes', '10');
+    await page.fill('#every-times', '1');
+    // An hour that is not near: a time that has no room before its end is refused.
+    const hour = new Date().getHours() < 20 ? '22' : '12';
+    await page.fill('#every-end', `${hour}:00`);
+    await looksOn(page, '#every-start');
+    const lines = (await userLines(host)).length;
+    await page.click('#every-start');
+    const asked = textOfLine(await waitFor('the child to receive the request', async () => (await userLines(host))[lines]));
+    assert.match(asked, new RegExp(`^\\[Kairomone: ${id}\\]\\nKairomone「[^」]+」（識別子: ${id}）に、10分おきに1回、\\d+月\\d+日${hour}時00分（\\d{4}-\\d\\d-\\d\\dT${hour}:00:00[+-]\\d\\d:\\d\\d）まで学習させて$`));
+    await waitFor('the page to say that no run began', async () => (await page.locator('#every-state').textContent()) === '頼んだ学習が始まっていないので、合図は送りません。');
+    assert.equal(await page.locator('#every-stop').isVisible(), false);
     await assertCleanPage(page, rec, con.origin);
   });
 });
@@ -1490,14 +2018,15 @@ test('the usual view lays out a notice, a line that warns, a turn marked as an e
     }), selector);
     // An event without a number, as a broken stream would bring it: the page says so in a line that warns. The
     // console's own answers are passed on from here, so that the poll in flight when the event is added is one
-    // this case answers.
+    // this case answers. A poll the page itself ended (typing began: noteTyping) is answered to nobody, so the event is
+    // kept for the one after it.
     let inject = false;
     const isEvents = (url) => url.pathname === '/events';
     await page.route(isEvents, async (route) => {
       try {
         const response = await route.fetch();
         const data = await response.json();
-        if (inject && Array.isArray(data.events) && data.events.length) { inject = false; data.events.push({ kind: 'notice', text: 'an event with no number' }); }
+        if (inject && !route.request().failure() && Array.isArray(data.events) && data.events.length) { inject = false; data.events.push({ kind: 'notice', text: 'an event with no number' }); }
         await route.fulfill({ response, json: data });
       } catch { /* the page is gone: nothing to answer */ }
     });
@@ -1576,6 +2105,9 @@ test('markup, entities and bidirectional text from the stream and the CLI are sh
     const alert = page.locator('#log li.alert').first();
     assert.equal(await alert.locator('.body').textContent(), PAYLOAD, 'foreign turn verbatim');
     assert.equal(await alert.locator('.caption').textContent(), `出所: ${JSON.stringify({ kind: 'peer', name: PAYLOAD }, null, 2)}`);
+    const look = await alert.evaluate((li) => [getComputedStyle(li).color, getComputedStyle(li.querySelector('.caption')).color,
+      getComputedStyle(li).borderTopStyle, getComputedStyle(document.documentElement).color]);
+    assert.ok(look[0] === look[1] && look[0] !== look[3] && look[2] === 'solid', `a log alert keeps a warning's look (${JSON.stringify(look)})`);
 
     // The CLI's own mode word is shown as its word, as not asking.
     await waitFor('the switch to be usable', () => page.evaluate(() => !document.getElementById('auto-switch').disabled));
@@ -1643,33 +2175,79 @@ test('a growth claim without lease_seconds names the lease the tool will actuall
   });
 });
 
+// Where the hero's name block starts, from the hero's own left edge: an empty picture column adds about 100 px.
+const headOffset = (page) => page.evaluate(() => document.querySelector('#hero > .hero-head').getBoundingClientRect().left - document.getElementById('hero').getBoundingClientRect().left);
 test('the status panel names the Kairomone ID and data directory and shows unknown counts as unknown', { timeout: 120000 }, async () => {
   const facts = (page) => page.evaluate(() => Object.fromEntries(Array.from(document.querySelectorAll('.facts dd, .small-facts dd, .paths dd'))
     .map((dd) => [dd.id, dd.textContent])));
   await withConsole({}, async ({ host, con, context }) => {
-    const { page, rec } = await openPage(context, con.url);
+    // Before the first status answer no picture is shown. A host with an individual keeps the picture column, so
+    // the name block does not jump when the picture comes: the status read is held while that is measured.
+    const { page, rec } = await openPage(context, null);
+    let release = null;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(`${con.origin}/status**`, async (route) => { await held; await route.continue(); });
+    await page.goto(con.url);
+    await waitFor('the first status read to be asked', () => rec.requests.some((r) => r.url.startsWith(`${con.origin}/status`)));
+    assert.equal(await sized(page, 390, 844), 1, 'one column at 390x844');
+    assert.equal(await page.locator('#art').getAttribute('hidden'), '', 'fixture: no picture before the first status answer');
+    assert.ok(await headOffset(page) > 80, 'a host with an individual, before the first status answer: the name stays where it sits beside the picture');
+    release();
     await waitFor('the status', async () => (await page.locator('#kairomone-id').textContent()) === 'console_dot');
     assert.equal(await page.locator('#data-dir').textContent(), host.data);
     const shown = await facts(page);
     assert.equal(shown['st-kairomone-id'], 'console_dot');
     assert.equal(shown['st-data-dir'], host.data);
     assert.equal(shown['st-root'], path.join(host.data, 'kairomones', 'console_dot'), 'the instance root');
-    assert.equal(await page.locator('#st-integrity').textContent(), 'ローカルチェーンの検証に合格');
+    assert.equal(await page.locator('#st-integrity').textContent(), '記録帳に食い違いはありません');
     assert.equal(shown['st-l1'], '0', 'a readable empty store is a known zero');
     assert.equal(shown['st-used'], '—', 'without a live run there are no run counts');
     assert.equal(await page.locator('#art').getAttribute('hidden'), null, 'the drawing (the egg) is shown as an image');
+    assert.ok(await headOffset(page) > 80, 'with a picture shown, the name stays beside it');
     await assertCleanPage(page, rec, con.origin);
   });
   await withConsole({ init: false }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
     await waitFor('the status', async () => (await page.locator('#st-at').textContent()).startsWith('取得'));
     const shown = await facts(page);
-    assert.equal(await page.locator('#kairomone-id').textContent(), '未確認', 'no ID before a Kairomone exists');
+    // An empty host was read, and there is nobody: 「まだいません」, no ID to be unsure of, and nothing to warn of
+    // (2026-12-24; until then the switcher and the ID said 「未確認」 and a pink alert said there was no profile yet).
+    assert.equal(await page.locator('#kairomone-select').textContent(), 'まだいません');
+    assert.equal(await page.locator('#kairomone-id').textContent(), '—', 'no ID before a Kairomone exists');
     assert.equal(shown['st-data-dir'], host.data);
     for (const id of ['st-level', 'st-xp', 'st-l1', 'st-l2', 'st-blocks', 'st-pending', 'st-used', 'st-max', 'st-remaining']) {
       assert.equal(shown[id], '—', `${id} is unknown, not zero`);
     }
-    assert.match(await page.locator('#st-warn').textContent(), /初期化されていません/);
+    assert.deepEqual(await page.locator('#st-warn').evaluate((n) => [n.hidden, n.textContent]), [true, '']);
+    assert.equal(await page.locator('#q-create').isVisible(), true, 'the way to the first one is offered');
+    // Nobody listed: the hero names the card where the first one is made, the card is laid out, no empty picture column.
+    assert.equal(await page.locator('#st-first').isVisible(), true, 'the hero says where the first one is made');
+    assert.match(await page.locator('#log-empty').textContent(), /「新しい Kairomone」の欄/, 'and so does the conversation');
+    // The detailed view lays the start's lines out under it, in a log that is low in a low window: they do not scroll it away.
+    await sized(page, 1280, 721);
+    await waitFor('the start\'s line', async () => (await page.locator('#log > li.line').count()) > 0);
+    await painted(page);
+    assert.ok(await page.evaluate(() => document.getElementById('log-empty').getBoundingClientRect().top >= document.getElementById('log').getBoundingClientRect().top), 'the conversation\'s first sentence is in sight from its first line');
+    assert.equal(await sized(page, 390, 844), 1, 'one column at 390x844');
+    assert.ok(await headOffset(page) < 40, 'detailed view, nobody listed, no picture: no empty picture column');
+    const wide = await page.evaluate(() => [document.querySelector('#hero > .hero-head'), document.getElementById('hero')].map((n) => n.getBoundingClientRect().width));
+    assert.ok(wide[0] > wide[1] - 50, `and the name block takes the hero's width (${wide})`);
+    await sized(page, 1280, 900);
+    assert.ok(await page.evaluate(() => document.getElementById('sec-create').getBoundingClientRect().bottom < document.getElementById('sec-learn').getBoundingClientRect().top), 'the detailed view has every card, the one that makes the first one at the head');
+    await sized(page, 390, 844);
+    await page.click('#view-toggle');
+    await painted(page);
+    assert.ok(await headOffset(page) < 40, 'usual view, nobody listed, no picture: no empty picture column');
+    // The first thing to do stands first, open, and what has nothing to say yet is not there (2026-12-24).
+    for (const [width, height, columns] of [[390, 844, 1], [1366, 650, 1], [1280, 800, 3], [1440, 900, 3]]) {
+      assert.equal(await sized(page, width, height), columns);
+      assert.equal(await page.locator('#sec-create').isVisible(), true, `the card both sentences name is laid out in the usual view at ${width}x${height}`);
+      assert.deepEqual([await page.locator('#sec-learn').isVisible(), await page.locator('#st-stages').isVisible(), await page.locator('#create-place').isVisible()], [false, false, true], `at ${width}x${height}`);
+      const first = await page.evaluate(() => ['.side', '.convo', '#sec-create', '#create-kinds'].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.top, r.bottom].map(Math.round); }));
+      if (columns === 3) assert.ok(first[2][0] === first[0][0] && first[3][1] <= height, `the card heads its column, open, with its first question in sight at ${width}x${height} (${JSON.stringify(first)})`);
+      else assert.ok(first[2][0] - first[1][1] <= 20 && first[2][0] >= first[1][1], `the card follows the conversation at ${width}x${height} (${JSON.stringify(first)})`);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+    }
     await assertCleanPage(page, rec, con.origin);
   });
 });
@@ -1758,7 +2336,7 @@ test('every message the page sends begins with the line naming the Kairomone sho
   await withConsole({}, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
     await waitBoxOpen(page);
-    assert.equal(await page.locator('#send-to').textContent(), '送る会話の先頭に「[Kairomone: console_dot]」の 1 行が付き、Console fixture（console_dot）への会話になります。');
+    assert.equal(await page.locator('#send-to').textContent(), '先頭に「[Kairomone: console_dot]」の 1 行が付き、Console fixture（console_dot）へのメッセージとして送られます。');
     await send(page, host, 'PLAIN こんにちは');
     const [sent] = await userLines(host);
     const content = sent.message.content;
@@ -1786,12 +2364,13 @@ test('the learn card sends its request at a press, with the topic the owner wrot
     assert.equal(await page.locator('#lean-subjects').textContent(), '傾きはありません');
     assert.equal(await page.locator('#lean-clear').isDisabled(), true, 'no lean to clear');
     assert.equal(await page.locator('#skill-list').textContent(), 'まだスキルはありません');
+    assert.equal(await page.locator('#skill-room').textContent(), '受け入れたスキルは 0／2 です。次の成長段階になると、この上限が上がります。', 'the limit as the real console reads it');
     assert.equal(await page.locator('#skill-place').isDisabled(), true, 'no own growth entry yet');
     assert.equal(await page.locator('#st-lifetime').textContent(), '0 回');
     assert.equal(await page.locator('#st-policy').isHidden(), true, 'no operator limit is declared here');
     await waitFor('the history', async () => (await page.locator('#history-list').textContent()).startsWith('まだ受け入れた絵はありません'));
     // No run is live on this host, so there is nothing to stop: the stop control is off.
-    assert.equal(await page.locator('#st-growth').textContent(), '動いている run はありません');
+    assert.equal(await page.locator('#st-growth').textContent(), 'いま動いている学習はありません');
     assert.equal(await page.locator('#learn-stop').isDisabled(), true, 'no live run to stop');
     await page.fill('#learn-cycles', '0');
     await page.click('#learn-start');
@@ -1847,7 +2426,7 @@ test('the default start: the console asks for auto first, the page opens in the 
     // The record card is laid out unless all of it is known to be fine: here it follows what the card itself says.
     const record = await page.evaluate(() => ({ cls: document.getElementById('sec-record').className, integrity: document.getElementById('st-integrity').textContent,
                                                  pending: document.getElementById('st-pending').textContent, l0: document.getElementById('st-l0').textContent }));
-    const fine = record.integrity === 'ローカルチェーンの検証に合格' && record.pending === '0' && record.l0 === '変化なし';
+    const fine = record.integrity === '記録帳に食い違いはありません' && record.pending === '0' && record.l0 === '変化なし';
     assert.equal(record.cls, fine ? 'card fine' : 'card', `the record card's mark follows its facts (${JSON.stringify(record)})`);
     assert.equal(await page.locator('#sec-record').isVisible(), !fine, 'and so does its place in the usual view');
     const order = await page.evaluate(() => {
@@ -1858,10 +2437,21 @@ test('the default start: the console asks for auto first, the page opens in the 
     // The machinery of the log is not laid out, and is in the page.
     const lines = await page.evaluate(() => Array.from(document.querySelectorAll('#log > li.line')).map((li) => [li.textContent.length > 0, getComputedStyle(li).display]));
     assert.ok(lines.length >= 2 && lines.every(([has, display]) => has && display === 'none'), `the start and mode lines are in the page and not laid out (${JSON.stringify(lines)})`);
+    // The log's first sentence stays, first and laid out, exactly while nothing else in the log is laid out. The rule is
+    // checked, not a fixed value: where organization-managed Claude Code settings exist, the console gives a notice at
+    // start (scripts/kairomone_console.rb), and that notice takes the sentence.
+    const opening = () => page.evaluate(() => {
+      const n = document.getElementById('log-empty');
+      const others = Array.from(document.querySelectorAll('#log > li')).some((li) => li !== n && li.getBoundingClientRect().height > 0);
+      return { sentence: n ? [n === document.getElementById('log').firstElementChild, n.getBoundingClientRect().height > 0] : null, others };
+    });
+    const opened = await opening();
+    assert.deepEqual(opened.sentence, opened.others ? null : [true, true], `the log keeps its first sentence until something the usual view lays out arrives (${JSON.stringify(opened)})`);
     // One press shows everything, and sends nothing; one more goes back.
     const before = rec.requests.length;
     await page.click('#view-toggle');
     assert.equal(await page.locator('#view').getAttribute('class'), 'view');
+    assert.deepEqual((await opening()).sentence, opened.sentence, 'the switch to the detailed view neither takes it nor brings it back');
     assert.deepEqual(await visible(['sec-lean', 'sec-skills', 'sec-album', 'sec-export', 'sec-notes', 'sec-create', 'sec-record', 'sec-wait', 'kairomone-id']), Array(9).fill(true),
                      'the detailed view lays out every card');
     assert.equal(await page.evaluate((key) => sessionStorage.getItem(key), VIEW_KEY), 'full');
@@ -1872,6 +2462,7 @@ test('the default start: the console asks for auto first, the page opens in the 
     // Nothing the companion says is inside a work group, and the group's closed line is laid out.
     await send(page, host, `RESULT ${JSON.stringify({ tool: 'Bash', input: { command: 'date' }, text: 'ok' })}`);
     await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    assert.equal((await opening()).sentence, null, 'the owner\'s message takes it');
     assert.equal(await page.locator('#log li.work li.msg').count(), 0, 'no reply is inside a work group');
     assert.equal(await page.locator('#log > li.msg.assistant').first().isVisible(), true);
     assert.equal(await page.locator('#log > li.work').first().isVisible(), true, 'the work group\'s closed line is laid out');
@@ -2020,6 +2611,217 @@ async function acceptDrawing(host) {
   await run(RUBY, [script, CORE_LIB, PACKAGE, host.data, proposal]);
 }
 
+// What the usual page got from the night of 2026-12-09 (ported on 2026-12-24), as a browser lays it out: the wait card's two
+// kinds of buttons, a waiting drawing seen large in a layer that takes no room, and the learn card's topic line.
+const PICTURE = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><title>Kairomone</title><rect width="200" height="200" fill="#dfe7d0"/></svg>').toString('base64')}`;
+test('the wait card\'s buttons are 44 px and tell asking from accepting; a press on a waiting drawing\'s picture shows it large in a layer that moves no button and lies under a waiting request, closed by a press or Escape; and a topic that comes with a status read moves no button under it', { timeout: 240000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    let growth = null;
+    await page.route((url) => url.pathname === '/status', async (route) => {
+      const response = await route.fetch();
+      const data = await response.json();
+      if (data.waiting && data.waiting.art) data.waiting.art.waiting = [{ proposal: 'a'.repeat(64), sha256: 'b'.repeat(64), stage: 'hatchling', data_uri: PICTURE }];
+      if (data.waiting) data.waiting.proposals = [{ kind: 'skill', name: 'とても長い名前のスキル'.repeat(4), proposal: 'c'.repeat(64), sha256: 'd'.repeat(64) }];
+      if (growth) data.status.autonomy = { ...data.status.autonomy, ...growth(data.status.generated_at) };
+      await route.fulfill({ response, json: data });
+    });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await waitFor('the waiting drawing', () => page.evaluate(() => document.querySelectorAll('#wait-list button.cell').length === 2));
+    await waitFor('the status answer that follows the child\'s start to be drawn', async () =>
+      rec.requests.filter((r) => new URL(r.url).pathname === '/status').length >= 2 && await page.evaluate(() => document.getElementById('st-at').textContent.startsWith('取得')));
+    await waitFor('the hold to have passed', () => page.evaluate(() => document.querySelector('#wait-list button.answer').getAttribute('aria-disabled') === 'false'));
+    const buttons = () => page.evaluate(() => Array.from(document.querySelectorAll('#wait-list button.place, #wait-list button.answer')).map((b) => {
+      const r = b.getBoundingClientRect(), card = b.closest('.card').getBoundingClientRect();
+      return { label: b.textContent.slice(0, 12), at: [r.left, r.top, r.width, r.height].map(Math.round), inside: r.left >= card.left && r.right <= card.right, ground: getComputedStyle(b).backgroundColor };
+    }));
+    const layer = () => page.evaluate(() => {
+      const node = document.getElementById('zoom'), img = node.querySelector('img');
+      return node.hidden ? null : { img: img.getBoundingClientRect().toJSON(), focus: document.activeElement === node };
+    });
+    const messages = () => rec.requests.filter((r) => new URL(r.url).pathname === '/message').length;
+    const picture = page.locator('#wait-list button.cell').nth(1);
+    for (const [width, height, columns] of [[390, 844, 1], [820, 1180, 1], [1280, 800, 3]]) {
+      const where = `at ${width}x${height}`;
+      assert.equal(await sized(page, width, height), columns, `fixture: ${columns} column(s) ${where}`);
+      await picture.scrollIntoViewIfNeeded();
+      await painted(page);
+      const before = await buttons();
+      assert.deepEqual([before.length, before.every((b) => b.at[3] >= 44 && b.inside)], [4, true], `the wait card's buttons are 44 px high or more and inside the card ${where} (${JSON.stringify(before)})`);
+      assert.ok(before[0].ground !== before[1].ground && before[0].ground === before[2].ground && before[1].ground === before[3].ground, `asking and accepting look different ${where}`);
+      await picture.click();
+      await painted(page);
+      const large = await layer();
+      assert.ok(large && large.focus && large.img.width >= 300 && large.img.left >= 0 && large.img.right <= width && large.img.top >= 0 && large.img.bottom <= height, `the picture is large and whole in the window ${where} (${JSON.stringify(large)})`);
+      assert.deepEqual(await buttons(), before, `no button moved under it ${where}`);
+      assert.equal((await blocked(page, ['#wait-list button.answer'])).length, 1, `and none can be pressed through it ${where}`);
+      // Nor while the page moves itself to the conversation (carriedHold), when it takes the pointer from nearly everything.
+      const moving = (on) => page.evaluate((word) => document.getElementById('app').setAttribute('data-moving', word), String(on));
+      await moving(true);
+      assert.equal((await blocked(page, ['#wait-list button.answer'])).length, 1, `nor through it during the page's own move ${where}`);
+      await moving(false);
+      assert.equal(await noSideways(page), true, `no sideways scroll ${where}`);
+      if (width === 820) await page.keyboard.press('Escape');
+      else await page.mouse.click(5, 5);
+      await painted(page);
+      assert.equal(await layer(), null, `closed ${where}`);
+      assert.deepEqual((await buttons()).map((b) => b.at), before.map((b) => b.at), `and no button has moved ${where}`);
+      assert.equal(await page.evaluate(() => document.activeElement === document.querySelectorAll('#wait-list button.cell')[1]), true, `the keyboard is back on the picture ${where}`);
+    }
+    // A quick pair of presses on the picture leaves it large; Enter on the focused picture opens it too.
+    await picture.dblclick();
+    await painted(page);
+    assert.ok(await layer(), 'a double press shows it, and does not close it at once');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Enter');
+    await painted(page);
+    assert.ok(await layer(), 'Enter on the picture shows it');
+    await page.keyboard.press('Escape');
+    assert.equal(messages(), 0, 'no press sent a message');
+    // The keyboard moving on from the layer never presses unseen: the layer closes as soon as something it hides has the
+    // keyboard, and what it uncovers is held.
+    await picture.focus();
+    await page.keyboard.press('Enter');
+    await painted(page);
+    assert.ok(await layer(), 'fixture: large again');
+    for (let i = 0; i < 40; i += 1) {
+      await page.keyboard.press('Shift+Tab');
+      const at = await page.evaluate(() => ({ large: !document.getElementById('zoom').hidden, on: document.activeElement.id, page: document.activeElement !== document.body, answer: document.activeElement.matches('#wait-list button.answer') }));
+      assert.ok(!at.large || !at.page || at.on === 'zoom', `nothing under the layer has the keyboard while it is open (${JSON.stringify(at)})`);
+      if (!at.large) break;
+    }
+    assert.equal(await layer(), null, 'the keyboard moved on, and the layer closed');
+    assert.equal(messages(), 0, 'and nothing was sent');
+    // The topic: a status read that brings a run's topic, or takes it, leaves the learn card as high as it was, so no
+    // button under it moves. It starts with nothing to say (a claim whose lease has passed): the line is empty then.
+    const learn = () => page.evaluate(() => { const r = document.getElementById('sec-learn').getBoundingClientRect(), n = document.getElementById('st-topic').getBoundingClientRect(); return { card: Math.round(r.height), line: Math.round(n.height), under: Math.round(r.bottom - n.bottom) }; });
+    const topic = '気孔と蒸散の関係を、葉の裏側の観察と昼夜の違いから、できるだけ多くの資料で調べる'.repeat(3);
+    // Its worker was heard of: with a silent one and no reply here, the line does not call the topic learned now.
+    const claimed = (ms) => (at) => ({ live: true, used_cycles: 0, max_cycles: 3, remaining_cycles: 3, queue: null, worker_online: true, active_claim: { request_id: 'r1', topic, expires_at: new Date(Date.parse(at) + ms).toISOString() } });
+    // Asked by the page's own button, pressed by script: 更新 stands in the detailed view only.
+    const readTopic = async (what, answer, said) => {
+      growth = answer;
+      await page.evaluate(() => document.getElementById('status-refresh').click());
+      await waitFor(what, () => page.evaluate((s) => /^(学習|次の回)/.test(document.getElementById('st-growth').textContent) && document.getElementById('st-topic').textContent === s, said));
+      await painted(page);
+    };
+    await readTopic('the run with no topic to say', claimed(-1000), '');
+    const still = await learn();
+    assert.ok(still.line >= 20, `the empty line keeps its room (${JSON.stringify(still)})`);
+    await readTopic('a run with nothing queued', () => ({ live: true, used_cycles: 0, max_cycles: 3, remaining_cycles: 3, queue: null, active_claim: null }), '次の話題はまだありません');
+    assert.deepEqual(await learn(), still, 'the words came into the room kept for them');
+    await readTopic('the topic', claimed(600000), `学習中の話題: ${topic}`);
+    assert.deepEqual(await learn(), still, 'and so did the topic');
+    assert.ok(await page.evaluate(() => { const n = document.getElementById('st-topic'); return n.getClientRects().length === 1 && n.scrollWidth > n.clientWidth; }), 'on one line, cut at its end');
+    // The strip under the conversation names it too while a reply is made, and is as high as without it.
+    const strips = async () => {
+      const highs = [];
+      for (const [width, height] of [[320, 640], [1280, 800]]) {
+        await sized(page, width, height);
+        highs.push(await page.evaluate(() => Math.round(document.getElementById('thinking').getBoundingClientRect().height)));
+        assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+      }
+      return highs;
+    };
+    await readTopic('no topic again', claimed(-1000), '');
+    await send(page, host, 'HOLD');
+    await waitFor('the strip', () => page.evaluate(() => !document.getElementById('thinking').hidden && document.getElementById('thinking-topic').hidden));
+    const bare = await strips();
+    await readTopic('the topic during a reply', claimed(600000), `学習中の話題: ${topic}`);
+    assert.equal(await page.locator('#thinking-topic').textContent(), `学習中: 「${topic}」`, 'the strip names it as what is being learned');
+    assert.deepEqual(await strips(), bare, 'on one line: a long topic leaves the strip as high as it was');
+    await page.click('#interrupt');
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    // The picture large, and a request waiting: its answers stay in the window and over the layer.
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: 'Create a file', input: { command: 'touch ./x', description: 'Create a file' } })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    for (const [width, height] of [[390, 844], [820, 1180], [1280, 800], [1280, 721]]) {
+      await sized(page, width, height);
+      await page.evaluate(() => document.querySelectorAll('#wait-list button.cell')[1].click());
+      await painted(page);
+      const large = await layer();
+      assert.ok(large && large.img.height > 100, `fixture: large at ${width}x${height}`);
+      assert.deepEqual(await blocked(page, ANSWERS), [], `Allow and Deny are over the layer at ${width}x${height}`);
+      if (width < 1280) {
+        const box = await page.evaluate(() => document.getElementById('pending').getBoundingClientRect().top);
+        assert.ok(large.img.bottom <= box, `and the picture keeps clear of their box at ${width}x${height} (${large.img.bottom}, ${box})`);
+      }
+      await page.keyboard.press('Escape');
+      assert.equal(await layer(), null);
+    }
+    await page.locator(ANSWERS[1]).click();
+    const no = await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    assert.equal(no.response.response.behavior, 'deny');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The log that follows its end (night candidate log-follows-end, ported on 2026-12-24), in a browser: the page's own events
+// pass, and the case adds replies of the companion between them, so that none of them comes with a message of the owner.
+test('the log follows its newest line, also when its box gets smaller; an opened detail stays where the owner reads it when a reply comes, and a scroll to the end follows again', { timeout: 150000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    let hand = null;
+    let next = new Promise((resolve) => { hand = resolve; });
+    let ended = false;
+    await page.route((url) => url.pathname === '/events', async (route) => {
+      const after = Number(new URL(route.request().url()).searchParams.get('after'));
+      const real = route.fetch({ timeout: 0 }).then((response) => ({ response }), () => null);
+      const got = await Promise.race([real, next.then((text) => ({ text }))]);
+      if (ended || !got) { await route.abort().catch(() => {}); return; }
+      if (got.response) { await route.fulfill({ response: got.response }).catch(() => {}); return; }
+      next = new Promise((resolve) => { hand = resolve; });
+      await route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ events: [{ seq: after + 1, kind: 'assistant_text', text: got.text, at: new Date().toISOString() }] }) });
+    });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await sized(page, 1280, 800);
+    const where = () => page.evaluate(() => { const log = document.getElementById('log'); return { top: Math.round(log.scrollTop), away: Math.round(log.scrollHeight - log.scrollTop - log.clientHeight), over: log.scrollHeight - log.clientHeight }; });
+    await send(page, host, `RESULT ${JSON.stringify({ tool: 'Bash', input: { command: 'date' }, text: Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n') })}`);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    const say = async (text) => {
+      const before = await page.locator('#log li.msg.assistant').count();
+      hand(text);
+      await waitFor('the added reply', async () => (await page.locator('#log li.msg.assistant').count()) === before + 1);
+      await painted(page);
+    };
+    await say('一つ目の返事です。\n\n二行目。\n\n三行目。\n\n四行目。\n\n五行目。\n\n六行目。\n\n七行目。');
+    assert.ok((await where()).away <= 1 && (await where()).over > 120, `the log is at its end (${JSON.stringify(await where())})`);
+    // Read two frames after the box shrank, so that it is the size observer's doing: the next batch pins the log too.
+    const shrunk = await page.evaluate(async () => {
+      const log = document.getElementById('log'), before = log.clientHeight;
+      document.querySelector('.composer textarea').style.height = '260px';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return { less: before - log.clientHeight, away: log.scrollHeight - log.scrollTop - log.clientHeight };
+    });
+    assert.ok(shrunk.less > 20 && shrunk.away <= 1, `the log at its end in a smaller box, before any batch (${JSON.stringify(shrunk)})`);
+    // The owner opens the work group, opens and closes its card's input, and reads there: the group is still open.
+    await page.evaluate(() => { document.getElementById('log').scrollTop = 0; });
+    await page.locator('#log li.work summary').first().click();
+    const card = page.locator('#log li.work details.work-box details').first();
+    for (const open of [true, false]) {
+      await card.locator('summary').first().click();
+      await waitFor('the card\'s own detail', async () => (await card.evaluate((d) => d.open)) === open);
+      await painted(page);
+    }
+    await page.evaluate(() => { const log = document.getElementById('log'); log.scrollTop = log.scrollHeight - log.clientHeight - 60; });
+    await painted(page);
+    const read = await where();
+    assert.ok(read.away >= 40 && read.away <= 80, `fixture: reading 60 px from the end, a detail open (${JSON.stringify(read)})`);
+    await say('二つ目の返事です。');
+    assert.equal((await where()).top, read.top, 'a reply does not pull the log from under the open detail');
+    await page.evaluate(() => { const log = document.getElementById('log'); log.scrollTop = log.scrollHeight; });
+    await painted(page);
+    await say('三つ目の返事です。');
+    assert.ok((await where()).away <= 1, 'scrolled to the end, it follows again');
+    ended = true;
+    hand('');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
 for (const usual of [false, true]) test(`on a phone: no sideways scroll, the jump row is one row, 会話 brings the box above a held request, and what waits is in the first screen (${usual ? 'the usual view' : 'the detailed view'})`, { timeout: 240000 }, async () => {
   await withConsole({ steps: { propose_art: true }, context: { usual } }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, null);
@@ -2162,6 +2964,27 @@ test('the wardrobe: an item shows, なし hides it, a reload keeps the look, not
   });
 });
 
+// 2026-12-24: the usual view in one column lays out no wardrobe, so the note on accepting a drawing must not name it there.
+test('the note on accepting a drawing names the wardrobe where the wardrobe is laid out and nowhere else, in one sentence at every size and view; the fold 記録の番号 is high enough to press', { timeout: 120000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5, propose_art: true }, context: { usual: true } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await waitFor('the waiting drawing', async () => (await page.locator('#wait-list li.drawing').count()) === 1);
+    const seen = () => page.evaluate(() => {
+      const shown = (node) => node.getClientRects().length > 0;
+      const fold = document.querySelector('#wait-list li.drawing .hash-box > summary').getBoundingClientRect();
+      return { wardrobe: shown(document.getElementById('wardrobe')), notes: Array.from(document.querySelectorAll('#wait-list .accept-note')).filter(shown).map((n) => n.textContent.includes('着せ替え')), fold: fold.height >= 44 };
+    });
+    for (const [width, height, usual, laidOut] of [[1280, 800, true, true], [820, 1180, true, false], [390, 844, true, false], [390, 844, false, true], [820, 1180, false, true], [1280, 800, false, true]]) {
+      if ((await page.locator('#view').getAttribute('class') === 'view usual') !== usual) await page.click('#view-toggle');
+      await sized(page, width, height);
+      assert.deepEqual(await seen(), { wardrobe: laidOut, notes: [laidOut], fold: true }, `${usual ? 'the usual' : 'the detailed'} view at ${width}x${height}`);
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
 test('under reduced motion nothing in the figure animates', { timeout: 120000 }, async () => {
   await withConsole({ steps: { kind: 'animal', level: 5 } }, async ({ con, context }) => {
     const { page, rec } = await openPage(context, con.url);
@@ -2180,6 +3003,669 @@ test('under reduced motion nothing in the figure animates', { timeout: 120000 },
   });
 });
 
+// An individual born with the picture library (2026-12-24). The value is fixed, so its figure is the same at every run.
+const LOOK = '0123456789abcdef'.repeat(4);
+// Raises the level to 10 and leaves a second drawing waiting beside the accepted one, which answers no milestone.
+const SECOND_DRAWING_RB = String.raw`
+core, pkg, data = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+n = 0
+n += 1 while store.progression_status[:level] < 10 && store.create_knowledge(id: "second_#{n}", title: "Second #{n}", content: "Distinct second #{n}")
+store.propose_art(svg: Kairomone::Art::EGG.sub('Kairomone egg', 'A second drawing'), form: 'A larger fox')
+`;
+const libraryLook = (page) => page.evaluate(() => {
+  const fig = document.getElementById('figure'), part = fig.querySelector('.wiggle');
+  const box = fig.getBoundingClientRect(), style = getComputedStyle(part);
+  const at = style.transformOrigin.split(' ').map((v) => parseFloat(v));
+  return { cls: fig.className, faces: Array.from(fig.querySelectorAll('img.face')).map((i) => getComputedStyle(i).display !== 'none'),
+           point: [Math.round((at[0] / box.width) * 100), Math.round((at[1] / box.height) * 100)], motion: style.animationName, width: Math.round(box.width) };
+});
+
+test('a figure of the picture library at 1280x800 and 390x844: one face, a moving part that turns about its own point, a surprised face as it hatches, and no motion under reduced motion', { timeout: 180000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 1, look: LOOK }, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    assert.equal(await page.evaluate(() => document.getElementById('art').className.includes('egg')), true, 'fixture: an egg');
+    await growTo(host, 5);
+    await refreshStatus(page);
+    await figureShown(page);
+    assert.deepEqual((await libraryLook(page)).faces, [false, false, false, false, true, false], 'the fifth face, surprised, while the scene plays');
+    await waitFor('the scene to end', () => page.evaluate(() => document.getElementById('moment').hidden));
+    for (const [width, height, wide] of [[1280, 800, 220], [390, 844, 88]]) {
+      await sized(page, width, height);
+      const seen = await libraryLook(page);
+      const [, x, y] = /^figure looks px-(\d+) py-(\d+)$/.exec(seen.cls) || assert.fail(`the figure's classes at ${width}x${height}: ${seen.cls}`);
+      assert.deepEqual(seen, { cls: seen.cls, faces: [true, false, false, false, false, false], point: [Number(x), Number(y)], motion: 'flutter', width: wide }, `${width}x${height}`);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await painted(page);
+    assert.equal((await libraryLook(page)).motion, 'none', 'the owner\'s setting stops it');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('beside an accepted drawing a library figure stays one press away: 姿 brings it back with its wardrobe, a reload keeps it, 絵 shows the drawing, and with both switches what waits is in the first screen at 360x640', { timeout: 180000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5, propose_art: true, look: LOOK } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    assert.equal(await page.locator('#picture-switch').isVisible(), false, 'no switch before a drawing is accepted');
+    // The usual view of a phone lays no wardrobe out, so the note beside the waiting drawing promises none there.
+    await page.click('#view-toggle');
+    await sized(page, 390, 844);
+    assert.equal(await page.locator('#wardrobe').isVisible(), false, 'fixture: no wardrobe in this view');
+    const note = page.locator('#wait-list .accept-note');
+    assert.equal(await note.isVisible(), true);
+    assert.match(await note.textContent(), /絵の下に出る「姿」のボタン/);
+    assert.doesNotMatch(await note.textContent(), /着せ替え/, 'nothing is promised that this view does not offer');
+    await page.click('#view-toggle');
+    await sized(page, 1280, 900);
+    await acceptDrawing(host);
+    await rubyStep(host, 'second.rb', SECOND_DRAWING_RB, []);
+    await refreshStatus(page);
+    await page.locator('#picture-switch').waitFor();
+    const seen = () => page.evaluate(() => ['art', 'figure', 'wardrobe', 'wear-hint'].filter((id) => document.getElementById(id).getBoundingClientRect().height > 0));
+    assert.deepEqual([await seen(), await page.locator('#st-form').textContent()], [['art', 'wear-hint'], 'いまの絵: A small round fox'], 'the drawing first');
+    const since = rec.requests.length;
+    await page.click('#picture-figure');
+    assert.deepEqual([await seen(), await page.locator('#st-form').textContent()], [['figure', 'wardrobe'], 'いまは「コアラ」の姿を借りています'],
+                     'the figure LOOK draws, borrowed: the library has none that the fixture\'s kind_label, Fox, names');
+    await page.locator('#wardrobe > summary').click();
+    await page.locator('#wear-neck input[value=bow]').evaluate((el) => el.click());
+    assert.equal(await page.locator('#figure img.wear:visible').count(), 1, 'dressed after the drawing was accepted');
+    assert.deepEqual(postedSince(rec, since), [], 'nothing is sent');
+    await page.reload();
+    await waitBoxOpen(page);
+    await figureShown(page);
+    assert.equal(await page.locator('#figure img.wear:visible').count(), 1, 'a reload keeps 姿 and what it wears');
+    await page.click('#picture-drawing');
+    assert.deepEqual(await seen(), ['art', 'wear-hint']);
+    // Neither press moves the switch, in either view, also with the wardrobe left open and with a long form line: until the
+    // fixes of 2026-12-24 the 効果音 switch came under the pointer, and a double-click on 絵 turned the sound off.
+    await page.route((url) => url.pathname === '/status', async (route) => {
+      const response = await route.fetch(), data = await response.json();
+      if (data.waiting && data.waiting.art) data.waiting.art.form = 'とても長い姿の名前'.repeat(4);
+      await route.fulfill({ response, json: data });
+    });
+    await refreshStatus(page);
+    await waitFor('the long form line', async () => (await page.locator('#st-form').textContent()).length > 30);
+    const top = (id) => page.evaluate((n) => { const r = document.getElementById(n).getBoundingClientRect(); return [r.left, r.top].map(Math.round); }, id);
+    const sound = () => page.locator('#sound-switch').getAttribute('aria-pressed');
+    const was = await sound();
+    for (const cls of ['view', 'view usual']) {
+      if (await page.locator('#view').getAttribute('class') !== cls) await page.click('#view-toggle');
+      for (const [width, height] of [[1440, 900], [1280, 721], [820, 1180], [390, 844], [360, 640]]) {
+        await sized(page, width, height);
+        await page.click('#picture-figure');
+        await page.evaluate(() => { document.getElementById('wardrobe').open = true; window.scrollTo(0, 0); });
+        await painted(page);
+        const on = await top('picture-switch');
+        const at = await page.locator('#picture-drawing').boundingBox(), x = at.x + at.width / 2, y = at.y + at.height / 2;
+        await page.mouse.click(x, y);
+        await painted(page);
+        assert.deepEqual(await top('picture-switch'), on, `絵 leaves the switch where it was (${cls} at ${width}x${height})`);
+        await sleep(120);
+        await page.mouse.click(x, y);
+        assert.deepEqual([await sound(), await page.locator('#picture-drawing').getAttribute('aria-pressed')], [was, 'true'], `a double-click on 絵 presses nothing else (${cls} at ${width}x${height})`);
+        await page.click('#picture-figure');
+        await painted(page);
+        assert.deepEqual(await top('picture-switch'), on, `nor does 姿 move it (${cls} at ${width}x${height})`);
+        await page.click('#picture-drawing');
+      }
+    }
+    await page.click('#picture-figure');
+    await page.evaluate(() => { document.getElementById('wardrobe').open = false; });
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await refreshStatus(page);
+    await sized(page, 1280, 900);
+    await page.click('#picture-drawing');
+    await page.click('#view-toggle');
+    // Both switches and a waiting line on the smallest phone, in the usual view.
+    await page.click('#view-toggle');
+    await sized(page, 360, 640);
+    for (const which of ['#picture-drawing', '#picture-figure']) {
+      await page.click(which);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await painted(page);
+      const at = await page.evaluate(() => {
+        const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
+        return { note: box('wait-note'), sound: box('sound-switch'), picture: box('picture-switch'), column: box('figure-frame') };
+      });
+      assert.ok(at.note[3] > at.note[1] && at.note[1] >= 0 && at.note[3] <= 640, `what waits is said in the first screen (${JSON.stringify(at)})`);
+      assert.ok(at.picture[1] >= at.column[3] - 1, `the switch stands under the picture, as the note said (${JSON.stringify(at)})`);
+      assert.ok(at.picture[1] >= at.sound[3] && at.picture[0] >= at.column[0] - 1 && at.picture[2] <= at.column[2] + 1, `the switches stand under each other, inside the picture's column (${JSON.stringify(at)})`);
+      assert.equal(await noSideways(page), true, 'no sideways scroll');
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The egg is drawn at about three quarters of the room the hatched figure takes (night run 2026-12-09), so that what
+// hatches never looks smaller than its egg; and the copy a transformation glows over starts exactly where the egg stood,
+// at its size, though the frame has grown to the hatched figure's. Growth is real: the host gains L1 entries.
+test('the egg stands centred at 73% of the frame at 1280x900, 1024x768 and 390x844, and as it hatches its copy starts at the same place and size', { timeout: 180000 }, async () => {
+  const boxes = (page) => page.evaluate(() => {
+    const box = (node) => { const r = node.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+    return { frame: box(document.getElementById('figure-frame')), art: box(document.getElementById('art')) };
+  });
+  // The motion that turns the egg about its foot is stood still for the reading: a turned box is a larger box.
+  const stand = (page) => page.evaluate(() => document.getElementById('art').getAnimations().forEach((a) => { a.pause(); a.currentTime = a.effect.getTiming().duration / 4; }));
+  await withConsole({ steps: { kind: 'animal', level: 1 }, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    let egg = null;
+    for (const [width, height, column] of [[1280, 900, 220], [1024, 768, 88], [390, 844, 88]]) {
+      const what = `${width}x${height}`;
+      await sized(page, width, height);
+      await stand(page);
+      await painted(page);
+      egg = await boxes(page);
+      assert.ok(Math.abs(egg.frame.w - column) < 1, `fixture, ${what}: the picture's column (${JSON.stringify(egg)})`);
+      assert.ok(Math.abs(egg.art.w / egg.frame.w - 0.73) < 0.01, `${what}: the egg takes 73% of the frame's width (${JSON.stringify(egg)})`);
+      assert.ok(Math.abs((egg.art.x + egg.art.w / 2) - (egg.frame.x + egg.frame.w / 2)) < 1, `${what}: and stands in its middle (${JSON.stringify(egg)})`);
+      assert.ok(egg.art.h < egg.frame.w * 0.9, `${what}: it is less tall than the hatched figure's frame (${JSON.stringify(egg)})`);
+    }
+    await sized(page, 1280, 900);
+    await stand(page);
+    await painted(page);
+    egg = await boxes(page);
+    await growTo(host, 5);
+    // Read in the step the copy is put up, before any of the scene's own motion.
+    await page.evaluate(() => {
+      const layer = document.getElementById('moment');
+      new MutationObserver((_, watch) => {
+        const img = layer.querySelector('.moment-figure > img');
+        if (!img) return;
+        watch.disconnect();
+        layer.getAnimations({ subtree: true }).forEach((a) => { a.pause(); a.currentTime = 0; });
+        const r = img.getBoundingClientRect(), f = document.getElementById('figure-frame').getBoundingClientRect();
+        const own = getComputedStyle(layer);
+        window.__copy = { x: r.left, y: r.top, w: r.width, h: r.height, frame: [f.width, f.height], ground: [own.backgroundColor, own.borderTopWidth, own.paddingTop] };
+      }).observe(layer, { childList: true, subtree: true });
+    });
+    await refreshStatus(page);
+    const copy = await waitFor('the egg to hatch', () => page.evaluate(() => window.__copy));
+    await figureShown(page);
+    assert.ok(copy.frame[1] > egg.frame.h + 10, `fixture: the frame has grown to the figure's (${JSON.stringify([copy, egg])})`);
+    // The scene's layer has no ground of its own: once the copy is gone the hatched figure underneath is seen (it was
+    // not until 2026-12-24: the stepper's .stage rule gave the layer its ground, a line and a padding).
+    assert.deepEqual(copy.ground, ['rgba(0, 0, 0, 0)', '0px', '0px'], 'the scene lies over the new figure without a ground of its own');
+    for (const [key, was] of Object.entries(egg.art)) {
+      assert.ok(Math.abs(copy[key] - was) < 1, `the copy's ${key} is the egg's (${JSON.stringify([copy, egg.art])})`);
+    }
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The layered starter's size per stage (night run 2026-12-09).
+// A scaled box changes no layout box, but a scroll container counts its descendants' scaled boxes: the grown figure
+// clips its own overflow just past its frame, so that neither the left column (three columns), the usual view's hero
+// (one column) nor the page scrolls sideways. Every animation inside the figure is paused at phases the test sets,
+// never by time: the sway or the bob at i/4 and every other at j/4 (i, j = 0..3), which reaches every extreme of
+// their keyframes.
+test('the layered starter grows with its stage, and the grown figure makes no column, hero or page scroll sideways', { timeout: 180000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 20 }, context: { usual: true } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    assert.equal(await sized(page, 1280, 900), 3, 'fixture: three columns');
+    const look = () => page.evaluate(() => {
+      const fig = document.getElementById('figure');
+      const sway = document.querySelector('#figure > .sway');
+      const ground = document.querySelector('#figure > img.layer');
+      return { cls: fig.className.split(/\s+/).filter((c) => c.startsWith('grown-')), overflow: getComputedStyle(fig).overflow,
+               scale: getComputedStyle(sway).scale, motion: getComputedStyle(sway).animationName, ground: getComputedStyle(ground).scale };
+    });
+    assert.deepEqual(await look(), { cls: ['grown-young'], overflow: 'clip', scale: '1.06', motion: 'sway', ground: 'none' },
+                     'young (Lv 21 by distinct L1 entries): the sway group is scaled, the still ground is not, and the figure clips past its frame');
+    const grid = async (measure) => {
+      const found = [];
+      for (let i = 0; i < 4; i += 1) {
+        for (let j = 0; j < 4; j += 1) {
+          const names = await page.evaluate(([a, b]) => {
+            const fig = document.getElementById('figure');
+            const inside = document.getAnimations().filter((x) => x.effect && x.effect.target && fig.contains(x.effect.target));
+            inside.forEach((x) => {
+              x.pause();
+              x.currentTime = (['sway', 'bob'].includes(x.animationName) ? a / 4 : b / 4) * x.effect.getComputedTiming().duration;
+            });
+            return inside.map((x) => x.animationName).sort();
+          }, [i, j]);
+          assert.deepEqual(names, ['sway', 'wag'], 'fixture: the body sways and the animal\'s tail wags, both paused by the test');
+          await painted(page);
+          const over = await page.evaluate(measure);
+          if (over.some((v) => v > 0)) found.push(`${i}/4 ${j}/4: ${over.join(' ')}`);
+        }
+      }
+      return found;
+    };
+    assert.deepEqual(await grid(() => {
+      const left = document.querySelector('.left');
+      return [left.scrollWidth - left.clientWidth];
+    }), [], 'three columns: the left column never scrolls sideways');
+    assert.equal(await sized(page, 390, 844), 1, 'fixture: one column');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('hero')).overflowY), 'auto', 'fixture: the usual view\'s hero scrolls inside itself');
+    assert.deepEqual(await grid(() => {
+      const hero = document.getElementById('hero');
+      return [hero.scrollWidth - hero.clientWidth, document.documentElement.scrollWidth - innerWidth];
+    }), [], 'one column: neither the hero nor the page scrolls sideways');
+    assert.equal(await noSideways(page), true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await painted(page);
+    assert.deepEqual(await look(), { cls: ['grown-young'], overflow: 'clip', scale: '1.06', motion: 'none', ground: 'none' },
+                     'under reduced motion the size stays and nothing animates');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// Night run 2026-12-09: a reply to the individual shown hops its picture once, by a class the page
+// puts on and takes off; a page that has closed stands its picture still, as under reduced motion, also under a press or
+// a drag. The egg, one flat image, hops by rules of its own, so it is watched on a host of its own.
+test('a fresh reply hops the picture shown once, and a closed page stands it still', { timeout: 150000 }, async () => {
+  // The harness's own observer, not the page's: each class the picture takes, with the animations of what moves then.
+  const hopSeen = async (page, host, id, moving) => {
+    await page.evaluate(([shown, moves]) => {
+      const node = document.getElementById(shown);
+      window.__qaHop = [];
+      new MutationObserver(() => {
+        const part = document.querySelector(moves);
+        window.__qaHop.push([node.className, part ? getComputedStyle(part).animationName : 'absent']);
+      }).observe(node, { attributes: true, attributeFilter: ['class'] });
+    }, [id, moving]);
+    await send(page, host, 'HELLO');
+    await waitFor('the reply', async () => (await logTexts(page)).some((t) => t.startsWith('msg assistant') && t.includes('unknown HELLO')));
+    const hopped = await waitFor('the picture to take the hop class', async () => (await page.evaluate(() => window.__qaHop)).filter(([cls]) => /\bhop\b/.test(cls)));
+    for (const [cls, names] of hopped) assert.match(names, /^(sway|bob), hop$/, `while the class is on, ${moving} runs the hop beside its own motion (${cls}: ${names})`);
+    await waitFor('the hop class to go', async () => !/\bhop\b/.test(await page.evaluate((shown) => document.getElementById(shown).className, id)));
+  };
+  await withConsole({}, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await waitFor('the egg on #art', () => page.evaluate(() => !document.getElementById('art').hidden && document.getElementById('art').classList.contains('egg')));
+    await hopSeen(page, host, 'art', '#art');
+    await assertCleanPage(page, rec, con.origin);
+  });
+  await withConsole({ steps: { kind: 'animal', level: 5 } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    await hopSeen(page, host, 'figure', '#figure .sway');
+    rec.answers.push('accept');
+    await page.click('#stop');
+    await waitFor('the console to end', () => !con.alive(), { timeout: 30000 });
+    await waitFor('the page to report the end', async () => (await page.locator('#conn').textContent()) === 'コンソールは停止しました', { timeout: 20000 });
+    assert.equal(await page.locator('#gate').isVisible(), true);
+    await painted(page);
+    const names = await page.evaluate(() => ['#figure .sway', '#figure .wiggle', '#art'].map((sel) => {
+      const node = document.querySelector(sel);
+      return node ? getComputedStyle(node).animationName : 'absent';
+    }));
+    assert.deepEqual(names, ['none', 'none', 'none'], 'the closed page stands the picture still');
+    // The closing brings the gate into view: the picture is brought back under the pointer for a press and a drag.
+    await page.evaluate(() => document.getElementById('figure').scrollIntoView({ block: 'center' }));
+    await painted(page);
+    const at = await centreOf(page, '#figure');
+    await page.mouse.click(at.x, at.y);
+    const pressed = await turnOf(page, SWAY);
+    await page.mouse.down();
+    await page.mouse.move(at.x + 66, at.y, { steps: 6 });
+    const dragged = await turnOf(page, SWAY);
+    await page.mouse.up();
+    assert.deepEqual([pressed.cls, pressed.rotate, dragged.cls, dragged.rotate], ['sway', 'none', 'sway', 'none'], 'and neither a press nor a drag moves it');
+    assert.deepEqual(await page.evaluate(() => [getComputedStyle(document.getElementById('figure')).cursor, document.getElementById('figure').getAttribute('title')]), ['auto', null], 'nor is a turn offered');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// A press on the companion (night run 2026-12-09), in the usual view, the owner's default. It rocks it in three class steps and back. Each step is its own task, so an observer of
+// the class attribute sees every step even where a loaded machine draws fewer frames than one per step; a sampler reads at
+// every frame whether the companion turned, whether a request button was held and whether any request button moved. The
+// press is raw input at the centre of the pressed element's box (a click that waits for a still box never comes: the
+// companion sways). The detailed view runs the same script and is not pressed here.
+const POKE_WATCH = ({ watched, rest }) => {
+  const ids = ['q-status', 'q-recent', 'q-backup', 'q-draw', 'learn-start', 'learn-stop', 'lean-clear', 'create-place', 'export-place', 'skill-place'];
+  const rects = () => ids.map((id) => document.getElementById(id)).concat(Array.from(document.querySelectorAll('button.place'))).map((node) => {
+    if (!node) return 'absent';
+    const r = node.getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height].map(Math.round).join(',');
+  }).join(' ');
+  const w = { log: [], turned: false, held: false, moved: false, frames: 0, first: rects(), on: true };
+  const figure = watched === '#figure .sway';
+  // #figure's own class is written by refreshControls and renderFigure: only the sway group's records are kept.
+  w.observer = new MutationObserver((records) => {
+    for (const r of records) if (r.target.classList && r.target.classList.contains(rest)) w.log.push(r.target.className);
+  });
+  w.observer.observe(document.getElementById(figure ? 'figure' : 'art'), { attributeFilter: ['class'], subtree: figure });
+  const tick = () => {
+    if (!w.on) return;
+    w.frames += 1;
+    const node = document.querySelector(watched); // read anew: a rebuilt figure has a new sway group
+    if (node && getComputedStyle(node).rotate !== 'none') w.turned = true;
+    if (document.getElementById('q-status').getAttribute('aria-disabled') === 'true') w.held = true;
+    if (rects() !== w.first) w.moved = true;
+    requestAnimationFrame(tick);
+  };
+  window.__poke = w;
+  requestAnimationFrame(tick);
+};
+const POKE_READ = () => {
+  const w = window.__poke;
+  w.on = false;
+  w.observer.disconnect();
+  return { log: w.log.slice(), turned: w.turned, held: w.held, moved: w.moved, frames: w.frames };
+};
+test('a press on the companion, in the usual view at 1280x900 and 390x844, on a host with a layered starter and on a host with an egg: a press rocks the companion in three class steps and back, holds no request button, moves none, sends and keeps nothing, and under reduced motion moves nothing', { timeout: 240000 }, async () => {
+  // The last field is the watched node's class at rest. On the egg host #art at rest
+  // also carries the class of the egg's size; the fourth stays the one class the observer reads records by.
+  const HOSTS = [
+    ['the layered starter host', { steps: { kind: 'animal', level: 5 }, context: { usual: true } }, '#figure', '#figure .sway', 'sway', 'sway'],
+    ['the egg host', { context: { usual: true } }, '#art', '#art', 'creature', 'creature egg']
+  ];
+  for (const [hostName, options, pressed, watched, rest, atRest] of HOSTS) {
+    await withConsole(options, async ({ con, context }) => {
+      const { page, rec } = await openPage(context, con.url);
+      await waitBoxOpen(page);
+      const opening = `the usual view, 1280x900, ${hostName}`;
+      assert.equal(await page.locator('#view').getAttribute('class'), 'view usual', `fixture, ${opening}: the page opens in the usual view`);
+      if (rest === 'sway') await figureShown(page);
+      else await waitFor(`the egg on #art, ${opening}`, () => page.evaluate(() => !document.getElementById('art').hidden));
+      assert.deepEqual(await page.evaluate(() => [document.getElementById('art').hidden, document.getElementById('figure').hidden]),
+                       rest === 'sway' ? [true, false] : [false, true],
+                       `fixture, ${opening}: ${rest === 'sway' ? '#figure shown and #art hidden' : '#art shown and #figure hidden'}`);
+      const posts = () => rec.requests.filter((r) => r.method === 'POST' && !r.url.endsWith('/session')).map((r) => `POST ${new URL(r.url).pathname}`);
+      const keys = () => page.evaluate(() => Array.from({ length: sessionStorage.length }, (_, i) => sessionStorage.key(i)).sort());
+      const centre = async (where) => {
+        const box = await page.locator(pressed).boundingBox();
+        assert.ok(box && box.width > 0 && box.height > 0, `fixture, ${where}: ${pressed} is laid out`);
+        const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        const size = page.viewportSize();
+        assert.ok(point.x > 0 && point.x < size.width && point.y > 0 && point.y < size.height, `fixture, ${where}: the centre of ${pressed} is in the window (${JSON.stringify(point)})`);
+        return point;
+      };
+      const isPoke = (c) => /\bpoke-\d\b/.test(c);
+      for (const [width, height, columns] of [[1280, 900, 3], [390, 844, 1]]) {
+        const where = `the usual view, ${width}x${height}, ${hostName}`;
+        assert.equal(await sized(page, width, height), columns, `fixture, ${where}: ${columns} column(s)`);
+        await waitFor(`the request buttons to be on, ${where}`, async () => (await page.locator('#q-status').getAttribute('aria-disabled')) === 'false');
+        await sleep(500);
+        const postsBefore = posts();
+        const keysBefore = await keys();
+        await page.evaluate(POKE_WATCH, { watched, rest });
+        const point = await centre(where);
+        await page.mouse.click(point.x, point.y);
+        await waitFor(`the class of ${watched} back at rest after a step, ${where}`, () => page.evaluate(({ watched: sel, atRest: still }) => {
+          const node = document.querySelector(sel);
+          return window.__poke.log.some((c) => /\bpoke-\d\b/.test(c)) && node && node.className === still;
+        }, { watched, atRest }), { timeout: 5000 });
+        await sleep(300); // the transition back to rest, and a few more frames for the sampler
+        const seen = await page.evaluate(POKE_READ);
+        const first = seen.log.findIndex(isPoke);
+        const steps = (first < 0 ? [] : seen.log.slice(first)).filter((c, i, all) => i === 0 || c !== all[i - 1]);
+        assert.deepEqual(steps, [`${atRest} poke-1`, `${atRest} poke-2`, `${atRest} poke-3`, atRest],
+                         `${where}: a press steps ${watched} three times and back to rest (log: ${JSON.stringify(seen.log)})`);
+        assert.ok(seen.frames > 5, `fixture, ${where}: the sampler ran (${seen.frames} frames)`);
+        assert.equal(seen.turned, true, `${where}: the companion turned (its computed rotate left none)`);
+        assert.equal(seen.held, false, `${where}: no request button was held (#q-status stayed on)`);
+        assert.equal(seen.moved, false, `${where}: no request button moved`);
+        assert.deepEqual(posts(), postsBefore, `${where}: the press sent nothing`);
+        assert.deepEqual(await keys(), keysBefore, `${where}: the press kept nothing in the tab`);
+        // Under reduced motion a press moves nothing: its rule stops transitions, so the page starts no step.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await painted(page);
+        await page.evaluate(POKE_WATCH, { watched, rest });
+        const still = await centre(`${where}, reduced motion`);
+        await page.mouse.click(still.x, still.y);
+        await sleep(600);
+        const calm = await page.evaluate(POKE_READ);
+        assert.deepEqual(calm.log.filter(isPoke), [], `${where}, reduced motion: a press steps no class (log: ${JSON.stringify(calm.log)})`);
+        assert.ok(calm.frames > 5, `fixture, ${where}, reduced motion: the sampler ran (${calm.frames} frames)`);
+        assert.equal(calm.turned, false, `${where}, reduced motion: the companion's computed rotate stays none`);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await painted(page);
+      }
+      await assertCleanPage(page, rec, con.origin);
+    });
+  }
+});
+
+// The operator's wish of 2026-11-30 (night run 2026-12-09): a sideways drag on the companion turns it
+// by its classes alone. What a turn must never cost: a request button moved or held, a press made by the release that
+// ends it, anything sent or kept. The page does nothing to stop the click that follows a drag: where Chromium sends
+// that click (to the element that holds the pointer) is what keeps a release over a button from pressing it, and these
+// two cases guard against that changing.
+const sessionKept = (page) => page.evaluate(() => {
+  const out = {};
+  for (let i = 0; i < sessionStorage.length; i += 1) { const key = sessionStorage.key(i); out[key] = sessionStorage.getItem(key); }
+  return out;
+});
+// The page has stood still for longer than ARM_MS + 20 ms: one reading of the sampler, 600 ms after the last, saw no move.
+const stoodStill = (page) => waitFor('the page to stand still', async () => { await sleep(600); return (await holdLog(page)).moves.length === 0; }, { timeout: 30000 });
+const centreOf = async (page, selector) => {
+  const box = await page.locator(selector).first().boundingBox();
+  assert.ok(box && box.width > 0 && box.height > 0, `fixture: ${selector} is laid out`);
+  const size = page.viewportSize();
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  assert.ok(at.x > 0 && at.y > 0 && at.x < size.width && at.y < size.height, `fixture: the centre of ${selector} is in the window (${JSON.stringify(at)})`);
+  return at;
+};
+const turnOf = (page, selector) => page.evaluate((sel) => {
+  const node = document.querySelector(sel);
+  const style = getComputedStyle(node);
+  return { cls: node.className, rotate: style.rotate, duration: style.transitionDuration, figure: document.getElementById('figure').className };
+}, selector);
+const postedSince = (rec, since) => rec.requests.slice(since).filter((r) => r.method === 'POST' && !r.url.endsWith('/session')).map((r) => r.url);
+const SWAY = '#figure div.sway';
+// A release past half a turn turns the companion on
+// round, to 360 degrees, and the turn's classes go 320 ms later (the page's SPIN_BACK_MS). the press's .11s rotate
+// transition stays on the picture, so unless that write is instant (the page's .spun step) the companion turns a whole
+// turn backwards in sight. A recorder of the test's own: the node's class after each write, and at every write that
+// leaves it without .spinning, the rotate transitions running on it. getAnimations brings the style up to date first,
+// so a transition that the write started is among them without waiting for a frame. turnBackSeen stops it and reads it.
+const watchTurnBack = (page, selector) => page.evaluate((sel) => {
+  const node = document.querySelector(sel);
+  const seen = { trail: [node.className], ran: [] };
+  const observer = new MutationObserver(() => {
+    seen.trail.push(node.className);
+    if (/(?:^| )spinning(?: |$)/.test(node.className)) return;
+    node.getAnimations().filter((a) => a.transitionProperty === 'rotate').forEach((a) => {
+      seen.ran.push({ cls: node.className, rotate: a.effect.getKeyframes().map((k) => k.rotate), ms: a.effect.getTiming().duration });
+    });
+  });
+  observer.observe(node, { attributes: true, attributeFilter: ['class'] });
+  window.__turnBack = { seen, stop: () => observer.disconnect() };
+}, selector);
+const turnBackSeen = (page) => page.evaluate(() => { window.__turnBack.stop(); return window.__turnBack.seen; });
+const trailOf = (seen) => seen.trail.filter((cls, i, all) => i === 0 || cls !== all[i - 1]).join(' > ');
+
+test('the detailed view: a drag turns the companion by its classes and back on release; a release over a request button or over an armed Allow presses nothing; under reduced motion nothing turns; an accepted drawing turns as one image; no request button moves or is held and nothing is sent or kept', { timeout: 240000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5, propose_art: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    assert.equal(await page.locator('#view').getAttribute('class'), 'view', 'fixture: the detailed view');
+    assert.equal(await sized(page, 1280, 900), 3, 'fixture: three columns');
+    await waitFor('the state request to be on', async () => (await page.locator('#q-status').getAttribute('aria-disabled')) === 'false');
+    await page.evaluate(SAMPLER, HOLD_MS);
+    await stoodStill(page);
+    const figureClass = (await turnOf(page, SWAY)).figure;
+
+    // 1. A real drag of 66 px: step 5 (66 lies mid-step, so a pointer position that is rounded gives the same step).
+    let since = rec.requests.length;
+    let kept = await sessionKept(page);
+    const fig = await centreOf(page, '#figure');
+    await page.mouse.move(fig.x, fig.y);
+    await page.mouse.down();
+    await page.mouse.move(fig.x + 66, fig.y, { steps: 6 });
+    await waitFor('the sway group at step 5', async () => (await turnOf(page, SWAY)).cls === 'sway spinning spin-5');
+    await waitFor('the turn to show', async () => (await turnOf(page, SWAY)).rotate !== 'none');
+    assert.equal((await turnOf(page, SWAY)).figure, figureClass, 'the figure\'s own box keeps its class: only its sway group turns');
+    await page.mouse.up();
+    await waitFor('the sway group back to its own class', async () => (await turnOf(page, SWAY)).cls === 'sway');
+    let log = await holdLog(page);
+    assert.deepEqual([log.moves, log.bad], [[], []], 'the turn moved no request button and held none');
+    assert.deepEqual(postedSince(rec, since), [], 'the drag sent nothing');
+    assert.deepEqual(await sessionKept(page), kept, 'and kept nothing');
+
+    // 2. A release over 「いまの状態を教えて」, a request button that sends at once when it is pressed. The drag there
+    // passes half a turn, so the release turns the companion on round, and once its turn's classes go it stands at its
+    // front at once (watchTurnBack).
+    since = rec.requests.length;
+    kept = await sessionKept(page);
+    const draft = await page.locator('#message').inputValue();
+    const status = await centreOf(page, '#q-status');
+    await watchTurnBack(page, SWAY);
+    await page.mouse.move(fig.x, fig.y);
+    await page.mouse.down();
+    await page.mouse.move(status.x, status.y, { steps: 12 });
+    assert.equal(await page.locator('#q-status').getAttribute('aria-disabled'), 'false', 'fixture: the request button under the pointer could be pressed');
+    await page.mouse.up();
+    await sleep(1000);
+    assert.deepEqual(postedSince(rec, since), [], 'a release over a request button sends nothing');
+    assert.equal(await page.locator('#message').inputValue(), draft, 'and places nothing');
+    await waitFor('the sway group back to its own class', async () => (await turnOf(page, SWAY)).cls === 'sway');
+    assert.deepEqual(await sessionKept(page), kept, 'and kept nothing');
+    const back = await turnBackSeen(page);
+    assert.ok(back.trail.includes('sway spinning spin-18'), `fixture: the release turned the companion on round (${trailOf(back)})`);
+    assert.deepEqual(back.ran, [], 'a turn released on round stands at its front at once: once its classes go, no rotate transition runs');
+
+    // 3. A release over an armed Allow (enableBox turns it on only once ARM_MS has passed, so on means armed).
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: 'Show the date', input: { command: 'date', description: 'Show the date' } })}`);
+    const asked = await nextRequest(host, 0);
+    const allow = cardFor(page, asked.request_id).locator('button.allow');
+    await allow.waitFor();
+    await waitFor('the Allow to be armed', async () => !(await allow.isDisabled()));
+    since = rec.requests.length;
+    kept = await sessionKept(page);
+    const from = await centreOf(page, '#figure');
+    const target = await centreOf(page, `#pending-list article.request button.allow`);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(target.x, target.y, { steps: 12 });
+    assert.equal(await allow.isDisabled(), false, 'fixture: the Allow under the pointer was armed');
+    await page.mouse.up();
+    await sleep(1000);
+    assert.deepEqual(postedSince(rec, since), [], 'a release over an armed Allow posts no answer');
+    assert.deepEqual(await answersFor(host, asked.request_id), [], 'and the child is answered nothing');
+    await waitFor('the sway group back to its own class', async () => (await turnOf(page, SWAY)).cls === 'sway');
+    assert.deepEqual(await sessionKept(page), kept, 'and kept nothing');
+    await cardFor(page, asked.request_id).locator('button.deny').click();
+    const no = await waitFor('the deny to reach the child', async () => (await answersFor(host, asked.request_id))[0]);
+    assert.equal(no.response.response.behavior, 'deny', 'the card was live: its Deny answers it');
+    await waitBoxOpen(page);
+
+    // 4. The turn is offered only where it happens: the grab hand and the tooltip, and under reduced motion neither, nor
+    // any turn. The setting is changed while the page is open, and followed as the pointer comes to the picture.
+    const offered = () => page.evaluate(() => {
+      const node = document.getElementById('figure'), style = getComputedStyle(node);
+      return [style.cursor, style.touchAction, (node.getAttribute('title') || '').includes('ドラッグ')];
+    });
+    assert.deepEqual(await offered(), ['grab', 'pan-y pinch-zoom', true], 'the grab hand, the sideways drag and the words go together');
+    await page.mouse.move(2, 2);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await painted(page);
+    since = rec.requests.length;
+    kept = await sessionKept(page);
+    const still = await centreOf(page, '#figure');
+    await page.mouse.move(still.x, still.y);
+    await waitFor('the page to take the offer back', async () => (await offered())[0] !== 'grab');
+    assert.deepEqual(await offered(), ['auto', 'auto', false], 'under reduced motion none of the three is there');
+    await page.mouse.down();
+    await page.mouse.move(still.x + 150, still.y, { steps: 10 });
+    await painted(page);
+    const held = await turnOf(page, SWAY);
+    assert.deepEqual([held.cls, held.rotate, held.duration], ['sway', 'none', '0s'], 'and a drag turns nothing');
+    await page.mouse.up();
+    await page.mouse.move(2, 2);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    assert.deepEqual(postedSince(rec, since), [], 'the drag sent nothing');
+    assert.deepEqual(await sessionKept(page), kept, 'and kept nothing');
+
+    // 5. An accepted drawing: #art turns as one image, a leftward drag as a rightward one does. 更新 is pressed through
+    // the DOM: Playwright's click scrolls its target into view, and 更新 stands at the foot of the left column, so that
+    // scroll would take #art out of the window. The 150 px drag passes half a turn: once the turn's classes go, the
+    // drawing too stands at its front at once (watchTurnBack).
+    await acceptDrawing(host);
+    await page.evaluate(() => document.getElementById('status-refresh').click());
+    await waitFor('the drawing shown as one image', () => page.evaluate(() => !document.getElementById('art').hidden && document.getElementById('figure').hidden));
+    await stoodStill(page);
+    since = rec.requests.length;
+    kept = await sessionKept(page);
+    const art = await centreOf(page, '#art');
+    assert.ok(art.x - 150 > 0, `fixture: room for a leftward drag (${art.x})`);
+    await watchTurnBack(page, '#art');
+    await page.mouse.move(art.x, art.y);
+    await page.mouse.down();
+    await page.mouse.move(art.x - 150, art.y, { steps: 10 });
+    await waitFor('#art at step 12', async () => (await turnOf(page, '#art')).cls === 'creature spinning spin-12');
+    await page.mouse.up();
+    await waitFor('#art back to its own class', async () => (await turnOf(page, '#art')).cls === 'creature');
+    const backArt = await turnBackSeen(page);
+    assert.ok(backArt.trail.includes('creature spinning spin-18'), `fixture: the release turned the drawing on round (${trailOf(backArt)})`);
+    assert.deepEqual(backArt.ran, [], 'the drawing released on round stands at its front at once too: once its classes go, no rotate transition runs');
+    log = await holdLog(page);
+    assert.deepEqual([log.moves, log.bad], [[], []], 'the drawing\'s turn moved no request button and held none');
+    assert.deepEqual(postedSince(rec, since), [], 'the drag sent nothing');
+    assert.deepEqual(await sessionKept(page), kept, 'and kept nothing');
+    assert.deepEqual(await page.evaluate(() => [localStorage.length, document.cookie]), [0, ''], 'nothing is stored beyond the tab');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('a drag on the companion in the usual view on a phone (390x844): while the companion turns, the hero held at the window\'s top keeps its scroll sizes, nothing scrolls sideways, and the state request stays on in every frame of the drag', { timeout: 120000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 5, propose_art: true }, context: { usual: true } }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await figureShown(page);
+    assert.equal(await page.locator('#view').getAttribute('class'), 'view usual', 'fixture: the usual view');
+    await waitFor('the state request to be on', async () => (await page.locator('#q-status').getAttribute('aria-disabled')) === 'false');
+    await page.evaluate(SAMPLER, HOLD_MS);
+    await stoodStill(page);
+    const hero = () => page.evaluate(() => {
+      const node = document.getElementById('hero');
+      const style = getComputedStyle(node);
+      return { scrollHeight: node.scrollHeight, scrollWidth: node.scrollWidth, position: style.position, overflowY: style.overflowY };
+    });
+    const before = await hero();
+    assert.deepEqual([before.position, before.overflowY], ['sticky', 'auto'], 'fixture: the hero is held at the window\'s top, its own scroller');
+    const since = rec.requests.length;
+    const kept = await sessionKept(page);
+    // A recorder of the test's own: whether the state request could be pressed, at every frame of the drag.
+    await page.evaluate(() => {
+      const node = document.getElementById('q-status');
+      window.__spinFrames = [];
+      const tick = () => { if (!window.__spinFrames) return; window.__spinFrames.push(node.getAttribute('aria-disabled') === 'true'); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    const fig = await centreOf(page, '#figure');
+    await page.mouse.move(fig.x, fig.y);
+    await page.mouse.down();
+    await page.mouse.move(fig.x + 66, fig.y, { steps: 6 });
+    await waitFor('the sway group at step 5', async () => (await turnOf(page, SWAY)).cls === 'sway spinning spin-5');
+    await waitFor('the turn to show', async () => (await turnOf(page, SWAY)).rotate !== 'none');
+    const during = await hero();
+    assert.deepEqual([during.scrollHeight, during.scrollWidth], [before.scrollHeight, before.scrollWidth], 'the held hero gains no scroll while the companion turns');
+    assert.equal(await noSideways(page), true, 'nothing scrolls sideways');
+    await page.mouse.up();
+    await waitFor('the sway group back to its own class', async () => (await turnOf(page, SWAY)).cls === 'sway');
+    const frames = await page.evaluate(() => { const seen = window.__spinFrames; window.__spinFrames = null; return seen; });
+    assert.ok(frames.length > 0, `fixture: the recorder saw the drag (${frames.length} frames)`);
+    assert.equal(frames.filter(Boolean).length, 0, `the state request could be pressed in every frame of the drag (${frames.length} frames)`);
+    const log = await holdLog(page);
+    assert.deepEqual([log.moves, log.bad], [[], []], 'the turn moved no request button and held none');
+    assert.deepEqual(postedSince(rec, since), [], 'the drag sent nothing');
+    assert.deepEqual(await sessionKept(page), kept, 'and kept nothing');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
 test('a console notice and a Kairomone tool\'s answer are said in plain Japanese before the original, which stays in view', { timeout: 120000 }, async () => {
   await withConsole({}, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
@@ -2550,12 +4036,12 @@ test('more drawings waiting than the newest three: the hero line and the 案 but
       return { note: document.getElementById('wait-note').textContent, button: document.querySelector('header button.jump[data-jump="wait"]').textContent,
                drawings: items.filter((li) => li.querySelector('img')).length, more: items.map((li) => li.textContent).filter((t) => t.startsWith('ほかにも')) };
     });
-    assert.deepEqual(await said(), { note: '返事を待っている案があります：絵 3', button: '案 3', drawings: 3, more: [] },
+    assert.deepEqual(await said(), { note: '返事を待っている案: 絵が 3 件', button: '案 3', drawings: 3, more: [] },
                      'exactly three waiting: the count is the total, with no floor');
     await rubyStep(host, 'propose.rb', PROPOSE_RB, ['1', '4']);
     await page.click('#status-refresh');
-    await waitFor('the status after the fourth drawing', async () => (await said()).note !== '返事を待っている案があります：絵 3', { timeout: 10000 }).catch(() => null);
-    assert.deepEqual(await said(), { note: '返事を待っている案があります：絵 3 以上', button: '案 3 以上', drawings: 3,
+    await waitFor('the status after the fourth drawing', async () => (await said()).note !== '返事を待っている案: 絵が 3 件', { timeout: 10000 }).catch(() => null);
+    assert.deepEqual(await said(), { note: '返事を待っている案: 絵が 3 件以上', button: '案 3 以上', drawings: 3,
                                      more: ['ほかにも待っている絵の案があります（ここには新しいものから 3 枚だけを出しています）。'] },
                      'four waiting, three listed: the hero line and the 案 button say 以上, and the card says only the newest three are listed');
     await assertCleanPage(page, rec, con.origin);
@@ -2641,7 +4127,7 @@ test('a stop whose request gets no answer does not end the page, and Stop stays 
 test('an empty mode word in Claude Code\'s first answer reports no mode, N12 names the restart, and the switch stays off (R11)', { timeout: 120000 }, async () => {
   const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
   const SAYS = '確認あり／確認なしの切り替えを Claude Code が受け付けたかどうか、確かめられませんでした。いまのモードは確かめられていません。' +
-               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまで会話は送れません。';
+               'スイッチが押せるときは、もう一度選んでください。押せないときは、コンソールを止めて起動し直してください。それまでメッセージは送れません。';
   await withConsole({ prepare: (host) => setFlag(host, 'echo_word_1', '') }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
     const notice = page.locator('#log li.notice', { hasText: N12 });
@@ -2730,7 +4216,7 @@ test('R12, Inv 8: a display name of 256 bytes and an accepted drawing whose form
   for (const m of measured) {
     assert.ok(m.noteShown && m.note.height > 0 && m.note.top >= 0 && m.note.bottom <= m.screen,
       `what waits is said in the first screen with the ${m.label} name and the 80-byte form at ${m.size}: ${JSON.stringify(m)}`);
-    assert.equal(m.said, '返事を待っている案があります：絵 1', `the note counts the one drawing waiting at ${m.size}`);
+    assert.equal(m.said, '返事を待っている案: 絵が 1 件', `the note counts the one drawing waiting at ${m.size}`);
   }
 });
 
@@ -2922,7 +4408,7 @@ test('R13: a message and a mode change that reach the console after Claude Code 
 // only its words about the event are.
 test('R13: a zero-width space alone as the mode word in Claude Code\'s first answer reports no mode: N12, the badge unknown, and the composer saying to restart the console', { timeout: 120000 }, async () => {
   const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
-  const RESTART = 'モードが確かめられるまで、会話は送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
+  const RESTART = 'モードが確かめられるまで、メッセージは送れません（スイッチが押せないので、コンソールを止めて起動し直してください）。';
   await withConsole({ prepare: (host) => setFlag(host, 'echo_word_1', '\u200B') }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
     await page.locator('#log li.notice', { hasText: N12 }).waitFor({ state: 'attached', timeout: 20000 });
@@ -2988,12 +4474,12 @@ test('R13: answers that arrive after the page ended, a 403 to the stop among the
 // Adjusted for the control-state design (console_control_state_design_20261126.md v0.8, §8 and §5, Composer reason): at
 // rest with the asking word as the last report, switching off would ask for nothing new, so the composer no longer says
 // 「…（スイッチで選び直せます）。」 there. Before: it expected that choose-again sentence after the refused switch to auto.
-// Now: 「モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、
+// Now: 「モードが確かめられるまで、メッセージは送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、
 // コンソールを止めて起動し直してください。」. Everything else the case asserts is unchanged.
 test('R13 as amended, adjusted for the control-state design: while the owner\'s switch to auto waits the composer says it waits for auto, and after Claude Code refuses it, with the asking mode reported, that the switch offers only auto', { timeout: 120000 }, async () => {
-  const AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、会話は送れません。';
+  const AUTO = '確認なし（auto）への切り替えを Claude Code が確かめるまで、メッセージは送れません。';
   // Design 2026-11-30 §5: a restart continues in the asking mode only with --ask.
-  const ONLY_AUTO = 'モードが確かめられるまで、会話は送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて、--ask を付けて起動し直してください。';
+  const ONLY_AUTO = 'モードが確かめられるまで、メッセージは送れません。スイッチで選べるのは「確認なし（auto）」だけです。「確認あり」で続けるには、コンソールを止めて、--ask を付けて起動し直してください。';
   const N12 = 'Claude Code did not confirm the mode change; choose the mode again.';
   await withConsole({ prepare: (host) => setFlag(host, 'hold_mode_2') }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, con.url);
@@ -3030,7 +4516,8 @@ test('R13 as amended, adjusted for the control-state design: while the owner\'s 
 // The properties are the memo's; where they stand on the page (ids, classes) is the page's own.
 
 const HOLD_SAID = '画面が動いた直後だったので、送りませんでした。いまそこにあるボタンを確かめてください。';
-const TURN_SAID = 'Claude が応答しています。終わると次の会話を送れます（「中断」で止められます）。';
+const TURN_SAID = 'Claude が応答しています。終わると次のメッセージを送れます（「中断」で止められます）。';
+const SETTLING_SAID = '画面を整えています。少し待ってください。';
 const ANSWER_HELD_SAID = '入力欄に書きかけの文があるので、この返事は送りませんでした。書きかけの文を送るか消してから、押してください。';
 const KC_TOOL = 'mcp__kairos-chain__';
 // Leaves two records waiting on the host, as the companion's two propose calls would: a profile proposal of the one
@@ -3083,6 +4570,22 @@ const refreshStatus = async (page) => {
   await seen;
 };
 const looksOn = (page, selector) => waitFor(`${selector} to look on`, async () => (await page.locator(selector).first().getAttribute('aria-disabled')) === 'false');
+// A press with the pointer on a button that looks on. A status read can move the page between the look and the press: the
+// hold then takes the press, which sends nothing and says so, and the press is made again, as an owner told so would. A
+// press the hold did not take is never made twice, whatever came of it.
+async function pressUnheld(page, selector) {
+  for (let tries = 0; tries < 5; tries += 1) {
+    await looksOn(page, selector);
+    // Read in the step of the click itself, after the page's own listener: the hold's note is gone 0.4 s later.
+    await page.evaluate((held) => {
+      window.__heldPress = null;
+      window.addEventListener('click', () => { window.__heldPress = Array.from(document.querySelectorAll('p.press-note')).some((n) => held.includes(n.textContent)); }, { once: true });
+    }, [HOLD_SAID, SETTLING_SAID]);
+    await page.locator(selector).first().click();
+    if (!(await page.evaluate(() => window.__heldPress))) return;
+  }
+  throw new Error(`five presses on ${selector} fell within the hold`);
+}
 const messagesPosted = (rec) => rec.requests.filter((r) => r.url.endsWith('/message')).map((r) => JSON.parse(r.body).text);
 
 // V3 (§5) in a browser: a press is never silent. A press that lands on a button the page has just moved (U3's hold)
@@ -3188,7 +4691,7 @@ test('a press within the hold, in a browser at 390x844, 1280x720 and 1440x900: i
     assert.equal(await sized(page, 390, 844), 1);
     await send(page, host, 'HOLD');
     await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
-    await sleep(700); // the turn's own move of the rows is past: what holds now is the turn
+    await sleep(2200); // the view's move to the conversation (CARRY_MS) is past, and the scroll below is no part of it: what holds now is the turn
     await page.evaluate(() => document.getElementById('q-recent').scrollIntoView({ block: 'center' }));
     await painted(page);
     assert.deepEqual(await blocked(page, ['#q-recent']), [], 'fixture: the button is in the window and uncovered');
@@ -3207,6 +4710,315 @@ test('a press within the hold, in a browser at 390x844, 1280x720 and 1440x900: i
     await waitFor('the note to go with its reason', async () => (await page.locator('p.press-note').count()) === 0, { timeout: 5000 });
     await page.unrouteAll({ behavior: 'ignoreErrors' });
     await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// 2026-12-24 (log/kairomone_update_20261224, the piece "page-press"): presses that were lost, doubled or went unseen. The
+// status answers are the console's own with the list of what waits put in by the driver.
+const waitingFor = async (page) => {
+  const tweak = { items: [] };
+  await page.route((url) => url.pathname === '/status', async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    if (data.waiting) data.waiting.proposals = tweak.items;
+    await route.fulfill({ response, json: data });
+  });
+  const show = async (...items) => { tweak.items = items; await refreshStatus(page); await statusRead(page); await painted(page); };
+  return { show };
+};
+const proposal = (n, name) => ({ kind: 'profile', name, proposal: n.repeat(64), sha256: n.repeat(64) });
+const answerFor = (item) => `#wait-list button.answer[data-asks$="${item.proposal}"]`;
+const pressNotes = (page) => page.evaluate(() => Array.from(document.querySelectorAll('p.press-note')).filter((n) => n.getBoundingClientRect().height > 0).map((n) => n.textContent));
+
+test('a press held down across a status read, by the pointer itself: on an item that stayed it sends that item and once; within the hold, or when the read moved the button from under the pointer or took it away, it sends nothing and says so in sight; the keyboard\'s focus stays on a button that stayed', { timeout: 180000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await page.evaluate(() => document.querySelectorAll('*').forEach((n) => { n.style.overflowAnchor = 'none'; }));
+    const { show } = await waitingFor(page);
+    const [A, B, C] = [proposal('a', 'Alpha'), proposal('b', 'Beta'), proposal('c', 'Gamma')];
+    let ends = 0;
+    // from: what waits as the press begins on A; to: what the read under the press lists; wait: how long after it the
+    // pointer goes up. => what was posted, and the notes in sight.
+    const across = async (from, to, wait) => {
+      await show(...from);
+      await sleep(600);
+      await page.locator(answerFor(A)).scrollIntoViewIfNeeded();
+      await looksOn(page, answerFor(A));
+      const at = await page.locator(answerFor(A)).boundingBox(), before = messagesPosted(rec).length;
+      await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+      await page.mouse.down();
+      await show(...to);
+      if (wait) await sleep(wait);
+      await page.mouse.up();
+      await sleep(150);
+      const got = { posted: messagesPosted(rec).slice(before), notes: await pressNotes(page), beside: await page.locator('#send-msg').textContent() };
+      if (got.posted.length) { ends += 1; await waitFor('the turn to end', async () => (await turnEnds(page)) === ends); await waitBoxOpen(page); await statusQuiet(page, rec); }
+      return got;
+    };
+    const SENT = [`${ID_LINE}\nKairomone console_dot のプロフィールの案 ${A.proposal} を受け入れる`];
+    const NOTHING = { posted: [], notes: [HOLD_SAID], beside: '' };
+    assert.deepEqual(await across([A, B], [A, B], 0), { posted: SENT, notes: [], beside: '' }, 'the same list: sent once');
+    assert.deepEqual(await across([A], [A, B], 700), { posted: SENT, notes: [], beside: '' }, 'an item added below, and the hold past: the button never moved, and its item is sent');
+    assert.deepEqual(await across([A], [A, B], 0), NOTHING, 'an item added below, within the hold');
+    await sleep(600);
+    assert.deepEqual(await across([A, B], [C, A, B], 700), NOTHING, 'an item added above: another button is under the pointer, and nothing is sent, not even after the hold');
+    assert.deepEqual(await across([A, B], [B], 700), NOTHING, 'the item gone, the next one in its place');
+    // The one item that waited goes, and in the usual view its card with it: the place of the note is not laid out.
+    const last = await across([A], [], 700);
+    assert.equal(await page.locator('#sec-wait').isVisible(), false, 'fixture: the wait card is not laid out');
+    assert.deepEqual(last, { posted: [], notes: [], beside: HOLD_SAID }, 'said beside Send');
+    // Many items wait: the note is where the owner looks, in the window, at the three layouts and for the first, a middle
+    // and the last item, whether the item goes or another comes above it. The room under the list is far away then.
+    const many = ['1', '2', '3', '4', '5', '6', '7'].map((n) => proposal(n, `Item ${n}`));
+    for (const [width, height] of [[1440, 900], [1280, 721], [390, 844]]) {
+      await page.setViewportSize({ width, height });
+      for (const [what, on, to] of [['the first goes', 0, many.slice(1)], ['one in the middle goes', 3, many.filter((_, i) => i !== 3)], ['the last goes', 6, many.slice(0, 6)],
+                                    ['one comes above', 3, [C, ...many]]]) {
+        await show(...many);
+        await sleep(600);
+        const button = page.locator(answerFor(many[on]));
+        await button.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+        await looksOn(page, answerFor(many[on]));
+        const at = await button.boundingBox(), before = messagesPosted(rec).length;
+        await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+        await page.mouse.down();
+        await show(...to);
+        await sleep(600);
+        await page.mouse.up();
+        await sleep(150);
+        assert.equal(messagesPosted(rec).length, before, `${what}: nothing is sent at ${width}x${height}`);
+        // Seen whole, and near the press: not cut by the window or the column, nothing over it.
+        const seen = await page.evaluate((y) => Array.from(document.querySelectorAll('p.press-note')).map((n) => {
+          const b = n.getBoundingClientRect(), on = [b.top + 2, b.bottom - 2].every((v) => document.elementFromPoint(b.left + b.width / 2, v) === n);
+          return [n.textContent, on, Math.abs(b.top - y) < innerHeight / 2];
+        }), at.y);
+        assert.deepEqual(seen, [[HOLD_SAID, true, true]], `${what}: said in sight, near the press, at ${width}x${height}`);
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // The keyboard's focus, across a read that adds above and below.
+    await show(A);
+    await page.locator(answerFor(A)).focus();
+    await show(C, A, B);
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-asks')), `proposal console_dot プロフィール ${A.proposal}`, 'the focus stayed on its button');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// What lies under the pointer, frame by frame, for ms from now: every control that could be pressed there before it had stood
+// still for the hold (window.__under.bad). Not the request buttons alone: Interrupt, Stop, Send, the mode, the selects and
+// the buttons that move the page come with the view's own move too. A request button is timed by its own place; any other
+// by the composer's, because the page takes the pointer from it meanwhile and it cannot be seen under the pointer.
+const UNDER_WATCH = ([x, y, holdMs, ms]) => {
+  const under = window.__under = { bad: [], frames: 0 }, from = performance.now(), composer = document.getElementById('interrupt');
+  let last = null, since = -Infinity, stood = composer.getBoundingClientRect().top, moved = -Infinity;
+  const tick = () => {
+    const at = document.elementFromPoint(x, y), b = at && at.closest('button, select, input, summary, a, label'), now = performance.now();
+    const top = composer.getBoundingClientRect().top, asks = b && b.hasAttribute('aria-disabled');
+    if (top !== stood) { stood = top; moved = now; }
+    const key = asks ? `${b.id || b.getAttribute('data-asks')}@${Math.round(b.getBoundingClientRect().top)}` : '';
+    if (key !== last) { since = last === null ? -Infinity : now; last = key; }
+    // A request button seen for the first time in this frame is held from the page's next step on.
+    if (asks ? b.getAttribute('aria-disabled') === 'false' && now > since && now - since < holdMs : b && !b.disabled && now - moved < holdMs) {
+      under.bad.push([b.id || b.textContent.trim().slice(0, 20), Math.round(now - from)]);
+    }
+    under.frames += 1;
+    if (now - from < ms) requestAnimationFrame(tick);
+  };
+  tick();
+};
+
+test('in one column a press far from the conversation moves the view to it once the console has taken it: the message box and what was sent are in sight, nothing the move brought under the pointer can be pressed for the hold, a second fast press sends nothing, and a refused press stays where it was; three columns do not move, and only one column says so in the hint', { timeout: 180000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    // The page reads each event a while after the console's answer to the press, as over a slow connection: the second
+    // press falls between the two.
+    await page.route((url) => url.pathname === '/events', async (route) => {
+      const response = await route.fetch();
+      await sleep(300);
+      await route.fulfill({ response });
+    });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const { show } = await waitingFor(page);
+    const A = proposal('a', 'Alpha');
+    await show(A);
+    let ends = 0;
+    const inWindow = (selector) => page.evaluate((s) => { const all = document.querySelectorAll(s), r = all[all.length - 1].getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; }, selector);
+    for (const [width, height] of [[390, 844], [1280, 720]]) {
+      const size = `${width}x${height}`;
+      assert.equal(await sized(page, width, height), 1, `one column at ${size}`);
+      assert.equal(await page.locator('.column-hint').isVisible(), true, `the hint says that the view moves, at ${size}`);
+      // In the lower part of the window, clear of the hero at its top.
+      await page.locator(answerFor(A)).evaluate((n) => window.scrollTo(0, scrollY + n.getBoundingClientRect().top - innerHeight * 0.7));
+      await sleep(600);
+      await looksOn(page, answerFor(A));
+      const at = await page.locator(answerFor(A)).boundingBox(), before = messagesPosted(rec).length;
+      const x = at.x + at.width / 2;
+      // Refused: the note stays in sight beside the press, and the page where it was.
+      await page.route((url) => url.pathname === '/message', (route) => route.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"not_accepting","reason":"mode_change_pending"}' }), { times: 1 });
+      await page.mouse.click(x, at.y + at.height / 2);
+      await waitFor('the refusal beside the press', async () => (await pressNotes(page)).length === 1);
+      await sleep(300);
+      // (The sentence beside Send takes room above the card; the browser keeps in place what is in view.)
+      const stays = await page.locator(answerFor(A)).boundingBox();
+      assert.ok(Math.abs(stays.y - at.y) < 60, `refused: the view did not go to the conversation at ${size} (${JSON.stringify([at, stays])})`);
+      await sleep(400);
+      await looksOn(page, answerFor(A));
+      const again = await page.locator(answerFor(A)).boundingBox(), y = again.y + again.height / 2;
+      // Taken: a second click on the same place as soon as the console has answered the first.
+      await page.evaluate(UNDER_WATCH, [x, y, HOLD_MS, 1800]);
+      const taken = page.waitForResponse((r) => new URL(r.url()).pathname === '/message');
+      await page.mouse.click(x, y);
+      assert.equal((await taken).status(), 202);
+      await page.mouse.click(x, y);
+      await waitFor(`the message box in the window at ${size}`, () => page.evaluate(() => { const r = document.getElementById('message').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; }), { timeout: 5000 });
+      ends += 1;
+      await waitFor('the turn to end', async () => (await turnEnds(page)) === ends);
+      await sleep(1200);
+      assert.equal(messagesPosted(rec).length, before + 2, `the refused press and one more: the second fast press posted nothing at ${size}`);
+      // (The log grows with the reply, so the message box, in sight when the view had moved, may stand lower by now.)
+      assert.equal(await inWindow('#log > li.msg.assistant'), true, `the reply is in sight at ${size}`);
+      const under = await page.evaluate(() => window.__under);
+      assert.ok(under.frames > 30, 'fixture: the watch ran');
+      assert.deepEqual(under.bad, [], `nothing the move brought under the pointer could be pressed within ${HOLD_MS} ms at ${size}`);
+      await waitBoxOpen(page);
+      await statusQuiet(page, rec);
+    }
+    assert.equal(await sized(page, 1440, 900), 3);
+    assert.equal(await page.locator('.column-hint').isVisible(), false, 'three columns: nothing moves, and the hint does not say so');
+    // Where nothing moves and so nothing is held, a second press between the console's answer and the page's reading of the
+    // message sends nothing either.
+    await sleep(600);
+    await looksOn(page, '#q-status');
+    const before = messagesPosted(rec).length, taken = page.waitForResponse((r) => new URL(r.url()).pathname === '/message');
+    await page.click('#q-status');
+    assert.equal((await taken).status(), 202);
+    await page.evaluate(() => document.getElementById('q-status').click());
+    assert.deepEqual(await pressNotes(page), ['ひとつ前のメッセージを送っているところなので、送りませんでした。'], 'said beside the press');
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === ends + 1);
+    assert.deepEqual([messagesPosted(rec).length, await page.inputValue('#message')], [before + 1, ''], 'one message, and nothing left in the box');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The answer that one press sends is on its way when the view moves, and the second click of a double-click falls on what
+// the move has brought there: at the columns where Interrupt, Stop and the selects stand in a phone's window.
+test('a double-click on an answer in one column (390x844) never reaches Interrupt, Stop, the mode or a select that the view\'s own move brings under the pointer, whatever the time between the two clicks', { timeout: 180000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const { show } = await waitingFor(page);
+    const A = proposal('a', 'A name long enough to make the answer as wide as the card');
+    await show(A);
+    await page.evaluate(() => {
+      window.__acted = [];
+      for (const type of ['mousedown', 'click', 'change']) document.addEventListener(type, (e) => {
+        const c = e.target.closest && e.target.closest('#interrupt, #stop, #send, #auto-switch, .switch, select, .choice');
+        if (c) window.__acted.push(`${type} ${c.id || c.className}`);
+      }, true);
+    });
+    let ends = 0;
+    const column = await page.evaluate(() => ['interrupt', 'stop'].map((id) => { const b = document.getElementById(id).getBoundingClientRect(); return b.left + b.width / 2; }));
+    // (A control passes the pointer in some 50 ms, 200 to 350 ms after the first click; at 520 ms the move has just ended.)
+    for (const [n, gap] of [220, 240, 260, 290, 310, 520].entries()) for (const place of [0.7, 0.9]) {
+      await page.locator(answerFor(A)).evaluate((node, at) => window.scrollTo(0, scrollY + node.getBoundingClientRect().top - innerHeight * at), place);
+      await sleep(600);
+      await looksOn(page, answerFor(A));
+      const at = await page.locator(answerFor(A)).boundingBox();
+      const x = Math.min(column[(n + (place > 0.8 ? 1 : 0)) % 2], at.x + at.width - 6), y = at.y + at.height / 2, before = messagesPosted(rec).length;
+      await page.evaluate(UNDER_WATCH, [x, y, HOLD_MS, 1800]);
+      await page.mouse.click(x, y);
+      await sleep(gap);
+      await page.mouse.down({ clickCount: 2 });
+      await page.mouse.up({ clickCount: 2 });
+      ends += 1;
+      await waitFor('the turn to end', async () => (await turnEnds(page)) === ends);
+      await sleep(1000);
+      const under = await page.evaluate(() => window.__under);
+      assert.ok(under.frames > 30, 'fixture: the watch ran');
+      assert.deepEqual(under.bad, [], `nothing the move brought under the pointer could be pressed within ${HOLD_MS} ms at ${place}, x ${Math.round(x)}`);
+      assert.equal(messagesPosted(rec).length, before + 1, `one message after ${gap} ms at ${place}`);
+      assert.deepEqual([await page.evaluate(() => window.__acted), rec.dialogs.length], [[], 0], `nothing else acted after ${gap} ms at ${place}, x ${Math.round(x)}`);
+      await waitBoxOpen(page);
+      await statusQuiet(page, rec);
+    }
+    // The hold is over: Interrupt takes a press again.
+    await page.locator('#interrupt').scrollIntoViewIfNeeded();
+    await page.click('#interrupt');
+    await waitFor('the interrupt to reach the child', async () => (await stdinOf(host)).some((m) => m.type === 'control_request' && m.request?.subtype === 'interrupt'));
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+test('the held box\'s own Interrupt and Stop, pressed by the pointer on a phone (390x844) where the box covers the pair beside Send: neither can be pressed for the hold after the box comes, Interrupt reaches Claude Code and is said in the box, and Stop asks and ends the console', { timeout: 150000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    // From the frame the box is laid out: when each of the two could first be pressed.
+    await page.evaluate(() => {
+      window.__pair = { came: null, on: null };
+      const tick = () => {
+        const b = document.getElementById('held-interrupt'), laid = b.getBoundingClientRect().height > 0, t = performance.now();
+        if (laid && window.__pair.came === null) window.__pair.came = t;
+        if (laid && !b.disabled && window.__pair.on === null) window.__pair.on = t;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await send(page, host, `ASKJSON ${JSON.stringify({ tool: 'Bash', description: TALL.description, input: TALL })}`);
+    const asked = await nextRequest(host, 0);
+    await cardFor(page, asked.request_id).waitFor();
+    await waitFor('the pair to be on', () => page.evaluate(() => window.__pair.on !== null));
+    const pair = await page.evaluate(() => window.__pair);
+    assert.ok(pair.on - pair.came >= HOLD_MS, `the pair waits before it can be pressed (${Math.round(pair.on - pair.came)} ms)`);
+    await page.evaluate(() => document.getElementById('message').scrollIntoView({ block: 'end' }));
+    await painted(page);
+    assert.notDeepEqual(await blocked(page, ['#interrupt', '#stop']), [], 'fixture: with the message box brought into view the held box covers the pair beside Send');
+    // With the box scrolled to its end and an interrupt that fails, the sentence is still in sight beside the pair: the box
+    // covers the one beside Send. (The turn still runs, so nothing takes the sentence away.)
+    await page.route((url) => url.pathname === '/interrupt', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }), { times: 1 });
+    await page.evaluate(() => { document.getElementById('pending').scrollTop = 1e6; });
+    await waitFor('the pair to be on for the failing press', async () => !(await page.locator('#held-interrupt').isDisabled()));
+    await page.click('#held-interrupt');
+    await waitFor('what became of it, in the box', async () => /中断の頼みがどうなったか分かりません/.test(await page.locator('#held-msg').textContent()));
+    await page.evaluate(() => { document.getElementById('pending').scrollTop = 1e6; });
+    await painted(page);
+    assert.ok(await page.evaluate(() => document.getElementById('pending').scrollTop) > 30, 'fixture: the box is scrolled');
+    assert.deepEqual(await blocked(page, ['#held-msg', ...HELD_TURN]), [], 'the sentence and the pair, with the box at its end');
+    // What the box says of a press, whenever it says it: the sentence goes when the turn has ended.
+    await page.evaluate(() => {
+      const said = document.getElementById('held-msg');
+      window.__held = [];
+      new MutationObserver(() => { if (said.textContent && said.getBoundingClientRect().height > 0) window.__held.push(said.textContent); }).observe(said, { childList: true, characterData: true, subtree: true, attributes: true });
+    });
+    await waitFor('the pair to be on once more', async () => !(await page.locator('#held-interrupt').isDisabled()));
+    await page.click('#held-interrupt');
+    await waitFor('the interrupt to reach the child', async () => (await stdinOf(host)).some((m) => m.type === 'control_request' && m.request?.subtype === 'interrupt'));
+    await waitFor('its answer in the box', () => page.evaluate(() => window.__held.includes('中断を受け付けました。')));
+    // The scripted Claude Code ends the turn and leaves its request open, so the box stands on, and with it the pair.
+    assert.equal(await page.locator('#pending').isVisible(), true, 'fixture: the request still waits');
+    await waitFor('the pair to be on again', async () => !(await page.locator('#held-stop').isDisabled()));
+    rec.answers.push('accept');
+    await page.click('#held-stop');
+    await waitFor('the page to say the console stopped', async () => /停止しました/.test(await page.locator('#conn').textContent()), { timeout: 20000 });
+    assert.equal(rec.dialogs.length, 1, 'Stop asked once');
+    await con.exited;
   });
 });
 
@@ -3257,7 +5069,7 @@ const MOMENT_WATCH = (limitMs) => { window.__moment = new Promise((resolve) => {
         cls: layer.className, kids: Array.from(layer.children).map((n) => `${n.tagName.toLowerCase()}.${n.className}`),
         sparks: layer.querySelectorAll('.moment-ring > span.spark').length,
         copied: Array.from(layer.querySelectorAll('.moment-copy img')).map((img) => /^data:image\/svg\+xml;base64,/.test(img.getAttribute('src') || '')),
-        words: words && words.textContent, wordsBox: words && box(words),
+        words: words && words.textContent, wordsBox: words && box(words), ground: words && [getComputedStyle(words).backgroundColor, getComputedStyle(words).backgroundImage],
         said: document.getElementById('moment-said').textContent, saidRole: document.getElementById('moment-said').getAttribute('role'),
         style: [style.position, style.overflowX, style.overflowY, style.pointerEvents, style.zIndex],
         layer: l, frame: box(document.getElementById('figure-frame')), figure: figure ? box(figure) : null, sound: laid(sound) ? box(sound) : null,
@@ -3295,6 +5107,8 @@ function assertMoment(w, what, { words, stage }) {
   assert.deepEqual(f.frame, f.figure, `${what}: and the frame is the box of the figure shown`);
   assert.ok(f.wordsBox[0] >= f.layer[0] - 0.5 && f.wordsBox[1] >= f.layer[1] - 0.5 && f.wordsBox[2] <= f.layer[2] + 0.5 && f.wordsBox[3] <= f.layer[3] + 0.5,
             `${what}: the words are set within the frame (${JSON.stringify([f.wordsBox, f.layer])})`);
+  // Their ground begins as nothing: it cut the figure's feet with a straight edge until 2026-12-24.
+  assert.ok(f.ground[0] === 'rgba(0, 0, 0, 0)' && f.ground[1].startsWith('linear-gradient(rgba(255, 254, 251, 0), '), `${what}: the words' ground ends softly (${JSON.stringify(f.ground)})`);
   assert.deepEqual(f.covered, [], `${what}: the layer covers no control`);
   assert.ok(f.sound, `${what}: the 効果音 switch is laid out beside the frame`);
   // The scene ends by itself within three seconds (V5), and is a scene, not a blink.
@@ -3325,6 +5139,61 @@ function pixelsApart(a, b) {
   return n;
 }
 
+// The bar to the next level and the words that count the levels gained (2026-12-24, piece "xp").
+test('the bar to the next level on the smallest phone, in both views: a native bar with its name and value, on one line inside the hero, which stays within half the window while what waits is in the first screen; and the words of several levels gained stand on the small figure frame with no line broken inside a word', { timeout: 240000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 2, propose_art: true }, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await waitFor('the waiting note', () => page.evaluate(() => !document.getElementById('wait-note').hidden));
+    const bar = page.getByRole('progressbar', { name: '次のレベルまで' });
+    const read = () => page.evaluate(() => {
+      const box = (id) => { const r = document.getElementById(id).getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+      const node = document.getElementById('st-progress');
+      return { hero: box('hero'), row: box('st-next'), word: box('st-next-word'), bar: box('st-progress'), note: box('wait-note'), screen: innerHeight,
+               value: node.value, max: node.max, said: node.getAttribute('aria-valuetext') };
+    });
+    for (const usual of [true, false]) {
+      const what = usual ? 'the usual view' : 'the detailed view';
+      assert.equal(await sized(page, 360, 640), 1);
+      if (!usual) await page.click('#view-toggle');
+      assert.equal(await page.locator('#view').getAttribute('class'), usual ? 'view usual' : 'view');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await painted(page);
+      assert.equal(await bar.isVisible(), true, `${what}: the bar is there under its name`);
+      const at = await read();
+      assert.deepEqual([at.value, at.max, at.said], [50, 100, '100 のうち 50 まで来ました'], `${what}: one learning of 50 is level 3 and half of the next`);
+      assert.ok(at.bar.width >= 60 && at.bar.height >= 6, `${what}: large enough to be read (${JSON.stringify(at.bar)})`);
+      assert.ok(at.row.height < 24 && at.bar.left >= at.word.right, `${what}: beside its words, on one line (${JSON.stringify(at)})`);
+      assert.ok(at.row.left >= at.hero.left && at.bar.right <= at.hero.right && at.row.bottom <= at.hero.bottom, `${what}: inside the hero`);
+      if (usual) assert.ok(at.hero.height <= at.screen / 2 + 1, `the hero is at most half the window (${JSON.stringify(at.hero)})`);
+      assert.ok(at.note.height > 0 && at.note.top >= 0 && at.note.bottom <= at.screen, `${what}: what waits is in the first screen (${JSON.stringify(at.note)})`);
+      assert.equal(await noSideways(page), true, `${what}: no sideways scroll`);
+    }
+    await page.click('#view-toggle');
+    // The fifty writes come before the watch: on a busy machine they alone can take as long as it lasts.
+    assert.equal(await growTo(host, 105), 106);
+    await sleep(500);
+    await page.evaluate(MOMENT_WATCH, 12000);
+    const lines = page.evaluate(() => new Promise((resolve) => {
+      const layer = document.getElementById('moment');
+      const look = () => {
+        if (layer.hidden) { requestAnimationFrame(look); return; }
+        const p = layer.querySelector('p.moment-words'), line = parseFloat(getComputedStyle(p).lineHeight);
+        resolve(Array.from(p.children).map((n) => [n.textContent, Math.round(n.getBoundingClientRect().height / line)]));
+      };
+      look();
+    }));
+    lines.catch(() => {}); // a moment that never shows is told by assertMoment, not by this promise when the page closes
+    await refreshStatus(page);
+    assertMoment(await momentSeen(page), 'a hundred levels at once', { words: '103 レベル上がって、成体になりました', stage: true });
+    assert.deepEqual(await lines, [['103 レベル', 1], ['上がって、', 1], ['成体に', 1], ['なりました', 1]], 'each piece stands on one line');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
 test('a growth moment in a browser: a transformation and level-ups, as the host really grows, are drawn on a layer over the figure frame only, which covers no control, moves no request button, 効果音 switch or any other control at 390x844, 1280x720 and 1440x900, in the usual and the detailed view, and ends by itself within three seconds or at a press on the figure; under reduced motion it is its words only; and it lies under the held box', { timeout: 300000 }, async () => {
   await withConsole({ steps: { kind: 'animal', level: 2 }, context: { usual: true } }, async ({ host, con, context }) => {
     const { page, rec } = await openPage(context, null);
@@ -3351,7 +5220,7 @@ test('a growth moment in a browser: a transformation and level-ups, as the host 
     assert.equal(await sized(page, 390, 844), 1);
     let m = await moment(5);
     assert.equal(m.reached, 6, 'fixture: two L1 entries are level 6, a hatchling');
-    assertMoment(await m.watched, 'the transformation on a phone', { words: '幼体になりました', stage: true });
+    assertMoment(await m.watched, 'the transformation on a phone', { words: '3 レベル上がって、幼体になりました', stage: true });
     await figureShown(page);
     assert.match(await brief(), /^Lv 6・/);
     assert.deepEqual(await page.evaluate(() => { const layer = document.getElementById('moment'); return [layer.hidden, layer.children.length]; }), [true, 0],
@@ -3363,7 +5232,7 @@ test('a growth moment in a browser: a transformation and level-ups, as the host 
     assert.equal(await sized(page, 1280, 720), 1);
     m = await moment(7);
     assert.equal(m.reached, 8, 'fixture: three L1 entries are level 8');
-    let stood = assertMoment(await m.watched, 'the level-up in a laptop\'s one column', { words: 'Lv 8 に上がりました', stage: false });
+    let stood = assertMoment(await m.watched, 'the level-up in a laptop\'s one column', { words: '2 レベル上がって、Lv 8 になりました', stage: false });
     assert.deepEqual(stood.during, stood.before, 'every request button, the 効果音 switch and every other control stand during the moment where they stood before the read');
 
     // 3. Three columns: a level-up that a press on the figure ends at once. The press is the pointer's own, at the middle
@@ -3379,7 +5248,7 @@ test('a growth moment in a browser: a transformation and level-ups, as the host 
     await page.mouse.click(frameAt.x + frameAt.width / 2, frameAt.y + frameAt.height / 2);
     const pressed = await m.watched;
     assert.ok(pressed.exact.shown !== null && pressed.exact.gone !== null && pressed.first, 'fixture: the level-up was shown and went');
-    assert.deepEqual([pressed.first.words, pressed.first.kids, pressed.first.covered], ['Lv 11 に上がりました', ['p.moment-words'], []]);
+    assert.deepEqual([pressed.first.words, pressed.first.kids, pressed.first.covered], ['3 レベル上がって、Lv 11 になりました', ['p.moment-words'], []]);
     assert.ok(pressed.exact.gone - pressed.exact.shown < 1000, `a press on the figure ends the scene at once, well before it would end by itself (${Math.round(pressed.exact.gone - pressed.exact.shown)} ms)`);
     const afterPress = pressed.changes.slice(pressed.changes.findIndex((c) => c.shown)).map((c) => c.places);
     assert.equal(new Set(afterPress).size, 1, 'and neither the layer nor the press moved a control');
@@ -3399,7 +5268,7 @@ test('a growth moment in a browser: a transformation and level-ups, as the host 
     assert.equal(await page.locator('#wear-head input[type=radio]').first().isVisible(), true, 'fixture: the wardrobe is open under the figure');
     m = await moment(12);
     assert.equal(m.reached, 13, 'fixture: five L1 entries are level 13');
-    stood = assertMoment(await m.watched, 'the level-up on a phone, the detailed view with the wardrobe open', { words: 'Lv 13 に上がりました', stage: false });
+    stood = assertMoment(await m.watched, 'the level-up on a phone, the detailed view with the wardrobe open', { words: '2 レベル上がって、Lv 13 になりました', stage: false });
     assert.deepEqual(stood.during, stood.before, 'the wardrobe\'s choices and every other control stand where they stood before the read');
     assert.equal(await noSideways(page), true, 'no sideways scroll on a phone, the branch\'s notice in the hero');
     await page.click('#view-toggle');
@@ -3451,7 +5320,7 @@ test('a growth moment in a browser: a transformation and level-ups, as the host 
                said: document.getElementById('moment-said').textContent };
     });
     const first = await layerNow();
-    assert.deepEqual([first.shown, first.kids, first.words, first.motion, first.said], [true, ['p.moment-words'], '若者になりました', 'none', '若者になりました'],
+    assert.deepEqual([first.shown, first.kids, first.words, first.motion, first.said], [true, ['p.moment-words'], '8 レベル上がって、若者になりました', 'none', '8 レベル上がって、若者になりました'],
                      'under reduced motion the transformation is its words only, and nothing on the layer animates');
     assert.ok(first.wordsBox.bottom > clip.y + 4 && first.wordsBox.top < clip.y + clip.height && first.wordsBox.right > clip.x && first.wordsBox.left < clip.x + clip.width,
               `fixture: the words stand in the part of the frame the held box covers (${JSON.stringify({ words: first.wordsBox, clip })})`);
@@ -3537,6 +5406,7 @@ test('a reply with a heading, a table, a numbered list and paths with ~ keeps it
     });
     // A phone: the table is wider than the reply, and its own box scrolls sideways; the page does not.
     assert.equal(await sized(page, 390, 844), 1);
+    await sleep(2100); // the view's move to the conversation (CARRY_MS) is past: a scroll within it holds the pointer off the page
     await body.locator('.md-table').scrollIntoViewIfNeeded();
     await painted(page);
     const phone = await laidOut();
@@ -3568,6 +5438,105 @@ test('a reply with a heading, a table, a numbered list and paths with ~ keeps it
   });
 });
 
+// A reply shown while it is written (2026-12-24), from Claude Code's own line to the screen: the pieces are those of a
+// captured reply (fixtures/stream_lines.json) at the pace they were captured at. The page is read at every frame.
+const TEA = JSON.parse(fsSync.readFileSync(path.join(ASSETS, 'fixtures', 'stream_lines.json'), 'utf8')).tea
+  .map(([, line]) => line.event?.delta).filter((delta) => delta?.type === 'text_delta').map((delta) => delta.text);
+test('a reply appears while it is written, in small steps and in one entry that keeps its place when it is finished; the log follows it, and an owner who scrolled up a little is left there; 中断 keeps what was written and raises no alert; a half reply survives a reload and stays on a page that closes', { timeout: 150000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await send(page, host, `SAY ${JSON.stringify(Array.from({ length: 30 }, (_, i) => `${i} 行目`).join('\n'))}`);
+    await waitFor('the first turn to end', async () => (await turnEnds(page)) === 1);
+    const watch = () => page.evaluate(() => {
+      const log = document.getElementById('log'), before = log.querySelectorAll('li.msg.assistant').length;
+      const seen = window.__seen = [];
+      const look = () => {
+        const all = log.querySelectorAll('li.msg.assistant'), li = all.length > before ? all[all.length - 1] : null;
+        if (li) {
+          const body = li.querySelector('.body'), text = body.textContent;
+          const last = seen[seen.length - 1];
+          if (!last || last.text !== text || last.done !== !!li.querySelector('time')) {
+            seen.push({ at: performance.now(), text, n: all.length - before, done: !!li.querySelector('time'), strip: document.getElementById('thinking-text').textContent,
+                        gap: Math.round(log.scrollHeight - log.scrollTop - log.clientHeight), top: Math.round(li.getBoundingClientRect().top), height: Math.round(body.getBoundingClientRect().height) });
+          }
+        }
+        window.__look = requestAnimationFrame(look);
+      };
+      look();
+    });
+    const seenAll = () => page.evaluate(() => { cancelAnimationFrame(window.__look); return window.__seen; });
+
+    await watch();
+    // Three steps apart: all the words, their finished text, the turn's end. The strip under the log goes at the end and
+    // the log grows by its height then, which moves every entry and is no matter of the draft.
+    await send(page, host, `WRITE ${JSON.stringify({ pieces: TEA, every: 0.021, steps: true })}`);
+    await waitFor('the last words of it', () => page.evaluate(() => { const all = window.__seen; return all.length > 0 && all[all.length - 1].text.endsWith('高めの湯温で淹れるのが基本です。'); }));
+    await setFlag(host, 'finish_2');
+    await waitFor('the finished text', () => page.evaluate(() => { const all = window.__seen; return all.length > 0 && all[all.length - 1].done; }));
+    await setFlag(host, 'end_2');
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 2);
+    await painted(page);
+    const seen = await seenAll(), writing = seen.filter((s) => !s.done), done = seen[seen.length - 1];
+    // (The steps themselves are timed in test_console_logic.mjs, on a clock of its own; these bounds leave a busy machine room.)
+    assert.ok(writing.length >= 12, `the reply was seen in ${writing.length} states before it was finished`);
+    assert.ok(seen.every((s) => s.n === 1), 'in one entry');
+    assert.ok(writing.every((s) => s.strip === '返事を書いています'), 'and the strip says so');
+    const jumps = writing.slice(1).map((s, i) => Math.abs(s.text.length - writing[i].text.length));
+    assert.ok(Math.max(...jumps) < done.text.length / 4, `no step brings a heap of words at once (${Math.max(...jumps)})`);
+    assert.ok(seen.every((s) => s.gap <= 1), 'the log keeps its end in view');
+    assert.equal(done.done, true);
+    const full = await page.evaluate(() => document.querySelector('#log > li.msg.assistant:nth-last-of-type(2) .md-table, #log .md-table') !== null);
+    assert.equal(full, true, 'the table of the reply is a table');
+    // The finished text is what was being written: with every word there already, nothing moves as it takes its place.
+    const whole = writing[writing.length - 1];
+    assert.equal(whole.text, done.text, 'fixture: every word stood there before the finished text came');
+    assert.deepEqual([whole.top, whole.height], [done.top, done.height], 'the entry stays where it was');
+
+    // The owner reads something further up while a reply is written: 60 px, less than what an event has always pulled back.
+    await send(page, host, `WRITE ${JSON.stringify({ pieces: [...TEA, '\n\n', ...TEA], every: 0.021, hold: true })}`);
+    await waitFor('the words to come', () => page.evaluate(() => (document.querySelector('#log > li.msg.assistant:last-child .body')?.textContent.length || 0) > 60 && document.getElementById('thinking-text').textContent === '返事を書いています'));
+    const box = await page.locator('#log').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -60);
+    await sleep(150);
+    const at = await page.evaluate(() => { const log = document.getElementById('log'); return { top: log.scrollTop, height: log.scrollHeight }; });
+    await waitFor('more words', () => page.evaluate((h) => document.getElementById('log').scrollHeight > h + 80, at.height));
+    assert.equal(await page.evaluate(() => document.getElementById('log').scrollTop), at.top, 'the words go on below, and the owner stays where they are');
+
+    // A half reply, all of its pieces read, survives a reload.
+    await waitFor('the last piece', async () => (await jsonl(host, 'written.jsonl')).length === 2);
+    const half = () => page.evaluate(() => { const li = document.querySelector('#log > li.msg.assistant:last-child'); return li && !li.querySelector('time') ? li.querySelector('.body').textContent : null; });
+    await waitFor('the last words', async () => (await half()) === done.text + done.text);
+    const before = await half();
+    await page.reload();
+    await waitFor('the half reply after the reload', async () => (await half()) === before);
+
+    // 中断: what was written is the reply; the page raises no alert, and the box opens again.
+    await page.click('#interrupt');
+    await waitFor('the interrupted turn to end', async () => (await turnEnds(page)) === 3);
+    await waitBoxOpen(page);
+    assert.equal(await page.locator('#log > li.alert').count(), 0, 'the owner\'s own 中断 is no conversation from elsewhere');
+    assert.equal(await page.locator('#log > li.turn-end.bad').count(), 0, 'nor a fault');
+    assert.match(await page.locator('#log > li.turn-end').last().innerText(), /^応答の終わり: あなたが中断しました。/, 'the line says who ended it');
+    assert.equal(await page.evaluate(() => Array.from(document.querySelectorAll('#log > li.msg.assistant')).slice(-1)[0].querySelector('.body').textContent), before);
+    assert.equal((await stdinOf(host)).filter((m) => m.request?.subtype === 'interrupt').length, 1, 'and one interrupt was sent');
+
+    // A page that closes with a half reply keeps it and says that no more came.
+    await send(page, host, `WRITE ${JSON.stringify({ pieces: TEA.slice(0, 20), hold: true })}`);
+    await waitFor('the half reply', async () => ((await half()) || '').includes('紅茶は茶葉を揉んで'));
+    const gap = () => page.evaluate(() => { const log = document.getElementById('log'); return Math.round(log.scrollHeight - log.scrollTop - log.clientHeight); });
+    assert.ok(await gap() <= 1, 'fixture: the log stands at its end');
+    con.pressEnter();
+    await waitFor('the page to be signed out', async () => (await page.locator('#conn').getAttribute('class')) === 'conn lost');
+    assert.match(await page.locator('#log > li.msg.assistant').last().textContent(), /紅茶は茶葉を揉んで[^]*この画面に届いたのは、ここまでです。$/);
+    assert.equal(await page.locator('#thinking').isHidden(), true);
+    assert.ok(await gap() <= 1, 'and that line is in view: the log stands at its end again');
+    // The 403 a signed-out page is answered is written to the browser's console by the browser itself.
+    assert.deepEqual([rec.errors, await page.evaluate(() => window.__qaCsp)], [[], []]);
+  });
+});
+
 // V1 (§4 Where) in a browser, with the real console and its records: the 返事 row under the conversation holds an answer
 // for an item the companion's latest reply created, and for nothing else. The scripted Claude Code reports the tool call
 // and its result as the real one would (the result's text is what the tool returned when the fixture made the record);
@@ -3584,8 +5553,9 @@ test('the 返事 row in a browser, from the console\'s own events and the host\'
     await page.goto(con.url);
     await waitBoxOpen(page);
     await statusQuiet(page, rec);
-    const PROFILE_LABEL = `プロフィールの案「ポポ二世」を受け入れる（${items.proposal.slice(0, 8)}）`;
-    const DRAFT_LABEL = `この案で「ポポ」を作る（${items.draft.slice(0, 8)}）`;
+    // Without the start of an ID since 2026-12-24: each waits alone of its kind.
+    const PROFILE_LABEL = 'プロフィールの案「ポポ二世」を受け入れる';
+    const DRAFT_LABEL = 'この案で「ポポ」を作る';
     const PROFILE_TEXT = `${ID_LINE}\nKairomone console_dot のプロフィールの案 ${items.proposal} を受け入れる`;
     const DRAFT_TEXT = `${ID_LINE}\n新しい Kairomone の案 ${items.draft}（識別子: popo）を受け入れて作って`;
     const row = () => page.evaluate(() => {
@@ -3604,6 +5574,11 @@ test('the 返事 row in a browser, from the console\'s own events and the host\'
     assert.deepEqual(await page.locator('#wait-list button.answer').allTextContents(), [PROFILE_LABEL], 'the waiting proposal is answered in the wait card');
     assert.deepEqual(await page.locator('#create-draft button.answer').allTextContents(), [DRAFT_LABEL], 'the waiting creation draft is answered in the create card');
     assert.equal(await page.locator('#sec-create').isVisible(), true, 'which the usual view lays out while a draft waits');
+    // 2026-12-24: the fox drafted here is none of the library's figures, and the owner reads so above the button.
+    // (Read by its class since the additions of the same day: the item also holds the sentences under its boxes.)
+    const told = page.locator('#create-draft p.find-note');
+    assert.equal(await told.textContent(), 'この案に合う姿は用意がないので、卵からかえると、同じ種類のほかの姿を借ります。');
+    assert.ok((await told.boundingBox()).y < (await page.locator('#create-draft button.answer').boundingBox()).y);
     assert.deepEqual(await row(), EMPTY, 'an item that only waits has no answer under the conversation');
 
     // The creation panel, from the console's own vocabulary (V8): every trait by its name in the owner's language, no
@@ -3647,20 +5622,17 @@ test('the 返事 row in a browser, from the console\'s own events and the host\'
     await laidOutAt(390, 844, 1);
 
     // The owner's words are in the box: the press sends nothing, leaves the box, and says so beside the row.
-    const answer = page.locator('#reply-row button.answer');
     await page.fill('#message', '書きかけ');
-    await looksOn(page, '#reply-row button.answer');
     const posts = messagesPosted(rec).length;
-    await answer.click();
+    await pressUnheld(page, '#reply-row button.answer');
     await waitFor('the note beside the row', async () => (await page.locator('#reply-row + p.press-note').count()) === 1);
     assert.equal(await page.locator('#reply-row + p.press-note').textContent(), ANSWER_HELD_SAID);
     await sleep(300);
     assert.deepEqual([messagesPosted(rec).length, await page.inputValue('#message')], [posts, '書きかけ'], 'nothing is sent and nothing is placed: an answer never joins the owner\'s words');
     // The box empty: one press sends the answer at once, its fixed words and identifiers after the ID line, and the box stays empty.
     await page.fill('#message', '');
-    await looksOn(page, '#reply-row button.answer');
     const lines = (await userLines(host)).length;
-    await answer.click();
+    await pressUnheld(page, '#reply-row button.answer');
     const accepted = await waitFor('the child to receive the answer', async () => (await userLines(host))[lines]);
     assert.equal(textOfLine(accepted), PROFILE_TEXT, 'the ID line, then the answer: identifiers only, no name');
     assert.deepEqual(messagesPosted(rec).slice(posts), [PROFILE_TEXT], 'one message, sent by the one press');
@@ -3683,7 +5655,8 @@ test('the 返事 row in a browser, from the console\'s own events and the host\'
     await page.click('#interrupt');
     ends += 1;
     await waitFor('the turn to end', async () => (await turnEnds(page)) === ends);
-    assert.equal(await page.locator('#log > li.turn-end.bad').count(), 1, 'fixture: the interrupted turn ended as an error');
+    // (Until 2026-12-24 this line was marked as a fault, .bad; the owner's own 中断 is none.)
+    assert.equal(await page.locator('#log > li.turn-end.keep').count(), 1, 'fixture: the interrupted turn did not end as a success');
     await waitBoxOpen(page);
     await statusRead(page);
     await sleep(900); // the status read that follows a Kairomone tool's result and the turn's end is drawn
@@ -3699,13 +5672,989 @@ test('the 返事 row in a browser, from the console\'s own events and the host\'
     await waitBoxOpen(page);
     await waitFor('the row after a reload', async () => !(await row()).hidden);
     assert.deepEqual(await row(), { hidden: false, holds: [`button.answer:${DRAFT_LABEL}`] }, 'a reload replays the session and the row stands as it did');
-    await looksOn(page, '#reply-row button.answer');
     const before = (await userLines(host)).length;
-    await page.locator('#reply-row button.answer').click();
+    await pressUnheld(page, '#reply-row button.answer');
     const made = await waitFor('the child to receive the creation answer', async () => (await userLines(host))[before]);
     assert.equal(textOfLine(made), DRAFT_TEXT, 'the creation answer names the draft and its listing ID');
     await ended();
     assert.deepEqual(await row(), EMPTY);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The answer to a new draft is what the owner does next, and in a low window the reply pushed it under the lower edge
+// after the view had moved to the conversation (2026-12-24, the first-hour review).
+for (const [width, height] of [[1366, 650], [1180, 820], [390, 844]]) test(`in one column (${width}x${height}) the 返事 row comes into view when the turn of the owner's message brought it, and an owner who touched the page meanwhile is left where they are; a message from the box shows its reply, and the row of Send stays in the window while it runs`, { timeout: 240000 }, async () => {
+  await withConsole({ context: { usual: true }, prepare: (host) => rubyStep(host, 'items.rb', ITEMS_RB, []) }, async ({ host, con, context }) => {
+    const items = JSON.parse(await fs.readFile(path.join(host.reports, 'items.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const propose = () => `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: items.drafted })}`;
+    const inView = () => page.evaluate(() => { const r = document.getElementById('reply-row').getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight + 1; });
+    let ends = 0;
+    const ended = async () => { ends += 1; await waitFor('the turn to end', async () => (await turnEnds(page)) === ends, { timeout: 20000 }); await waitBoxOpen(page); };
+    // The fake does what a message says, so what the page sends is replaced on its way to the console.
+    // It is the first message, as a new owner's is: the log is low when the view moves and grows with the turn.
+    const size = `${width}x${height}`;
+    assert.equal(await sized(page, width, height), 1, size);
+    await page.route((url) => url.pathname === '/message', (route) => route.continue({ postData: JSON.stringify({ text: `${ID_LINE}\n${propose()}` }) }), { times: 1 });
+    // At one size the turn is over and read before the first move has ended; at the others, as with a real reply, the read
+    // that names the draft comes long after it.
+    let drafted = width === 1366;
+    await page.route((url) => url.pathname === '/status', async (route) => {
+      const response = await route.fetch(), data = await response.json();
+      if (!drafted && await turnEnds(page) > 0) { await sleep(1500); drafted = true; }
+      if (!drafted) data.creation_draft = null;
+      await route.fulfill({ response, json: data });
+    });
+    await refreshStatus(page);
+    const late = !drafted; // with nothing waiting the detailed view alone lays the create card out
+    if (late) await page.click('#view-toggle');
+    await page.locator('#create-fold > summary').click();
+    await page.locator('#create-place').scrollIntoViewIfNeeded();
+    await sleep(600);
+    await pressUnheld(page, '#create-place');
+    await ended();
+    await waitFor(`the answer to the draft, in the window and uncovered at ${size}`, async () => {
+      const wrong = await blocked(page, ['#reply-row button.answer']);
+      if (wrong.length) throw new Error(wrong[0]);
+      await sleep(700); // and it stays there: not only as the first move passes it
+      return (await blocked(page, ['#reply-row button.answer'])).length === 0;
+    }, { timeout: 6000 });
+    if (late) await page.click('#view-toggle');
+    // From the box, in the usual view: the head card at the window's top covers nothing of what is written.
+    await page.route((url) => url.pathname === '/message', (route) => route.continue({ postData: JSON.stringify({ text: `${ID_LINE}\nWRITE ${JSON.stringify({ pieces: ['苔の', '話です。'], steps: true })}` }) }), { times: 1 });
+    await page.fill('#message', 'こんにちは');
+    await sleep(2100); // a scroll while the page's own move may still be under way is held as that move
+    await page.evaluate(() => window.scrollBy({ top: document.getElementById('message').getBoundingClientRect().top - document.getElementById('hero').getBoundingClientRect().bottom - 8, behavior: 'instant' }));
+    await painted(page);
+    const button = await page.locator('#send').boundingBox();
+    await page.mouse.click(button.x + 20, button.y + 20); // page.click would scroll the page first
+    const n = await waitFor('the reply to be written', async () => { const all = await jsonl(host, 'written.jsonl'); return all.length ? all[all.length - 1].n : null; });
+    await waitFor(`what is written in the window at ${size}`, () => page.evaluate(() => {
+      const body = document.querySelector('#log > li.msg.assistant:last-child .body'), hero = document.getElementById('hero').getBoundingClientRect();
+      if (!body || !body.textContent.includes('苔の話です。')) return false;
+      const r = body.getBoundingClientRect(), log = document.getElementById('log').getBoundingClientRect();
+      return r.bottom <= Math.min(innerHeight, log.bottom) + 1 && r.top >= (getComputedStyle(document.getElementById('hero')).position === 'sticky' ? hero.bottom : 0) - 1;
+    }), { timeout: 6000 });
+    await sleep(600);
+    assert.deepEqual(await blocked(page, ['#interrupt', '#stop']), [], `Interrupt and Stop stay in the window while the turn runs at ${size}`);
+    await setFlag(host, `finish_${n}`);
+    await setFlag(host, `end_${n}`);
+    await ended();
+    await fs.writeFile(path.join(host.reports, 'written.jsonl'), '');
+    // An owner who scrolled since the message was taken reads elsewhere: the row comes, the view stays. (What the page
+    // reads of the turn is held until the scroll has ended.)
+    let gate = null, release = null;
+    await page.route((url) => url.pathname === '/events', async (route) => { const response = await route.fetch(); await gate; await route.fulfill({ response }).catch(() => {}); });
+    for (const n of [1, 2]) { await send(page, host, `PLAIN ${n}`); await ended(); }
+    gate = new Promise((resolve) => { release = resolve; });
+    await send(page, host, propose());
+    await sleep(1200);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.mouse.move(width / 2, height - 20);
+    await page.mouse.wheel(0, 40);
+    await sleep(600);
+    const convo = () => page.evaluate(() => document.querySelector('.convo').getBoundingClientRect().top);
+    const at = await convo();
+    assert.equal(await page.locator('#reply-row button.answer').count(), 0, 'fixture: the row is not there yet');
+    release();
+    gate = null;
+    await waitFor('the row', async () => (await page.locator('#reply-row button.answer').count()) === 1);
+    await sleep(1500);
+    assert.ok(Math.abs(await convo() - at) < 2, `the view stays where the owner took it (${at}, ${await convo()})`);
+    assert.equal(await inView(), false, 'fixture: the row is out of the window there');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- the two additions of 2026-12-24 (log/kairomone_update_20261224/design/ADDITIONS.md) --------------------------------
+// The boxes of a waiting creation draft, and how often a day by the console's column, with the real console.
+// A creation draft is stored on the host as the companion's propose call stores it, and the draft that waits is made
+// into a Kairomone as its create call makes it: the scripted Claude Code makes nothing itself, so both are steps beside
+// the console (as ACCEPT_RB is for a drawing). What the propose call returned goes to reports/draft_<id>.json.
+const DRAFT_RB = String.raw`
+core, pkg, data, id, name = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'json'
+require 'kairomone'
+KairosMcp.data_dir = data
+fields = { 'name' => name, 'kind' => 'animal', 'kind_label' => '子ぎつね', 'appearance' => 'A small round fox',
+           'personality' => %w[curious], 'voice' => 'Soft', 'interests' => %w[stories] }
+drafted = Kairomone::Host.new(host_root: data).propose_creation(listing_id: id, profile: fields, material_kind: 'none')
+File.write(File.expand_path("../../reports/draft_#{id}.json", data), JSON.generate('draft' => drafted[:draft], 'drafted' => JSON.generate(drafted)))
+`;
+const CREATE_RB = String.raw`
+core, pkg, data, draft = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+made = Kairomone::Host.new(host_root: data).create_from_draft(draft: draft)
+abort("fixture: nothing was made from the draft: #{made.inspect}") unless made[:created]
+`;
+// => { draft, drafted }: the stored draft's ID, and the propose call's own answer as the tool would return it
+const draftOn = async (host, id = 'popo', name = 'ポポ') => {
+  await rubyStep(host, `draft_${id}.rb`, DRAFT_RB, [id, name]);
+  return JSON.parse(await fs.readFile(path.join(host.reports, `draft_${id}.json`), 'utf8'));
+};
+const createFrom = (host, draft) => rubyStep(host, 'create.rb', CREATE_RB, [draft]);
+// The boxes of the waiting draft as the owner sees them: [act, ticked, off] for each one that is laid out.
+const draftBoxes = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#create-draft .birth input[type=checkbox]'))
+  .filter((box) => box.getBoundingClientRect().height > 0).map((box) => [box.getAttribute('data-act'), box.checked, box.disabled]));
+const sameAs = (got, want) => { try { assert.deepEqual(got, want); return true; } catch { return false; } };
+const waitBoxes = (page, want, what) => waitFor(what, async () => sameAs(await draftBoxes(page), want), { timeout: 20000 });
+// The three switches of 「自分からすること」, as [on, off-looking], whether or not their fold is open.
+const actSwitches = (page) => page.evaluate(() => ['greet', 'diary', 'walk'].map((act) => { const box = document.getElementById(`act-${act}`); return [box.checked, box.disabled]; }));
+// What the console keeps of one Kairomone's switches, in its own file on the throwaway host: act => on; {} when it keeps none.
+const keptSwitches = async (host, id) => {
+  let text;
+  try { text = await fs.readFile(path.join(host.data, 'run', 'kairomone_console_acts.json'), 'utf8'); } catch (error) { if (error.code === 'ENOENT') return {}; throw error; }
+  return Object.fromEntries(Object.entries(JSON.parse(text).kairomones[id] || {}).map(([act, kept]) => [act, kept.on]));
+};
+const posted = (rec, pathname) => rec.requests.filter((r) => r.method === 'POST' && new URL(r.url).pathname === pathname).map((r) => JSON.parse(r.body));
+const TICKED = [['greet', true, false], ['diary', true, false], ['walk', true, false]];
+const WALK_OFF = [['greet', true, false], ['diary', true, false], ['walk', false, false]];
+// (The fix pass of the same day reworded `later`, which said 「あとからは、学習の欄の「自分からすること」で切り替えられます。」 and so
+// sent the owner to the switches of whoever was shown, and added `auto` after `when`, `turn` and `refused`.)
+// (Moved in the second fix pass of the same day, N3: `when` said 「…この画面を開いているあいだだけ動き…」. An act comes only
+// for the Kairomone the page shows, and after a second birth the page goes on showing the first one, so the sentence
+// now names the one shown.)
+const BOX_SAYS = {
+  lead: '受け入れると、自分からすること:',
+  what: 'あいさつは、相棒のほうから話しかけること。日記は、学んだことを相棒が自分で書くこと。散歩は、外のページを見に出かけて、見つけたものを持ち帰ることです。',
+  when: 'どれも、コンソールが動いていて、この画面にその子を表示しているあいだだけ動き、あなたの Claude の利用枠を使います。',
+  auto: '日記と散歩は、「確認なし（auto）」のときだけ動きます。',
+  paid: '回数は、あいさつが1日3回まで、日記が1日1回と週のふりかえり、散歩が1日3回までです。',
+  free: '回数は、どれも1日1回です。',
+  later: 'あとからは、その子を表示して、学習の欄の「自分からすること」で切り替えられます。',
+  turn: '返事の途中はチェックを変えられません。返事が終わってから選んでください。',
+  refused: '返事の途中だったので、チェックを変えられませんでした。返事が終わってから選んでください。'
+};
+const startsOn = (...acts) => `受け入れると、${acts.join('・')}がオンになります。「新しい Kairomone」の欄で選べます。`;
+// The sentences laid out in the boxes' block of the waiting draft, in order: the row's own (why the boxes are off while a
+// turn is open), then the card's, then what became of a press.
+const boxWords = (page) => page.evaluate(() => Array.from(document.querySelectorAll('#create-draft .birth p')).filter((n) => n.getBoundingClientRect().height > 0).map((n) => n.textContent));
+const actCaption = (page, act) => page.locator(`#act-${act}-row > p.caption`).first().textContent();
+
+// B1 to B3 end to end, where the first Kairomone is made: nobody is shown, so no switch of 「自分からすること」 can be pressed,
+// and the usual view does not even lay the learn card out. The choice travels page, console, scheduler: the page posts
+// one tick, and the message that begins the turn says nothing of it.
+test('2026-12-24: on a host that lists nobody the waiting draft\'s three boxes stand ticked over its answer and can be pressed; an untick by the pointer is one tick posted to the console, which keeps it through a reload; a Kairomone made from the draft while a turn that a page message began is open starts with exactly the switches the boxes showed, in 「自分からすること」 and in the console\'s own file; a box\'s words are as high as a switch\'s and nothing leaves the card at 360x640 and 1280x721', { timeout: 240000 }, async () => {
+  await withConsole({ init: false, context: { usual: true }, prepare: (host) => draftOn(host) }, async ({ host, con, context }) => {
+    const { draft } = JSON.parse(await fs.readFile(path.join(host.reports, 'draft_popo.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await waitBoxes(page, TICKED, 'the three boxes, ticked and on');
+    assert.deepEqual(await page.locator('#kairomone-select option').allTextContents(), ['まだいません'], 'fixture: the host lists nobody');
+    assert.deepEqual([await page.locator('#sec-create').isVisible(), await page.locator('#sec-learn').isVisible()], [true, false],
+                     'the usual view lays out the card with the boxes and not the learn card with its switches: the card says everything itself');
+    assert.deepEqual(await actSwitches(page), [[false, true], [false, true], [false, true]], 'no switch of 「自分からすること」 has anybody to stand for');
+    const card = () => page.evaluate(() => {
+      const box = (n) => { const r = n.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, height: r.height }; };
+      const birth = document.querySelector('#create-draft .birth'), item = birth.parentElement;
+      return { card: box(document.getElementById('sec-create')), lead: birth.querySelector('.birth-lead').textContent, order: Array.from(item.children).map((n) => n.className),
+               labels: Array.from(birth.querySelectorAll('label.switch')).map((l) => ({ ...box(l), words: l.textContent, clipped: l.scrollWidth > l.clientWidth + 1 })),
+               says: Array.from(birth.querySelectorAll('p')).filter((n) => n.getBoundingClientRect().height > 0).map((n) => ({ ...box(n), words: n.textContent, clipped: n.scrollWidth > n.clientWidth + 1 })),
+               buttons: Array.from(item.querySelectorAll('button')).map((b) => ({ ...box(b), words: b.textContent })) };
+    });
+    for (const [width, height] of [[360, 640], [1280, 721]]) {
+      await sized(page, width, height);
+      const c = await card(), size = `${width}x${height}`;
+      assert.deepEqual([c.lead, c.labels.map((l) => l.words), c.order], [BOX_SAYS.lead, ['あいさつ', '日記', '散歩'], ['', 'find-note', 'hash-box', 'birth', 'place', 'answer']], size);
+      assert.ok(c.labels.every((l) => l.height >= 43.5 && !l.clipped && l.left >= c.card.left && l.right <= c.card.right + 0.5),
+                `each box's words are as high as a switch's and inside the card at ${size} (${JSON.stringify(c.labels)})`);
+      assert.equal(new Set(c.labels.map((l) => Math.round(l.top))).size, 1, `the three stand side by side at ${size}`);
+      // No column is named for this console: the paid one holds, as on the owner's own machine.
+      assert.deepEqual(c.says.map((n) => n.words), [BOX_SAYS.what, BOX_SAYS.when + BOX_SAYS.auto + BOX_SAYS.paid + BOX_SAYS.later],
+                       `what the three are, when they run, that two of them run in auto only, how often a day, and where each is switched later (${size})`);
+      assert.ok(c.says.every((n) => !n.clipped && n.left >= c.card.left && n.right <= c.card.right + 0.5), `the sentences stay inside the card at ${size}`);
+      assert.deepEqual(c.buttons.map((b) => b.words), ['見せてもらう', 'この案で「ポポ」を作る'], size);
+      assert.ok(c.labels.every((l) => l.bottom <= c.says[0].top + 1) && c.says.every((n) => n.bottom <= c.buttons[1].top + 1),
+                `the boxes over their sentences, and both over the button that accepts, at ${size}`);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${size}`);
+    }
+    // (Moved in the fix pass, L1: until then the line stood here, alone under the empty row, with all three acts, and
+    // followed the untick below. Alone it names nothing, so it stands only under the draft's creation answer now: the
+    // case of L1 further down reads it there, with a tick.)
+    assert.deepEqual([await page.locator('#reply-row').isVisible(), await page.locator('#reply-says').isVisible(), await page.locator('#reply-says').textContent()],
+                     [false, false, ''], 'no reply of this session made the draft: the 返事 row is empty, and no line stands under it');
+    // An untick by the pointer: the page posts that one tick, and the box is the console's word again.
+    await page.locator('#create-draft input[data-act="walk"]').click();
+    await waitBoxes(page, WALK_OFF, 'the untick to be the console\'s word');
+    assert.deepEqual([posted(rec, '/acts'), posted(rec, '/message')], [[{ act: 'walk', draft, on: false }], []], 'one tick went to the console, named by the draft, and no message');
+    await page.reload();
+    await waitBoxOpen(page);
+    await waitBoxes(page, WALK_OFF, 'the boxes after a reload: as the owner left them');
+    // A message from the page begins a turn, and while it is open the draft is made into a Kairomone on the host.
+    await send(page, host, 'HOLD');
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    // T1 of the fix pass: the ticks that count are those that stood when this message was taken. While its turn is
+    // open the boxes are off, ticked as the owner left them, their row says why, and a press on one posts nothing.
+    const OFF = WALK_OFF.map(([act, ticked]) => [act, ticked, true]);
+    await waitBoxes(page, OFF, 'the boxes to be off for the turn, ticked as they were');
+    assert.equal((await boxWords(page))[0], BOX_SAYS.turn, 'the row of the boxes says why they cannot be changed');
+    // (The sentence's coming holds everything for 0.4 s, as any move does: the boxes are read again once that is over.)
+    await sleep(700);
+    assert.deepEqual(await draftBoxes(page), OFF, 'and they stay off for as long as the turn is open, not only through the hold of the sentence\'s coming');
+    const off = page.locator('#create-draft input[data-act="greet"]');
+    await off.scrollIntoViewIfNeeded();
+    const spot = await off.boundingBox();
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+    await sleep(300);
+    assert.deepEqual([posted(rec, '/acts').length, (await draftBoxes(page))[0]], [1, ['greet', true, true]], 'a press on a box that is off posts nothing and changes nothing');
+    await createFrom(host, draft);
+    await waitFor('the console to give the new Kairomone its switches', async () => sameAs(await keptSwitches(host, 'popo'), { greet: true, diary: true, walk: false }), { timeout: 20000 });
+    await page.click('#interrupt');
+    await waitBoxOpen(page);
+    await waitFor('the new Kairomone to be shown', async () => (await page.locator('#kairomone-id').textContent()) === 'popo', { timeout: 20000 });
+    await waitFor('its switches as the boxes showed them', async () => sameAs(await actSwitches(page), [[true, false], [true, false], [false, false]]));
+    assert.deepEqual([await draftBoxes(page), await page.locator('#create-draft').isVisible(), await page.locator('#reply-says').isVisible()], [[], false, false],
+                     'the draft is made: its item, its boxes and the line are gone');
+    assert.match(await actCaption(page, 'greet'), /^1日3回まで（朝・昼・夜に1回ずつ）、/, 'the switches\' captions say the column\'s numbers');
+    assert.deepEqual([posted(rec, '/acts'), posted(rec, '/message').map((m) => m.text)], [[{ act: 'walk', draft, on: false }], ['[Kairomone: (none shown)]\nHOLD']],
+                     'nothing but that one tick was ever posted of the boxes, and the message that began the turn says nothing of them');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// B2: the same step with no turn of the page open. The boxes stood ticked, and nobody answered them. This console runs
+// in the free column, which the card and the captions say.
+test('2026-12-24: a Kairomone made from the waiting draft while no turn of the page is open starts with every switch off, whatever its boxes showed; in the free column the card and the switches\' captions say one a day', { timeout: 180000 }, async () => {
+  await withConsole({ init: false, row: 'free', context: { usual: true }, prepare: (host) => draftOn(host) }, async ({ host, con, context }) => {
+    const { draft } = JSON.parse(await fs.readFile(path.join(host.reports, 'draft_popo.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await waitBoxes(page, TICKED, 'the three boxes, ticked and on');
+    assert.deepEqual(await boxWords(page), [BOX_SAYS.what, BOX_SAYS.when + BOX_SAYS.auto + BOX_SAYS.free + BOX_SAYS.later], 'the free column\'s numbers');
+    await createFrom(host, draft);
+    await waitFor('the boxes to go: the console has seen the Kairomone listed', async () => (await draftBoxes(page)).length === 0, { timeout: 20000 });
+    await refreshStatus(page);
+    await waitFor('the new Kairomone to be shown', async () => (await page.locator('#kairomone-id').textContent()) === 'popo', { timeout: 20000 });
+    await waitFor('the console\'s word on its switches', async () => (await page.locator('#act-greet-said').textContent()) === '前回: まだありません');
+    assert.deepEqual([await actSwitches(page), await keptSwitches(host, 'popo')], [[[false, false], [false, false], [false, false]], {}],
+                     'no turn of this page made it: no switch from its birth, on the page or in the console\'s file');
+    assert.deepEqual([(await actCaption(page, 'greet')).slice(0, 5), (await actCaption(page, 'diary')).slice(0, 5), (await actCaption(page, 'walk')).slice(0, 5)], ['1日1回、', '1日1回、', '1日1回、']);
+    assert.match(await actCaption(page, 'walk'), /あなたが頼んだ散歩も、この回数に数えます。回数を使ったあとは、頼んでも出かけません。$/, 'the free column binds a walk the owner asks for');
+    assert.deepEqual(posted(rec, '/acts'), [], 'nothing was posted of the boxes');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// B5, the line under the 返事 row, where the page scrolls: the answer to a new draft is what the owner does next, and what
+// it starts is read beside it. The console's word on the boxes (its acts event) follows the status answer that draws the
+// row; in the second turn it is held back for a second on its way to the page.
+for (const [width, height] of [[1366, 650], [1180, 820], [390, 844]]) test(`2026-12-24: in one column (${width}x${height}), after the turn that proposed a draft, the creation answer and the line under it that says what starts on are both whole in the window and uncovered, also when the console's word on the boxes comes a second after the status answer`, { timeout: 240000 }, async () => {
+  await withConsole({ context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const size = `${width}x${height}`, both = ['#reply-row button.answer', '#reply-says'];
+    assert.equal(await sized(page, width, height), 1, size);
+    let ends = 0, late = false, held = 0;
+    const ended = async () => { ends += 1; await waitFor('the turn to end', async () => (await turnEnds(page)) === ends, { timeout: 20000 }); await waitBoxOpen(page); };
+    await page.route((url) => url.pathname === '/events', async (route) => {
+      const response = await route.fetch(), body = await response.text();
+      if (late && /"kind":"acts"/.test(body) && /"birth":\{/.test(body)) { held += 1; await sleep(1000); }
+      await route.fulfill({ response, body }).catch(() => {});
+    });
+    // The fake does what a message says, so what the press sends is replaced on its way by the propose call's result.
+    const proposed = async (id, name) => {
+      const { drafted } = await draftOn(host, id, name);
+      const text = `${ID_LINE}\nRESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: id }, text: drafted })}`;
+      await page.route((url) => url.pathname === '/message', (route) => route.continue({ postData: JSON.stringify({ text }) }), { times: 1 });
+      await pressUnheld(page, '#q-status');
+      await ended();
+    };
+    const inWindow = (what) => waitFor(what, async () => {
+      const wrong = await blocked(page, both);
+      if (wrong.length) throw new Error(wrong[0]);
+      await sleep(700); // and they stay there: not only as the page's own move passes them
+      return (await blocked(page, both)).length === 0;
+    }, { timeout: 8000 });
+    await proposed('popo', 'ポポ');
+    await inWindow(`the answer to the draft and its line, in the window and uncovered at ${size}`);
+    assert.deepEqual([await page.locator(both[0]).allTextContents(), await page.locator(both[1]).textContent()], [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')]);
+    assert.equal(await page.evaluate(() => document.getElementById('reply-row').nextElementSibling.id), 'reply-says', 'the line is the element right after the row');
+    // Once more, with another draft: the status answer draws the row, and the console's word comes a second later.
+    late = true;
+    await proposed('pipi', 'ピピ');
+    await waitFor('the answer to the second draft', async () => sameAs(await page.locator(both[0]).allTextContents(), ['この案で「ピピ」を作る']));
+    assert.equal(await page.locator(both[1]).isVisible(), false, 'fixture: the console\'s word on this draft\'s boxes is still on its way');
+    await inWindow(`the answer and the line that came late, in the window and uncovered at ${size}`);
+    assert.ok(held >= 1, 'fixture: the event that names the boxes was held back');
+    assert.equal(await page.locator(both[1]).textContent(), startsOn('あいさつ', '日記', '散歩'));
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- the fix pass of 2026-12-24 on the two additions --------------------------------------------------------------------
+// T1: the ticks that count at a birth are those that stood when the owner's message was taken, so the console takes no
+// tick from then until that turn has ended, and the page turns the boxes off for that time and says why in their row.
+// Where each part stands as the sentence comes and goes: the three boxes, the sentence, the card's first sentence and
+// the item's two buttons, each from the top of the draft's item down (so that no scrolling of the page or of its
+// column counts), with its left and right edges in the window.
+const birthPlaces = (page) => page.evaluate(() => {
+  const birth = document.querySelector('#create-draft .birth'), line = birth.querySelector('.birth-turn'), item = birth.parentElement, from = item.getBoundingClientRect().top;
+  const box = (n) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: Math.round(r.top - from), bottom: Math.round(r.bottom - from), height: Math.round(r.height) }; };
+  return { card: box(document.getElementById('sec-create')), row: box(birth.querySelector('.birth-row')), boxes: Array.from(birth.querySelectorAll('label.switch')).map(box),
+           turn: line.getBoundingClientRect().height > 0 ? { ...box(line), clipped: line.scrollWidth > line.clientWidth + 1 } : null,
+           what: box(birth.querySelector('.birth-row + p')), buttons: Array.from(item.querySelectorAll('button')).map(box) };
+});
+test('2026-12-24, the fix pass, T1: a tick that reaches the console while a turn is open is refused there and said beside the boxes. Once the page knows of the turn the three boxes are off, ticked as they were, and one sentence in their row says why, inside the card at 1280x721, at 390x844 and at 1180x820. The sentence comes and goes under the boxes, which never move, and the item\'s two buttons, which it moves, are held when it goes, the boxes with them. After the turn a tick is taken again', { timeout: 240000 }, async () => {
+  await withConsole({ init: false, context: { usual: true }, prepare: (host) => draftOn(host) }, async ({ host, con, context }) => {
+    const { draft } = JSON.parse(await fs.readFile(path.join(host.reports, 'draft_popo.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await waitBoxes(page, TICKED, 'the three boxes, ticked and on');
+    const CARD = [BOX_SAYS.what, BOX_SAYS.when + BOX_SAYS.auto + BOX_SAYS.paid + BOX_SAYS.later], OFF = TICKED.map(([act, ticked]) => [act, ticked, true]);
+    assert.deepEqual(await boxWords(page), CARD, 'fixture: between turns nothing is said in the boxes\' row');
+    const between = await birthPlaces(page);
+    // The owner's message is taken, and what the console says of it is held back on its way: the page does not know of
+    // the turn yet, its boxes are on, and a press on one reaches the console inside the turn.
+    let gate = null, release = null;
+    await page.route((url) => url.pathname === '/events', async (route) => { const response = await route.fetch(); await gate; await route.fulfill({ response }).catch(() => {}); });
+    gate = new Promise((resolve) => { release = resolve; });
+    await send(page, host, 'HOLD');
+    assert.deepEqual(await draftBoxes(page), TICKED, 'fixture: the page has not read of the turn, and its boxes are on');
+    const answered = page.waitForResponse((r) => new URL(r.url()).pathname === '/acts', { timeout: 20000 });
+    await page.locator('#create-draft input[data-act="greet"]').click();
+    const refusal = await answered;
+    assert.deepEqual([refusal.status(), await refusal.json()], [409, { error: 'refused', reason: 'turn_in_progress' }], 'the console takes no tick while a turn is open');
+    await waitFor('the refusal to be said beside the boxes', async () => sameAs(await boxWords(page), [...CARD, BOX_SAYS.refused]));
+    // (The sentence's coming moved the item's two buttons: the boxes are off through that hold, as through any.)
+    await waitBoxes(page, TICKED, 'the box to be the console\'s word again: still ticked');
+    assert.deepEqual(posted(rec, '/acts'), [{ act: 'greet', draft, on: false }], 'one tick was posted');
+    const told = await birthPlaces(page);
+    assert.deepEqual(told.boxes.map((b) => b.top), between.boxes.map((b) => b.top), 'what the press was told stands under the card\'s sentences: no box moved');
+    release();
+    gate = null;
+    // The page reads of the turn: the boxes are off, and their row says why.
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    await waitBoxes(page, OFF, 'the three boxes off, ticked as they were');
+    assert.deepEqual(await boxWords(page), [BOX_SAYS.turn, ...CARD, BOX_SAYS.refused], 'one sentence in the row says why, over the card\'s own and what the press was told');
+    // (The sentence's coming holds everything for 0.4 s, as any move does: the boxes are read again once that is over.)
+    await sleep(700);
+    assert.deepEqual(await draftBoxes(page), OFF, 'and they stay off for as long as the turn is open, not only through the hold of the sentence\'s coming');
+    // (Added in the third fix pass: 1180x820, one column, where the card is 736 px wide. At the two other sizes the card
+    // is narrow, and the sentence wraps under the boxes whether or not its own rule gives it a line to itself: the
+    // readers of the first pass took that rule out, and every suite stayed green.)
+    for (const [width, height] of [[1280, 721], [390, 844], [1180, 820]]) {
+      await sized(page, width, height);
+      const now = await birthPlaces(page), size = `${width}x${height}`;
+      assert.ok(now.turn && !now.turn.clipped && now.turn.left >= now.card.left && now.turn.right <= now.card.right + 0.5, `the sentence stands whole inside the card at ${size} (${JSON.stringify(now.turn)})`);
+      assert.ok(now.boxes.every((b) => b.bottom <= now.turn.top + 1) && now.turn.bottom <= now.what.top + 1, `under the boxes and over the card's sentences at ${size}`);
+    }
+    await sized(page, 1280, 900);
+    const open = await birthPlaces(page);
+    assert.deepEqual(open.boxes.map((b) => b.top), between.boxes.map((b) => b.top), 'the sentence came under the boxes: none of them moved');
+    const down = open.buttons.map((b, i) => b.top - told.buttons[i].top);
+    assert.ok(down[0] === down[1] && down[0] >= open.turn.height && down[0] === open.row.height - told.row.height,
+              `and the item's two buttons went down by what the row grew for it (${JSON.stringify(down)}, the sentence is ${open.turn.height}px high, the row grew by ${open.row.height - told.row.height}px)`);
+    // The turn ends: the sentence goes, the two buttons come up, and nothing can be pressed where it has just moved.
+    await page.evaluate(() => {
+      const line = document.querySelector('#create-draft .birth-turn');
+      const watch = new MutationObserver(() => {
+        if (!line.hidden) return;
+        watch.disconnect();
+        window.__wentAt = { buttons: Array.from(document.querySelectorAll('#create-draft li button')).map((b) => b.getAttribute('aria-disabled')),
+                            boxes: Array.from(document.querySelectorAll('#create-draft .birth input')).map((b) => b.disabled) };
+      });
+      watch.observe(document.body, { subtree: true, attributes: true, childList: true });
+    });
+    await page.click('#interrupt');
+    const went = await waitFor('the sentence to go with the turn', () => page.evaluate(() => window.__wentAt));
+    assert.deepEqual(went, { buttons: ['true', 'true'], boxes: [true, true, true] }, 'as the sentence goes the item\'s two buttons look off and the boxes are off: a press there would land on what has just moved');
+    await waitBoxOpen(page);
+    await waitBoxes(page, TICKED, 'the boxes on again once the hold has passed');
+    await looksOn(page, '#create-draft button.answer');
+    const after = await birthPlaces(page);
+    assert.deepEqual([after.turn, after.boxes.map((b) => b.top), after.buttons.map((b) => b.top)], [null, told.boxes.map((b) => b.top), told.buttons.map((b) => b.top)],
+                     'everything stands where it stood before the page knew of the turn');
+    // Between turns the console takes a tick again, and its newer word takes away what the refused press was told.
+    await page.locator('#create-draft input[data-act="walk"]').click();
+    await waitBoxes(page, WALK_OFF, 'the untick to be the console\'s word');
+    assert.deepEqual([await boxWords(page), posted(rec, '/acts')], [CARD, [{ act: 'greet', draft, on: false }, { act: 'walk', draft, on: false }]]);
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// L1: the line under the 返事 row stands only under the creation answer of the draft whose boxes the console holds. The
+// inside review found it under the answer to a profile proposal, where it read as that answer's small print: accepting
+// this profile switches greeting, diary and walk on.
+test('2026-12-24, the fix pass, L1: with a creation draft waiting and its boxes held, no line stands under an empty 返事 row, under the answer to a profile proposal of the one shown or under a walk\'s answers. Under the draft\'s own creation answer it stands, right under the row and whole in the window at 1280x721 and 390x844, and follows a tick. It goes with the answer at the owner\'s next message', { timeout: 240000 }, async () => {
+  const prepare = async (host) => { await rubyStep(host, 'items.rb', ITEMS_RB, []); await rubyStep(host, 'walk.rb', WALK_RB, []); };
+  await withConsole({ context: { usual: true }, steps: { kind: 'animal', level: 5 }, prepare }, async ({ host, con, context }) => {
+    const items = JSON.parse(await fs.readFile(path.join(host.reports, 'items.json'), 'utf8')), walk = JSON.parse(await fs.readFile(path.join(host.reports, 'walk.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await waitBoxes(page, TICKED, 'the boxes of the waiting draft, in the create card');
+    const row = () => page.locator('#reply-row button.answer').allTextContents(), line = page.locator('#reply-says');
+    let ends = 0;
+    const turn = async (text) => { await send(page, host, text); ends += 1; await waitFor('the turn to end', async () => (await turnEnds(page)) === ends, { timeout: 20000 }); await waitBoxOpen(page); };
+    const result = (tool, input, text) => `RESULT ${JSON.stringify({ tool: `${KC_TOOL}${tool}`, input, text })}`;
+    assert.deepEqual([await row(), await line.isVisible()], [[], false], 'an empty row: no line under it');
+    await turn(result('kairomone_profile', { command: 'propose', kairomone: 'console_dot' }, items.proposed));
+    await waitFor('the answer to the profile proposal', async () => sameAs(await row(), ['プロフィールの案「ポポ二世」を受け入れる']));
+    await sleep(900); // the console's word and the read after the turn have both come
+    for (const [width, height] of [[1280, 721], [390, 844]]) {
+      await sized(page, width, height);
+      assert.deepEqual([await line.isVisible(), await line.textContent(), (await draftBoxes(page)).length], [false, '', 3],
+                       `under the answer to a profile proposal no line stands at ${width}x${height}, though the draft's boxes are held`);
+    }
+    await sized(page, 1280, 900);
+    await turn(result('kairomone_growth', { command: 'walk_finds', kairomone: 'console_dot' }, walk.brought));
+    await waitFor('a walk\'s four answers', async () => (await row()).length === 4);
+    await sleep(900);
+    assert.deepEqual([await line.isVisible(), (await draftBoxes(page)).length], [false, 3], 'under a walk\'s answers no line stands');
+    await turn(result('kairomone_create', { command: 'propose', kairomone: 'popo' }, items.drafted));
+    await waitFor('the creation answer and the line under it', async () => sameAs(await row(), ['この案で「ポポ」を作る']) && (await line.isVisible()));
+    assert.equal(await line.textContent(), startsOn('あいさつ', '日記', '散歩'));
+    for (const [width, height] of [[1280, 721], [390, 844]]) {
+      await sized(page, width, height);
+      await line.evaluate((node) => node.scrollIntoView({ block: 'center' }));
+      await painted(page);
+      const gap = await page.evaluate(() => document.getElementById('reply-says').getBoundingClientRect().top - document.getElementById('reply-row').getBoundingClientRect().bottom);
+      assert.ok(gap >= 0 && gap <= 6, `the line stands right under the row at ${width}x${height} (${gap}px under it)`);
+      assert.deepEqual(await blocked(page, ['#reply-row button.answer', '#reply-says']), [], `the answer and its line, whole in the window at ${width}x${height}`);
+    }
+    await sized(page, 1280, 900);
+    // The boxes are in the create card: a tick there is what the line says at once.
+    await page.locator('#create-draft input[data-act="walk"]').click();
+    await waitBoxes(page, WALK_OFF, 'the untick to be the console\'s word');
+    assert.equal(await line.textContent(), startsOn('あいさつ', '日記'), 'the line follows the tick');
+    await turn('PLAIN あとで決めます');
+    assert.deepEqual([await row(), await line.isVisible(), (await draftBoxes(page)).length], [[], false, 3], 'the owner\'s next message empties the row, and the line goes with its answer');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// L2: with the creation answer in the 返事 row and the line under it the composer is as high as the additions make it.
+// The inside review measured the line alone under an empty row at level 10, where three lines of requests stood beside
+// it: Send, 中断 and 停止 were cut at the column's edge in the detailed view, and six typed lines moved the rows under the
+// box by 19px in the usual view. L1 took that state away. Measured here is the state that is left (Chromium, 2026-12-24):
+// the requests give their room to the answer, the conversation keeps 120px in the detailed view and 224px in the usual
+// view at 1280x721, and nothing is cut or moves. No rule was added for it.
+test('2026-12-24, the fix pass, L2: with the creation answer in the 返事 row and the line under it, for a Kairomone at level 10 with a drawing and a profession due, Send, 中断 and 停止 are whole inside the window at 1280x721, 1280x748 and 1280x800 in both views, six lines typed into the message box can each be read as it is typed, and however long the text no row under the box moves, so nothing jumps when it is sent', { timeout: 240000 }, async () => {
+  await withConsole({ steps: { kind: 'animal', level: 10 }, prepare: (host) => rubyStep(host, 'items.rb', ITEMS_RB, []) }, async ({ host, con, context }) => {
+    const items = JSON.parse(await fs.readFile(path.join(host.reports, 'items.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await send(page, host, `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: items.drafted })}`);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    await waitBoxOpen(page);
+    await waitFor('the creation answer in the 返事 row, its line, and the two requests that are due', async () => (await page.locator('#reply-row button.answer').isVisible()) &&
+      (await page.locator('#reply-says').isVisible()) && (await page.locator('#q-draw').isVisible()) && (await page.locator('#q-offer').isVisible()));
+    assert.deepEqual([await page.locator('#reply-row button.answer').allTextContents(), await page.locator('#reply-says').textContent()],
+                     [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')], 'fixture: the creation answer, and the line at its longest');
+    const rows = () => page.evaluate(() => ['send', 'mode-row', 'effort-select'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().top)));
+    const high = () => page.evaluate(() => ({ log: Math.round(document.getElementById('log').getBoundingClientRect().height), line: document.getElementById('reply-says').getBoundingClientRect().height,
+                                              answer: document.getElementById('reply-row').getBoundingClientRect().height }));
+    // Is the middle of the last line, where the caret is, inside the window with nothing over it?
+    const caretLine = () => page.evaluate(() => {
+      const box = document.getElementById('message'), r = box.getBoundingClientRect(), style = getComputedStyle(box);
+      const lines = box.value.split('\n').length, tall = parseFloat(style.lineHeight) || (box.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / Math.max(lines, box.rows);
+      const y = r.top + box.clientTop + parseFloat(style.paddingTop) + (lines - 0.5) * tall - box.scrollTop;
+      const at = document.elementFromPoint(r.left + 24, y);
+      return at === box ? null : `line ${lines} at ${Math.round(y)} is under ${at ? at.className || at.tagName : 'the window\'s edge'}`;
+    });
+    for (const cls of ['view', 'view usual']) {
+      if (await page.locator('#view').getAttribute('class') !== cls) await page.click('#view-toggle');
+      for (const height of [721, 748, 800]) {
+        const at = `${cls} at 1280x${height}`;
+        assert.equal(await sized(page, 1280, height), 3, `three columns: ${at}`);
+        await page.fill('#message', '');
+        await page.evaluate(() => { document.activeElement.blur(); document.querySelector('.convo').scrollTop = 0; });
+        await painted(page);
+        const empty = await rows(), laid = await high();
+        assert.ok(laid.answer > 0 && laid.line > 0 && laid.line < 24, `fixture: the answer and its line of one line are laid out (${JSON.stringify(laid)}, ${at})`);
+        assert.ok(laid.log >= 120, `the conversation keeps its least height (${laid.log}px, ${at})`);
+        assert.deepEqual(await blocked(page, ['#send', '#interrupt', '#stop']), [], `Send, Interrupt and Stop are whole inside the window: ${at}`);
+        await page.focus('#message');
+        for (let line = 1; line <= 6; line += 1) {
+          await page.keyboard.type(`line ${line}`);
+          await painted(page);
+          assert.equal(await caretLine(), null, at);
+          if (line < 6) await page.keyboard.press('Enter');
+        }
+        assert.deepEqual([await rows(), await blocked(page, ['#message', '#send', '#interrupt', '#stop'])], [empty, []], `six typed lines move no row under the box, and all of it is in the window: ${at}`);
+        for (const lines of [12, 20]) {
+          await page.fill('#message', Array.from({ length: lines }, (_, i) => `line ${i}`).join('\n'));
+          await painted(page);
+          assert.deepEqual(await rows(), empty, `${lines} lines move no row under the box: ${at}`);
+        }
+        assert.deepEqual(await blocked(page, ['#send', '#interrupt', '#stop']), [], `with twenty lines in the box: ${at}`);
+      }
+    }
+    await page.fill('#message', '');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// The inside review's finding "the answer before the boxes": a turn that stores a draft and then writes its reply, as a
+// real model's does. The page reads the status inside the turn (after the tool's result) and lists the draft, the console
+// takes no boxes while the turn is open, and the answer drawn at the turn's end looked on about 0.1 s before the boxes
+// came: a press there made a Kairomone with no switch, and nothing said so. The read after the turn goes at once now.
+test('2026-12-24, the fix pass: at the end of a turn that stored a creation draft and then wrote its reply, the status is read at once, and the draft\'s boxes and the line under its answer stand before that answer can be pressed, in the 返事 row and in the create card', { timeout: 240000 }, async () => {
+  await withConsole({ init: false, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    // When each of these first held, on the page's own clock, read after every change of the document.
+    await page.evaluate(() => {
+      const seen = {}, answer = (list) => document.querySelector(`#${list} button.answer`);
+      const holds = {
+        turnEnd: () => document.querySelectorAll('#log > li.turn-end').length > 0,
+        rowOn: () => !!answer('reply-row') && !document.getElementById('reply-row').hidden && answer('reply-row').getAttribute('aria-disabled') === 'false',
+        cardOn: () => !!answer('create-draft') && answer('create-draft').getAttribute('aria-disabled') === 'false',
+        boxes: () => { const box = document.querySelector('#create-draft .birth input'); return !!box && box.getBoundingClientRect().height > 0; },
+        line: () => !document.getElementById('reply-says').hidden
+      };
+      new MutationObserver(() => { for (const name of Object.keys(holds)) if (!(name in seen) && holds[name]()) seen[name] = performance.now(); })
+        .observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+      window.__seen = seen;
+    });
+    const { drafted } = await draftOn(host);
+    const text = `[Kairomone: (none shown)]\nRESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: drafted, until: 'reply_written' })}`;
+    await page.route((url) => url.pathname === '/message', (route) => route.continue({ postData: JSON.stringify({ text }) }), { times: 1 });
+    await send(page, host, '新しい子を作って');
+    // Inside the turn: the read after the tool's result lists the draft in the card, and no box stands.
+    await waitFor('the draft in the create card while its turn is open', async () => (await page.locator('#create-draft li.draft button.answer').count()) === 1, { timeout: 20000 });
+    assert.deepEqual([await boxOpen(page), (await draftBoxes(page)).length, await page.locator('#reply-row').isVisible()], [false, 0, false],
+                     'fixture: the turn is open, the console has taken no boxes, and the row is empty');
+    await setFlag(host, 'reply_written');
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1, { timeout: 20000 });
+    await waitBoxes(page, TICKED, 'the three boxes, ticked and on');
+    await looksOn(page, '#reply-row button.answer');
+    await looksOn(page, '#create-draft button.answer');
+    const seen = await page.evaluate(() => window.__seen);
+    const reads = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => new URL(e.name).pathname === '/status').map((e) => e.startTime));
+    const after = reads.filter((at) => at >= seen.turnEnd - 20).map((at) => Math.round(at - seen.turnEnd)), ms = Object.fromEntries(Object.entries(seen).map(([name, at]) => [name, Math.round(at - seen.turnEnd)]));
+    assert.ok(after.length && after[0] <= 250, `the status is read at once after the turn's end, not half a second later (read ${JSON.stringify(after)} ms after it)`);
+    assert.ok(seen.boxes <= seen.rowOn && seen.boxes <= seen.cardOn && seen.line <= seen.rowOn,
+              `the boxes and the line stood before either answer looked on (ms after the turn's end: ${JSON.stringify(ms)}, status read ${JSON.stringify(after)})`);
+    assert.deepEqual([await page.locator('#reply-row button.answer').allTextContents(), await page.locator('#reply-says').textContent()], [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')]);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- the second fix pass of 2026-12-24 ----------------------------------------------------------------------------------
+// N4: the hero's waiting line spoke of a creation draft only on a host that lists nobody. With somebody listed nothing
+// on the first screen led to the card with the draft's boxes, though the line under the 返事 row names that card: the
+// inside review measured the boxes 1945px below that line at 390x844, more than two windows. The hero's line now
+// speaks of the draft there too while nothing else waits, and leads to its card. The press is raw pointer input at the
+// line's own place, so that nothing but the page moves the view.
+test('2026-12-24, the second fix pass, N4: with somebody listed and a creation draft waiting alone, in one column at 390x844 the hero\'s waiting line speaks of the draft and stands whole in the window. A press on it brings the draft\'s three boxes into the window, whole and uncovered, where they stay, and sends nothing', { timeout: 180000 }, async () => {
+  await withConsole({ context: { usual: true }, prepare: (host) => draftOn(host) }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await waitBoxes(page, TICKED, 'the three boxes of the waiting draft, ticked and on');
+    assert.equal(await sized(page, 390, 844), 1, 'one column');
+    assert.equal(await page.locator('#kairomone-id').textContent(), 'console_dot', 'fixture: somebody is listed and shown');
+    const note = page.locator('#wait-note');
+    await waitFor('the hero\'s waiting line', () => note.isVisible());
+    assert.deepEqual([await note.textContent(), await note.getAttribute('data-jump'), await page.locator('#sec-wait').isVisible()],
+                     ['新しい Kairomone の案が、あなたの返事を待っています', 'create', false], 'the line speaks of the draft and leads to its card, and no wait card is laid out, since nothing else waits');
+    // Each box with its word: what a finger presses.
+    const BOXES = [1, 2, 3].map((n) => `#create-draft .birth-row label.switch:nth-of-type(${n})`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await painted(page);
+    assert.deepEqual([(await blocked(page, BOXES)).length, await blocked(page, ['#wait-note'])], [3, []],
+                     'fixture: with the page at its top none of the three boxes is in the window, and the line is whole in it and uncovered');
+    const spot = await note.boundingBox();
+    await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+    await waitFor('the three boxes to come into the window', async () => (await blocked(page, BOXES)).length === 0, { timeout: 8000 });
+    await sleep(700); // and they stay there: not only as the page's own move passes them
+    assert.deepEqual(await blocked(page, BOXES), [], 'the three boxes are whole in the window and uncovered once the move has ended');
+    assert.deepEqual([await draftBoxes(page), posted(rec, '/message'), posted(rec, '/acts')], [TICKED, [], []], 'the boxes stand as they stood, and the press sent nothing');
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- the third fix pass of 2026-12-24 -----------------------------------------------------------------------------------
+// What stood on the page in the step of the first press on a button, kept in window.__press. Read before the page's own
+// listener: whether the button looked off, and the draft's boxes as [act, ticked, off] (a press that sends turns every
+// button off in that same step, so the look is read first). Read after it: the notes that stand right after the
+// button's row, or in its item for a button of a list.
+const watchPress = (page, selector) => page.evaluate((target) => {
+  const laid = (node) => node.getBoundingClientRect().height > 0;
+  const pressedOn = (event) => (event.target.closest ? event.target.closest(target) : null);
+  window.addEventListener('click', (event) => {
+    const button = pressedOn(event);
+    if (!button || window.__press) return;
+    window.__press = { at: performance.now(), off: button.getAttribute('aria-disabled'), notes: null,
+                       boxes: Array.from(document.querySelectorAll('#create-draft .birth input[type=checkbox]')).filter(laid).map((box) => [box.getAttribute('data-act'), box.checked, box.disabled]) };
+  }, true);
+  window.addEventListener('click', (event) => {
+    const button = pressedOn(event), press = window.__press;
+    if (!button || !press || press.notes) return;
+    const up = button.parentElement, notes = [];
+    if (up.tagName === 'LI') notes.push(...up.querySelectorAll('p.press-note'));
+    else for (let n = up.nextElementSibling; n && n.className === 'press-note'; n = n.nextElementSibling) notes.push(n);
+    press.notes = notes.filter(laid).map((n) => n.textContent);
+  });
+}, selector);
+const pressSeen = (page) => waitFor('the press to reach the page', () => page.evaluate(() => (window.__press && window.__press.notes ? window.__press : null)));
+
+// E4, the twin of the first pass's case about the end of a turn that stored a draft. That case runs on a console that
+// answers a status read within milliseconds, and the first pass rested on that: the console's word on the boxes was to
+// come while the answer just drawn is still held, 0.4 s. The readers of that pass measured 0.7 s for one read where
+// the Kairomone shown has 370 knowledge entries (about 1.45 ms for each): both answers looked on before the boxes
+// came, and a press there made a Kairomone with every switch off. Here every status request is held back 1.5 s before
+// it reaches the console, as on a console that needs that long for a read. (Holding the answer back would not do: the
+// console takes the boxes while it makes the answer, so its word would come first.) The draft's two answers wait for
+// the console's word now. A press with the pointer 0.6 s after the turn's end, when the hold of the answer's own
+// drawing is long over, sends nothing and is not silent. Which sentence it shows is not held here: the note's own
+// coming moves the buttons, and the hold's sentence then takes the place of the one that says the page is settling.
+test('2026-12-24, the third fix pass, E4: with every status request 1.5 s on its way to the console, at the end of a turn that stored a creation draft and then wrote its reply the draft\'s two answers look on only once its boxes and the line under the 返事 row stand, and a press on the row\'s answer before that, 0.6 s after the turn\'s end, sends nothing and says so beside the row', { timeout: 240000 }, async () => {
+  await withConsole({ init: false, context: { usual: true } }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    // When each of these first held, on the page's own clock, read after every change of the document.
+    await page.evaluate(() => {
+      const seen = {}, answer = (list) => document.querySelector(`#${list} button.answer`);
+      const holds = {
+        turnEnd: () => document.querySelectorAll('#log > li.turn-end').length > 0,
+        rowOn: () => !!answer('reply-row') && !document.getElementById('reply-row').hidden && answer('reply-row').getAttribute('aria-disabled') === 'false',
+        cardOn: () => !!answer('create-draft') && answer('create-draft').getAttribute('aria-disabled') === 'false',
+        boxes: () => { const box = document.querySelector('#create-draft .birth input'); return !!box && box.getBoundingClientRect().height > 0; },
+        line: () => !document.getElementById('reply-says').hidden
+      };
+      new MutationObserver(() => { for (const name of Object.keys(holds)) if (!(name in seen) && holds[name]()) seen[name] = performance.now(); })
+        .observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+      window.__seen = seen;
+    });
+    // Every status request is 1.5 s on its way. One asked for after the turn's end is also kept until the pointer has
+    // pressed, so that a slow driver cannot let the console's word through before the press.
+    let pressed = null, made = Promise.resolve();
+    await page.route((url) => url.pathname === '/status', async (route) => { const until = made; await Promise.all([sleep(1500), until]); await route.continue().catch(() => {}); });
+    const { drafted } = await draftOn(host);
+    const text = `[Kairomone: (none shown)]\nRESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_create`, input: { command: 'propose', kairomone: 'popo' }, text: drafted, until: 'reply_written' })}`;
+    await page.route((url) => url.pathname === '/message', (route) => route.continue({ postData: JSON.stringify({ text }) }), { times: 1 });
+    await send(page, host, '新しい子を作って');
+    // Inside the turn: the read after the tool's result lists the draft in the card, and no box stands.
+    await waitFor('the draft in the create card while its turn is open', async () => (await page.locator('#create-draft li.draft button.answer').count()) === 1, { timeout: 20000 });
+    assert.deepEqual([await boxOpen(page), (await draftBoxes(page)).length, await page.locator('#reply-row').isVisible()], [false, 0, false],
+                     'fixture: the turn is open, the console has taken no boxes, and the row is empty');
+    await watchPress(page, '#reply-row button.answer');
+    made = new Promise((resolve) => { pressed = resolve; });
+    await setFlag(host, 'reply_written');
+    // The pointer presses the row's answer 0.6 s after the page drew the turn's end.
+    const spot = await page.waitForFunction(() => {
+      const button = document.querySelector('#reply-row button.answer'), ended = window.__seen.turnEnd;
+      if (!button || document.getElementById('reply-row').hidden || !ended || performance.now() - ended < 600) return null;
+      const r = button.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, at = document.elementFromPoint(x, y);
+      return at && button.contains(at) ? { x, y } : null;
+    }, null, { polling: 20, timeout: 30000 }).then((handle) => handle.jsonValue());
+    await page.mouse.click(spot.x, spot.y);
+    pressed();
+    const press = await pressSeen(page), ended = await page.evaluate(() => window.__seen.turnEnd);
+    assert.deepEqual([press.off, press.boxes], ['true', []],
+                     `pressed ${Math.round(press.at - ended)} ms after the turn's end, the answer looked off: the read that lets the console take the boxes was still on its way, and no box stood`);
+    assert.ok(press.notes.length === 1 && press.notes[0] !== '', `and the press was not silent: one note stands right after the row (${JSON.stringify(press.notes)})`);
+    await waitBoxes(page, TICKED, 'the three boxes, ticked and on');
+    await looksOn(page, '#reply-row button.answer');
+    await looksOn(page, '#create-draft button.answer');
+    const seen = await page.evaluate(() => window.__seen), ms = Object.fromEntries(Object.entries(seen).map(([name, at]) => [name, Math.round(at - seen.turnEnd)]));
+    assert.ok(ms.boxes >= 1400, `fixture: the console's word on the boxes came only with the read that was held back (ms after the turn's end: ${JSON.stringify(ms)})`);
+    assert.ok(seen.boxes <= seen.rowOn && seen.boxes <= seen.cardOn && seen.line <= seen.rowOn,
+              `the boxes and the line stood before either answer looked on (ms after the turn's end: ${JSON.stringify(ms)})`);
+    assert.deepEqual([await page.locator('#reply-row button.answer').allTextContents(), await page.locator('#reply-says').textContent()], [['この案で「ポポ」を作る'], startsOn('あいさつ', '日記', '散歩')]);
+    assert.equal(posted(rec, '/message').length, 1, 'the press sent nothing: the one message is the owner\'s own, which began the turn');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// E5, the order the readers of the first pass pressed in. A tick is still on its way to the console when the owner
+// accepts the draft. The box showed the press, and both answers stayed on: the console took the acceptance first and
+// refused the tick (T1), so the Kairomone started with the ticks from before the press, with the walk switched on that
+// the owner had just unticked. The answers are held now until the call for the box has settled. The tick's request is
+// held back 250 ms here, and longer where the driver needs longer for the press on the answer, so that a slow driver
+// cannot let the tick through before that press. The presses are raw pointer input at the two places.
+test('2026-12-24, the third fix pass, E5: with a tick 250 ms on its way to the console, a press on the draft\'s answer right after the press on the box sends nothing and says so in the draft\'s item. Once the console has taken the tick the answer looks on again, and a Kairomone made from the draft in the turn its press then begins starts with the ticks the page showed, in the console\'s own file and in 「自分からすること」', { timeout: 240000 }, async () => {
+  await withConsole({ init: false, context: { usual: true }, prepare: (host) => draftOn(host) }, async ({ host, con, context }) => {
+    const { draft } = JSON.parse(await fs.readFile(path.join(host.reports, 'draft_popo.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await waitBoxes(page, TICKED, 'the three boxes, ticked and on');
+    const answer = '#create-draft button.answer', walk = '#create-draft input[data-act="walk"]';
+    await page.locator(answer).scrollIntoViewIfNeeded();
+    await painted(page);
+    await looksOn(page, answer);
+    assert.deepEqual(await blocked(page, [walk, answer]), [], 'fixture: the walk\'s box and the answer are in the window and uncovered');
+    let pressed = null;
+    const made = new Promise((resolve) => { pressed = resolve; });
+    await page.route((url) => url.pathname === '/acts', async (route) => { await Promise.all([sleep(250), made]); await route.continue().catch(() => {}); }, { times: 1 });
+    await watchPress(page, answer);
+    const centre = async (selector) => { const box = await page.locator(selector).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+    const [bx, by] = await centre(walk), [ax, ay] = await centre(answer);
+    const ticked = page.waitForResponse((r) => new URL(r.url()).pathname === '/acts', { timeout: 20000 });
+    await page.mouse.click(bx, by);
+    await page.mouse.click(ax, ay);
+    pressed();
+    const tick = await ticked, press = await pressSeen(page);
+    assert.deepEqual([press.off, press.boxes], ['true', WALK_OFF.map(([act, on]) => [act, on, true])],
+                     'at the press on the answer the box showed the untick, the three boxes were off for the call, and the answer looked off');
+    assert.ok(press.notes.length === 1 && press.notes[0] !== '', `and the press was not silent: one note stands in the draft's item (${JSON.stringify(press.notes)})`);
+    assert.deepEqual([tick.status(), posted(rec, '/message')], [202, []], 'the console took the tick, and the press on the answer had sent nothing');
+    await waitBoxes(page, WALK_OFF, 'the untick to be the console\'s word, and the boxes on again');
+    // The owner presses the answer again. The scripted Claude Code makes nothing itself, so the acceptance is replaced
+    // on its way by HOLD: its turn stays open, and the draft is made into a Kairomone on the host meanwhile.
+    await page.route((url) => url.pathname === '/message', (route) => route.continue({ postData: JSON.stringify({ text: '[Kairomone: (none shown)]\nHOLD' }) }), { times: 1 });
+    await pressUnheld(page, answer);
+    await waitFor('the box to close for the turn', async () => !(await boxOpen(page)));
+    await createFrom(host, draft);
+    await waitFor('the console to give the new Kairomone its switches', async () => sameAs(await keptSwitches(host, 'popo'), { greet: true, diary: true, walk: false }), { timeout: 20000 });
+    await page.click('#interrupt');
+    await waitBoxOpen(page);
+    await waitFor('the new Kairomone to be shown', async () => (await page.locator('#kairomone-id').textContent()) === 'popo', { timeout: 20000 });
+    await waitFor('its switches as the boxes showed them at the press that sent', async () => sameAs(await actSwitches(page), [[true, false], [true, false], [false, false]]));
+    assert.deepEqual([posted(rec, '/acts'), posted(rec, '/message').map((m) => m.text)], [[{ act: 'walk', draft, on: false }], [`[Kairomone: (none shown)]\n新しい Kairomone の案 ${draft}（識別子: popo）を受け入れて作って`]],
+                     'one tick and one message were posted in all, and the message is the fixed sentence, with no word of the ticks');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// Update of 2026-12-24 (PROGRAM.md, stream "memory"): the memory card with the host's own records. The scripted Claude
+// Code deletes nothing; what the companion's forget does to the record is done by a step beside the console.
+const MEMORY_RB = String.raw`
+core, pkg, data, command = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'kairomone'
+KairosMcp.data_dir = data
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+if command == 'forget'
+  store.forget_companion_memory(request_id: 'mem_moss')
+else
+  { 'mem_long' => 'とても長いまとめです。' * 60 + 'x' * 400, 'mem_moss' => "北の壁の苔の話をした。\n<b>次は</b>シダの話をしたい。" }.each do |id, text|
+    store.remember_companion(request_id: id, conversation_id: 'cc_qa', message_ids: ["#{id}_1"], consent_revision: 1, summary: text, memory_enabled: true)
+  end
+end
+`;
+test('the memory card in a browser, from the host\'s own records: only in the detailed view, after the export card at every size; a text opens in its fold as text; the delete button asks first, and only OK sends the one text; once the companion has deleted it, the card shows it no more', { timeout: 150000 }, async () => {
+  await withConsole({ prepare: (host) => rubyStep(host, 'memory.rb', MEMORY_RB, ['remember']) }, async ({ host, con, context }) => {
+    const { page, rec } = await openPage(context, null);
+    await page.goto(con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const items = page.locator('#memory-list > li');
+    assert.equal(await items.count(), 2);
+    assert.match(await page.locator('#memory-switch').textContent(), /^いまのスイッチはオンです。/, 'a Kairomone made here starts with it on');
+    const moss = page.locator('#memory-list > li', { hasText: '北の壁の苔' }), text = moss.locator('.memory-text');
+    assert.equal(await text.isVisible(), false, 'its text is folded away');
+    for (const li of [0, 1]) await items.nth(li).locator('summary').click();
+    assert.equal(await text.isVisible(), true);
+    assert.equal(await text.evaluate((n) => n.innerText), '北の壁の苔の話をした。\n<b>次は</b>シダの話をしたい。', 'as text, with its line break');
+    for (const [width, height, columns] of [[1440, 900, 3], [1280, 720, 1], [390, 844, 1], [360, 640, 1]]) {
+      assert.equal(await sized(page, width, height), columns);
+      const at = await page.evaluate(() => {
+        const top = (id) => document.getElementById(id).getBoundingClientRect().top + scrollY, card = document.getElementById('sec-memory').getBoundingClientRect();
+        const fits = (n) => { const r = n.getBoundingClientRect(); return r.left >= card.left && r.right <= card.right + 0.5; };
+        const loud = getComputedStyle(document.querySelector('#memory-list button')), page = getComputedStyle(document.getElementById('q-status'));
+        return { quiet: loud.backgroundColor === page.backgroundColor && loud.color !== page.color,
+                 order: top('sec-export') < top('sec-memory') && top('sec-memory') < top('sec-create'),
+                 inside: Array.from(document.querySelectorAll('#sec-memory *')).filter((n) => n.getBoundingClientRect().width > 0).every(fits),
+                 tall: Array.from(document.querySelectorAll('#memory-list button')).every((b) => b.getBoundingClientRect().height >= 44),
+                 // The small print under the last button (it stood 4px under it until 2026-12-24).
+                 under: Math.round(document.querySelector('#sec-memory > p:last-child').getBoundingClientRect().top - document.querySelector('#memory-list > li:last-child button').getBoundingClientRect().bottom) };
+      });
+      assert.deepEqual(at, { quiet: true, order: true, inside: true, tall: true, under: 10 }, `at ${width}x${height} (a deletion never has the look of the answers that accept)`);
+      assert.equal(await noSideways(page), true, `no sideways scroll at ${width}x${height}`);
+    }
+    await page.click('#view-toggle');
+    assert.equal(await page.locator('#sec-memory').isVisible(), false, 'the usual view does not lay it out');
+    await page.click('#view-toggle');
+
+    const remove = moss.locator('button');
+    const press = async (say) => {
+      await remove.scrollIntoViewIfNeeded();
+      await waitFor('the delete button to look on', async () => (await remove.getAttribute('aria-disabled')) === 'false');
+      rec.answers.push(say);
+      await remove.click();
+    };
+    await press('dismiss');
+    await waitFor('the page\'s question', async () => rec.dialogs.length === 1);
+    assert.match(rec.dialogs[0].message, /消しますか？[\s\S]*元には戻せません/);
+    await sleep(300);
+    assert.deepEqual([messagesPosted(rec), await page.inputValue('#message')], [[], ''], 'cancelled: nothing is sent and nothing is placed');
+    await press('accept');
+    const line = await waitFor('the child to receive the request', async () => (await userLines(host))[0]);
+    assert.equal(textOfLine(line), `${ID_LINE}\nKairomone console_dot の会話の記憶 mem_moss を消して`);
+    assert.equal(messagesPosted(rec).length, 1);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    await rubyStep(host, 'memory.rb', MEMORY_RB, ['forget']);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await refreshStatus(page);
+    await waitFor('the card without it', async () => (await items.count()) === 1);
+    assert.equal(await moss.count(), 0);
+  });
+});
+
+// A walk whose finds wait, each of its texts as long as the tool takes them, and four diary entries, one of them an
+// unbroken word; reports/walk.json holds what walk_finds answered.
+const WALK_RB = String.raw`
+core, pkg, data = ARGV
+$LOAD_PATH.unshift(core)
+$LOAD_PATH.unshift(File.join(pkg, 'lib'))
+require 'json'
+require 'kairomone'
+KairosMcp.data_dir = data
+store = Kairomone::Instance.new(host_root: data, kairomone: 'console_dot')
+['長' * 400, 'a' * 1200, '霧の日だったよ。', 'コケの日だったよ。'].each_with_index do |text, i|
+  store.define_singleton_method(:diary_now) { Time.new(2026, 12, 20 + i, 9, 0, 0) }
+  store.diary_write(text: text)
+end
+finds = %w[a b c].map { |c| { 'title' => '葉' * 40, 'note' => '霧' * 200, 'url' => "https://example.com/#{c * 400}" } }
+brought = store.walk_finds(walk: store.walk_start[:walk], finds: finds)
+File.write(File.expand_path('../../reports/walk.json', data), JSON.generate('proposal' => brought[:proposal], 'walk' => brought[:walk], 'brought' => JSON.generate(brought)))
+`;
+test('a walk\'s finds and the diary in a browser: with the longest texts the tool takes nothing scrolls sideways at 360x640, 390x844 and 1280x721, every find stands whole in the wait card with its answer and もっと学ぶ, the reply that brought them keeps its end in view above its answers in three columns, a press on もっと学ぶ sends nothing and shows the topic, and the diary stands after the album in the detailed view alone', { timeout: 240000 }, async () => {
+  // Level 10: a drawing and a profession are due, so the row of requests is as high as it gets.
+  await withConsole({ context: { usual: true }, steps: { kind: 'animal', level: 10 }, prepare: (host) => rubyStep(host, 'walk.rb', WALK_RB, []) }, async ({ host, con, context }) => {
+    const walk = JSON.parse(await fs.readFile(path.join(host.reports, 'walk.json'), 'utf8'));
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    const LABELS = [1, 2, 3].map((n) => `${n}「${'葉'.repeat(10)}…」を残す`).concat('おみやげは、どれも残さない');
+    await send(page, host, `RESULT ${JSON.stringify({ tool: `${KC_TOOL}kairomone_growth`, input: { command: 'walk_finds', kairomone: 'console_dot' }, text: walk.brought })}`);
+    await waitFor('the turn to end', async () => (await turnEnds(page)) === 1);
+    await waitFor('the answers under the conversation', async () => (await page.locator('#reply-row button.answer').count()) === 4);
+    assert.deepEqual(await page.locator('#reply-row button.answer').allTextContents(), LABELS);
+    const seen = () => page.evaluate(() => {
+      const box = (n) => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height }; };
+      const log = document.getElementById('log'), replies = log.querySelectorAll('li.msg.assistant');
+      const whole = (n) => n.scrollWidth <= n.clientWidth + 1;
+      return { log: box(log), reply: box(replies[replies.length - 1].querySelector('.body')), row: box(document.getElementById('reply-row')),
+               finds: Array.from(document.querySelectorAll('#wait-list li.find')).map((li) => ({ ...box(li), whole: whole(li), buttons: Array.from(li.querySelectorAll('button')).map((b) => ({ ...box(b), whole: whole(b) })) })),
+               card: box(document.getElementById('sec-wait')), diary: box(document.getElementById('sec-diary')), album: box(document.getElementById('sec-album')) };
+    });
+    for (const [width, height, columns] of [[1280, 721, 3], [1280, 800, 3], [1280, 859, 3], [1280, 860, 3], [390, 844, 1], [360, 640, 1]]) {
+      for (const full of [false, true]) {
+        const at = `${width}x${height}, ${full ? 'detailed' : 'usual'} view`;
+        assert.equal(await sized(page, width, height), columns);
+        if ((await page.locator('#view-toggle').getAttribute('aria-pressed')) !== String(full)) await page.click('#view-toggle');
+        await painted(page);
+        const l = await seen();
+        assert.equal(await noSideways(page), true, `no sideways scroll at ${at}`);
+        assert.equal(l.finds.length, 3);
+        for (const f of l.finds) {
+          assert.ok(f.whole && f.left >= l.card.left && f.right <= l.card.right + 0.5, `a find stands whole inside the card at ${at} (${JSON.stringify(f)})`);
+          assert.ok(f.buttons.length === 2 && f.buttons.every((b) => b.whole && b.right <= l.card.right + 0.5), `with its two buttons at ${at} (${JSON.stringify(f.buttons)})`);
+        }
+        if (columns === 3) {
+          // Nothing runs, so the row of Send does not rest at the edge: it is in the window because the requests, all due,
+          // give their room to the answers.
+          assert.deepEqual(await blocked(page, ['#send', '#interrupt', '#stop']), [], `Send, Interrupt and Stop at ${at}`);
+          // The four answers take two lines at most, and in the view the reply came in, its last words stay in sight above
+          // them. (The view is changed here after the reply: what the conversation then scrolls to is not this case's.)
+          assert.ok(l.row.height <= 102, `the answers take two lines at most at ${at} (${l.row.height})`);
+          if (!full) assert.ok(l.reply.bottom <= l.log.bottom && l.reply.top >= l.log.top && l.log.bottom <= l.row.top + 1, `the reply's end is in view at ${at} (${JSON.stringify(l)})`);
+        }
+        assert.equal(l.diary.height > 0, full, `the diary is ${full ? '' : 'not '}laid out at ${at}`);
+        if (full) assert.ok(l.diary.top >= l.album.bottom, `after the album at ${at}`);
+      }
+    }
+    // The diary: three entries, the one before them in its fold.
+    assert.deepEqual(await page.locator('#diary-list strong').allTextContents(), ['2026年12月23日', '2026年12月22日', '2026年12月21日']);
+    assert.equal(await page.locator('#diary-older-list').isVisible(), false);
+    await page.locator('#diary-older > summary').click();
+    assert.equal(await page.locator('#diary-older-list strong').textContent(), '2026年12月20日');
+    assert.equal(await noSideways(page), true);
+    // The one that lets the finds go cannot be taken back: it looks like the buttons that ask, not like those that keep.
+    const looks = await page.evaluate(() => [['#wait-list button.answer', 0], ['#wait-list button.answer', 3], ['#wait-list button.learn-more', 0]].map(([s, n]) => { const c = getComputedStyle(document.querySelectorAll(s)[n]); return [c.backgroundColor, c.color].join(); }));
+    assert.ok(looks[0] !== looks[1] && looks[1] === looks[2], `the last answer is white, those that keep are green (${JSON.stringify(looks)})`);
+    // もっと学ぶ: nothing is sent, the topic is in its field and the learn card in view.
+    const posts = messagesPosted(rec).length;
+    await page.locator('#wait-list button.learn-more').first().click();
+    await waitFor('the learn card in view', () => page.evaluate(() => { const r = document.getElementById('learn-topic').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+    assert.deepEqual([await page.inputValue('#learn-topic'), await page.inputValue('#message'), messagesPosted(rec).length], ['葉'.repeat(40), '', posts]);
+    // An answer, pressed in the wait card, reaches the companion as identifiers alone. (2026-12-25: the move to the learn
+    // card is held as the page's own until it has stood still, and the driver scrolls by itself before it clicks.)
+    await pageStill(page);
+    await looksOn(page, '#wait-list button.answer');
+    const lines = (await userLines(host)).length;
+    await page.locator('#wait-list button.answer').nth(1).click();
+    const kept = await waitFor('the child to receive the answer', async () => (await userLines(host))[lines]);
+    assert.equal(textOfLine(kept), `${ID_LINE}\nKairomone console_dot の散歩 ${walk.proposal} の 2 番目を残す`);
+    await assertCleanPage(page, rec, con.origin);
+  });
+});
+
+// --- 2026-12-25 -----------------------------------------------------------------------------------------------------------
+// The reader of the second fix pass found it on the hero's waiting line, and a sweep of every button that leads to another
+// place of the page, in both engines, on two more: a second press at the same place reached what the first one's scroll had
+// brought there. It accepted the creation draft (the hero's line), had the companion learn three times (「待っている案へ」)
+// and asked for the mode that asks nobody (「会話」 in a low window). The page counted that scroll as the owner's own.
+// Raw pointer input at one place. The case first sees where a single press brings the button in question, and puts the pressed
+// one at that very place; the second press is made as soon as that button has come under the pointer, so no machine's
+// speed decides the case.
+test('2026-12-25: a second press at the same place, after a press on a button that leads to another place of the page, reaches nothing that the page\'s own move has brought there: the creation answer after the hero\'s waiting line and 「学習を始める」 after 「待っている案へ」 at 390x844, the switch to the mode that asks nobody after 「会話」 at 1366x650. Once the page has stood still these can be pressed again', { timeout: 180000 }, async () => {
+  await withConsole({ prepare: (host) => draftOn(host) }, async ({ con, context }) => {
+    const { page, rec } = await openPage(context, con.url);
+    await waitBoxOpen(page);
+    await statusQuiet(page, rec);
+    await waitBoxes(page, TICKED, 'the three boxes of the waiting draft, ticked and on');
+    // Puts the middle of a button at the height y of the window; the create card's fold is as it was before a press opened it.
+    const put = async (selector, y) => {
+      await page.evaluate(([s, to]) => {
+        document.getElementById('create-fold').open = false;
+        const r = document.querySelector(s).getBoundingClientRect();
+        window.scrollTo(0, scrollY + r.top + r.height / 2 - to);
+      }, [selector, y]);
+      await pageStill(page);
+    };
+    const box = (selector) => page.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, y: r.top + r.height / 2 }; }, selector);
+    const press = async () => { await page.mouse.down(); await page.mouse.up(); };
+    const twice = async (from, brought) => {
+      const height = await page.evaluate(() => innerHeight);
+      await put(from, height * 0.6);
+      const a = await box(from);
+      await page.mouse.move((a.left + a.right) / 2, a.y);
+      await press();
+      await pageStill(page);
+      const b = await box(brought), x = (Math.max(a.left, b.left) + Math.min(a.right, b.right)) / 2;
+      await put(from, b.y);
+      assert.equal(await page.evaluate(([s, px, py]) => { const at = document.elementFromPoint(px, py); return !!at && document.querySelector(s).contains(at); }, [from, x, b.y]), true,
+                   `fixture: ${from} can stand where its press brings ${brought} (${JSON.stringify([a, b])})`);
+      const before = [rec.requests.filter((r) => r.method === 'POST').length, rec.dialogs.length];
+      await page.evaluate(UNDER_WATCH, [x, b.y, HOLD_MS, 2600]);
+      await page.mouse.move(x, b.y);
+      await press();
+      await waitFor(`${brought} to come under the pointer`, () => page.evaluate(([s, px, py]) => {
+        const r = document.querySelector(s).getBoundingClientRect();
+        return px > r.left && px < r.right && py > r.top && py < r.bottom;
+      }, [brought, x, b.y]), { timeout: 5000, interval: 5 });
+      await press();
+      await sleep(2700);
+      const under = await page.evaluate(() => window.__under);
+      assert.ok(under.frames > 30, 'fixture: the watch ran');
+      assert.deepEqual([rec.requests.filter((r) => r.method === 'POST').length - before[0], rec.dialogs.length - before[1]], [0, 0], `the second press on ${from} sent nothing and asked nothing`);
+      assert.deepEqual(under.bad, [], `nothing the move brought under the pointer could be pressed within ${HOLD_MS} ms after ${from}`);
+      assert.equal(await page.evaluate(([s, px, py]) => { const at = document.elementFromPoint(px, py), n = document.querySelector(s); return !!at && n.contains(at) && n.getAttribute('aria-disabled') !== 'true'; }, [brought, x, b.y]), true,
+                   `once the page has stood still ${brought} takes a press again`);
+    };
+    assert.equal(await sized(page, 390, 844), 1, 'one column');
+    await twice('#wait-note', '#create-draft button.answer');
+    const { show } = await waitingFor(page);
+    await show(proposal('a', 'Alpha'));
+    await twice('#q-wait', '#learn-start');
+    assert.equal(await sized(page, 1366, 650), 1, 'one column');
+    await twice('.jumps button[data-jump="convo"]', 'label.switch:has(#auto-switch)');
+    assert.deepEqual([messagesPosted(rec), await draftBoxes(page)], [[], TICKED], 'no message was sent, and the draft\'s boxes stand as they stood');
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     await assertCleanPage(page, rec, con.origin);
   });
 });

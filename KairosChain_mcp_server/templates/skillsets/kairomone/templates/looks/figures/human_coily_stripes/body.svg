@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_coily_stripes body</title>
+<defs>
+  <radialGradient id="human_coily_stripes_body_skin" cx="50%" cy="52%" r="58%">
+    <stop offset="0" stop-color="#a87353"/>
+    <stop offset="0.6" stop-color="#a87353"/>
+    <stop offset="1" stop-color="#875741"/>
+  </radialGradient>
+  <clipPath id="human_coily_stripes_body_shirt">
+    <path d="M51 125 C68 134 84 135.5 100 135.5 C116 135.5 132 134 149 125 C153 131 154 138 151 144 C144 156 124 160 100 160 C76 160 56 156 49 144 C46 138 47 131 51 125 Z"/>
+  </clipPath>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#d99a78" stroke="#a96f55">
+    <ellipse cx="80" cy="157" rx="12" ry="8"/>
+    <ellipse cx="121" cy="157" rx="12" ry="8"/>
+  </g>
+  <path d="M57 127 Q48 125 39 128.5 Q38.5 136 41 143.5 Q48 148.5 57 149 Z" fill="#f3dfae"/>
+  <path d="M44.8 127.5 Q43.4 136.5 46.4 146" fill="none" stroke="#6fa59c" stroke-width="4.2" stroke-linecap="butt"/>
+  <path d="M57 127 Q48 125 39 128.5 Q38.5 136 41 143.5 Q48 148.5 57 149 Z" fill="none" stroke="#4f7d76"/>
+  <g fill="#875741" stroke="#5f3d31">
+    <ellipse cx="48" cy="104" rx="8.5" ry="9.5"/>
+    <ellipse cx="152" cy="104" rx="8.5" ry="9.5"/>
+  </g>
+  <path d="M100 52 C132 52 151 78 151 108 C151 142 132 158 100 158 C68 158 49 142 49 108 C49 78 68 52 100 52 Z" fill="url(#human_coily_stripes_body_skin)" stroke="#5f3d31"/>
+  <path d="M44.2 101 Q42.4 104.5 44.6 107.5 M155.8 101 Q157.6 104.5 155.4 107.5" fill="none" stroke="#5f3d31" stroke-width="2" opacity="0.7"/>
+</g>
+<g clip-path="url(#human_coily_stripes_body_shirt)">
+  <rect x="42" y="120" width="116" height="44" fill="#f3dfae"/>
+  <g fill="none" stroke="#6fa59c">
+    <path d="M51 125 C68 134 84 135.5 100 135.5 C116 135.5 132 134 149 125" stroke-width="8"/>
+    <path d="M42 133 C62 143.5 84 146.5 100 146.5 C116 146.5 138 143.5 158 133" stroke-width="4.6"/>
+    <path d="M42 143 C62 153 84 156 100 156 C116 156 138 153 158 143" stroke-width="4.6"/>
+  </g>
+  <path d="M151 126 C148 146 128 154 96 157 L100 166 L160 160 Z" fill="#4f7d76" opacity="0.16"/>
+</g>
+<path d="M51 125 C68 134 84 135.5 100 135.5 C116 135.5 132 134 149 125 C153 131 154 138 151 144 C144 156 124 160 100 160 C76 160 56 156 49 144 C46 138 47 131 51 125 Z" fill="none" stroke="#4f7d76" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M49 96 A8 8 0 0 1 45 84 A8 8 0 0 1 48 72 A8 8 0 0 1 56 61 A8 8 0 0 1 67 52 A8 8 0 0 1 80 46 A8 8 0 0 1 93 43 A8 8 0 0 1 107 43 A8 8 0 0 1 120 46 A8 8 0 0 1 133 52 A8 8 0 0 1 144 61 A8 8 0 0 1 152 72 A8 8 0 0 1 155 84 A8 8 0 0 1 151 96 A4 4 0 0 1 144 96 Q143.5 92 137 90 A9 9 0 0 1 125 86 A9 9 0 0 1 113 84 A9 9 0 0 1 100 83.5 A9 9 0 0 1 87 84 A9 9 0 0 1 75 86 A9 9 0 0 1 63 90 Q56.5 92 56 96 A4 4 0 0 1 49 96 Z" fill="#5f4b45" stroke="#453530" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#87706a" stroke-width="2.2" stroke-linecap="round">
+  <path d="M66 72 Q70 64 79 60" stroke-width="4"/>
+  <path d="M91 63 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M107 58 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M83 73 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M102 73 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M119 73 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M128 60 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M57 82 a3.8 3.8 0 1 1 3.6 4"/>
+  <path d="M136 81 a3.8 3.8 0 1 1 3.6 4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.5">
+  <ellipse cx="68" cy="118" rx="7" ry="4"/><ellipse cx="132" cy="118" rx="7" ry="4"/>
+</g>
+</svg>

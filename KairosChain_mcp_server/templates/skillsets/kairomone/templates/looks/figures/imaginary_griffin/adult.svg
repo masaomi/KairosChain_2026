@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_griffin adult</title>
+<defs>
+  <linearGradient id="imaginary_griffin_adult_feather" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c3a186"/>
+    <stop offset="1" stop-color="#a17d65"/>
+  </linearGradient>
+</defs>
+<g stroke="#80624e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_griffin_adult_wings">
+    <path d="M61.6 85.7 C53.5 74 45.5 55.5 37 37.3 Q34.3 33.4 32.2 37 Q30.9 43.5 33.8 49.5 Q28 44 26.3 47.8 Q25.6 54 32 60.6 C41 65 51.5 75.5 59.9 88.2 Z" fill="url(#imaginary_griffin_adult_feather)"/>
+    <path d="M138.4 85.7 C146.5 74 154.5 55.5 163 37.3 Q165.7 33.4 167.8 37 Q169.1 43.5 166.2 49.5 Q172 44 173.7 47.8 Q174.4 54 168 60.6 C159 65 148.5 75.5 140.1 88.2 Z" fill="url(#imaginary_griffin_adult_feather)"/>
+    <path d="M33.8 49.5 L42.5 60 M166.2 49.5 L157.5 60" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="imaginary_griffin_adult_crest">
+    <path d="M91 66.3 C85 59.5 82 46 83.5 36.2 Q84.5 33.2 87.3 35 C95 41.5 99.5 53 99.5 65.7 Z" fill="url(#imaginary_griffin_adult_feather)"/>
+    <path d="M109 66.3 C115 59.5 118 46 116.5 36.2 Q115.5 33.2 112.7 35 C105 41.5 100.5 53 100.5 65.7 Z" fill="url(#imaginary_griffin_adult_feather)"/>
+    <path d="M86.5 39.5 Q90.5 43.5 90 49 Q85.8 45.5 86.5 39.5 Z M113.5 39.5 Q109.5 43.5 110 49 Q114.2 45.5 113.5 39.5 Z" fill="#eac38a" stroke="none"/>
+    <path d="M93.5 65.8 C88.5 55 91.3 38.5 98.9 28.3 Q100 27 101.1 28.3 C108.7 38.5 111.5 55 106.5 65.8 Z" fill="url(#imaginary_griffin_adult_feather)"/>
+    <path d="M100 34 Q103.4 40 100 46 Q96.6 40 100 34 Z" fill="#eac38a" stroke="none"/>
+  </g>
+</g>
+<path d="M64.7 82.1 Q61.2 87.1 59 92.1 M135.3 82.1 Q138.8 87.1 141 92.1 M86.8 67.7 C91 66.6 95.4 66 100 66 C104.6 66 109 66.6 113.2 67.7" fill="none" stroke="#a5794f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="imaginary_griffin_adult_flecks" d="M76 138.5 Q78.5 142 76 145 Q73.5 142 76 138.5 Z M84 142.5 Q86.5 146 84 149 Q81.5 146 84 142.5 Z M124 138.5 Q126.5 142 124 145 Q121.5 142 124 138.5 Z M116 142.5 Q118.5 146 116 149 Q113.5 146 116 142.5 Z" fill="#cc9a62" opacity="0.6"/>
+</svg>

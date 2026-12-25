@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_batears legend back</title>
+<defs>
+  <linearGradient id="monster_batears_legend_back_mane" gradientUnits="userSpaceOnUse" x1="100" y1="88" x2="100" y2="184">
+    <stop offset="0" stop-color="#b1b9de"/>
+    <stop offset="0.42" stop-color="#f7f1e9"/>
+    <stop offset="0.8" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#dadef1"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_legend_back_rim_left" gradientUnits="userSpaceOnUse" x1="16" y1="34" x2="66" y2="92">
+    <stop offset="0" stop-color="#e5e9f8"/>
+    <stop offset="1" stop-color="#b1b9de"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_legend_back_rim_right" gradientUnits="userSpaceOnUse" x1="184" y1="34" x2="134" y2="92">
+    <stop offset="0" stop-color="#e5e9f8"/>
+    <stop offset="1" stop-color="#b1b9de"/>
+  </linearGradient>
+</defs>
+<g id="monster_batears_legend_back_long_fluff" fill="url(#monster_batears_legend_back_mane)" stroke="#6c74a3" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 84 C29 91 18.5 104 18 120 Q17.5 130 9.8 137.5 Q15.5 139.5 20.5 136.5 C21.5 147 18 156 10.5 163.5 Q18.5 166 26 161 Q27 171.5 20.5 180 Q33 181.5 41.5 171.5 Q43.5 179.5 40.5 186.5 Q56 184 62 170 Q66 164 72 157 L72 100 Z"/>
+  <path d="M152 84 C171 91 181.5 104 182 120 Q182.5 130 190.2 137.5 Q184.5 139.5 179.5 136.5 C178.5 147 182 156 189.5 163.5 Q181.5 166 174 161 Q173 171.5 179.5 180 Q167 181.5 158.5 171.5 Q156.5 179.5 159.5 186.5 Q144 184 138 170 Q134 164 128 157 L128 100 Z"/>
+</g>
+<g id="monster_batears_legend_back_strands" fill="none" stroke="#b1b9de" stroke-width="2.2" stroke-linecap="round">
+  <path d="M22 133 Q22.2 128 23.8 123 M27 157 Q28.6 146 27.6 135 M41 167.5 Q40.4 160 37 153 M51.5 176 Q54 167 53 158"/>
+  <path d="M178 133 Q177.8 128 176.2 123 M173 157 Q171.4 146 172.4 135 M159 167.5 Q159.6 160 163 153 M148.5 176 Q146 167 147 158"/>
+</g>
+<g id="monster_batears_legend_back_ear_rings" stroke="#6c74a3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30 27 C18 34 9.6 45 9.6 60 C9.6 80 30 96 62 100 L92 66 C88 34 62 19 34 23 Z" fill="url(#monster_batears_legend_back_rim_left)" stroke-width="2.8"/>
+  <path d="M170 27 C182 34 190.4 45 190.4 60 C190.4 80 170 96 138 100 L108 66 C112 34 138 19 166 23 Z" fill="url(#monster_batears_legend_back_rim_right)" stroke-width="2.8"/>
+  <path d="M32 31 C23 39 17.4 48 17.4 61 C18 79 36 91 60 94.5 L86 66 C84 38 63 30 36 27 Z" fill="#b39cc5" stroke-width="2.2"/>
+  <path d="M168 31 C177 39 182.6 48 182.6 61 C182 79 164 91 140 94.5 L114 66 C116 38 137 30 164 27 Z" fill="#b39cc5" stroke-width="2.2"/>
+</g>
+</svg>

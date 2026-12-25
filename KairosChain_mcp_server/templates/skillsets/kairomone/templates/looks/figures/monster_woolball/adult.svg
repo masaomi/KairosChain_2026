@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_woolball adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_woolball_adult_horns" stroke="#a88c70" stroke-width="2.8">
+    <path d="M56.5 80 C47 67 43 48 49 33 Q51.5 29.5 54 33.5 C59 47 67 57 75 63.5 Q60.5 69 56.5 80 Z" fill="#f3e6d2"/>
+    <path d="M143.5 80 C153 67 157 48 151 33 Q148.5 29.5 146 33.5 C141 47 133 57 125 63.5 Q139.5 69 143.5 80 Z" fill="#f3e6d2"/>
+    <path d="M50.5 55 Q56 56 60.5 52 M49.5 45 Q53 46 56 43 M149.5 55 Q144 56 139.5 52 M150.5 45 Q147 46 144 43" fill="none" stroke-width="2" opacity="0.7"/>
+    <path d="M73 64.6 Q59.3 69.8 55 83.5 M127 64.6 Q140.7 69.8 145 83.5" fill="none" stroke="#9c7444"/>
+  </g>
+  <g id="monster_woolball_adult_winding" fill="none">
+    <path d="M113 156.5 C120 148 130 140.5 144.5 135" stroke="#6d958b" stroke-width="8"/>
+    <path d="M113 156.5 C120 148 130 140.5 144.5 135" stroke="#9dbfb4" stroke-width="3.2"/>
+  </g>
+  <g id="monster_woolball_adult_loops" fill="none">
+    <path d="M115 57 C121 47 122 33 129 33 C136 34.5 131 48 118 58" stroke="#9c7444" stroke-width="8"/>
+    <path d="M115 57 C121 47 122 33 129 33 C136 34.5 131 48 118 58" stroke="#f0d294" stroke-width="2.8"/>
+    <path d="M111.5 57 C106 42 106 24 114.5 23.5 C123 24 121 42 115 57" stroke="#9c7444" stroke-width="8"/>
+    <path d="M111.5 57 C106 42 106 24 114.5 23.5 C123 24 121 42 115 57" stroke="#f0d294" stroke-width="2.8"/>
+  </g>
+  <g id="monster_woolball_adult_tie">
+    <ellipse cx="113.5" cy="58" rx="9.8" ry="4.6" transform="rotate(6 113.5 58)" fill="#9dbfb4" stroke="#6d958b" stroke-width="2.8"/>
+    <path d="M108 57.6 Q113.5 59.6 119 58.8" fill="none" stroke="#6d958b" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

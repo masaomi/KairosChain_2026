@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_glasswings legend back</title>
+<defs>
+  <clipPath id="angel_glasswings_legend_back_clip">
+    <path d="M14.5 159 V54 C14.5 39 21 27 29 18 C37 27 43.5 39 43.5 54 V159 Z"/>
+  </clipPath>
+</defs>
+<ellipse cx="100" cy="168" rx="86" ry="6.5" fill="#e2dfd2" opacity="0.8"/>
+<g id="angel_glasswings_legend_back_window_left" opacity="0.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 161 V53 C10 35 19 20 29 10 C39 20 48 35 48 53 V161 Z" fill="#f4f0e2" stroke="#a09c84" stroke-width="2.4"/>
+  <g clip-path="url(#angel_glasswings_legend_back_clip)">
+    <rect x="12" y="14" width="34" height="148" fill="#eaf3f1"/>
+    <path d="M12 14 H46 V48 Q29 40 12 48 Z" fill="#e8b7b4" opacity="0.75"/>
+    <path d="M12 112 Q29 104 46 112 V138 Q29 130 12 138 Z" fill="#a9cfd8" opacity="0.7"/>
+    <path d="M12 138 Q29 130 46 138 V162 H12 Z" fill="#c5b6da" opacity="0.7"/>
+    <path d="M12 48 Q29 40 46 48 M12 112 Q29 104 46 112 M12 138 Q29 130 46 138 M29 44 V160" fill="none" stroke="#8b919e" stroke-width="1.8" opacity="0.65"/>
+  </g>
+  <circle cx="28" cy="34" r="4.6" fill="#f1d793" stroke="#8b919e" stroke-width="1.6"/>
+  <path d="M14.5 159 V54 C14.5 39 21 27 29 18 C37 27 43.5 39 43.5 54 V159 Z" fill="none" stroke="#8b919e" stroke-width="1.8" opacity="0.75"/>
+</g>
+<g id="angel_glasswings_legend_back_window_right" transform="translate(200 0) scale(-1 1)" opacity="0.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 161 V53 C10 35 19 20 29 10 C39 20 48 35 48 53 V161 Z" fill="#f4f0e2" stroke="#a09c84" stroke-width="2.4"/>
+  <g clip-path="url(#angel_glasswings_legend_back_clip)">
+    <rect x="12" y="14" width="34" height="148" fill="#eaf3f1"/>
+    <path d="M12 14 H46 V48 Q29 40 12 48 Z" fill="#e8b7b4" opacity="0.75"/>
+    <path d="M12 112 Q29 104 46 112 V138 Q29 130 12 138 Z" fill="#a9cfd8" opacity="0.7"/>
+    <path d="M12 138 Q29 130 46 138 V162 H12 Z" fill="#c5b6da" opacity="0.7"/>
+    <path d="M12 48 Q29 40 46 48 M12 112 Q29 104 46 112 M12 138 Q29 130 46 138 M29 44 V160" fill="none" stroke="#8b919e" stroke-width="1.8" opacity="0.65"/>
+  </g>
+  <circle cx="28" cy="34" r="4.6" fill="#f1d793" stroke="#8b919e" stroke-width="1.6"/>
+  <path d="M14.5 159 V54 C14.5 39 21 27 29 18 C37 27 43.5 39 43.5 54 V159 Z" fill="none" stroke="#8b919e" stroke-width="1.8" opacity="0.75"/>
+</g>
+<g id="angel_glasswings_legend_back_train_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M58 116 C50 134 34 146 18 150 C7 152.5 7 166.5 18 169 C38 173 60 168 74 148 Z" fill="#eaf3f1"/>
+  <path d="M58 116 C50 134 34 146 18 150 C12.5 151.3 9.8 155.5 9.8 159.7 C32 160 52 150 68 132 Z" fill="#b7d1ab" opacity="0.85"/>
+  <path d="M9.8 159.7 C9.8 163.8 12.5 167.7 18 169 C26 170.5 33 170.500 39 169.700 Q41 162 35.3 155.3 Q23 160 9.8 159.7 Z" fill="#e8b7b4" opacity="0.85"/>
+  <path d="M35.3 155.3 Q41 162 39 169.7 C53 168 65 161 74 148 L68 132 Q54 148 35.3 155.3 Z" fill="#a9cfd8" opacity="0.85"/>
+  <path d="M9.8 159.7 C32 160 52 150 68 132 M35.3 155.3 Q41 162 39 169.7" fill="none" stroke="#8b919e" stroke-width="2.2"/>
+  <path d="M58 116 C50 134 34 146 18 150 C7 152.5 7 166.5 18 169 C38 173 60 168 74 148 Z" fill="none" stroke="#8b919e" stroke-width="2.8"/>
+  <path d="M15.500 155 Q20 154.500 25 152.500" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.85"/>
+</g>
+<g id="angel_glasswings_legend_back_train_right" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M58 116 C50 134 34 146 18 150 C7 152.5 7 166.5 18 169 C38 173 60 168 74 148 Z" fill="#eaf3f1"/>
+  <path d="M58 116 C50 134 34 146 18 150 C12.5 151.3 9.8 155.5 9.8 159.7 C32 160 52 150 68 132 Z" fill="#b7d1ab" opacity="0.85"/>
+  <path d="M9.8 159.7 C9.8 163.8 12.5 167.7 18 169 C26 170.5 33 170.500 39 169.700 Q41 162 35.3 155.3 Q23 160 9.8 159.7 Z" fill="#e8b7b4" opacity="0.85"/>
+  <path d="M35.3 155.3 Q41 162 39 169.7 C53 168 65 161 74 148 L68 132 Q54 148 35.3 155.3 Z" fill="#a9cfd8" opacity="0.85"/>
+  <path d="M9.8 159.7 C32 160 52 150 68 132 M35.3 155.3 Q41 162 39 169.7" fill="none" stroke="#8b919e" stroke-width="2.2"/>
+  <path d="M58 116 C50 134 34 146 18 150 C7 152.5 7 166.5 18 169 C38 173 60 168 74 148 Z" fill="none" stroke="#8b919e" stroke-width="2.8"/>
+  <path d="M15.500 155 Q20 154.500 25 152.500" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.85"/>
+</g>
+</svg>

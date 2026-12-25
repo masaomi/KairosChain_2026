@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_shellback legend</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_shellback_legend_moss">
+    <path d="M148.5 86 C143.5 88.5 143.5 94.5 147.5 96.5 C144.5 100 146 105.5 150 106.5 C147.5 110.5 149.5 115.5 153.5 116 C152.5 120.5 155 125.5 158 127.5 C161.5 124.5 162.5 120 161 116.5 C165 114.5 165.5 109.5 162.5 106.5 C166.5 104 166.5 98.5 163 96.5 C166.5 93 165.5 87 161 85.5 C157 82.5 151.5 83 148.5 86 Z" fill="#a9b67f" stroke="#76875c"/>
+    <path d="M150.4 100.4 Q152.4 98.4 155 99.6 M154 110.6 Q156 109 158.2 110.2" fill="none" stroke="#c8d2a0" stroke-width="2.4"/>
+    <path d="M156.6 104.4 Q159 106 161 104.4 M156.6 118.4 Q157.6 119.6 158.6 118.8" fill="none" stroke="#76875c" stroke-width="2" opacity="0.6"/>
+  </g>
+  <g id="monster_shellback_legend_blooms" fill="#f0a9a0" stroke="#c47f78">
+    <g transform="translate(139.4 55.8) rotate(-12) scale(0.75)" stroke-width="2.8">
+      <path d="M-2.64 -3.64 A3.1 3.1 0 1 1 2.64 -3.64 A3.1 3.1 0 1 1 4.28 1.39 A3.1 3.1 0 1 1 0 4.5 A3.1 3.1 0 1 1 -4.28 1.39 A3.1 3.1 0 1 1 -2.64 -3.64 Z"/>
+      <circle r="2.4" fill="#f2c46d" stroke="none"/>
+    </g>
+    <g transform="translate(150.6 70.2) rotate(10)" stroke-width="2.2">
+      <path d="M-2.64 -3.64 A3.1 3.1 0 1 1 2.64 -3.64 A3.1 3.1 0 1 1 4.28 1.39 A3.1 3.1 0 1 1 0 4.5 A3.1 3.1 0 1 1 -4.28 1.39 A3.1 3.1 0 1 1 -2.64 -3.64 Z"/>
+      <circle r="2.4" fill="#f2c46d" stroke="none"/>
+    </g>
+    <g transform="translate(157 87.4) rotate(28) scale(0.75)" stroke-width="2.8">
+      <path d="M-2.64 -3.64 A3.1 3.1 0 1 1 2.64 -3.64 A3.1 3.1 0 1 1 4.28 1.39 A3.1 3.1 0 1 1 0 4.5 A3.1 3.1 0 1 1 -4.28 1.39 A3.1 3.1 0 1 1 -2.64 -3.64 Z"/>
+      <circle r="2.4" fill="#f2c46d" stroke="none"/>
+    </g>
+  </g>
+  <g id="monster_shellback_legend_horns" fill="#f6ebcf" stroke="#a98e69">
+    <g>
+      <path d="M56.5 81 C49.5 73 45.5 58 46.5 45.5 C47.2 36 50 28.5 55.5 24 C57 22.8 58.8 24.2 58.2 26 C56.2 35 57 44 61.5 51.5 C64.5 57.5 69 63 71.6 70 C72.2 77.8 64.6 84 56.5 81 Z"/>
+      <path d="M53.4 70 Q60 71.6 64.8 66 M50 58 Q55 59.6 59 54.6 M49.6 46.4 Q53 47.6 55.6 43.8" fill="none" stroke="#d9c397" stroke-width="2.4"/>
+    </g>
+    <g transform="matrix(-1 0 0 1 181.5 0)">
+      <path d="M56.5 81 C49.5 73 45.5 58 46.5 45.5 C47.2 36 50 28.5 55.5 24 C57 22.8 58.8 24.2 58.2 26 C56.2 35 57 44 61.5 51.5 C64.5 57.5 69 63 71.6 70 C72.2 77.8 64.6 84 56.5 81 Z"/>
+      <path d="M53.4 70 Q60 71.6 64.8 66 M50 58 Q55 59.6 59 54.6 M49.6 46.4 Q53 47.6 55.6 43.8" fill="none" stroke="#d9c397" stroke-width="2.4"/>
+    </g>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_pigtails legend_back</title>
+<defs>
+<linearGradient id="human_pigtails_legend_back_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+<stop offset="0.1" stop-color="#e6a27e"/>
+<stop offset="1" stop-color="#cb7a5c"/>
+</linearGradient>
+</defs>
+<g stroke="#9f5d49" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M62 140 C56 150 48 155 42 160 Q100 174 158 160 C152 155 144 150 138 140 Z" fill="#f6ecd8" stroke="#b59d7f"/>
+<g fill="url(#human_pigtails_legend_back_hair)">
+<path d="M40 82C18 92 17 108 17.3 130C17.6 150 24 170 52 171.5" fill="none" stroke-width="12"/>
+<path d="M53 177C60 181 65 179 66 174C70 171 70 166 67 161C65 166 60 167 53 166Z"/>
+<path transform="translate(38 83)rotate(60)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(31.3 87)rotate(52)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(25.5 92)rotate(36)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(21.3 98.7)rotate(22)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(18.7 106)rotate(10)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(17.5 114)rotate(3)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(17.3 122)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(17.3 130)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(17.6 138)rotate(-4)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(18.6 146)rotate(-10)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(20.7 153.6)rotate(-22)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(25 160.3)rotate(-40)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(31 165.5)rotate(-56)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(38.3 169)rotate(-72)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(45 171)rotate(-80)scale(.8)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+</g>
+<g fill="url(#human_pigtails_legend_back_hair)" transform="translate(200 0) scale(-1 1)">
+<path d="M40 82C18 92 17 108 17.3 130C17.6 150 24 170 52 171.5" fill="none" stroke-width="12"/>
+<path d="M53 177C60 181 65 179 66 174C70 171 70 166 67 161C65 166 60 167 53 166Z"/>
+<path transform="translate(38 83)rotate(60)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(31.3 87)rotate(52)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(25.5 92)rotate(36)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(21.3 98.7)rotate(22)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(18.7 106)rotate(10)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(17.5 114)rotate(3)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(17.3 122)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(17.3 130)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(17.6 138)rotate(-4)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(18.6 146)rotate(-10)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(20.7 153.6)rotate(-22)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(25 160.3)rotate(-40)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(31 165.5)rotate(-56)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+<path transform="translate(38.3 169)rotate(-72)" d="M7-10C15-6 14 6-3 12C-7 5-3-6 7-10Z"/>
+<path transform="translate(45 171)rotate(-80)scale(.8)" d="M-7-10C-15-6-14 6 3 12C7 5 3-6-7-10Z"/>
+</g>
+<path d="M24.5 110Q24.5 115 21 118M12.8 115.5Q12 121 16 125.5M24.8 141Q25.5 145.5 23 149M57 172Q63 172 65 168M175.5 110Q175.5 115 179 118M187.2 115.5Q188 121 184 125.5M175.2 141Q174.5 145.5 177 149M143 172Q137 172 135 168" fill="none" stroke-width="1.8" opacity="0.5"/>
+<path d="M21 84L18.2 88M8.8 118V123M8.8 134.6L9.4 139.6M11.3 153L13.4 157.6M179 84L181.8 88M191.2 118V123M191.2 134.6L190.6 139.6M188.7 153L186.6 157.6" fill="none" stroke="#f4c6a6"/>
+<g fill="#b5cbbb" stroke="#67836f">
+<ellipse cx="53" cy="171.5" rx="4" ry="7.5"/>
+<ellipse cx="147" cy="171.5" rx="4" ry="7.5"/>
+</g>
+<g fill="#f6ecd8" stroke="#b59d7f" stroke-width="1.6">
+<path d="M11.2 101.6a2.3 2.3 0 1 1 3.6 0 2.3 2.3 0 1 1 1.1 3.3 2.3 2.3 0 1 1-2.9 2.1 2.3 2.3 0 1 1-2.9-2.1 2.3 2.3 0 1 1 1.1-3.3z"/>
+<path d="M25.2 160.6a2.3 2.3 0 1 1 3.6 0 2.3 2.3 0 1 1 1.1 3.3 2.3 2.3 0 1 1-2.9 2.1 2.3 2.3 0 1 1-2.9-2.1 2.3 2.3 0 1 1 1.1-3.3z"/>
+<path d="M185.2 101.6a2.3 2.3 0 1 1 3.6 0 2.3 2.3 0 1 1 1.1 3.3 2.3 2.3 0 1 1-2.9 2.1 2.3 2.3 0 1 1-2.9-2.1 2.3 2.3 0 1 1 1.1-3.3z"/>
+<path d="M171.2 160.6a2.3 2.3 0 1 1 3.6 0 2.3 2.3 0 1 1 1.1 3.3 2.3 2.3 0 1 1-2.9 2.1 2.3 2.3 0 1 1-2.9-2.1 2.3 2.3 0 1 1 1.1-3.3z"/>
+</g>
+<g fill="#ecc873" stroke="none">
+<circle cx="13" cy="104" r="2.5"/>
+<circle cx="27" cy="163" r="2.5"/>
+<circle cx="187" cy="104" r="2.5"/>
+<circle cx="173" cy="163" r="2.5"/>
+</g>
+</g>
+</svg>

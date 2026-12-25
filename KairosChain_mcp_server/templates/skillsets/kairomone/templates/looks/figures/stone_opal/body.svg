@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_opal body</title>
+<defs>
+<clipPath id="stone_opal_body_clip"><path d="M64.8 77 Q70 71 77.8 69.4 L101.2 64.8 Q110 63 117.8 67.5 L135.2 77.5 Q143 82 146 90.5 L154 112.5 Q157 121 153.6 129.3 L147.6 143.9 Q143 155 130 155.3 L75 156.7 Q62 157 56.8 148.5 L47.7 133.7 Q43 126 44.9 117.2 L48.4 101.3 Q50 94 54.9 88.3 Z"/></clipPath>
+<linearGradient id="stone_opal_body_milk" x1="30%" y1="0%" x2="65%" y2="100%">
+<stop offset="0" stop-color="#fbf8f1"/><stop offset="1" stop-color="#d7d5e7"/>
+</linearGradient>
+<linearGradient id="stone_opal_body_pebble" x1="10%" y1="0%" x2="80%" y2="100%">
+<stop offset="0" stop-color="#c7b6e0"/><stop offset="1" stop-color="#fbf8f1"/>
+</linearGradient>
+<radialGradient id="stone_opal_body_rose">
+<stop offset="0" stop-color="#edb8c1"/><stop offset="0.45" stop-color="#edb8c1" stop-opacity="0.8"/><stop offset="1" stop-color="#edb8c1" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="stone_opal_body_honey">
+<stop offset="0" stop-color="#f3dba9"/><stop offset="0.45" stop-color="#f3dba9" stop-opacity="0.8"/><stop offset="1" stop-color="#f3dba9" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="stone_opal_body_mint">
+<stop offset="0" stop-color="#b0d9c5"/><stop offset="0.45" stop-color="#b0d9c5" stop-opacity="0.8"/><stop offset="1" stop-color="#b0d9c5" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="stone_opal_body_sky">
+<stop offset="0" stop-color="#abcde4"/><stop offset="0.45" stop-color="#abcde4" stop-opacity="0.8"/><stop offset="1" stop-color="#abcde4" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="stone_opal_body_lilac">
+<stop offset="0" stop-color="#c7b6e0"/><stop offset="0.45" stop-color="#c7b6e0" stop-opacity="0.8"/><stop offset="1" stop-color="#c7b6e0" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="stone_opal_body_glow">
+<stop offset="0" stop-color="#fbf8f1"/><stop offset="0.5" stop-color="#fbf8f1" stop-opacity="0.8"/><stop offset="1" stop-color="#fbf8f1" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<g fill="#cbc7e0" stroke="#8f8ca9" stroke-width="2.8" stroke-linejoin="round">
+<path d="M52 117 Q46 113.5 41.5 117.5 Q36 123 34.2 129.5 Q33.6 135.5 39 136.5 Q46 136.8 52 130 Z"/>
+<path d="M67.5 158.5 Q67.5 150.5 76 150 L85 150 Q92.5 150.5 92.5 158 Q92 165 83.5 165 L76 165 Q68 165 67.5 158.5 Z"/>
+<path d="M108.5 158 Q108.5 150.5 116 150 L125 150 Q133.5 150.5 133.5 158.5 Q133 165 125 165 L117.5 165 Q109 165 108.5 158 Z"/>
+</g>
+<g clip-path="url(#stone_opal_body_clip)">
+<rect x="44" y="64" width="112" height="93" fill="url(#stone_opal_body_milk)"/>
+<ellipse cx="62" cy="91" rx="25" ry="23" fill="url(#stone_opal_body_rose)"/>
+<ellipse cx="103" cy="72" rx="24" ry="17" fill="url(#stone_opal_body_honey)"/>
+<ellipse cx="139" cy="90" rx="25" ry="22" fill="url(#stone_opal_body_mint)"/>
+<ellipse cx="150" cy="131" rx="21" ry="24" fill="url(#stone_opal_body_sky)"/>
+<ellipse cx="57" cy="143" rx="25" ry="20" fill="url(#stone_opal_body_lilac)"/>
+<ellipse cx="100" cy="113" rx="44" ry="36" fill="url(#stone_opal_body_glow)"/>
+<path d="M141 82 L141.5 105 L145.5 128 L137.5 144 L130 157 L160 160 L162 82 Z" fill="#8f8ca9" opacity="0.18"/>
+<g opacity="0.8" stroke-width="2" stroke-linejoin="round">
+<path d="M53 106 L59 104.5 L61 109.5 L56.5 113 L52 110.5 Z" fill="#abcde4" stroke="#abcde4"/>
+<path d="M133 91 L139 92 L138.5 97.5 L132.5 99 L130 94.5 Z" fill="#f3dba9" stroke="#f3dba9"/>
+<path d="M140.5 138 L146 136 L147 141.5 L142 145 Z" fill="#edb8c1" stroke="#edb8c1"/>
+<path d="M63 144.5 L70 143.5 L72 149 L66 151.5 L61.5 149 Z" fill="#b0d9c5" stroke="#b0d9c5"/>
+<path d="M112 77 L118.5 76 L120 81.5 L114.5 84 L111 81 Z" fill="#c7b6e0" stroke="#c7b6e0"/>
+</g>
+</g>
+<g stroke="#8f8ca9" stroke-width="2.8" stroke-linejoin="round">
+<path d="M64.8 77 Q70 71 77.8 69.4 L101.2 64.8 Q110 63 117.8 67.5 L135.2 77.5 Q143 82 146 90.5 L154 112.5 Q157 121 153.6 129.3 L147.6 143.9 Q143 155 130 155.3 L75 156.7 Q62 157 56.8 148.5 L47.7 133.7 Q43 126 44.9 117.2 L48.4 101.3 Q50 94 54.9 88.3 Z" fill="none"/>
+<path d="M82.5 64 Q83 58.5 89 56.5 Q97 53.8 103 56 Q109.5 58.5 109 63.5 Q108.3 68.5 100 69.6 Q92 70.8 87 69.8 Q82 68.6 82.5 64 Z" fill="url(#stone_opal_body_pebble)"/>
+<path d="M87.9 53.2 Q88.1 49.2 92.5 48.6 Q97.7 48.2 98.7 52 Q99.3 56.2 94.1 56.8 Q88.1 57.4 87.9 53.2 Z" fill="#f3dba9"/>
+</g>
+<g fill="none" stroke="#ffffff" stroke-linecap="round">
+<path d="M60.5 97.5 Q63.5 87 73 81" stroke-width="4"/>
+<path d="M87.6 63 Q90 61.2 94.4 60.8" stroke-width="2.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55"><ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/></g>
+</svg>

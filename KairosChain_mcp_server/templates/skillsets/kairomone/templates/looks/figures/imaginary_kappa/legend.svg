@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_kappa legend</title>
+<g id="imaginary_kappa_legend_locks" stroke="#628a7c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M64 62 C50 67 39 78 34 90 C31 97 25 99 19 97 C24 105 37 105 43 95 C50 84 57 73 64 62 Z" fill="#e3ebe6"/>
+  <path d="M136 62 C150 68 164 84 170 104 C173 113 179 117 184 115 C178 124 166 123 160 112 C154 98 148 78 136 62 Z" fill="#e3ebe6"/>
+  <path d="M53 73.500 Q43 83 38.500 93 M148 75.500 Q158 88 163 104" fill="none" stroke="#a5cbb3" stroke-width="2"/>
+</g>
+<g id="imaginary_kappa_legend_gilding" fill="none" stroke="#d8a945" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 54 A30 9 0 0 0 130 54" stroke-width="2.6"/>
+  <path d="M86 59.500 L83 62.500 L86 65.500 L84.500 68 M86 65.500 L92 67 L95 69.800" stroke-width="2"/>
+  <path d="M118.500 58.800 L122.500 61 L121 63.800" stroke-width="2"/>
+</g>
+<g id="imaginary_kappa_legend_tufts" stroke="#628a7c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M58 67 C55 62 60 57 64 59 C66 54 73 55 74 60 C79 62 77 69 72 69 C68 72 61 71 58 67 Z" fill="#a8bb78"/>
+  <path d="M145 65 C148 60 143 55 139 57 C137 52 130 53 129 58 C124 60 126 67 131 67 C135 70 142 69 145 65 Z" fill="#a8bb78"/>
+  <path d="M62 63.500 Q64 61.800 66 62.500 M133 58.500 Q135 57.300 136.500 58.800" fill="none" stroke="#cbe5d4" stroke-width="2.200"/>
+</g>
+<g id="imaginary_kappa_legend_ripples" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 164.500 Q76 161.500 93 164.500 Q92 169.500 76.500 169.800 Q61 169.500 60 164.500 Z" fill="#a9d5dc" opacity="0.8"/>
+  <path d="M140 164.500 Q124 161.500 107 164.500 Q108 169.500 123.500 169.800 Q139 169.500 140 164.500 Z" fill="#a9d5dc" opacity="0.8"/>
+  <path d="M63 168.500 Q76.500 172.300 90 168.500 M110 168.500 Q123.500 172.300 137 168.500" fill="none" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+</g>
+</svg>

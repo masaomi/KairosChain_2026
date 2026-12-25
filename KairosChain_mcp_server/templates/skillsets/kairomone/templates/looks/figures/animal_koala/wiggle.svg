@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_koala wiggle</title>
+<defs>
+  <linearGradient id="animal_koala_wiggle_ear" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d8cecb"/>
+    <stop offset="1" stop-color="#b1a3a5"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M124 70 C126 52 138 43 150 43 C159 43 166 48 168 56 Q175 62 169 68 Q174 75 166 79 Q169 87 160 88 Q160 96 150 94 Q146 99 137 95 L120 90 Z" fill="url(#animal_koala_wiggle_ear)" stroke="#7f7176" stroke-width="2.8"/>
+  <path d="M134 66 C137 56 146 52 153 53 C160 55 163 61 162 67 Q165 72 160 75 Q160 82 153 83 Q149 88 140 86 L130 82 Z" fill="#e9c9c3"/>
+  <path d="M142 70 Q149 69 153 64 M145 79 Q151 78 154 74" fill="none" stroke="#f5ede4" stroke-width="2.8"/>
+</g>
+</svg>

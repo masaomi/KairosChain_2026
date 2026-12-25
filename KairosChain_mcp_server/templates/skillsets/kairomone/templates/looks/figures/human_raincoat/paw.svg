@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_raincoat paw</title>
+<defs>
+  <linearGradient id="human_raincoat_paw_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fbe2ca"/>
+    <stop offset="1" stop-color="#f0c5a5"/>
+  </linearGradient>
+</defs>
+<g stroke="#b58469" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M47.6 133.8 C44.8 131 38.2 130.8 35.3 133.9 C32.2 137.2 32.6 142.8 36.4 144.9 C40.4 147 46.3 146.2 48.5 142.9 C50.3 140.2 49.9 136.1 47.6 133.8 Z" fill="url(#human_raincoat_paw_skin)" stroke-width="2.8"/>
+  <path d="M34 137 Q36.4 136.5 38.4 137.3 M34 141 Q36.4 140.6 38.6 141.4" fill="none" stroke-width="2" opacity="0.7"/>
+</g>
+</svg>

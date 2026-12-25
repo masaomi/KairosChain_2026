@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_succulent body</title>
+<defs>
+  <linearGradient id="plant_succulent_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e0ecd3"/>
+    <stop offset="1" stop-color="#a6c5ab"/>
+  </linearGradient>
+  <linearGradient id="plant_succulent_body_leaf" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#85b19f"/>
+    <stop offset="0.55" stop-color="#b7d8c6"/>
+    <stop offset="0.74" stop-color="#b7d8c6"/>
+    <stop offset="1" stop-color="#e0a19f"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f8f82" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="157" rx="12" ry="8" fill="#94b69d"/>
+  <ellipse cx="120" cy="157" rx="12" ry="8" fill="#94b69d"/>
+  <path transform="translate(148 127) rotate(48)" d="M-5 2 C-10 -6 -10 -15 -6 -20 Q-3 -25 0 -28 Q3 -25 6 -20 C10 -15 10 -6 5 2 Q0 5 -5 2 Z" fill="url(#plant_succulent_body_leaf)"/>
+  <path d="M100 66 C132 66 152 92 152 120 C152 146 130 158 100 158 C70 158 48 146 48 120 C48 92 68 66 100 66 Z" fill="url(#plant_succulent_body_skin)"/>
+</g>
+<path d="M59 107 Q61 98 67 91" fill="none" stroke="#f1f7e4" stroke-width="4" stroke-linecap="round"/>
+<path d="M141 138 Q139 144 133 147" fill="none" stroke="#6f8f82" stroke-width="2.6" stroke-linecap="round" opacity="0.5"/>
+<g transform="translate(100 76)" fill="url(#plant_succulent_body_leaf)" stroke="#6f8f82" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 2 C-9 -3 -14 -16 -11 -27 Q-8 -35 0 -41 Q8 -35 11 -27 C14 -16 9 -3 0 2 Z"/>
+  <path transform="rotate(-38)" d="M0 2 C-9 -3 -14 -16 -11 -27 Q-8 -35 0 -41 Q8 -35 11 -27 C14 -16 9 -3 0 2 Z"/>
+  <path transform="rotate(38)" d="M0 2 C-9 -3 -14 -16 -11 -27 Q-8 -35 0 -41 Q8 -35 11 -27 C14 -16 9 -3 0 2 Z"/>
+  <path transform="rotate(-76)" d="M0 2 C-9 -3 -14 -16 -11 -27 Q-8 -35 0 -41 Q8 -35 11 -27 C14 -16 9 -3 0 2 Z"/>
+  <path transform="rotate(76)" d="M0 2 C-9 -3 -14 -16 -11 -27 Q-8 -35 0 -41 Q8 -35 11 -27 C14 -16 9 -3 0 2 Z"/>
+  <path transform="rotate(-124)" d="M0 2 C-8 -2 -12 -11 -8 -18 Q-5 -23 0 -26 Q5 -23 8 -18 C12 -11 8 -2 0 2 Z"/>
+  <path transform="rotate(124)" d="M0 2 C-8 -2 -12 -11 -8 -18 Q-5 -23 0 -26 Q5 -23 8 -18 C12 -11 8 -2 0 2 Z"/>
+  <path transform="rotate(180)" d="M0 2 C-8 -2 -12 -10 -8 -16 Q-5 -20 0 -23 Q5 -20 8 -16 C12 -10 8 -2 0 2 Z"/>
+</g>
+<g transform="translate(100 76)" fill="none" stroke="#f1f7e4" stroke-width="2.6" stroke-linecap="round" opacity="0.75">
+  <path transform="rotate(-38)" d="M-6.5 -20 Q-7 -25 -5 -29"/>
+  <path transform="rotate(-76)" d="M6.5 -20 Q7 -25 5 -29"/>
+  <path transform="rotate(38)" d="M-6.5 -20 Q-7 -25 -5 -29"/>
+</g>
+<g transform="translate(100 76)" fill="url(#plant_succulent_body_leaf)" stroke="#6f8f82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="rotate(-144)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path transform="rotate(144)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path transform="rotate(-72)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path transform="rotate(72)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path d="M0 4 C-7 0 -8 -8 0 -15 C8 -8 7 0 0 4 Z"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

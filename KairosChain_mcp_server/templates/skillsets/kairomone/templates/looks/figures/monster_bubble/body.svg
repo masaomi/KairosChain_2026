@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bubble body</title>
+<defs>
+  <radialGradient id="monster_bubble_body_aqua" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e0f1ec"/>
+    <stop offset="0.55" stop-color="#bcdeda"/>
+    <stop offset="1" stop-color="#94c3c3"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_body_lilac" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e4def0"/>
+    <stop offset="1" stop-color="#b9afd6"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_body_pink" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#f6e1e5"/>
+    <stop offset="1" stop-color="#deb4c4"/>
+  </radialGradient>
+</defs>
+<g stroke="#5f8b90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#86b5b7">
+    <ellipse cx="82" cy="158" rx="12" ry="8"/>
+    <ellipse cx="119" cy="158" rx="12" ry="8"/>
+  </g>
+  <g id="monster_bubble_body_horns" fill="url(#monster_bubble_body_lilac)">
+    <circle cx="67" cy="64" r="11"/>
+    <circle cx="59" cy="50" r="8"/>
+    <circle cx="133" cy="64" r="11"/>
+    <circle cx="141" cy="50" r="8"/>
+  </g>
+  <g id="monster_bubble_body_foam" fill="url(#monster_bubble_body_aqua)">
+    <circle cx="81" cy="70" r="15"/>
+    <circle cx="119" cy="69" r="16" fill="url(#monster_bubble_body_pink)"/>
+    <circle cx="100" cy="66" r="17"/>
+    <circle cx="58" cy="85" r="15" fill="url(#monster_bubble_body_pink)"/>
+    <circle cx="50" cy="108" r="13"/>
+    <circle cx="64" cy="146" r="11" fill="url(#monster_bubble_body_lilac)"/>
+    <circle cx="55" cy="133" r="14"/>
+    <circle cx="143" cy="85" r="15"/>
+    <circle cx="146" cy="134" r="14"/>
+    <circle cx="150" cy="109" r="12.5" fill="url(#monster_bubble_body_lilac)"/>
+  </g>
+  <g id="monster_bubble_body_far_hand" fill="url(#monster_bubble_body_aqua)">
+    <circle cx="166" cy="112" r="4.2"/>
+    <circle cx="167.5" cy="119.5" r="4.2"/>
+    <circle cx="158" cy="117" r="7.5"/>
+  </g>
+  <ellipse cx="100" cy="114" rx="49" ry="45" fill="url(#monster_bubble_body_aqua)"/>
+  <circle cx="138" cy="92" r="6.5" fill="url(#monster_bubble_body_aqua)"/>
+  <circle cx="127" cy="82" r="9" fill="url(#monster_bubble_body_pink)"/>
+  <circle cx="125" cy="150" r="5.5" fill="url(#monster_bubble_body_lilac)"/>
+  <circle cx="137" cy="144" r="9.5" fill="url(#monster_bubble_body_aqua)"/>
+</g>
+<g fill="none" stroke="#f4fbf8" stroke-width="2.6" stroke-linecap="round">
+  <path d="M60.2 62.4 Q61 59.8 63.4 58.4"/>
+  <path d="M54.4 48.8 Q55 46.2 57.6 45.4"/>
+  <path d="M136.4 48.8 Q137 46.2 139.6 45.4"/>
+  <path d="M72.3 67.7 Q73.8 63 78.7 61.3"/>
+  <path d="M89.9 63.3 Q91.8 57.8 97.3 55.9"/>
+  <path d="M119.6 59.8 Q122 58.8 125 59.6"/>
+  <path d="M49.3 82.7 Q51 78 55.7 76.3"/>
+  <path d="M42.3 105.9 Q43.8 101.8 47.9 100.3"/>
+  <path d="M141 75.6 Q144 74.6 147.4 75.8"/>
+  <path d="M152.4 101.4 Q154.8 102 156.4 104"/>
+  <path d="M121.8 80.6 Q122.8 77.6 125.8 76.8"/>
+  <path d="M131.6 142.6 Q132.6 139.4 135.6 138.4"/>
+  <path d="M66 94 Q71 84 82 79" stroke-width="4"/>
+</g>
+<g fill="#f4fbf8">
+  <circle cx="62.6" cy="101.4" r="2"/>
+  <circle cx="136" cy="90" r="1.4"/>
+  <circle cx="123.4" cy="148.4" r="1.2"/>
+  <circle cx="155.4" cy="114" r="1.5"/>
+</g>
+<path d="M142 104 Q145 112 143 121" fill="none" stroke="#deb4c4" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

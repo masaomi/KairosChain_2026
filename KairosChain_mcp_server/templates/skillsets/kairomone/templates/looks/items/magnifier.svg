@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>magnifier</title>
+<defs>
+  <linearGradient id="magnifier_brass" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f1d79a"/>
+    <stop offset="1" stop-color="#d6a85c"/>
+  </linearGradient>
+  <linearGradient id="magnifier_glass" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e0efea"/>
+    <stop offset="1" stop-color="#b4d1d0"/>
+  </linearGradient>
+</defs>
+<g transform="rotate(-30 100 100)" stroke="#7b5546" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M96.2 94 H103.8 L105 114.8 H95 Z" fill="#b27d66"/>
+  <path d="M94.6 113.4 H105.4 Q106 120.2 100 120.2 Q94 120.2 94.6 113.4 Z" fill="#d6a85c"/>
+  <circle cx="100" cy="80.5" r="15.7" fill="url(#magnifier_brass)"/>
+  <circle cx="100" cy="80.5" r="11" fill="url(#magnifier_glass)" stroke-width="2.2"/>
+  <path d="M94.8 76.8 A6.4 6.4 0 0 1 101.7 74.3" fill="none" stroke="#ffffff" stroke-width="2.8"/>
+  <circle cx="105" cy="76.6" r="1.4" fill="#ffffff" stroke="none"/>
+</g>
+</svg>

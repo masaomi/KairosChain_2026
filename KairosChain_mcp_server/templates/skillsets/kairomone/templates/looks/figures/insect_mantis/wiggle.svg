@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_mantis wiggle</title>
+<defs>
+  <linearGradient id="insect_mantis_wiggle_abdomen" x1="60%" y1="0%" x2="45%" y2="100%">
+    <stop offset="0" stop-color="#ece4ac"/>
+    <stop offset="1" stop-color="#cdc684"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M121 136.5 C139 141 154 137 160 124 C161.5 120 162 117 163 114 C164.5 109.5 170 109.5 171.5 114 C176.5 129 171 144 155 149.5 C146 154 133 153.5 121 150.5 Z" fill="url(#insect_mantis_wiggle_abdomen)" stroke="#8d9259" stroke-width="2.8"/>
+  <path d="M155.5 133.8 Q163.5 134 163.6 141.8 M162.4 124.2 Q168 120.5 171 125.6 M164.6 117 Q168 114.2 170.2 117.4" fill="none" stroke="#b3ad6c" stroke-width="2.2"/>
+</g>
+</svg>

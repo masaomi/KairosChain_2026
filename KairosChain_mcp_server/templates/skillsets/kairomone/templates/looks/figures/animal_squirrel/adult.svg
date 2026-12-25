@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_squirrel adult</title>
+<defs>
+  <linearGradient id="animal_squirrel_adult_fur" x1="-46.4%" y1="-22.5%" x2="186.3%" y2="90.2%">
+    <stop offset="0" stop-color="#eaa685"/>
+    <stop offset="1" stop-color="#ca7c64"/>
+  </linearGradient>
+</defs>
+<g id="animal_squirrel_adult_mane">
+  <path d="M55.5 79.6 C50.5 79.6 45.3 81 41 84.8 C43.6 85.4 45.8 86.8 47.2 88.8 C42 90.2 36.9 93.8 33.4 99 C37 99 40.4 100.2 42.7 102.4 L49 101 C54 94 57 86 55.5 79.6 Z M118.5 79.6 C123.5 79.6 128.7 81 133 84.8 C130.4 85.4 128.2 86.8 126.8 88.8 C132 90.2 137.1 93.8 140.6 99 C137 99 133.6 100.2 131.3 102.4 L125 101 C120 94 117 86 118.5 79.6 Z" fill="url(#animal_squirrel_adult_fur)"/>
+  <path d="M55.5 79.6 C50.5 79.6 45.3 81 41 84.8 C43.6 85.4 45.8 86.8 47.2 88.8 C42 90.2 36.9 93.8 33.4 99 C37 99 40.4 100.2 42.7 102.4 M118.5 79.6 C123.5 79.6 128.7 81 133 84.8 C130.4 85.4 128.2 86.8 126.8 88.8 C132 90.2 137.1 93.8 140.6 99 C137 99 133.6 100.2 131.3 102.4" fill="none" stroke="#9a5c4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="animal_squirrel_adult_ear_plumes">
+  <path d="M54.2 63 C49.5 56.5 46.2 48.5 46.5 38.5 C51 41.8 54.6 46 56.8 51.2 Q58 57.5 54.2 63 Z M119.8 63 C124.5 56.5 127.8 48.5 127.5 38.5 C123 41.8 119.4 46 117.2 51.2 Q116 57.5 119.8 63 Z" fill="#b06452"/>
+  <path d="M54.2 63 C49.5 56.5 46.2 48.5 46.5 38.5 C51 41.8 54.6 46 56.8 51.2 M119.8 63 C124.5 56.5 127.8 48.5 127.5 38.5 C123 41.8 119.4 46 117.2 51.2" fill="none" stroke="#9a5c4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

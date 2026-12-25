@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_threehorn adult</title>
+<g id="monster_threehorn_adult_right" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M135.500 74 C141 68 148 59 155 47 Q159 43.500 161 48.500 C164 62 159 79 149 90 Z" fill="#ecd7ab" stroke="#a5875f"/>
+  <path d="M146.500 66 Q150 70.500 155.500 71.500 M152 57.500 Q154.500 60.500 158.500 61" fill="none" stroke="#cdae7c" stroke-width="2.4"/>
+  <path d="M135 71.500 Q146 73 151 82 Q156 85 162 83 Q160 90 156 92.500 Q159 96 164 97 Q159 102.500 150 103 Q146.500 100 146 96 Q141 96 137 92.500 Q141 89.500 141 85.500 Q136 84 133 79 Q135.500 76 135 71.500 Z" fill="#6c9d93" stroke="#57857b"/>
+  <path d="M141 78 Q145.500 80 147 85 M149.500 91 Q150.500 95 154 97" fill="none" stroke="#93c0b4" stroke-width="2.4"/>
+</g>
+<g id="monster_threehorn_adult_left" transform="translate(200 0) scale(-1 1)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M135.500 74 C141 68 148 59 155 47 Q159 43.500 161 48.500 C164 62 159 79 149 90 Z" fill="#ecd7ab" stroke="#a5875f"/>
+  <path d="M146.500 66 Q150 70.500 155.500 71.500 M152 57.500 Q154.500 60.500 158.500 61" fill="none" stroke="#cdae7c" stroke-width="2.4"/>
+  <path d="M135 71.500 Q146 73 151 82 Q156 85 162 83 Q160 90 156 92.500 Q159 96 164 97 Q159 102.500 150 103 Q146.500 100 146 96 Q141 96 137 92.500 Q141 89.500 141 85.500 Q136 84 133 79 Q135.500 76 135 71.500 Z" fill="#6c9d93" stroke="#57857b"/>
+  <path d="M141 78 Q145.500 80 147 85 M149.500 91 Q150.500 95 154 97" fill="none" stroke="#93c0b4" stroke-width="2.4"/>
+</g>
+</svg>

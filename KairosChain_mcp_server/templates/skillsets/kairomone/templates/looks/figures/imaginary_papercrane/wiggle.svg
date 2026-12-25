@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_papercrane wiggle</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M128 128 L177 103 L130 138 Z" fill="#fbf2ef"/>
+  <path d="M130 138 L177 103 L147 141 L130 148 Z" fill="#e0aaae"/>
+  <path d="M140 139 L177 103 L147 141 L138 145 Z" fill="#cf868a" opacity="0.6"/>
+  <path d="M130 138 L177 103" fill="none" stroke="#a07886" stroke-width="2"/>
+  <path d="M128 128 L177 103 L147 141 L130 148 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+</g>
+</svg>

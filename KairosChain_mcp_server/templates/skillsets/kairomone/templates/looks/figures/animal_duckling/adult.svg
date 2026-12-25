@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_duckling_adult_crest">
+    <g fill="#f3d894" stroke="#b1874b" stroke-width="2.8">
+      <path d="M97 67 C86 66 76 59 72 49 C70.5 45 70 41 71 38 C71.8 35.8 74.3 35.7 75.6 37.6 C79 42.5 85 45.5 90 51 C94 55.5 97 61 97 67 Z"/>
+      <path d="M103 67 C112 66 118 60 121 51 C122.5 46.5 124.5 43 126 40 C127 37.8 125.2 35.8 122.8 36.6 C117 38.5 112 43.5 108.5 49.5 C105 55.5 103 61 103 67 Z"/>
+    </g>
+    <path d="M88.5 58 Q84 50.5 77.5 45 M109.5 57 Q112.5 49.5 118.5 43.5" fill="none" stroke="#cda25c" stroke-width="2.4"/>
+    <path d="M88 64 C86 68 89 71.5 93 70.5 C94.5 75 101 76 103 71.5 C107 73 112 70 111.5 65.5 C108 62 104 61.5 100 62 C96 61.5 91 61.5 88 64 Z" fill="#f9e4a2" stroke="#b1874b" stroke-width="2.8"/>
+  </g>
+  <g id="animal_duckling_adult_speculum">
+    <path d="M164 98.8 Q171 104 167 112 Q165 120.5 157.5 126.5 Q154 126 154.5 122.5 Q160 117 161 110 Q163 105.5 160.5 102 Q161 99 164 98.8 Z" fill="#93bab2" stroke="#6d958f" stroke-width="2.4"/>
+    <path d="M165 104.5 Q165.6 107.5 164.2 110.5" fill="none" stroke="#c3dbd3" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

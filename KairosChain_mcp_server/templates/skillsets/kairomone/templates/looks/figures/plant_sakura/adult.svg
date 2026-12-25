@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sakura adult</title>
+<defs>
+  <linearGradient id="plant_sakura_adult_petal" x1="0%" y1="50%" x2="100%" y2="50%">
+    <stop offset="0.1" stop-color="#e3b1b7"/>
+    <stop offset="1" stop-color="#fae5e3"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_sakura_adult_open_petal">
+    <g transform="translate(116 74) rotate(20) scale(0.94)">
+      <path d="M0 -6 C8 -18 26 -20 35 -11 Q38 -7 32.5 0 Q39 5 36 11 C28 20 9 18 0 7 Z" fill="url(#plant_sakura_adult_petal)" stroke="#ad747e" stroke-width="2.9"/>
+      <path d="M16 -5 Q21 -8 26 -8.5 M17 0.5 H24 M16 6 Q21 8.5 26 9" fill="none" stroke="#d0949d" stroke-width="2"/>
+    </g>
+    <path d="M114 62 Q119 64 125 67 Q120 72 114 71 Q114 76 113 81 Q107 79 105 75" fill="#a3b088" stroke="#76846a" stroke-width="2.8"/>
+  </g>
+  <g id="plant_sakura_adult_branch" fill="none">
+    <path d="M96 53 C84 56 72 54 62 47 Q54 41 50 34" stroke="#80685a" stroke-width="8.4" stroke-linecap="butt"/>
+    <path d="M99 52.5 C84 56 72 54 62 47 Q54 41 50 34" stroke="#b3937c" stroke-width="3.4"/>
+  </g>
+  <g id="plant_sakura_adult_bud" transform="translate(49.5 34) rotate(-20)">
+    <path d="M0 0 C-8 -3 -8 -12 0 -17 C8 -12 8 -3 0 0 Z" fill="#f3d3d4" stroke="#ad747e" stroke-width="2.6"/>
+    <path d="M0 -15.5 Q3.5 -12 1.5 -8" fill="none" stroke="#d0949d" stroke-width="2"/>
+    <path d="M-6.5 -4.5 Q-3 -7 0 -4.5 Q3 -7 6.5 -4.5 Q5 2 0 2 Q-5 2 -6.5 -4.5 Z" fill="#a3b088" stroke="#76846a" stroke-width="2.2"/>
+  </g>
+  <g id="plant_sakura_adult_blossom" transform="translate(68 50) rotate(14) scale(0.9)">
+    <g fill="#fae5e3" stroke="#ad747e" stroke-width="2.6">
+      <path d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(72)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(144)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(216)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(288)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+    </g>
+    <circle cx="0" cy="0" r="4.6" fill="#d0949d"/>
+    <circle cx="0" cy="0" r="2.6" fill="#ecd196"/>
+  </g>
+</g>
+</svg>

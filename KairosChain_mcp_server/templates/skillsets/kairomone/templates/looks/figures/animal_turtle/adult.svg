@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_turtle adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_turtle_adult_moss" fill="#9db27c" stroke="#6f8359" stroke-width="2.8">
+    <path d="M97 44 Q94 38 99 34 Q99 27 105 25 Q107 17 114 18 Q121 17 122 25 Q128 26 128 32 Q133 29 138 35 Q145 33 149 40 Q156 42 156 50 Q162 54 160 62 Q164 69 158 74 Q153 77 151 70 Q145 69 147 61 Q140 62 140 53 Q135 60 130 56 Q124 60 123 51 Q117 49 119 41 Q113 44 111 37 Q108 42 105 41 Q104 48 97 44 Z"/>
+    <path d="M155 121 Q156 115 161 115 Q164 110 168 115 Q172 118 170 123 Q173 128 168 131 Q164 132 164 127 Q160 129 159 124 Q155 125 155 121 Z"/>
+  </g>
+  <path d="M108.500 25 Q110.500 22 114 22 M135 37 Q137 37.200 138.500 38.500 M144.500 38.500 Q147 39.500 148.500 42 M102 33 Q102 31 103.500 30 M162.500 117.500 Q164 115.500 166 116.500" fill="none" stroke="#c3d19f" stroke-width="2.4"/>
+  <path d="M110 30 Q111.500 32 113 30 M117.500 34 Q119 36 120.500 34 M142.500 46.500 Q144 48.500 145.500 46.500 M154 68 Q155.500 70 157 68 M101 39.500 Q102.200 41 103.500 39.500 M164.500 122 Q165.800 123.800 167 122" fill="none" stroke="#6f8359" stroke-width="1.700" opacity="0.6"/>
+  <g id="animal_turtle_adult_blossoms" fill="#fbeee6" stroke="#c99a90" stroke-width="1.5">
+    <circle cx="131" cy="40.500" r="2.600"/><circle cx="134.300" cy="42.900" r="2.600"/><circle cx="133.100" cy="46.800" r="2.600"/><circle cx="128.900" cy="46.800" r="2.600"/><circle cx="127.700" cy="42.900" r="2.600"/>
+    <circle cx="153" cy="55.500" r="2"/><circle cx="155.400" cy="57.200" r="2"/><circle cx="154.500" cy="60" r="2"/><circle cx="151.500" cy="60" r="2"/><circle cx="150.600" cy="57.200" r="2"/>
+  </g>
+  <circle cx="131" cy="44" r="2.200" fill="#e9c46f"/>
+  <circle cx="153" cy="58" r="1.700" fill="#e9c46f"/>
+</g>
+</svg>

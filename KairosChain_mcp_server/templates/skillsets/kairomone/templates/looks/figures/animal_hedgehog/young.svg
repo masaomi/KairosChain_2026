@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog young</title>
+<defs>
+  <linearGradient id="animal_hedgehog_young_coat" x1="50%" y1="40%" x2="50%" y2="170%">
+    <stop offset="0" stop-color="#d8b397"/>
+    <stop offset="1" stop-color="#c69d82"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_hedgehog_young_crest" d="M81.3 61.6 Q80.9 48.5 85.6 35.1 Q88.2 32 91 34.9 Q95.4 46.5 97.4 58.1 Q100.3 43.7 108.4 30.3 Q111.6 27.8 113.7 31.2 Q115.1 45.8 114.2 59.9 Q122.5 48 135.1 39 Q139 38 139.6 42 Q135.5 55.1 129.5 66.9" fill="url(#animal_hedgehog_young_coat)" stroke="#8b6656" stroke-width="2.8"/>
+  <path id="animal_hedgehog_young_tips" d="M88.5 38.5 L88.7 44.5 M110.4 34.2 L109.3 40.1 M135.4 43.4 L132 48.4" fill="none" stroke="#f3e4cf" stroke-width="3.4"/>
+</g>
+</svg>

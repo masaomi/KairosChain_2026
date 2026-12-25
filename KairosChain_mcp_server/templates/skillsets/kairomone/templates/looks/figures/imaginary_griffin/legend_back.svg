@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_griffin legend back</title>
+<defs>
+  <linearGradient id="imaginary_griffin_legend_back_feather" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a17d65"/>
+    <stop offset="1" stop-color="#8f6c57"/>
+  </linearGradient>
+  <radialGradient id="imaginary_griffin_legend_back_light">
+    <stop offset="0" stop-color="#fff6cf"/>
+    <stop offset="1" stop-color="#ffd766"/>
+  </radialGradient>
+</defs>
+<g stroke="#80624e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_griffin_legend_back_wings">
+    <path d="M62 88 C55 66 47 37 33.5 14 Q30 9.5 27.3 14 C24.5 20.5 24.3 27.5 25.5 34.5 C22.5 30 19.5 26.8 17 25 Q13 23.2 12.3 27.5 C11.8 36 14 44.5 18 52 C15.8 49.8 14 48.2 12.5 47.5 Q9.4 46.8 9.6 51 C10.2 58.5 13.5 65 18.5 70.5 Q14.8 68.6 12.5 69 Q9.8 70.2 10.8 74 C13 80.5 17.5 85.5 23.5 88.8 Q20 88.6 18.2 90 Q16.4 92.2 18.8 95.4 C24 102 34 102 48 95 Z" fill="url(#imaginary_griffin_legend_back_feather)"/>
+    <path d="M138 88 C145 66 153 37 166.5 14 Q170 9.5 172.7 14 C175.5 20.5 175.7 27.5 174.5 34.5 C177.5 30 180.5 26.8 183 25 Q187 23.2 187.7 27.5 C188.2 36 186 44.5 182 52 C184.2 49.8 186 48.2 187.5 47.5 Q190.6 46.8 190.4 51 C189.8 58.5 186.5 65 181.5 70.5 Q185.2 68.6 187.5 69 Q190.2 70.2 189.2 74 C187 80.5 182.5 85.5 176.5 88.8 Q180 88.6 181.8 90 Q183.6 92.2 181.2 95.4 C176 102 166 102 152 95 Z" fill="url(#imaginary_griffin_legend_back_feather)"/>
+    <path d="M25.5 34.5 L29 42 M18 52 L24 59 M18.5 70.5 L25 75 M23.5 88.8 L30 91 M174.5 34.5 L171 42 M182 52 L176 59 M181.5 70.5 L175 75 M176.5 88.8 L170 91" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="imaginary_griffin_legend_back_crest" fill="url(#imaginary_griffin_legend_back_feather)">
+    <path d="M90 62 C78 52 72 32 75.5 18.5 Q77 15 80 17.5 C89 26 95 42 97 60 Z"/>
+    <path d="M110 62 C122 52 128 32 124.5 18.5 Q123 15 120 17.5 C111 26 105 42 103 60 Z"/>
+    <path d="M92 60 C86 42 90 21 98.7 11 Q100 9.6 101.3 11 C110 21 114 42 108 60 Z"/>
+  </g>
+</g>
+<g id="imaginary_griffin_legend_back_marks" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30.2 16.5 Q35.5 22 34 31.5 Q28 25.5 30.2 16.5 Z M15.5 30 Q22.6 35.5 22.8 45.5 Q15.5 40 15.5 30 Z M12.8 52 Q20 56.5 22 65.5 Q14 61.5 12.8 52 Z M14 73 Q21.5 75.5 25 83.5 Q16.5 81.5 14 73 Z M20.5 91.8 Q27 92.2 30.5 97.8 Q23 97.5 20.5 91.8 Z M169.8 16.5 Q164.5 22 166 31.5 Q172 25.5 169.8 16.5 Z M184.5 30 Q177.4 35.5 177.2 45.5 Q184.5 40 184.5 30 Z M187.2 52 Q180 56.5 178 65.5 Q186 61.5 187.2 52 Z M186 73 Q178.5 75.5 175 83.5 Q183.5 81.5 186 73 Z M179.5 91.8 Q173 92.2 169.5 97.8 Q177 97.5 179.5 91.8 Z M78.3 20.5 Q84 26.5 80.8 34.5 Q76 28 78.3 20.5 Z M121.7 20.5 Q116 26.5 119.2 34.5 Q124 28 121.7 20.5 Z M100 15 Q104 20 100 25 Q96 20 100 15 Z" fill="none" stroke="#ffd766" stroke-width="6" opacity="0.3"/>
+  <path d="M30.2 16.5 Q35.5 22 34 31.5 Q28 25.5 30.2 16.5 Z M15.5 30 Q22.6 35.5 22.8 45.5 Q15.5 40 15.5 30 Z M12.8 52 Q20 56.5 22 65.5 Q14 61.5 12.8 52 Z M14 73 Q21.5 75.5 25 83.5 Q16.5 81.5 14 73 Z M20.5 91.8 Q27 92.2 30.5 97.8 Q23 97.5 20.5 91.8 Z M169.8 16.5 Q164.5 22 166 31.5 Q172 25.5 169.8 16.5 Z M184.5 30 Q177.4 35.5 177.2 45.5 Q184.5 40 184.5 30 Z M187.2 52 Q180 56.5 178 65.5 Q186 61.5 187.2 52 Z M186 73 Q178.5 75.5 175 83.5 Q183.5 81.5 186 73 Z M179.5 91.8 Q173 92.2 169.5 97.8 Q177 97.5 179.5 91.8 Z M78.3 20.5 Q84 26.5 80.8 34.5 Q76 28 78.3 20.5 Z M121.7 20.5 Q116 26.5 119.2 34.5 Q124 28 121.7 20.5 Z M100 15 Q104 20 100 25 Q96 20 100 15 Z" fill="#fff6cf" stroke="#ffd766" stroke-width="1.8"/>
+</g>
+</svg>

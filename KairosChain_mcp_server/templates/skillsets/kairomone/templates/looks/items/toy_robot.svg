@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>toy robot</title>
+<defs>
+  <linearGradient id="items_9_toy_robot_metal" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c3d5d0"/>
+    <stop offset="1" stop-color="#93adac"/>
+  </linearGradient>
+</defs>
+<g stroke="#5c7579" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#86a0a2">
+    <rect x="86" y="108" width="12" height="10.7" rx="4"/>
+    <rect x="102" y="108" width="12" height="10.7" rx="4"/>
+    <rect x="78" y="93" width="9" height="18" rx="4.5" transform="rotate(14 82.5 96)"/>
+    <rect x="111.5" y="88.6" width="9" height="19" rx="4.5" transform="rotate(30 116 103)"/>
+  </g>
+  <rect x="84.5" y="89" width="31" height="23.5" rx="6.5" fill="url(#items_9_toy_robot_metal)"/>
+  <g fill="#d9957c">
+    <path d="M100 77 V73" fill="none" stroke-width="4"/>
+    <circle cx="100" cy="70.4" r="3.1"/>
+    <rect x="78.5" y="79" width="7" height="8" rx="2.6"/>
+    <rect x="114.5" y="79" width="7" height="8" rx="2.6"/>
+  </g>
+  <rect x="82.5" y="75.5" width="35" height="17" rx="6.5" fill="url(#items_9_toy_robot_metal)"/>
+  <rect x="87" y="79" width="26" height="10" rx="4.5" fill="#f8edd7" stroke="none"/>
+  <path d="M89 97.5 V102" fill="none" stroke="#e4eee6" stroke-width="3"/>
+  <circle cx="110.6" cy="106.6" r="2.4" fill="#e6c07a" stroke="none"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="93" cy="83.6" rx="2.1" ry="2.8"/><ellipse cx="107" cy="83.6" rx="2.1" ry="2.8"/>
+</g>
+<g fill="#ffffff"><circle cx="92.4" cy="82.5" r="0.8"/><circle cx="106.4" cy="82.5" r="0.8"/></g>
+<path d="M97.6 84.8 Q100 87.8 102.4 84.8" fill="none" stroke="#3d3a33" stroke-width="2" stroke-linecap="round"/>
+</svg>

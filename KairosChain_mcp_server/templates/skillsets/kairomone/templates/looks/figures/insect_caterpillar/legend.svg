@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_caterpillar legend</title>
+<defs>
+  <radialGradient id="insect_caterpillar_legend_glow">
+    <stop offset="0" stop-color="#ffe68c"/>
+    <stop offset="0.45" stop-color="#ffe68c" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#ffe68c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="insect_caterpillar_legend_halos" fill="url(#insect_caterpillar_legend_glow)">
+  <ellipse cx="100" cy="81" rx="11" ry="12"/>
+  <circle cx="88" cy="84" r="8"/>
+  <circle cx="112" cy="84" r="8"/>
+  <circle cx="77" cy="88.5" r="6.5"/>
+  <circle cx="123" cy="88.5" r="6.5"/>
+  <circle cx="84" cy="144.5" r="7"/>
+  <circle cx="116" cy="144.5" r="7"/>
+  <circle cx="78" cy="155.3" r="6.5"/>
+  <circle cx="100" cy="157" r="6.5"/>
+  <circle cx="122" cy="155.3" r="6.5"/>
+  <circle cx="57" cy="32" r="10"/>
+  <circle cx="143" cy="32" r="10"/>
+</g>
+<g id="insect_caterpillar_legend_lights" fill="#fffbe0">
+  <ellipse cx="100" cy="81" rx="3.8" ry="5"/>
+  <circle cx="88" cy="84" r="2.8"/>
+  <circle cx="112" cy="84" r="2.8"/>
+  <circle cx="77" cy="88.5" r="2.1"/>
+  <circle cx="123" cy="88.5" r="2.1"/>
+  <circle cx="84" cy="144.5" r="2.5"/>
+  <circle cx="116" cy="144.5" r="2.5"/>
+  <circle cx="78" cy="155.3" r="2.3"/>
+  <circle cx="100" cy="157" r="2.3"/>
+  <circle cx="122" cy="155.3" r="2.3"/>
+  <circle cx="57" cy="32" r="2.8"/>
+  <circle cx="143" cy="32" r="2.8"/>
+</g>
+</svg>

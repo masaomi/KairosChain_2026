@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bellrobe legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_bellrobe_legend_silver" fill="none" stroke="#c9bdbf">
+    <path d="M65.5 73 Q69 64.5 78.5 60.5" stroke-width="4.4"/>
+    <path d="M93 64 q5 -4.5 9.5 -0.5 q2.5 4 -2.5 5.5 M78 72 q4.5 -4 9 -0.5" stroke-width="2.8"/>
+    <path d="M50.5 80.5 Q54.5 76.5 58.5 79.5 M51.5 91 Q55 87.5 58.8 90.5 M149.5 80.5 Q145.5 76.5 141.5 79.5 M148.5 91 Q145 87.5 141.2 90.5" stroke-width="2.8"/>
+    <path d="M73.4 121.6 Q74.6 120.2 76.2 120.8 M121.8 121.8 Q123 120.4 124.6 120.8" stroke-width="2.2"/>
+  </g>
+  <g id="angel_bellrobe_legend_cuffs" fill="#e9cd94" stroke="#ad8d58" stroke-width="1.8">
+    <rect x="71.8" y="123.6" width="8.4" height="4.4" rx="2"/>
+    <rect x="119.8" y="123.6" width="8.4" height="4.4" rx="2"/>
+  </g>
+  <path d="M74 125.2 L76 125.2 M122 125.2 L124 125.2" fill="none" stroke="#f7e7bf" stroke-width="1.4"/>
+</g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_thundercloud legend</title>
+<defs>
+  <linearGradient id="imaginary_thundercloud_legend_puff" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e6ecf6"/>
+    <stop offset="1" stop-color="#b1bcd5"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8">
+  <g fill="url(#imaginary_thundercloud_legend_puff)" stroke="#69748f">
+    <path id="imaginary_thundercloud_legend_mane_left" d="M37 76 A5.5 5.5 0 0 1 36 67 A6.8 6.8 0 0 1 46 62 A6.3 6.3 0 0 1 52 69.5 A6.3 6.3 0 0 1 48 78 A7.2 7.2 0 0 1 37 76 Z"/>
+    <path id="imaginary_thundercloud_legend_mane_right" d="M147 72 A5.5 5.5 0 0 0 148 63 A6.8 6.8 0 0 0 138 58 A6.3 6.3 0 0 0 132 65.5 A6.3 6.3 0 0 0 136 74 A7.2 7.2 0 0 0 147 72 Z"/>
+    <path id="imaginary_thundercloud_legend_drift_left" d="M18 184 A5.5 5.5 0 0 1 17 174 A7 7 0 0 1 29 170.5 A6 6 0 0 1 39 175 A4.8 4.8 0 0 1 38 184 Q28 187 18 184 Z"/>
+    <path id="imaginary_thundercloud_legend_drift_right" d="M110 185 A6.5 6.5 0 0 1 108 173 A8.5 8.5 0 0 1 122 168 A9 9 0 0 1 138 171 A7 7 0 0 1 149 177 A4.8 4.8 0 0 1 146 185 Q128 188 110 185 Z"/>
+  </g>
+  <g fill="none" stroke="#7d88a8" stroke-width="2.4">
+    <path d="M41 71.5 Q42 67.5 46 68.5"/>
+    <path d="M143 67.5 Q142 63.5 138 64.5"/>
+    <path d="M23 178.5 Q24 174.5 28.5 175.5"/>
+    <path d="M124 178 Q125 172.5 131 173.8"/>
+    <path d="M113 179 Q113.5 176 116.5 176"/>
+  </g>
+</g>
+</svg>

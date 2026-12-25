@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_featherball legend back</title>
+<defs>
+  <radialGradient id="angel_featherball_legend_back_light">
+    <stop offset="0.2" stop-color="#fbf0cc" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#fbf0cc" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="angel_featherball_legend_back_wing" gradientUnits="userSpaceOnUse" cx="128" cy="80" r="72">
+    <stop offset="0.6" stop-color="#c6cee1"/>
+    <stop offset="1" stop-color="#f7f7fb"/>
+  </radialGradient>
+</defs>
+<circle id="angel_featherball_legend_back_aura" cx="100" cy="60" r="58" fill="url(#angel_featherball_legend_back_light)"/>
+<ellipse cx="100" cy="165" rx="84" ry="7" fill="#dadee8"/>
+<g stroke="#9298b2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_featherball_legend_back_wing_right">
+    <path d="M165 26 C171 16 178 10.5 186 8.5 C189.5 17 188 28 183 37 C188 41 193 45 196 50 C195.5 57 191 63 184.5 66 C190 68.5 195 72.5 196.8 77.5 C195 84 190 89 183.5 91 C188.5 94 192.5 98.5 194 104 C191 110.5 186 114 179.5 115 C184 118.5 187 123 188 128.5 C184 134 178.5 136.5 172 136 C174.5 141 175 146.5 173.5 152 C167.5 154 161 152.5 155 149 Z" fill="#fbf0cc" stroke="#efd48f"/>
+    <path d="M118 100 C130 64 147 29 173 12 C177 18 178 25 176 32 C181 31.5 186 34 188.5 38.5 C188.5 45.5 185.5 51 181 54.5 C185.5 56 189 59.5 190.5 64 C189.5 71 186 76 181.5 79 C185.5 81 188.5 85 189.3 89.5 C187.5 96.5 183.5 101 179.5 103 C183 105.5 185 109.5 185.2 114 C182.5 120 178 123.5 173 124.5 C176.5 128 178.3 133 178 138 C173 142 167 143.2 161.5 142 C163 145 163 148 161.5 151 C152 152.5 142 148 132 140 Z" fill="url(#angel_featherball_legend_back_wing)"/>
+    <path d="M169.5 19 Q164 23.5 160 29 M183.5 41.5 Q180 42 177.5 43.3 M185 65.5 Q180.5 66 177 67.3 M184 89.7 Q181 89.8 178.5 90.4 M180 113 Q175.5 113 172 114" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+  <g id="angel_featherball_legend_back_wing_left" transform="translate(200 0) scale(-1 1)">
+    <path d="M165 26 C171 16 178 10.5 186 8.5 C189.5 17 188 28 183 37 C188 41 193 45 196 50 C195.5 57 191 63 184.5 66 C190 68.5 195 72.5 196.8 77.5 C195 84 190 89 183.5 91 C188.5 94 192.5 98.5 194 104 C191 110.5 186 114 179.5 115 C184 118.5 187 123 188 128.5 C184 134 178.5 136.5 172 136 C174.5 141 175 146.5 173.5 152 C167.5 154 161 152.5 155 149 Z" fill="#fbf0cc" stroke="#efd48f"/>
+    <path d="M118 100 C130 64 147 29 173 12 C177 18 178 25 176 32 C181 31.5 186 34 188.5 38.5 C188.5 45.5 185.5 51 181 54.5 C185.5 56 189 59.5 190.5 64 C189.5 71 186 76 181.5 79 C185.5 81 188.5 85 189.3 89.5 C187.5 96.5 183.5 101 179.5 103 C183 105.5 185 109.5 185.2 114 C182.5 120 178 123.5 173 124.5 C176.5 128 178.3 133 178 138 C173 142 167 143.2 161.5 142 C163 145 163 148 161.5 151 C152 152.5 142 148 132 140 Z" fill="url(#angel_featherball_legend_back_wing)"/>
+    <path d="M169.5 19 Q164 23.5 160 29 M183.5 41.5 Q180 42 177.5 43.3 M185 65.5 Q180.5 66 177 67.3 M184 89.7 Q181 89.8 178.5 90.4 M180 113 Q175.5 113 172 114" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+</g>
+<g id="angel_featherball_legend_back_down" stroke="#9298b2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(12 155) rotate(32) scale(0.85)">
+    <path d="M0 8 C-6.5 5.5 -7.5 -3 -2.5 -9.5 C4 -8.5 7.5 -3.5 6 1.5 L3 1.8 L4.5 4.6 C3.2 6.5 1.8 7.5 0 8 Z" fill="#f7f7fb"/>
+    <path d="M0 8 L0.8 12.5" fill="none"/>
+    <path d="M-0.2 4 Q-0.4 0 -1.6 -3.5" fill="none" stroke="#bfc5d8" stroke-width="2"/>
+  </g>
+  <g transform="translate(188 148) rotate(-38) scale(0.85)">
+    <path d="M0 8 C-6.5 5.5 -7.5 -3 -2.5 -9.5 C4 -8.5 7.5 -3.5 6 1.5 L3 1.8 L4.5 4.6 C3.2 6.5 1.8 7.5 0 8 Z" fill="#f7f7fb"/>
+    <path d="M0 8 L0.8 12.5" fill="none"/>
+    <path d="M-0.2 4 Q-0.4 0 -1.6 -3.5" fill="none" stroke="#bfc5d8" stroke-width="2"/>
+  </g>
+</g>
+</svg>

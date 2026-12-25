@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lavarock legend</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 96 L81 93 L76 96 M148 127 L150 133 L145 139 L145.500 146" stroke="#e59560" stroke-width="7" opacity="0.3"/>
+  <path d="M88 96 L81 93 L76 96 M148 127 L150 133 L145 139 L145.500 146" stroke="#e59560" stroke-width="3.2"/>
+  <path d="M88 96 L81 93 L76 96 M148 127 L150 133 L145 139 L145.500 146" stroke="#fce3a9" stroke-width="1.3"/>
+</g>
+<g id="stone_lavarock_legend_shoulder_columns" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M141 71 L143.500 64 L149.500 62 L153 68 L155 90 L148 95 L142 87 Z M49 77 L52 71 L57 71 L59.500 77 L60 86 L55 89 L51 85 Z" fill="#a99791"/>
+  <path d="M147 72 L153 68 L155 90 L148 95 Z M55.500 79 L59.500 77 L60 86 L55 89 Z" fill="#78686b"/>
+  <path d="M141 71 L143.500 64 L149.500 62 L153 68 L147 72 Z M49 77 L52 71 L57 71 L59.500 77 L55.500 79 Z" fill="#cdbdb4"/>
+  <path d="M144.300 76 L144.600 82" fill="none" stroke="#cdbdb4" stroke-width="2"/>
+  <path d="M147 72 L148 95" fill="none" stroke="#594b50" stroke-width="1.8" opacity="0.5"/>
+  <path d="M141 71 L143.500 64 L149.500 62 L153 68 L155 90 L148 95 L142 87 Z M49 77 L52 71 L57 71 L59.500 77 L60 86 L55 89 L51 85 Z" fill="none" stroke="#594b50" stroke-width="2.8"/>
+</g>
+</svg>

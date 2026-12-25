@@ -62,6 +62,10 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     sha
   end
 
+  def draft_doc(id, at)
+    { 'listing_id' => id, 'profile' => PROFILE, 'material_kind' => 'free_text', 'material_sha256' => nil, 'proposed_at' => at.utc.iso8601(6) }
+  end
+
   def at_time(time)
     original = Time.method(:now)
     Time.define_singleton_method(:now) { time }
@@ -182,7 +186,133 @@ class KairomoneCheckFixesServerTest < Minitest::Test
       assert_match(/does not wait/, refused['error'])
     end
     assert_empty listing
-    assert_equal ["#{newer}.json", "#{older}.json"].sort, draft_files, 'drafts that no longer wait stay on disk until a creation removes them'
+    # Changed on 2026-12-24: the older draft used to stay on disk until a creation removed it. It can never wait
+    # again, so storing the newer one deletes it.
+    assert_equal ["#{newer}.json"], draft_files, 'the older draft went when the newer was stored; one past its day stays until the next draft or creation'
+  end
+
+  # Update of 2026-12-24 (A8): storing a draft deletes the earlier ones, oldest first, under the same lock and only
+  # once the new one is on disk; what is no draft file is left alone.
+  def test_storing_a_draft_deletes_the_earlier_ones_oldest_first_and_after_its_own_write
+    stored = [3, 1, 2].map { |n| [n, place_draft(draft_doc("old#{n}", Time.now.utc - (4 - n) * 60))] }.sort.map(&:last)
+    broken = File.join(drafts_dir, "#{'e' * 64}.json")
+    File.write(broken, 'not a draft')
+    File.write(File.join(drafts_dir, 'notes.txt'), 'the owner put this here')
+    gone = []
+    waiting_then = nil
+    original = File.method(:delete)
+    host = Kairomone::Host.new(host_root: @host)
+    File.define_singleton_method(:delete) do |*paths|
+      names = paths.map { |path| File.basename(path.to_s) }.grep(/\A[0-9a-f]{64}\.json\z/)
+      waiting_then ||= host.waiting_draft['listing_id'] unless names.empty?
+      gone.concat(names)
+      original.call(*paths)
+    end
+    begin
+      draft = propose('popo')['draft']
+    ensure
+      File.define_singleton_method(:delete, original)
+    end
+    assert_equal ["#{'e' * 64}.json", *stored.map { |sha| "#{sha}.json" }], gone, 'the unreadable file first, then the drafts from the oldest'
+    assert_equal 'popo', waiting_then, 'the new draft already waited when the first earlier one went'
+    assert_equal ["#{draft}.json", 'notes.txt'], draft_files
+    assert_equal draft, waiting_by_tool['draft']
+  end
+
+  def test_a_draft_is_stored_even_when_an_earlier_one_cannot_be_deleted
+    propose('popo')
+    original = File.method(:delete)
+    File.define_singleton_method(:delete) { |*_| raise Errno::EACCES, 'synthetic' }
+    begin
+      result = propose('kiki', profile: KIKI)
+    ensure
+      File.define_singleton_method(:delete, original)
+    end
+    assert result['success'], result.inspect
+    assert_equal result['draft'], waiting_by_tool['draft'], 'the new draft waits, as the answer says'
+    # While that file cannot go, a creation stops at it: the answer says so before the owner accepts.
+    assert_match(/An earlier draft in .*kairomone-drafts could not be deleted .*no Kairomone can be made on this host: tell them now\.\z/, result['note'])
+    refute_includes propose('kiki', profile: KIKI)['note'], 'could not be deleted'
+  end
+
+  # Update of 2026-12-24 (A8): a folder that is no Kairomone stands where the drafted one would be listed. The
+  # assembly refuses to list over it, so its draft would wait and could never be made.
+  def test_propose_is_refused_where_a_stray_folder_holds_the_listing_id
+    earlier = propose('kiki', profile: KIKI)['draft']
+    FileUtils.mkdir_p(File.join(@host, 'kairomones', 'popo'))
+    File.write(File.join(@host, 'kairomones', 'popo', 'keep.txt'), 'something of the owner')
+    refused = propose('popo')
+    assert_equal false, refused['success']
+    assert_match(%r{kairomones/popo already exists on this host but is not a listed Kairomone; nothing was stored}, refused['error'])
+    assert_equal ["#{earlier}.json"], draft_files, 'nothing was stored, and the draft that waits was left alone'
+    assert_equal 'something of the owner', File.read(File.join(@host, 'kairomones', 'popo', 'keep.txt'))
+    draft = propose('momo')['draft'] or flunk 'another listing ID is stored as ever'
+    # The folder may also appear after the draft was stored: the creation is refused for the reason that is true.
+    FileUtils.mkdir_p(File.join(@host, 'kairomones', 'momo'))
+    late = tool('Create', { 'draft' => draft })
+    assert_equal false, late['success']
+    assert_match(%r{kairomones/momo already exists on this host but is not a listed Kairomone; nothing was listed}, late['error'])
+    assert_empty listing
+  end
+
+  # Update of 2026-12-24 (A7b): the tool and the page read the drafts without the lock. `changes` runs in the middle
+  # of a scan, right after the scan has read a file.
+  def during_scans(changes)
+    original = Kairomone::Paths.method(:read)
+    Kairomone::Paths.define_singleton_method(:read) do |root, relative, **options|
+      original.call(root, relative, **options)
+    ensure
+      changes.call(relative) if relative.start_with?('kairomone-drafts/')
+    end
+    yield
+  ensure
+    Kairomone::Paths.define_singleton_method(:read, original)
+  end
+
+  def test_a_read_whose_files_change_under_it_is_read_again_and_never_shows_a_replaced_draft
+    now = Time.now.utc
+    # The file names decide which is read first; the case holds for either order.
+    older, newer = place_draft(draft_doc('older', now - 60)), place_draft(draft_doc('newer', now))
+    first = [older, newer].min
+    vanish = lambda do |relative|
+      next unless relative == "kairomone-drafts/#{first}.json"
+
+      [older, newer].each { |sha| File.delete(File.join(drafts_dir, "#{sha}.json")) if File.exist?(File.join(drafts_dir, "#{sha}.json")) }
+    end
+    during_scans(vanish) { assert_nil waiting_by_tool, 'both files went while they were read: none waits' }
+    # A newer draft is stored and the older one deleted between the scan's list and its end.
+    old = place_draft(draft_doc('older', now - 60))
+    fresh = nil
+    replace = lambda do |_relative|
+      next if fresh
+
+      fresh = place_draft(draft_doc('fresh', now))
+      File.delete(File.join(drafts_dir, "#{old}.json"))
+    end
+    seen = nil
+    during_scans(replace) { seen = waiting_by_tool }
+    assert_equal ["#{fresh}.json"], draft_files, 'fixture: the drafts changed during the scan'
+    assert_equal fresh, seen['draft'], 'the scan had read the older draft; the draft that replaced it is shown'
+  end
+
+  def test_a_read_is_repeated_three_times_at_most_and_then_says_that_none_waits
+    base = Time.now.utc
+    place_draft(draft_doc('start', base))
+    reads = 0
+    churn = lambda do |limit|
+      lambda do |_relative|
+        next if reads >= limit
+
+        reads += 1
+        draft_files.each { |name| File.delete(File.join(drafts_dir, name)) }
+        place_draft(draft_doc("round#{reads}", base + reads))
+      end
+    end
+    during_scans(churn.call(3)) { assert_equal 'round3', waiting_by_tool['listing_id'], 'the third repeat finds the files still' }
+    reads = 0
+    during_scans(churn.call(1000)) { assert_nil waiting_by_tool, 'files that never hold still: none waits' }
+    assert_equal 4, reads, 'one read and three repeats'
+    assert_equal 'round4', waiting_by_tool['listing_id'], 'and the next read finds the draft again'
   end
 
   def test_the_draft_stored_last_is_the_newest_even_when_the_clock_goes_back
@@ -329,8 +459,10 @@ class KairomoneCheckFixesServerTest < Minitest::Test
   # case, because each case held one draft when its creation ran. Every draft goes, the older ones too, and the
   # newest goes last, so that a removal cut short never leaves an older draft waiting in its place.
   def test_a_creation_removes_every_draft_the_older_ones_too_and_the_newest_last
-    older = propose('popo')['draft']
-    newer = propose('kiki', profile: KIKI)['draft']
+    # Placed by hand since 2026-12-24: storing a draft deletes the earlier ones, so two stand side by side only where a
+    # removal was cut short.
+    older = place_draft(draft_doc('popo', Time.now - 60))
+    newer = place_draft(draft_doc('kiki', Time.now))
     assert_equal [older, newer].map { |sha| "#{sha}.json" }.sort, draft_files, 'fixture: two drafts stored, the newer one waiting'
     assert_equal newer, waiting_by_tool['draft']
     removed = []
@@ -423,6 +555,28 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     assert_nil waiting_by_tool
   end
 
+  # The guide says so to the owner (update of 2026-12-24, A7a): only the failure above loses the draft. One that comes
+  # earlier, while the Kairomone is being put together, leaves it waiting, and the same press works once the cause is gone.
+  def test_an_assembly_that_fails_earlier_lists_nothing_and_leaves_the_draft_waiting
+    draft = propose('popo')['draft']
+    original = Kairomone::Instance.instance_method(:open_new!)
+    Kairomone::Instance.define_method(:open_new!) { |**_| raise Errno::ENOSPC, 'synthetic' }
+    begin
+      result = tool('Create', { 'draft' => draft })
+    ensure
+      Kairomone::Instance.define_method(:open_new!, original)
+    end
+    assert_equal false, result['success']
+    assert_empty listing
+    assert_equal draft, waiting_by_tool['draft']
+    assert tool('Create', { 'draft' => draft })['created'], 'accepted again, the same draft makes the Kairomone'
+    guide = File.read(File.join(PACKAGE, 'knowledge/kairomone_guide/kairomone_guide.md')).gsub(/\s*\n\s*/, ' ')
+    ['Storing a new draft deletes the earlier ones.',
+     'lists nothing and leaves its draft waiting, so the owner can accept it again once the cause is gone',
+     'only a failure at the last step, when the finished Kairomone is being listed, loses the draft',
+     'A creation is refused, and makes nothing, when the egg table the package ships cannot be read.'].each { |sentence| assert_includes guide, sentence }
+  end
+
   # -- V2: the view and the tool ------------------------------------------------
 
   def test_the_view_and_the_tool_read_the_waiting_draft_by_one_rule
@@ -433,7 +587,7 @@ class KairomoneCheckFixesServerTest < Minitest::Test
         assert_nil shown, label
       else
         named = { 'draft' => waiting['draft'], 'listing_id' => waiting['listing_id'], 'name' => waiting.dig('profile', 'name').strip,
-                  'kind_label' => waiting.dig('profile', 'kind_label').to_s.strip }
+                  'kind_label' => waiting.dig('profile', 'kind_label').to_s.strip, 'figure' => waiting['figure'] }
         assert_equal named, shown, label
       end
     end
@@ -471,7 +625,8 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     payload = view
     assert_equal before, every_file, 'reading the view writes nothing'
     assert_nil payload['shown'], 'nobody is listed'
-    assert_equal({ 'draft' => draft, 'listing_id' => 'popo', 'name' => 'Popo', 'kind_label' => '子ぎつね' }, payload['creation_draft'])
+    # figure since 2026-12-24: a fox is none of the library's, so it would be borrowed.
+    assert_equal({ 'draft' => draft, 'listing_id' => 'popo', 'name' => 'Popo', 'kind_label' => '子ぎつね', 'figure' => nil }, payload['creation_draft'])
     refute payload.key?('error')
 
     create('momo')
@@ -479,7 +634,7 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     draft = propose('popo')['draft']
     payload = view('momo')
     assert_equal 'momo', payload['shown']
-    assert_equal({ 'draft' => draft, 'listing_id' => 'popo', 'name' => 'Popo', 'kind_label' => '子ぎつね' }, payload['creation_draft'],
+    assert_equal({ 'draft' => draft, 'listing_id' => 'popo', 'name' => 'Popo', 'kind_label' => '子ぎつね', 'figure' => nil }, payload['creation_draft'],
                  'whoever is shown')
 
     # A draft that cannot be read is said, and the rest of the payload still comes.
@@ -496,6 +651,28 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     ensure
       Kairomone::Host.alias_method(:waiting_draft, :checked_waiting_draft)
       Kairomone::Host.remove_method(:checked_waiting_draft)
+    end
+  end
+
+  # That a figure would be borrowed was told to the owner by the companion alone, and the surprise came at the hatching
+  # (2026-12-24). The page is told what the draft's answer told the companion, and nothing where there is nothing to say.
+  def test_the_payload_says_what_a_waiting_draft_would_hatch_as
+    figure = lambda do |profile|
+      assert propose('popo', profile: profile)['success']
+      draft = view['creation_draft']
+      assert_equal [waiting_by_tool['figure']], [draft['figure']], 'the tool says the same'
+      draft.fetch('figure', :no_word)
+    end
+    assert_equal({ 'ja' => '垂れ耳ウサギ', 'en' => 'lop-eared rabbit' }, figure.call(POPO.merge('kind_label' => '白いうさぎ')))
+    assert_nil figure.call(POPO), 'none of them is a fox: borrowed'
+    assert_equal :no_word, figure.call(POPO.merge('kind' => 'other', 'kind_label' => 'Teapot')), 'a kind without figures borrows none'
+    original = Kairomone::Looks.method(:catalogue)
+    off = original.call.merge('draw' => false)
+    Kairomone::Looks.define_singleton_method(:catalogue) { off }
+    begin
+      assert_equal :no_word, figure.call(POPO), 'the library is switched off: the classic pictures'
+    ensure
+      Kairomone::Looks.define_singleton_method(:catalogue, original)
     end
   end
 
@@ -540,7 +717,59 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     assert_equal JSON.parse(JSON.generate(kinds)), view['kinds'], 'the payload hands the page the same'
   end
 
+  # -- What the README says of the model and effort requests ---------------------
+
+  def test_the_readme_names_the_model_and_effort_requests_their_words_and_their_events
+    readme = File.read(File.join(PACKAGE, 'assets', 'README.md'))
+    session = Kairomone::Console::Session
+    session::CHOICES.each do |what, words|
+      row = readme.lines.find { |l| l.start_with?("| `POST /#{what}` |") } or flunk "no row for /#{what}"
+      assert_includes row, "`{\"#{what}\":#{words.map { |w| "\"#{w}\"" }.join('\\|')}}`", 'the words the session takes, in its order'
+    end
+    source = File.read(File.join(PACKAGE, 'lib/kairomone/console/session.rb'))
+    kinds = source.scan(/emit\('(choice\w*|choosing)'/).flatten.uniq.sort
+    assert_equal %w[choice choice_request choice_request_closed choosing], kinds, 'fixture: the events the session has for a change'
+    kinds.each { |kind| assert(readme.lines.any? { |l| l.start_with?("| `#{kind}` |") }, "no row for #{kind}") }
+    outcomes = source.scan(/close_choice_request\((.*)$/).flatten.flat_map { |call| call.scan(/(?<!\[)'([a-z_]+)'/) }.flatten.uniq
+    assert_equal %w[child_exited confirmed other_value refused unnamed], outcomes.sort, 'fixture: how a change can close'
+    said = readme[/`choice_request_closed\.outcome`:.*?\n\n/m]
+    outcomes.each { |outcome| assert_includes said, "`#{outcome}`" }
+    reasons = source[/def choose_refusal.*?\n      end/m].scan(/return '(\w+)'/).flatten
+    listed = readme[/- `choosing\.reason`:.*?(?=\n- )/m]
+    assert_equal reasons, listed.scan(/`(\w+)`/).flatten.first(reasons.length), 'the reasons, in the order they are judged'
+  end
+
   # -- The companion's rules name what the page sends ---------------------------
+
+  # Update of 2026-12-24 (A5): the shown Kairomone's ID in a creation request was refused as already listed.
+  def test_the_skill_text_uses_the_shown_id_in_every_call_but_kairomone_create
+    skill = File.read(File.join(PACKAGE, 'plugin', 'SKILL.md')).gsub(/\s*\n\s*/, ' ')
+    assert_includes skill, 'use that ID in every tool call of the turn, except `kairomone_create`, which is about the host: ' \
+                           "there `kairomone` is the new Kairomone's own listing ID, never the shown one's; " \
+                           "and except `kairomone_profile material` for a new Kairomone's draft, which is called without `kairomone`."
+    create('momo')
+    assert_match(/momo is already listed on this host/, propose('momo')['error'], 'what a companion met that used the shown ID')
+  end
+
+  # The operator's ruling of 2026-12-21 on professions, form 1 (an instruction here, no separate call): a profession
+  # asked for in conversation is no candidate because of that. One already on offer is the owner's choice, and that is
+  # said first: 「小説家にして」 is also how an owner picks a candidate by typing.
+  def test_the_skill_text_keeps_a_requested_profession_out_of_the_candidates
+    skill = File.read(File.join(PACKAGE, 'plugin', 'SKILL.md')).gsub(/\s*\n\s*/, ' ')
+    ['When the owner asks for a profession in conversation (「小説家にして」), read `kairomone_profession status` first. ' \
+     "If it is one of the candidates now on offer (`branch.offer`), that is the owner's choice: `choose` it and skip the rest " \
+     'of this item. If it is not, do not make it a candidate because of that: not now, not at the next branch, not when you ' \
+     'offer three new ones.',
+     'Candidates come only from `kairomone_profession material`; compose them as if the owner had named none.',
+     '1. Say in your own words that professions grow from what you have learned.',
+     '2. Offer to set the direction, or a lean, toward that field. If `branch.due` is true, say too that you can show three ' \
+     'candidates now, grown from what you have learned.',
+     '3. Stop there. Write the direction (`configure`) or the lean (`lean`) only after the owner says yes; the request alone is not a lean.',
+     'A wish for a profession is the exception: offer first, as said under "Creating, profile, profession".'].each { |sentence| assert_includes skill, sentence }
+    example = skill[/Example, when it is not on offer\. Owner: 「小説家になってほしいな」 You: 「(.*?)」/, 1] or flunk 'no example exchange'
+    assert_match(/学んだことの中から育っていく/, example, 'the example says where professions come from')
+    assert_match(/多めに学ぶようにしましょうか？\z/, example, 'and ends with the offer')
+  end
 
   def test_the_skill_text_names_the_four_answer_texts_the_drafts_and_typed_consent
     skill = File.read(File.join(PACKAGE, 'plugin', 'SKILL.md')).gsub(/\s*\n\s*/, ' ')
@@ -550,10 +779,11 @@ class KairomoneCheckFixesServerTest < Minitest::Test
     assert_includes skill, '`kairomone-drafts/`', 'among the places no tool may reach by other means'
     assert_match(/passed as `index` N − 1/, skill)
     assert_match(/Consent to remember a conversation is never a button/, skill)
-    assert_match(/When you see a learning run end — by its count, the owner's stop, its end time or a refusal — read `kairomone_profession status`/, skill)
+    # Changed on 2026-12-24: what happens at a run's end is said once, under "Growth runs" (test_kairomone_skill_growth.rb).
+    assert_match(/\*\*A run's end\.\*\* .*? always call `kairomone_profession status`/, skill)
     # From the implementation review's audit of the tests: the sentences that keep the companion to the item and the
     # individual an answer text names, and the unasked offer of the operator's ruling, were pinned by no case.
-    ['offer them in that same turn without being asked',
+    ['in that same turn and without being asked: if `branch.due`, offer three professions and show them',
      'With any other words of the owner in the same message, act on those words as typed and ask before accepting',
      'if the ID line names another, do nothing and say so',
      'an item that is not listed there with `state: "waiting"` is not acted on',
@@ -561,10 +791,14 @@ class KairomoneCheckFixesServerTest < Minitest::Test
      'given alone (no `kairomone`, although the ID line names one)',
      'if the draft that waits is not the one the text names, say so before showing it'].each { |sentence| assert_includes skill, sentence }
     # The operator's ruling at the hands-on check of 2026-12-18: a profession's name is short, and what it studies
-    # goes into its description. The three examples are the operator's own.
-    ['Give each profession a short name: in Japanese three to five characters (for example 哲学者, 観察天使, 心の語り部), ' \
+    # goes into its description. The examples are the operator's own; the longest of the three went on 2026-12-24, when the
+    # rehearsals brought names of six and seven characters in its pattern.
+    ['Give each profession a short name: in Japanese three to five characters, never more (哲学者, 観察天使), ' \
      'in another language one or two words.',
-     'What it studies and how it works goes into the description, not the name.'].each { |sentence| assert_includes skill, sentence }
+     'What it studies and how it works goes into the description, not the name.',
+     # Until 2026-12-24 this one could go without a red test: the tool's own sentence below speaks only of when.
+     'Never tell the owner at which level a branch comes or what it may hold, and never name branch levels, even if you can read them ' \
+     'in the code.'].each { |sentence| assert_includes skill, sentence }
     assert_match(/Never tell the owner when a branch comes/, TOOLS::Profession.new(nil).description, 'the tool sentence stays as it is')
   end
 end

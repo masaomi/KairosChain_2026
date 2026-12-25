@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_butterfly adult</title>
+<defs>
+  <linearGradient id="insect_butterfly_adult_wing" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0" stop-color="#b8a08c"/>
+    <stop offset="1" stop-color="#957c6a"/>
+  </linearGradient>
+</defs>
+<g id="insect_butterfly_adult_rim_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50.4 59.7 C44.4 53.6 39 47.4 34.2 41.8 C29.2 36 21.4 37.6 20.4 44.6 C19.6 50.2 21.4 55.6 25.2 59.2 C18.8 64.6 19 77.4 26.8 83.4 C24.4 90 28.4 99.8 37 100.4 C40.6 102.8 44.8 104 49 103.3 L47.5 102 C46 100.4 44.7 98.6 43.5 96.6 C35.4 97.6 31.8 90 33.6 84.6 C28 79 27.6 67.8 31.2 63.4 C29.4 61.4 28.6 58.8 29 55.6 C30 49.6 36.8 46.6 42.2 51.6 C44.8 54.1 47.5 56.8 50.4 59.7 Z" fill="url(#insect_butterfly_adult_wing)" stroke="#755f51" stroke-width="2.8"/>
+  <g fill="none" stroke="#f4da95">
+    <path d="M30.6 43.6 Q26.4 46.4 25 53.4" stroke-width="3.6"/>
+    <path d="M25 66.4 Q24.4 71.4 25.4 76.6" stroke-width="3.2"/>
+    <path d="M30 89.8 Q30.8 94 34 96.4" stroke-width="2.6"/>
+  </g>
+</g>
+<g id="insect_butterfly_adult_rim_right" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50.4 59.7 C44.4 53.6 39 47.4 34.2 41.8 C29.2 36 21.4 37.6 20.4 44.6 C19.6 50.2 21.4 55.6 25.2 59.2 C18.8 64.6 19 77.4 26.8 83.4 C24.4 90 28.4 99.8 37 100.4 C40.6 102.8 44.8 104 49 103.3 L47.5 102 C46 100.4 44.7 98.6 43.5 96.6 C35.4 97.6 31.8 90 33.6 84.6 C28 79 27.6 67.8 31.2 63.4 C29.4 61.4 28.6 58.8 29 55.6 C30 49.6 36.8 46.6 42.2 51.6 C44.8 54.1 47.5 56.8 50.4 59.7 Z" fill="url(#insect_butterfly_adult_wing)" stroke="#755f51" stroke-width="2.8"/>
+  <g fill="none" stroke="#f4da95">
+    <path d="M30.6 43.6 Q26.4 46.4 25 53.4" stroke-width="3.6"/>
+    <path d="M25 66.4 Q24.4 71.4 25.4 76.6" stroke-width="3.2"/>
+    <path d="M30 89.8 Q30.8 94 34 96.4" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

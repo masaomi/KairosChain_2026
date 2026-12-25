@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_penguin legend</title>
+<g id="animal_penguin_legend_plumes" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f0d38a" stroke="#c39b57" stroke-width="2.6">
+    <path d="M78 79 C70 60 52 44 33 45 C20 46 11.5 56 11 72 C15.5 66 21 63.5 27 64 C21 69 17.5 76 18 86 C26 75.5 36 70.5 48 70.5 C60 70.5 71 73 78 79 Z"/>
+    <path d="M125 79 C133 60 149 44 168 45 C181 46 188.5 56 189 72 C184.5 66 179 63.5 173 64 C179 69 182.5 76 182 86 C174 75.5 165 70.5 153 70.5 C142 70.5 132 73 125 79 Z"/>
+  </g>
+  <path d="M67 67.5 Q53 54.5 36 53.5 M136 67.5 Q149 54.5 165 53.5" fill="none" stroke="#f9e8b9" stroke-width="2.8"/>
+</g>
+<g id="animal_penguin_legend_nest" stroke-width="2.4" stroke-linecap="round">
+  <ellipse cx="51" cy="168.5" rx="10" ry="6" fill="#9aabbe" stroke="#62748a"/>
+  <ellipse cx="151" cy="168.5" rx="10" ry="6" fill="#ddd6cd" stroke="#8b8381"/>
+  <ellipse cx="90" cy="175.5" rx="10" ry="5.4" fill="#9aabbe" stroke="#62748a"/>
+  <ellipse cx="111" cy="175.5" rx="10.5" ry="5.4" fill="#ddd6cd" stroke="#8b8381"/>
+  <ellipse cx="70" cy="173.5" rx="11" ry="6" fill="#8799ae" stroke="#62748a"/>
+  <ellipse cx="131.5" cy="173.5" rx="10.5" ry="6" fill="#f0d38a" stroke="#c39b57"/>
+  <path d="M45.5 166.5 Q48 165 51 165 M64 171.5 Q66.5 170 70 170 M85 173.5 Q87 172.6 90 172.5" fill="none" stroke="#d5e0ea" stroke-width="2"/>
+  <path d="M126 171.5 Q128.5 170 132 170" fill="none" stroke="#f9e8b9" stroke-width="2"/>
+  <path d="M106 173.5 Q108 172.6 111 172.5 M145.5 166.5 Q148 165 151 165" fill="none" stroke="#f2efea" stroke-width="2"/>
+</g>
+</svg>

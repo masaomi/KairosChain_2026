@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary kirin paw</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M44 130 C52 127 64 130 65 138 C65 145 54 149 44 146 Z" fill="#a9cbb8" stroke="#6d9585"/>
+  <path d="M45 129.5 C37 128.5 31 132.5 31 138 C31 143.5 37 147.5 45 146.5 Q48 138 45 129.5 Z" fill="#dcc08c" stroke="#a98d61"/>
+  <path d="M32 138 H37.5" fill="none" stroke="#a98d61" stroke-width="2.4"/>
+</g>
+</svg>

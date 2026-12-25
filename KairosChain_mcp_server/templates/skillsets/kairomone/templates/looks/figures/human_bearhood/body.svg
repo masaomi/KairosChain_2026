@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bearhood body</title>
+<defs>
+  <linearGradient id="human_bearhood_body_onesie" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e0c2a2"/>
+    <stop offset="1" stop-color="#ba9275"/>
+  </linearGradient>
+  <linearGradient id="human_bearhood_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fdeadc"/>
+    <stop offset="1" stop-color="#f5d3bd"/>
+  </linearGradient>
+</defs>
+<g stroke="#8a6855" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="79" cy="157" rx="12" ry="8" fill="#b1886a"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#b1886a"/>
+  <path d="M50.5 133.8 L64.9 140.7 L59.1 152.3 Q51 150.5 45 145.4 Z" fill="#cfa987"/>
+  <path d="M44.2 129.7 Q48 130.8 51.4 133.2 Q49.4 140 45 145.9 Q41 144.8 37.9 142.4 Q42 136.5 44.2 129.7 Z" fill="#f8ead5"/>
+  <circle cx="58.5" cy="55" r="17" fill="#cfa987"/>
+  <circle cx="141.5" cy="55" r="17" fill="#cfa987"/>
+  <circle cx="58" cy="55.5" r="9.6" fill="#f8ead5" stroke="none"/>
+  <circle cx="142" cy="55.5" r="9.6" fill="#f8ead5" stroke="none"/>
+  <path d="M100 43 C131 43 156 68 156 100 C156 117.5 150 129 141.5 136.5 C146.5 142 148 150 141.5 155 C135 160 119 159 100 159 C81 159 65 160 58.5 155 C52 150 53.5 142 58.5 136.5 C50 129 44 117.5 44 100 C44 68 69 43 100 43 Z" fill="url(#human_bearhood_body_onesie)"/>
+  <path d="M54.5 80 Q59 68 71 59.5" fill="none" stroke="#f3dfc2" stroke-width="4"/>
+  <path d="M58.5 136.5 Q61.5 139.5 65.5 140.8 M141.5 136.5 Q138.5 139.5 134.5 140.8 M100 145 V156.5" fill="none" stroke="#a98166" stroke-width="2.4"/>
+</g>
+<g fill="#f8ead5"><circle cx="104.8" cy="148" r="1.9"/><circle cx="104.8" cy="153.6" r="1.9"/></g>
+<path d="M100 81.5 C127 81.5 145 93 145 110 C145 128 127 138 100 138 C73 138 55 128 55 110 C55 93 73 81.5 100 81.5 Z" fill="none" stroke="#ecd6b9" stroke-width="9"/>
+<path d="M100 81.5 C127 81.5 145 93 145 110 C145 128 127 138 100 138 C73 138 55 128 55 110 C55 93 73 81.5 100 81.5 Z" fill="url(#human_bearhood_body_skin)"/>
+<path d="M55 110 C55 93 73 81.5 100 81.5 C127 81.5 145 93 145 110 C142 96 126 88 100 88 C74 88 58 96 55 110 Z" fill="#f5d3bd" opacity="0.7"/>
+<path d="M85 82.8 Q80 88 81.5 95.5 Q88.5 94 92 89 Q92 95 95.5 99.5 Q103 96 104.5 88.5 Q108 92 112.5 92.5 Q116 88 114 82.6 C109.5 81.8 105 81.5 100 81.5 C94.5 81.5 89.5 82 85 82.8 Z" fill="#a46f5a" stroke="#734a3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M100 81.5 C127 81.5 145 93 145 110 C145 128 127 138 100 138 C73 138 55 128 55 110 C55 93 73 81.5 100 81.5 Z" fill="none" stroke="#8a6855" stroke-width="2.8" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="69" cy="122" rx="7" ry="4"/><ellipse cx="131" cy="122" rx="7" ry="4"/>
+</g>
+</svg>

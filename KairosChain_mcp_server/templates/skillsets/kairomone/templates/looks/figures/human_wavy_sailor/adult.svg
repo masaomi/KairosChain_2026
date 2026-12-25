@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_wavy_sailor adult</title>
+<defs>
+  <linearGradient id="human_wavy_sailor_adult_cap" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f7efdf"/>
+    <stop offset="1" stop-color="#e9dcc5"/>
+  </linearGradient>
+  <linearGradient id="human_wavy_sailor_adult_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#9c7a62"/>
+    <stop offset="1" stop-color="#b8957a"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_wavy_sailor_adult_waves" stroke="#74584a">
+    <path d="M57 72 C46 80 45 89 49 96 C52 101 47 106.5 40 105.5 C46 109 61 111 62 99 C63 90 56 84 57 72 Z" fill="url(#human_wavy_sailor_adult_hair)"/>
+    <path d="M142 74 C154 82 156 93 152 102 C149 110 154 117 163 117 C158 125 141 125 140 108 C140 98 145 90 142 74 Z" fill="url(#human_wavy_sailor_adult_hair)"/>
+    <path d="M54 83 C51 90 57 97 53 103 M147 86 C150 95 143 104 149 113" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <g id="human_wavy_sailor_adult_hat" transform="rotate(-14 82 50)">
+    <path d="M60 50 C54 53 54 60 49 65 L57 68 C58 62 63 60 65 54 Z" fill="#7589a4" stroke="#5f738d"/>
+    <path d="M58 48 C48 45 47 34 58 31 C72 26 94 26 106 31 C117 34 116 45 106 48 Z" fill="url(#human_wavy_sailor_adult_cap)" stroke="#b09a7e"/>
+    <path d="M66 36 Q74 33.5 83 33.5" fill="none" stroke="#ffffff" stroke-width="3"/>
+    <path d="M99 37 Q102 39 102 42" fill="none" stroke="#b09a7e" stroke-width="2.2" opacity="0.6"/>
+    <path d="M60 46 C74 51 90 51 104 46 L105 54 C90 59.5 74 59.5 59 54 Z" fill="#8ba0b9" stroke="#5f738d"/>
+    <circle cx="82" cy="53.8" r="2.6" fill="#dd9a8a"/>
+  </g>
+  <g id="human_wavy_sailor_adult_bow" fill="#dd9a8a" stroke="#b0705f" stroke-width="2.6">
+    <path d="M99 151 C94 153 88 158 87 164 C93 165 98 161 100 155 C102 161 107 165 113 164 C112 158 106 153 101 151 Z"/>
+    <path d="M97 147 C90 139 73 138 72 147 C71 158 89 159 97 151.5 Z"/>
+    <path d="M103 147 C110 139 127 138 128 147 C129 158 111 159 103 151.5 Z"/>
+    <path d="M82 149 Q86 147.8 90 148.6 M118 149 Q114 147.8 110 148.6" fill="none" stroke-width="2" opacity="0.6"/>
+    <rect x="93" y="143" width="14" height="11" rx="4.4"/>
+  </g>
+</g>
+</svg>

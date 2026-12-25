@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_agate wiggle</title>
+<path d="M82.2 60 C80.5 53 87.5 47.8 98 47 C106 46.4 113 47.4 119.5 50 C126 52.6 129.5 56.5 128 61 C126 66.5 116.5 69 105 69.3 C93 69.6 84 67 82.2 60 Z" fill="#92b2ac"/>
+<path d="M82.6 61.5 C91 66.5 117 66.5 128 60.5 C126.5 66.3 116.5 69 105 69.3 C94 69.6 85 67.5 82.6 61.5 Z" fill="#86756e" opacity="0.16"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M111.6 48.8 Q118 58 111.2 68" stroke="#fbf1e2" stroke-width="3.2"/>
+  <path d="M117.2 50 Q123.3 58.5 117.2 67" stroke="#cf937b" stroke-width="2"/>
+  <path d="M88.5 56 Q91 51.8 97.5 50.8" stroke="#ffffff" stroke-width="3.2" opacity="0.5"/>
+  <path d="M82.2 60 C80.5 53 87.5 47.8 98 47 C106 46.4 113 47.4 119.5 50 C126 52.6 129.5 56.5 128 61 C126 66.5 116.5 69 105 69.3 C93 69.6 84 67 82.2 60 Z" stroke="#86756e" stroke-width="2.8"/>
+</g>
+</svg>

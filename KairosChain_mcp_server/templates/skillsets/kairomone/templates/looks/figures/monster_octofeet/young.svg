@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_octofeet young</title>
+<g id="monster_octofeet_young_spots" fill="#73a699" opacity="0.5">
+  <ellipse cx="127" cy="75" rx="5" ry="4.4"/>
+  <ellipse cx="138" cy="83.5" rx="3.4" ry="3.8"/>
+  <ellipse cx="128.5" cy="86" rx="2.4" ry="2.2"/>
+</g>
+<g stroke="#b08e68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_octofeet_young_horn_left">
+    <path d="M64.2 63 C60.5 55 58 45 50.8 38.6 C49.2 37 50.4 35 52.8 35.1 C62.5 35.6 72.5 42 78.4 53 Q73.6 61.6 64.2 63 Z" fill="#f2dfbd"/>
+    <path d="M71.6 47.8 Q70.2 53.4 63.6 55.6 M65.4 42.4 Q64.4 46.8 60.2 48.2" fill="none" stroke="#dfc196" stroke-width="2.4"/>
+  </g>
+  <g id="monster_octofeet_young_horn_right" transform="translate(200 0) scale(-1 1)">
+    <path d="M64.2 63 C60.5 55 58 45 50.8 38.6 C49.2 37 50.4 35 52.8 35.1 C62.5 35.6 72.5 42 78.4 53 Q73.6 61.6 64.2 63 Z" fill="#f2dfbd"/>
+    <path d="M71.6 47.8 Q70.2 53.4 63.6 55.6 M65.4 42.4 Q64.4 46.8 60.2 48.2" fill="none" stroke="#dfc196" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

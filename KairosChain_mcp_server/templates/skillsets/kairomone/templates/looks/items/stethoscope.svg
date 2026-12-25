@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stethoscope</title>
+<g fill="none" stroke="#4c7178" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-6 100 100)">
+    <path d="M88 73 C85 75 83 77.5 83.3 80.5 C84 87.5 97 84.5 100 91.5 C103 84.5 116 87.5 116.7 80.5 C117 77.5 115 75 112 73" stroke-width="8.2"/>
+    <path d="M88 73 C85 75 83 77.5 83.3 80.5 C84 87.5 97 84.5 100 91.5 C103 84.5 116 87.5 116.7 80.5 C117 77.5 115 75 112 73" stroke="#d9cab0" stroke-width="3"/>
+    <g fill="#cf8f7e" stroke-width="2.6">
+      <ellipse cx="89" cy="72.4" rx="4.4" ry="3.5" transform="rotate(-40 89 72.4)"/>
+      <ellipse cx="111" cy="72.4" rx="4.4" ry="3.5" transform="rotate(40 111 72.4)"/>
+    </g>
+  </g>
+  <path d="M98.9 89 C100 96 105 101 94 100.6 C87 100.3 77.8 95.5 77.8 106.3 C77.8 114.2 86 115.4 95 115.4 C105 115.4 111 115 114 108" stroke-width="9.2"/>
+  <path d="M98.9 89 C100 96 105 101 94 100.6 C87 100.3 77.8 95.5 77.8 106.3 C77.8 114.2 86 115.4 95 115.4 C105 115.4 111 115 114 108" stroke="#8ab4b7" stroke-width="4"/>
+  <path d="M82.5 99.2 Q78.6 100.4 77.8 104.6" stroke="#cbe0dc" stroke-width="1.8"/>
+  <circle cx="115.6" cy="103.6" r="10.1" fill="#d9cab0" stroke-width="2.6"/>
+  <circle cx="115.6" cy="103.6" r="6.4" fill="#f6eddc" stroke="none"/>
+  <path d="M115.6 107.6 C112.6 105.6 111.3 104 111.4 102.2 C111.6 99.8 114.6 99.6 115.6 101.8 C116.6 99.6 119.6 99.8 119.8 102.2 C119.9 104 118.6 105.6 115.6 107.6 Z" fill="#cf8f7e" stroke="none"/>
+</g>
+</svg>

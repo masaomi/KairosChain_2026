@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human mohawk vest adult</title>
+<defs>
+  <linearGradient id="human_mohawk_vest_adult_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#a07e69"/>
+    <stop offset="1" stop-color="#7d5e4f"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_mohawk_vest_adult_crest">
+    <path d="M83 84 C70 76 63 58 66 40 Q67 37 70 39 Q74 41 76.5 44.5 C77 35 81 28 88 23 Q91 21.5 91.5 25 Q91.5 28 93 31 C97 23 104 18 113 17 Q116 17 115 20 Q113.5 25 114.5 30 Q121 27 128 30 Q130.5 31.5 129 34 Q127.5 37 127.5 41 Q132 43 132.5 48 Q132.5 51 130.5 52 C127 64 122 76 117 84 Q108 90 100 87 Q92 90 83 84 Z" fill="url(#human_mohawk_vest_adult_hair)" stroke="#5f483e"/>
+    <path d="M88 76 Q79 63 81 49 M100 79 Q95 58 102 36 M111 77 Q119 62 118 45" fill="none" stroke="#c09c82" stroke-width="2.4"/>
+  </g>
+  <g id="human_mohawk_vest_adult_sprig" stroke="#71855a" stroke-width="2.2">
+    <path d="M129 147 Q129 142 130.5 138" fill="none"/>
+    <path d="M129.5 142 Q123 142 122.5 136 Q129 135 129.5 142 Z" fill="#a8bb84"/>
+    <path d="M130.5 139 Q131 132.5 137.5 132 Q138 138.5 130.5 139 Z" fill="#a8bb84"/>
+  </g>
+</g>
+</svg>

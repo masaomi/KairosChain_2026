@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_meteorite body</title>
+<defs>
+  <linearGradient id="stone_meteorite_body_rock" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cbc1bb"/>
+    <stop offset="1" stop-color="#998d8e"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f6467" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#95898a"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#95898a"/>
+  <ellipse cx="158" cy="129" rx="9.500" ry="7.500" transform="rotate(35 158 129)" fill="#95898a"/>
+  <path d="M50 96 C51 82 57 71 67 65 C72 62 74 55 83 52 C95 48 108 48 116 53 Q121 62 132 62 C143 68 149 78 150 89 Q148 97 154 104 C160 118 158 134 149 145 C139 156 120 158 101 158 C78 158 61 155 51 144 C42 133 41 118 46 108 Q51 103 50 96 Z" fill="url(#stone_meteorite_body_rock)"/>
+</g>
+<g fill="#877b7d" opacity="0.65">
+  <ellipse cx="122" cy="86" rx="11" ry="8"/>
+  <ellipse cx="88" cy="69" rx="6.500" ry="4.800"/>
+  <ellipse cx="144" cy="108" rx="4" ry="5"/>
+  <ellipse cx="132" cy="147" rx="6" ry="3.500"/>
+  <ellipse cx="69" cy="146" rx="4.500" ry="3"/>
+</g>
+<g fill="none" stroke="#6f6467" stroke-width="2" stroke-linecap="round" opacity="0.6">
+  <path d="M111 87 Q111 78.500 121 78 Q127 77.700 130.500 81"/>
+  <path d="M81.500 69 Q82 64.300 88 64.200 Q91 64.200 93 66"/>
+  <path d="M140 109 Q140 103.500 144 103"/>
+  <path d="M126 147 Q127 143.700 132 143.500"/>
+</g>
+<g fill="none" stroke="#e6ddd5" stroke-linecap="round">
+  <path d="M56.500 102 Q58 93 64 88" stroke-width="4"/>
+  <path d="M121 95.500 Q131 95 134 88" stroke-width="2" opacity="0.7"/>
+  <path d="M89 75 Q94 74.500 95.500 71" stroke-width="1.800" opacity="0.7"/>
+</g>
+<g fill="#dfe3df" stroke="#7d8786" stroke-width="1.200" stroke-linejoin="round">
+  <path d="M101 75 L106 72 L109 76 L104 80 Z"/>
+  <path d="M74 92 L78 90 L80 94 L76 96 Z"/>
+  <path d="M138 93 L142 91 L144 96 L140 98 Z"/>
+  <path d="M99 97 L102 95 L104 98 L101 100 Z"/>
+  <path d="M147 133 L151 131 L152 136 L148 138 Z"/>
+  <path d="M104 58 L108 57 L109 60 L106 62 Z"/>
+</g>
+<g fill="#ffffff">
+  <circle cx="104.500" cy="75" r="0.900"/>
+  <circle cx="141" cy="93.700" r="0.800"/>
+</g>
+<g fill="#f0a9a0" opacity="0.7">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

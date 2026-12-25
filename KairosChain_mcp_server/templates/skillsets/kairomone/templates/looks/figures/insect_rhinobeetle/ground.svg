@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_rhinobeetle ground</title>
+<defs>
+  <radialGradient id="insect_rhinobeetle_ground_halo">
+    <stop offset="0" stop-color="#efdccb"/>
+    <stop offset="0.72" stop-color="#f4e7da" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f4e7da" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#insect_rhinobeetle_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="57" ry="6" fill="#e7dbcf"/>
+</svg>

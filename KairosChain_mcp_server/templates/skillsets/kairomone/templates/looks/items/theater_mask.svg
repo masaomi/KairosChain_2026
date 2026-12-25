@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>theater mask</title>
+<g transform="rotate(5 100 100)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#86aaa6" stroke="#54797a">
+    <path d="M79 83 L86 89 C82 95 87 100 84 107 L80 104.5 L75.5 106.5 C78 99 74 94 79 83 Z"/>
+    <path d="M121 83 L114 89 C118 97 112 104 116 115 L120 112 L125 114 C122 104 127 96 121 83 Z"/>
+  </g>
+  <rect x="95.8" y="92" width="8.4" height="26.3" rx="3.4" fill="#dcb98a" stroke="#92534a"/>
+  <path d="M78 69.5 Q100 75 122 69.5 C126 85 117 98 100 98 C83 98 74 85 78 69.5 Z" fill="#dd978a"/>
+  <path d="M122 69.5 C126 85 117 98 100 98 C112 94 118 84 117 70.7 Z" fill="#c98075"/>
+  <path d="M78 69.5 Q100 75 122 69.5 C126 85 117 98 100 98 C83 98 74 85 78 69.5 Z" fill="none" stroke="#92534a"/>
+  <path d="M82 74.3 L86.5 75.1" fill="none" stroke="#f3c8b8"/>
+  <g fill="#643d3a" stroke="#643d3a" stroke-width="1.6">
+    <path d="M83.5 81 Q89 73.5 94.5 81 Q89 78.5 83.5 81 Z"/>
+    <path d="M105.5 81 Q111 73.5 116.5 81 Q111 78.5 105.5 81 Z"/>
+    <path d="M87 85 Q100 89 113 85 Q110.5 93.6 100 93.6 Q89.5 93.6 87 85 Z"/>
+  </g>
+</g>
+</svg>
