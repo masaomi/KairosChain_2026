@@ -55,7 +55,9 @@ module Rbonto
 
         lines = File.readlines(list_path, chomp: true).reject { |l| l.empty? || l.start_with?("#") }
         list = lines.to_h do |line|
-          well = line.match(/\A(\h{64})\s+(\S.*)\z/) or raise SourceError, "the list of digests #{name} has a line that is no digest and path"
+          well = line.valid_encoding? && line.match(/\A(\h{64})\s+(\S.*)\z/)
+          raise SourceError, "the list of digests #{name} has a line that is no digest and path" unless well
+
           [well[2], well[1]]
         end
         raise SourceError, "the list of digests #{name} names a file twice" unless list.size == lines.size

@@ -133,22 +133,40 @@ class TestHarness < Minitest::Test
     assert_equal [["Error", :not_shown]] * 3, [CON, POS, NEG].map { |t| said(stopped, t) }
     assert_equal "the closure stopped before its fixed point: stopped at 10 facts", outcome(stopped, CON).observed
     assert_includes outcome(stopped, NEG).observed, "in what it holds, the non-conclusion is not derived"
-    assert_equal ["stopped at 10 facts", 0], [stopped.stopped, stopped.conflicts], "kept with the case, whatever its words"
+    assert_equal ["stopped at 10 facts", []], [stopped.stopped, stopped.conflicts], "kept with the case, whatever its words"
   end
 
-  # An inconsistent premise entails any document, so W3C's word for the question is True, whatever is asked. The
-  # library derives no such thing; the outcome says that a conflict and no derivation is behind the word.
-  def test_an_entailment_over_a_premise_that_closes_with_a_conflict_is_true_and_says_why
+  # An inconsistent premise entails any document. The library derives nothing from a conflict, and a conflict falsely
+  # found must not count as an entailment reached: the word is that of what was derived, and the conflict is named.
+  def test_an_entailment_over_a_premise_that_closes_with_a_conflict_keeps_the_word_of_what_was_derived_and_names_the_conflict
     absent = '<e:Z rdf:about="#a"/>'
     docs = concluding(absent, CLASH).merge(rdfXmlNonConclusionOntology: ontology(absent))
     run = run_cases(owl_case("clash", [POS, NEG], docs))["clash"]
-    assert_equal [["True", :reached], ["True", :breaks_must_not]], [POS, NEG].map { |t| said(run, t) }
-    assert_equal "1 conflict, by cax-dw: an inconsistent premise entails any document. The non-conclusion itself is not derived: " \
-                 "triples without a blank node: 1, of which 1 absent; triples that hold one: none", outcome(run, NEG).observed
-    assert_match(/\Acax-dw, from T\(/, outcome(run, NEG).detail.first)
-    assert_equal [1, nil], [run.conflicts, run.stopped]
-    derived = run_cases(owl_case("both", [POS], concluding('<e:D rdf:about="#a"/>', CLASH)))["both"]
-    assert_match(/\Athe conclusion is derived: /, outcome(derived, POS).observed, "what is derived is said to be derived")
+    assert_equal [["Unknown", :not_shown], ["Unknown", :nothing_against]], [POS, NEG].map { |t| said(run, t) }
+    assert_equal "complete, the non-conclusion is not derived: triples without a blank node: 1, of which 1 absent; triples that hold one: none; " \
+                 "the closure holds 1 conflict, by cax-dw", outcome(run, NEG).observed
+    assert_equal ["absent: T(<http://example.org/h#a>, rdf:type, <#{E}Z>)"], outcome(run, POS).detail
+    assert_equal [1, nil], [run.conflicts.size, run.stopped]
+    assert_match(/\Acax-dw, from T\(/, run.conflicts.first)
+
+    some = '<rdf:Description><rdf:type rdf:resource="#D"/></rdf:Description>'
+    cut = run_cases(owl_case("cut", [POS], concluding(some, CLASH)), max_steps: 0)["cut"]
+    assert_equal ["Error", :not_shown], said(cut, POS)
+    assert_equal "whether the conclusion is derived is not known: triples without a blank node: none; triples that hold one: 1, " \
+                 "and the search for an assignment was cut short after 0 steps; the closure holds 1 conflict, by cax-dw", outcome(cut, POS).observed
+    both = run_cases(owl_case("both", [POS], concluding('<e:D rdf:about="#a"/>', CLASH)))["both"]
+    assert_equal ["True", :reached], said(both, POS)
+    assert_equal ["the conclusion is derived: triples without a blank node: 1, all in the closure; triples that hold one: none; the closure holds " \
+                  "1 conflict, by cax-dw", run.conflicts], [outcome(both, POS).observed, both.conflicts]
+  end
+
+  # What is kept of a closure is asked of it for its case alone, whatever decided the word before.
+  def test_a_closure_that_cannot_say_what_it_holds_is_a_failure_of_its_case_and_of_no_other
+    standard = Rbonto::KnowledgeBase.standard(sink: Rbonto::MemorySink.new)
+    cases = [owl_case("con", [CON], premise), owl_case("inc", [INC], premise(CLASH)), owl_case("none", [POS], premise), owl_case("pos", [POS], concluding('<e:D rdf:about="#a"/>'))]
+    failed = ->(asked, cases, **opts) { run_cases(*cases, kb: Mute.new(standard, :nothing, inside: asked), **opts).values.map { |r| [r.outcomes.map(&:result), r.failure&.message] } }
+    %i[graph conflicts complete?].each { |asked| assert_equal [[["Error"], "no #{asked}"]] * 4, failed.call(asked, cases), "each case fails, and the next is run" }
+    assert_equal [[["Error"], "no incomplete"]], failed.call(:incomplete, [owl_case("inc", [INC], premise(CLASH))], budget: budget(max_iterations: 1))
   end
 
   # The report prints the rows in order, and the first that applies gives the word.
@@ -459,9 +477,10 @@ class TestHarness < Minitest::Test
                    fell.with(round_trip: fell.round_trip.with(same: false, detail: "as it failed", failure: failure)), *rest]
       owl = good.owl.map do |r|
         case r.case.identifier
-        when "direct" then r.with(outcomes: [r.outcomes.first.with(result: "True", group: :breaks_must_not)])
+        when "direct" then r.with(outcomes: [r.outcomes.first.with(result: "True", group: :breaks_must_not)], stopped: "stopped at 7 facts")
         when "inc" then r.with(stopped: "stopped at 5 conflicts")
-        when "pos", "far" then r.with(conflicts: 2)
+        when "pos" then r.with(conflicts: ["cax-dw, from T(b)", "prp-irp, from T(c)"])
+        when "far" then r.with(conflicts: ["cax-dw, from T(d)"])
         else r
         end
       end
@@ -486,15 +505,16 @@ class TestHarness < Minitest::Test
     assert_includes text, "cases: 3; comparisons of graphs left undecided: 1"
     assert_includes text, "refused on another ground than :outside: 1, of which 1 are documents that must be read"
     assert_includes text, "- RDF/XML cases where the reader names another construct than the walker: 1\n"
-    assert_includes text, "- closures of OWL cases that stopped before their fixed point: 1 (inc)"
-    assert_includes text, "- OWL cases that ask for an entailment and whose premise closed with a conflict, which answers the question with True whatever was derived: 1 (pos)", "the word of the other is not True"
+    assert_includes text, "- closures of OWL cases that stopped before their fixed point: 2 (direct, inc)"
+    assert_match(/^- cases that ask for an entailment and whose premise closed with a conflict: 2\. .*\n  - far: cax-dw, from T\(d\)\n  - pos: cax-dw, from T\(b\); prp-irp, from T\(c\)\n\n/,
+                 text, "and not con or inc, which ask for none")
     failures = text[/^## Failures the library does not name$.*?(?=^## )/m]
     assert_equal ["the embedded document #{documents[1].name}", "the RDF/XML case ok-2", "the real file plain.rdf", "the round trip of #{documents[3].name}"],
                  failures.scan(/^- (.*): IOError: fell over \(raised at lib\/x\.rb:1\)$/).flatten
     refusals = text[/^## Refusals among the documents read whole$.*?(?=^## )/m]
     assert_match(/^The reader refused 1 among the 13 documents embedded in the OWL manifest \(.*\), the manifest, `tiny\.rdf` or `plain\.rdf`\. /, refusals)
     assert_includes refusals, "\n- #{documents[0].name}: ground :outside (entity_replacement) at line 1, column 1: no good\n"
-    assert_includes refusals, "1 of them were neither read nor refused"
+    assert_match(/ no good\n\n1 of them were neither read nor refused: /, refusals)
     assert_includes refusals, "The 11 embedded documents that were read gave #{documents.filter_map(&:triples).sum} triples in all."
     trips = text[/^## Round trip of canonical text$.*?(?=^## )/m]
     assert_includes trips, "2 of the 17 did not read back at the same digest. Each is a defect:\n\n- #{documents[2].name}: another digest\n" \
@@ -603,6 +623,7 @@ class TestHarness < Minitest::Test
       unmeasured = H::RealFiles.measure(path, sha256: sha(path), kb: Mute.new(standard, :text))
       assert_equal [true, nil, false, "no text"], [unmeasured.read, unmeasured.triples, unmeasured.reasoned, unmeasured.failure.message]
       assert_includes H::Report.real_section([unmeasured], {}).join("\n"), "- Read, and not measured: the library failed in a way it does not name, IOError: no text"
+      refute H::Report.text_values_differ?(unmeasured, { walker: { text_values: 2, distinct_text_values: 2 } }), "what was not counted differs from nothing"
       %i[graph conflicts complete? incomplete spent].each do |asked|
         m = H::RealFiles.measure(path, sha256: sha(path), kb: Mute.new(standard, :nothing, inside: asked))
         assert_equal [true, 3, false, "no #{asked}"], [m.read, m.triples, m.reasoned, m.failure.message], "a figure of the closure that cannot be had"
@@ -674,6 +695,19 @@ class TestHarness < Minitest::Test
     end
   end
 
+  def test_a_report_that_cannot_be_written_to_its_end_leaves_the_one_that_was_there
+    whole_run do |dir, paths, sources|
+      FileUtils.mkdir_p(File.join(dir, "reports"))
+      out = File.join(dir, "reports", "report.md")
+      File.write(out, "an older report")
+      write = File.method(:write)
+      full = ->(path, text) { write.call(path, text[0, 100]).then { raise Errno::ENOSPC, "the disk" } }
+      status, err = File.stub(:write, full) { stopped_run(HarnessWorld.argv(paths, out: out), sources) }
+      assert_equal [1, "The harness run stopped, and no report was written: No space left on device - the disk\n"], [status, err]
+      assert_equal [["report.md"], "an older report"], [Dir.children(File.dirname(out)), File.read(out)]
+    end
+  end
+
   def test_a_count_that_differs_from_the_design_s_ends_the_run_before_a_case_is_run
     whole_run do |_, paths, sources|
       sink = Rbonto::MemorySink.new
@@ -693,6 +727,7 @@ class TestHarness < Minitest::Test
       other = sources.merge(rdfxml_cases: sources[:rdfxml_cases].merge(counts: { listed: 162, must_read: 122, must_refuse: 40 }))
       assert_equal "the suite's manifest gives other counts than the design's §8: listed 7, not 162; must_read 3, not 122; must_refuse 4, not 40",
                    stopping.call(other).message
+      assert_equal pinned, sink.records.size, "no case was loaded"
       assert_equal 1, stopped_run(HarnessWorld.argv(paths), other).first
 
       H.run(paths, sources: sources, kb: kb)

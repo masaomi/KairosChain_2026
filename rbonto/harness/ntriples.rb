@@ -73,8 +73,9 @@ module Rbonto
       # is of that class too: one that lost a datatype or a language tag would lose it on both sides of the
       # comparison, and the graphs would look the same.
       def text_value(no, lexical, datatype, lang = nil)
+        line_gives = [lexical.dup, datatype.dup, lang&.downcase]
         made = lang ? Literal.new(lexical: lexical, lang: lang) : Literal.new(lexical: lexical, datatype: datatype)
-        return made if [made.lexical, made.datatype, made.lang] == [lexical, datatype, lang&.downcase]
+        return made if [made.lexical, made.datatype, made.lang] == line_gives
 
         raise Error, "line #{no}: the library's text value does not hold what the line gives"
       end

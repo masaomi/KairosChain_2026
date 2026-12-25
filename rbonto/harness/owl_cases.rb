@@ -61,27 +61,27 @@ module Rbonto
       # result: W3C's word. "True" for a consistency question means that the premise entails the inconsistent
       # ontology, that is, a conflict was found.
       # group: one of GROUPS. observed: what was observed, in one line. detail: the triples that were missing
-      # or wrongly derived, as lines for the report.
+      # or wrongly derived, or the conflicts behind the word, as lines for the report.
       Outcome = Data.define(:type, :question, :result, :group, :observed, :detail)
       # applicable: false for a case W3C marks for the Direct Semantics only. The library applies the rules to
       # RDF graphs, which is the RDF-Based Semantics, so such a case is run, named and counted apart.
       # failure: the LibraryFailure of a case in which the library failed in a way it does not name.
-      # stopped: why the closure stopped before its fixed point, nil when it is complete. conflicts: how many it
-      # holds. Both are kept whatever word the case got (S2-5), and are nil where there was no closure.
-      Run = Data.define(:case, :outcomes, :facts, :seconds, :note, :applicable, :failure, :stopped, :conflicts) do
-        def initialize(stopped: nil, conflicts: nil, **rest) = super
+      # Of the closure, kept whatever word the case got (S2-5), and nil where there was none: facts, how many it
+      # holds; stopped, why it stopped before its fixed point, nil too when it is complete; conflicts, a line for
+      # each it holds, as conflict_lines cuts them.
+      Run = Data.define(:case, :outcomes, :seconds, :note, :applicable, :failure, :facts, :stopped, :conflicts) do
+        def initialize(failure: nil, facts: nil, stopped: nil, conflicts: nil, **rest) = super
       end
 
       # What was observed -> W3C's word. The rows are tried in order and the first that applies gives the word.
       # Printed in the report (S2-5).
       RESULT_TABLE = [
-        ["a reader refused an input, or the case gives no RDF/XML of it: the premise, an imported document, or the " \
-         "document asked about", "Error"],
+        ["a reader refused an input: the premise, an imported document, or the document asked about; or the case gives " \
+         "no RDF/XML of an imported document or of the document asked about", "Error"],
         ["a text value of an input has a datatype outside the supported map", "Error"],
-        ["the conclusion asked about is derived; or the closure holds a conflict: an inconsistent premise entails " \
-         "any document, the inconsistent ontology among them", "True"],
+        ["the conclusion asked about is derived; or, where consistency is asked, the closure holds a conflict", "True"],
         ["the closure stopped before its fixed point; or the search for an assignment of the blank nodes asked " \
-         "about was cut short before anything asked about was found missing", "Error"],
+         "about was cut short, and nothing asked about is known to be missing", "Error"],
         ["the closure is complete, and no row above applies", "Unknown"]
       ].freeze
       RESULT_NOTE = "False is never returned and \"consistent\" is never said: the harness does not establish " \
@@ -219,21 +219,17 @@ module Rbonto
       # the case is named apart as a defect of the library.
       def run_case(c, kb, budget, max_steps = Assignment::MAX_STEPS)
         applicable = applicable?(c)
-        if c.premise.nil? || c.types.empty?
-          return Run.new(case: c, outcomes: [], facts: nil, seconds: nil, note: not_run_reason(c), applicable: applicable, failure: nil)
-        end
+        return Run.new(case: c, outcomes: [], seconds: nil, note: not_run_reason(c), applicable: applicable) if c.premise.nil? || c.types.empty?
 
         note = applicable ? nil : "marked by W3C for the #{Harness.bounded(c.semantics.join(' and '), 60)} semantics only"
         t0 = Harness.clock
         observed = Harness.guard { observe(c, kb, budget, max_steps) }
         seconds = Harness.clock - t0
         if observed.is_a?(LibraryFailure)
-          outcomes = c.types.map { |type| outcome(type, "Error", "the library failed in a way it does not name", []) }
-          return Run.new(case: c, outcomes: outcomes, facts: nil, seconds: seconds, note: note, applicable: applicable, failure: observed)
+          outcomes = c.types.map { |type| outcome(type, "Error", "the library failed in a way it does not name") }
+          observed = { outcomes: outcomes, failure: observed }
         end
-        outcomes, closure = observed
-        Run.new(case: c, outcomes: outcomes, facts: closure&.graph&.size, seconds: seconds, note: note, applicable: applicable, failure: nil,
-                stopped: (stopped(closure) unless closure.nil? || closure.complete?), conflicts: closure&.conflicts&.size)
+        Run.new(case: c, seconds: seconds, note: note, applicable: applicable, **observed)
       end
 
       def not_run_reason(c)
@@ -243,8 +239,9 @@ module Rbonto
         "no entailment or consistency type"
       end
 
-      # [outcomes, the closure]. The premise and each document the case imports are loaded as
-      # sets of one status, each handed over as a load of its own; the harness names no base for them.
+      # What a Run holds of what the library gave: the outcomes, and what is kept of the closure. All of it is taken
+      # here, inside the guard. The premise and each document the case imports are loaded as sets of one status, each
+      # handed over as a load of its own; the harness names no base for them.
       def observe(c, kb, budget, max_steps)
         sets = []
         refused = nil
@@ -261,66 +258,69 @@ module Rbonto
         end
         closure = refused ? nil : kb.reason(facts: sets, budget: budget)
         outcomes = c.types.map do |type|
-          result, observed, detail =
-            if refused then ["Error", refused, []]
-            elsif type.end_with?("EntailmentTest") then entailment(type, c, kb, closure, sets, max_steps)
-            else consistency(kb, closure, sets)
-            end
-          outcome(type, result, observed, detail)
+          if refused then outcome(type, "Error", refused)
+          elsif type.end_with?("EntailmentTest") then entailment(type, c, kb, closure, sets, max_steps)
+          else consistency(type, kb, closure, sets)
+          end
         end
-        [outcomes, closure]
+        { outcomes: outcomes, facts: closure&.graph&.size, stopped: (stopped(closure) unless closure.nil? || closure.complete?),
+          conflicts: closure && conflict_lines(closure.conflicts) }
       end
 
-      def outcome(type, result, observed, detail)
+      def outcome(type, result, observed, detail = [])
         Outcome.new(type: type, question: type.end_with?("EntailmentTest") ? :entailment : :consistency, result: result,
                     group: GROUP.fetch(type).fetch(result), observed: observed, detail: detail)
       end
 
       # The rows of RESULT_TABLE, in order, where consistency is asked.
-      def consistency(kb, closure, sets)
+      def consistency(type, kb, closure, sets)
         bad = unsupported(closure, sets.flat_map { |s| kb.triples(s) })
-        return ["Error", "a text value has a datatype outside the supported map: #{bad}", []] if bad
-        return ["True", conflicts_of(closure), conflict_lines(closure.conflicts)] unless closure.conflicts.empty?
-        return ["Error", "the closure stopped before its fixed point: #{stopped(closure)}", []] unless closure.complete?
+        return outcome(type, "Error", "a text value has a datatype outside the supported map: #{bad}") if bad
+        return outcome(type, "True", conflicts_of(closure), conflict_lines(closure.conflicts)) unless closure.conflicts.empty?
+        return outcome(type, "Error", "the closure stopped before its fixed point: #{stopped(closure)}") unless closure.complete?
 
-        ["Unknown", "complete, no conflict", []]
+        outcome(type, "Unknown", "complete, no conflict")
       end
 
       # The rows of RESULT_TABLE, in order, where a conclusion or a non-conclusion is asked about. Its triples
       # without a blank node are looked up; for those that hold one an assignment is searched (Assignment).
+      #
+      # A conflict in the closure is named and gives no word here, as S2-5's table has it. An inconsistent premise does
+      # entail any document, but the library derives nothing from a conflict (INV-2), and True for one would count a
+      # conflict falsely found as an entailment reached.
       def entailment(type, c, kb, closure, sets, max_steps)
         positive = type.start_with?("Positive")
         word = positive ? "conclusion" : "non-conclusion"
         text = positive ? c.conclusion : c.nonconclusion
-        return ["Error", "the case gives no RDF/XML of the #{word}", []] if text.nil?
+        return outcome(type, "Error", "the case gives no RDF/XML of the #{word}") if text.nil?
 
         side = KnowledgeBase.new(sink: MemorySink.new).load("asked", text: text, source: SOURCE, syntax: :rdfxml, evolve: EVOLVE)
-        return ["Error", "a reader refused the #{word}: #{Harness.refused(side.record, SOURCE)}", []] unless side.effective
+        return outcome(type, "Error", "a reader refused the #{word}: #{Harness.refused(side.record, SOURCE)}") unless side.effective
 
         asked = side.kb.triples("asked").uniq
         bad = unsupported(closure, sets.flat_map { |s| kb.triples(s) } + asked)
-        return ["Error", "a text value has a datatype outside the supported map: #{bad}", []] if bad
+        return outcome(type, "Error", "a text value has a datatype outside the supported map: #{bad}") if bad
 
         ground, open = asked.partition { |t| t.none?(Blank) }
         absent = ground.reject { |t| closure.holds?(t) }
         search = Assignment.search(closure.graph, open, max_steps: max_steps)
+        found = what_was_asked(ground, open, absent, search)
+        found += "; the closure holds #{conflicts_of(closure)}" unless closure.conflicts.empty?
         if absent.empty? && search.verdict == :found
-          return ["True", "the #{word} is derived: #{what_was_asked(ground, open, absent, search)}", triple_lines(asked, "derived: ")]
-        end
-        unless closure.conflicts.empty?
-          return ["True", "#{conflicts_of(closure)}: an inconsistent premise entails any document. The #{word} itself is not derived: " \
-                          "#{what_was_asked(ground, open, absent, search)}", conflict_lines(closure.conflicts)]
+          return outcome(type, "True", "the #{word} is derived: #{found}", triple_lines(asked, "derived: "))
         end
         # With every triple that can be looked up present, a search that was cut short leaves the question open.
         if absent.empty? && search.verdict == :cut_short
-          return ["Error", "whether the #{word} is derived is not known: #{what_was_asked(ground, open, absent, search)}", []]
+          return outcome(type, "Error", "whether the #{word} is derived is not known: #{found}")
         end
 
-        lines = triple_lines(absent, "absent: ") + triple_lines(search.unplaced, "with no one assignment for its group: ")
-        said = "the #{word} is not derived: #{what_was_asked(ground, open, absent, search)}"
-        return ["Error", "the closure stopped before its fixed point: #{stopped(closure)}; in what it holds, #{said}", lines] unless closure.complete?
+        missing = triple_lines(absent, "absent: ") + triple_lines(search.unplaced, "with no one assignment for its group: ")
+        said = "the #{word} is not derived: #{found}"
+        unless closure.complete?
+          return outcome(type, "Error", "the closure stopped before its fixed point: #{stopped(closure)}; in what it holds, #{said}", missing)
+        end
 
-        ["Unknown", "complete, #{said}", lines]
+        outcome(type, "Unknown", "complete, #{said}", missing)
       end
 
       # What was found of a document asked about: of its triples without a blank node, how many are absent;

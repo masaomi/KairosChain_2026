@@ -76,7 +76,8 @@ module Rbonto
          "`manifest.ttl` has `#{u[:suite][:manifest_sha256]}`. The archive itself (sha256 `#{u[:suite][:archive_sha256]}`, " \
          "as the design records it) is not read by the harness.",
          *u[:real].map { |name, source| "- `#{name}` (#{source[:from]}): `#{source[:sha256]}`" }, "",
-         "What says on which side a case falls is the repository's own. It was held to no sha256; these are the ones it had:", "",
+         "What says on which side a case falls is the repository's own. This run held it to no sha256 (a test of the " \
+         "repository does), and gives the ones it had:", "",
          "- the list of sides `#{u[:sides][:list]}`: `#{u[:sides][:list_sha256]}`; its walker `#{u[:sides][:walker]}`: " \
          "`#{u[:sides][:walker_sha256]}`. This run ran the walker over the #{u[:sides][:documents]} documents of the suite " \
          "and found the list to be what the walker gives. Who wrote the two, and what that context had seen, is in " \
@@ -145,13 +146,15 @@ module Rbonto
          "#{result.real.count { |m| text_values_differ?(m, result.ran_under[:real][m.name]) }}", "",
          "What the words alone do not show:", "",
          "- closures of OWL cases that stopped before their fixed point: #{cases_named(result.owl.select(&:stopped))}",
-         "- OWL cases that ask for an entailment and whose premise closed with a conflict, which answers the question with " \
-         "True whatever was derived: #{cases_named(result.owl.select { |r| entailment_by_conflict?(r) })}", ""]
+         *over_a_conflict(result.owl), ""]
       end
 
-      # A case that is Error for its input is none of them, though its closure holds a conflict.
-      def entailment_by_conflict?(run)
-        run.conflicts.to_i.positive? && run.outcomes.any? { |o| o.question == :entailment && o.result == "True" }
+      # The cases that ask for an entailment and whose closure holds a conflict, with the conflicts.
+      def over_a_conflict(runs)
+        of = runs.select { |r| r.conflicts&.any? && r.outcomes.any? { |o| o.question == :entailment } }
+        ["- cases that ask for an entailment and whose premise closed with a conflict: #{of.size}. An inconsistent premise entails any " \
+         "document. The library derives nothing from a conflict, so the word of such a case is that of what was derived"] +
+          of.sort_by { |r| r.case.identifier }.map { |r| "  - #{id(r.case.identifier)}: #{r.conflicts.join('; ')}" }
       end
 
       # How many, and which.
@@ -272,11 +275,11 @@ module Rbonto
                    "no base for any of them. Each refusal is a defect:" << ""
           refused.each { |name, refusal| lines << "- #{name}: #{refusal}" }
         end
-        read = result.documents.filter_map(&:triples)
-        lines << "" << "The #{read.size} embedded documents that were read gave #{read.sum} triples in all. Nothing here holds that number " \
-                       "against another: a change of it between two runs is a change of what the reader gives."
         failed = result.documents.count(&:failure) + result.real.count { |m| m.failure && !m.read }
         lines << "" << "#{failed} of them were neither read nor refused: the library failed in a way it does not name." if failed.positive?
+        read = result.documents.filter_map(&:triples)
+        lines << "" << "The #{read.size} embedded documents that were read gave #{read.sum} triples in all. Nothing here holds that number " \
+                       "against another. Where two runs read the same documents, a change of it is a change of what the reader gives."
         lines << ""
       end
 
@@ -334,7 +337,10 @@ module Rbonto
         bad = runs.select { |r| r.outcome == :disagrees }
         lines << "" << "### Disagreements" << ""
         lines << "None." if bad.empty?
-        bad.each { |r| lines << "- #{case_name(r)}: #{r.detail}#{r.refused ? ". The reader's refusal: #{r.refused}" : ''}#{r.failure ? ": #{r.failure}" : ''}" }
+        bad.each do |r|
+          whose = r.refused && (r.refused.ground ? ". The reader's refusal: #{r.refused}" : ". The load's refusal: #{r.refused}")
+          lines << "- #{case_name(r)}: #{r.detail}#{whose}#{r.failure ? ": #{r.failure}" : ''}"
+        end
         undecided = runs.select { |r| r.outcome == :undecided }
         lines << "" << "### Comparisons left undecided" << ""
         lines << "None." if undecided.empty?
@@ -393,7 +399,7 @@ module Rbonto
 
       def text_values_differ?(m, source)
         walker = source && source[:walker]
-        !walker.nil? && m.read == true && [m.text_values, m.distinct_text_values] != [walker[:text_values], walker[:distinct_text_values]]
+        !walker.nil? && !m.text_values.nil? && [m.text_values, m.distinct_text_values] != [walker[:text_values], walker[:distinct_text_values]]
       end
 
       def real_section(measurements, sources)

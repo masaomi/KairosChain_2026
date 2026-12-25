@@ -118,7 +118,8 @@ class TestHarnessInstruments < Minitest::Test
     whole = Rbonto::Literal.method(:new)
     { "a language tag" => ->(lexical:, datatype: Rbonto::V::XSD_STRING, lang: nil) { whole.call(lexical: lexical, datatype: lang ? Rbonto::V::LANG_STRING : datatype) },
       "a datatype" => ->(lexical:, datatype: nil, lang: nil) { whole.call(lexical: lexical, lang: lang) },
-      "a character" => ->(lexical:, **rest) { whole.call(lexical: lexical.chop, **rest) } }.each do |lost, losing|
+      "a character" => ->(lexical:, **rest) { whole.call(lexical: lexical.chop, **rest) },
+      "a character of the very String it was given" => ->(lexical:, **rest) { lexical.chop!.then { whole.call(lexical: lexical, **rest) } } }.each do |lost, losing|
       Rbonto::Literal.stub(:new, losing) do
         e = assert_raises(H::NTriples::Error, lost) { H::NTriples.read(NT) }
         assert_match(/\Aline [23]: the library's text value does not hold what the line gives\z/, e.message)

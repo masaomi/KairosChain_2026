@@ -164,6 +164,14 @@ class TestHarnessSides < Minitest::Test
                     "### Comparisons left undecided\n\n- in-blank (must be read; listed inside): the comparison of the two graphs stopped after 1 step"
   end
 
+  def test_the_report_says_whose_refusal_a_disagreement_comes_from
+    run = outcomes["in-refused"]
+    by_load = H::Refused.new(ground: nil, not_carried: nil, bound: nil, position: nil, message: "no change rule")
+    said = [run, run.with(refused: by_load)].map { |r| H::Report.rdfxml_section([r]).join("\n")[/^### Disagreements\n\n- .*$/] }
+    assert_match(/it must be read\. The reader's refusal: ground :outside \(property_attribute\) at line 1, /, said.first)
+    assert_match(/it must be read\. The load's refusal: no ground of a reader: no change rule\z/, said.last)
+  end
+
   def test_the_report_names_apart_another_ground_and_another_construct_and_every_refusal_by_its_ground
     text = H::Report.rdfxml_section(outcomes.values).join("\n")
     grounds = text[/^### Refused as listed outside, on another ground than :outside\n\n(.*?)\n\n### /m, 1]
@@ -249,7 +257,8 @@ class TestHarnessSides < Minitest::Test
       assert_includes e.message, "the input bad/error004.rdf is absent"
       assert_raises(H::RdfxmlCases::SourceError) { H::RdfxmlCases.digests(File.join(dir, "no-list.sha256")) }
       good = "#{'a' * 64}  ok/one.rdf\n"
-      { "a line cut inside its digest" => "#{'a' * 40}\n", "a line with no path" => "#{'a' * 64}\n", "a file named twice" => good }.each do |what, line|
+      { "a line cut inside its digest" => "#{'a' * 40}\n", "a line with no path" => "#{'a' * 64}\n", "a file named twice" => good,
+        "a line that is no text" => "#{'a' * 64}  ok/\xFF.rdf\n" }.each do |what, line|
         File.write(suite[:digests], good + line)
         assert_raises(H::RdfxmlCases::SourceError, what) { H::RdfxmlCases.digests(suite[:digests]) }
       end

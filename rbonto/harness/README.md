@@ -53,18 +53,21 @@ Each OWL case is loaded and reasoned over, and what was observed is given one of
 tried in order and the first that applies gives the word (`RESULT_TABLE` in `owl_cases.rb`; the report prints it):
 
 ```
-1  a reader refused an input, or there is no RDF/XML of it     Error
+1  a reader refused an input, or the case gives no RDF/XML
+   of an import or of the document asked about                 Error
 2  a text value has a datatype outside the supported map       Error
-3  the conclusion is derived, or the closure holds a conflict  True
+3  the conclusion is derived, or, where consistency is asked,
+   the closure holds a conflict                                True
 4  the closure stopped, or the search for an assignment of
-   the blank nodes asked about was cut short before anything
-   asked about was found missing                               Error
+   the blank nodes asked about was cut short and nothing
+   asked about is known to be missing                          Error
 5  the closure is complete, and no row above applies           Unknown
 ```
 
-A conflict is True whatever is asked: an inconsistent premise entails any document. The library itself derives no
-such thing (INV-2 of the closed design declares it), so the report names the cases that ask for an entailment and
-got their answer from a conflict, and it names every closure that stopped, whatever word its case got.
+An inconsistent premise entails any document. The library derives nothing from a conflict (INV-2 of the closed design
+declares it), so where an entailment is asked a conflict gives no word: True for it would count a conflict falsely
+found as an entailment reached. The outcome of such a case says that the closure holds a conflict, and the report
+lists these cases with their conflicts. It also names every closure that stopped, whatever word its case got.
 
 The harness never answers False and never calls an ontology consistent. So per test type the report counts
 four groups, each by W3C's word:
@@ -87,9 +90,11 @@ Every case outside the first group is named, with W3C's status of it (approved, 
 with what was missing or wrongly derived. For a conclusion that was not derived the report names the triples
 without a blank node that are absent, or says that those are present and that no assignment of its blank nodes
 exists. Triples that share a blank node are asked about together, as one group: when a group has no assignment,
-all its triples are listed, also those that would have one alone. A case W3C marks for the Direct Semantics only is run and is named and counted apart: the library
-applies the rules to RDF graphs. A case in which the library raises an error, where it has a result or a
-refusal to give, is caught for that one case, gets Error, and is named apart as a defect of the library.
+all its triples count as missing, also those that would have one alone. Of a list of triples or conflicts the
+report shows ten and says how many more there are. A case W3C marks for the Direct Semantics only is run and is
+named and counted apart: the library applies the rules to RDF graphs. A case in which the library raises an error,
+where it has a result or a refusal to give, is caught for that one case, gets Error, and is named apart as a defect
+of the library.
 
 ## What the list of sides is
 
@@ -110,11 +115,11 @@ the report names the sha256 of both.
 | unreadable | must be refused | the reader refused it for a fault, or for a name the XML parser does not read | it disagrees |
 | unreadable | must be read | never: the parser the walker and the reader share may be what is wrong | it disagrees |
 
-A refusal by the load that is not its reader's is a disagreement on every side. A disagreement is a defect, and the report names each with its ground and position. Among the cases refused as
-listed outside the report also names two differences that are not disagreements: a refusal on another ground
-than `:outside` (for a document that must be read, a wrong ground), and a refusal that names another construct
-than the walker did. `Sides::NAMES` in `sides_list.rb` is the one table that sets the two vocabularies beside
-each other.
+A refusal by the load that is not its reader's is a disagreement on every side. A disagreement is a defect, and the
+report names each with its ground and position. Among the cases refused as listed outside the report also names two
+differences that are not disagreements: a refusal on another ground than `:outside` (for a document that must be
+read, a wrong ground), and a refusal that names another construct than the walker did. `Sides::NAMES` in
+`sides_list.rb` is the one table that sets the two vocabularies beside each other.
 
 ## The files
 
@@ -126,8 +131,9 @@ each other.
 - `rdfxml_cases.rb`, `sides_list.rb`: the measurement of the reader, and the list of sides.
 - `ntriples.rb`, `graph_compare.rb`: W3C's expected graphs, and whether two graphs are the same up to a
   one-to-one renaming of blank nodes. Their triples never enter a knowledge base. They are made of the library's own
-  terms, and each text value is held against the line it was read from, so that a term class that loses something
-  does not lose it unseen on both sides.
+  terms, and each text value is held against the line it was read from, so that a term class that loses something when
+  a value is made does not lose it unseen on both sides. What the class calls equal is held by the tests of the
+  instruments only.
 - `round_trip.rb`: for every set read from RDF/XML, its canonical text is loaded again as DSL text under the
   set's digest and must give the same digest.
 - `real_files.rb`: a real file read end to end, and what reasoning over it gave, as measured.
@@ -143,9 +149,8 @@ them was written for the test, and none is W3C's.
 ## What none of it shows
 
 - What the reader gives for the documents embedded in the OWL manifest is held against nothing. A reader that lost a
-  triple of a conclusion would make that conclusion easier to derive. The report gives the number of their triples:
-  999 at the commit reviewed on 2026-12-25, where two readers that reviewers had written apart from this one, on
-  another XML parser, gave the same graphs.
+  triple of a conclusion would make that conclusion easier to derive. The report gives the number of their triples,
+  so that a change of it between two runs can be seen.
 - The time the XML parser, or the reader itself, spends on a text within the bounds is not measured. The times
   in a report are of one run on one machine.
 - The cases exercise a small part of RDF/XML and of OWL 2 RL. Agreement on them is not a conformance claim.
