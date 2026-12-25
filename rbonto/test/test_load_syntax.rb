@@ -84,6 +84,28 @@ class TestLoadSyntax < Minitest::Test
     assert load_xml(evolve: node).effective
   end
 
+  # DSL text or a node, as the interface says: a value that only prints like a change rule is none.
+  def test_a_change_rule_is_text_or_a_node_and_nothing_that_prints_like_one
+    like = Class.new { def to_s = "Evolve(allow: :all)" }.new
+    [:"Evolve(allow: :all)", like, ["Evolve(allow: :all)"]].each do |value|
+      out = load_xml(evolve: value)
+      refute out.effective, value.inspect
+      assert_match(/\Aevolve: names the change rule as DSL text or as a node, got /, out.record[:why])
+      assert_equal :host, out.record[:evolve_by]
+    end
+  end
+
+  # The host's Strings are copied when the load begins: a host that uses one String for several loads changes no set.
+  def test_the_names_of_the_set_and_of_the_source_are_the_ones_the_load_was_given
+    [[RDFXML, { syntax: :rdfxml, evolve: "Evolve(deny: :all)" }], [facts_text(["T(EX.a, EX.p, EX.b)"]), {}]].each do |text, named|
+      name = +"x"
+      label = +"mine"
+      set = kb.load(name, text: text, source: label, grant: :confirmed, **named).kb.set("x")
+      [name, label].each { |given| given.replace("other") }
+      assert_equal ["x", "mine", "mine"], [set.name, set.source, set.nodes.last.span.source]
+    end
+  end
+
   def test_a_dsl_text_carries_its_own_change_rule_and_a_load_that_names_another_is_refused
     out = kb.load("d", text: facts_text(["T(EX.a, EX.p, EX.b)"]), evolve: "Evolve(allow: :all)", grant: :confirmed)
     assert_equal :refused, out.record[:outcome]
@@ -187,6 +209,71 @@ class TestLoadSyntax < Minitest::Test
       assert out.effective, out.record[:why]
       assert_equal Digest::SHA256.hexdigest(RDFXML), out.record[:text_digest]
     end
+  end
+
+  # A file without a byte is a text like another: no set is in it, and the refusal is on the record.
+  def test_an_empty_file_is_refused_on_the_record_as_the_empty_text_is
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "empty")
+      File.write(path, "")
+      dsl = kb.load("d", path: path, grant: :confirmed).record
+      assert_equal kb.load("d", text: "", source: "empty", grant: :confirmed).record, dsl
+      assert_equal [:refused, "a set holds exactly one Evolve(...), d holds 0"], [dsl[:outcome], dsl[:why]]
+      named = { syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :confirmed }
+      xml = kb.load("x", path: path, **named).record
+      assert_equal kb.load("x", text: "", source: "empty", **named).record, xml
+      assert_equal %i[refused fault], [xml[:outcome], xml[:ground]]
+    end
+  end
+
+  # A bound says how much may be read. A bound larger than any text there will be takes no room for itself.
+  def test_a_bound_far_above_the_file_costs_nothing
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "x.rdf")
+      File.write(path, RDFXML)
+      [2**40, 2**62, 10**30].each do |huge|
+        out = kb.load("x", path: path, syntax: :rdfxml, evolve: "Evolve(deny: :all)", grant: :confirmed,
+                           limits: Rbonto::RDFXML::Limits.new(max_text_bytes: huge))
+        assert out.effective, out.record[:why]
+      end
+    end
+  end
+
+  # From the record of a refused load alone a reader recovers what was offered (INV-4): the text when its bytes are
+  # UTF-8, whatever its String says of itself, and the bytes themselves, in base64, when they are not.
+  def test_the_record_of_a_refused_load_gives_back_the_bytes_that_were_offered
+    xml = RDFXML.sub("a class", "caf\u00E9").sub("<e:C ", '<e:C e:p="v" ')
+    dsl = facts_text([%(T(EX.a, EX.p, "caf\u00E9", nope: 1))])
+    [[xml, { syntax: :rdfxml, evolve: "Evolve(deny: :all)" }], [dsl, {}]].each do |good, named|
+      latin = good.encode("ISO-8859-1")
+      Dir.mktmpdir do |dir|
+        { good => :text, good.b => :text, latin => :text_base64, latin.b => :text_base64 }.each_with_index do |(bytes, key), i|
+          path = File.join(dir, i.to_s)
+          File.binwrite(path, bytes)
+          [{ text: bytes }, { path: path }].each do |offered|
+            record = kb.load("x", **offered, **named, grant: :confirmed).record
+            assert_equal :refused, record[:outcome]
+            assert_equal [key], %i[text text_base64] & record.kwargs.keys, "#{bytes.encoding} #{offered.keys}"
+            back = key == :text ? record[:text] : record[:text_base64].unpack1("m0")
+            assert_equal bytes.b, back.b
+            assert_equal Digest::SHA256.hexdigest(back), record[:text_digest]
+          end
+        end
+      end
+    end
+  end
+
+  # A text is UTF-8 by its bytes. A comment that names another encoding says nothing to the library.
+  def test_a_comment_that_names_another_encoding_changes_nothing
+    comment = "# encoding: iso-8859-1\n"
+    refused = kb.load("d", text: comment + facts_text(["T(EX.a, EX.p, EX.b, \u00E9tat: 1)"]), grant: :confirmed).record
+    assert_equal [:refused, "(string):4:1: unknown keyword(s) \u00E9tat"], [refused[:outcome], refused[:why]]
+    named = load_xml(evolve: "#{comment}Evolve(r\u00F4le: :all)").record
+    assert_equal [:refused, "(evolve named in the load):2:1: unknown Evolve keyword(s) r\u00F4le"], [named[:outcome], named[:why]]
+    set = kb.load("d", text: comment + facts_text([%(T(EX["caf\u00E9"], EX.p, EX.b))]), grant: :confirmed).kb
+    assert_equal ex("caf\u00E9"), set.triples("d").first.first
+    again = kb.load("d", text: set.text("d"), grant: :confirmed, expected: set.set("d").digest)
+    assert again.effective, again.record[:why]
   end
 
   # A pipe has no size to ask for: the load reads one byte past the bound and no further.

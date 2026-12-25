@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "digest"
+require "stringio"
 require_relative "node"
 require_relative "reader"
 require_relative "rdfxml"
@@ -121,21 +122,25 @@ module Rbonto
     # the bounds the reader of an outside syntax works within (RDFXML::Limits);
     # when the host names none, the reader's defaults are in force.
     #
-    # The record of a refused RDF/XML load keeps the ground of the refusal
-    # (RDFXML::GROUNDS), with the construct for :outside and the bound for
-    # :bound.
+    # The record of a load whose text the RDF/XML reader refused keeps the
+    # ground of the refusal (RDFXML::GROUNDS), with the construct for :outside
+    # and the bound for :bound. Of every refused load it keeps the text as it
+    # was offered, or its bytes in base64 when they are not UTF-8.
     def load(name, text: nil, path: nil, source: nil, role: :facts, grant: nil, expected: nil, syntax: :dsl,
              evolve: nil, base: nil, limits: nil)
-      name = name.to_s
-      source ||= path ? File.basename(path) : "(string)"
+      # The host's Strings are copied: they may change after the load, and a set may not.
+      name = Rbonto.deep_freeze(name.to_s)
+      source = Rbonto.deep_freeze(source || (path ? File.basename(path) : "(string)"))
       outside = { syntax: recordable(syntax), evolve: recordable(evolve), evolve_by: (evolve.nil? ? nil : :host),
                   base: recordable(base),
                   limits: limits.is_a?(RDFXML::Limits) ? Node.new(head: :Limits, kwargs: limits.to_h) : recordable(limits) }
       if path
         # One byte past the bound is the most that is read, whatever the path names: a pipe or a device has no
-        # size to ask for beforehand.
+        # size to ask for beforehand. A bound may be larger than any length the system takes.
         cap = syntax == :rdfxml && limits.is_a?(RDFXML::Limits) ? limits.max_text_bytes : Reader::MAX_BYTES
-        text = File.open(path, "rb") { |file| file.read(cap + 1) }.to_s.force_encoding(Encoding::UTF_8)
+        read = StringIO.new("".b)
+        File.open(path, "rb") { |file| IO.copy_stream(file, read, [cap + 1, 1 << 62].min) }
+        text = read.string.force_encoding(Encoding::UTF_8)
         if text.bytesize > cap
           ground = syntax == :rdfxml ? { ground: :bound, bound: :max_text_bytes } : {}
           return commit({ act: :load, set: name, set_role: role, source: source, grant: grant, before: expected,
@@ -147,8 +152,7 @@ module Rbonto
                  text_digest: Digest::SHA256.hexdigest(text) }.merge(outside)
       set, why, ground = admit(name, text, source, role, grant, expected, syntax, evolve, base, limits)
       unless set
-        return commit(fields.merge(outcome: :refused, why: why, **ground.to_h,
-                                   text: Rbonto.utf8?(text) ? text : nil), self)
+        return commit(fields.merge(outcome: :refused, why: why, **ground.to_h, **offered(text)), self)
       end
 
       # Where each node was first written stays in the record (INV-1).
@@ -232,6 +236,14 @@ module Rbonto
       Rbonto.deep_freeze(value)
     rescue ArgumentError
       value.inspect[0, 500]
+    end
+
+    # The text of a refused load as a record can hold it, so that a reader of the record alone recovers what was
+    # offered (design INV-4). A node holds UTF-8 only: bytes that are UTF-8 are kept as text, whatever encoding
+    # their String names, and others in base64 under a name of their own.
+    def offered(text)
+      utf8 = text.dup.force_encoding(Encoding::UTF_8)
+      utf8.valid_encoding? ? { text: utf8 } : { text_base64: [text].pack("m0") }
     end
 
     def malformed(op, node, old, status, role)
@@ -326,6 +338,10 @@ module Rbonto
     # The Evolve node a host names for a set whose syntax cannot carry one: DSL
     # text holding that one node, or the node itself.
     def named_evolve(evolve)
+      unless evolve.is_a?(String) || evolve.is_a?(Node)
+        raise FormError, "evolve: names the change rule as DSL text or as a node, got #{evolve.class}"
+      end
+
       # A node is taken by its canonical text too, so what the set holds is what that text reads back to.
       nodes = Reader.read(evolve.to_s, source: "(evolve named in the load)")
       unless nodes.size == 1 && nodes.first.head == :Evolve

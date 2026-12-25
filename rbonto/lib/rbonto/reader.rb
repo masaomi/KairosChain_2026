@@ -35,7 +35,8 @@ module Rbonto
       text = text.to_s
       raise ReadError.new("text exceeds #{MAX_BYTES} bytes", Span.new(source: source, line: 1, column: 1)) if text.bytesize > MAX_BYTES
 
-      result = Prism.parse(text)
+      # encoding: false reads the bytes as UTF-8, whatever a comment in the text names.
+      result = Prism.parse(text, encoding: false)
       unless result.errors.empty?
         err = result.errors.first
         raise ReadError.new("syntax error: #{err.message}", span_of(err.location, source))
