@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_bear body</title>
+<defs>
+  <linearGradient id="animal_bear_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d6b79f"/>
+    <stop offset="1" stop-color="#b08a76"/>
+  </linearGradient>
+</defs>
+<g stroke="#886553" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="79" cy="157" rx="13" ry="8.2" fill="#a47f6c"/>
+  <ellipse cx="121" cy="157" rx="13" ry="8.2" fill="#a47f6c"/>
+  <path d="M74.8 164.4 V162 M82.6 164.6 V162.2 M117.4 164.6 V162.2 M125.2 164.4 V162" fill="none" stroke-width="2.2"/>
+  <ellipse cx="63.4" cy="61.6" rx="14" ry="13" transform="rotate(-39 63.4 61.6)" fill="#c4a089"/>
+  <ellipse cx="136.6" cy="61.6" rx="14" ry="13" transform="rotate(39 136.6 61.6)" fill="#c4a089"/>
+  <g fill="#e6b8aa" stroke="none">
+    <ellipse cx="62.5" cy="60.5" rx="8.2" ry="7.2" transform="rotate(-39 62.5 60.5)"/>
+    <ellipse cx="137.5" cy="60.5" rx="8.2" ry="7.2" transform="rotate(39 137.5 60.5)"/>
+  </g>
+  <path d="M58 111 C48 111 38.5 116.5 35.6 126.5 C34.8 132 37 137 43 137.5 C49 138 54 136 58 132 Z" fill="#c4a089"/>
+  <path d="M100 56 C126 56 145 71 149 96 C151 106 154 113 154 123 C154 146 131 158 100 158 C69 158 46 146 46 123 C46 113 49 106 51 96 C55 71 74 56 100 56 Z" fill="url(#animal_bear_body_fur)"/>
+  <path d="M148 118.5 C143.6 122.6 140.4 129.6 140.8 136.6 C141.2 142.4 147.2 143.4 149.9 138.3" fill="none"/>
+  <path d="M63.5 86 Q68 75.5 79 70.5" fill="none" stroke="#eedac4" stroke-width="4"/>
+  <path d="M122.7 132.8 A9 9 0 1 0 129.5 147.5 A8.1 8.1 0 1 1 122.7 132.8 Z" fill="#faefd8" stroke="#faefd8" stroke-width="1.6"/>
+</g>
+<ellipse cx="100" cy="121.2" rx="16.5" ry="10.2" fill="#eedac4"/>
+<g fill="#f0a9a0" opacity="0.65">
+  <ellipse cx="67" cy="121.5" rx="7" ry="4"/><ellipse cx="133" cy="121.5" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <path d="M96 116.6 Q96.6 114.6 100 114.6 Q103.4 114.6 104 116.6 Q104 119 100 120.8 Q96 119 96 116.6 Z"/>
+</g>
+<g fill="#ffffff">
+  <ellipse cx="98.5" cy="116.2" rx="1.2" ry="0.7" opacity="0.6"/>
+</g>
+</svg>

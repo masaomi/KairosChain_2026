@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_flowercrown wiggle</title>
+<defs>
+  <linearGradient id="angel_flowercrown_wiggle_petal" x1="75%" y1="0%" x2="30%" y2="100%">
+    <stop offset="0" stop-color="#f9e2e2"/>
+    <stop offset="1" stop-color="#ecc0c6"/>
+  </linearGradient>
+</defs>
+<g stroke="#ad7683" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M124 120 C148 112 164 118 171 129 Q173 132 169.5 134 Q169.5 138 165 138 C150 139 134 134 124 120 Z" fill="#dfa8b1"/>
+    <path d="M126 122 C140 104 162 96 177 100 Q180.5 101.5 179 105.5 Q183 108 180.5 112 C171 128 148 133 126 122 Z" fill="#ecc0c6"/>
+    <path d="M126 126 C130 96 146 70 165 65 Q169 64.5 170 69 Q174.5 68 176 72 C177 90 158 112 126 126 Z" fill="url(#angel_flowercrown_wiggle_petal)"/>
+    <path d="M157 96 Q164 87 167 78" fill="none" stroke="#dfa8b1" stroke-width="2.4"/>
+    <path d="M163 114 Q169 111 173 109" fill="none" stroke="#f9e2e2" stroke-width="2.4"/>
+  </g>
+  <g transform="matrix(-1 0 0 1 200 0)">
+    <path d="M124 120 C148 112 164 118 171 129 Q173 132 169.5 134 Q169.5 138 165 138 C150 139 134 134 124 120 Z" fill="#dfa8b1"/>
+    <path d="M126 122 C140 104 162 96 177 100 Q180.5 101.5 179 105.5 Q183 108 180.5 112 C171 128 148 133 126 122 Z" fill="#ecc0c6"/>
+    <path d="M126 126 C130 96 146 70 165 65 Q169 64.5 170 69 Q174.5 68 176 72 C177 90 158 112 126 126 Z" fill="url(#angel_flowercrown_wiggle_petal)"/>
+    <path d="M157 96 Q164 87 167 78" fill="none" stroke="#dfa8b1" stroke-width="2.4"/>
+    <path d="M163 114 Q169 111 173 109" fill="none" stroke="#f9e2e2" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

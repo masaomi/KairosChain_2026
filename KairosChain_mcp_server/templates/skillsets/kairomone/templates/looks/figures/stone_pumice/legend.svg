@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_pumice legend</title>
+<g id="stone_pumice_legend_light" fill="#f0d79c">
+  <path d="M95.3 68.2 Q101 64.6 106.7 68.2 A5.9 4.4 0 0 1 95.3 68.2 Z"/>
+  <path d="M122.2 90 Q126 87.4 129.8 90 A4 3.1 0 0 1 122.2 90 Z"/>
+  <circle cx="97" cy="88" r="1.9"/>
+  <circle cx="115" cy="76" r="1.6"/>
+  <circle cx="140" cy="95" r="1.8"/>
+</g>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_pumice_legend_vine" stroke="#788c6f" fill="#b4c6a0" stroke-width="2.4">
+    <path d="M60 46 Q50 56 52 68 Q54 80 49.5 91" fill="none"/>
+    <path d="M51.5 60 Q45 53 38.5 57.5 Q43 66 51.5 60 Z"/>
+    <path d="M52.5 71 Q57 64 64 68 Q61 76.5 52.5 71 Z"/>
+    <path d="M52 80 Q45 76 40 82 Q46 88 52 80 Z"/>
+    <path d="M49.5 90 Q43.5 95 46.5 102 Q55 98 49.5 90 Z"/>
+  </g>
+  <g id="stone_pumice_legend_moss">
+    <path d="M60 47 Q55 43 60 39 Q63 33 71 35 Q76 31 81 36 Q88 36 87.5 42 Q89 48 83.5 48 Q80 49 77 45.5 Q73 47 70 45 Q65 50 60 47 Z" fill="#9db38d" stroke="#788c6f"/>
+    <path d="M77 39 Q79.5 37.4 82 39.4" fill="none" stroke="#b4c6a0" stroke-width="2.2"/>
+  </g>
+  <g id="stone_pumice_legend_flowers" fill="#e8b9b4" stroke="#b98580">
+    <path d="M73 34 A4 4 0 0 1 69.5 40.1 A4 4 0 0 1 62.5 40.1 A4 4 0 0 1 59 34 A4 4 0 0 1 62.5 27.9 A4 4 0 0 1 69.5 27.9 A4 4 0 0 1 73 34 Z"/>
+    <path d="M158 103 A3 3 0 0 1 155.5 107.3 A3 3 0 0 1 150.5 107.3 A3 3 0 0 1 148 103 A3 3 0 0 1 150.5 98.7 A3 3 0 0 1 155.5 98.7 A3 3 0 0 1 158 103 Z" stroke-width="2.6"/>
+  </g>
+</g>
+<g fill="#f6e3b8">
+  <circle cx="66" cy="34" r="2.8"/>
+  <circle cx="153" cy="103" r="2"/>
+</g>
+</svg>

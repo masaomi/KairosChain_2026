@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_jade wiggle</title>
+<defs>
+  <linearGradient id="stone_jade_wiggle_tail" x1="70%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#a8d0bd"/>
+    <stop offset="1" stop-color="#86b5a1"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M136 133 C150 142 160 138 163 126 C164.500 118 172 116 175 122 C181 138 166 155 134 148 Z" fill="url(#stone_jade_wiggle_tail)" stroke="#62907f" stroke-width="2.8"/>
+  <path d="M170 125 Q171 133 166 139" fill="none" stroke="#eff8f0" stroke-width="2.6" opacity="0.75"/>
+</g>
+</svg>

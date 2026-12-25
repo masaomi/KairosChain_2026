@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet legend</title>
+<defs>
+  <linearGradient id="monster_bigfeet_legend_frost_top" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.1" stop-color="#e2f5ec"/>
+    <stop offset="0.9" stop-color="#b4e0d3"/>
+  </linearGradient>
+  <linearGradient id="monster_bigfeet_legend_frost_left" x1="0%" y1="50%" x2="100%" y2="50%">
+    <stop offset="0.2" stop-color="#e2f5ec"/>
+    <stop offset="0.9" stop-color="#b4e0d3"/>
+  </linearGradient>
+  <linearGradient id="monster_bigfeet_legend_frost_right" x1="100%" y1="50%" x2="0%" y2="50%">
+    <stop offset="0.2" stop-color="#e2f5ec"/>
+    <stop offset="0.9" stop-color="#b4e0d3"/>
+  </linearGradient>
+</defs>
+<g stroke="#4f857c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_bigfeet_legend_forelock">
+    <path d="M79 59 Q73 49 76 41 Q83 43 87 48 Q87 37 97 30 Q102 38 103 46 Q108 41 115 42 Q116 51 111 57" fill="url(#monster_bigfeet_legend_frost_top)"/>
+    <path d="M96 52 Q94 45 96 39 M106 52 Q109 49 110 46.5 M86 53 Q82 50 81 47" fill="none" stroke="#68a399" stroke-width="2.6"/>
+  </g>
+  <g id="monster_bigfeet_legend_ear_tufts">
+    <path d="M39 58 Q27 53 13 58 Q19 62 21 67 Q13 73 11 83 Q17 82 22 79 Q22 84 26 88 Q35 86 41 80" fill="url(#monster_bigfeet_legend_frost_left)"/>
+    <path d="M161 58 Q173 53 187 58 Q181 62 179 67 Q187 73 189 83 Q183 82 178 79 Q178 84 174 88 Q165 86 159 80" fill="url(#monster_bigfeet_legend_frost_right)"/>
+    <path d="M31 67 Q25 69 20 75 M33 75 Q30 77 28 81 M169 67 Q175 69 180 75 M167 75 Q170 77 172 81" fill="none" stroke="#68a399" stroke-width="2.4"/>
+  </g>
+  <g id="monster_bigfeet_legend_foot_feathers">
+    <path d="M50 149 Q38 147 25 149.5 Q28 152 29 155 Q21 157 17 163 Q27 167.5 38 165" fill="url(#monster_bigfeet_legend_frost_left)"/>
+    <path d="M150 149 Q162 147 175 149.5 Q172 152 171 155 Q179 157 183 163 Q173 167.5 162 165" fill="url(#monster_bigfeet_legend_frost_right)"/>
+    <path d="M41 153 Q37 152.5 34 153 M37 159.5 Q31 159 26 161.5 M159 153 Q163 152.5 166 153 M163 159.5 Q169 159 174 161.5" fill="none" stroke="#68a399" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

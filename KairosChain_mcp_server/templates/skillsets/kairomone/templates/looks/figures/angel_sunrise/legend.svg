@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_sunrise legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#d8cbc4" stroke="#664a3e" stroke-width="2">
+    <path d="M104.5 67.5 C98 80 78 93 57 102.5 C84 101 101 90 104.5 67.5 Z"/>
+    <path d="M158 88 C164 97 161.5 108 163 119 C164.3 129 167 137 172 142.5 C164.5 139 160.8 129 159.6 119.5 C158 108 161 98 158 88 Z"/>
+  </g>
+  <path d="M154 112.5 Q161 116 167.2 112.5" fill="none" stroke="#bb9150" stroke-width="7"/>
+  <path d="M154 112.5 Q161 116 167.2 112.5" fill="none" stroke="#f4cf7d" stroke-width="3"/>
+  <circle cx="134.5" cy="140" r="5.2" fill="#f4cf7d" stroke="#bb9150" stroke-width="2.4"/>
+  <circle cx="133.6" cy="139" r="1.8" fill="#fdebb6"/>
+</g>
+</svg>

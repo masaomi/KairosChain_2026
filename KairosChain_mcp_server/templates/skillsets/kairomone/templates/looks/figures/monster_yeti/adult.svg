@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_yeti adult</title>
+<defs>
+  <linearGradient id="monster_yeti_adult_lock" x1="30%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#c8dde6"/>
+    <stop offset="0.5" stop-color="#eee6e4"/>
+  </linearGradient>
+  <linearGradient id="monster_yeti_adult_left" x1="100%" y1="0%" x2="20%" y2="70%">
+    <stop offset="0" stop-color="#eee6e4"/>
+    <stop offset="0.62" stop-color="#e9e0de"/>
+    <stop offset="1" stop-color="#c8dde6"/>
+  </linearGradient>
+  <linearGradient id="monster_yeti_adult_right" x1="0%" y1="0%" x2="80%" y2="35%">
+    <stop offset="0" stop-color="#e9e0de"/>
+    <stop offset="0.6" stop-color="#d8cbca"/>
+    <stop offset="1" stop-color="#c8dde6"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M101 22 C113 26 122.5 39 122.3 56.6 Q113 61 103.5 59 C105.5 52 106 44 102.5 36.5 C99.3 31.5 98.8 26.5 101 22 Z" fill="url(#monster_yeti_adult_lock)"/>
+  <path d="M109.5 36 C114 42 116 48 116.3 54" fill="none" stroke="#ccbcbc" stroke-width="2.4"/>
+  <path d="M122.3 56.6 C122.5 39 113 26 101 22 C98.8 26.5 99.3 31.5 102.5 36.5" fill="none" stroke="#a59296"/>
+  <path d="M67 61.5 C57 62.5 46.5 68.5 40.5 79.5 Q44.5 78.8 48 80.5 C40 85 34.5 92.5 32.5 102 Q36.5 99.8 40.5 100.3 C39.5 103.5 40.8 106.8 44 109 C51 104 55.5 96 57.5 86 C62 79 66 70 68 61.5 Z" fill="url(#monster_yeti_adult_left)"/>
+  <path d="M48 80.5 C51.5 78 54.5 74.5 57 71 M40.5 100.3 C44.5 97.5 47.5 93.5 49.5 89" fill="none" stroke="#ccbcbc" stroke-width="2.4"/>
+  <path d="M67 61.5 C57 62.5 46.5 68.5 40.5 79.5 Q44.5 78.8 48 80.5 C40 85 34.5 92.5 32.5 102 Q36.5 99.8 40.5 100.3 C39.5 103.5 40.8 106.8 44 109 C51 104 55.5 96 57.5 86" fill="none" stroke="#a59296"/>
+  <path d="M142 79.3 C151 84 160 93 163.5 105.5 Q161.8 103.6 159.8 103.5 C165 111 167.5 121 166 131.5 Q163.5 129 161 129 C163.5 135.5 162.5 143 157.5 150 C152 145 148.5 138 147.5 129 C147 112 146 94 138.5 82 Z" fill="url(#monster_yeti_adult_right)"/>
+  <path d="M159.8 103.5 C157.5 98.5 154.5 94.5 151 91.5 M161 129 C160 122.5 157.5 116.5 154 112" fill="none" stroke="#ccbcbc" stroke-width="2.4"/>
+  <path d="M142 79.3 C151 84 160 93 163.5 105.5 Q161.8 103.6 159.8 103.5 C165 111 167.5 121 166 131.5 Q163.5 129 161 129 C163.5 135.5 162.5 143 157.5 150 C152 145 148.5 138 147.5 129" fill="none" stroke="#a59296"/>
+</g>
+</svg>

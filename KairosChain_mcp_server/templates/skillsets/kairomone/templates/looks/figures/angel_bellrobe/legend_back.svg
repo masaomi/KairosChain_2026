@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bellrobe legend back</title>
+<defs>
+  <linearGradient id="angel_bellrobe_legend_back_light" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fbe6a4"/>
+    <stop offset="0.8" stop-color="#fdf4d6"/>
+    <stop offset="1" stop-color="#fdf4d6"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="169" rx="82" ry="7" fill="#dadde6"/>
+<g id="angel_bellrobe_legend_back_bell" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 40 C66 40 42 48 38 72 C36 88 36 104 31 120 C27 131 21 138 15 144 Q100 168 185 144 C179 138 173 131 169 120 C164 104 164 88 162 72 C158 48 134 40 100 40 Z" fill="url(#angel_bellrobe_legend_back_light)" stroke="#c8a45e"/>
+  <path d="M151 57 Q156.5 63 157.8 71 M164.6 120 Q168 132 175.5 139.5" fill="none" stroke="#e9cd94" stroke-width="3.6" opacity="0.6"/>
+  <path d="M45 67 C47.5 59 52 53.5 60 50.8" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <path d="M16 141 C36 150 66 155 100 155 C134 155 164 150 184 141 C189.6 140.4 192 147.4 187.6 151 C164 165 132 171.5 100 171.5 C68 171.5 36 165 12.4 151 C8 147.4 10.4 140.4 16 141 Z" fill="#fbe6a4" stroke="#c8a45e"/>
+  <path d="M17.5 146.4 Q28 151.4 39 154" fill="none" stroke="#ffffff" stroke-width="2.6"/>
+</g>
+</svg>

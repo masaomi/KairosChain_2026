@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_agate adult</title>
+<g id="stone_agate_adult_pebble" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94.6 32.4 C94 28.6 98.2 25.7 104.2 25.3 C110 25 114.6 27.2 114.7 31.2 C114.8 35 110.4 37.4 104.8 37.8 C99.4 38.2 95.2 36.4 94.6 32.4 Z" fill="#cf937b"/>
+  <g fill="none">
+    <path d="M108.4 26.8 Q111 31.5 108.2 36.1" stroke="#fbf1e2" stroke-width="2.6"/>
+    <path d="M98 30.6 Q99.6 28.7 102.6 28.3" stroke="#ffffff" stroke-width="2.4" opacity="0.5"/>
+    <path d="M94.6 32.4 C94 28.6 98.2 25.7 104.2 25.3 C110 25 114.6 27.2 114.7 31.2 C114.8 35 110.4 37.4 104.8 37.8 C99.4 38.2 95.2 36.4 94.6 32.4 Z" stroke="#86756e" stroke-width="2.8"/>
+  </g>
+</g>
+<g id="stone_agate_adult_moss" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M133 75 A5 5 0 0 1 138 69.2 A12 12 0 0 1 149.3 76.3 A12 12 0 0 1 156.6 88.4 A13 13 0 0 1 160.2 102.6 C160.8 107.4 154.6 109 153.4 104.4 Q153 99 152 96 C152.4 101.6 145.4 103 144.6 97.6 Q144.4 93 142.6 89.6 C142.8 94.2 136.6 94.6 136 90 Q135.8 86 134.4 82.4 C131.6 81 131.4 77.4 133 75 Z" fill="#a9ba8b" stroke="#75866a" stroke-width="2.8"/>
+  <path d="M137.4 74.2 Q139.4 72.6 141.8 73.6 M154.4 92.6 Q156 95.2 156.4 98.4" fill="none" stroke="#fbf1e2" stroke-width="2" opacity="0.55"/>
+</g>
+<g id="stone_agate_adult_bloom">
+  <g fill="#fbf1e2">
+    <circle cx="148" cy="81.3" r="2.3"/>
+    <circle cx="151" cy="83.5" r="2.3"/>
+    <circle cx="149.9" cy="87.1" r="2.3"/>
+    <circle cx="146.1" cy="87.1" r="2.3"/>
+    <circle cx="145" cy="83.5" r="2.3"/>
+  </g>
+  <circle cx="148" cy="84.5" r="1.9" fill="#cf937b"/>
+</g>
+</svg>

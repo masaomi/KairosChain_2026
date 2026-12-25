@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_firefly body</title>
+<defs>
+  <linearGradient id="insect_firefly_body_shell" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b9bfdb"/>
+    <stop offset="1" stop-color="#858cb4"/>
+  </linearGradient>
+  <clipPath id="insect_firefly_body_inside">
+    <path d="M100 60 C112.5 60 124 64.5 132 72.5 C135 75.5 138 79 140.5 82.5 C143 86 145 90 146 94 C146.7 97 146.7 100 145.5 102 C149.5 107 151 116 151 126 C151 146 131 158 100 158 C69 158 49 146 49 126 C49 116 50.5 107 54.5 102 C53.3 100 53.3 97 54 94 C55 90 57 86 59.5 82.5 C62 79 65 75.5 68 72.5 C76 64.5 87.5 60 100 60 Z"/>
+  </clipPath>
+</defs>
+<g fill="#7b82aa" stroke="#696f96" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M89 66 C89 45 80.5 30 68.5 34 M111 66 C111 44 119 28 131 31.5" fill="none" stroke-width="3.2"/>
+  <ellipse cx="64" cy="35.5" rx="6.4" ry="4.3" transform="rotate(-18 64 35.5)"/>
+  <ellipse cx="135.6" cy="32.9" rx="6.4" ry="4.3" transform="rotate(16 135.6 32.9)"/>
+  <ellipse cx="80" cy="157" rx="12" ry="8"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8"/>
+  <path d="M57 119.5 C48 120 39.5 124.5 36 130.5 C33.5 136 36.5 142.5 43 143 C49 143.3 54 140.5 58 137 Z"/>
+</g>
+<path d="M100 60 C112.5 60 124 64.5 132 72.5 C135 75.5 138 79 140.5 82.5 C143 86 145 90 146 94 C146.7 97 146.7 100 145.5 102 C149.5 107 151 116 151 126 C151 146 131 158 100 158 C69 158 49 146 49 126 C49 116 50.5 107 54.5 102 C53.3 100 53.3 97 54 94 C55 90 57 86 59.5 82.5 C62 79 65 75.5 68 72.5 C76 64.5 87.5 60 100 60 Z" fill="url(#insect_firefly_body_shell)"/>
+<g clip-path="url(#insect_firefly_body_inside)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M40 102 H54.5 Q59.5 104 62.5 110.5 H137.5 Q140.5 104 145.5 102 H160 V170 H40 Z" fill="#696f96" opacity="0.16"/>
+  <path d="M76 164 C64 152 57 136 58.5 120 C60.5 105.5 77 98 100 98 C123 98 139.5 105.5 141.5 120 C143 136 136 152 124 164 Z" fill="#f9eedb"/>
+  <path d="M139.9 137.2 C134 135.5 127.5 138 127 142.5 C126.8 147 132 148.7 136.6 146.2" fill="#7b82aa" stroke="#696f96" stroke-width="2.6"/>
+  <path d="M54.5 102 Q59.5 104 62.5 110.5 M145.5 102 Q140.5 104 137.5 110.5" stroke="#696f96" stroke-width="2.6"/>
+  <path d="M76 164 C64 152 57 136 58.5 120 C60.5 105.5 77 98 100 98 C123 98 139.5 105.5 141.5 120 C143 136 136 152 124 164" stroke="#e6d3a0" stroke-width="2.8"/>
+  <path d="M146 110 C148.6 118 149 130 145 138.5" stroke="#f6ea92" stroke-width="2.6" opacity="0.7"/>
+</g>
+<path d="M100 91 C92 88.5 88.5 81.5 90.5 76 C92.5 72 107.5 72 109.5 76 C111.5 81.5 108 88.5 100 91 Z" fill="#696f96" opacity="0.3"/>
+<path d="M66 88 Q70.5 78.5 80 74" fill="none" stroke="#dfe3f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M100 60 C112.5 60 124 64.5 132 72.5 C135 75.5 138 79 140.5 82.5 C143 86 145 90 146 94 C146.7 97 146.7 100 145.5 102 C149.5 107 151 116 151 126 C151 146 131 158 100 158 C69 158 49 146 49 126 C49 116 50.5 107 54.5 102 C53.3 100 53.3 97 54 94 C55 90 57 86 59.5 82.5 C62 79 65 75.5 68 72.5 C76 64.5 87.5 60 100 60 Z" fill="none" stroke="#696f96" stroke-width="2.8" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

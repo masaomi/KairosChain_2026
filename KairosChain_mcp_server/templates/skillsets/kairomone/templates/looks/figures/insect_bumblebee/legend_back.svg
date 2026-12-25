@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bumblebee legend back</title>
+<defs>
+  <linearGradient id="insect_bumblebee_legend_back_wax" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.2" stop-color="#fbe3ab"/>
+    <stop offset="1" stop-color="#f5d791"/>
+  </linearGradient>
+  <linearGradient id="insect_bumblebee_legend_back_honey" x1="30%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0.15" stop-color="#f2c063"/>
+    <stop offset="1" stop-color="#dd9a48"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="insect_bumblebee_legend_back_comb" d="M55 45 V30 Q55 23 61.1 19.5 L71.4 13.5 Q77.5 10 83.6 13.5 L95.7 20.5 Q100 23 104.3 20.5 L116.4 13.5 Q122.5 10 128.6 13.5 L138.9 19.5 Q145 23 145 30 V45 Q145 49 149 51.3 L161.4 58.5 Q167.5 62 167.5 69 V84 Q167.5 88 171 90 L183.9 97.5 Q190 101 190 108 V120 Q190 127 183.9 130.5 L173.6 136.5 Q167.5 140 161.4 136.5 L145 127 H55 L38.6 136.5 Q32.5 140 26.4 136.5 L16.1 130.5 Q10 127 10 120 V108 Q10 101 16.1 97.5 L29 90 Q32.5 88 32.5 84 V69 Q32.5 62 38.6 58.5 L51 51.3 Q55 49 55 45 Z" fill="url(#insect_bumblebee_legend_back_wax)" stroke="#a87e50" stroke-width="2.8"/>
+  <g id="insect_bumblebee_legend_back_capped" fill="#f8e8c2" stroke="#deb069" stroke-width="2.2">
+    <path transform="translate(55 75)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+    <path transform="translate(100 75)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+    <path transform="translate(145 75)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+  </g>
+  <g id="insect_bumblebee_legend_back_cells" fill="url(#insect_bumblebee_legend_back_honey)" stroke="#deb069" stroke-width="2.2">
+    <path transform="translate(77.5 36)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+    <path transform="translate(122.5 36)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+    <path transform="translate(32.5 114)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+    <path transform="translate(167.5 114)" d="M-5.2 -16 Q0 -19 5.2 -16 L11.3 -12.5 Q16.5 -9.5 16.5 -3.5 V3.5 Q16.5 9.5 11.3 12.5 L5.2 16 Q0 19 -5.2 16 L-11.3 12.5 Q-16.5 9.5 -16.5 3.5 V-3.5 Q-16.5 -9.5 -11.3 -12.5 Z"/>
+  </g>
+  <g id="insect_bumblebee_legend_back_drips">
+    <path d="M17.8 122 V142 Q17.8 147.2 21.8 147.2 Q25.8 147.2 25.8 142 V123 Z M177.4 123 V135 Q177.4 139.4 181 139.4 Q184.6 139.4 184.6 135 V120 Z" fill="#dd9a48"/>
+    <path d="M17.8 126 V142 Q17.8 147.2 21.8 147.2 Q25.8 147.2 25.8 142 V128 M177.4 128 V135 Q177.4 139.4 181 139.4 Q184.6 139.4 184.6 135 V125" fill="none" stroke="#b3763f" stroke-width="2.4"/>
+    <path d="M20.8 136 V141.5" fill="none" stroke="#fff3d3" stroke-width="2" opacity="0.8"/>
+  </g>
+  <path d="M66 30.5 Q66.5 27 70.5 24.8 M111 30.5 Q111.5 27 115.5 24.8 M20.8 110.5 Q20.8 105.8 25.2 103.2 M173 102 Q178 104.4 178.8 109.5" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.7"/>
+</g>
+</svg>

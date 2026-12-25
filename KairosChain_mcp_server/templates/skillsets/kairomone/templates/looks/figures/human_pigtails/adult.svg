@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_pigtails adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_pigtails_adult_braid_crown" fill="#e6a27e" stroke="#9f5d49" stroke-width="2.6">
+    <ellipse cx="71" cy="67.4" rx="7.2" ry="5" transform="rotate(8 71 67.4)"/>
+    <ellipse cx="129" cy="67.4" rx="7.2" ry="5" transform="rotate(-8 129 67.4)"/>
+    <ellipse cx="80" cy="63.5" rx="7.4" ry="5.2" transform="rotate(18 80 63.5)"/>
+    <ellipse cx="120" cy="63.5" rx="7.4" ry="5.2" transform="rotate(-18 120 63.5)"/>
+    <ellipse cx="90" cy="60.9" rx="7.4" ry="5.2" transform="rotate(26 90 60.9)"/>
+    <ellipse cx="110" cy="60.9" rx="7.4" ry="5.2" transform="rotate(-26 110 60.9)"/>
+    <ellipse cx="100" cy="60.5" rx="6.8" ry="5.2"/>
+  </g>
+  <path d="M69 65.5 H72 M78 61.5 L81 62.3 M88.5 58.7 L91 59.8 M98 58.3 H101.5 M109 59.5 L111.5 58.5" fill="none" stroke="#f4c6a6" stroke-width="2"/>
+  <g id="human_pigtails_adult_braid_daisy">
+    <g fill="#f6ecd8" stroke="#b59d7f" stroke-width="1.8">
+      <circle cx="126" cy="60.5" r="3.2"/>
+      <circle cx="130" cy="63.4" r="3.2"/>
+      <circle cx="128.5" cy="68" r="3.2"/>
+      <circle cx="123.5" cy="68" r="3.2"/>
+      <circle cx="122" cy="63.4" r="3.2"/>
+    </g>
+    <circle cx="126" cy="64.7" r="2.9" fill="#ecc873"/>
+  </g>
+  <g id="human_pigtails_adult_ribbon_tails" fill="#b5cbbb" stroke="#67836f" stroke-width="2.6">
+    <path d="M45 85 C41 93 38 99 33 105 L39 105.5 L41 110 C45 102 48 95 50 86 Z"/>
+    <path d="M155 85 C159 93 162 99 167 105 L161 105.5 L159 110 C155 102 152 95 150 86 Z"/>
+    <ellipse cx="48" cy="80" rx="5" ry="7" fill="#8fae9d"/>
+    <ellipse cx="152" cy="80" rx="5" ry="7" fill="#8fae9d"/>
+  </g>
+  <g id="human_pigtails_adult_shoulder_frills" fill="#b5cbbb" stroke="#67836f" stroke-width="2.6">
+    <path d="M81 133 C76 129.5 68.5 130 68 135 C68 140 72 143 77 141 Q80 138 81 133 Z"/>
+    <path d="M119 133 C124 129.5 131.5 130 132 135 C132 140 128 143 123 141 Q120 138 119 133 Z"/>
+    <path d="M72.5 135.5 L76 136 M127.5 135.5 L124 136" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+</g>
+</svg>

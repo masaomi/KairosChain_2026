@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_goldwings legend</title>
+<g id="angel_goldwings_legend_silver_temples" fill="none" stroke="#c9bfc2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 92 Q47 85 53 85 Q58 88 54 92"/>
+  <path d="M47 80 Q49 74 55 71"/>
+  <path d="M152 92 Q153 85 147 85 Q142 88 146 92"/>
+  <path d="M153 80 Q151 74 145 71"/>
+</g>
+<g id="angel_goldwings_legend_leaves_left" fill="#f7dd98" stroke="#a5783a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(62.5 81) rotate(-112)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(70.5 74.5) rotate(-88)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(66 84) rotate(15)"/>
+</g>
+<g id="angel_goldwings_legend_leaves_right" transform="matrix(-1 0 0 1 200 0)" fill="#f7dd98" stroke="#a5783a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(62.5 81) rotate(-112)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(70.5 74.5) rotate(-88)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(66 84) rotate(15)"/>
+</g>
+</svg>

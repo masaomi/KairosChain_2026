@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_panda adult</title>
+<g id="animal_panda_adult_ruff" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M147.600 85.500 Q157 86 164 93 Q160 93 158 94.500 Q165 98 168 105 Q163.500 104.500 161.500 106 Q165 108 165.500 112 Q160 109.800 156 110 L150 110 L142 86 Z" fill="#e3d8ca"/>
+  <path d="M52.400 85.500 Q43 86 36 93 Q40 93 42 94.500 Q35 98 32 105 Q36.500 104.500 38.500 106 Q35 108 34.500 112 Q40 109.800 44 110 L50 110 L58 86 Z" fill="#ece2d4"/>
+  <path d="M147.600 85.500 Q157 86 164 93 Q160 93 158 94.500 Q165 98 168 105 Q163.500 104.500 161.500 106 Q165 108 165.500 112 Q160 109.800 156 110 M52.400 85.500 Q43 86 36 93 Q40 93 42 94.500 Q35 98 32 105 Q36.500 104.500 38.500 106 Q35 108 34.500 112 Q40 109.800 44 110" fill="none" stroke="#978a80" stroke-width="2.8"/>
+</g>
+<g id="animal_panda_adult_bamboo" stroke="#7c9068" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M126 55.500 Q128 50 131 43" fill="none" stroke-width="3.2"/>
+  <path d="M130 48 C132 37 141 30 153 30 C151 41 142 49 130 48 Z" fill="#a9bd87"/>
+  <path d="M131 44 C124 38 125 31 131 25 C137 31 138 38 131 44 Z" fill="#c3d29f"/>
+  <path d="M131 32 V38.500 M138.500 43 Q143 39.500 146.500 35.500" fill="none" stroke-width="2" opacity="0.6"/>
+</g>
+</svg>

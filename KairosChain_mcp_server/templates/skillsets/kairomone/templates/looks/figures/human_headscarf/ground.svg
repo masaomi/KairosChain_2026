@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_headscarf ground</title>
+<defs>
+  <radialGradient id="human_headscarf_ground_halo">
+    <stop offset="0" stop-color="#f4dfdc"/>
+    <stop offset="0.72" stop-color="#f8e9e5" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f8e9e5" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#human_headscarf_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="54" ry="6" fill="#e9ded8"/>
+</svg>

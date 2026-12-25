@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling ground</title>
+<defs>
+  <radialGradient id="animal_duckling_ground_halo">
+    <stop offset="0" stop-color="#f8e8b8"/>
+    <stop offset="0.72" stop-color="#faefd0" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#faefd0" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#animal_duckling_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="53" ry="6" fill="#e9dfcc"/>
+</svg>

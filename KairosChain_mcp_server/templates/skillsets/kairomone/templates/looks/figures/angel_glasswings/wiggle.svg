@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_glasswings wiggle</title>
+<defs>
+  <clipPath id="angel_glasswings_wiggle_clip">
+    <path d="M80 104 C74 78 56 50 33 45 C22 43 18 53 23 64 C15 69 16 82 24 88 C18 94 21 106 31 108 C30 117 38 122 47 121 C58 120 70 118 80 114 Z"/>
+  </clipPath>
+</defs>
+<g id="angel_glasswings_wiggle_left">
+  <g clip-path="url(#angel_glasswings_wiggle_clip)" opacity="0.8">
+    <rect x="10" y="38" width="76" height="90" fill="#eaf3f1"/>
+    <path d="M23 64 Q33 65 42.5 70.8 L49.2 52.7 L45 40 H10 V64 Z" fill="#a9cfd8"/>
+    <path d="M23 64 Q33 65 42.5 70.8 L39.8 88.3 Q32 86 24 88 H10 V64 Z" fill="#c5b6da"/>
+    <path d="M24 88 Q32 86 39.8 88.3 L40.2 103 Q35 104 31 108 H10 V88 Z" fill="#e8b7b4"/>
+    <path d="M31 108 Q35 104 40.2 103 L44 121 V126 H20 V108 Z" fill="#f1d793"/>
+    <path d="M42.5 70.8 Q54 78 74 100 L80 107 H76 Q54 94 39.8 88.3 Z" fill="#b7d1ab"/>
+  </g>
+  <g fill="none" stroke="#8b919e" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49.2 52.7 C40 70 36 98 44 121 M23 64 Q33 65 42.5 70.8 Q54 78 74 100 M24 88 Q32 86 39.8 88.3 Q54 94 76 107 M31 108 Q35 104 40.2 103" stroke-width="2.2"/>
+    <path d="M80 104 C74 78 56 50 33 45 C22 43 18 53 23 64 C15 69 16 82 24 88 C18 94 21 106 31 108 C30 117 38 122 47 121 C58 120 70 118 80 114 Z" stroke-width="2.8"/>
+  </g>
+  <path d="M28 51 Q34 50 40 54 M23 73 Q22 77 24 81 M26 96 Q26 100 29 102 M50 62 L47 68" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+</g>
+<g id="angel_glasswings_wiggle_right" transform="translate(200 0) scale(-1 1)">
+  <g clip-path="url(#angel_glasswings_wiggle_clip)" opacity="0.8">
+    <rect x="10" y="38" width="76" height="90" fill="#eaf3f1"/>
+    <path d="M23 64 Q33 65 42.5 70.8 L49.2 52.7 L45 40 H10 V64 Z" fill="#a9cfd8"/>
+    <path d="M23 64 Q33 65 42.5 70.8 L39.8 88.3 Q32 86 24 88 H10 V64 Z" fill="#c5b6da"/>
+    <path d="M24 88 Q32 86 39.8 88.3 L40.2 103 Q35 104 31 108 H10 V88 Z" fill="#e8b7b4"/>
+    <path d="M31 108 Q35 104 40.2 103 L44 121 V126 H20 V108 Z" fill="#f1d793"/>
+    <path d="M42.5 70.8 Q54 78 74 100 L80 107 H76 Q54 94 39.8 88.3 Z" fill="#b7d1ab"/>
+  </g>
+  <g fill="none" stroke="#8b919e" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M49.2 52.7 C40 70 36 98 44 121 M23 64 Q33 65 42.5 70.8 Q54 78 74 100 M24 88 Q32 86 39.8 88.3 Q54 94 76 107 M31 108 Q35 104 40.2 103" stroke-width="2.2"/>
+    <path d="M80 104 C74 78 56 50 33 45 C22 43 18 53 23 64 C15 69 16 82 24 88 C18 94 21 106 31 108 C30 117 38 122 47 121 C58 120 70 118 80 114 Z" stroke-width="2.8"/>
+  </g>
+  <path d="M28 51 Q34 50 40 54 M23 73 Q22 77 24 81 M26 96 Q26 100 29 102 M50 62 L47 68" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_moonhalo young</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_moonhalo_young_pins" stroke="#b3925a">
+    <path transform="translate(142.500 90) rotate(12)" d="M0 -6.500 L2.100 -2.900 L6.200 -2 L3.400 1.100 L3.800 5.300 L0 3.600 L-3.800 5.300 L-3.400 1.100 L-6.200 -2 L-2.100 -2.900 Z" fill="#ebcf8c" stroke-width="2.4"/>
+    <path transform="translate(148.500 107) rotate(-10) scale(0.740)" d="M0 -6.500 L2.100 -2.900 L6.200 -2 L3.400 1.100 L3.800 5.300 L0 3.600 L-3.800 5.300 L-3.400 1.100 L-6.200 -2 L-2.100 -2.900 Z" fill="#faedc6" stroke-width="2.8"/>
+  </g>
+  <g id="angel_moonhalo_young_star" stroke="#b3925a" stroke-width="2.4">
+    <path d="M125.500 39.500 V45" fill="none" stroke-width="2"/>
+    <path d="M125.500 44.500 L127.600 48.100 L131.700 49 L128.900 52.100 L129.300 56.300 L125.500 54.600 L121.700 56.300 L122.100 52.100 L119.300 49 L123.400 48.100 Z" fill="#faedc6"/>
+  </g>
+</g>
+</svg>

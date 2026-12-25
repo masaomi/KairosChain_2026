@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_pigtails body</title>
+<defs>
+  <linearGradient id="human_pigtails_body_skin" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.35" stop-color="#f9e0c9"/>
+    <stop offset="1" stop-color="#eec5a8"/>
+  </linearGradient>
+  <linearGradient id="human_pigtails_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e6a27e"/>
+    <stop offset="1" stop-color="#cb7a5c"/>
+  </linearGradient>
+  <linearGradient id="human_pigtails_body_dress" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b5cbbb"/>
+    <stop offset="1" stop-color="#8fae9d"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#a98370" stroke="#7f6152">
+    <ellipse cx="81" cy="159.5" rx="12" ry="7"/>
+    <ellipse cx="119" cy="159.5" rx="12" ry="7"/>
+  </g>
+  <path d="M68 122 H132 C134 132 138 140 140 148 H60 C62 140 66 132 68 122 Z" fill="#f6ecd8" stroke="#b59d7f"/>
+  <path d="M80 124 H120 C121 134 124 139 130 142 C139 146 146 151 149 156 Q100 164 51 156 C54 151 61 146 70 142 C76 139 79 134 80 124 Z" fill="url(#human_pigtails_body_dress)" stroke="#67836f"/>
+  <path d="M80 150 L78 155 M137 151 L139 154" fill="none" stroke="#67836f" stroke-width="2.2" opacity="0.5"/>
+  <path d="M63 152 Q67 148 72 146" fill="none" stroke="#d6e3d4" stroke-width="3"/>
+  <path d="M112 144 H128 V150 Q128 155 120 155 Q112 155 112 150 Z" fill="#b5cbbb" stroke="#67836f" stroke-width="2.2"/>
+  <g fill="#f9e0c9" stroke="#b9836b">
+    <path d="M70 131 C60 130 48 133 40 134 C32 135 31 147 39 148 C50 149 60 148 68 146 Z"/>
+    <path d="M130 131 C141 131 150 136 157 142 C162 147 157 154 150 151 C142 149 135 147 130 145 Z"/>
+  </g>
+  <g fill="#f6ecd8" stroke="#b59d7f">
+    <path d="M74 127 C63 125 53 128 52 137 C52 146 61 150 70 147 Q75 142 74 127 Z"/>
+    <path d="M126 127 C137 125 146 129 147 138 C146 146 139 150 130 147 Q125 142 126 127 Z"/>
+    <path d="M57 137 Q59 140 58 143 M142 138 Q140 141 141 144" fill="none" stroke-width="2" opacity="0.6"/>
+  </g>
+  <g fill="#eec5a8" stroke="#b9836b">
+    <ellipse cx="49" cy="111" rx="6.5" ry="7.5"/>
+    <ellipse cx="151" cy="111" rx="6.5" ry="7.5"/>
+  </g>
+  <path d="M50 103 C50 66 72 42 100 42 C128 42 150 66 150 103 C150 122 130 131 100 131 C70 131 50 122 50 103 Z" fill="url(#human_pigtails_body_skin)" stroke="#b9836b"/>
+  <path d="M58 92 C71 95 80 91 87 95 C97 90 103 83 105 74 C114 85 127 91 141 91 L140 78 H60 Z" fill="#eec5a8" opacity="0.7"/>
+  <path d="M48 107 C43 66 67 37 100 37 C133 37 157 66 152 107 C146 103 142 96 140 86 C127 86 114 80 105 69 C103 78 97 85 88 90 C88 85 88 82 89 79 C81 87 71 91 60 90 C58 98 54 104 48 107 Z" fill="url(#human_pigtails_body_hair)" stroke="#9f5d49"/>
+  <g fill="none" stroke="#9f5d49" stroke-width="2.2" opacity="0.5">
+    <path d="M105 68 C104 60 103 54 101 49"/>
+    <path d="M76 80 Q68 83 60 82"/>
+    <path d="M124 76 Q132 79 140 79"/>
+  </g>
+  <path d="M66 62 Q73 52 84 47" fill="none" stroke="#f4c6a6" stroke-width="4"/>
+  <g fill="#b5cbbb" stroke="#67836f">
+    <ellipse cx="48" cy="80" rx="4.5" ry="6.5"/>
+    <ellipse cx="152" cy="80" rx="4.5" ry="6.5"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="117" rx="7" ry="4"/><ellipse cx="132" cy="117" rx="7" ry="4"/>
+</g>
+<g fill="#d3977a">
+  <circle cx="65" cy="115.5" r="1.2"/><circle cx="70" cy="118.5" r="1.2"/><circle cx="75" cy="116.5" r="1.2"/>
+  <circle cx="135" cy="115.5" r="1.2"/><circle cx="130" cy="118.5" r="1.2"/><circle cx="125" cy="116.5" r="1.2"/>
+  <circle cx="94" cy="110.5" r="1.1"/><circle cx="100" cy="109" r="1.1"/><circle cx="106" cy="110.5" r="1.1"/>
+</g>
+</svg>

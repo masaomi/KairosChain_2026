@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sakura legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_sakura_legend_leaf">
+    <path d="M160 26 C162 15 171 11 183 13 C182 24 173 30 160 26 Z" fill="#a3b088" stroke="#76846a" stroke-width="2.8"/>
+    <path d="M166 22.5 Q170 19 175 17.5" fill="none" stroke="#76846a" stroke-width="2"/>
+  </g>
+  <g id="plant_sakura_legend_bough" fill="none">
+    <path d="M113 37 C126 38 138 35 146 30 Q150 28 156 30" stroke="#80685a" stroke-width="8.4" stroke-linecap="butt"/>
+    <path d="M110 37.6 C126 38 138 35 146 30 Q150 28 156 30" stroke="#b3937c" stroke-width="3.4"/>
+  </g>
+  <g id="plant_sakura_legend_stems" fill="none" stroke="#76846a" stroke-width="2.8">
+    <path d="M156 32 Q158 50 156 67"/>
+    <path d="M152 33 Q145 38 144 46"/>
+  </g>
+  <g id="plant_sakura_legend_bud_long" transform="translate(29 25)" stroke-width="2.6">
+    <path d="M127 42 C135 44 136 54 127 59.5 C118 54 119 44 127 42 Z" fill="#f3d3d4" stroke="#ad747e"/>
+    <path d="M127 58 Q123.5 54.5 125.5 50.5" fill="none" stroke="#d0949d" stroke-width="2"/>
+    <path d="M120.5 45.5 Q122.5 40 127 40 Q131.5 40 133.5 45.5 Q130 48.5 127 46 Q124 48.5 120.5 45.5 Z" fill="#a3b088" stroke="#76846a" stroke-width="2.2"/>
+  </g>
+  <g id="plant_sakura_legend_bud_short" transform="translate(144 46) scale(0.8) translate(-127 -42)" stroke-width="3">
+    <path d="M127 42 C135 44 136 54 127 59.5 C118 54 119 44 127 42 Z" fill="#f3d3d4" stroke="#ad747e"/>
+    <path d="M127 58 Q123.5 54.5 125.5 50.5" fill="none" stroke="#d0949d" stroke-width="2.2"/>
+    <path d="M120.5 45.5 Q122.5 40 127 40 Q131.5 40 133.5 45.5 Q130 48.5 127 46 Q124 48.5 120.5 45.5 Z" fill="#a3b088" stroke="#76846a" stroke-width="2.6"/>
+  </g>
+  <g id="plant_sakura_legend_blossom" transform="translate(156 31) rotate(10)">
+    <g fill="#fae5e3" stroke="#ad747e" stroke-width="2.4">
+      <path d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(72)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(144)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(216)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+      <path transform="rotate(288)" d="M0 0 C-7.5 -3 -8 -11.5 -3.2 -13.5 L0 -10.8 L3.2 -13.5 C8 -11.5 7.5 -3 0 0 Z"/>
+    </g>
+    <circle cx="0" cy="0" r="4.6" fill="#d0949d"/>
+    <circle cx="0" cy="0" r="2.6" fill="#ecd196"/>
+  </g>
+</g>
+</svg>

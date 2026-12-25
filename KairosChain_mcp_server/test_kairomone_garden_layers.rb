@@ -161,6 +161,19 @@ class KairomoneGardenLayersTest < Minitest::Test
     end
   end
 
+  # The counts above say that nothing is missing. What is painted later covers what was painted before it, so within
+  # each part the elements also stand in the order the flat starter paints them.
+  def test_each_part_keeps_the_order_the_flat_starter_paints_in
+    shipped_kinds.each do |kind|
+      flat = leaves(File.read(File.join(STARTERS, "#{kind}.svg")))
+      parts = %w[ground body wiggle].to_h { |role| [role, leaves(File.read(File.join(STARTERS, kind, "#{role}.svg")))] }
+      assert_empty parts.values.map(&:uniq).flatten(1).tally.select { |_, n| n > 1 }, "#{kind}: fixture: no element is in two parts, so each names its part"
+      parts.each { |role, drawn| assert_equal flat.select { |leaf| drawn.include?(leaf) }, drawn, "#{kind}: #{role} is painted in the order of #{kind}.svg" }
+      # The comparison can tell: the body painted backwards is another order.
+      refute_equal flat.select { |leaf| parts['body'].include?(leaf) }, parts['body'].reverse, "#{kind}: another order is seen"
+    end
+  end
+
   # --- Art.starter_layers ------------------------------------------------------
 
   def tiny(words, pad: 0)
@@ -360,8 +373,10 @@ class KairomoneGardenLayersTest < Minitest::Test
     end
   end
 
+  # Changed for the picture library: here, and where a starter cannot be given out, the individual is made as 0.10.0
+  # made it (classic_births). One born with the library keeps its layers beside a drawing (test_kairomone_looks.rb).
   def test_layers_come_only_while_the_starter_is_shown
-    store = create
+    store = classic_births { create }
     grow_exactly(store, 5)
     art = art_of('momo')
     assert_equal 'starter', art['shown']
@@ -430,7 +445,7 @@ class KairomoneGardenLayersTest < Minitest::Test
   end
 
   def test_a_kind_whose_starter_cannot_be_given_out_shows_the_egg_without_a_starter
-    store = create
+    store = classic_births { create }
     grow_exactly(store, 5)
     original = Kairomone::Art.method(:starter)
     Kairomone::Art.define_singleton_method(:starter) { |kind, **opts| kind == 'animal' ? nil : original.call(kind, **opts) }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>travel compass</title>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="81.4" cy="73.6" r="4.6" fill="none" stroke="#8a653c" stroke-width="5.6"/>
+  <circle cx="81.4" cy="73.6" r="4.6" fill="none" stroke="#dbb06a" stroke-width="2"/>
+  <circle cx="102" cy="90.5" r="23" fill="#dbb06a" stroke="#8a653c"/>
+  <path d="M120.5 97.3 A19.7 19.7 0 0 1 108.8 109" fill="none" stroke="#c39550" stroke-width="3"/>
+  <path d="M83.5 83.8 A19.7 19.7 0 0 1 92.1 73.4" fill="none" stroke="#f3d79c" stroke-width="3"/>
+  <circle cx="102" cy="90.5" r="16.5" fill="#f5e9cf" stroke="#8a653c"/>
+  <path d="M102 78.4 V80 M89.8 90.5 H91.4 M112.8 90.5 H114.4" fill="none" stroke="#8a653c"/>
+  <path d="M114 83.5 L104 94 L100 87 Z" fill="#c66a57" stroke="#c66a57" stroke-width="1.4"/>
+  <path d="M90 97.5 L104 94 L100 87 Z" fill="#7795a0" stroke="#7795a0" stroke-width="1.4"/>
+  <circle cx="102" cy="90.5" r="2.2" fill="#8a653c"/>
+</g>
+</svg>

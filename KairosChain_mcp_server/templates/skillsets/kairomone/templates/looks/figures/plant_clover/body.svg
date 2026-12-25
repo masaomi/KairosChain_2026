@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_clover body</title>
+<defs>
+  <linearGradient id="plant_clover_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e6edc9"/>
+    <stop offset="1" stop-color="#b7ce9f"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#9dbb8c" stroke="#7d9a72"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#9dbb8c" stroke="#7d9a72"/>
+  <g id="plant_clover_body_hand_left" transform="translate(56 130) rotate(-58)">
+    <path d="M0 0 C-4 -6 -11.5 -9 -11.5 -17.5 C-11.5 -24.5 -7.8 -28.2 -4.1 -28 C-2 -27.8 -0.6 -26.6 0 -25 C0.6 -26.6 2 -27.8 4.1 -28 C7.8 -28.2 11.5 -24.5 11.5 -17.5 C11.5 -9 4 -6 0 0 Z" fill="#84a97b" stroke="#64845d"/>
+  </g>
+  <g id="plant_clover_body_hand_right" transform="translate(144 126) rotate(58)">
+    <path d="M0 0 C-4 -6 -11.5 -9 -11.5 -17.5 C-11.5 -24.5 -7.8 -28.2 -4.1 -28 C-2 -27.8 -0.6 -26.6 0 -25 C0.6 -26.6 2 -27.8 4.1 -28 C7.8 -28.2 11.5 -24.5 11.5 -17.5 C11.5 -9 4 -6 0 0 Z" fill="#84a97b" stroke="#64845d"/>
+  </g>
+  <path d="M100 80 C118 80 129 83.5 138 92 C147 100.5 152 112 152 126 C152 147 131 158 100 158 C69 158 48 147 48 126 C48 112 53 100.5 62 92 C71 83.5 82 80 100 80 Z" fill="url(#plant_clover_body_fill)" stroke="#7d9a72"/>
+  <path d="M57.5 113.5 Q60 104.5 66.5 99" fill="none" stroke="#f8faea" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g stroke="#64845d" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M144 127.5 C147.5 121.5 156 117.5 162.6 118.7 C168.2 119.8 169.6 125.8 166 129.7 C161 135 149.5 135.5 144.6 132 Q142.4 130.3 144 127.5 Z" fill="#b3ce9a" stroke-width="2.8"/>
+  <path d="M149.5 128.5 Q155 127 159.5 124.5" fill="none" stroke-width="2" opacity="0.5"/>
+</g>
+</svg>

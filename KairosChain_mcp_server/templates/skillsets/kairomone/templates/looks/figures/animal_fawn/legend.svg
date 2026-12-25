@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_fawn legend</title>
+<g id="animal_fawn_legend_antlers" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M81 62 Q77 54 74 47 Q71 38 77 33 Q82.500 28.500 82 20 M75 49 Q65 46 60 37 Q57 31 61 24 M66 44.500 Q54 45.500 42 43 Q30 40.500 23 32 M119 62 Q123 54 126 47 Q129 38 123 33 Q117.500 28.500 118 20 M125 49 Q135 46 140 37 Q141 30 136 24 M134 44.500 Q146 45.500 158 43 Q170 40.500 177 32" stroke="#a3835f" stroke-width="11"/>
+  <path d="M81 62 Q77 54 74 47 Q71 38 77 33 Q82.500 28.500 82 20 M75 49 Q65 46 60 37 Q57 31 61 24 M66 44.500 Q54 45.500 42 43 Q30 40.500 23 32 M119 62 Q123 54 126 47 Q129 38 123 33 Q117.500 28.500 118 20 M125 49 Q135 46 140 37 Q141 30 136 24 M134 44.500 Q146 45.500 158 43 Q170 40.500 177 32" stroke="#dcc39c" stroke-width="5.4"/>
+  <path d="M80.500 26 Q81.500 23.500 81.300 20.500 M59 29 Q59.300 26.500 60.500 24.500 M25.500 33.500 L23 31.500 M119.500 26 Q118.500 23.500 118.700 20.500 M138.300 28.500 L136.300 25 M150 43.300 Q160 42.500 168 38" stroke="#f1e0c1" stroke-width="1.6"/>
+</g>
+<g id="animal_fawn_legend_fawnling_awake" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M46 30 C50 30.500 53.500 27 54 21.500 C49.500 20.500 45 21.500 43 24.500 Z M32 30 C28 30.500 24.500 27 24 21.500 C28.500 20.500 33 21.500 35 24.500 Z" fill="#d9a67d" stroke="#a5775a" stroke-width="2"/>
+  <path d="M48.500 26.500 L51 24 M29.500 26.500 L27 24" fill="none" stroke="#e2ab9b" stroke-width="2"/>
+  <path d="M39 20 C45.500 20 47.500 26 49 32 C50.500 39 45.500 42.500 39 42.500 C32.500 42.500 27.500 39 29 32 C30.500 26 32.500 20 39 20 Z" fill="#fffaf0" stroke="#a5775a" stroke-width="2.2"/>
+  <path d="M38.500 20 Q38.500 16.500 42 16" fill="none" stroke="#a5775a" stroke-width="2.2"/>
+  <g fill="#ecc79a">
+    <ellipse cx="36" cy="25" rx="1.300" ry="1.600"/>
+    <ellipse cx="41" cy="24" rx="1.200" ry="1.400"/>
+    <ellipse cx="44.500" cy="27.500" rx="1.100" ry="1.400"/>
+  </g>
+  <g fill="#97715f" stroke="#785747" stroke-width="1.6">
+    <ellipse cx="35" cy="42.800" rx="2.800" ry="2.100"/>
+    <ellipse cx="43" cy="42.800" rx="2.800" ry="2.100"/>
+  </g>
+  <g fill="#f0a9a0" opacity="0.7">
+    <ellipse cx="32.300" cy="35.300" rx="1.900" ry="1.200"/>
+    <ellipse cx="45.700" cy="35.300" rx="1.900" ry="1.200"/>
+  </g>
+  <g fill="#3d3a33">
+    <ellipse cx="34.800" cy="32" rx="1.500" ry="2"/>
+    <ellipse cx="43.200" cy="32" rx="1.500" ry="2"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="34.400" cy="31.200" r="0.600"/>
+    <circle cx="42.800" cy="31.200" r="0.600"/>
+  </g>
+  <ellipse cx="39" cy="33.300" rx="1.300" ry="0.900" fill="#785747"/>
+  <path d="M37.500 35.700 Q39 37.200 40.500 35.700" fill="none" stroke="#3d3a33" stroke-width="1.3"/>
+</g>
+<g id="animal_fawn_legend_fawnling_asleep" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M170 160 C175 160.500 180 156.500 181 150 C175 149 169 150.500 167 154.500 Z M154 160 C149 160.500 144 156.500 143 150 C149 149 155 150.500 157 154.500 Z" fill="#d9a67d" stroke="#a5775a" stroke-width="2.2"/>
+  <path d="M173.500 156 L177 153 M150.500 156 L147 153" fill="none" stroke="#e2ab9b" stroke-width="2.4"/>
+  <path d="M162 149 C170 149 172.500 156 174 163 C175.500 171 170 175 162 175 C154 175 148.500 171 150 163 C151.500 156 154 149 162 149 Z" fill="#fffaf0" stroke="#a5775a" stroke-width="2.4"/>
+  <path d="M161.500 149 Q161.500 145 165.500 144.500" fill="none" stroke="#a5775a" stroke-width="2.4"/>
+  <g fill="#ecc79a">
+    <ellipse cx="158" cy="155" rx="1.500" ry="1.800"/>
+    <ellipse cx="164.500" cy="153.500" rx="1.400" ry="1.700"/>
+    <ellipse cx="168.500" cy="158" rx="1.300" ry="1.600"/>
+  </g>
+  <g fill="#97715f" stroke="#785747" stroke-width="1.700">
+    <ellipse cx="157" cy="175" rx="3.300" ry="2.300"/>
+    <ellipse cx="167" cy="175" rx="3.300" ry="2.300"/>
+  </g>
+  <g fill="#f0a9a0" opacity="0.7">
+    <ellipse cx="154" cy="167.300" rx="2.200" ry="1.400"/>
+    <ellipse cx="170" cy="167.300" rx="2.200" ry="1.400"/>
+  </g>
+  <path d="M154.800 163 Q157 165.300 159.200 163 M164.800 163 Q167 165.300 169.200 163" fill="none" stroke="#3d3a33" stroke-width="1.5"/>
+  <ellipse cx="162" cy="165.300" rx="1.500" ry="1" fill="#785747"/>
+  <path d="M160.400 168 Q162 169.600 163.600 168" fill="none" stroke="#3d3a33" stroke-width="1.4"/>
+</g>
+</svg>

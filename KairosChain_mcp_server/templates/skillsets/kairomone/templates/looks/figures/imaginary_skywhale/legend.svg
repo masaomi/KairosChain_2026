@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_skywhale legend</title>
+<g id="imaginary_skywhale_legend_mist" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M27 170 C18 170 16 160 24 157 C24 149 35 146 40 151 C45 145 57 146 59 153 C67 151 73 156 71 161 C76 163 75 170 69 170 Z" fill="#eaf2f8" stroke="#7084a8" stroke-width="2.8"/>
+  <path d="M173 171 C183 171 185 160 177 157 C178 148 166 144 160 150 C155 143 143 145 141 153 C133 151 127 156 129 161 C124 163 125 171 131 171 Z" fill="#eaf2f8" stroke="#7084a8" stroke-width="2.8"/>
+  <path d="M31 161 Q36 155 42 158 M53 163 Q57 159 62 161 M169 161 Q164 155 158 158 M147 163 Q143 159 138 161" fill="none" stroke="#b9c9e3" stroke-width="2.4"/>
+</g>
+<g id="imaginary_skywhale_legend_constellation" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M76 96.700 L80.500 95.200 M87.500 93.400 L92.800 92.600 M130.800 96.200 L135.500 99 M109 76 L104 70.500" fill="none" stroke="#f9e8b2" stroke-width="1.6"/>
+  <g fill="#f9e8b2" stroke="#f9e8b2" stroke-width="1.4">
+    <path transform="translate(84 94) rotate(-10) scale(0.55)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+    <path transform="translate(139 101) rotate(14) scale(0.55)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+  </g>
+</g>
+</svg>

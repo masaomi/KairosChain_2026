@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bob_haori young</title>
+<defs>
+  <linearGradient id="human_bob_haori_young_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#6b6573"/>
+    <stop offset="1" stop-color="#4c4753"/>
+  </linearGradient>
+</defs>
+<g id="human_bob_haori_young_topknot" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91.5 43.5 C83.5 41.5 83.5 29.5 92 28.2 C95 23.4 105 23.4 108 28.2 C116.5 29.5 116.5 41.5 108.5 43.5 Q100 46.5 91.5 43.5 Z" fill="url(#human_bob_haori_young_hair)" stroke="#3b3742" stroke-width="2.8"/>
+  <path d="M93.4 36.4 C97.4 40.8 106.6 39 107 33 Q106.4 29.4 102.2 29.6" stroke="#3b3742" stroke-width="2.2"/>
+  <path d="M90.4 34.4 Q91 31.6 94.2 30.6" stroke="#9d96a9" stroke-width="3"/>
+  <path d="M98.6 47 Q97 51.4 93 53.4 M101.4 47 Q103 51.4 107 53.4" stroke="#ad6a50" stroke-width="5.6"/>
+  <path d="M98.6 47 Q97 51.4 93 53.4 M101.4 47 Q103 51.4 107 53.4" stroke="#dc9473" stroke-width="2.2"/>
+  <path d="M90.8 43.6 Q100 47.4 109.2 43.6" stroke="#ad6a50" stroke-width="7.4"/>
+  <path d="M90.8 43.6 Q100 47.4 109.2 43.6" stroke="#dc9473" stroke-width="3"/>
+  <circle cx="100" cy="46" r="3.4" fill="#dc9473" stroke="#ad6a50" stroke-width="2.2"/>
+</g>
+<g id="human_bob_haori_young_crest" fill="#f7ecd8">
+  <circle cx="75.5" cy="138.4" r="2.4"/>
+  <circle cx="78.45" cy="140.54" r="2.4"/>
+  <circle cx="77.32" cy="144.01" r="2.4"/>
+  <circle cx="73.68" cy="144.01" r="2.4"/>
+  <circle cx="72.55" cy="140.54" r="2.4"/>
+  <circle cx="75.5" cy="141.5" r="1.6" fill="#dc9473"/>
+</g>
+</svg>

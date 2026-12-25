@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog adult</title>
+<g id="animal_frog_adult_crown" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f3c79b" stroke="#628b6d" stroke-width="2.8">
+    <path d="M95.5 82 C94 73 88 62 78.5 52 C87 48 95 52 100 62 L100 82 Z"/>
+    <path d="M104.5 82 C106 73 112 62 121.5 52 C113 48 105 52 100 62 L100 82 Z"/>
+    <path d="M94.5 82 C91.5 72 88.5 54 100 36 C111.5 54 108.5 72 105.5 82 Z"/>
+  </g>
+  <path d="M100 52 V74 M86.5 54.5 Q89 56 90.6 58.4 M113.5 54.5 Q111 56 109.4 58.4" fill="none" stroke="#dba06f" stroke-width="2.4"/>
+</g>
+<g id="animal_frog_adult_freckles" fill="#dba06f">
+  <circle cx="57.4" cy="95.4" r="1.7"/>
+  <circle cx="142.6" cy="95.4" r="1.7"/>
+  <circle cx="144.2" cy="76.6" r="2.2"/>
+  <circle cx="139.6" cy="70.6" r="1.8"/>
+</g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_grasshopper adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_grasshopper_adult_wing_left" stroke="#7f8f5b">
+    <path d="M38 57 Q39 48.500 43 51 C53 59 56 80 47.300 100.200 C43.700 95.600 40.150 90.900 37 86 Z" fill="#f3d6bd" stroke-width="2.8"/>
+    <path d="M47 62 C49.800 72 50 82 48 91" fill="none" stroke="#a87d5b" stroke-width="1.6" opacity="0.5"/>
+    <path d="M37 86 C32.500 75 28.500 61 30.500 48.500 Q31.500 44 35 46.500 C42 53 50 74 44.200 96.200 C41.700 92.900 39.250 89.500 37 86 Z" fill="#b7c684" stroke-width="2.8"/>
+    <path d="M39 83 C37 74 35 65 34.300 56 M42.300 86 C42.800 78 41.500 70 39.300 63" fill="none" stroke-width="1.8"/>
+  </g>
+  <g id="insect_grasshopper_adult_wing_right" stroke="#7f8f5b" transform="translate(200 0) scale(-1 1)">
+    <path d="M38 57 Q39 48.500 43 51 C53 59 56 80 47.300 100.200 C43.700 95.600 40.150 90.900 37 86 Z" fill="#f3d6bd" stroke-width="2.8"/>
+    <path d="M47 62 C49.800 72 50 82 48 91" fill="none" stroke="#a87d5b" stroke-width="1.6" opacity="0.5"/>
+    <path d="M37 86 C32.500 75 28.500 61 30.500 48.500 Q31.500 44 35 46.500 C42 53 50 74 44.200 96.200 C41.700 92.900 39.250 89.500 37 86 Z" fill="#b7c684" stroke-width="2.8"/>
+    <path d="M39 83 C37 74 35 65 34.300 56 M42.300 86 C42.800 78 41.500 70 39.300 63" fill="none" stroke-width="1.8"/>
+  </g>
+  <g id="insect_grasshopper_adult_knee_bands" fill="none" stroke="#e0b78a" stroke-width="3">
+    <path d="M34.500 102 Q39 101.500 42.500 98"/>
+    <path d="M165.500 102 Q161 101.500 157.500 98"/>
+  </g>
+</g>
+</svg>

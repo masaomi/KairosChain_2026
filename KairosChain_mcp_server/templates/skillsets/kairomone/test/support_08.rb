@@ -100,6 +100,17 @@ module Kairomone08Support
     Kairomone::Birth.define_singleton_method(:draw, original) if original
   end
 
+  # Creations in the block are made as 0.10.0 made them: with a birth, and
+  # without a look of the picture library. What a suite says of the shipped
+  # starters and eggs is said of these. Returns the block's value.
+  def classic_births
+    original = Kairomone::Looks.method(:birth_version)
+    Kairomone::Looks.define_singleton_method(:birth_version) { nil }
+    yield
+  ensure
+    Kairomone::Looks.define_singleton_method(:birth_version, original) if original
+  end
+
   # The roll at which the shipped odds for this kind draw this pattern.
   def roll_for(kind, pattern)
     _name, table = Kairomone::Birth.table(Kairomone::Birth.odds!, kind)

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_pumice ground</title>
+<defs>
+  <radialGradient id="stone_pumice_ground_halo">
+    <stop offset="0" stop-color="#dfeae6"/>
+    <stop offset="0.72" stop-color="#e8f0ec" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e8f0ec" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#stone_pumice_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="54" ry="6" fill="#e4ddd3"/>
+</svg>

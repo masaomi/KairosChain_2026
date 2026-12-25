@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_otter ground</title>
+<defs>
+  <radialGradient id="animal_otter_ground_halo">
+    <stop offset="0" stop-color="#ecdfd3"/>
+    <stop offset="0.72" stop-color="#f1e7dd" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f1e7dd" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#animal_otter_ground_halo)"/>
+<ellipse cx="104" cy="165" rx="57" ry="6" fill="#e5dad0"/>
+</svg>

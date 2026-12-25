@@ -9,8 +9,11 @@ module Kairomone
   # for an individual that already has a ledger, and no later record changes
   # a birth. The odds are read only at birth; every later reading uses the
   # record alone. The pattern chooses which shipped egg is shown where an egg
-  # is shown, and nothing else. Nothing the SkillSet surfaces names the
-  # pattern, the odds or the value.
+  # is shown. Where the record also holds looks (the version of the picture
+  # library at the birth), the value chooses the look of that egg and the
+  # figure shown once it has hatched (Looks); without it the value chooses
+  # nothing. A birth changes which package pictures are shown and nothing else.
+  # Nothing the SkillSet surfaces names the pattern, the odds or the value.
   module Birth
     TYPE = 'kairomone_birth'
     # The shipped patterns, a closed list: an egg's path is built only from a
@@ -21,7 +24,8 @@ module Kairomone
     # The odds read by a creation whose kind has no home pattern.
     FLAT = 'flat'
     # The random value: this many bytes from the system's secure source, as
-    # lowercase hex. Step one uses it for no outcome.
+    # lowercase hex. Whatever is drawn from it is drawn under a label of its
+    # own (Looks.pick), so that no outcome binds another.
     VALUE_BYTES = 32
     VALUE = /\A[0-9a-f]{#{VALUE_BYTES * 2}}\z/
     ODDS_KIND = /\A[a-z]{1,32}\z/
@@ -32,8 +36,9 @@ module Kairomone
     module_function
 
     # The birth record of a new individual whose profile is of this kind.
-    # Raises Error when the shipped odds cannot be read or are malformed, so
-    # the creation lists nothing.
+    # Raises Error when the shipped odds cannot be read or are malformed, or
+    # the picture library's list is there and cannot be used, so the creation
+    # lists nothing.
     def draw(kind)
       odds = odds!
       name, table = table(odds, kind)
@@ -45,7 +50,9 @@ module Kairomone
       value = value_roll
       raise Error, 'The egg lottery drew no usable value; nothing was made' unless value.is_a?(String) && VALUE.match?(value)
 
-      { 'type' => TYPE, 'pattern' => pattern, 'odds' => name, 'odds_version' => odds['version'], 'value' => value }
+      record = { 'type' => TYPE, 'pattern' => pattern, 'odds' => name, 'odds_version' => odds['version'], 'value' => value }
+      looks = Looks.birth_version
+      looks ? record.merge('looks' => looks) : record
     end
 
     # The two draws, each alone and from nothing but the system's secure
@@ -121,6 +128,8 @@ module Kairomone
       nil
     end
 
+    # looks is not judged here: a birth with a strange one is a birth all the
+    # same, shown without the library (Looks).
     def usable?(record)
       PATTERNS.include?(record['pattern']) && record['value'].is_a?(String) && VALUE.match?(record['value']) &&
         record['odds'].is_a?(String) && ODDS_KIND.match?(record['odds']) &&
@@ -147,12 +156,34 @@ module Kairomone
   class Instance
     private
 
-    # The egg shown where an egg is what is shown: the shipped egg of the
-    # individual's birth, or the built-in egg where it has none or that egg
-    # cannot be given out.
+    # The egg shown where an egg is what is shown: the look the individual's
+    # birth has in the picture library, else the shipped egg of its pattern,
+    # else (no birth, or that egg cannot be given out) the built-in egg.
     def egg_text(ledger)
       birth = Birth.of(ledger)
-      (birth && Birth.egg(birth['pattern'])) || Art::EGG
+      (birth && (Looks.egg(birth) || Birth.egg(birth['pattern']))) || Art::EGG
+    end
+
+    # The names of the figures the individual can be shown as, or nil for one
+    # born without the picture library (Looks.names).
+    def library_names(ledger)
+      birth = Birth.of(ledger)
+      birth && Looks.names(birth)
+    end
+
+    # The figure the individual has in the picture library at this stage, with
+    # what its profession in force shows (Looks.parts); nil for one born
+    # without the library, at the egg stage, and where it cannot be given out.
+    def library_parts(ledger, stage)
+      birth = Birth.of(ledger)
+      return nil unless birth && birth['looks']
+
+      found = current_profession(ledger)
+      piece = found ? found[:piece] : {}
+      label = current_profile_piece(ledger)&.dig(:piece, 'kind_label')
+      Looks.parts(birth, starter_kind(ledger), stage, label: label, focus: piece['focus'], stance: piece.dig('habits', 'stance'))
+    rescue StandardError
+      nil
     end
   end
 end

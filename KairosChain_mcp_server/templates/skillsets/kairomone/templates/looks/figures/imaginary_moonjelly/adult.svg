@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary moonjelly adult</title>
+<defs>
+  <linearGradient id="imaginary_moonjelly_adult_ribbon" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#ecdcec"/>
+    <stop offset="1" stop-color="#cdb4d6"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#imaginary_moonjelly_adult_ribbon)" stroke="#9483ae" stroke-width="2.8">
+    <path d="M63 57 C49 53 34 57 29 69 C25 79 31 85 27 93 C25 99 31 103 36 99 C43 93 38 85 40 77 C42 70 52 67 63 65.500 Z"/>
+    <path d="M137 57 C151 52 165 55 170 65 C173 73 168 78 171 84 C173 90 167 94 162 90 C156 85 160 79 158 74 C156 69 148 67 137 65.500 Z"/>
+  </g>
+  <g fill="none" stroke="#b79dc6" stroke-width="2.2">
+    <path d="M53 61 C43 62 36 66 35 75 Q34.500 80 35 85"/>
+    <path d="M147 60.500 C156 60 163 64 164.500 71 Q164.500 75 164 79"/>
+  </g>
+  <g fill="#fbf1cf" stroke="#9483ae" stroke-width="2.6">
+    <circle cx="64" cy="61" r="5.6"/>
+    <circle cx="136" cy="61" r="5.6"/>
+  </g>
+  <g fill="#edd79c">
+    <circle cx="64" cy="61" r="2.2"/>
+    <circle cx="136" cy="61" r="2.2"/>
+  </g>
+  <g fill="#fbf1cf">
+    <circle cx="57" cy="77" r="2.300"/>
+    <circle cx="54" cy="87" r="2"/>
+    <circle cx="52.500" cy="96" r="1.700"/>
+    <circle cx="143" cy="77" r="2.300"/>
+    <circle cx="146" cy="87" r="2"/>
+    <circle cx="147.500" cy="96" r="1.700"/>
+  </g>
+  <circle cx="100" cy="76.500" r="3.600" fill="#edd79c" stroke="#b79dc6" stroke-width="1.800"/>
+</g>
+</svg>

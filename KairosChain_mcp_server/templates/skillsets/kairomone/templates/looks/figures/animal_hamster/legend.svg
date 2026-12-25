@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hamster legend</title>
+<defs>
+  <linearGradient id="animal_hamster_legend_fur" gradientUnits="userSpaceOnUse" x1="73.4" y1="48" x2="106.4" y2="162">
+    <stop offset="0" stop-color="#f2d09b"/>
+    <stop offset="1" stop-color="#d9a571"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_hamster_legend_ruff">
+    <path d="M49 94.5 Q40 84 22 83 Q25 88 25 92 Q15 93 10 99 Q17 102 20 106 Q17 110 17 115 Q26 114 31 109.5 Q42 107 49 94.5 Z M151 94.5 Q160 84 178 83 Q175 88 175 92 Q185 93 190 99 Q183 102 180 106 Q183 110 183 115 Q174 114 169 109.5 Q158 107 151 94.5 Z" fill="url(#animal_hamster_legend_fur)"/>
+    <path d="M49 94.5 Q40 84 22 83 Q25 88 25 92 Q15 93 10 99 Q17 102 20 106 Q17 110 17 115 Q26 114 31 109.5 M151 94.5 Q160 84 178 83 Q175 88 175 92 Q185 93 190 99 Q183 102 180 106 Q183 110 183 115 Q174 114 169 109.5" fill="none" stroke="#a67c55" stroke-width="2.8"/>
+    <path d="M30 88 Q36 90 40 94 M20 98.5 Q28 97 35 100 M170 88 Q164 90 160 94 M180 98.5 Q172 97 165 100" fill="none" stroke="#fcf1dd" stroke-width="3"/>
+  </g>
+  <g id="animal_hamster_legend_crest">
+    <path d="M80 54 Q68 45 65 28 Q72 29 77 33 Q81 15 110 11 Q107 18 108 23 Q115 22 121 26 Q115.5 38 110.5 51 Q95 60 80 54 Z" fill="url(#animal_hamster_legend_fur)"/>
+    <path d="M88 47 Q86 29 104 18 Q97 32 99 48 Q93 50 88 47 Z" fill="#fcf1dd"/>
+    <path d="M80 54 Q68 45 65 28 Q72 29 77 33 Q81 15 110 11 Q107 18 108 23 Q115 22 121 26 Q115.5 38 110.5 51" fill="none" stroke="#a67c55" stroke-width="2.8"/>
+    <path d="M81 46 Q77 42 75.5 37 M105 47 Q105 38 110 31" fill="none" stroke="#bd9067" stroke-width="2.4"/>
+  </g>
+  <g id="animal_hamster_legend_moon_seed">
+    <ellipse cx="100" cy="71.5" rx="11" ry="13" fill="#fdf0b8" opacity="0.35"/>
+    <path d="M100 61 C106.5 67 107 77 100 81.5 C93 77 93.5 67 100 61 Z" fill="#fdf0b8" stroke="#bd9067" stroke-width="1.8"/>
+    <path d="M100 67.5 V76" fill="none" stroke="#f0cf7a" stroke-width="2"/>
+    <circle cx="88" cy="73" r="1.7" fill="#fdf0b8"/>
+    <circle cx="112" cy="73" r="1.7" fill="#fdf0b8"/>
+  </g>
+  <g id="animal_hamster_legend_pouch_seeds" fill="#f0cf7a" stroke="#bd9067" stroke-width="1.5">
+    <path transform="translate(37 111) rotate(-18)" d="M0 -4 C3 -1.5 3 2.6 0 3.6 C-3 2.6 -3 -1.5 0 -4 Z"/>
+    <path transform="translate(46.5 109.5)" d="M0 -4 C3 -1.5 3 2.6 0 3.6 C-3 2.6 -3 -1.5 0 -4 Z"/>
+    <path transform="translate(56 111.5) rotate(18)" d="M0 -4 C3 -1.5 3 2.6 0 3.6 C-3 2.6 -3 -1.5 0 -4 Z"/>
+    <path transform="translate(163 111) rotate(18)" d="M0 -4 C3 -1.5 3 2.6 0 3.6 C-3 2.6 -3 -1.5 0 -4 Z"/>
+    <path transform="translate(153.5 109.5)" d="M0 -4 C3 -1.5 3 2.6 0 3.6 C-3 2.6 -3 -1.5 0 -4 Z"/>
+    <path transform="translate(144 111.5) rotate(-18)" d="M0 -4 C3 -1.5 3 2.6 0 3.6 C-3 2.6 -3 -1.5 0 -4 Z"/>
+  </g>
+</g>
+</svg>

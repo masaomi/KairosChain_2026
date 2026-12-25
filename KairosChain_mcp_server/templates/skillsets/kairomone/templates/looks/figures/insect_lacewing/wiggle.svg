@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_lacewing wiggle</title>
+<defs>
+  <linearGradient id="insect_lacewing_wiggle_wing" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#edf7e1"/>
+    <stop offset="1" stop-color="#b7dcc2"/>
+  </linearGradient>
+</defs>
+<g id="insect_lacewing_wiggle_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 124 C62 118 36 108 27 92 C23 82 31 76 42 79 C60 84 80 100 90 116 Z" fill="url(#insect_lacewing_wiggle_wing)" stroke="#82a98f" stroke-width="2.8"/>
+  <path d="M82 116 C62 110 44 100 33 86 M54 104 Q48 104 42 106.8 M42.5 95.8 Q37 96 32 98.7 M42.5 95.8 Q45 88 45 80" fill="none" stroke="#9cc4a8" stroke-width="1.7"/>
+  <path d="M90 114 C66 104 40 84 32 56 C27 38 36 27 48 30 C62 34 80 62 92 100 Z" fill="url(#insect_lacewing_wiggle_wing)" stroke="#82a98f" stroke-width="2.8"/>
+  <g fill="none" stroke="#9cc4a8">
+    <path d="M88 106 C70 88 52 64 42 38" stroke-width="2.2"/>
+    <path d="M69.5 85 Q57 84 44 79 M62 75 Q49 74 37 68 M53 60.7 Q41 59 32 52 M47 49.4 Q38 48 31.5 42" stroke-width="1.7"/>
+    <path d="M69.5 85 Q76 76 77.5 64.5 M62 75 Q69 65 70.5 52.5 M53 60.7 Q60 52 62 41 M47 49.4 Q53 42 54.5 33.8" stroke-width="1.7"/>
+    <path d="M50 38 Q58.5 50 67 64 L74 76 M37.5 45 Q41 59 49.3 72 L57 82.5" stroke-width="1.7"/>
+  </g>
+</g>
+<g id="insect_lacewing_wiggle_right" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 124 C62 118 36 108 27 92 C23 82 31 76 42 79 C60 84 80 100 90 116 Z" fill="url(#insect_lacewing_wiggle_wing)" stroke="#82a98f" stroke-width="2.8"/>
+  <path d="M82 116 C62 110 44 100 33 86 M54 104 Q48 104 42 106.8 M42.5 95.8 Q37 96 32 98.7 M42.5 95.8 Q45 88 45 80" fill="none" stroke="#9cc4a8" stroke-width="1.7"/>
+  <path d="M90 114 C66 104 40 84 32 56 C27 38 36 27 48 30 C62 34 80 62 92 100 Z" fill="url(#insect_lacewing_wiggle_wing)" stroke="#82a98f" stroke-width="2.8"/>
+  <g fill="none" stroke="#9cc4a8">
+    <path d="M88 106 C70 88 52 64 42 38" stroke-width="2.2"/>
+    <path d="M69.5 85 Q57 84 44 79 M62 75 Q49 74 37 68 M53 60.7 Q41 59 32 52 M47 49.4 Q38 48 31.5 42" stroke-width="1.7"/>
+    <path d="M69.5 85 Q76 76 77.5 64.5 M62 75 Q69 65 70.5 52.5 M53 60.7 Q60 52 62 41 M47 49.4 Q53 42 54.5 33.8" stroke-width="1.7"/>
+    <path d="M50 38 Q58.5 50 67 64 L74 76 M37.5 45 Q41 59 49.3 72 L57 82.5" stroke-width="1.7"/>
+  </g>
+</g>
+</svg>

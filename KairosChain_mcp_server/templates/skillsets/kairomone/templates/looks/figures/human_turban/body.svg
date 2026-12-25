@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_turban body</title>
+<defs>
+  <linearGradient id="human_turban_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bf8d69"/>
+    <stop offset="1" stop-color="#a37253"/>
+  </linearGradient>
+  <linearGradient id="human_turban_body_shirt" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#faf0db"/>
+    <stop offset="1" stop-color="#e8d5b4"/>
+  </linearGradient>
+  <linearGradient id="human_turban_body_wrap" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#b8d6cf"/>
+    <stop offset="1" stop-color="#88b0ac"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#d99a74" stroke="#a3694e">
+    <ellipse cx="83" cy="159.500" rx="11.500" ry="7"/>
+    <ellipse cx="117" cy="159.500" rx="11.500" ry="7"/>
+  </g>
+  <g fill="#a37253" stroke="#744d39">
+    <ellipse cx="43" cy="138" rx="7.500" ry="7.500"/>
+    <ellipse cx="157" cy="139" rx="7" ry="7"/>
+  </g>
+  <g fill="#e8d5b4" stroke="#a98f6c">
+    <path d="M76 122 C64 123 54 128 47 132 Q45 134 46 137 L50 144 Q52 146 55 145 L78 142 Z"/>
+    <path d="M124 122 C136 123 146 128 153 132 Q155 134 154 137 L150 144 Q148 146 145 145 L122 142 Z"/>
+  </g>
+  <path d="M74 118 C66 126 60 140 57 152 Q78 157 100 157 Q122 157 143 152 C140 140 134 126 126 118 Z" fill="url(#human_turban_body_shirt)" stroke="#a98f6c"/>
+  <path d="M60.500 148 Q80 152.500 100 152.500 Q120 152.500 139.500 148" fill="none" stroke="#efc39c" stroke-width="2.4"/>
+  <path d="M95.500 124 V140 Q95.500 143 100 143 Q104.500 143 104.500 140 V124" fill="#faf0db" stroke="#a98f6c" stroke-width="2"/>
+  <g fill="#d99a74"><circle cx="100" cy="132.500" r="1.600"/><circle cx="100" cy="138" r="1.600"/></g>
+  <g stroke="#744d39">
+    <ellipse cx="54" cy="105" rx="6.500" ry="8" fill="#bf8d69"/>
+    <ellipse cx="146" cy="105" rx="6.500" ry="8" fill="#a37253"/>
+    <path d="M57 84 C54 100 56 127 100 127 C144 127 146 100 143 84 C134 72 66 72 57 84 Z" fill="url(#human_turban_body_skin)"/>
+    <path d="M51.500 102.500 Q54 104 53 107.500 M148.500 102.500 Q146 104 147 107.500" fill="none" stroke-width="2" opacity="0.6"/>
+  </g>
+  <path d="M59 88 C70 82 86 79 98 78 C114 80 130 83 141 88 L141 93 C128 88 114 86 98 84 C84 86 71 89 59 94 Z" fill="#744d39" opacity="0.22"/>
+  <g stroke="#5d8380">
+    <path d="M53 92 C44 70 62 44 100 44 C138 44 156 70 147 92 C134 84 114 82 98 79 C84 81 68 85 53 92 Z" fill="url(#human_turban_body_wrap)"/>
+    <path d="M147 92 C134 84 114 82 98 79 C82 74 68 66 60 58 C66 51 74 48 80 46.700 C92 60 122 68 149 76 C150 82 149 88 147 92 Z" fill="#a3c7c1"/>
+    <path d="M80 46.700 C92 60 122 68 149 76 L149.300 83 C116 74 84 66 69.500 52 Q74 48.500 80 46.700 Z" fill="#b8d6cf" stroke="none"/>
+    <g fill="none" stroke-width="2.2">
+      <path d="M69.500 52 C84 66 116 74 149.300 83"/>
+      <path d="M97 44.500 C108 55 126 63 146 67.500"/>
+      <path d="M51 82 C58 77 68 74 80 72"/>
+      <path d="M51.200 73 C56 69 62 66.500 68.700 65.100"/>
+    </g>
+    <path d="M80 46.700 C92 60 122 68 149 76" fill="none"/>
+    <path d="M53 92 C44 70 62 44 100 44 C138 44 156 70 147 92" fill="none"/>
+    <path d="M77 52.500 Q84 57.500 93 61.500" fill="none" stroke="#dceee8" stroke-width="3.400"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.5">
+  <ellipse cx="70" cy="113" rx="7" ry="4"/><ellipse cx="130" cy="113" rx="7" ry="4"/>
+</g>
+</svg>

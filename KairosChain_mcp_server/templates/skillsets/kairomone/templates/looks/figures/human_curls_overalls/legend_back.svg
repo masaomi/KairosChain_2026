@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_curls_overalls legend back</title>
+<defs>
+  <linearGradient id="human_curls_overalls_legend_back_silver" gradientUnits="userSpaceOnUse" x1="50" y1="14" x2="150" y2="122">
+    <stop offset="0" stop-color="#d3cad2"/>
+    <stop offset="1" stop-color="#aea3ad"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="human_curls_overalls_legend_back_cloud" d="M64 120 A15 15 0 0 1 40 118 A14 14 0 0 1 20 104 A14 14 0 0 1 17 80 A14.5 14.5 0 0 1 25 56 A15 15 0 0 1 42 36 A16 16 0 0 1 66 22 A16 16 0 0 1 92 17 A18 18 0 0 1 120 17 A17 17 0 0 1 147 22 A15.5 15.5 0 0 1 168 38 A14.5 14.5 0 0 1 180 60 A14 14 0 0 1 183 84 A13.5 13.5 0 0 1 178 106 A14 14 0 0 1 157 118 A14 14 0 0 1 136 120" fill="url(#human_curls_overalls_legend_back_silver)" stroke="#6a5f68"/>
+  <g fill="none" stroke="#8d818a" stroke-width="2.4" opacity="0.75">
+    <path d="M17 92 c-2-7 9.5-9 11-2.2 c0.9 5.4-6.6 6.8-7 2"/>
+    <path d="M35 47 c-2-7 9.5-9 11-2.2 c0.9 5.4-6.6 6.8-7 2"/>
+    <path d="M58 32 c-2-7 9.5-9 11-2.2 c0.9 5.4-6.6 6.8-7 2"/>
+    <path d="M171 50 c2-7-9.5-9-11-2.2 c-0.9 5.4 6.6 6.8 7 2"/>
+    <path d="M181 78 c2-7-9.5-9-11-2.2 c-0.9 5.4 6.6 6.8 7 2"/>
+  </g>
+  <g id="human_curls_overalls_legend_back_ribbon">
+    <path d="M154 84 C172 84 188 100 184 120 C182 132 182 142 188 152 L180 149.5 L174.5 158 C171.5 149 171 134 173.5 121 C176 109 166 98 152 97 Z" fill="#dc947f" stroke="#a3604f" stroke-width="2.6"/>
+    <g fill="#f7e9c8">
+      <circle cx="173" cy="100" r="2.6"/>
+      <circle cx="178.8" cy="119.5" r="2.6"/>
+      <circle cx="177.5" cy="138.5" r="2.6"/>
+      <circle cx="175.4" cy="110.4" r="1"/><circle cx="180" cy="109" r="1"/>
+      <circle cx="175.8" cy="129.2" r="1"/><circle cx="180.2" cy="129" r="1"/>
+      <circle cx="175.6" cy="148" r="1"/><circle cx="182.6" cy="146.2" r="1"/>
+    </g>
+    <g fill="#a3604f">
+      <circle cx="173" cy="100" r="0.9"/>
+      <circle cx="178.8" cy="119.5" r="0.9"/>
+      <circle cx="177.5" cy="138.5" r="0.9"/>
+    </g>
+  </g>
+  <g id="human_curls_overalls_legend_back_pocket" transform="translate(21 23) rotate(-14)" stroke="#58708e" stroke-width="2.6">
+    <path d="M-8 -8.5 H8 V3.5 Q8 5 7 5.6 L1.2 9 Q0 9.6 -1.2 9 L-7 5.6 Q-8 5 -8 3.5 Z" fill="#849db9"/>
+    <path d="M-8.6 -8.8 H8.6 V-4.2 H-8.6 Z" fill="#cdd9e4"/>
+    <path d="M-4.6 -0.6 V2.9 L0 5.6 L4.6 2.9 V-0.6" fill="none" stroke="#cdd9e4" stroke-width="1.3" stroke-dasharray="1.8 2.2"/>
+  </g>
+  <g id="human_curls_overalls_legend_back_patch" transform="translate(170 177) rotate(13)">
+    <rect x="-7" y="-7" width="14" height="14" rx="2.4" fill="#a8bdd2" stroke="#58708e" stroke-width="2.6"/>
+    <circle cx="0" cy="0" r="3" fill="#f7e9c8"/>
+    <circle cx="0" cy="0" r="1.1" fill="#a3604f"/>
+  </g>
+  <g id="human_curls_overalls_legend_back_curls" fill="none" stroke-width="3.6">
+    <path transform="translate(97 -13)" d="M79 45 C74 37 75.5 25.6 84.4 24.8 C93 24.2 95 35 88 36.6 C83.4 37.4 81.4 32 85 30.2" stroke="#342d35"/>
+    <path transform="translate(108 141) scale(-1 1)" d="M79 45 C74 37 75.5 25.6 84.4 24.8 C93 24.2 95 35 88 36.6 C83.4 37.4 81.4 32 85 30.2" stroke="#6a5f68"/>
+  </g>
+  <g id="human_curls_overalls_legend_back_buttons" fill="#f7e9c8" stroke="#58708e" stroke-width="2">
+    <circle cx="40" cy="15" r="4.4"/>
+    <circle cx="45" cy="180" r="4.4"/>
+  </g>
+  <g fill="#58708e">
+    <circle cx="38.7" cy="15.4" r="0.8"/><circle cx="41.3" cy="14.6" r="0.8"/>
+    <circle cx="43.7" cy="179.6" r="0.8"/><circle cx="46.3" cy="180.4" r="0.8"/>
+  </g>
+</g>
+</svg>

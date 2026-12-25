@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_pumice young</title>
+<g stroke="#788c6f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_pumice_young_sprout">
+    <path d="M131 66 C121 58 119 45 127 36 C136 42 139 55 131 66 Z" fill="#b4c6a0"/>
+    <path d="M132 66 C136 51 146 45 158 47 C158 59 147 68 132 66 Z" fill="#b4c6a0"/>
+    <path d="M130.5 58 Q128 51 127.8 45 M139 60 Q146 56 151 52" fill="none" stroke-width="2.2"/>
+  </g>
+  <path id="stone_pumice_young_moss" d="M122 64 Q119 69 124 71 Q126 76 131 74 Q137 76 138 71 Q143 68 138 65 Q136 60 131 62 Q125 59 122 64 Z" fill="#9db38d"/>
+</g>
+<path d="M126 66.5 Q128 64.8 130.5 65.6" fill="none" stroke="#b4c6a0" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_bear adult</title>
+<defs>
+  <linearGradient id="animal_bear_adult_fur" x1="30%" y1="32.98%" x2="103.73%" y2="154.76%">
+    <stop offset="0" stop-color="#d6b79f"/>
+    <stop offset="1" stop-color="#b08a76"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_bear_adult_mane" d="M112.5 61 C116 56 117 51 115.2 45 C113.4 47.8 110.8 49.2 108 49.3 C109.8 43.5 107 37.8 100.5 34.5 C101.3 39.3 99 43.3 95 45.5 C94 41.8 91 39.6 86.5 39.3 C88.8 42.8 88.8 46.6 87 50 C85.2 48.6 83 48.6 80.6 49.6 C83.6 52.4 84.6 56.4 84.4 61 M60 80 C53 78.5 46.5 80.5 42 85.5 C45 85 47.5 85.6 49.3 87 C44 88 39.5 91 37 96 C40.5 94.8 44 95 47 96.6 C44.5 98 43 100 42.3 103 C45.5 101.6 49 101.7 52.5 103.3 M140 80 C147 78.5 153.5 80.5 158 85.5 C155 85 152.5 85.6 150.7 87 C156 88 160.5 91 163 96 C159.5 94.8 156 95 153 96.6 C155.5 98 157 100 157.7 103 C154.5 101.6 151 101.7 147.5 103.3" fill="url(#animal_bear_adult_fur)" stroke="#886553" stroke-width="2.8"/>
+  <path d="M107.6 52 Q106.8 54.6 107.6 57.4 M95 48.2 Q95.8 52 94.6 56 M55.5 91 Q59 93 60 97 M144.5 91 Q141 93 140 97" fill="none" stroke="#9c7766" stroke-width="2.4"/>
+  <path d="M103.4 41.6 Q105 45.6 103.2 50" fill="none" stroke="#eedac4" stroke-width="2.8"/>
+  <path id="animal_bear_adult_moon" d="M124.6 133 A9 9 0 1 0 130.5 145.9 A7.1 7.1 0 1 1 124.6 133 Z" fill="#faefd8" stroke="#faefd8" stroke-width="1.6"/>
+</g>
+</svg>

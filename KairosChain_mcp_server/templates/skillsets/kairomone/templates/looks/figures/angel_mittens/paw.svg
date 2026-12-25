@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mittens paw</title>
+<defs>
+  <linearGradient id="angel_mittens_paw_knit" x1="80%" y1="0%" x2="15%" y2="100%">
+    <stop offset="0" stop-color="#e4a3a5"/>
+    <stop offset="1" stop-color="#cf828b"/>
+  </linearGradient>
+</defs>
+<g id="angel_mittens_paw_mitten" transform="translate(38 139) rotate(-75)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-6.8 7.5 C-9.2 3 -9.6 -4 -7.2 -8.2 C-4.4 -13.2 4.4 -13.2 6.8 -8 C7.6 -6.2 7.8 -4.4 7.4 -2.6 C9 -5.8 13.4 -7 14.8 -4 C16.2 -0.5 11.8 5 7 7.5 Z" fill="url(#angel_mittens_paw_knit)" stroke="#98545f"/>
+  <path d="M4.4 -5 Q3.6 -7.8 0.8 -8.6" fill="none" stroke="#f4d3cf" stroke-width="2.4"/>
+  <path d="M-8 12 C-11 12 -11.5 7 -8.2 6 C-7 3.6 -3.4 3.6 -2.8 5.6 C-1.6 3.4 1.6 3.4 2.8 5.6 C3.4 3.6 7 3.6 8.2 6 C11.5 7 11 12 8 12 Z" fill="#fbfdfe" stroke="#8fa7b6"/>
+</g>
+</svg>

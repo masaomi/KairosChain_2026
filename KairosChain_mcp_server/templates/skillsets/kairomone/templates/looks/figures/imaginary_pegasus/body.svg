@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_pegasus body</title>
+<defs>
+  <linearGradient id="imaginary_pegasus_body_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#dde3f3"/>
+    <stop offset="1" stop-color="#a9b5d6"/>
+  </linearGradient>
+  <linearGradient id="imaginary_pegasus_body_mane" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3cfb4"/>
+    <stop offset="1" stop-color="#dfa48f"/>
+  </linearGradient>
+  <linearGradient id="imaginary_pegasus_body_wing" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#fbf6ec"/>
+    <stop offset="1" stop-color="#d9dcea"/>
+  </linearGradient>
+</defs>
+<g stroke="#7c87ad" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M55.5 86 C50 74 40 66 29 66 C26 74 29 82 35 85 C31 85 30 86 30 88 C31 95 36 98 41 98 C38 99 38 101 39 102 C42 106 46 106 52 103 L60 96 Z" fill="url(#imaginary_pegasus_body_wing)"/>
+    <path d="M35 85 Q40 86 44 84 M41 98 Q45 98 48 95" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M55.5 86 C50 74 40 66 29 66 C26 74 29 82 35 85 C31 85 30 86 30 88 C31 95 36 98 41 98 C38 99 38 101 39 102 C42 106 46 106 52 103 L60 96 Z" fill="url(#imaginary_pegasus_body_wing)"/>
+    <path d="M35 85 Q40 86 44 84 M41 98 Q45 98 48 95" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <path d="M69 150 L67 160 Q67 165.5 72 165.5 H87 Q92 165.5 92 160 L90 150 Z" fill="#c9ab8c" stroke="#93755f"/>
+  <path d="M110 150 L108 160 Q108 165.5 113 165.5 H128 Q133 165.5 133 160 L131 150 Z" fill="#c9ab8c" stroke="#93755f"/>
+  <path d="M62 80 C54 62 56 45 64 35 C76 42 84 54 84 68 Z" fill="#bcc6e0"/>
+  <path d="M138 80 C146 62 144 45 136 35 C124 42 116 54 116 68 Z" fill="#bcc6e0"/>
+  <path d="M65 74 C60 62 61 51 65 44 C72 50 77 58 77 68 Z M135 74 C140 62 139 51 135 44 C128 50 123 58 123 68 Z" fill="#e3b9bb" stroke="none"/>
+  <path d="M100 60 C124 60 142 72 147 94 C150 106 156 114 156 128 C156 147 132 158 100 158 C68 158 44 147 44 128 C44 114 50 106 53 94 C58 72 76 60 100 60 Z" fill="url(#imaginary_pegasus_body_coat)"/>
+  <path d="M100 70 C107 74 107 92 106 108 C108 121 127 123 129 134 C129 146 116 151 100 151 C84 151 71 146 71 134 C73 123 92 121 94 108 C93 92 93 74 100 70 Z" fill="#f6efe6" stroke="none" opacity="0.85"/>
+  <path d="M61 91 Q65 81 74 75" fill="none" stroke="#f3f6fd" stroke-width="4"/>
+  <path d="M140 138 Q140 146 133 148" fill="none" stroke-width="2.6" opacity="0.6"/>
+</g>
+<g stroke="#b57c6d" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85 67 C80 54 88 44 98 46 C104 38 118 42 121 54 C129 60 130 72 124 82 C122 76 118 73 113 72 C113 79 109 85 102 87 C103 81 101 76 97 74 C95 77 92 79 88 79 C89 75 87 71 85 67 Z" fill="url(#imaginary_pegasus_body_mane)" stroke-width="2.8"/>
+  <path d="M102 54 C109 57 113 63 113 71 M94 59 C97 63 98 68 97 73" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M88 57 Q89 52 94 51" fill="none" stroke="#fbe6d2" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="124" rx="7" ry="4"/><ellipse cx="133" cy="124" rx="7" ry="4"/>
+</g>
+<g fill="#7c87ad" opacity="0.55">
+  <ellipse cx="94.5" cy="121.5" rx="1.5" ry="1.1"/><ellipse cx="105.5" cy="121.5" rx="1.5" ry="1.1"/>
+</g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>quill</title>
+<defs>
+  <linearGradient id="quill_vane" x1="20%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#b7c6dd"/>
+    <stop offset="1" stop-color="#7f95bb"/>
+  </linearGradient>
+</defs>
+<g stroke="#56688f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-36 100 100)">
+    <path d="M97 98 H103 V112.5 H97 Z" fill="#f6e4c3"/>
+    <path d="M95.8 112 H104.2 C104.8 115.5 102.4 118.6 100 122.4 C97.6 118.6 95.2 115.5 95.8 112 Z" fill="#dfb36b"/>
+    <path d="M98.5 119 H101.5 L100 121.4 Z" fill="#3d3a33" stroke="#3d3a33" stroke-width="2.2"/>
+  </g>
+  <path d="M100.5 101 C92.5 102 82.5 99.5 77 91.5 L84.5 90.5 L74.8 84 C74 78 79 74 85 67.4 C87 73 94.5 73.5 97.8 79 L95.3 84 L103 82 C106.5 88.5 105 96.5 100.5 101 Z" fill="url(#quill_vane)"/>
+  <g fill="none">
+    <path d="M84.5 90.5 L89.5 91.7 M97.8 91.2 L101.4 87.2" stroke="#6b7fa8" stroke-width="2.2"/>
+    <path d="M79 82.6 Q78.8 78.6 81.8 75.4" stroke="#e3eaf4"/>
+    <path d="M103 104 C96 94 88 84 85.6 75.5" stroke="#f6e4c3" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

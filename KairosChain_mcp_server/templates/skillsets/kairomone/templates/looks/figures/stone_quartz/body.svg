@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_quartz body</title>
+<defs>
+  <linearGradient id="stone_quartz_body_main" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e6ecf1"/>
+    <stop offset="0.5" stop-color="#d8e0e9"/>
+    <stop offset="1" stop-color="#b9c4d4"/>
+  </linearGradient>
+  <linearGradient id="stone_quartz_body_point" x1="85%" y1="100%" x2="20%" y2="0%">
+    <stop offset="0" stop-color="#a5bbc6"/>
+    <stop offset="0.8" stop-color="#e3edef"/>
+  </linearGradient>
+  <radialGradient id="stone_quartz_body_glow">
+    <stop offset="0" stop-color="#f9e9d3" stop-opacity="0.9"/>
+    <stop offset="0.5" stop-color="#f9e9d3" stop-opacity="0.5"/>
+    <stop offset="1" stop-color="#f9e9d3" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66.7 132.8 L40.1 87 Q38.5 84.4 38.3 81.3 L37.7 70.8 Q37.5 66.8 41.1 68.4 L50.1 74.8 Q52.9 76.7 54.2 79.5 L77.3 127.2 Z" fill="url(#stone_quartz_body_point)"/>
+  <path d="M38.2 68.8 L38.7 84.2 L47.3 83.7 Z" fill="#fdfefe" opacity="0.55"/>
+  <path d="M38.2 68.8 L52.7 76.8 L47.3 83.7 Z" fill="#9faac3" opacity="0.18"/>
+  <path d="M47.3 83.7 L52.7 76.8 L54.2 79.5 L63.6 97.2 L56.7 101.4 Z" fill="#9faac3" opacity="0.36"/>
+  <path d="M38.6 69.6 L47.3 83.7 L56.7 101.4 M39 84.2 L47.3 83.7 L52.4 77.4" stroke="#a5b1c3" stroke-width="1.8"/>
+  <path d="M66.7 132.8 L40.1 87 Q38.5 84.4 38.3 81.3 L37.7 70.8 Q37.5 66.8 41.1 68.4 L50.1 74.8 Q52.9 76.7 54.2 79.5 L77.3 127.2" stroke="#8490a4" stroke-width="2.8"/>
+  <g fill="#c0cad8" stroke="#8490a4" stroke-width="2.8">
+    <ellipse cx="80" cy="157" rx="12" ry="8"/>
+    <ellipse cx="121" cy="157" rx="12" ry="8"/>
+  </g>
+  <path d="M88 42 Q95 34 103 41 L141 75 Q148 82 149 93 C151 107 152 118 151 129 C149 149 128 158 101 158 C74 158 52 149 49 129 C48 116 49 104 51 92 Q52 84 58 77 Z" fill="url(#stone_quartz_body_main)"/>
+  <ellipse cx="100" cy="126" rx="44" ry="31" fill="url(#stone_quartz_body_glow)"/>
+  <path d="M95.3 37.8 Q91.5 38 88 42 L58 77 Q53.5 82.3 51.8 88.1 L64 93 Z" fill="#fdfefe" opacity="0.75"/>
+  <path d="M64 93 L51.8 88.1 L51 92 C49 104 48 116 49 129 C50.7 140 58.1 147.7 68.9 152.4 Q59.5 141 59.5 125 Q60.5 107 64 93 Z" fill="#fdfefe" opacity="0.4"/>
+  <path d="M95.3 37.8 Q99 37.5 103 41 L141 75 Q146.3 80.3 148.1 87.8 L135 91 Z" fill="#9faac3" opacity="0.38"/>
+  <path d="M135 91 L148.1 87.8 L149 93 C151 107 152 118 151 129 C149.9 140 143.1 147.7 132.6 152.4 Q141 141 140.5 124 Q139.5 106 135 91 Z" fill="#9faac3" opacity="0.28"/>
+  <path d="M95.5 39.5 L64 93 Q99 94.5 135 91 Z" fill="#fdfefe" fill-opacity="0.18" stroke="#a5b1c3" stroke-width="2" stroke-opacity="0.85"/>
+  <path d="M52.5 88.4 L64 93 Q61.6 101 60.6 110 M147.5 88 L135 91 Q138.2 99 139.6 108" stroke="#a5b1c3" stroke-width="2" stroke-opacity="0.85"/>
+  <path d="M75.5 84 Q80.5 74.5 87 65" stroke="#fdfefe" stroke-width="4"/>
+  <path d="M144.9 101 Q146.2 110 145.8 118" stroke="#fdfefe" stroke-width="2.2" opacity="0.6"/>
+  <path d="M110 75 Q110.8 79.2 115 80 Q110.8 80.8 110 85 Q109.2 80.8 105 80 Q109.2 79.2 110 75 Z" fill="#fdfefe"/>
+  <path d="M88 42 Q95 34 103 41 L141 75 Q148 82 149 93 C151 107 152 118 151 129 C149 149 128 158 101 158 C74 158 52 149 49 129 C48 116 49 104 51 92 Q52 84 58 77 Z" stroke="#8490a4" stroke-width="2.8"/>
+  <path d="M141 134.5 C142 129.5 149 126.5 155 127 C160.5 127.5 163.5 131.5 162.8 136 C162 141 157.5 144 152.5 143.6 C146.5 143 140 140 141 134.5 Z" fill="#e0e7ed" stroke="#8490a4" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

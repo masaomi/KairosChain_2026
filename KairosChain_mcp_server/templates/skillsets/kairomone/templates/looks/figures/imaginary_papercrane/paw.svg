@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_papercrane paw</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M59 130 L49 119 L33 124 Z" fill="#fbf2ef"/>
+  <path d="M59 130 L33 124 L45 138 Z" fill="#e0aaae"/>
+  <path d="M59 130 L33 124" fill="none" stroke="#a07886" stroke-width="2"/>
+  <path d="M59 130 L49 119 L33 124 L45 138 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+</g>
+</svg>

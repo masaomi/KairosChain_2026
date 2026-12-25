@@ -548,6 +548,18 @@
       "source": "lib/kairomone/console/view.rb:57"
     },
     {
+      "row": "F5",
+      "subject": "status_field",
+      "text": "The saved conversation memories could not be read: a damaged receipt",
+      "source": "lib/kairomone/console/view.rb:71"
+    },
+    {
+      "row": "F5",
+      "subject": "status_field",
+      "text": "The diary's older entries could not be read: a damaged entry",
+      "source": "lib/kairomone/console/view.rb:71"
+    },
+    {
       "row": "B3",
       "subject": "tool_error",
       "text": "Backup refused: accepted pieces are absent (art 0123456789ab). If they are lost, record them at a terminal: ruby .kairos/skillsets/kairomone/scripts/kairomone.rb backup missing ...",
@@ -630,6 +642,30 @@
       "subject": "tool_error",
       "text": "The proposed profile no longer reads as a profile",
       "source": "lib/kairomone/profile.rb:220"
+    },
+    {
+      "row": "S1",
+      "subject": "tool_error",
+      "text": "At most 12 skills are accepted at once at this stage; 12 are accepted, so retire 1 first (kairomone_skill retire); a retired one needs a free place to come back",
+      "source": "lib/kairomone/skill.rb, Instance#accept_skill"
+    },
+    {
+      "row": "S1",
+      "subject": "tool_error",
+      "text": "At most 2 skills are accepted at once at this stage; 8 are accepted, so retire 7 first (kairomone_skill retire); a retired one needs a free place to come back",
+      "source": "lib/kairomone/skill.rb, Instance#accept_skill (more held than the stage allows)"
+    },
+    {
+      "row": "S2",
+      "subject": "tool_error",
+      "text": "A skill proposed unasked needs a free place, and none is free now",
+      "source": "lib/kairomone/skill.rb, Instance#propose_skill"
+    },
+    {
+      "row": "S2",
+      "subject": "tool_error",
+      "text": "A skill proposed unasked comes from an entry no skill uses yet (kairomone_skill material)",
+      "source": "lib/kairomone/skill.rb, Instance#propose_skill"
     },
     {
       "row": "A2",
@@ -792,6 +828,42 @@
       "subject": "tool_error",
       "text": "Potential credential detected; remove it before saving",
       "source": "lib/kairomone/companion.rb:252"
+    },
+    {
+      "row": "W1",
+      "subject": "tool_error",
+      "text": "No walk of this Kairomone is open under this ID; a walk takes its finds once, before it is closed and before a newer one starts",
+      "source": "lib/kairomone/walk.rb:95"
+    },
+    {
+      "row": "W1",
+      "subject": "tool_error",
+      "text": "This walk already brought its finds; one walk brings back one set",
+      "source": "lib/kairomone/walk.rb:90"
+    },
+    {
+      "row": "W2",
+      "subject": "tool_error",
+      "text": "This walk no longer waits; a newer walk came back, or its finds were let go",
+      "source": "lib/kairomone/walk.rb:130"
+    },
+    {
+      "row": "W3",
+      "subject": "tool_error",
+      "text": "The operator policy admits 3 claims per month on this host; 3 are used. The walk did not start.",
+      "source": "lib/kairomone/walk.rb:71"
+    },
+    {
+      "row": "W4",
+      "subject": "tool_error",
+      "text": "Today's diary entry is already written; a Kairomone writes one a day",
+      "source": "lib/kairomone/diary.rb:82"
+    },
+    {
+      "row": "W5",
+      "subject": "tool_error",
+      "text": "No room for a diary entry: the last 200 places for observations are kept for learning",
+      "source": "lib/kairomone/diary.rb:88"
     },
     {
       "row": "O1",
@@ -1169,7 +1241,8 @@
     {
       "row": "F1",
       "anchor": "Cannot record: the ledger is ",
-      "count": 1
+      "count": 2,
+      "note": "ledger.rb (Records.append!) and, since the update of 2026-12-24, walk.rb (walk_start asks before it takes a count); both before anything is written"
     },
     {
       "row": "F1",
@@ -1299,8 +1372,8 @@
     {
       "row": "G24",
       "anchor": ".admit!",
-      "note": "design R12: the operator policy is admitted only where a claim is taken (autonomy.rb:205), and there every claim is refused; a new site that admits it, in the request path or elsewhere, changes the count",
-      "count": 1
+      "note": "design R12: the operator policy is admitted only where a claim is taken (autonomy.rb:205), and there every claim is refused; a new site that admits it, in the request path or elsewhere, changes the count. Since the update of 2026-12-24 a walk is the second site (walk.rb, walk_start): it admits before anything is fetched and says so in words of its own (row W3), so what G24 says of learning still holds",
+      "count": 2
     }
   ]
 }

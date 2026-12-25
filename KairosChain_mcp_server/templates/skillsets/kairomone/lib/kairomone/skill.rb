@@ -10,16 +10,48 @@ module Kairomone
   # it; the owner retires it at any time, and a skill's latest record
   # decides, so a retired one can be accepted again. In force: accepted and
   # not retired, its file present and of the right shape, its source still an
-  # own growth entry with that hash, and at most eight. Exchange and fusion
-  # leave skills out this round.
+  # own growth entry with that hash. How many may be accepted at once grows
+  # with the stage (CAPS); the limit is asked only when a skill is accepted,
+  # so none in force is ever dropped by it. Beside the drafts the owner asks
+  # for, a Kairomone drafts one by itself when a learning run ends
+  # (propose_skill unasked: true): it waits like any other, and a newer one
+  # takes the place of the one before it. Exchange and fusion leave skills
+  # out this round.
   module Skill
     FIELDS = %w[name description source methods focus].freeze
     LAYERS = %w[L1 L2].freeze
     METHODS_MAX = 4
     FOCUS_MAX = 4
-    IN_FORCE_MAX = 8
+    # Provisional numbers (2026-12-24): the owner asked for a limit that grows
+    # with the level and differs between a free and a paid row, and left the
+    # numbers to be thought out. This table is the one place they stand.
+    CAPS = {
+      'egg' => { 'free' => 1, 'paid' => 2 },
+      'hatchling' => { 'free' => 2, 'paid' => 4 },
+      'young' => { 'free' => 3, 'paid' => 8 },
+      'adult' => { 'free' => 5, 'paid' => 12 },
+      'legend' => { 'free' => 8, 'paid' => 16 }
+    }.freeze
+    # What a reader takes in at most, whatever the stage and the row: the
+    # largest limit, so that a skill accepted under a larger one stays.
+    IN_FORCE_MAX = CAPS.values.flat_map(&:values).max
 
     module_function
+
+    # The row of CAPS in use: a host that serves a free plan starts its
+    # KairosChain server and console with KAIROMONE_SKILL_ROW=free; nothing
+    # in this package sets it, and without it (or with any other word) the
+    # paid row holds.
+    def row = ENV['KAIROMONE_SKILL_ROW'] == 'free' ? 'free' : 'paid'
+
+    # How many skills may be accepted at once at this level.
+    def cap(level) = CAPS.fetch(Vocabulary.stage(level)['id']).fetch(row)
+
+    # Whether the stage after this level's one has room for more.
+    def cap_grows?(level)
+      after = Vocabulary::STAGES[Vocabulary.stage_rank(Vocabulary.stage(level)['id']) + 1]
+      !after.nil? && cap(after['from']) > cap(level)
+    end
 
     # A piece from what the composer drafted: methods and focus from the
     # shipped vocabularies now; name and description are display text.
@@ -81,7 +113,9 @@ module Kairomone
     # What the composer drafts a skill from: the method vocabulary and this
     # individual's own growth entries, newest first — each cycle's L1 (read
     # it in full with kairomone_knowledge get), then its L2 while that is its
-    # own, with the finding its evidence holds.
+    # own, with the finding its evidence holds. Each entry says whether a
+    # skill uses it already, and unasked says whether this Kairomone may now
+    # draft one by itself and why not (derived; nothing is stored).
     def skill_material(limit: 50)
       ensure_initialized!
       ledger = chain
@@ -98,16 +132,37 @@ module Kairomone
         items << { 'entry_id' => c['l2_id'], 'layer' => 'L2', 'sha256' => c['l2_sha256'], 'title' => l2_titles[c['l2_id']],
                    'finding' => finding.is_a?(String) ? finding : nil, 'subjects' => subjects }.compact
       end
+      waiting = waiting_skill_proposals(ledger)
+      used = skill_sources(ledger, waiting.reject { |_sha, doc| Instance.unasked_skill?(doc) })
+      own = own.map { |e| e.merge('used_by_a_skill' => used.include?(e.values_at('entry_id', 'layer', 'sha256'))) }
+      free = own.find { |e| !e['used_by_a_skill'] }
+      listed = own.first(limit)
+      listed << free if free && !listed.include?(free) # older than the rest, and the one a skill may still come from
+      room = skill_room(ledger, growth)
+      why = if room[:cap].nil? then 'the ledger cannot be read'
+            elsif room[:accepted] >= room[:cap] then 'no place is free'
+            elsif waiting.any? { |_sha, doc| Instance.unasked_skill?(doc) && own_growth_source(doc['piece']['source'], growth) }
+              'one it proposed by itself still waits for the owner'
+            elsif free.nil? then 'no own growth entry is without a skill'
+            end
       { success: true, kairomone: address, methods: Vocabulary.learning_methods.map { |id, names| { 'id' => id }.merge(names) },
-        own_growth_entries: own.first(limit), own_growth_total: own.length, in_force: skills_in_force(ledger, growth).length,
-        in_force_max: Skill::IN_FORCE_MAX, unknown: growth[:unknown],
+        own_growth_entries: listed, own_growth_total: own.length, **room,
+        unasked: { 'due' => why.nil?, 'why_not' => why }, unknown: growth[:unknown],
         note: 'Draft a skill from one own growth entry, L1 or L2: name (at most 80 bytes), description (at most 600), 1–4 methods ' \
               'from this list, up to 4 subject IDs (kairomone_profession subjects), and source {entry_id, layer, sha256} as listed ' \
-              'here. Show the owner the draft in full; it takes effect only when they accept it.' }
+              'here. Show a draft the owner asked for in full. When a learning run has ended and unasked.due is true, draft one from an ' \
+              'entry no skill uses, propose it with unasked: true without being asked, and tell the owner in a line. Either takes ' \
+              'effect only when they accept it.' }
     end
 
     # Stores what the composer drafted as a proposal; nothing takes effect.
-    def propose_skill(skill:)
+    # unasked: this Kairomone drafted it by itself. Only then does it need a
+    # free place and an entry no skill uses (the owner may ask for any draft),
+    # and it names the unasked ones that wait, whose place it takes; a draft
+    # the owner asked for is never replaced.
+    def propose_skill(skill:, unasked: false)
+      raise Error, 'unasked must be true or false' unless [true, false].include?(unasked)
+
       piece = Skill.build(skill)
       ComposedText.guard!(Skill.texts(piece)) # proposals stay on disk and travel in backups
       with_lock do
@@ -119,16 +174,48 @@ module Kairomone
         layer = piece['source']['layer'] || Skill::LAYERS.find { |l| own_growth_source(piece['source'].merge('layer' => l), growth) }
         piece['source'] = { 'entry_id' => piece['source']['entry_id'], 'layer' => layer || 'L1', 'sha256' => piece['source']['sha256'] }
         source_own!(piece, growth)
-        sha = write_piece('proposals', { 'kind' => 'skill', 'piece' => piece, 'proposed_at' => Time.now.utc.iso8601 })
+        doc = { 'kind' => 'skill', 'piece' => piece, 'proposed_at' => Time.now.utc.iso8601 }
+        if unasked
+          own, asked = waiting_skill_proposals(ledger).partition { |_sha, d| Instance.unasked_skill?(d) }
+          room = skill_room(ledger, growth)
+          raise Error, 'A skill proposed unasked needs a free place, and none is free now' if room[:accepted] >= room[:cap]
+
+          if skill_sources(ledger, asked).include?(piece['source'].values_at('entry_id', 'layer', 'sha256'))
+            raise Error, 'A skill proposed unasked comes from an entry no skill uses yet (kairomone_skill material)'
+          end
+          doc.merge!('proposed_by' => 'companion', 'replaces' => own.map(&:first).sort)
+        end
+        sha = write_piece('proposals', doc)
         { success: true, proposal: sha, piece: piece, kairomone: address,
-          note: 'Show the owner this skill in full. It takes effect only when they accept it (kairomone_skill accept).' }
+          note: "#{unasked ? 'Tell the owner in a line that you propose this skill and what it would change' : 'Show the owner this skill in full'}. " \
+                'It takes effect only when they accept it (kairomone_skill accept).' }
       end
     end
 
+    # Whether a skill proposal is one this Kairomone made by itself.
+    def self.unasked_skill?(doc) = doc['kind'] == 'skill' && doc['proposed_by'] == 'companion'
+
+    # What the limit is about: how many may be accepted at once at the level
+    # reached, how many are, how many of those are in force, and whether the
+    # next stage has room for more (never which level that is). A ledger that
+    # cannot be read tells none of it, so all four are nil then, never zero.
+    def skill_room(ledger = chain, growth = own_growth(ledger), level: progression_status(ledger)[:level])
+      unless %i[readable absent].include?(ledger.load_state)
+        return { cap: nil, accepted: nil, in_force: nil, more_next_stage: nil }
+      end
+
+      { cap: Skill.cap(level), accepted: skill_states(ledger).count { |_sha, s| s[:accepted] },
+        in_force: skills_in_force(ledger, growth).length, more_next_stage: Skill.cap_grows?(level) }
+    end
+
     # The owner accepts a proposed skill: judged again by the rules current
-    # now, its source still an own growth entry, at most eight accepted and
-    # not retired; the piece is written, then kairomone_skill is appended.
-    # Accepting it while it is accepted changes nothing.
+    # now, its source still an own growth entry, a place free at the stage
+    # reached (this is the one act the limit stops); the piece is written,
+    # then kairomone_skill is appended. Accepting it while it is accepted
+    # changes nothing. One that holds more than the limit (made when it was
+    # eight at every stage) has to retire several before one fits, so the
+    # refusal says how many. As with a drawing, a replaced draft is not refused
+    # here: the companion's rules keep it to items that still wait.
     def accept_skill(proposal:)
       raise Error, 'proposal must be a proposal sha256' unless Progression::SHA.match?(proposal.to_s)
 
@@ -151,7 +238,11 @@ module Kairomone
 
         source_own!(piece, own_growth(ledger))
         accepted = states.count { |_sha, s| s[:accepted] }
-        raise Error, "At most #{Skill::IN_FORCE_MAX} skills are accepted at once; retire one first (kairomone_skill retire)" if accepted >= Skill::IN_FORCE_MAX
+        cap = Skill.cap(progression_status(ledger)[:level])
+        if accepted >= cap
+          raise Error, "At most #{cap} skills are accepted at once at this stage; #{accepted} are accepted, so retire #{accepted - cap + 1} first " \
+                       '(kairomone_skill retire); a retired one needs a free place to come back'
+        end
 
         raise Error, 'The skill could not be stored as proposed' unless write_piece('skills', piece) == sha
 
@@ -161,7 +252,7 @@ module Kairomone
     end
 
     # The owner retires a skill at any time; it stays readable and can be
-    # accepted again.
+    # accepted again while a place is free.
     def retire_skill(sha256:)
       raise Error, 'sha256 must be a skill sha256' unless Progression::SHA.match?(sha256.to_s)
 
@@ -192,18 +283,10 @@ module Kairomone
                  end
         skill_view(sha, piece).merge('state' => reason ? (state[:accepted] ? 'out_of_force' : 'retired') : 'in_force', 'reason' => reason)
       end
-      answered = Set.new(Records.each(ledger).filter_map { |r, _| r['proposal_sha256'] })
-      accepted = Set.new(skill_states(ledger).select { |_sha, s| s[:accepted] }.keys)
-      waiting = piece_files('proposals').filter_map do |sha|
-        next if answered.include?(sha)
-
-        doc = read_proposal(sha)
-        next unless doc && doc['kind'] == 'skill' && Skill.shape?(doc['piece'])
-        next if skill_answered?(doc, accepted) # the same skill, accepted by another proposal
-
-        skill_view(nil, doc['piece']).merge('proposal' => sha, 'proposed_at' => doc['proposed_at'])
+      waiting = waiting_skill_proposals(ledger).map do |sha, doc|
+        skill_view(nil, doc['piece']).merge('proposal' => sha, 'proposed_at' => doc['proposed_at'], 'unasked' => Instance.unasked_skill?(doc))
       end
-      { success: true, kairomone: address, skills: skills, in_force: in_force.length, in_force_max: Skill::IN_FORCE_MAX,
+      { success: true, kairomone: address, skills: skills, **skill_room(ledger, growth),
         waiting: waiting.sort_by { |w| w['proposed_at'].to_s }.reverse, unknown: growth[:unknown] }
     end
 
@@ -221,6 +304,33 @@ module Kairomone
     end
 
     private
+
+    # [[sha, doc]] of the skill proposals that wait for the owner.
+    def waiting_skill_proposals(ledger)
+      docs = piece_files('proposals').filter_map { |sha| (doc = read_proposal(sha)) && doc['kind'] == 'skill' ? [sha, doc] : nil }
+      answered = Set.new(Records.each(ledger).filter_map { |r, _| r['proposal_sha256'] })
+      accepted = Set.new(skill_states(ledger).select { |_sha, s| s[:accepted] }.keys)
+      replaced = replaced_skill_proposals(docs)
+      docs.reject do |sha, doc|
+        answered.include?(sha) || replaced.include?(sha) || !Skill.shape?(doc['piece']) ||
+          skill_answered?(doc, accepted) # the same skill, accepted by another proposal
+      end
+    end
+
+    # The unasked skill proposals a later unasked one took the place of, by
+    # what that one names; both readers (this file's and proposal_items) ask
+    # here. The name of a proposal the owner asked for is passed over.
+    def replaced_skill_proposals(docs)
+      own = docs.select { |_sha, doc| Instance.unasked_skill?(doc) }
+      Set.new(own.flat_map { |_sha, doc| Array(doc['replaces']) }) & own.map(&:first)
+    end
+
+    # [entry_id, layer, sha256] of every entry a skill uses: accepted ones,
+    # retired ones too (the owner answered them), and the drafts given.
+    def skill_sources(ledger, drafts)
+      sources = Records.of_type(ledger, 'kairomone_skill').map { |r| r['source'] } + drafts.map { |_sha, doc| doc['piece']['source'] }
+      Set.new(sources.select { |s| Skill.source?(s) }.map { |s| [s['entry_id'], s.fetch('layer', 'L1'), s['sha256']] })
+    end
 
     # { sha => { accepted: true|false, at: position of its latest record } },
     # in order of first acceptance: a skill's latest record decides.

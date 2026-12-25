@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_clover wiggle</title>
+<defs>
+  <linearGradient id="plant_clover_wiggle_fill" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.1" stop-color="#b3ce9a"/>
+    <stop offset="1" stop-color="#84a97b"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_clover_wiggle_stem">
+    <path d="M100 67 C101 74 101 81 100 90" stroke="#64845d" stroke-width="8.6"/>
+    <path d="M100 67 C101 74 101 81 100 90" stroke="#b3ce9a" stroke-width="3.2"/>
+  </g>
+  <g id="plant_clover_wiggle_leaf_top" transform="translate(100 64) rotate(2)">
+    <path d="M0 0 C-5.3 -7 -18 -10.5 -18 -21.8 C-18 -30.8 -12.2 -36.1 -6.4 -35.8 C-2.9 -35.5 -0.8 -33.7 0 -31.4 C0.8 -33.7 2.9 -35.5 6.4 -35.8 C12.2 -36.1 18 -30.8 18 -21.8 C18 -10.5 5.3 -7 0 0 Z" fill="url(#plant_clover_wiggle_fill)" stroke="#64845d" stroke-width="2.8"/>
+    <path d="M-11 -16.5 Q-4 -19 0 -25 Q4 -19 11 -16.5" stroke="#dbe9c1" stroke-width="4"/>
+    <path d="M0 -7.5 V-15" stroke="#64845d" stroke-width="2" opacity="0.5"/>
+  </g>
+  <g id="plant_clover_wiggle_leaf_left" transform="translate(100 64) rotate(-97)">
+    <path d="M0 0 C-5.3 -7 -18 -10.5 -18 -21.8 C-18 -30.8 -12.2 -36.1 -6.4 -35.8 C-2.9 -35.5 -0.8 -33.7 0 -31.4 C0.8 -33.7 2.9 -35.5 6.4 -35.8 C12.2 -36.1 18 -30.8 18 -21.8 C18 -10.5 5.3 -7 0 0 Z" fill="url(#plant_clover_wiggle_fill)" stroke="#64845d" stroke-width="2.8"/>
+    <path d="M-11 -16.5 Q-4 -19 0 -25 Q4 -19 11 -16.5" stroke="#dbe9c1" stroke-width="4"/>
+    <path d="M0 -7.5 V-15" stroke="#64845d" stroke-width="2" opacity="0.5"/>
+  </g>
+  <g id="plant_clover_wiggle_leaf_right" transform="translate(100 64) rotate(97)">
+    <path d="M0 0 C-5.3 -7 -18 -10.5 -18 -21.8 C-18 -30.8 -12.2 -36.1 -6.4 -35.8 C-2.9 -35.5 -0.8 -33.7 0 -31.4 C0.8 -33.7 2.9 -35.5 6.4 -35.8 C12.2 -36.1 18 -30.8 18 -21.8 C18 -10.5 5.3 -7 0 0 Z" fill="url(#plant_clover_wiggle_fill)" stroke="#64845d" stroke-width="2.8"/>
+    <path d="M-11 -16.5 Q-4 -19 0 -25 Q4 -19 11 -16.5" stroke="#dbe9c1" stroke-width="4"/>
+    <path d="M0 -7.5 V-15" stroke="#64845d" stroke-width="2" opacity="0.5"/>
+  </g>
+</g>
+</svg>

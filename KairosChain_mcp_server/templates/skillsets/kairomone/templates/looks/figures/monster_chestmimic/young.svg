@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_chestmimic young</title>
+<g id="monster_chestmimic_young_horns" transform="rotate(-8 46 90)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#efe2c4" stroke="#b29a76">
+    <path d="M51 61 C45 55 42 47 45 39 C49 45 57 47 65 51.5 Q59 58 51 61 Z"/>
+    <path d="M149 61 C155 55 158 47 155 39 C151 45 143 47 135 51.5 Q141 58 149 61 Z"/>
+    <path d="M47.5 52 Q51.5 51 53 47.5 M152.5 52 Q148.5 51 147 47.5" fill="none" stroke-width="2.2" opacity="0.6"/>
+  </g>
+  <g fill="#e6c98c" stroke="#a98850" stroke-width="2.6">
+    <path d="M48.5 59 Q57 56 63 49 L67 53 Q61 61 51.5 64 Z"/>
+    <path d="M151.5 59 Q143 56 137 49 L133 53 Q139 61 148.5 64 Z"/>
+  </g>
+</g>
+<g id="monster_chestmimic_young_coin" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="137" cy="87.5" r="6" fill="#e6c98c" stroke="#a98850" stroke-width="2.6"/>
+  <path d="M137 85.5 V89.5" fill="none" stroke="#a98850" stroke-width="2"/>
+</g>
+</svg>

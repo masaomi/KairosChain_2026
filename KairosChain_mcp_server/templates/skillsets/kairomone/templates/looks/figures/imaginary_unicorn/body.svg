@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_unicorn body</title>
+<defs>
+  <linearGradient id="imaginary_unicorn_body_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#faece8"/>
+    <stop offset="1" stop-color="#dfb9c2"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_body_blaze" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.5" stop-color="#fff7f0"/>
+    <stop offset="1" stop-color="#fff7f0" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_body_horn" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#fbe9b8"/>
+    <stop offset="1" stop-color="#e2bd7f"/>
+  </linearGradient>
+</defs>
+<g stroke="#a67886" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 149 L67.6 160 Q66.8 165 71.8 165 H88.8 Q93.6 165 92.8 160 L91 149 Z M109 149 L107.2 160 Q106.4 165 111.2 165 H128.2 Q133.2 165 132.4 160 L130 149 Z" fill="#bf8f9e"/>
+  <path d="M68 80 C54 70 50 50 59 35.5 C66 44 82 53 77 72 Z M132 80 C146 70 150 50 141 35.5 C134 44 118 53 123 72 Z" fill="#efd3d5"/>
+  <path d="M71 74 C60 66 56.5 53 60.5 44.5 C66 50.5 75 56.5 73.5 70 Z M129 74 C140 66 143.5 53 139.5 44.5 C134 50.5 125 56.5 126.5 70 Z" fill="#dc9fab" stroke="none"/>
+  <path d="M100 60 C121 60 136 73 143 92 C148 105 150.5 115 150.5 127 C150.5 148 129 158 100 158 C71 158 49.5 148 49.5 127 C49.5 115 52 105 57 92 C64 73 79 60 100 60 Z" fill="url(#imaginary_unicorn_body_coat)"/>
+  <path d="M94.5 84 C96 94 95.5 102 93.5 108 C91 114.5 87 118 85 124 C82.5 130 77 133 77 140 C77 149 88 153 100 153 C112 153 123 149 123 140 C123 133 117.5 130 115 124 C113 118 109 114.5 106.5 108 C104.5 102 104 94 105.5 84 Z" fill="url(#imaginary_unicorn_body_blaze)" stroke="none"/>
+  <path d="M63.5 91 Q68 81 77 77" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.8"/>
+  <path d="M138 137 Q138 145 131 147.5" fill="none" stroke-width="2.6" opacity="0.75"/>
+</g>
+<g stroke="#ae8751" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92 64 C94.5 55 97.5 46 100 38 Q101.5 34.5 103 38 C105.5 46 108 55 110 64 Z" fill="url(#imaginary_unicorn_body_horn)" stroke-width="2.8"/>
+  <path d="M94.9 54.5 Q101.5 56 106.1 49.5 M97.5 46 Q101.5 46.5 104.1 42" fill="none" stroke-width="2.2"/>
+</g>
+<g stroke="#84719f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 66 C108 54 128 53.5 135.5 65.5 C147 64 156.5 72.5 153.5 82.5 C152.3 86.5 157 91.5 166.5 88.5 C161.5 98 152 102.5 145 96 C141.5 92 144 87.5 141.5 83.5 C136.5 88 129.5 85.5 128.5 79 C121 83.5 109 82 103 75 Z" fill="#c5b2da"/>
+  <path d="M131 71 C139 72 148.5 80 148.5 91" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M116 61.5 Q122 60 127.5 63.5" fill="none" stroke="#e0d4ec"/>
+  <path d="M85.5 67 C83 75 85 84 92 88.5 C96.5 91.5 103.5 92 109.5 89 C103.5 86.5 102 81.5 105 76 C108 70.5 115 68.5 115 61 C108 54 91.5 52.5 85.5 67 Z" fill="#c5b2da"/>
+  <path d="M101 64 C95 69.5 94 78 98.5 85" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M90 71 Q90.5 65.5 94.5 62.5" fill="none" stroke="#e0d4ec"/>
+</g>
+<g fill="#f0a9a0" opacity="0.7">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

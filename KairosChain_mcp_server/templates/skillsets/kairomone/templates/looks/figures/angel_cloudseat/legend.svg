@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_cloudseat legend</title>
+<defs>
+  <linearGradient id="angel_cloudseat_legend_silver" gradientUnits="userSpaceOnUse" x1="108" y1="67" x2="115" y2="96">
+    <stop offset="0" stop-color="#ece3da"/>
+    <stop offset="1" stop-color="#cbbcae"/>
+  </linearGradient>
+  <linearGradient id="angel_cloudseat_legend_cloud" gradientUnits="userSpaceOnUse" x1="98" y1="158" x2="101" y2="185">
+    <stop offset="0" stop-color="#f6fafc"/>
+    <stop offset="1" stop-color="#cbdae6"/>
+  </linearGradient>
+</defs>
+<g id="angel_cloudseat_legend_lock" stroke="#5f4034" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M108.6 68.6 C103 73 102 79 103.5 83.5 C103.8 90 107.5 94.4 113 95 C118 95.5 122.5 92.5 122 87 C115.5 84.5 112 76 116 66 A9.4 9.4 0 0 0 108.6 68.6 Z" fill="url(#angel_cloudseat_legend_silver)" stroke-width="2.8"/>
+  <path d="M109 75 C107 81 108.5 87 114 89.4" fill="none" stroke-width="2"/>
+</g>
+<g stroke="#8fa5b8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_cloudseat_legend_billow_left">
+    <path d="M30 182 A9 9 0 0 1 27 167 A13.5 13.5 0 0 1 50 166 A17 17 0 0 1 76 173 A10 10 0 0 1 88 182 Q59 186 30 182 Z" fill="url(#angel_cloudseat_legend_cloud)"/>
+    <path d="M55 174.5 A8 8 0 0 1 65 170.5" fill="none" stroke-width="2.2" opacity="0.65"/>
+    <path d="M32.5 166.6 Q35 164.4 38.5 164.2" fill="none" stroke="#ffffff" stroke-width="3"/>
+  </g>
+  <g id="angel_cloudseat_legend_billow_right">
+    <path d="M171 182 A9.5 9.5 0 0 0 174 165 A14 14 0 0 0 150 165 A17 17 0 0 0 125 173 A10 10 0 0 0 113 182 Q142 186 171 182 Z" fill="url(#angel_cloudseat_legend_cloud)"/>
+    <path d="M168.5 172 A8 8 0 0 0 158.5 168" fill="none" stroke-width="2.2" opacity="0.65"/>
+  </g>
+</g>
+</svg>

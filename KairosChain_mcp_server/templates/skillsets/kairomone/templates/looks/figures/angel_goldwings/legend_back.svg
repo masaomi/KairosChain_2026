@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_goldwings legend back</title>
+<defs>
+  <radialGradient id="angel_goldwings_legend_back_gold" gradientUnits="userSpaceOnUse" cx="100" cy="108" r="104">
+    <stop offset="0.45" stop-color="#c28d42"/>
+    <stop offset="1" stop-color="#ecc476"/>
+  </radialGradient>
+  <radialGradient id="angel_goldwings_legend_back_glow">
+    <stop offset="0" stop-color="#f7e6b8"/>
+    <stop offset="0.6" stop-color="#f7e6b8" stop-opacity="0.7"/>
+    <stop offset="1" stop-color="#faf0d4" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<ellipse id="angel_goldwings_legend_back_halo_glow" cx="100" cy="34" rx="38" ry="20" fill="url(#angel_goldwings_legend_back_glow)"/>
+<g id="angel_goldwings_legend_back_left" fill="url(#angel_goldwings_legend_back_gold)" stroke="#a5783a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 118 C36 114 14 104 6 86 C2 76 8 70 15 76 C26 88 44 96 66 100 Z"/>
+  <path d="M66 112 C40 106 14 88 7 66 C4 54 11 49 18 57 C28 74 46 86 70 94 Z"/>
+  <path d="M64 104 C42 94 18 70 12 47 C9 35 17 30 24 39 C34 58 50 74 72 86 Z"/>
+  <path d="M64 94 C48 82 28 54 22 32 C18 19 27 14 34 23 C42 42 56 60 76 76 Z"/>
+  <path d="M66 84 C54 70 40 42 35 20 C31 7 41 2 47 12 C51 30 61 48 80 66 Z"/>
+  <g fill="none" stroke="#fdf0c8" stroke-width="3">
+    <path d="M41 16 Q43 28 48 38"/>
+    <path d="M28 28 Q31 39 36 48"/>
+    <path d="M17.5 43 Q19 50 22.5 56"/>
+    <path d="M12 61 Q13 68 16 73"/>
+    <path d="M10.5 82 Q12 88 16 92"/>
+  </g>
+</g>
+<g id="angel_goldwings_legend_back_right" transform="matrix(-1 0 0 1 200 0)" fill="url(#angel_goldwings_legend_back_gold)" stroke="#a5783a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 118 C36 114 14 104 6 86 C2 76 8 70 15 76 C26 88 44 96 66 100 Z"/>
+  <path d="M66 112 C40 106 14 88 7 66 C4 54 11 49 18 57 C28 74 46 86 70 94 Z"/>
+  <path d="M64 104 C42 94 18 70 12 47 C9 35 17 30 24 39 C34 58 50 74 72 86 Z"/>
+  <path d="M64 94 C48 82 28 54 22 32 C18 19 27 14 34 23 C42 42 56 60 76 76 Z"/>
+  <path d="M66 84 C54 70 40 42 35 20 C31 7 41 2 47 12 C51 30 61 48 80 66 Z"/>
+  <g fill="none" stroke="#fdf0c8" stroke-width="3">
+    <path d="M41 16 Q43 28 48 38"/>
+    <path d="M28 28 Q31 39 36 48"/>
+    <path d="M17.5 43 Q19 50 22.5 56"/>
+    <path d="M12 61 Q13 68 16 73"/>
+    <path d="M10.5 82 Q12 88 16 92"/>
+  </g>
+</g>
+</svg>

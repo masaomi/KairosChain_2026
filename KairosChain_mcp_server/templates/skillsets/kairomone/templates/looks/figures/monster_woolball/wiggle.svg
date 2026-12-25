@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_woolball wiggle</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_woolball_wiggle_arm" fill="none">
+    <path d="M136 124 C154 134 166 124 164 106" stroke="#9c7444" stroke-width="12.4"/>
+    <path d="M136 124 C154 134 166 124 164 106" stroke="#d3a561" stroke-width="6.8"/>
+    <path d="M154.5 124.5 L157.5 128 M159 119.5 L163.5 121.5 M161.5 113 L166 113.5" stroke="#9c7444" stroke-width="1.8" opacity="0.7"/>
+  </g>
+  <g id="monster_woolball_wiggle_tassel" stroke="#9c7444" stroke-width="2.8">
+    <path d="M157.5 104 C155 97 153 92 155 87.5 Q158 84.5 160.5 88.5 Q161.5 82 165.5 84 Q168.5 84.5 168 89.5 Q171.5 86.5 173.5 90.5 C174.5 95 171.5 99 170.5 104 Z" fill="#f0d294"/>
+    <path d="M160.5 88.5 Q160.5 94 162 98 M168 89.5 Q168 94 166.5 98" fill="none" stroke="#bb8d4f" stroke-width="2.2"/>
+    <ellipse cx="164" cy="104.5" rx="7.6" ry="4.4" fill="#9dbfb4" stroke="#6d958b"/>
+  </g>
+</g>
+</svg>

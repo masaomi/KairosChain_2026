@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_angler legend back</title>
+<defs>
+  <radialGradient id="monster_angler_legend_back_sail_fill" gradientUnits="userSpaceOnUse" cx="101" cy="100" r="95">
+    <stop offset="0.62" stop-color="#6796a0"/>
+    <stop offset="1" stop-color="#c3dfd6"/>
+  </radialGradient>
+  <linearGradient id="monster_angler_legend_back_tail_fill" gradientUnits="userSpaceOnUse" x1="150" y1="148" x2="192" y2="148">
+    <stop offset="0.3" stop-color="#6796a0"/>
+    <stop offset="1" stop-color="#c3dfd6"/>
+  </linearGradient>
+  <radialGradient id="monster_angler_legend_back_glow">
+    <stop offset="0" stop-color="#f0cd82" stop-opacity="0.75"/>
+    <stop offset="0.5" stop-color="#fdf3cd" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#fdf3cd" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="monster_angler_legend_back_bulb" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fdf3cd"/>
+    <stop offset="1" stop-color="#f0cd82"/>
+  </linearGradient>
+</defs>
+<g id="monster_angler_legend_back_tail" stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M130 138 C150 138 164 124 181 121.500 Q185.500 121 184.500 125 Q181 133 183 139 Q190 144 190 149 Q190 152 187 154 Q182 158 183.500 165 Q184.500 172 181 175.500 C164 177 148 169 130 158 Z" fill="url(#monster_angler_legend_back_tail_fill)"/>
+  <path d="M171 132 L178.500 127.500 M180 149 L185 149 M167 166 L176 170.500" fill="none" stroke-width="2.2" opacity="0.5"/>
+</g>
+<g id="monster_angler_legend_back_sail" stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 104 C54 84 46 66 35.500 51 Q33 46 38 46 Q54 42 55 22 Q56 17 60.500 19.500 Q77 28 88 12.500 Q91.500 8 95 12.500 Q108 26 122 12.500 Q126 8 128.500 13 Q138 28 153 19 Q158 17 158.500 22 Q158 40 168 46 Q172.500 47 170 51 C158 66 150 84 142 104 Z" fill="url(#monster_angler_legend_back_sail_fill)"/>
+  <path d="M54 68 L45 56.500 M76 57 L63 32.500 M95 46 L92.500 25 M117 50 L123.500 24.500 M136 58 L151 31.500 M148 68 L160 55.500" fill="none" stroke-width="2.2" opacity="0.5"/>
+</g>
+<g id="monster_angler_legend_back_sail_lights" fill="#fdf3cd">
+  <circle cx="41.500" cy="52" r="2.200"/>
+  <circle cx="60.500" cy="27" r="2.500"/>
+  <circle cx="92" cy="19" r="2.700"/>
+  <circle cx="125" cy="18.500" r="2.700"/>
+  <circle cx="153.500" cy="26" r="2.500"/>
+  <circle cx="163.500" cy="51.500" r="2.200"/>
+</g>
+<g id="monster_angler_legend_back_glows" fill="url(#monster_angler_legend_back_glow)">
+  <circle cx="25" cy="30" r="17"/>
+  <circle cx="180" cy="28" r="12"/>
+  <circle cx="17.500" cy="107" r="9.500"/>
+  <circle cx="182.500" cy="104" r="9.500"/>
+</g>
+<g id="monster_angler_legend_back_lamp_a" transform="translate(25 30) rotate(-14) scale(0.8)" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -12 Q0 -17 4 -18.500" fill="none" stroke="#527e83" stroke-width="7.500"/>
+  <path d="M0 -12 Q0 -17 4 -18.500" fill="none" stroke="#88b7b3" stroke-width="2.600"/>
+  <path d="M-6.500 -7 C-11.500 -1 -10.500 10.500 0 10.500 C10.500 10.500 11.500 -1 6.500 -7 Z" fill="url(#monster_angler_legend_back_bulb)" stroke="#b3925f"/>
+  <path d="M-4.500 -1 Q-5.700 2 -4.500 4.500" fill="none" stroke="#ffffff" stroke-width="2.400" opacity="0.85"/>
+  <path d="M-8 -6.500 Q-7.500 -12.500 0 -12.500 Q7.500 -12.500 8 -6.500 Q0 -4 -8 -6.500 Z" fill="#88b7b3" stroke="#527e83"/>
+</g>
+<g id="monster_angler_legend_back_lamp_b" transform="translate(180 28) rotate(16) scale(0.65)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -12 Q0 -17 -4 -18.500" fill="none" stroke="#527e83" stroke-width="8"/>
+  <path d="M0 -12 Q0 -17 -4 -18.500" fill="none" stroke="#88b7b3" stroke-width="2.600"/>
+  <path d="M-6.500 -7 C-11.500 -1 -10.500 10.500 0 10.500 C10.500 10.500 11.500 -1 6.500 -7 Z" fill="url(#monster_angler_legend_back_bulb)" stroke="#b3925f"/>
+  <path d="M-4 -0.500 Q-5 2 -4 4" fill="none" stroke="#ffffff" stroke-width="2.600" opacity="0.85"/>
+  <path d="M-8 -6.500 Q-7.500 -12.500 0 -12.500 Q7.500 -12.500 8 -6.500 Q0 -4 -8 -6.500 Z" fill="#88b7b3" stroke="#527e83"/>
+</g>
+<g id="monster_angler_legend_back_lamp_c" transform="translate(17.500 107) rotate(12) scale(0.52)" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -12 L-1 -17" fill="none" stroke="#527e83" stroke-width="8"/>
+  <path d="M-6.500 -7 C-11.500 -1 -10.500 10.500 0 10.500 C10.500 10.500 11.500 -1 6.500 -7 Z" fill="url(#monster_angler_legend_back_bulb)" stroke="#b3925f"/>
+  <path d="M-8 -6.500 Q-7.500 -12.500 0 -12.500 Q7.500 -12.500 8 -6.500 Q0 -4 -8 -6.500 Z" fill="#88b7b3" stroke="#527e83"/>
+</g>
+<g id="monster_angler_legend_back_lamp_d" transform="translate(182.500 104) rotate(-12) scale(0.52)" stroke-width="4.600" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -12 L1 -17" fill="none" stroke="#527e83" stroke-width="8"/>
+  <path d="M-6.500 -7 C-11.500 -1 -10.500 10.500 0 10.500 C10.500 10.500 11.500 -1 6.500 -7 Z" fill="url(#monster_angler_legend_back_bulb)" stroke="#b3925f"/>
+  <path d="M-8 -6.500 Q-7.500 -12.500 0 -12.500 Q7.500 -12.500 8 -6.500 Q0 -4 -8 -6.500 Z" fill="#88b7b3" stroke="#527e83"/>
+</g>
+</svg>

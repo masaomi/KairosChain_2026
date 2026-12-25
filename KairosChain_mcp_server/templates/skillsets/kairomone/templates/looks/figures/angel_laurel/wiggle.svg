@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_laurel wiggle</title>
+<defs>
+  <linearGradient id="angel_laurel_wiggle_left" x1="100%" y1="60%" x2="0%" y2="40%">
+    <stop offset="0.4" stop-color="#d9e2e5"/>
+    <stop offset="0.8" stop-color="#fbf9f4"/>
+  </linearGradient>
+  <linearGradient id="angel_laurel_wiggle_right" x1="0%" y1="60%" x2="100%" y2="40%">
+    <stop offset="0.4" stop-color="#d9e2e5"/>
+    <stop offset="0.8" stop-color="#fbf9f4"/>
+  </linearGradient>
+</defs>
+<g stroke="#97a3a8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74 128 C68 108 56 92 50 79 C45 68 41 56 34 50 C29 46 25 50 26 56 C27 61 30 63 33 64 C27 62 23 66 24 72 C25 78 29 80 34 80 C28 80 26 85 28 90 C30 94 34 96 39 95 C34 97 33 102 36 105 C39 109 43 109 47 108 C43 111 43 116 47 118 C51 121 55 121 59 120 Z" fill="url(#angel_laurel_wiggle_left)"/>
+  <path d="M126 128 C132 108 144 92 150 79 C155 68 159 56 166 50 C171 46 175 50 174 56 C173 61 170 63 167 64 C173 62 177 66 176 72 C175 78 171 80 166 80 C172 80 174 85 172 90 C170 94 166 96 161 95 C166 97 167 102 164 105 C161 109 157 109 153 108 C157 111 157 116 153 118 C149 121 145 121 141 120 Z" fill="url(#angel_laurel_wiggle_right)"/>
+</g>
+<g fill="none" stroke="#97a3a8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M41.2 59.7 C36 63 36 69 41 72 C36 76 37.5 83 43.5 84.5 C40 90 43 95.5 49 96.5 C47 102 51 107.5 57 108"/>
+  <path d="M33 64 Q35 64.8 36.8 66 M34 80 H38 M39 95 L42.4 93 M47 108 L49.5 105.5"/>
+  <path d="M158.8 59.7 C164 63 164 69 159 72 C164 76 162.5 83 156.5 84.5 C160 90 157 95.5 151 96.5 C153 102 149 107.5 143 108"/>
+  <path d="M167 64 Q165 64.8 163.2 66 M166 80 H162 M161 95 L157.6 93 M153 108 L150.5 105.5"/>
+</g>
+</svg>

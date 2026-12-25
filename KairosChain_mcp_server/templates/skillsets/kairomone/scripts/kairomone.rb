@@ -27,7 +27,7 @@ options = {}
 parser = OptionParser.new do |p|
   p.banner = 'Usage: kairomone.rb list|init|status|observe|growth status|run-start|run-stop|run-status|request|claim|heartbeat|commit|fail|' \
              'profession list|select|knowledge create|get|list|transplant|pending-transplants|art get|backup create|verify|restore|restore-new|missing|l0 rebaseline [options]' \
-             "\n       kairomone.rb console [--ask] [--open [--detach] | --stop] [--project DIR] (the owner's console page; see kairomone_console.rb --help)"
+             "\n       kairomone.rb console [--ask] [--model WORD] [--effort WORD] [--open [--detach] | --stop] [--project DIR] (the owner's console page; see kairomone_console.rb --help)"
   p.on('--kairomone ID', 'Listing ID of the Kairomone (needed for writes when the host lists several)') { |v| options[:kairomone] = v }
   p.on('--json-stdin', 'Read companion arguments as bounded JSON, never shell text') { options[:json_stdin] = true }
   p.on('--kairomone-id ID', 'init: identity and listing ID of the new Kairomone') { |v| options[:kairomone_id] = v }
@@ -104,9 +104,10 @@ begin
       raise Kairomone::Error, 'Invalid companion JSON'
     end
     raise Kairomone::Error, 'Companion input must be an object' unless input.is_a?(Hash)
-    methods = { 'status' => :companion_status, 'history' => :companion_history, 'configure' => :configure_companion, 'lean' => :companion_lean, 'context' => :companion_context, 'remember' => :remember_companion, 'recover' => :recover_companion_memory, 'revoke' => :revoke_companion_memory }
+    methods = { 'status' => :companion_status, 'history' => :companion_history, 'configure' => :configure_companion, 'lean' => :companion_lean, 'context' => :companion_context, 'remember' => :remember_companion, 'recover' => :recover_companion_memory, 'memories' => :companion_memories, 'forget' => :forget_companion_memory, 'revoke' => :revoke_companion_memory,
+                'diary_material' => :diary_material, 'diary_write' => :diary_write, 'diary' => :diary }
     method = methods[subcommand]
-    raise Kairomone::Error, 'Expected companion status, history, configure, lean, context, remember, recover or revoke' unless method
+    raise Kairomone::Error, 'Expected companion status, history, configure, lean, context, remember, recover, memories, forget, revoke, diary_material, diary_write or diary' unless method
     target = store.call
     allowed = target.method(method).parameters.map { |_kind, key| key.to_s }
     raise Kairomone::Error, 'Unexpected companion input fields' unless (input.keys - allowed).empty?
@@ -162,9 +163,12 @@ begin
                confirm = lambda do |lines|
                  nonce = Kairomone::Instance.rebaseline_nonce
                  lines.each { |line| tty.puts line }
+                 tty.puts "このバックアップを新しい Kairomone として復元するには #{nonce} と入力してください。ほかの入力では取り消しになります。"
                  tty.print "Type #{nonce} to restore this archive as a new Kairomone (anything else cancels): "
                  tty.flush
-                 tty.gets.to_s.strip == nonce
+                 confirmed = tty.gets.to_s.strip == nonce
+                 tty.puts '取り消しました。何も復元していません。' unless confirmed
+                 confirmed
                end
                expected = subcommand == 'restore-new' ? Kairomone::Instance.renamed_id!(options[:identity], options[:dot_id], '--identity', '--dot-id') : nil
                host.restore(bytes, trust: confirm, listing_id: options[:target_id], expected_identity: expected)

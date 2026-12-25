@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bearhood wiggle</title>
+<g id="human_bearhood_wiggle_arm" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M158.4 125 C156.6 122.6 156.2 118.6 158 116.6 C159.7 114.8 162.2 116 162.7 118.8 C163.9 115.2 167.4 113.2 170.6 114.8 C174.3 116.6 174.7 121.6 172.7 125.8 C170.9 129.6 167.6 132.2 164.2 132.1 Z" fill="#fae0ce" stroke="#c48d77" stroke-width="2.6"/>
+  <path d="M162.7 118.8 Q162.8 121 161.4 122.6" fill="none" stroke="#c48d77" stroke-width="2.2"/>
+  <path d="M151.8 128 L134.7 142.3 L142.3 151.7 Q153.5 146.5 159.9 137.9 Z" fill="#cfa987" stroke="#8a6855"/>
+  <path d="M151.4 127.4 Q153.6 124.9 156.8 123 Q162 127.8 165.7 134 Q163.5 136.7 160.3 138.4 Q156.4 132.4 151.4 127.4 Z" fill="#f8ead5" stroke="#8a6855"/>
+</g>
+</svg>

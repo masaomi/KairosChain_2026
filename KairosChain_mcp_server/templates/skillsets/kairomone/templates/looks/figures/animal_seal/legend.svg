@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_seal legend</title>
+<defs>
+  <radialGradient id="animal_seal_legend_glow">
+    <stop offset="0" stop-color="#62d3d2" stop-opacity="0.6"/>
+    <stop offset="0.55" stop-color="#62d3d2" stop-opacity="0.3"/>
+    <stop offset="1" stop-color="#62d3d2" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="animal_seal_legend_whiskers" fill="none" stroke="#5d7387" stroke-width="1.9" stroke-linecap="round">
+  <path d="M31 90 C24 86.6 19 84.4 14 84"/>
+  <path d="M169 90 C176 86.6 181 84.4 186 84"/>
+</g>
+<g id="animal_seal_legend_whisker_tips" fill="#effdf8" stroke="#62d3d2" stroke-width="1.6">
+  <circle cx="14" cy="84" r="2.2"/>
+  <circle cx="186" cy="84" r="2.2"/>
+</g>
+<circle cx="98" cy="75" r="19" fill="url(#animal_seal_legend_glow)"/>
+<g id="animal_seal_legend_brow_rings" fill="none">
+  <g stroke="#62d3d2" stroke-width="6.4" opacity="0.6">
+    <path d="M91 65.5 C97 64 102 68 101.5 73.5 C101 79.5 96 82 90.5 81 C85 80 82.5 76 83.5 71.5 C84.3 68 87 66.3 91 65.5 Z"/>
+    <ellipse cx="111" cy="81" rx="4.8" ry="4.2" transform="rotate(-20 111 81)"/>
+  </g>
+  <g stroke="#effdf8" stroke-width="2.6" stroke-linejoin="round">
+    <path d="M91 65.5 C97 64 102 68 101.5 73.5 C101 79.5 96 82 90.5 81 C85 80 82.5 76 83.5 71.5 C84.3 68 87 66.3 91 65.5 Z"/>
+    <ellipse cx="111" cy="81" rx="4.8" ry="4.2" transform="rotate(-20 111 81)"/>
+  </g>
+</g>
+<g id="animal_seal_legend_spots">
+  <g fill="#62d3d2" opacity="0.6">
+    <ellipse cx="135" cy="71" rx="5" ry="5.6" transform="rotate(-35 135 71)"/>
+    <circle cx="125" cy="75" r="4.2"/>
+    <circle cx="132" cy="80" r="3.5"/>
+    <circle cx="110" cy="67" r="3.7"/>
+  </g>
+  <g fill="#effdf8">
+    <ellipse cx="135" cy="71" rx="3.4" ry="4" transform="rotate(-35 135 71)"/>
+    <circle cx="125" cy="75" r="2.4"/>
+    <circle cx="132" cy="80" r="1.8"/>
+    <circle cx="110" cy="67" r="2"/>
+  </g>
+</g>
+<g id="animal_seal_legend_flipper_ring" transform="rotate(28 143 146)">
+  <ellipse cx="143" cy="146" rx="7.8" ry="6.2" fill="#8fa5b6"/>
+  <ellipse cx="143" cy="146" rx="7.8" ry="6.2" fill="#62d3d2" fill-opacity="0.25" stroke="#62d3d2" stroke-width="5.6" stroke-opacity="0.6"/>
+  <ellipse cx="143" cy="146" rx="7.8" ry="6.2" fill="none" stroke="#effdf8" stroke-width="2.6"/>
+</g>
+</svg>

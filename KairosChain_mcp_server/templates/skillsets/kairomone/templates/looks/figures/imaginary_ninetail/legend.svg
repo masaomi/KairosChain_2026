@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_ninetail legend</title>
+<defs>
+  <linearGradient id="imaginary_ninetail_legend_flame" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#fde3b3"/>
+    <stop offset="0.5" stop-color="#f3b887"/>
+    <stop offset="1" stop-color="#de8f72"/>
+  </linearGradient>
+</defs>
+<g stroke="#6e75a0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_ninetail_legend_left">
+    <path d="M57.1 51.9 Q57.5 44 60 37 Q61.6 34.2 66.2 38.3 Q65.2 43 62 43.2 Q60.5 48.5 57.1 51.9 Z" fill="url(#imaginary_ninetail_legend_flame)" stroke="none"/>
+    <path d="M57.1 51.9 Q57.5 44 60 37 Q61.6 34.2 66.2 38.3" fill="none"/>
+    <path d="M60.6 87.4 Q55 91.5 43.5 90.5 Q45.5 94.5 49 96 Q45.5 101.5 38.5 102.5 Q42 106 46 106.5 Q45 109.3 42 110.8 Q49 112.6 55.5 113 L59.5 113 L62.5 98 L64 94.5 Z" fill="#f8ecd8" stroke="none"/>
+    <path d="M60.6 87.4 Q55 91.5 43.5 90.5 Q45.5 94.5 49 96 Q45.5 101.5 38.5 102.5 Q42 106 46 106.5 Q45 109.3 42 110.8 Q49 112.6 55.5 113" fill="none"/>
+  </g>
+  <g id="imaginary_ninetail_legend_right" transform="matrix(-1 0 0 1 200 0)">
+    <path d="M57.1 51.9 Q57.5 44 60 37 Q61.6 34.2 66.2 38.3 Q65.2 43 62 43.2 Q60.5 48.5 57.1 51.9 Z" fill="url(#imaginary_ninetail_legend_flame)" stroke="none"/>
+    <path d="M57.1 51.9 Q57.5 44 60 37 Q61.6 34.2 66.2 38.3" fill="none"/>
+    <path d="M60.6 87.4 Q55 91.5 43.5 90.5 Q45.5 94.5 49 96 Q45.5 101.5 38.5 102.5 Q42 106 46 106.5 Q45 109.3 42 110.8 Q49 112.6 55.5 113 L59.5 113 L62.5 98 L64 94.5 Z" fill="#f8ecd8" stroke="none"/>
+    <path d="M60.6 87.4 Q55 91.5 43.5 90.5 Q45.5 94.5 49 96 Q45.5 101.5 38.5 102.5 Q42 106 46 106.5 Q45 109.3 42 110.8 Q49 112.6 55.5 113" fill="none"/>
+  </g>
+</g>
+<g id="imaginary_ninetail_legend_foxfire" fill="#f3b887" stroke="#de8f72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(56 19) scale(0.8)">
+    <path d="M0 -10 C0.5 -4.5 6 -1.5 6 4 C6 8 3.2 10 0 10 C-3.5 10 -6 7.8 -6 4 C-6 1.5 -5 -0.5 -3.6 -2 C-3.2 -0.5 -2.4 0.3 -1.4 0.5 C-1.2 -3.5 0.3 -5.5 0 -10 Z"/>
+    <path d="M0.4 1 C0.8 3 3 4 2.9 6 C2.8 7.6 1.5 8.3 0 8.3 C-1.6 8.3 -2.8 7.4 -2.7 5.9 C-2.6 4 0.2 3.4 0.4 1 Z" fill="#fde3b3" stroke="none"/>
+  </g>
+  <g transform="translate(143.5 18) scale(-0.8 0.8)">
+    <path d="M0 -10 C0.5 -4.5 6 -1.5 6 4 C6 8 3.2 10 0 10 C-3.5 10 -6 7.8 -6 4 C-6 1.5 -5 -0.5 -3.6 -2 C-3.2 -0.5 -2.4 0.3 -1.4 0.5 C-1.2 -3.5 0.3 -5.5 0 -10 Z"/>
+    <path d="M0.4 1 C0.8 3 3 4 2.9 6 C2.8 7.6 1.5 8.3 0 8.3 C-1.6 8.3 -2.8 7.4 -2.7 5.9 C-2.6 4 0.2 3.4 0.4 1 Z" fill="#fde3b3" stroke="none"/>
+  </g>
+  <g transform="translate(16 62) scale(0.9)">
+    <path d="M0 -10 C0.5 -4.5 6 -1.5 6 4 C6 8 3.2 10 0 10 C-3.5 10 -6 7.8 -6 4 C-6 1.5 -5 -0.5 -3.6 -2 C-3.2 -0.5 -2.4 0.3 -1.4 0.5 C-1.2 -3.5 0.3 -5.5 0 -10 Z"/>
+    <path d="M0.4 1 C0.8 3 3 4 2.9 6 C2.8 7.6 1.5 8.3 0 8.3 C-1.6 8.3 -2.8 7.4 -2.7 5.9 C-2.6 4 0.2 3.4 0.4 1 Z" fill="#fde3b3" stroke="none"/>
+  </g>
+  <g transform="translate(184 66) scale(-0.9 0.9)">
+    <path d="M0 -10 C0.5 -4.5 6 -1.5 6 4 C6 8 3.2 10 0 10 C-3.5 10 -6 7.8 -6 4 C-6 1.5 -5 -0.5 -3.6 -2 C-3.2 -0.5 -2.4 0.3 -1.4 0.5 C-1.2 -3.5 0.3 -5.5 0 -10 Z"/>
+    <path d="M0.4 1 C0.8 3 3 4 2.9 6 C2.8 7.6 1.5 8.3 0 8.3 C-1.6 8.3 -2.8 7.4 -2.7 5.9 C-2.6 4 0.2 3.4 0.4 1 Z" fill="#fde3b3" stroke="none"/>
+  </g>
+  <g transform="translate(14.5 93) scale(0.62)" stroke-width="3">
+    <path d="M0 -10 C0.5 -4.5 6 -1.5 6 4 C6 8 3.2 10 0 10 C-3.5 10 -6 7.8 -6 4 C-6 0 0.3 -4 0 -10 Z"/>
+  </g>
+  <g transform="translate(185.5 96) scale(-0.62 0.62)" stroke-width="3">
+    <path d="M0 -10 C0.5 -4.5 6 -1.5 6 4 C6 8 3.2 10 0 10 C-3.5 10 -6 7.8 -6 4 C-6 0 0.3 -4 0 -10 Z"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_woolball paw</title>
+<g id="monster_woolball_paw_tassel" stroke="#9c7444" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M29.5 125 C27 132 26.5 138 28.5 142.5 Q31.5 146 34.5 142 Q36.5 148 40.5 143.5 Q44.5 145.5 46 141 Q48.5 139 47 135 C45 130 44 127 42.5 124 Z" fill="#f0d294"/>
+  <path d="M34.5 142 Q33.3 136.5 34.3 132 M40.5 143.5 Q40.5 137 38.8 132" fill="none" stroke="#bb8d4f" stroke-width="2.2"/>
+  <ellipse cx="36" cy="124.5" rx="7.6" ry="4.4" transform="rotate(-6 36 124.5)" fill="#9dbfb4" stroke="#6d958b"/>
+</g>
+</svg>

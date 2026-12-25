@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_wavy_sailor wiggle</title>
+<defs>
+  <linearGradient id="human_wavy_sailor_wiggle_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b8957a"/>
+    <stop offset="1" stop-color="#9c7a62"/>
+  </linearGradient>
+</defs>
+<g stroke="#74584a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M142 64 L156 62 C163 56 171 62 170 71 C169 78 173 83 173 91 C173 103 168 111 160 114 C163 107 163 100 160 95 C156 88 159 81 155 75 L142 78 Z" fill="url(#human_wavy_sailor_wiggle_hair)"/>
+  <path d="M163 68 C166 76 162 82 166 90 Q168 95 167 99" fill="none" stroke-width="2.2" opacity="0.5"/>
+  <ellipse cx="155.5" cy="68.5" rx="3.4" ry="7.6" transform="rotate(-5 155.5 68.5)" fill="#dd9a8a" stroke="#b0705f" stroke-width="2.6"/>
+</g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bellcricket body</title>
+<defs>
+  <linearGradient id="insect_bellcricket_body_shell" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#9a8994"/>
+    <stop offset="1" stop-color="#6f5f6c"/>
+  </linearGradient>
+  <linearGradient id="insect_bellcricket_body_face" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f3e7d4"/>
+    <stop offset="1" stop-color="#e8d6bf"/>
+  </linearGradient>
+</defs>
+<g stroke="#574a55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M87 66 C86 47 77 35 62 35" fill="none"/>
+  <path d="M113 66 C114 47 123 35 138 35" fill="none"/>
+  <ellipse cx="87" cy="63" rx="3.6" ry="4" fill="#7f6e7a"/>
+  <ellipse cx="113" cy="63" rx="3.6" ry="4" fill="#7f6e7a"/>
+  <g fill="#7f6e7a">
+    <path d="M43.5 143 C42 149 43 154 44.5 158 C45.5 163.5 42 165.5 37 165.5 C31 165.5 30.5 160 35.5 158.8 C36.5 153 36 148 36.8 142 Z"/>
+    <path d="M72 152 C65 143 52 135 43 136 C36 137 36 145 42 148 C49 151 57 156 63 160 Z"/>
+    <path d="M156.5 143 C158 149 157 154 155.5 158 C154.5 163.5 158 165.5 163 165.5 C169 165.5 169.5 160 164.5 158.8 C163.5 153 164 148 163.2 142 Z"/>
+    <path d="M128 152 C135 143 148 135 157 136 C164 137 164 145 158 148 C151 151 143 156 137 160 Z"/>
+    <ellipse cx="81" cy="157" rx="11.5" ry="8"/>
+    <ellipse cx="119" cy="157" rx="11.5" ry="8"/>
+    <ellipse cx="150" cy="124" rx="8.5" ry="7"/>
+  </g>
+  <path d="M100 62 C124 62 139 76 145 96 C149 108 150 122 145 134 C139 150 122 158 100 158 C78 158 61 150 55 134 C50 122 51 108 55 96 C61 76 76 62 100 62 Z" fill="url(#insect_bellcricket_body_shell)"/>
+  <path d="M100 107 C94 99 80 96 70 101 C60 106 57 116 59 127 C62 142 78 152 100 152 C122 152 138 142 141 127 C143 116 140 106 130 101 C120 96 106 99 100 107 Z" fill="url(#insect_bellcricket_body_face)" stroke="none"/>
+  <path d="M66 89 Q71 78 82 72" fill="none" stroke="#c3b4bc" stroke-width="4"/>
+  <path d="M148 143.5 Q153 141 157 141" fill="none" stroke="#c3b4bc" stroke-width="2" opacity="0.7"/>
+  <path d="M52 143.5 Q47 141 43 141" fill="none" stroke="#c3b4bc" stroke-width="2" opacity="0.7"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68.5" cy="128" rx="7" ry="4"/><ellipse cx="131.5" cy="128" rx="7" ry="4"/>
+</g>
+</svg>

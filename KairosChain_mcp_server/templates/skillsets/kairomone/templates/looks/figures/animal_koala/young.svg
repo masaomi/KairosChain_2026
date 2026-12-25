@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_koala young</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_koala_young_leaf">
+    <path d="M73 74 C62 66 56 50 62 34 C74 44 80 58 73 74 Z" fill="#a9bd9c" stroke="#73866c"/>
+    <path d="M71.5 67 Q70 54 65.5 45" fill="none" stroke="#cddabb" stroke-width="2.4"/>
+  </g>
+  <g id="animal_koala_young_leaf_fur">
+    <path d="M65 78 Q65 71 70 71.5 Q74 67 77 71.5 Q82 72 81 77 Q73 80 65 78 Z" fill="#d8cecb"/>
+    <path d="M65 78 Q65 71 70 71.5 Q74 67 77 71.5 Q82 72 81 77" fill="none" stroke="#7f7176"/>
+  </g>
+  <g id="animal_koala_young_crown_tuft">
+    <path d="M86 60 Q83 51 88 43 Q92 45 94 49 Q95 40 103 35 Q105 41 104 48 Q109 44 115 45 Q115 54 110 60 Q98 67 86 60 Z" fill="#d8cecb"/>
+    <path d="M86 60 Q83 51 88 43 Q92 45 94 49 Q95 40 103 35 Q105 41 104 48 Q109 44 115 45 Q115 54 110 60" fill="none" stroke="#7f7176"/>
+    <path d="M97 57 Q96 51 99 46" fill="none" stroke="#b1a3a5" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

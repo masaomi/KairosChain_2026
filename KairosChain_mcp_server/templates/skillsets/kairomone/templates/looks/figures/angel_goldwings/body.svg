@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_goldwings body</title>
+<defs>
+  <linearGradient id="angel_goldwings_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#8f5e47"/>
+    <stop offset="1" stop-color="#6d4434"/>
+  </linearGradient>
+  <radialGradient id="angel_goldwings_body_face">
+    <stop offset="0" stop-color="#b07c5e"/>
+    <stop offset="0.55" stop-color="#b07c5e" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#b07c5e" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="angel_goldwings_body_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#55494e"/>
+    <stop offset="1" stop-color="#3b3237"/>
+  </linearGradient>
+  <linearGradient id="angel_goldwings_body_robe" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#fbf3e0"/>
+    <stop offset="1" stop-color="#ecd9b8"/>
+  </linearGradient>
+</defs>
+<g stroke="#4c2e25" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="82" cy="158.5" rx="11.5" ry="7.5" fill="#6d4434"/>
+  <ellipse cx="118" cy="158.5" rx="11.5" ry="7.5" fill="#6d4434"/>
+  <ellipse cx="51" cy="113" rx="6.5" ry="7.5" fill="#8f5e47"/>
+  <ellipse cx="149" cy="113" rx="6.5" ry="7.5" fill="#8f5e47"/>
+  <path d="M100 60 C129 60 147 80 148 109 C149 138 131 158 100 158 C69 158 51 138 52 109 C53 80 71 60 100 60 Z" fill="url(#angel_goldwings_body_skin)"/>
+</g>
+<ellipse cx="100" cy="120" rx="46" ry="24" fill="url(#angel_goldwings_body_face)"/>
+<g stroke="#b39572" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M59.5 138 Q100 146 140.5 138 C144 146 142 153 136 157 Q100 164 64 157 C58 153 56 146 59.5 138 Z" fill="url(#angel_goldwings_body_robe)"/>
+  <path d="M75 150 Q74 153 75 156 M126 150 Q127 153 126 156" fill="none" stroke="#d3b98f" stroke-width="2.4"/>
+  <path d="M66 136 C60 132 53 133 48 137 L52 151 C58 152 64 150 68 146 Z" fill="#fbf3e0"/>
+  <path d="M134 136 C140 132 147 133 152 137 L148 151 C142 152 136 150 132 146 Z" fill="#fbf3e0"/>
+</g>
+<path d="M144 137 C150 132 160 134 161 141 C161 148 153 152 146 149 C141 147 140 140 144 137 Z" fill="#8f5e47" stroke="#4c2e25" stroke-width="2.8" stroke-linejoin="round"/>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path d="M54 109 A9 9 0 0 1 48 96 A10.5 10.5 0 0 1 53 80 A11 11 0 0 1 66 65 A11 11 0 0 1 83 56 A11 11 0 0 1 102 53 A11 11 0 0 1 119 56 A11 11 0 0 1 135 65 A11 11 0 0 1 147 80 A10.5 10.5 0 0 1 152 96 A9 9 0 0 1 146 109 A9 9 0 0 1 138 97 A10 10 0 0 1 122 93 A10.5 10.5 0 0 1 105 94 A10.5 10.5 0 0 1 88 92 A10 10 0 0 1 73 93 A8 8 0 0 1 62 97 A9 9 0 0 1 54 109 Z" fill="url(#angel_goldwings_body_hair)" stroke="#2a2327" stroke-width="2.8"/>
+  <g stroke="#2a2327" stroke-width="2.4">
+    <path d="M85 80 Q86 72 93 74 Q98 77 93 81"/>
+    <path d="M108 83 Q107 75 114 74 Q121 76 117 82"/>
+    <path d="M129 86 Q129 79 135 80 Q140 83 136 88"/>
+    <path d="M61 90 Q60 83 66 82 Q72 84 69 89"/>
+    <path d="M112 66 Q116 61 121 65"/>
+  </g>
+  <path d="M65 77 Q69 70 77 66" stroke="#7c6c72" stroke-width="4"/>
+  <path d="M96 67 Q99 63 104 64 M126 73 Q130 71 133 74" stroke="#7c6c72" stroke-width="2.4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g transform="rotate(-8 100 34)" fill="none" stroke-linecap="round">
+  <ellipse cx="100" cy="34" rx="23" ry="7" stroke="#a5783a" stroke-width="7.4"/>
+  <ellipse cx="100" cy="34" rx="23" ry="7" stroke="#f7dd98" stroke-width="2.8"/>
+  <path d="M79 36.6 Q83 40 92 40.6" stroke="#fdf0c8" stroke-width="1.8"/>
+</g>
+</svg>

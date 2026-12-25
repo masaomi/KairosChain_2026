@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_sprout_eyes adult</title>
+<defs>
+  <linearGradient id="monster_sprout_eyes_adult_mane_left" x1="0%" y1="0%" x2="100%" y2="60%">
+    <stop offset="0" stop-color="#80b1a1"/>
+    <stop offset="1" stop-color="#a8d0c1"/>
+  </linearGradient>
+  <linearGradient id="monster_sprout_eyes_adult_mane_right" x1="100%" y1="0%" x2="0%" y2="60%">
+    <stop offset="0" stop-color="#80b1a1"/>
+    <stop offset="1" stop-color="#a8d0c1"/>
+  </linearGradient>
+  <linearGradient id="monster_sprout_eyes_adult_ball" x1="25%" y1="5%" x2="75%" y2="95%">
+    <stop offset="0" stop-color="#f9e0b0"/>
+    <stop offset="1" stop-color="#e9b57f"/>
+  </linearGradient>
+</defs>
+<g id="monster_sprout_eyes_adult_mane" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M61 90.6 C56 90 51.5 86 49 78.8 C45.8 83 45.6 87.6 49.5 91 C45.5 91.4 42 90 38.8 86.8 C36.8 92 39 97 45 99 C42.8 100.2 40.4 100.6 37.6 100.2 C41 104.4 47 105.6 53.6 104.2 C57 104.8 60.4 102.8 61.4 99.6 C64.8 98.6 66.4 94.4 61 90.6 Z" fill="url(#monster_sprout_eyes_adult_mane_left)"/>
+  <path d="M139 90.6 C144 90 148.5 86 151 78.8 C154.2 83 154.4 87.6 150.5 91 C154.5 91.4 158 90 161.2 86.8 C163.2 92 161 97 155 99 C157.2 100.2 159.6 100.6 162.4 100.2 C159 104.4 153 105.6 146.4 104.2 C143 104.8 139.6 102.8 138.6 99.6 C135.2 98.6 133.6 94.4 139 90.6 Z" fill="url(#monster_sprout_eyes_adult_mane_right)"/>
+  <g fill="none" stroke="#679588" stroke-width="2.8">
+    <path d="M61 90.6 C56 90 51.5 86 49 78.8 C45.8 83 45.6 87.6 49.5 91 C45.5 91.4 42 90 38.8 86.8 C36.8 92 39 97 45 99 C42.8 100.2 40.4 100.6 37.6 100.2 C41 104.4 47 105.6 53.6 104.2"/>
+    <path d="M139 90.6 C144 90 148.5 86 151 78.8 C154.2 83 154.4 87.6 150.5 91 C154.5 91.4 158 90 161.2 86.8 C163.2 92 161 97 155 99 C157.2 100.2 159.6 100.6 162.4 100.2 C159 104.4 153 105.6 146.4 104.2"/>
+  </g>
+</g>
+<g id="monster_sprout_eyes_adult_tail" fill="none" stroke-linejoin="round">
+  <path d="M142.3 143.4 C150.8 150.4 158 159 162.5 152" stroke="#679588" stroke-width="8.4" stroke-linecap="butt"/>
+  <path d="M142.3 143.4 C150.8 150.4 158 159 162.5 152" stroke="#a8d0c1" stroke-width="2.9" stroke-linecap="butt"/>
+  <path d="M145.4 138.7 C143.6 142.3 141.1 145.3 137.8 147.9" stroke="#679588" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="164" cy="149" r="7" fill="url(#monster_sprout_eyes_adult_ball)" stroke="#b98b60" stroke-width="2.8"/>
+  <path d="M160.3 147.9 Q161 145.5 163.4 144.9" stroke="#fdf2d9" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+</svg>

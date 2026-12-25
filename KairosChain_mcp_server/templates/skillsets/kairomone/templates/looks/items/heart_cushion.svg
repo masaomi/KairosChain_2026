@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>heart cushion</title>
+<defs>
+  <linearGradient id="items_9_heart_cushion_fabric" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e9ada0"/>
+    <stop offset="1" stop-color="#cf877e"/>
+  </linearGradient>
+</defs>
+<g stroke="#a5655c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 77 A5.2 5.2 0 0 1 106 71.5 A5.2 5.2 0 0 1 114 70 A5.2 5.2 0 0 1 120.5 74.5 A5.2 5.2 0 0 1 123.5 82 A5.2 5.2 0 0 1 122.5 90 A5.2 5.2 0 0 1 118 97.3 A5.2 5.2 0 0 1 112.8 104.4 A5.2 5.2 0 0 1 106.5 111.2 A5.2 5.2 0 0 1 100 117.2 A5.2 5.2 0 0 1 93.5 111.2 A5.2 5.2 0 0 1 87.2 104.4 A5.2 5.2 0 0 1 82 97.3 A5.2 5.2 0 0 1 77.5 90 A5.2 5.2 0 0 1 76.5 82 A5.2 5.2 0 0 1 79.5 74.5 A5.2 5.2 0 0 1 86 70 A5.2 5.2 0 0 1 94 71.5 A5.2 5.2 0 0 1 100 77 Z" fill="#f7e5cf"/>
+  <path d="M113.6 72.4 L113 76 M118.8 76.2 L116 79 M121.2 82.6 L118 83.4 M120.2 89.2 L117 88 M116.2 95.8 L113 93.5 M86.4 72.4 L87 76 M81.2 76.2 L84 79 M78.8 82.6 L82 83.4 M79.8 89.2 L83 88 M83.8 95.8 L87 93.5" fill="none" stroke="#dcb89f" stroke-width="2.2"/>
+  <path d="M100 82 C103 75 119.5 73 119.5 85 C119.5 95 108 105 100 112 C92 105 80.5 95 80.5 85 C80.5 73 97 75 100 82 Z" fill="url(#items_9_heart_cushion_fabric)"/>
+  <path d="M100 83.5 Q100.6 87 99 89.8" fill="none" stroke="#b9736a" stroke-width="2.4"/>
+  <path d="M115.3 87.5 Q114.2 91.5 111.3 94.8" fill="none" stroke="#b9736a" stroke-width="2.4"/>
+  <path d="M85 86 Q84.8 81.2 89.8 80.4" fill="none" stroke="#f8d5c8" stroke-width="3.4"/>
+</g>
+</svg>

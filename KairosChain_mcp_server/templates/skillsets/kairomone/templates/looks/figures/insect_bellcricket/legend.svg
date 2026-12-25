@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bellcricket legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_bellcricket_legend_wing_mirrors" fill="#fbf3e2" opacity="0.42">
+    <path d="M62.5 63.5 C52 59.5 39 67 39.5 78 C39.7 83 42 87 45.5 88.6 L57 89 C59 83 62 79 66.5 74.5 Z"/>
+    <path d="M137.5 63.5 C148 59.5 161 67 160.5 78 C160.3 83 158 87 154.5 88.6 L143 89 C141 83 138 79 133.5 74.5 Z"/>
+  </g>
+  <g id="insect_bellcricket_legend_antennae" fill="none">
+    <g stroke="#574a55" stroke-width="2.8">
+      <path d="M32 34 C44 30.6 52 24 47 18 C43 13.5 35 16 36 22"/>
+      <path d="M168 30 C156 27 149 20 154 14.5 C158 11 165 13 164 18.5"/>
+    </g>
+    <g stroke="#574a55" stroke-width="6.6">
+      <path d="M40.1 30.9 C43.9 29 46.7 26.8 47.9 24.4"/>
+      <path d="M160 27.1 C156.4 25.2 153.9 23 152.9 20.6"/>
+    </g>
+    <g stroke="#fbf3e2" stroke-width="2.6">
+      <path d="M40.1 30.9 C43.9 29 46.7 26.8 47.9 24.4"/>
+      <path d="M160 27.1 C156.4 25.2 153.9 23 152.9 20.6"/>
+    </g>
+    <g fill="#ecd2a0" stroke="#574a55" stroke-width="2">
+      <circle cx="36" cy="22.5" r="3.4"/>
+      <circle cx="164" cy="19" r="3.4"/>
+    </g>
+    <g fill="#fbf3e2">
+      <circle cx="35" cy="21.5" r="1.1"/>
+      <circle cx="163" cy="18" r="1.1"/>
+    </g>
+  </g>
+  <g id="insect_bellcricket_legend_brow_marks" fill="#f6e8c6">
+    <path d="M100 78 C103 82 104 84.5 104 86.5 C104 89 102.3 90.5 100 90.5 C97.7 90.5 96 89 96 86.5 C96 84.5 97 82 100 78 Z"/>
+    <circle cx="89.5" cy="86" r="2.2"/>
+    <circle cx="110.5" cy="86" r="2.2"/>
+    <path transform="translate(79.5 89) rotate(-20)" d="M0 -5 C2.4 -2 3 -0.4 3 1 C3 3 1.7 4 0 4 C-1.7 4 -3 3 -3 1 C-3 -0.4 -2.4 -2 0 -5 Z"/>
+    <path transform="translate(120.5 89) rotate(20)" d="M0 -5 C2.4 -2 3 -0.4 3 1 C3 3 1.7 4 0 4 C-1.7 4 -3 3 -3 1 C-3 -0.4 -2.4 -2 0 -5 Z"/>
+    <circle cx="70.8" cy="95" r="1.7"/>
+    <circle cx="129.2" cy="95" r="1.7"/>
+  </g>
+  <path d="M126 71.5 Q136.5 80 140.5 94" fill="none" stroke="#e0d4e8" stroke-width="1.8" opacity="0.6"/>
+</g>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_choir body</title>
+<defs>
+  <linearGradient id="angel_choir_body_robe" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.2" stop-color="#e6c0bf"/>
+    <stop offset="1" stop-color="#d3a0a4"/>
+  </linearGradient>
+  <linearGradient id="angel_choir_body_collar" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.3" stop-color="#e9dac6"/>
+    <stop offset="0.8" stop-color="#fbf3e4"/>
+  </linearGradient>
+  <linearGradient id="angel_choir_body_skin" x1="30%" y1="0%" x2="60%" y2="130%">
+    <stop offset="0.5" stop-color="#f9e0cc"/>
+    <stop offset="1" stop-color="#eec3a8"/>
+  </linearGradient>
+  <linearGradient id="angel_choir_body_hair" x1="35%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#efcf9f"/>
+    <stop offset="0.75" stop-color="#d9ab7c"/>
+  </linearGradient>
+</defs>
+<g stroke="#98656f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="83" cy="159.5" rx="11.5" ry="7" fill="#b9828a"/>
+  <ellipse cx="117" cy="159.5" rx="11.5" ry="7" fill="#b9828a"/>
+  <path d="M72 122 C62 133 55 144 52 152 Q51.500 157 57 157.500 Q100 161.500 143 157.500 Q148.500 157 148 152 C145 144 138 133 128 122 Z" fill="url(#angel_choir_body_robe)"/>
+  <path d="M55 152.500 Q100 157 145 152.500" fill="none" stroke="#ecd08a" stroke-width="2.6"/>
+  <path d="M100 140 V151 M78 147 L77 150.500 M122 147 L123 150.500" fill="none" stroke="#b9828a" stroke-width="2.4"/>
+  <path d="M74 126 C64 124 54 127 47 132 L55 150 C62 151 70 148 76 142 Z" fill="url(#angel_choir_body_robe)"/>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M74 126 C64 124 54 127 47 132 L55 150 C62 151 70 148 76 142 Z" fill="url(#angel_choir_body_robe)"/>
+    <path d="M48 135 C43 131.500 36 132 34 137 C32 143 36 148.500 43 149 C48 149.500 52 148 54 146 Z" fill="#f9e0cc" stroke="#bd8c76"/>
+    <path d="M44.500 132.500 Q47 129.500 50.500 131 L58.500 148 Q57.500 151.500 53 151.500 Q47 143 44.500 132.500 Z" fill="#fbf3e4" stroke="#b39c88"/>
+  </g>
+  <g fill="url(#angel_choir_body_collar)" stroke="#b39c88">
+    <path d="M100 124 L74 116 C62 120 55 128 57 135 C60 142.500 72 145.500 84 145 C94 144.500 100 138 100 130 Z"/>
+    <path d="M100 124 L126 116 C138 120 145 128 143 135 C140 142.500 128 145.500 116 145 C106 144.500 100 138 100 130 Z"/>
+  </g>
+  <g stroke="#bd8c76">
+    <ellipse cx="55.500" cy="99" rx="7" ry="7.500" fill="#f9e0cc"/>
+    <ellipse cx="144.500" cy="99" rx="7" ry="7.500" fill="#f9e0cc"/>
+    <path d="M56 90 C54 119 74 129 100 129 C126 129 146 119 144 90 C144 62 128 50 100 50 C72 50 56 62 56 90 Z" fill="url(#angel_choir_body_skin)"/>
+  </g>
+  <path d="M58 96 C61 92 64 90 68 87 C82 96 103 93 109 82 C113 91 125 92 132 87 C136 89 139 92 142 96 L138 78 H62 Z" fill="#eec3a8" stroke="none" opacity="0.6"/>
+  <g transform="rotate(-8 100 38)" fill="none">
+    <ellipse cx="100" cy="38" rx="27" ry="7" stroke="#b5935a" stroke-width="8"/>
+    <ellipse cx="100" cy="38" rx="27" ry="7" stroke="#ecd08a" stroke-width="3.4"/>
+  </g>
+  <g stroke="#a47a58">
+    <path d="M92 48 C87 38 91 27 101 25 C109 23.500 114 30 110 34 C107 37 103 35 104 31.500 C100 36 101 42 108 48 Z" fill="#efcf9f"/>
+    <path d="M54 97 C46 94 45 85 50 80 C45 73 49 64 57 62 C57 53 67 47 76 49 C82 42 93 40 100 44 C108 40 119 42 124 49 C134 47 143 54 143 62 C151 64 155 73 150 80 C155 85 154 94 146 97 C142 91 136 86 132 83 C125 88 113 87 109 78 C103 89 82 92 68 83 C64 86 58 91 54 97 Z" fill="url(#angel_choir_body_hair)"/>
+    <path d="M109 78 Q107 72 109 66 M91 84 Q97 81 99 76" fill="none" stroke-width="2.4"/>
+  </g>
+  <path d="M63 72 Q67 62 77 59" fill="none" stroke="#fbf3e4" stroke-width="4" opacity="0.7"/>
+  <g transform="rotate(-8 100 38)" fill="none" stroke-linecap="butt">
+    <path d="M73 38 A27 7 0 0 0 127 38" stroke="#b5935a" stroke-width="8"/>
+    <path d="M73 38 A27 7 0 0 0 127 38" stroke="#ecd08a" stroke-width="3.4"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="69.500" cy="111" rx="6.500" ry="4"/><ellipse cx="130.500" cy="111" rx="6.500" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_butterfly young</title>
+<g id="insect_butterfly_young_band_left" stroke="#755f51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M59.6 69 C53 62.4 47.4 56.6 42.2 51.6 C36.8 46.6 30 49.6 29 55.6 C28.6 58.8 29.4 61.4 31.2 63.4 C27.6 67.8 28 79 33.6 84.6 C31.8 90 35.4 97.6 43.5 96.6 C38.9 88.7 37 78.2 37 69 C37 61 43 57 50 61.5 C53.5 63.7 56.7 66.2 59.6 69 Z" fill="#a9c5d3"/>
+  <path d="M31.2 63.4 L37 67.9 M33.6 84.6 L39.4 86.8" fill="none" stroke-width="2.4"/>
+</g>
+<g id="insect_butterfly_young_band_right" transform="translate(200 0) scale(-1 1)" stroke="#755f51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M59.6 69 C53 62.4 47.4 56.6 42.2 51.6 C36.8 46.6 30 49.6 29 55.6 C28.6 58.8 29.4 61.4 31.2 63.4 C27.6 67.8 28 79 33.6 84.6 C31.8 90 35.4 97.6 43.5 96.6 C38.9 88.7 37 78.2 37 69 C37 61 43 57 50 61.5 C53.5 63.7 56.7 66.2 59.6 69 Z" fill="#a9c5d3"/>
+  <path d="M31.2 63.4 L37 67.9 M33.6 84.6 L39.4 86.8" fill="none" stroke-width="2.4"/>
+</g>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_sprout_eyes legend</title>
+<defs>
+  <linearGradient id="monster_sprout_eyes_legend_lock_fill" x1="60%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0" stop-color="#a8d0c1"/>
+    <stop offset="1" stop-color="#c8e3d7"/>
+  </linearGradient>
+  <linearGradient id="monster_sprout_eyes_legend_ball" x1="25%" y1="5%" x2="75%" y2="95%">
+    <stop offset="0" stop-color="#f9e0b0"/>
+    <stop offset="1" stop-color="#e9b57f"/>
+  </linearGradient>
+</defs>
+<g id="monster_sprout_eyes_legend_frost" fill="none" stroke="#e8f6ef" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+  <path d="M49.8 84.5 Q52 89.5 56.5 92.4 M41 91.6 Q42.6 95 47 96"/>
+  <path d="M150.2 84.5 Q148 89.5 143.5 92.4 M159 91.6 Q157.4 95 153 96"/>
+  <path d="M92.4 73 Q92.4 81 90.4 88 M102.4 72.5 Q103 80 101.8 86.6"/>
+</g>
+<g id="monster_sprout_eyes_legend_lock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M87 66 C75 61 64 71 64.5 84 C64.7 91 64.5 96 62 100.5 C70 99.5 75.5 94.5 77 87.4 C78.6 83.6 78.6 80 78.2 75.5 C77.5 70 81.5 65 87 66 Z" fill="url(#monster_sprout_eyes_legend_lock_fill)" stroke="#679588" stroke-width="2.8"/>
+  <path d="M71.4 74.5 Q68.4 79.4 68.7 86" fill="none" stroke="#e8f6ef" stroke-width="2.6"/>
+  <circle cx="62.5" cy="101.5" r="4.4" fill="url(#monster_sprout_eyes_legend_ball)" stroke="#b98b60" stroke-width="2.4"/>
+  <path d="M60.6 101 Q61 99.7 62.3 99.4" fill="none" stroke="#fdf2d9" stroke-width="1.6"/>
+</g>
+<g id="monster_sprout_eyes_legend_tail_ball" stroke-linecap="round">
+  <circle cx="164.5" cy="149" r="8.6" fill="url(#monster_sprout_eyes_legend_ball)" stroke="#b98b60" stroke-width="2.8"/>
+  <path d="M159.9 147.7 Q160.8 144.7 163.8 143.9" fill="none" stroke="#fdf2d9" stroke-width="2.4"/>
+</g>
+</svg>

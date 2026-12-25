@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bigwings young</title>
+<defs>
+  <linearGradient id="angel_bigwings_young_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eed7a2"/>
+    <stop offset="1" stop-color="#dcbb80"/>
+  </linearGradient>
+</defs>
+<g stroke="#a98b5c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="angel_bigwings_young_curl_top" d="M84 71 C80 66 82 60 88 59 C87 62.500 91 64 96 64 C94 69 90 72 84 71 Z" fill="#eed7a2"/>
+  <path id="angel_bigwings_young_curl_left" d="M60 84 C50 84 44 94 48 101 C51 107 59 108 63 102 C60 96 66 92 60 84 Z" fill="url(#angel_bigwings_young_hair)"/>
+  <path id="angel_bigwings_young_curl_right" d="M140 84 C150 84 156 94 152 102 C150 108 154 112 151 117 C146 121 138 117 138 110 C140 104 134 94 140 84 Z" fill="url(#angel_bigwings_young_hair)"/>
+  <path d="M146 94 Q148 99 145.500 104 Q144 108 146 112" fill="none" stroke-width="2.4" opacity="0.6"/>
+  <path d="M53 93 Q51.500 97 54 100" fill="none" stroke="#fbefcf" stroke-width="3"/>
+</g>
+</svg>

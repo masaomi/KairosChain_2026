@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bumblebee body</title>
+<defs>
+  <linearGradient id="insect_bumblebee_body_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0.2" stop-color="#f5d791"/>
+    <stop offset="1" stop-color="#deb069"/>
+  </linearGradient>
+  <linearGradient id="insect_bumblebee_body_wing" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0.2" stop-color="#eef5f1"/>
+    <stop offset="1" stop-color="#cddedb"/>
+  </linearGradient>
+  <clipPath id="insect_bumblebee_body_clip">
+    <path d="M91 62.5 C92 59.5 94 57.5 97.5 56 Q98 58.5 100 59.5 Q102 56.5 106.5 55 Q106 59 109 62.5 C116 62.3 122 64 130 66.5 Q129 69.5 127.5 70 C134 72.5 140 76 145 79.5 Q144 83 142 84.5 C148 90 150.5 95 155.5 101 Q153 104.5 150.6 105 C156 118 146 135 146 145 Q141 146.5 138 144.8 C130 154 116 158.5 100 158.5 C84 158.5 70 154 62 144.8 Q59 146.5 54 145 C54 135 44 118 49.4 105 Q47 104.5 44.5 101 C49.5 95 52 90 58 84.5 Q56 83 55 79.5 C64 70 76 64 91 62.5 Z"/>
+  </clipPath>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#insect_bumblebee_body_wing)" stroke="#98aba8">
+    <path d="M62 89 C54 96 37 96 30.5 85.5 C24 74 30 61.5 41.5 60.5 C52.5 59.5 60 70 64 81 Z"/>
+    <path d="M138 89 C146 96 163 96 169.5 85.5 C176 74 170 61.5 158.5 60.5 C147.5 59.5 140 70 136 81 Z"/>
+  </g>
+  <path d="M54 82 Q46 80.5 40 74.5 M49 82.5 Q43.5 86 37.5 85 M146 82 Q154 80.5 160 74.5 M151 82.5 Q156.5 86 162.5 85" fill="none" stroke="#98aba8" stroke-width="2" opacity="0.65"/>
+  <path d="M35 72 Q37.5 66.5 43.5 65.5 M153 66.5 Q157 64.5 161 66" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+  <g stroke="#785d49" fill="#9a7b61">
+    <path d="M80.5 68 C79 57 77 48.5 70.5 42" fill="none"/>
+    <path d="M119.5 68 C121 57 123.5 48 130.5 43" fill="none"/>
+    <ellipse cx="67.5" cy="38.5" rx="6" ry="4.5" transform="rotate(46 67.5 38.5)"/>
+    <ellipse cx="134" cy="40.5" rx="6" ry="4.5" transform="rotate(-34 134 40.5)"/>
+    <ellipse cx="80" cy="157" rx="12" ry="8"/>
+    <ellipse cx="121" cy="157" rx="12" ry="8"/>
+    <path d="M146 111 C152 108.5 160.5 109 162 114.5 C163.2 120.5 156 124.5 146 124 Z"/>
+  </g>
+</g>
+<g clip-path="url(#insect_bumblebee_body_clip)">
+  <rect x="40" y="50" width="120" height="112" fill="url(#insect_bumblebee_body_coat)"/>
+  <path d="M40 84.5 H58 Q63 77.5 70 81.5 Q77 73.5 85 77.5 Q93 70.5 101 76 Q109.5 70.5 117 77.5 Q125 73.5 131 82 Q137.5 78 142 84.5 H165 V105 H150.6 Q144.5 96 137 101.5 Q129.5 92.5 121 96.5 Q112.5 88.5 104 95 Q95.5 87.5 87 95.5 Q78.5 90 70 99 Q59 93.5 49.4 105 H40 Z" fill="#9a7b61"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91 62.5 C92 59.5 94 57.5 97.5 56 Q98 58.5 100 59.5 Q102 56.5 106.5 55 Q106 59 109 62.5 C116 62.3 122 64 130 66.5 Q129 69.5 127.5 70 C134 72.5 140 76 145 79.5 Q144 83 142 84.5 C148 90 150.5 95 155.5 101 Q153 104.5 150.6 105 C156 118 146 135 146 145 Q141 146.5 138 144.8 C130 154 116 158.5 100 158.5 C84 158.5 70 154 62 144.8 Q59 146.5 54 145 C54 135 44 118 49.4 105 Q47 104.5 44.5 101 C49.5 95 52 90 58 84.5 Q56 83 55 79.5 C64 70 76 64 91 62.5 Z" stroke="#a87e50" stroke-width="2.8"/>
+  <path d="M142 84.5 C148 90 150.5 95 155.5 101 Q153 104.5 150.6 105 M58 84.5 C52 90 49.5 95 44.5 101 Q47 104.5 49.4 105" stroke="#785d49" stroke-width="2.8"/>
+  <path d="M79 84 Q81.5 87 85 87 M113 83.5 Q115.5 86.5 119 86.5 M132 89.5 Q134.5 92.5 138 93" stroke="#785d49" stroke-width="2.2" opacity="0.5"/>
+  <path d="M66 143 Q68 146 71.5 146.5 M134 142.5 Q132.5 146 129 147" stroke="#a87e50" stroke-width="2.4" opacity="0.6"/>
+  <path d="M67 76 Q73 70.8 81 69.5" stroke="#fff3d3" stroke-width="3.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

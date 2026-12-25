@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary moonjelly paw</title>
+<defs>
+  <linearGradient id="imaginary_moonjelly_paw_ribbon" x1="40%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#ecdcec"/>
+    <stop offset="1" stop-color="#cdb4d6"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28 132 C26 122 33 114.500 43 115.500 C51 116.500 56 122 55 128 C54 133.500 47.500 134.500 44.500 131 C41.500 128 38.500 129 39 133 C38 138 30 138 28 132 Z" fill="url(#imaginary_moonjelly_paw_ribbon)" stroke="#9483ae" stroke-width="2.8"/>
+  <path d="M34 126 C36 121.500 43 120.500 48.500 125" fill="none" stroke="#b79dc6" stroke-width="2.2"/>
+</g>
+</svg>

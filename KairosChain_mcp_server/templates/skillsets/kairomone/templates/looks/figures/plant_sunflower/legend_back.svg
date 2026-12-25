@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sunflower legend back</title>
+<defs>
+  <linearGradient id="plant_sunflower_legend_back_great" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fbebb8"/>
+    <stop offset="0.6" stop-color="#f7de9b"/>
+    <stop offset="1" stop-color="#e8bb69"/>
+  </linearGradient>
+  <linearGradient id="plant_sunflower_legend_back_between" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#e8bb69"/>
+    <stop offset="1" stop-color="#dba656"/>
+  </linearGradient>
+  <linearGradient id="plant_sunflower_legend_back_leaf" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#a8ba84"/>
+    <stop offset="1" stop-color="#91a670"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="171" rx="80" ry="8" fill="#e8dfcb"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_sunflower_legend_back_mane" transform="translate(100 100)" stroke="#b1854b">
+    <g fill="url(#plant_sunflower_legend_back_between)">
+      <path transform="rotate(-63)" d="M-12 -36 C-26 -54 -20 -68 0 -82 C20 -68 26 -54 12 -36 Z"/>
+      <path transform="rotate(63)" d="M-12 -36 C-26 -54 -20 -68 0 -82 C20 -68 26 -54 12 -36 Z"/>
+      <path transform="rotate(-21)" d="M-12 -36 C-26 -54 -20 -68 0 -82 C20 -68 26 -54 12 -36 Z"/>
+      <path transform="rotate(21)" d="M-12 -36 C-26 -54 -20 -68 0 -82 C20 -68 26 -54 12 -36 Z"/>
+    </g>
+    <g fill="url(#plant_sunflower_legend_back_great)">
+      <path transform="rotate(-84)" d="M-12 -36 C-28 -55 -21 -71 0 -86 C21 -71 28 -55 12 -36 Z"/>
+      <path transform="rotate(84)" d="M-12 -36 C-28 -55 -21 -71 0 -86 C21 -71 28 -55 12 -36 Z"/>
+      <path transform="rotate(-42)" d="M-12 -36 C-28 -55 -21 -71 0 -86 C21 -71 28 -55 12 -36 Z"/>
+      <path transform="rotate(42)" d="M-12 -36 C-28 -55 -21 -71 0 -86 C21 -71 28 -55 12 -36 Z"/>
+      <path d="M-12 -36 C-28 -56 -22 -74 0 -90 C22 -74 28 -56 12 -36 Z"/>
+    </g>
+    <g fill="none" stroke="#dba656" stroke-width="2.4">
+      <path transform="rotate(-84)" d="M0 -77 V-68"/>
+      <path transform="rotate(84)" d="M0 -77 V-68"/>
+    </g>
+  </g>
+  <g id="plant_sunflower_legend_back_leaf_left" stroke="#75885f">
+    <path d="M100 163 C86 151 42 150.5 11 159 C34 178 70 180 88 169 C92 166.5 96 164 100 163 Z" fill="url(#plant_sunflower_legend_back_leaf)"/>
+    <path d="M25 162 Q50 167 76 164 M41 164.300 L35.500 159.500 M56 165 L50.500 159.500" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="plant_sunflower_legend_back_leaf_right" transform="translate(200 0) scale(-1 1)" stroke="#75885f">
+    <path d="M100 163 C86 151 42 150.5 11 159 C34 178 70 180 88 169 C92 166.5 96 164 100 163 Z" fill="url(#plant_sunflower_legend_back_leaf)"/>
+    <path d="M25 162 Q50 167 76 164 M41 164.300 L35.500 159.500 M56 165 L50.500 159.500" fill="none" stroke-width="2.2"/>
+  </g>
+  <g id="plant_sunflower_legend_back_drift" transform="translate(16 130) rotate(14)">
+    <path d="M0 -8.500 C5.500 -4.500 6 3 2 8 Q0 9.500 -2 8 C-6 3 -5.500 -4.500 0 -8.500 Z" fill="url(#plant_sunflower_legend_back_between)" stroke="#b1854b" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

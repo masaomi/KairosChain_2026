@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_baku young</title>
+<defs>
+  <linearGradient id="imaginary_baku_young_crest" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#dccfec"/>
+    <stop offset="1" stop-color="#bca9da"/>
+  </linearGradient>
+</defs>
+<g stroke="#6d74a2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91 66 C86.5 56 87.5 42 95 35.5 C98.5 32.4 101.5 31 105 31 C112 31 117 36 116.8 42.6 C116.6 49.4 111.4 54.2 105.5 54.2 C107 58.5 110 62 114.5 64.5 Q110 70.5 104 67 Q97.5 72 91 66 Z" fill="url(#imaginary_baku_young_crest)" stroke-width="2.8"/>
+  <path d="M105.5 54.2 C99.6 54 96.6 49 98 44 C99.5 39.2 104.5 37.2 108.4 39 C112 40.8 112 45.6 109 47.4 C106.6 48.8 104 47.4 104 45" fill="none" stroke-width="2.4"/>
+  <path d="M99.5 64.5 C96.4 60.5 94.4 56.5 93.8 52" fill="none" stroke-width="2.2" opacity="0.45"/>
+</g>
+</svg>

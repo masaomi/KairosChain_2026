@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_jade body</title>
+<defs>
+  <linearGradient id="stone_jade_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d3e8da"/>
+    <stop offset="1" stop-color="#90c0aa"/>
+  </linearGradient>
+</defs>
+<g stroke="#62907f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="157" rx="12" ry="8" fill="#86b5a1"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#86b5a1"/>
+  <path d="M100 158 C66 158 45 146 45 121 C45 92 58 72 72 56 C86 40 108 28 128 36 C141 41 146 54 139 62 C135 67 129 65 127 60 C124 53 114 54 112 62 C110.300 69 124 72 137 83 C149 93 156 108 156 124 C156 147 134 158 100 158 Z" fill="url(#stone_jade_body_fill)"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M103 58 Q106 46 118 44.500 Q127 44 131 50" stroke="#62907f" stroke-width="2.6" opacity="0.32"/>
+  <path d="M72 79 Q77 67 89 58" stroke="#eff8f0" stroke-width="4"/>
+  <path d="M69 87 L68.700 88" stroke="#eff8f0" stroke-width="4"/>
+  <path d="M139 95 Q146 103 147.500 113" stroke="#eff8f0" stroke-width="2.6" opacity="0.6"/>
+  <path d="M133 97 Q137 101 139 106" stroke="#eff8f0" stroke-width="2.6" opacity="0.4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<path d="M154 133 C147 129 137 133 135 140 C136 147 145 150 151 147 C158 144 159 137 154 133 Z" fill="#a8d0bd" stroke="#62907f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

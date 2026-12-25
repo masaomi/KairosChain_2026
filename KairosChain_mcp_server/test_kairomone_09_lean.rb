@@ -19,7 +19,8 @@ class Kairomone09LeanTest < Minitest::Test
 
   def test_a_lean_is_a_ledger_record_with_the_owners_words_and_is_shown_where_the_direction_is
     store = create
-    store.configure_companion(request_id: 'dir', expected_revision: 0, direction: { 'preset' => 'research', 'text' => 'Primary sources' })
+    # Since 2026-12-24 a new Kairomone starts with its memory switch on, as revision 1.
+    store.configure_companion(request_id: 'dir', expected_revision: 1, direction: { 'preset' => 'research', 'text' => 'Primary sources' })
     state = File.join(store.root, 'companion/state.json')
     before = File.binread(state)
     result = lean(store, 'lean_one', '宇宙のことをもっと知りたいな', %w[astronomy cosmology])

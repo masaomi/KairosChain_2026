@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_obsidian legend back</title>
+<defs>
+  <clipPath id="stone_obsidian_legend_back_cut">
+    <path d="M27 66 Q33.5 52.5 45 46.4 L72 34 Q96 23 111 13 Q116 7.6 118.6 13.6 Q126.4 30 147 33.6 Q157.6 35.6 162 45.6 L184.6 98 Q188.4 107 186.6 117 L180 148 Q177 158 168 164 H32 Q23 158 20 148 L13.4 117.4 Q11.6 107.6 15.4 98.6 Z"/>
+  </clipPath>
+  <linearGradient id="stone_obsidian_legend_back_pane" gradientUnits="userSpaceOnUse" x1="100" y1="10" x2="100" y2="162">
+    <stop offset="0" stop-color="#c5bbd7"/>
+    <stop offset="0.7" stop-color="#c5bbd7"/>
+    <stop offset="1" stop-color="#c5bbd7" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_legend_back_low" gradientUnits="userSpaceOnUse" x1="100" y1="100" x2="100" y2="160">
+    <stop offset="0" stop-color="#aea3c6"/>
+    <stop offset="1" stop-color="#aea3c6" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_legend_back_rim" gradientUnits="userSpaceOnUse" x1="100" y1="10" x2="100" y2="160">
+    <stop offset="0" stop-color="#dcaa84"/>
+    <stop offset="0.68" stop-color="#dcaa84"/>
+    <stop offset="1" stop-color="#dcaa84" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="stone_obsidian_legend_back_ember" gradientUnits="userSpaceOnUse" cx="116" cy="18" r="48">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.45" stop-color="#f4d8ae" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#f4d8ae" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="stone_obsidian_legend_back_flake_right" x1="100%" y1="10%" x2="25%" y2="80%">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.28" stop-color="#dcaa84"/>
+    <stop offset="0.62" stop-color="#7c7691"/>
+    <stop offset="1" stop-color="#645f78"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_legend_back_flake_left" x1="0%" y1="10%" x2="75%" y2="80%">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.28" stop-color="#dcaa84"/>
+    <stop offset="0.62" stop-color="#7c7691"/>
+    <stop offset="1" stop-color="#645f78"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#stone_obsidian_legend_back_cut)">
+  <rect x="8" y="8" width="184" height="158" fill="url(#stone_obsidian_legend_back_pane)"/>
+  <path d="M100 100 L10 47.5 V0 H118.3 Z" fill="#d9cfe6"/>
+  <path d="M100 100 L118.3 0 H197 Z" fill="#aea3c6"/>
+  <path d="M100 100 L197 0 H200 V109 Z" fill="#aea3c6" opacity="0.4"/>
+  <path d="M100 100 L0 109 V170 H100 Z" fill="url(#stone_obsidian_legend_back_low)" opacity="0.45"/>
+  <path d="M100 100 L200 109 V170 H100 Z" fill="url(#stone_obsidian_legend_back_low)" opacity="0.85"/>
+  <circle cx="116" cy="18" r="48" fill="url(#stone_obsidian_legend_back_ember)"/>
+  <g fill="none" stroke="#f4f1f8" stroke-width="1.8" stroke-linecap="round">
+    <path d="M28 58 L62 77.8 M159 39 L128 71 M187 107.8 L150 104.5 M13 107.8 L50 104.5" opacity="0.65"/>
+    <path d="M20 101.6 L30.6 73.4 M180.6 111 Q181.4 105.4 179.4 100.6 L173.4 86.6" opacity="0.8"/>
+  </g>
+</g>
+<path d="M27 66 Q33.5 52.5 45 46.4 L72 34 Q96 23 111 13 Q116 7.6 118.6 13.6 Q126.4 30 147 33.6 Q157.6 35.6 162 45.6 L184.6 98 Q188.4 107 186.6 117 L180 148 Q177 158 168 164 M32 164 Q23 158 20 148 L13.4 117.4 Q11.6 107.6 15.4 98.6 L27 66" fill="none" stroke="url(#stone_obsidian_legend_back_rim)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M39 63 Q43 56.4 52 52.4" fill="none" stroke="#f4f1f8" stroke-width="4" stroke-linecap="round"/>
+<circle cx="60" cy="48.6" r="2" fill="#f4f1f8"/>
+<g stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M134 142 L151 134 Q154 132.6 157.2 132.4 L175 131.6 Q179 131.6 177 135 Q166.4 150.6 140 158 Z" fill="url(#stone_obsidian_legend_back_flake_right)"/>
+  <path d="M66 142 L51 141.4 Q48 141.2 45 142 L28.4 145.6 Q24.4 146.8 27.4 149.2 Q42 158.6 62 160 Z" fill="url(#stone_obsidian_legend_back_flake_left)"/>
+</g>
+<g fill="#4f4a61" opacity="0.3">
+  <path d="M177.2 132.4 Q178.4 133 177 135 Q166.4 150.6 140 158 V150 Q162 145 177.2 132.4 Z"/>
+  <path d="M26.4 146.8 Q25 147.6 27.4 149.2 Q42 158.6 62 160 V152 Q42 151.6 26.4 146.8 Z"/>
+</g>
+<path d="M128 152 L150 151.4 Q153 151.2 155.6 152 L166.8 155.4 Q170.4 157 166.8 158.8 Q152 165.4 128 165.4 Z" fill="url(#stone_obsidian_legend_back_flake_right)" stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M168 156.4 Q169 157.6 166.8 158.8 Q152 165.4 128 165.4 V160 Q150 160.6 168 156.4 Z" fill="#4f4a61" opacity="0.3"/>
+<path d="M153.4 136.6 Q155.4 135.8 160 135.6 M48 144.8 Q45.6 144.8 41.6 145.8" fill="none" stroke="#f4f1f8" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+</svg>

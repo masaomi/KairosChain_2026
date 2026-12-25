@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_pumpkin adult</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#74845a">
+    <path d="M99.500 46 C99 34 92 23 84 24 C77 25 77 33 83 33 C87 33 88 29 85 28" fill="none"/>
+    <path d="M111 52 C103 42 108 30 121 25 C127 35 124 48 111 52 Z" fill="#a9b984"/>
+    <path d="M112.500 46 Q115 38 118.500 32.500" fill="none" stroke-width="2.4"/>
+  </g>
+  <g stroke="#b58a4a">
+    <path d="M118 58 Q121.900 52.500 128 53.200 Q130.600 58.800 126.600 64.200 Q133 66.200 134.200 72.300 Q129.700 76.400 123.300 74.300 Q123.400 81 118 84 Q112.600 81 112.700 74.300 Q106.300 76.400 101.800 72.300 Q103 66.200 109.400 64.200 Q105.400 58.800 108 53.200 Q114.100 52.500 118 58 Z" fill="#f4d884"/>
+    <path d="M121.500 62 L124.500 58 M123.700 69 L128.500 70.500 M118 73 V78 M112.300 69 L107.500 70.500 M114.500 62 L111.500 58" fill="none" stroke="#e2ab52" stroke-width="2"/>
+    <circle cx="118" cy="67" r="3.800" fill="#e2ab52" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

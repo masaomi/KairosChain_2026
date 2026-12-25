@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone two pebbles legend</title>
+<g id="stone_twopebbles_legend_fourth_pebble" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="92" cy="15.200" rx="9.500" ry="5.600" fill="#c5cac6" stroke="#7b827f" stroke-width="2.600"/>
+  <path d="M86 14.500 Q87.500 12.300 90.500 12.200" fill="none" stroke="#e0e4df" stroke-width="2"/>
+</g>
+<g id="stone_twopebbles_legend_moss_lock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M54 56 C46 57 42 62 44 67 C38 69 36 77 40 81 C37 87 41 93 46 90 C51 92 55 87 52.500 83 C58 81 59 75 56 72 C61 72 66 67 67 61" fill="#aab98f" stroke="#7f8d69" stroke-width="2.8"/>
+  <g fill="none" stroke="#cbd6b0" stroke-width="2.600">
+    <path d="M48.500 65 Q49 61.500 53 61"/>
+    <path d="M42.500 75.500 Q42.500 72.500 45 71.500"/>
+  </g>
+  <g fill="none" stroke="#7f8d69" stroke-width="2" opacity="0.6">
+    <path d="M56 67 Q59 67.500 60.500 65"/>
+    <path d="M44.500 85.500 Q47 87 49 84.500"/>
+  </g>
+  <g fill="#fbf4e4">
+    <circle cx="50" cy="74" r="2.100"/>
+    <circle cx="52.700" cy="76" r="2.100"/>
+    <circle cx="51.700" cy="79.100" r="2.100"/>
+    <circle cx="48.300" cy="79.100" r="2.100"/>
+    <circle cx="47.300" cy="76" r="2.100"/>
+  </g>
+  <circle cx="50" cy="76.900" r="1.700" fill="#e6c07a"/>
+</g>
+<g id="stone_twopebbles_legend_friend_front" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#b7aa99" stroke="#8f8374" stroke-width="2.200">
+    <ellipse cx="159" cy="174.500" rx="3.600" ry="2.500"/>
+    <ellipse cx="169" cy="174.500" rx="3.600" ry="2.500"/>
+  </g>
+  <ellipse cx="164" cy="169" rx="10.500" ry="6.300" fill="#d8baa9" stroke="#8f8374" stroke-width="2.400"/>
+  <ellipse cx="164" cy="157" rx="13" ry="10" fill="#ddd2c1" stroke="#8f8374" stroke-width="2.400"/>
+  <path d="M154.500 155 Q155.500 151.500 159 150.300" fill="none" stroke="#f8f2e7" stroke-width="2.400"/>
+  <g fill="#f0a9a0" opacity="0.7">
+    <ellipse cx="156" cy="161.500" rx="2.300" ry="1.400"/>
+    <ellipse cx="172" cy="161.500" rx="2.300" ry="1.400"/>
+  </g>
+  <g fill="#3d3a33">
+    <ellipse cx="159.500" cy="158.500" rx="1.600" ry="2.200"/>
+    <ellipse cx="168.500" cy="158.500" rx="1.600" ry="2.200"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="159.100" cy="157.700" r="0.600"/>
+    <circle cx="168.100" cy="157.700" r="0.600"/>
+  </g>
+  <path d="M162 161.300 Q164 163.600 166 161.300" fill="none" stroke="#3d3a33" stroke-width="1.500"/>
+  <path d="M165 149 C163 145.500 167 143.500 169.500 145.500 C172 143 177 145 176 149 C178 152 174 155 171.500 152.500 C169 154 165.500 152.500 165 149 Z" fill="#aab98f" stroke="#7f8d69" stroke-width="2"/>
+  <g fill="#fbf4e4">
+    <circle cx="171" cy="146.600" r="1.600"/>
+    <circle cx="173" cy="148.100" r="1.600"/>
+    <circle cx="172.200" cy="150.400" r="1.600"/>
+    <circle cx="169.800" cy="150.400" r="1.600"/>
+    <circle cx="169" cy="148.100" r="1.600"/>
+  </g>
+  <circle cx="171" cy="148.700" r="1.200" fill="#e6c07a"/>
+</g>
+</svg>

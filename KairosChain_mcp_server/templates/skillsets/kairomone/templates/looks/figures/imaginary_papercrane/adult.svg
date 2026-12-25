@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_papercrane adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_papercrane_adult_feather_right">
+    <path d="M143.5 92 L141.5 63 L157 30 L157.5 65 Z" fill="#fbf2ef"/>
+    <path d="M143.5 92 L157 30 L157.5 65 Z" fill="#e0aaae"/>
+    <path d="M151.4 42 L157 30 L157.2 42 Z" fill="#cf868a"/>
+    <path d="M143.5 92 L154.4 42 M151.4 42 H157.2" fill="none" stroke="#a07886" stroke-width="1.6" opacity="0.7"/>
+    <path d="M143.5 92 L141.5 63 L157 30 L157.5 65 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+  </g>
+  <g id="imaginary_papercrane_adult_feather_left">
+    <path d="M56.5 92 L58.5 63 L43 30 L42.5 65 Z" fill="#fbf2ef"/>
+    <path d="M56.5 92 L43 30 L42.5 65 Z" fill="#e0aaae"/>
+    <path d="M48.6 42 L43 30 L42.8 42 Z" fill="#cf868a"/>
+    <path d="M56.5 92 L45.6 42 M48.6 42 H42.8" fill="none" stroke="#a07886" stroke-width="1.6" opacity="0.7"/>
+    <path d="M56.5 92 L58.5 63 L43 30 L42.5 65 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+  </g>
+  <g id="imaginary_papercrane_adult_fold_right">
+    <path d="M147 98 L161 82 L176 83 L163 97 Z" fill="#fbf2ef"/>
+    <path d="M147 98 L176 83 L163 97 Z" fill="#e0aaae"/>
+    <path d="M147 98 L176 83" fill="none" stroke="#a07886" stroke-width="1.6" opacity="0.7"/>
+    <path d="M147 98 L161 82 L176 83 L163 97 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+  </g>
+  <g id="imaginary_papercrane_adult_fold_left">
+    <path d="M53 98 L39 82 L24 83 L37 97 Z" fill="#fbf2ef"/>
+    <path d="M53 98 L24 83 L37 97 Z" fill="#e0aaae"/>
+    <path d="M53 98 L24 83" fill="none" stroke="#a07886" stroke-width="1.6" opacity="0.7"/>
+    <path d="M53 98 L39 82 L24 83 L37 97 Z" fill="none" stroke="#a07886" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

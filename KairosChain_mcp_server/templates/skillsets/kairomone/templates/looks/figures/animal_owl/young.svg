@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_owl young</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_owl_young_tail" stroke="#866557">
+    <path d="M146.1 137.2 C151 137.6 158 140 157.8 144.6 C157.6 148.4 153.4 148.8 150.4 147.6 C153.4 150.4 152 155 147.6 154.6 C142.6 154.2 138 152.6 135 149.1 C139.7 146 143.5 142.1 146.1 137.2 Z" fill="#a67f6d"/>
+    <path d="M150.4 147.6 L145.4 144.6" fill="none" stroke-width="2.4"/>
+  </g>
+  <g id="animal_owl_young_tuft_left">
+    <path d="M50.75 67 C49.6 57.3 46 48 45 39.5 Q44.4 32.2 50.5 34.8 C58 38.5 65 46.5 66.5 55 C64 61 58 66 50.75 67 Z" fill="#dfc2a0"/>
+    <path d="M47.5 51.4 C46.4 47.3 45.5 43.3 45 39.5 Q44.4 32.2 50.5 34.8 C55 37 59.3 40.8 62.4 45.3 Q57.5 45.5 56 50 Q51.5 47.5 47.5 51.4 Z" fill="#a67f6d"/>
+    <path d="M50.75 67 C49.6 57.3 46 48 45 39.5 Q44.4 32.2 50.5 34.8 C58 38.5 65 46.5 66.5 55" fill="none" stroke="#866557"/>
+  </g>
+  <g id="animal_owl_young_tuft_right">
+    <path d="M149.25 67 C150.4 57.3 154 48 155 39.5 Q155.6 32.2 149.5 34.8 C142 38.5 135 46.5 133.5 55 C136 61 142 66 149.25 67 Z" fill="#dfc2a0"/>
+    <path d="M152.5 51.4 C153.6 47.3 154.5 43.3 155 39.5 Q155.6 32.2 149.5 34.8 C145 37 140.7 40.8 137.6 45.3 Q142.5 45.5 144 50 Q148.5 47.5 152.5 51.4 Z" fill="#a67f6d"/>
+    <path d="M149.25 67 C150.4 57.3 154 48 155 39.5 Q155.6 32.2 149.5 34.8 C142 38.5 135 46.5 133.5 55" fill="none" stroke="#866557"/>
+  </g>
+</g>
+<g id="animal_owl_young_speckles" fill="#b8937a">
+  <ellipse cx="70" cy="139.4" rx="1.8" ry="2.9"/>
+  <ellipse cx="78" cy="141" rx="1.8" ry="2.9"/>
+  <ellipse cx="75.6" cy="147" rx="1.6" ry="2.5"/>
+  <ellipse cx="130" cy="139.4" rx="1.8" ry="2.9"/>
+  <ellipse cx="122" cy="141" rx="1.8" ry="2.9"/>
+  <ellipse cx="124.4" cy="147" rx="1.6" ry="2.5"/>
+</g>
+</svg>

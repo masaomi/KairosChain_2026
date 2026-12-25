@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_caterpillar ground</title>
+<defs>
+  <radialGradient id="insect_caterpillar_ground_halo">
+    <stop offset="0" stop-color="#e1ebca"/>
+    <stop offset="0.72" stop-color="#ebf1db" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#ebf1db" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#insect_caterpillar_ground_halo)"/>
+<ellipse cx="105" cy="165" rx="57" ry="6" fill="#dfe0d0"/>
+</svg>

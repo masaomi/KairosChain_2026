@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_caterpillar adult</title>
+<g id="insect_caterpillar_adult_wings" stroke="#b08e5b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M58.4 72 C54 58 38 50 29 56 C21 62 26 80 38 81 C28 81 26 93 33 98 C39 102 46 99 48.3 94.5 A52 45 0 0 1 58.4 72 Z" fill="#f5e2c1"/>
+  <path d="M141.6 72 C146 58 162 50 171 56 C179 62 174 80 162 81 C172 81 174 93 167 98 C161 102 154 99 151.7 94.5 A52 45 0 0 0 141.6 72 Z" fill="#f5e2c1"/>
+</g>
+<g id="insect_caterpillar_adult_patches" fill="#e2a78f">
+  <ellipse cx="37" cy="66" rx="5.5" ry="7.5" transform="rotate(-38 37 66)"/>
+  <ellipse cx="163" cy="66" rx="5.5" ry="7.5" transform="rotate(38 163 66)"/>
+  <circle cx="37.5" cy="90.5" r="3.2"/>
+  <circle cx="162.5" cy="90.5" r="3.2"/>
+</g>
+<g id="insect_caterpillar_adult_edge" fill="none" stroke="#71875f" stroke-width="2.8" stroke-linecap="round">
+  <path d="M62.9 67.5 A52 45 0 0 0 48 99"/>
+  <path d="M137.1 67.5 A52 45 0 0 1 152 99"/>
+</g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_rhinobeetle wiggle</title>
+<g stroke="#b5926c" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M72 114 C66 94 54 76 42 69 C34 64.5 26 68 26.5 77 C27 88 38 104 56 118 Z" fill="#f7ebcd" stroke-width="2.8"/>
+  <path d="M128 114 C134 94 146 76 158 69 C166 64.5 174 68 173.5 77 C173 88 162 104 144 118 Z" fill="#f7ebcd" stroke-width="2.8"/>
+  <path d="M60 100 C54 88 46 79 36.5 74.5 M49.6 84.4 Q41 83.2 34 86.4" fill="none" stroke-width="2.2"/>
+  <path d="M140 100 C146 88 154 79 163.5 74.5 M150.4 84.4 Q159 83.2 166 86.4" fill="none" stroke-width="2.2"/>
+</g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_amber legend</title>
+<defs>
+  <linearGradient id="stone_amber_legend_tips" gradientUnits="userSpaceOnUse" x1="100" y1="78" x2="100" y2="105">
+    <stop offset="0" stop-color="#f6efdf" stop-opacity="0"/>
+    <stop offset="0.6" stop-color="#f6efdf" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#f6efdf" stop-opacity="0.96"/>
+  </linearGradient>
+  <linearGradient id="stone_amber_legend_drop" gradientUnits="userSpaceOnUse" x1="119" y1="35" x2="121" y2="55">
+    <stop offset="0" stop-color="#f6efdf" stop-opacity="0"/>
+    <stop offset="0.6" stop-color="#f6efdf" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#f6efdf" stop-opacity="0.96"/>
+  </linearGradient>
+</defs>
+<g id="stone_amber_legend_patina" stroke="#ab7642" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M86.2 61.2 C80.5 68 60.5 75.5 52.6 91 C49.2 98.2 52.8 103.8 58.6 103.8 C67.5 103.8 66.8 94.5 73 88.5 C77.2 84.4 78 77.5 84.5 77.5 C89 77.5 87.8 81.5 92 81.5 C97.5 81.5 96.5 72 107 72 C121.5 72 119.5 95.5 128 95.5 C133.6 95.5 131.8 90.5 136 90.5 C140.8 90.5 137 107 143.6 107 C149.6 107 153 101.5 150.4 95 C144.5 81.5 121 70 113 61.2" fill="url(#stone_amber_legend_tips)"/>
+  <path d="M106.5 33.7 C111 30.2 117.4 29.6 120.2 34 C122.4 37.6 121.8 40.4 124.6 43.4 C126.6 45.5 128 47.6 127.8 50 C127.5 54.2 124.2 56.4 120.8 56.2 C116.6 56 113.8 52.8 114.6 48.8 C115.3 45.4 117.4 38.6 111.4 41.8" fill="url(#stone_amber_legend_drop)"/>
+</g>
+<g id="stone_amber_legend_rings" fill="none" stroke="#d08f52" stroke-width="1.8" stroke-linecap="round" opacity="0.65">
+  <path d="M88 62.6 Q100 66.2 111.6 62.8"/>
+  <path d="M83.4 66.8 Q99 71.2 115.4 67"/>
+  <path d="M121 71.4 Q133 78 139.4 87.4"/>
+</g>
+<g id="stone_amber_legend_blossom" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M87.8 102.5 Q88 96 86 90" fill="none" stroke="#7d8653" stroke-width="1.8"/>
+  <g fill="#ab7642" stroke="#ab7642" stroke-width="2.4">
+    <circle cx="85.5" cy="83.7" r="2.5"/>
+    <circle cx="88.6" cy="86" r="2.5"/>
+    <circle cx="87.4" cy="89.7" r="2.5"/>
+    <circle cx="83.6" cy="89.7" r="2.5"/>
+    <circle cx="82.4" cy="86" r="2.5"/>
+  </g>
+  <g fill="#f6efdf">
+    <circle cx="85.5" cy="83.7" r="2.5"/>
+    <circle cx="88.6" cy="86" r="2.5"/>
+    <circle cx="87.4" cy="89.7" r="2.5"/>
+    <circle cx="83.6" cy="89.7" r="2.5"/>
+    <circle cx="82.4" cy="86" r="2.5"/>
+  </g>
+  <circle cx="85.5" cy="87" r="1.9" fill="#eab464"/>
+</g>
+</svg>

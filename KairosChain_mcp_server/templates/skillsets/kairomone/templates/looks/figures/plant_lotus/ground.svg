@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_lotus ground</title>
+<defs>
+  <radialGradient id="plant_lotus_ground_halo">
+    <stop offset="0" stop-color="#f8dfe0"/>
+    <stop offset="0.72" stop-color="#faeae8" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#faeae8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#plant_lotus_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="72" ry="7" fill="#d3e1de"/>
+<g fill="none" stroke="#c5d8d5" stroke-width="2" stroke-linecap="round">
+  <path d="M60 173 A78 10.5 0 0 1 23 165.7"/>
+  <path d="M177 165.7 A78 10.5 0 0 1 140 173"/>
+</g>
+</svg>

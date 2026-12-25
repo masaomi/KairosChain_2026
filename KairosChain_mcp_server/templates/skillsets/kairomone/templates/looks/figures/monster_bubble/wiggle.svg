@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bubble wiggle</title>
+<defs>
+  <radialGradient id="monster_bubble_wiggle_aqua" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e0f1ec"/>
+    <stop offset="0.55" stop-color="#bcdeda"/>
+    <stop offset="1" stop-color="#94c3c3"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_wiggle_lilac" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e4def0"/>
+    <stop offset="1" stop-color="#b9afd6"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_wiggle_pink" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#f6e1e5"/>
+    <stop offset="1" stop-color="#deb4c4"/>
+  </radialGradient>
+</defs>
+<g stroke="#5f8b90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="170" cy="139" r="5.5" fill="url(#monster_bubble_wiggle_pink)"/>
+  <circle cx="162" cy="148" r="9" fill="url(#monster_bubble_wiggle_lilac)"/>
+  <circle cx="148" cy="150" r="12" fill="url(#monster_bubble_wiggle_aqua)"/>
+</g>
+<g fill="none" stroke="#f4fbf8" stroke-width="2.4" stroke-linecap="round">
+  <path d="M161 142.8 Q163.4 142.4 165 143.8"/>
+</g>
+<circle cx="168.8" cy="137.2" r="1.2" fill="#f4fbf8"/>
+</svg>

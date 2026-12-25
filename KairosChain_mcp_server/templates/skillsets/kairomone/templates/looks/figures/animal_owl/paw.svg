@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_owl paw</title>
+<g stroke="#866557" stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_owl_paw_tip" d="M52 121 C46.5 115.5 35.5 116.5 31 123.5 C28.2 128 27.2 133 29 135.8 C31 138.4 34.4 136.8 36 133.4 C35.8 138.4 38.4 141.4 41.4 140.4 C44.2 139.4 45.2 136.4 45 133.4 C46.6 136.8 50.4 137.4 52 134.4 C54.2 130.2 54.6 124 52 121 Z" fill="#a67f6d" stroke-width="2.8"/>
+  <path d="M36 133.4 Q36.5 130.6 37.6 128.4 M45 133.4 Q44.8 130.6 45 128.4" fill="none" stroke-width="2.4"/>
+</g>
+<g fill="#f9eedb">
+  <ellipse cx="32.5" cy="131" rx="1.5" ry="2.6" transform="rotate(16 32.5 131)"/>
+  <ellipse cx="40.8" cy="134.4" rx="1.5" ry="2.6"/>
+  <ellipse cx="49" cy="130.6" rx="1.5" ry="2.6" transform="rotate(-6 49 130.6)"/>
+</g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_coily_stripes legend back</title>
+<g fill="#dedfd6">
+  <ellipse cx="21" cy="166" rx="17" ry="4"/>
+  <ellipse cx="179" cy="166" rx="17" ry="4"/>
+</g>
+<g id="human_coily_stripes_legend_back_plant_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M21 149 C17 130 14 108 16 88 C17.5 66 22 48 30 34" fill="none" stroke="#71865c" stroke-width="3.4"/>
+  <g fill="#a9bd8a" stroke="#71865c" stroke-width="2.4">
+    <path transform="translate(16.3 119) rotate(-35)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(15.6 106) rotate(48)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(15.9 90) rotate(-32)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(17.2 76) rotate(35)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(20.3 59) rotate(-38)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(24 46.5) rotate(70)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(30 34) rotate(-30)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(30 34) rotate(35)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+  </g>
+</g>
+<g id="human_coily_stripes_legend_back_plant_right" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M179 149 C183 130 186 110 184 90 C182 70 180 56 172 42" fill="none" stroke="#71865c" stroke-width="3.4"/>
+  <g fill="#a9bd8a" stroke="#71865c" stroke-width="2.4">
+    <path transform="translate(182.3 130) rotate(35)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(184 108) rotate(-40)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(184.2 94) rotate(30)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(182.8 79) rotate(-36)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(180.8 66) rotate(38)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(177.5 54) rotate(-68)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(172 42) rotate(28)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+    <path transform="translate(172 42) rotate(-32)" d="M0 0 C-7.5 -4 -7.5 -13 0 -19 C7.5 -13 7.5 -4 0 0 Z M0 -3 V-12"/>
+  </g>
+</g>
+<g id="human_coily_stripes_legend_back_pot_left" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.5 151 L12 164 Q12.4 166.5 15 166.5 H27 Q29.6 166.5 30 164 L32.5 151 Z" fill="#f3dfae"/>
+  <path d="M10.4 155.6 Q21 158 31.6 155.6 M11.5 161.6 Q21 164 30.5 161.6" fill="none" stroke="#6fa59c" stroke-width="3.2" stroke-linecap="butt"/>
+  <path d="M25.5 151 L24 166.5 H27 Q29.6 166.5 30 164 L32.5 151 Z" fill="#4f7d76" opacity="0.16"/>
+  <path d="M9.5 151 L12 164 Q12.4 166.5 15 166.5 H27 Q29.6 166.5 30 164 L32.5 151 Z" fill="none" stroke="#4f7d76"/>
+  <rect x="7" y="145.5" width="28" height="6.5" rx="2.5" fill="#d99a78" stroke="#a96f55"/>
+</g>
+<g id="human_coily_stripes_legend_back_pot_right" transform="translate(158 0)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M9.5 151 L12 164 Q12.4 166.5 15 166.5 H27 Q29.6 166.5 30 164 L32.5 151 Z" fill="#f3dfae"/>
+  <path d="M10.4 155.6 Q21 158 31.6 155.6 M11.5 161.6 Q21 164 30.5 161.6" fill="none" stroke="#6fa59c" stroke-width="3.2" stroke-linecap="butt"/>
+  <path d="M25.5 151 L24 166.5 H27 Q29.6 166.5 30 164 L32.5 151 Z" fill="#4f7d76" opacity="0.16"/>
+  <path d="M9.5 151 L12 164 Q12.4 166.5 15 166.5 H27 Q29.6 166.5 30 164 L32.5 151 Z" fill="none" stroke="#4f7d76"/>
+  <rect x="7" y="145.5" width="28" height="6.5" rx="2.5" fill="#d99a78" stroke="#a96f55"/>
+</g>
+</svg>

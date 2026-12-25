@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_duckling_young_plume">
+    <path d="M99 66 C91 66 88 52 90 43 C91.5 36 96 31 102 28.5 C104.5 27.6 106.3 29.5 105.3 32 C103.8 36 105.5 40 107 45 C109 54 107 66 99 66 Z" fill="#f9e4a2" stroke="#b1874b" stroke-width="2.8"/>
+    <path d="M98.8 58 Q96.5 48 99.8 38.5" fill="none" stroke="#cda25c" stroke-width="2.4"/>
+  </g>
+  <g id="animal_duckling_young_wing">
+    <path d="M144.5 117 C148 107 158 97 168.5 91 C172 89 175 91.5 174 95.4 C177.4 97.4 177.2 102 174.4 104.5 C176.8 108 175.2 112.6 171.6 114.2 C172.4 119 170 123.5 166 124.5 C164 130 158 135 152 135.5 C145 136 141.8 125.5 144.5 117 Z" fill="#edcb80" stroke="#b1874b" stroke-width="2.8"/>
+    <path d="M161 101.5 Q166 104.5 163 109.5 Q166 114 161 117.5 Q161.5 122.5 155.5 124.5" fill="none" stroke="#cda25c" stroke-width="2.4"/>
+    <path d="M151 114.5 Q153.5 109.5 157 106.5" fill="none" stroke="#fff5d4" stroke-width="3"/>
+  </g>
+</g>
+</svg>

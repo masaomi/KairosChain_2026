@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary salamander body</title>
+<defs>
+  <linearGradient id="imaginary_salamander_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c4aaa0"/>
+    <stop offset="1" stop-color="#9c7d75"/>
+  </linearGradient>
+  <linearGradient id="imaginary_salamander_body_mask" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.35" stop-color="#f9e8d0"/>
+    <stop offset="1" stop-color="#f2cda6"/>
+  </linearGradient>
+  <linearGradient id="imaginary_salamander_body_frond" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.1" stop-color="#dd8e66"/>
+    <stop offset="0.85" stop-color="#f2b66d"/>
+  </linearGradient>
+</defs>
+<g stroke="#ad6a50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M138 80 C150 79 160 74 168 64 C175 69 173 77 166 77 C172 81 168 88 160 86 C163 93 156 96 149 93 L140 94 Z" fill="url(#imaginary_salamander_body_frond)"/>
+    <path d="M151 86 Q159 81 164 73" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+  </g>
+  <g transform="matrix(-1 0 0 1 200 0)">
+    <path d="M138 80 C150 79 160 74 168 64 C175 69 173 77 166 77 C172 81 168 88 160 86 C163 93 156 96 149 93 L140 94 Z" fill="url(#imaginary_salamander_body_frond)"/>
+    <path d="M151 86 Q159 81 164 73" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+  </g>
+</g>
+<g stroke="#6f5550" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M67 148 L65 157 C59 160 62 167 70 164 C71 169 80 169 81 164 C87 167 95 162 90 156 L89 148 Z" fill="#ab8d84"/>
+  <path d="M133 148 L135 157 C141 160 138 167 130 164 C129 169 120 169 119 164 C113 167 105 162 110 156 L111 148 Z" fill="#ab8d84"/>
+  <path d="M100 55 C126 55 144 71 148 97 C149 107 153 113 153 124 C152 147 129 158 100 158 C71 158 48 147 47 124 C47 113 51 107 52 97 C56 71 74 55 100 55 Z" fill="url(#imaginary_salamander_body_skin)"/>
+  <path d="M53 116 C60 101 84 99 100 106 C116 99 140 101 147 116 C151 138 128 153 100 153 C72 153 49 138 53 116 Z" fill="url(#imaginary_salamander_body_mask)" stroke="none"/>
+  <path d="M62 83 Q67 72 78 66.5" fill="none" stroke="#e6d3c8" stroke-width="4"/>
+</g>
+<g fill="#f2b66d">
+  <g opacity="0.35">
+    <ellipse cx="81" cy="84" rx="9" ry="8"/>
+    <ellipse cx="121" cy="79" rx="7.4" ry="6.8"/>
+    <ellipse cx="136" cy="95" rx="5.4" ry="5"/>
+  </g>
+  <ellipse cx="81" cy="84" rx="6.2" ry="5.4"/>
+  <ellipse cx="121" cy="79" rx="5" ry="4.5"/>
+  <ellipse cx="136" cy="95" rx="3.4" ry="3.1"/>
+</g>
+<g fill="#fde7ae">
+  <ellipse cx="80" cy="83" rx="3.2" ry="2.7"/>
+  <ellipse cx="120.3" cy="78.2" rx="2.5" ry="2.2"/>
+  <ellipse cx="135.6" cy="94.5" rx="1.6" ry="1.4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<path transform="matrix(-1 0 0 1 199 -1)" d="M59 131 C55 127 49 127 46 130 C40 128 36 133 41 136.5 C35 138 36 145 42.5 143.5 C42.5 149 50 150 52 145.5 C57 146 61 142.5 61 138 C61 135 60.5 132.5 59 131 Z" fill="#ab8d84" stroke="#6f5550" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

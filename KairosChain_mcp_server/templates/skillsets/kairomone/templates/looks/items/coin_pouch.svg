@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>coin pouch</title>
+<defs>
+  <linearGradient id="items_9_coin_pouch_cloth" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c4929a"/>
+    <stop offset="1" stop-color="#a16d78"/>
+  </linearGradient>
+</defs>
+<g stroke="#7d4f5a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92 83 C90 77.5 86 74.5 84.5 71 Q88 67 92 70 Q95.5 66.2 99.5 69.3 Q104 66.2 107 70 Q111 67.3 113.5 71 C111.5 75.5 108 78 106 83 Z" fill="#c4929a"/>
+  <path d="M96 77.5 Q95.6 75 94.3 73.3 M102.6 77.5 Q103 75 104.6 73.3" fill="none" stroke="#8e5c68" stroke-width="2.4"/>
+  <path d="M92 84 C82 88 74.5 98 74.5 107 C74.5 116 81 118.7 99 118.7 C117 118.7 123 116 123 107 C123 98 116 88 106 84 Z" fill="url(#items_9_coin_pouch_cloth)"/>
+  <path d="M94 89.3 Q90.8 91 88.8 94" fill="none" stroke="#8e5c68" stroke-width="2.4"/>
+  <path d="M80 107.5 Q80.3 102 83.6 98" fill="none" stroke="#e3bcbd" stroke-width="3.4"/>
+  <g fill="#ecd6ab">
+    <path d="M107 83 L116 91.3 L111.6 95 L104.8 86 Z"/>
+    <path d="M107 82.5 C111 75.3 121 75.8 120 81 C119 86.4 111.5 85.8 107 82.5 Z"/>
+    <rect x="89" y="79.6" width="19" height="6.8" rx="3.4"/>
+    <circle cx="107" cy="83" r="3.6"/>
+  </g>
+  <g stroke="#a0783f">
+    <circle cx="116.5" cy="109.5" r="9" fill="#ecca80"/>
+    <circle cx="116.5" cy="109.5" r="4.8" fill="#d3a659" stroke="none"/>
+    <path d="M116.5 107.6 V111.4" fill="none" stroke="#f9e7b9" stroke-width="2.4"/>
+    <path d="M110.5 108 Q111.3 104.8 114.3 103.8" fill="none" stroke="#f9e7b9" stroke-width="2"/>
+  </g>
+</g>
+</svg>

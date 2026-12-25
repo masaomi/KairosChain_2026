@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_fawn legend back</title>
+<defs>
+  <linearGradient id="animal_fawn_legend_back_leafage" gradientUnits="userSpaceOnUse" x1="100" y1="12" x2="100" y2="74">
+    <stop offset="0" stop-color="#cfdab4"/>
+    <stop offset="0.45" stop-color="#cfdab4"/>
+    <stop offset="1" stop-color="#a9b98a"/>
+  </linearGradient>
+  <linearGradient id="animal_fawn_legend_back_moss" gradientUnits="userSpaceOnUse" x1="100" y1="152" x2="100" y2="190">
+    <stop offset="0" stop-color="#cfdab4"/>
+    <stop offset="1" stop-color="#a9b98a"/>
+  </linearGradient>
+</defs>
+<g id="animal_fawn_legend_back_canopy" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 24 C94 10 72 6 62 14 C50 8.500 24 8 19 22 C10 26 8 41 12 50 C14 60 26 68 38 66 L60 90 L140 90 L162 66 C174 68 186 60 188 50 C192 41 190 26 181 22 C176 8 150 8.500 138 14 C128 6 106 10 100 24 Z" fill="url(#animal_fawn_legend_back_leafage)" stroke="#788a62" stroke-width="2.8"/>
+  <path d="M93 35 Q100 41 107 35 M17 48 Q20 54 27 52.500 M183 48 Q180 54 173 52.500" fill="none" stroke="#788a62" stroke-width="2.2" opacity="0.45"/>
+</g>
+<g id="animal_fawn_legend_back_dapples" fill="#fffaf0" opacity="0.85">
+  <ellipse cx="71.500" cy="20" rx="2.600" ry="3"/>
+  <ellipse cx="127.500" cy="20" rx="2.600" ry="3"/>
+  <ellipse cx="153" cy="16" rx="2.300" ry="2.600"/>
+  <ellipse cx="169" cy="26" rx="3.300" ry="3.800"/>
+</g>
+<g id="animal_fawn_legend_back_mound" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M12 174 C22 160 52 152 100 152 C148 152 178 160 188 174 C186 184 150 188 100 188 C50 188 14 184 12 174 Z" fill="url(#animal_fawn_legend_back_moss)" stroke="#788a62" stroke-width="2.8"/>
+  <ellipse cx="101" cy="166" rx="48" ry="5.500" fill="#788a62" opacity="0.32"/>
+  <ellipse cx="163" cy="177" rx="16" ry="3.500" fill="#788a62" opacity="0.32"/>
+  <path d="M68 180 Q73 183 79 181 M112 181 Q118 183.500 124 181" fill="none" stroke="#788a62" stroke-width="2.2" opacity="0.45"/>
+</g>
+<g id="animal_fawn_legend_back_mound_dapples" fill="#fffaf0" opacity="0.85">
+  <ellipse cx="33" cy="172" rx="3.600" ry="2.500"/>
+  <ellipse cx="47" cy="178" rx="2.800" ry="2"/>
+  <ellipse cx="95" cy="179" rx="3" ry="2"/>
+</g>
+</svg>

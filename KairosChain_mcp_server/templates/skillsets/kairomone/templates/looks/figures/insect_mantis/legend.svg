@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_mantis legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="25" cy="186" rx="14.5" ry="2.8" fill="#e0e1cf"/>
+  <ellipse cx="173" cy="187" rx="15" ry="2.8" fill="#e0e1cf"/>
+  <g id="insect_mantis_legend_nymph_left" transform="translate(25 169)">
+    <path d="M-3.5 -8.8 C-4 -13 -6.5 -16 -10 -15.5 M3.5 -8.8 C4 -13 6.5 -16 10 -15.5" fill="none" stroke="#8d9259" stroke-width="2.1"/>
+    <g fill="#cdc684" stroke="#8d9259" stroke-width="2.1"><ellipse cx="-5" cy="15" rx="4" ry="2.4"/><ellipse cx="5" cy="15" rx="4" ry="2.4"/></g>
+    <path d="M0 -9 C7.5 -9 12.5 -6 13 -1 C13.4 3.5 10 6 9 8 C8.4 9.5 10 10.5 9.6 12 C9 14.8 4.5 15.5 0 15.5 C-4.5 15.5 -9 14.8 -9.6 12 C-10 10.5 -8.4 9.5 -9 8 C-10 6 -13.4 3.5 -13 -1 C-12.5 -6 -7.5 -9 0 -9 Z" fill="#ece4ac" stroke="#8d9259" stroke-width="2.2"/>
+    <g fill="#f5f6dc" stroke="#b3ad6c" stroke-width="1.1">
+      <ellipse cx="-7" cy="0.4" rx="4.3" ry="5" transform="rotate(-20 -7 0.4)"/>
+      <ellipse cx="7" cy="0.4" rx="4.3" ry="5" transform="rotate(20 7 0.4)"/>
+    </g>
+    <g fill="#f0a9a0" opacity="0.6"><ellipse cx="-7.6" cy="5" rx="2.1" ry="1.2"/><ellipse cx="7.6" cy="5" rx="2.1" ry="1.2"/></g>
+    <g fill="#3d3a33"><ellipse cx="-4.7" cy="0.9" rx="1.6" ry="2.2"/><ellipse cx="6.1" cy="0.9" rx="1.6" ry="2.2"/></g>
+    <g fill="#ffffff"><circle cx="-5" cy="0.1" r="0.6"/><circle cx="5.8" cy="0.1" r="0.6"/></g>
+    <path d="M-1.4 3.6 Q0.3 5.6 2 3.6" fill="none" stroke="#3d3a33" stroke-width="1.3"/>
+    <g fill="#ece4ac" stroke="#8d9259" stroke-width="1.8">
+      <ellipse cx="-3.4" cy="10.6" rx="2.4" ry="3.4" transform="rotate(24 -3.4 10.6)"/>
+      <ellipse cx="3.4" cy="10.6" rx="2.4" ry="3.4" transform="rotate(-24 3.4 10.6)"/>
+    </g>
+  </g>
+  <g id="insect_mantis_legend_nymph_right" transform="translate(173 169) scale(1.05)">
+    <path d="M-3.5 -8.8 C-4 -13 -6.5 -16 -10 -15.5 M3.5 -8.8 C4 -13 6.5 -16 9 -15.6" fill="none" stroke="#8d9259" stroke-width="2.1"/>
+    <path d="M8.6 -15.6 C10.5 -19 14.5 -18.6 16 -14.8 C13.5 -12.6 10 -12.8 8.6 -15.6 Z" fill="#efd39b" stroke="#8d9259" stroke-width="1.9"/>
+    <g fill="#cdc684" stroke="#8d9259" stroke-width="2.1"><ellipse cx="-5" cy="15" rx="4" ry="2.4"/><ellipse cx="5" cy="15" rx="4" ry="2.4"/></g>
+    <path d="M0 -9 C7.5 -9 12.5 -6 13 -1 C13.4 3.5 10 6 9 8 C8.4 9.5 10 10.5 9.6 12 C9 14.8 4.5 15.5 0 15.5 C-4.5 15.5 -9 14.8 -9.6 12 C-10 10.5 -8.4 9.5 -9 8 C-10 6 -13.4 3.5 -13 -1 C-12.5 -6 -7.5 -9 0 -9 Z" fill="#ece4ac" stroke="#8d9259" stroke-width="2.2"/>
+    <g fill="#f5f6dc" stroke="#b3ad6c" stroke-width="1.1">
+      <ellipse cx="-7" cy="0.4" rx="4.3" ry="5" transform="rotate(-20 -7 0.4)"/>
+      <ellipse cx="7" cy="0.4" rx="4.3" ry="5" transform="rotate(20 7 0.4)"/>
+    </g>
+    <g fill="#f0a9a0" opacity="0.6"><ellipse cx="-7.6" cy="5" rx="2.1" ry="1.2"/><ellipse cx="7.6" cy="5" rx="2.1" ry="1.2"/></g>
+    <g fill="#3d3a33"><ellipse cx="-6.1" cy="0.9" rx="1.6" ry="2.2"/><ellipse cx="4.7" cy="0.9" rx="1.6" ry="2.2"/></g>
+    <g fill="#ffffff"><circle cx="-6.4" cy="0.1" r="0.6"/><circle cx="4.4" cy="0.1" r="0.6"/></g>
+    <path d="M-2 3.6 Q-0.3 5.6 1.4 3.6" fill="none" stroke="#3d3a33" stroke-width="1.3"/>
+    <g fill="#ece4ac" stroke="#8d9259" stroke-width="1.8">
+      <ellipse cx="-3.4" cy="10.6" rx="2.4" ry="3.4" transform="rotate(24 -3.4 10.6)"/>
+      <ellipse cx="3.4" cy="10.6" rx="2.4" ry="3.4" transform="rotate(-24 3.4 10.6)"/>
+    </g>
+  </g>
+</g>
+</svg>

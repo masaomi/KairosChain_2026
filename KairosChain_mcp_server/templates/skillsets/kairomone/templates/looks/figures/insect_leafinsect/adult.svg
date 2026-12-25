@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>leaf insect adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_leafinsect_adult_hindwings">
+    <g fill="#aab673" stroke="#848a55" stroke-width="2.8">
+      <path d="M55.5 79.9 C44 74 32 76 24 84 C30 94 42 95 52.1 89.9 C52.8 86.5 54 83 55.5 79.9 Z"/>
+      <path d="M144.5 79.9 C156 74 168 76 176 84 C170 94 158 95 147.9 89.9 C147.2 86.5 146 83 144.5 79.9 Z"/>
+    </g>
+    <path d="M48 86 Q40 87 32 85 M152 86 Q160 87 168 85" fill="none" stroke="#cbd38f" stroke-width="2"/>
+  </g>
+  <g id="insect_leafinsect_adult_forewings">
+    <g fill="#cbd38f">
+      <path d="M66 65 C58 52 40 44 21 50 C21 66 34 78 55.5 79.9 C58 74.5 61.5 69.5 66 65 Z"/>
+      <path d="M134 65 C142 52 160 44 179 50 C179 66 166 78 144.5 79.9 C142 74.5 138.5 69.5 134 65 Z"/>
+    </g>
+    <g fill="#e0b078" opacity="0.75">
+      <path d="M21 50 Q28 47.5 35 48 Q27 53 24.4 63 Q21 57 21 50 Z"/>
+      <path d="M179 50 Q172 47.5 165 48 Q173 53 175.6 63 Q179 57 179 50 Z"/>
+    </g>
+    <path d="M59 70 Q44 66 29 55 M44 64 Q40 58 39 53.5 M48 66 Q42 70 38 70 M141 70 Q156 66 171 55 M156 64 Q160 58 161 53.5 M152 66 Q158 70 162 70" fill="none" stroke="#9ca766" stroke-width="2.2"/>
+    <g fill="none" stroke="#848a55" stroke-width="2.8">
+      <path d="M66 65 C58 52 40 44 21 50 C21 66 34 78 55.5 79.9 C58 74.5 61.5 69.5 66 65 Z"/>
+      <path d="M134 65 C142 52 160 44 179 50 C179 66 166 78 144.5 79.9 C142 74.5 138.5 69.5 134 65 Z"/>
+    </g>
+  </g>
+</g>
+</svg>

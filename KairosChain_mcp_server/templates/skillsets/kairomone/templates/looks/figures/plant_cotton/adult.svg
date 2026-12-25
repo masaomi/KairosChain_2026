@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_cotton adult</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_cotton_adult_leaf" stroke="#75865f">
+    <path d="M137 53 C146 49 157 53 162 63 C151 68 140 64 137 53 Z" fill="#a9ba8a"/>
+    <path d="M143 56 Q149 57 154 60" fill="none" stroke-width="2.2" opacity="0.6"/>
+  </g>
+  <g id="plant_cotton_adult_stalk" fill="none">
+    <path d="M127 62 C128 48 140 58 145 45" stroke="#87624a" stroke-width="6.4"/>
+    <path d="M127 62 C128 48 140 58 145 45" stroke="#c79d76" stroke-width="2"/>
+  </g>
+  <g id="plant_cotton_adult_boll" transform="translate(145 45) rotate(24)">
+    <path d="M0 3 C-9 3 -16 -3 -17 -13 Q-10 -12 -6 -6 H6 Q10 -12 17 -13 C16 -3 9 3 0 3 Z" fill="#a97c5a" stroke="#87624a"/>
+    <path d="M-8 -4 A6 6 0 0 1 -8 -14 A8.6 8.6 0 0 1 8 -14 A6 6 0 0 1 8 -4 Q0 -1 -8 -4 Z" fill="#fbf5e8" stroke="#b39f88"/>
+    <path d="M-3 -11 Q0 -14 3 -11" fill="none" stroke="#d3c3ac" stroke-width="2.4"/>
+  </g>
+  <g id="plant_cotton_adult_tuft">
+    <path d="M116 67 A6 6 0 0 1 119 57 A6.5 6.5 0 0 1 131 57 A6 6 0 0 1 135 67 Q125 72 116 67 Z" fill="#fbf5e8" stroke="#b39f88"/>
+    <path d="M121 63 Q125 59 129 63" fill="none" stroke="#d3c3ac" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

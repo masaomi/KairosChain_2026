@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet wiggle</title>
+<defs>
+  <linearGradient id="monster_bigfeet_wiggle_fur" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#b4e0d3"/>
+    <stop offset="1" stop-color="#7ab8ac"/>
+  </linearGradient>
+  <clipPath id="monster_bigfeet_wiggle_clip">
+    <path d="M132 140 C150 146 161 139 161 127 C161 117 158 110 161 101 Q164 102 166 104 Q165 95 170 90 Q173 96 174 102 C181 126 175 150 154 155 C144 157 136 154 132 150 Z"/>
+  </clipPath>
+</defs>
+<path d="M132 140 C150 146 161 139 161 127 C161 117 158 110 161 101 Q164 102 166 104 Q165 95 170 90 Q173 96 174 102 C181 126 175 150 154 155 C144 157 136 154 132 150 Z" fill="url(#monster_bigfeet_wiggle_fur)"/>
+<g clip-path="url(#monster_bigfeet_wiggle_clip)" fill="#68a399">
+  <path d="M154 117 Q168 111 182 115 V123 Q168 119 154 125 Z"/>
+  <path d="M156 133 Q168 133 181 141 L176 149 Q166 142 155 141 Z"/>
+</g>
+<path d="M132 140 C150 146 161 139 161 127 C161 117 158 110 161 101 Q164 102 166 104 Q165 95 170 90 Q173 96 174 102 C181 126 175 150 154 155 C144 157 136 154 132 150 Z" fill="none" stroke="#4f857c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

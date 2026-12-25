@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_longbraid young</title>
+<defs>
+  <linearGradient id="angel_longbraid_young_feather" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0.15" stop-color="#fdfaf3"/>
+    <stop offset="0.9" stop-color="#d3dfe8"/>
+  </linearGradient>
+  <clipPath id="angel_longbraid_young_behind">
+    <path d="M0 0 H200 V200 H155.2 V98 C155.2 70.3 132.7 48.8 103 48.8 C95 48.8 87.6 49.8 79.6 55.3 C59.4 59 44.8 76.4 44.8 98 V200 H0 Z"/>
+  </clipPath>
+</defs>
+<g id="angel_longbraid_young_plumes" clip-path="url(#angel_longbraid_young_behind)" fill="url(#angel_longbraid_young_feather)" stroke="#98a8b5" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 102 C45 95 26 78 27 50 C36 65 47 73 60 80 Z"/>
+  <path d="M60 102 C45 95 26 78 27 50 C36 65 47 73 60 80 Z" transform="matrix(-1 0 0 1 200 0)"/>
+</g>
+<g id="angel_longbraid_young_bow" transform="rotate(12 150.5 102)" fill="#e2a49b" stroke="#b3766f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M150.5 102 C146.5 94.5 138 94 137.5 100 C137 106.5 145.5 107.5 150.5 102 Z"/>
+  <path d="M150.5 102 C154.5 94.5 163 94 163.5 100 C164 106.5 155.5 107.5 150.5 102 Z"/>
+  <circle cx="150.5" cy="102" r="5.2"/>
+  <path d="M147.8 101 Q148.4 99.2 150.2 98.8" fill="none" stroke="#f2cbc4" stroke-width="1.8"/>
+</g>
+</svg>

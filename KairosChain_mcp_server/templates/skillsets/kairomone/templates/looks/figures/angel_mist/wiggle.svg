@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mist wiggle</title>
+<defs>
+  <linearGradient id="angel_mist_wiggle_wing" x1="20%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#f6f2e9"/>
+    <stop offset="1" stop-color="#dde4f1"/>
+  </linearGradient>
+</defs>
+<g stroke="#9aa3bd" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M80 112 C68 94 56 74 37 63 C30 59 25 64 26 72 C26 81 29 88 34 92 C28 93 27 100 31 106 C34 110 39 112 44 112 C41 116 44 122 50 124 C60 127 72 126 80 124 Z" fill="url(#angel_mist_wiggle_wing)"/>
+    <path d="M34 92 Q42 94 49 91 M44 112 Q50 113 56 110" fill="none"/>
+    <path d="M33 70 Q39 74 43 80" fill="none" stroke="#ffffff" stroke-width="3"/>
+  </g>
+  <g transform="matrix(-1 0 0 1 200 0)">
+    <path d="M80 112 C68 94 56 74 37 63 C30 59 25 64 26 72 C26 81 29 88 34 92 C28 93 27 100 31 106 C34 110 39 112 44 112 C41 116 44 122 50 124 C60 127 72 126 80 124 Z" fill="url(#angel_mist_wiggle_wing)"/>
+    <path d="M34 92 Q42 94 49 91 M44 112 Q50 113 56 110" fill="none"/>
+  </g>
+</g>
+</svg>

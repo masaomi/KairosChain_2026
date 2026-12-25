@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_coily_stripes ground</title>
+<defs>
+  <radialGradient id="human_coily_stripes_ground_halo">
+    <stop offset="0" stop-color="#d3e6e0"/>
+    <stop offset="0.72" stop-color="#e0eeea" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e0eeea" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#human_coily_stripes_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="53" ry="6" fill="#dedfd6"/>
+</svg>

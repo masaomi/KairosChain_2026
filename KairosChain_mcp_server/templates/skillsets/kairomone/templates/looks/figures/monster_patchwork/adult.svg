@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster patchwork adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_patchwork_adult_horn" stroke="#a98b5a">
+    <path d="M48.2 57 C44 44 45 32 51.5 24.5 Q54 21.8 56.3 25 C57 34.5 60.5 44 68 50.5 Q60 58.5 48.2 57 Z" fill="#f7ebd3" stroke-width="2.8"/>
+    <path d="M47.2 44.5 Q55 45.7 59.6 41.6 M48.5 33 Q53.5 34.6 56.2 32.6" fill="none" stroke="#e5c88f" stroke-width="3.6" stroke-linecap="butt"/>
+    <path d="M52.3 54.5 L52.7 60 M58 53.4 L60 58.8 M62.6 51 L65.6 55.6" fill="none" stroke="#648a7e" stroke-width="2.2"/>
+  </g>
+  <g id="monster_patchwork_adult_crest" stroke="#a26c57">
+    <path d="M84.5 55.8 C79 45 82 31 94 26.5 C106 22 120 26 124 36.5 C124.5 39.5 121 40 119 38 C116 35 112.5 34.5 109.5 35.5 C113.5 37 116.5 40.5 116.5 44 C116 47 112.5 46.5 111 44.5 C107.5 41 103.5 41 101 43 C97 46.5 95 51 94.5 55.8 Q89.5 58.3 84.5 55.8 Z" fill="#d59c80" stroke-width="2.8"/>
+    <path d="M109.5 35.5 C102 33.5 94 37.5 91.5 52 M116 32.5 C107 28.5 92 29.5 87.5 42 C86.5 46 87 49.5 88 52" fill="none" stroke-width="2" opacity="0.7"/>
+  </g>
+</g>
+</svg>

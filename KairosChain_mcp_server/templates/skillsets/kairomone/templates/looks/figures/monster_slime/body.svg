@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_slime body</title>
+<defs>
+  <linearGradient id="monster_slime_body_jelly" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cce8d7"/>
+    <stop offset="0.3" stop-color="#bde0cd"/>
+    <stop offset="1" stop-color="#91c5b0" stop-opacity="0.86"/>
+  </linearGradient>
+  <radialGradient id="monster_slime_body_glow">
+    <stop offset="0" stop-color="#e3f5e4" stop-opacity="0.7"/>
+    <stop offset="0.6" stop-color="#e3f5e4" stop-opacity="0.3"/>
+    <stop offset="1" stop-color="#e3f5e4" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<path d="M111 54 C111.5 62 117 65 124 68.2 C138.6 74.4 148 89 150 107 C151.3 119 151.8 132 155 142.8 C157 149.5 163.2 152.4 162.4 158.2 C161.6 164 149 166.4 141 161.4 C137 167.6 113 167.8 109 160.8 C105.5 163 95.5 163 92 160.8 C88 167.8 64 167.6 60 161.4 C53 166.2 41.4 163.8 40.6 158 C39.8 152 45.2 149.2 47 142.4 C49.6 132 49.7 119 51 107 C53 89 62.4 74.4 77 68.2 C87 64 96.4 63 97 54" fill="url(#monster_slime_body_jelly)" stroke="#659786" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="106" cy="134" rx="44" ry="27" fill="url(#monster_slime_body_glow)"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 161.4 Q60.6 158 58.6 155.6 M141 161.4 Q140.4 158 142.4 155.6" stroke="#7cb19d" stroke-width="2.6"/>
+  <path d="M151 147.6 Q153.4 153 157 156.6" stroke="#e3f5e4" stroke-width="3" opacity="0.85"/>
+  <path d="M64.6 91.6 Q69.2 80 81 75.8" stroke="#f9fef7" stroke-width="5.2"/>
+</g>
+<circle cx="62.2" cy="99.8" r="2.6" fill="#f9fef7"/>
+<g fill="#e3f5e4" fill-opacity="0.6" stroke="#7cb19d" stroke-width="1.9">
+  <circle cx="112" cy="95" r="4.4"/>
+  <circle cx="103.4" cy="84.4" r="2.9"/>
+  <circle cx="133.5" cy="149.5" r="3.7"/>
+  <circle cx="69" cy="149.5" r="2.7"/>
+</g>
+<g fill="#f9fef7">
+  <circle cx="110.6" cy="93.5" r="1.2"/>
+  <circle cx="102.6" cy="83.6" r="0.8"/>
+  <circle cx="132.3" cy="148.3" r="1"/>
+  <circle cx="109" cy="74.6" r="1.8"/>
+  <circle cx="125.6" cy="155" r="1.8"/>
+</g>
+<path d="M151 116.6 C151.6 121.4 156.6 122.6 161 125.4 C166.6 129 167.6 135.4 164 139.2 C160.4 143 154.6 142.4 151.4 138.6 C149 135.8 147.4 133.4 145 132 C144.4 126 147 120.6 151 116.6 Z" fill="#a3d2be"/>
+<path d="M151 116.6 C151.6 121.4 156.6 122.6 161 125.4 C166.6 129 167.6 135.4 164 139.2 C160.4 143 154.6 142.4 151.4 138.6 C149 135.8 147.4 133.4 145 132" fill="none" stroke="#659786" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M156.6 127.4 Q160 128.4 161.6 131" fill="none" stroke="#f9fef7" stroke-width="2.4" stroke-linecap="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

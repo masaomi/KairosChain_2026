@@ -43,13 +43,14 @@ class Kairomone08FollowupsTest < Minitest::Test
   def test_an_audit_record_that_landed_does_not_hide_the_one_that_did_not
     store = create
     direction = { 'preset' => 'evidence', 'text' => '' }
+    # (Since 2026-12-24 a new Kairomone's settings start at revision 1: its memory switch is on from birth.)
     # The direction record of request 'set' landed before a crash; its
     # personality record and the state did not.
     store.send(:with_lock) do
-      Kairomone::Records.append!(store.chain, [{ 'type' => 'kairomone_companion', 'field' => 'direction', 'revision' => 1, 'request_id' => 'set',
+      Kairomone::Records.append!(store.chain, [{ 'type' => 'kairomone_companion', 'field' => 'direction', 'revision' => 2, 'request_id' => 'set',
                                                  'sha256' => Digest::SHA256.hexdigest(JSON.generate(direction)) }], -> { store.chain })
     end
-    store.configure_companion(request_id: 'set', expected_revision: 0, personality: 'Curious', direction: direction)
+    store.configure_companion(request_id: 'set', expected_revision: 1, personality: 'Curious', direction: direction)
     audit = Kairomone::Records.of_type(store.chain, 'kairomone_companion')
     assert_equal %w[direction personality], audit.map { |r| r['field'] }
     assert_equal Digest::SHA256.hexdigest(JSON.generate('Curious')), audit.last['sha256']
@@ -147,12 +148,13 @@ class Kairomone08FollowupsTest < Minitest::Test
   def test_hyphenated_words_are_not_taken_for_keys
     store = create('fur', profile: PROFILE.merge('appearance' => 'sky-blue-and-silver-fur-with-stripes, a ghp-shaped-hat-with-feathers'))
     assert_match(/sky-blue/, store.profile['appearance'])
-    store.configure_companion(request_id: 'p', expected_revision: 0, personality: 'sky-blue-and-silver-fur-with-stripes')
+    # Since 2026-12-24 a new Kairomone starts with its memory switch on, as revision 1.
+    store.configure_companion(request_id: 'p', expected_revision: 1, personality: 'sky-blue-and-silver-fur-with-stripes')
     # Key-shaped samples are assembled here so no file carries one whole.
     [%w[sk ant api03 abcdefghijklmnop1234].join('-'), ['ghp', 'abcdefghijklmnopqrstuvwxyzABCDEF'].join('_'),
      ['github', 'pat', '11ABCDEFG0123456789abcdef'].join('_')].each do |key|
       assert_raises(Kairomone::Error, key) { store.propose_profile(fields: PROFILE.merge('voice' => "Soft #{key}")) }
-      assert_raises(Kairomone::Error, key) { store.configure_companion(request_id: 'k', expected_revision: 1, personality: key) }
+      assert_raises(Kairomone::Error, key) { store.configure_companion(request_id: 'k', expected_revision: 2, personality: key) }
     end
   end
 

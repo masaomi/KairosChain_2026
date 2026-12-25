@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_snowspirit wiggle</title>
+<defs>
+  <linearGradient id="imaginary_snowspirit_wiggle_drift" x1="70%" y1="0%" x2="25%" y2="100%">
+    <stop offset="0" stop-color="#eef4f9"/>
+    <stop offset="1" stop-color="#bccde0"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M122 139 C134 147.5 148 148 155.5 142 C161 137.5 164 132 163.5 126 C157 126 153.6 120.5 154.2 114.5 C155.2 107 163 103.8 169 107 C176 111 176.5 133 168 146 C159 158.5 139 161.5 122 154.5 Z" fill="url(#imaginary_snowspirit_wiggle_drift)" stroke="#8499b5" stroke-width="2.8"/>
+  <path d="M163.5 126 C167 121.5 167 115 162.8 114 C159.6 113.4 158.2 117 160.6 118.8" stroke="#8499b5" stroke-width="2.6"/>
+  <path d="M148 152.3 C157 151.5 164.5 144 168 133" stroke="#a7bbd2" stroke-width="2.2" opacity="0.7"/>
+  <path d="M159 109.8 Q162.5 107.8 166 108.9" stroke="#ffffff" stroke-width="2.2"/>
+</g>
+</svg>

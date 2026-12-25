@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_raincoat legend</title>
+<defs>
+  <linearGradient id="human_raincoat_legend_down" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fdf5da"/>
+    <stop offset="1" stop-color="#f5e3b1"/>
+  </linearGradient>
+  <linearGradient id="human_raincoat_legend_shell" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0d078"/>
+    <stop offset="1" stop-color="#d9aa58"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_raincoat_legend_frog">
+    <path d="M131.5 51 C130.5 47 131 44.5 132.4 42.5 C131 37 138.5 34.5 140.5 39.5 Q143 38.8 145.5 39.5 C147.5 34.5 155 37 153.6 42.5 C155 44.5 155.5 47 154.5 51 C153.5 57 149 58.5 143 58.5 C137 58.5 132.5 57 131.5 51 Z" fill="#bdd196" stroke="#76905a"/>
+    <ellipse cx="143" cy="54.4" rx="6.5" ry="2.8" fill="#fdf5da" opacity="0.55"/>
+    <g fill="#bdd196" stroke="#76905a" stroke-width="1.8">
+      <ellipse cx="135.8" cy="57.6" rx="3.7" ry="2.1"/>
+      <ellipse cx="150.2" cy="57.6" rx="3.7" ry="2.1"/>
+    </g>
+    <g fill="#f0a9a0" opacity="0.7">
+      <ellipse cx="135" cy="47.4" rx="2" ry="1.3"/>
+      <ellipse cx="151" cy="47.4" rx="2" ry="1.3"/>
+    </g>
+    <g fill="#3d3a33">
+      <ellipse cx="136.6" cy="42" rx="1.7" ry="2.1"/>
+      <ellipse cx="149.4" cy="42" rx="1.7" ry="2.1"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="136.1" cy="41.2" r="0.6"/>
+      <circle cx="148.9" cy="41.2" r="0.6"/>
+    </g>
+    <path d="M140.6 46.6 Q143 49 145.4 46.6" fill="none" stroke="#3d3a33" stroke-width="1.5"/>
+  </g>
+  <g id="human_raincoat_legend_duckling" transform="translate(3 0)">
+    <ellipse cx="170" cy="183.6" rx="13" ry="2.6" fill="#6a8d95" opacity="0.3"/>
+    <g fill="#9dbcbf" stroke="#6a8d95" stroke-width="1.8">
+      <rect x="162" y="176.5" width="7" height="7.4" rx="2.4"/>
+      <rect x="171.5" y="176.5" width="7" height="7.4" rx="2.4"/>
+    </g>
+    <path d="M164 149.6 Q162.6 146 159.8 146 M166 149.4 Q166 145.6 169 144.8" fill="none" stroke="#a18658"/>
+    <path d="M159 164 C154 159 157 149 165 149 C173 149 176 157 172.5 163.5 C176 165 180.5 163.5 183 159.5 C186 168 183.5 178.5 171 179 C161 179.4 155.5 171.5 159 164 Z" fill="url(#human_raincoat_legend_down)" stroke="#a18658"/>
+    <path d="M167.5 169.5 C169 174.6 176 175 178.8 169.6" fill="none" stroke="#a18658" stroke-width="1.8" opacity="0.65"/>
+    <path d="M158.4 155.2 C154.6 154.6 151.6 156.4 151.4 158.2 C153.2 160.4 156.6 160.6 158.8 159.4 Z" fill="#eba96c" stroke="#b58469" stroke-width="1.8"/>
+    <ellipse cx="166.8" cy="160" rx="2.3" ry="1.4" fill="#f0a9a0" opacity="0.7"/>
+    <ellipse cx="163" cy="155.6" rx="1.7" ry="2.1" fill="#3d3a33"/>
+    <circle cx="162.5" cy="154.8" r="0.6" fill="#ffffff"/>
+  </g>
+  <g id="human_raincoat_legend_snail">
+    <ellipse cx="48" cy="185.8" rx="16" ry="2" fill="#6a8d95" opacity="0.3"/>
+    <path d="M58.8 173 L57.6 169.4 M61.6 173 L63.2 169.6" fill="none" stroke="#a18658" stroke-width="1.8"/>
+    <path d="M34 183.6 C38 180 44 181 52 181 C55 181 56 178.4 56 175.6 C56 171 63.2 171 63.7 175.6 C64.2 181 61 185.4 55 185.4 H36 Q32.4 185.4 34 183.6 Z" fill="url(#human_raincoat_legend_down)" stroke="#a18658"/>
+    <circle cx="45" cy="176.6" r="7.2" fill="url(#human_raincoat_legend_shell)" stroke="#a27e49"/>
+    <path d="M47.4 180 C43 181 40.4 176.8 42.8 174.2 C45.6 171.6 49.8 174.2 48.2 177 C47.2 178.6 45 178 45.2 176.4" fill="none" stroke="#a27e49" stroke-width="1.6" opacity="0.75"/>
+    <g fill="#3d3a33">
+      <circle cx="57.5" cy="168.9" r="1.4"/>
+      <circle cx="63.3" cy="169.1" r="1.4"/>
+    </g>
+    <ellipse cx="59.4" cy="178.6" rx="1.8" ry="1.1" fill="#f0a9a0" opacity="0.7"/>
+    <path d="M60 175.8 Q61.2 177 62.2 175.8" fill="none" stroke="#3d3a33" stroke-width="1.2"/>
+  </g>
+</g>
+</svg>

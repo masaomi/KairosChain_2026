@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_shellback legend back</title>
+<defs>
+  <linearGradient id="monster_shellback_legend_back_shell" x1="35%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#e4be8e"/>
+    <stop offset="1" stop-color="#c08d68"/>
+  </linearGradient>
+</defs>
+<g stroke="#98704f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_shellback_legend_back_carapace">
+    <path d="M78 56 C82 38 102 26 124 26 C156 26 176 60 176 99 C176 130 162 150 138 157 Z" fill="url(#monster_shellback_legend_back_shell)"/>
+    <path d="M100 48 C106 45 112 44 119 44 C143.3 44 163 69.5 163 101 C163 131 146 153 121 153.5" fill="none" stroke-width="9" opacity="0.25"/>
+    <path d="M86 47 C96 37 110 33 123 33 C151 33 169 63 169 99 C169 126 158 143 140 150" fill="none" stroke="#f2c46d" stroke-width="2.4"/>
+    <g fill="#edd3a8">
+      <path transform="translate(99.5 31.3) rotate(-25)" d="M-9.5 2.6 C-8.6 -6 -4.6 -15 0 -15 C4.6 -15 8.6 -6 9.5 2.6 C5.6 6.4 -5.6 6.4 -9.5 2.6 Z"/>
+      <path transform="translate(143 31) rotate(27)" d="M-12 3 C-10.8 -8 -5.6 -19 0 -19 C5.6 -19 10.8 -8 12 3 C7 7.5 -7 7.5 -12 3 Z"/>
+      <path transform="translate(168.5 60) rotate(66)" d="M-12 3 C-10.8 -8 -5.6 -19 0 -19 C5.6 -19 10.8 -8 12 3 C7 7.5 -7 7.5 -12 3 Z"/>
+      <path transform="translate(175.7 93) rotate(87)" d="M-10 2.6 C-9 -5.6 -5 -13 0 -13 C5 -13 9 -5.6 10 2.6 C5.8 6.4 -5.8 6.4 -10 2.6 Z"/>
+      <path transform="translate(171.5 126) rotate(110)" d="M-7.5 2 C-6.6 -4.6 -4.4 -10 0 -10 C4.4 -10 6.6 -4.6 7.5 2 C4.5 4.8 -4.5 4.8 -7.5 2 Z"/>
+    </g>
+    <g fill="none" stroke-width="2" opacity="0.5">
+      <path transform="translate(143 31) rotate(27)" d="M-6.6 -3 Q0 0 6.6 -3"/>
+      <path transform="translate(168.5 60) rotate(66)" d="M-6.6 -3 Q0 0 6.6 -3"/>
+    </g>
+    <g fill="none" stroke="#faedd2" stroke-width="2.4">
+      <path transform="translate(99.5 31.3) rotate(-25)" d="M-4 -6 Q-3 -9.6 -1 -11"/>
+      <path transform="translate(143 31) rotate(27)" d="M-5 -8.4 Q-3.6 -12.8 -1.2 -14.8"/>
+      <path transform="translate(168.5 60) rotate(66)" d="M-5 -8.4 Q-3.6 -12.8 -1.2 -14.8"/>
+      <path transform="translate(175.7 93) rotate(87)" d="M-4.4 -5 Q-3.2 -8 -1 -9.2"/>
+    </g>
+    <path d="M66 90 C62 62 76 41 98 41 C108 41 116 46 122 56 L120 100 Z" fill="#edd3a8"/>
+  </g>
+  <g id="monster_shellback_legend_back_plate_a" transform="translate(28 72) rotate(-8) scale(0.9)" stroke-width="3">
+    <path d="M-17 0 L-15.4 6 L-8 17.5 L8 17.5 L15.4 6 L17 0 Z" fill="#a87753"/>
+    <path d="M-15.8 -1.8 L-10.4 -10 Q-9 -12 -6.6 -12 L6.6 -12 Q9 -12 10.4 -10 L15.8 -1.8 Q17 0 15.8 1.8 L10.4 10 Q9 12 6.6 12 L-6.6 12 Q-9 12 -10.4 10 L-15.8 1.8 Q-17 0 -15.8 -1.8 Z" fill="url(#monster_shellback_legend_back_shell)"/>
+    <path d="M-11.5 0 L-6 -7.8 L6 -7.8 L11.5 0 L6 7.8 L-6 7.8 Z" fill="none" stroke="#f2c46d" stroke-width="2.4"/>
+    <path d="M-17 -3 C-20 1 -18.5 6 -14.5 6.5 C-14 11.5 -8 12.5 -6 8.5 C-2.5 9 -0.5 5 -2.5 2.2 C-5 -1 -8 -6 -11 -7 C-14 -7.5 -16.5 -6 -17 -3 Z" fill="#a9b67f" stroke="#76875c"/>
+    <path d="M-14.4 -2.4 Q-12.6 -4.4 -10.6 -3.4" fill="none" stroke="#c8d2a0" stroke-width="2.4"/>
+    <circle cx="-11.4" cy="3.4" r="2.5" fill="#f0a9a0" stroke="none"/>
+    <path d="M-7.5 1.4 C-6.8 -6.6 -4 -15 0 -15 C4 -15 6.8 -6.6 7.5 1.4 C4.5 4.6 -4.5 4.6 -7.5 1.4 Z" fill="#edd3a8"/>
+    <path d="M-3.2 -6 Q-2.4 -9.6 -0.8 -11" fill="none" stroke="#faedd2" stroke-width="2.4"/>
+  </g>
+  <g id="monster_shellback_legend_back_plate_b" transform="translate(29 32) rotate(12) scale(0.68)" stroke-width="3.9">
+    <path d="M-17 0 L-15.4 6 L-8 17.5 L8 17.5 L15.4 6 L17 0 Z" fill="#a87753"/>
+    <path d="M-17 0 L-9 -12 L9 -12 L17 0 L9 12 L-9 12 Z" fill="url(#monster_shellback_legend_back_shell)"/>
+    <path d="M-10.6 2 L-6.4 7.6 L6.4 7.6 L10.6 2" fill="none" stroke="#f2c46d" stroke-width="3"/>
+    <path d="M-8 1 C-7 -7 -4 -15 0 -15 C4 -15 7 -7 8 1 C4.5 4 -4.5 4 -8 1 Z" fill="#edd3a8"/>
+  </g>
+  <g id="monster_shellback_legend_back_plate_c" transform="translate(74 20) rotate(-14) scale(0.5)" stroke-width="5">
+    <path d="M-17 0 L-15.4 6 L-8 17.5 L8 17.5 L15.4 6 L17 0 Z" fill="#a87753"/>
+    <path d="M-17 0 L-9 -12 L9 -12 L17 0 L9 12 L-9 12 Z" fill="url(#monster_shellback_legend_back_shell)"/>
+    <path d="M-8.5 2 C-7.6 -7 -4.4 -15 0 -15 C4.4 -15 7.6 -7 8.5 2 C5 5 -5 5 -8.5 2 Z" fill="#edd3a8"/>
+  </g>
+  <g id="monster_shellback_legend_back_plate_d" transform="translate(16.5 106) rotate(16) scale(0.4)" stroke-width="6">
+    <path d="M-17 0 L-15.4 6 L-8 17.5 L8 17.5 L15.4 6 L17 0 Z" fill="#a87753"/>
+    <path d="M-17 0 L-9 -12 L9 -12 L17 0 L9 12 L-9 12 Z" fill="#e4be8e"/>
+  </g>
+  <g id="monster_shellback_legend_back_plate_e" transform="translate(180.5 163) rotate(12) scale(0.5)" stroke-width="5">
+    <path d="M-17 0 L-15.4 6 L-8 17.5 L8 17.5 L15.4 6 L17 0 Z" fill="#a87753"/>
+    <path d="M-17 0 L-9 -12 L9 -12 L17 0 L9 12 L-9 12 Z" fill="url(#monster_shellback_legend_back_shell)"/>
+    <path d="M-8.5 2 C-7.6 -7 -4.4 -15 0 -15 C4.4 -15 7.6 -7 8.5 2 C5 5 -5 5 -8.5 2 Z" fill="#edd3a8"/>
+  </g>
+</g>
+</svg>

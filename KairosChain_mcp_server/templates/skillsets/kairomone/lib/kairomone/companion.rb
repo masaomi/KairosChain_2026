@@ -7,6 +7,13 @@ module Kairomone
     COMPANION_PATH = 'companion/state.json'
     MEMORY_GATE_PATH = 'companion/memory-gate.json'
     CHAT_SESSION = 'kairomone_chat'
+    # Receipts of saved and cancelled chat summaries, together.
+    CHAT_RECEIPTS_MAX = 200
+    # One page of kairomone_companion memories; a summary holds up to 8 KiB.
+    MEMORY_PAGE = 10
+    # Said with every deletion, because the runtime cannot reach these copies.
+    FORGET_REMAINS = 'Deleted from this Kairomone\'s memory. Not reached: a backup made earlier still holds the text, ' \
+                     'and restoring that backup brings it back; Claude Code keeps its own transcript of the conversation. Tell the owner so.'
     DIRECTION_PRESETS = %w[balanced profession research building creativity evidence practical reflective custom].freeze
 
     def companion_status
@@ -101,7 +108,13 @@ module Kairomone
         raise Error, 'Request ID already used with different summary' if prior && prior['request_hash'] != digest
         raise Error, 'Cancelled summary requires a new request and current consent' if prior && prior['state'] == 'cancelled'
         unless prior
-          raise Error, 'Chat memory limit reached' if state['memories'].length >= 200
+          if state['memories'].length >= CHAT_RECEIPTS_MAX
+            # The receipt of a deleted summary refuses its replay; one that made
+            # room for another left that refusal on the ledger.
+            raise Error, 'Cancelled summary requires a new request and current consent' if dropped_chat_receipts(state).any? { |r| r['request_id'] == request_id }
+
+            drop_oldest_cancelled!(state)
+          end
           prior = { 'id' => id, 'request_hash' => digest, 'sha256' => hash, 'conversation_id' => conversation_id,
                     'message_ids' => message_ids, 'consent_revision' => consent_revision, 'at' => Time.now.utc.iso8601,
                     'state' => 'reserved', 'preexisting_content' => companion_legacy_content?(hash) }
@@ -123,9 +136,13 @@ module Kairomone
         end
         entry = context_manager.get_context(CHAT_SESSION, id)
         raise Error, 'Chat summary readback mismatch' unless entry && Digest::SHA256.hexdigest(entry.content) == hash
+        newly = prior['state'] != 'completed'
         prior['state'] = 'completed'
         save_companion(state)
-        { success: true, preserved: preserved, id: id, layer: 'L2', session: CHAT_SESSION, xp_eligible: false, sha256: hash, receipt: companion_receipt(request_id, prior) }
+        award_chat_points!(id, content) if newly && !prior['preexisting_content']
+        # xp_eligible is about the text, which is no entry that counts;
+        # chat_points is what the ledger holds for having kept this summary.
+        { success: true, preserved: preserved, id: id, layer: 'L2', session: CHAT_SESSION, xp_eligible: false, chat_points: chat_points_for(id), sha256: hash, receipt: companion_receipt(request_id, prior) }
       end
     end
 
@@ -157,7 +174,58 @@ module Kairomone
           receipt['state'] = 'cancelled'
         end
         save_companion(state)
+        award_chat_points!(receipt['id'], entry.content) if receipt['state'] == 'completed' && !receipt['preexisting_content']
         { success: true, preserved: false, state: receipt['state'], id: receipt['id'], canonical_write_performed: false, receipt: companion_receipt(request_id, receipt) }
+      end
+    end
+
+    # The saved chat summaries, newest first, a page at a time, each with the
+    # request ID forget takes. Read receipt by receipt, so one that cannot be
+    # read (text: nil) hides no other and can still be named and deleted.
+    def companion_memories(page: 1)
+      ensure_initialized!
+      raise Error, 'page is a positive integer' unless page.is_a?(Integer) && page >= 1
+
+      state = companion_state
+      held = held_chat_receipts(state)
+      { success: true, memory_enabled: state['settings']['memory_enabled'] && !memory_revoked?, count: held.length, page: page,
+        pages: [(held.length / MEMORY_PAGE.to_f).ceil, 1].max,
+        memories: chat_memories(held.drop((page - 1) * MEMORY_PAGE).first(MEMORY_PAGE)) }
+    end
+
+    # Deletes one saved chat summary on the owner's request, whatever the
+    # switch says: consent is for keeping, never for deleting. The receipt
+    # stays, cancelled, so the request cannot be replayed and the text earns
+    # no XP later. Order: reserved, then the file, then its directory, then
+    # cancelled. Every stop between two of these is a state this method
+    # finishes when it is called again; cancelled first, or the file first,
+    # would be a state every read refuses.
+    def forget_companion_memory(request_id:)
+      Paths.id!(request_id)
+      with_lock do
+        ensure_writable!('L2')
+        state = companion_state
+        receipt = state['memories'][request_id]
+        raise Error, 'Unknown memory request' unless receipt
+
+        files = chat_files(receipt['id'])
+        preserved = receipt['state'] == 'cancelled' && files.nil?
+        if receipt['state'] == 'completed'
+          receipt['state'] = 'reserved'
+          save_companion(state)
+        end
+        unless files.nil?
+          files.each { |path| File.unlink(path) }
+          Dir.rmdir(Paths.checked(root, "context/#{CHAT_SESSION}/#{receipt['id']}")) # Empty by now; never recursive.
+        end
+        unless receipt['state'] == 'cancelled'
+          receipt['state'] = 'cancelled'
+          save_companion(state)
+        end
+        raise Error, 'The memory could not be confirmed as deleted' unless chat_files(receipt['id']).nil? && companion_state['memories'][request_id]['state'] == 'cancelled'
+
+        { success: true, preserved: preserved, forgotten: true, request_id: request_id, id: receipt['id'],
+          memory_count: held_chat_receipts(companion_state).length, remains: FORGET_REMAINS }
       end
     end
 
@@ -172,7 +240,11 @@ module Kairomone
           entry = knowledge_provider.get(e['id'])
           companion_reference(entry, 'knowledge')
         end
-        refs += observation_entries.map { |e| companion_reference(context_manager.get_context(L2_SESSION, e['id']), 'observation') }
+        kinds = l2_kinds(chain)
+        refs += observation_entries.map do |e|
+          source = { Diary::KIND => 'diary', Walk::FIND => 'walk_find' }.fetch(kinds[e['id']], 'observation')
+          companion_reference(context_manager.get_context(L2_SESSION, e['id']), source)
+        end
         chat_entries = verified_chat_entries(state)
         refs += chat_entries.map { |e| companion_reference(e, 'chat_summary') }
         refs = refs.sort_by { |r| [-terms.count { |term| (r[:title] + ' ' + r[:content]).downcase.include?(term) }, r[:id]] }.first(limit)
@@ -216,15 +288,83 @@ module Kairomone
       Paths.write(root, MEMORY_GATE_PATH, JSON.generate('schema_version' => 1, 'disabled' => disabled) + "\n", replace: true)
     end
 
+    # Whether this text already counts: the content of an entry held, or the
+    # identity a counted one has (a cycle's knowledge counts by its synthesis
+    # alone, which its file only quotes). Such a text is never taken out of the
+    # total by the receipt of a summary that says the same.
     def companion_legacy_content?(hash)
-      knowledge_entries.any? { |e| e['recorded'] && Progression.fingerprint(knowledge_provider.get(e['id']).content) == hash } ||
+      xp_basis.any? { |b| b['counted'] && b['identity'] == hash && (b['layer'] == 'L2' || b['recorded']) } ||
+        knowledge_entries.any? { |e| e['recorded'] && Progression.fingerprint(knowledge_provider.get(e['id']).content) == hash } ||
         observation_entries.any? { |e| Progression.fingerprint(context_manager.get_context(L2_SESSION, e['id']).content) == hash }
     end
 
     def chat_xp_excluded_fingerprints
       state = companion_state
       verified_chat_entries(state)
-      state['memories'].values.reject { |m| m['preexisting_content'] }.map { |m| m['sha256'] }.uniq
+      dropped = dropped_chat_receipts(state).select { |r| r['xp_excluded'] == true }.map { |r| r['sha256'] }
+      state['memories'].values.reject { |m| m['preexisting_content'] }.map { |m| m['sha256'] } | dropped
+    end
+
+    # The receipts whose summary is held or not settled yet, newest first.
+    def held_chat_receipts(state)
+      state['memories'].reject { |_id, m| m['state'] == 'cancelled' }.to_a.each_with_index
+                       .sort_by { |(_id, m), index| [Time.iso8601(m['at']), index] }.reverse.map(&:first)
+    end
+
+    def chat_memories(receipts)
+      receipts.map do |request_id, m|
+        text = chat_memory_text(m)
+        { request_id: request_id, id: m['id'], at: m['at'], conversation_id: m['conversation_id'], state: m['state'], bytes: text&.bytesize, text: text }
+      end
+    end
+
+    # The text its receipt vouches for, or nil: missing, changed, or a file
+    # core cannot parse or open, which must not take the whole list with it.
+    def chat_memory_text(receipt)
+      return nil unless File.file?(Paths.checked(root, "context/#{CHAT_SESSION}/#{receipt['id']}/#{receipt['id']}.md"))
+
+      entry = context_manager.get_context(CHAT_SESSION, receipt['id'])
+      entry.content if entry && Digest::SHA256.hexdigest(entry.content) == receipt['sha256']
+    rescue StandardError
+      nil
+    end
+
+    # The files of one chat summary's directory that this package's writes
+    # make: the summary, or the temporary file core's writer leaves when it is
+    # cut short, which holds part of the text. nil without a directory;
+    # anything else in it is not ours to delete.
+    def chat_files(id)
+      directory = Paths.checked(root, "context/#{CHAT_SESSION}/#{id}")
+      return nil unless File.exist?(directory)
+
+      ours = File.directory?(directory) && Dir.children(directory).all? { |name| name == "#{id}.md" || name.match?(/\A#{id}\.md\.tmp\.\d+\.\h{8}\z/) }
+      raise Error, 'Unexpected partial memory directory; manual recovery required' unless ours
+
+      Dir.children(directory).sort.map do |name|
+        path = Paths.checked(root, "context/#{CHAT_SESSION}/#{id}/#{name}")
+        Paths.regular_file!(path)
+        path
+      end
+    end
+
+    # The oldest cancelled receipt goes when the receipts are full. What it
+    # still guarded goes on the ledger first: its request is not replayed, and
+    # its text earns nothing. Changes state; the caller saves it.
+    def drop_oldest_cancelled!(state)
+      request_id, receipt = state['memories'].select { |_id, m| m['state'] == 'cancelled' }.min_by { |_id, m| Time.iso8601(m['at']) }
+      raise Error, 'Chat memory limit reached' unless receipt
+
+      unless dropped_chat_receipts(state).any? { |r| r['request_id'] == request_id }
+        Records.append!(chain, [{ 'type' => 'kairomone_chat_dropped', 'request_id' => request_id, 'sha256' => receipt['sha256'],
+                                  'xp_excluded' => !receipt['preexisting_content'] }], -> { chain })
+      end
+      state['memories'].delete(request_id)
+    end
+
+    # Receipts go only from a full state, which each drop fills again, so the
+    # ledger is read only then.
+    def dropped_chat_receipts(state)
+      state['memories'].length < CHAT_RECEIPTS_MAX ? [] : Records.of_type(chain, 'kairomone_chat_dropped')
     end
 
     def companion_reference(entry, source)
@@ -288,7 +428,7 @@ module Kairomone
       raise Error, 'Duplicate settings request' unless history.map { |h| h['request_id'] }.uniq.length == history.length
       raise Error, 'Settings history mismatch' unless history.empty? || history.last['settings'] == settings
       memories = value['memories']
-      raise Error, 'Invalid memory receipts' unless memories.is_a?(Hash) && memories.length <= 200
+      raise Error, 'Invalid memory receipts' unless memories.is_a?(Hash) && memories.length <= CHAT_RECEIPTS_MAX
       memories.each do |request_id, m|
         Paths.id!(request_id)
         raise Error, 'Invalid memory receipt' unless m.is_a?(Hash) && m.keys.sort == %w[at consent_revision conversation_id id message_ids preexisting_content request_hash sha256 state] && %w[reserved completed cancelled].include?(m['state']) && [true, false].include?(m['preexisting_content']) && m['id'] == 'chat_' + Digest::SHA256.hexdigest(request_id)[0, 40]

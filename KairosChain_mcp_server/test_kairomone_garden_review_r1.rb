@@ -531,10 +531,11 @@ class KairomoneGardenReviewR3SessionTest < Minitest::Test
   # child_exited, not stopped, and a stop after an exit is a new accepting event that says stopped. R12's order stays: on
   # an exit, child_exited comes first. The R13 cases themselves are in KairomoneGardenReviewR4SessionTest below.
   def test_on_an_exit_child_exited_comes_first_and_the_reason_names_which_of_the_two_facts_holds
-    # The child exits: child_exited, then accepting, which says child_exited (R13; R12 said stopped).
+    # The child exits: child_exited, then accepting, which says child_exited (R13; R12 said stopped). Since design
+    # 2026-12-20 the same refresh first says that no model or effort change is taken any more (choosing).
     confirmed
     added, = effects { @session.child_exited(0) }
-    assert_equal ['child_exited', 'accepting'], kinds(added), 'an exit: child_exited first, then accepting'
+    assert_equal ['child_exited', 'choosing', 'accepting'], kinds(added), 'an exit: child_exited first, then accepting'
     assert_equal({ 'kind' => 'accepting', 'value' => false, 'reason' => 'child_exited' }, added.last, 'an exit says child_exited (R13)')
     # Its own stop while the child runs: stopped, with no child_exited.
     confirmed

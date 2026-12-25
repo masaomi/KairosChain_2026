@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary salamander young</title>
+<defs>
+  <clipPath id="imaginary_salamander_young_behind">
+    <path d="M0 0 V200 H200 V0 Z M100 55 C126 55 144 71 148 97 C149 107 153 113 153 124 C152 147 129 158 100 158 C71 158 48 147 47 124 C47 113 51 107 52 97 C56 71 74 55 100 55 Z"/>
+  </clipPath>
+  <linearGradient id="imaginary_salamander_young_frond" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.1" stop-color="#dd8e66"/>
+    <stop offset="0.85" stop-color="#f2b66d"/>
+  </linearGradient>
+</defs>
+<g clip-path="url(#imaginary_salamander_young_behind)">
+  <g stroke="#ad6a50" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <g>
+      <path d="M125 68 C136 58 147 48 154 32 C162 39 161 47 155 49 C162 54 158 61 150 60 C155 67 149 73 141 71 L133 78 Z" fill="url(#imaginary_salamander_young_frond)"/>
+      <path d="M140 64 Q149 55 153 42" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+    </g>
+    <g transform="matrix(-1 0 0 1 200 0)">
+      <path d="M125 68 C136 58 147 48 154 32 C162 39 161 47 155 49 C162 54 158 61 150 60 C155 67 149 73 141 71 L133 78 Z" fill="url(#imaginary_salamander_young_frond)"/>
+      <path d="M140 64 Q149 55 153 42" fill="none" stroke="#fde7ae" stroke-width="2.4"/>
+    </g>
+  </g>
+</g>
+<g fill="none" stroke="#6f5550" stroke-width="2.8" stroke-linecap="round">
+  <path d="M128.1 63 C133.2 66.5 137.5 71 140.8 76.5"/>
+  <path d="M71.9 63 C66.8 66.5 62.5 71 59.2 76.5"/>
+</g>
+<g fill="#f2b66d">
+  <g opacity="0.35">
+    <ellipse cx="103" cy="94" rx="6.4" ry="5.8"/>
+    <ellipse cx="64" cy="97" rx="5.2" ry="4.8"/>
+  </g>
+  <ellipse cx="103" cy="94" rx="4.2" ry="3.7"/>
+  <ellipse cx="64" cy="97" rx="3.3" ry="3"/>
+</g>
+<g fill="#fde7ae">
+  <ellipse cx="102.4" cy="93.4" rx="2.1" ry="1.8"/>
+  <ellipse cx="63.6" cy="96.5" rx="1.6" ry="1.4"/>
+</g>
+</svg>

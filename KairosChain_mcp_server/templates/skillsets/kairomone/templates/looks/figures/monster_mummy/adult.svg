@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_mummy adult</title>
+<defs>
+  <linearGradient id="monster_mummy_adult_fur" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b7dccd"/>
+    <stop offset="1" stop-color="#8cbcae"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_mummy_adult_crest">
+    <path d="M98 51 Q91 40 94 29 Q100 31 103.5 36 Q104 24 113 18 Q117 26 116.5 33 Q123 25 131 25 Q131 33 127.5 39 Q131 39 134.5 42 Q131 50 122 54 Z" fill="url(#monster_mummy_adult_fur)" stroke="#5f8c82"/>
+    <path d="M110 30 Q108 36 109 42 M124 33 Q119.500 37 117.500 43" fill="none" stroke="#7aab9d" stroke-width="2.4"/>
+    <path d="M95 49 Q109 45.5 125 52 Q126.500 55.500 125.500 59 Q110 53 96 56.500 Q94 53 95 49 Z" fill="#f3e8d2" stroke="#a48c70"/>
+  </g>
+  <g id="monster_mummy_adult_ear_tufts" fill="#b7dccd" stroke="#5f8c82">
+    <path d="M36 50 Q30 42 31 32 Q36 34 38.5 37.5 Q40 31 45.5 29 Q47.500 37 47 44.500 Q41 46 36 50 Z"/>
+    <path d="M164 50 Q170 42 169 32 Q164 34 161.500 37.500 Q160 31 154.500 29 Q152.500 37 153 44.500 Q159 46 164 50 Z"/>
+  </g>
+  <path id="monster_mummy_adult_side_fur" d="M144 84.500 Q154 81.500 161.500 85 Q158.500 87.500 157.500 90 Q161.500 92.500 162 97.500 Q154 97.500 148 91 Q145 88.500 144 84.500 Z" fill="#8cbcae" stroke="#5f8c82"/>
+</g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_swamp legend</title>
+<defs>
+  <linearGradient id="monster_swamp_legend_petal" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fcefec"/>
+    <stop offset="1" stop-color="#eebcc4"/>
+  </linearGradient>
+  <linearGradient id="monster_swamp_legend_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cbe1d3"/>
+    <stop offset="1" stop-color="#abcdbc"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="monster_swamp_legend_silver" d="M62.5 102 Q65 95 74 88 M84 98 Q88 90 96 82 M104 95 Q109 88 112 78 M130 96 Q127 88 125 80 M144 103 Q143 94 137 86" fill="none" stroke="#e2e9bb" stroke-width="2.4"/>
+  <g id="monster_swamp_legend_bloom" transform="translate(45 181) rotate(-8)" fill="url(#monster_swamp_legend_petal)" stroke="#bf8a94" stroke-width="2.4">
+    <path d="M0 1 C-6 -4 -5.5 -12 0 -17 C5.5 -12 6 -4 0 1 Z"/>
+    <path d="M0 1 C-8 0 -13 -5 -11.5 -12.5 C-5 -11.5 -1 -6 0 1 Z"/>
+    <path d="M0 1 C8 0 13 -5 11.5 -12.5 C5 -11.5 1 -6 0 1 Z"/>
+    <path d="M0 1 C-5 4.5 -13 3.5 -15.5 -3.5 C-9.5 -6 -3.5 -4.5 0 1 Z"/>
+    <path d="M0 1 C5 4.5 13 3.5 15.5 -3.5 C9.5 -6 3.5 -4.5 0 1 Z"/>
+    <ellipse cx="0" cy="-1" rx="3.6" ry="3" fill="#f2d48c"/>
+  </g>
+  <g id="monster_swamp_legend_swampling" transform="translate(164 176)" stroke="#678d7d" stroke-width="2.2">
+    <ellipse cx="0" cy="0.5" rx="13" ry="2.6" fill="#6c7e4b" stroke="none" opacity="0.35"/>
+    <path d="M-9 -14 L-17 -18 Q-14.5 -14 -16.5 -9.5 L-9 -8 Z M9 -14 L17 -18 Q14.5 -14 16.5 -9.5 L9 -8 Z" fill="#bedacb"/>
+    <path d="M-11 -7 C-11 -17 -6 -20 0 -20 C6 -20 11 -17 11 -7 C11 -1 6 0 0 0 C-6 0 -11 -1 -11 -7 Z" fill="url(#monster_swamp_legend_skin)"/>
+    <path d="M0 -22 C-4.5 -25 -4 -29.5 0 -32.5 C4 -29.5 4.5 -25 0 -22 Z" fill="url(#monster_swamp_legend_petal)" stroke="#bf8a94"/>
+    <path d="M-12.5 -8.5 C-13.5 -18.5 -7 -23.5 0 -23.5 C7 -23.5 13.5 -18.5 12.5 -8.5 C9.5 -9.5 8 -11.5 7.5 -14 C6 -11.8 3.5 -11 1 -11.2 C-0.8 -12 -1.8 -13 -2.2 -14.5 C-3.5 -12.2 -5.5 -11.2 -7.8 -11.4 C-9 -10 -10.5 -9 -12.5 -8.5 Z" fill="#c2cc8f" stroke="#6c7e4b"/>
+    <path d="M-7.5 -17 Q-5.8 -19.3 -3.2 -20" fill="none" stroke="#e2e9bb" stroke-width="2"/>
+    <g stroke="none">
+      <ellipse cx="-7.4" cy="-4.4" rx="1.9" ry="1.2" fill="#f0a9a0" opacity="0.7"/><ellipse cx="7.4" cy="-4.4" rx="1.9" ry="1.2" fill="#f0a9a0" opacity="0.7"/>
+      <ellipse cx="-4.6" cy="-7" rx="1.5" ry="2" fill="#3d3a33"/><ellipse cx="4.6" cy="-7" rx="1.5" ry="2" fill="#3d3a33"/>
+      <circle cx="-5" cy="-7.8" r="0.6" fill="#ffffff"/><circle cx="4.2" cy="-7.8" r="0.6" fill="#ffffff"/>
+    </g>
+    <path d="M-1.8 -5 Q0 -3 1.8 -5" fill="none" stroke="#3d3a33" stroke-width="1.5"/>
+  </g>
+</g>
+</svg>

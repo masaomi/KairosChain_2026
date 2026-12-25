@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_marble body</title>
+<defs>
+  <linearGradient id="stone_marble_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3e9e0"/>
+    <stop offset="1" stop-color="#d6c6bf"/>
+  </linearGradient>
+  <clipPath id="stone_marble_body_clip">
+    <path d="M51 99 C56 87 62 79 70 74 Q82 67 99 66 Q118 64 132 72 Q145 80 150 97 Q158 113 156 131 Q153 149 135 154 Q118 158 100 158 Q77 158 62 153 Q47 147 45 130 Q44 113 51 99 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#9a8680" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="#cbb8b0">
+  <ellipse cx="80" cy="157" rx="12.5" ry="8"/>
+  <ellipse cx="121" cy="157" rx="12.5" ry="8"/>
+  <path d="M56 117 C46 116 36 121 34 129 C34 135 40 139 48 139 L58 138 Z"/>
+</g>
+<path d="M51 99 C56 87 62 79 70 74 Q82 67 99 66 Q118 64 132 72 Q145 80 150 97 Q158 113 156 131 Q153 149 135 154 Q118 158 100 158 Q77 158 62 153 Q47 147 45 130 Q44 113 51 99 Z" fill="url(#stone_marble_body_fill)"/>
+<g clip-path="url(#stone_marble_body_clip)" fill="none" stroke="#9fa9b0" stroke-linecap="round" stroke-linejoin="round">
+  <g opacity="0.24">
+    <path d="M115.5 66 C117 77 129 79 133 87 C136 94 143 95 154 102" stroke-width="9"/>
+    <path d="M44 114 C55 111 57 103 64 102" stroke-width="7"/>
+    <path d="M52 151 C60 146 67 152 74 150" stroke-width="6"/>
+  </g>
+  <g stroke-width="2" opacity="0.8">
+    <path d="M115.5 68.5 C117 77 129 79 133 87 C136 94 143 95 148.5 99.5"/>
+    <path d="M44 114 C55 111 57 103 64 102 C69 101 70 97 75 96"/>
+  </g>
+  <g stroke-width="1.5" opacity="0.7">
+    <path d="M123.3 77.9 C122 86 112 86 108 94"/>
+    <path d="M133 87 C131 92 135 96 132 101"/>
+    <path d="M57.5 106.5 C61 109 59.5 112 62 115"/>
+    <path d="M52 151 C60 146 67 152 74 150"/>
+    <path d="M127 157 C130 150 135 153 141 149"/>
+  </g>
+</g>
+<g stroke="#9a8680" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M51 99 C56 87 62 79 70 74 Q82 67 99 66 Q118 64 132 72 Q145 80 150 97 Q158 113 156 131 Q153 149 135 154 Q118 158 100 158 Q77 158 62 153 Q47 147 45 130 Q44 113 51 99 Z" fill="none"/>
+  <path d="M155.5 128 C149 125.5 141 130 140 136.5 C140 143 147 146.5 152.5 143.5" fill="#cbb8b0"/>
+</g>
+<g fill="none" stroke="#ffffff" stroke-linecap="round">
+  <path d="M62 91 Q68 82 79 77.5" stroke-width="4" opacity="0.9"/>
+  <path d="M58.3 98 L57.9 98.9" stroke-width="3.6" opacity="0.9"/>
+  <path d="M145 133.5 Q146.8 131.4 149.5 131" stroke-width="2" opacity="0.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/>
+  <ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

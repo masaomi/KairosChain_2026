@@ -30,6 +30,7 @@ class KairomoneGardenStarterTest < Minitest::Test
       assert_equal text, Kairomone::Art.check!(text), kind
       assert_equal text, Kairomone::Art.starter(kind), kind
       assert text.ascii_only?, "#{kind} is plain ASCII"
+      assert Kairomone::Snapshot.public_text?(text, []), "#{kind} is public-safe text, as its layers are"
     end
   end
 
@@ -70,8 +71,11 @@ class KairomoneGardenStarterTest < Minitest::Test
   # animal and the flat odds) and expects the egg of that birth. Beside each,
   # an individual made as 0.9.1 made it (birthless) still shows the built-in
   # egg, as before.
+  # Changed for the picture library: these individuals are made as 0.10.0 made
+  # them (classic_births), so the suite states that they look as they did. One
+  # born with the library is test_kairomone_looks.rb's.
   def test_an_egg_stage_individual_shows_the_egg
-    store = with_draws(roll: 0) { create }
+    store = classic_births { with_draws(roll: 0) { create } }
     view = store.art_get
     assert_equal ['egg', egg_of('p01')], [view[:shown], view[:svg]]
     assert_nil store.art_material[:starter]
@@ -80,7 +84,7 @@ class KairomoneGardenStarterTest < Minitest::Test
   end
 
   def test_a_hatched_individual_shows_its_kinds_starter_until_a_drawing_is_accepted
-    store = create
+    store = classic_births { create }
     grow_exactly(store, 5)
     fox = Kairomone::Art.starter('animal')
     view = store.art_get
@@ -105,7 +109,7 @@ class KairomoneGardenStarterTest < Minitest::Test
   end
 
   def test_a_kind_that_ships_no_starter_keeps_the_egg_after_hatching
-    store = with_draws(roll: 0) { create('odd', profile: PROFILE.merge('name' => 'Odd', 'kind' => 'other', 'kind_label' => 'Teapot')) }
+    store = classic_births { with_draws(roll: 0) { create('odd', profile: PROFILE.merge('name' => 'Odd', 'kind' => 'other', 'kind_label' => 'Teapot')) } }
     grow_exactly(store, 6)
     assert_equal ['egg', egg_of('p01')], store.art_get.values_at(:shown, :svg)
     plain = birthless { create('plain', profile: PROFILE.merge('name' => 'Plain', 'kind' => 'other', 'kind_label' => 'Teapot')) }
@@ -115,7 +119,7 @@ class KairomoneGardenStarterTest < Minitest::Test
 
   # The kind is the one the profile in force names, and a drawing once accepted ends the starter for good.
   def test_the_starter_follows_the_profile_in_force_and_never_returns_after_a_drawing
-    store = with_draws(roll: 0) { create }
+    store = classic_births { with_draws(roll: 0) { create } }
     grow_exactly(store, 5)
     store.accept_profile(proposal: store.propose_profile(fields: PROFILE.merge('kind' => 'insect', 'kind_label' => 'Ladybug'))[:proposal])
     assert_equal Kairomone::Art.starter('insect'), store.art_get[:svg]
@@ -132,7 +136,7 @@ class KairomoneGardenStarterTest < Minitest::Test
   end
 
   def test_the_console_page_and_the_snapshot_carry_the_starter_as_an_image
-    store = create
+    store = classic_births { create }
     grow_exactly(store, 5)
     uri = Kairomone::Art.data_uri(Kairomone::Art.starter('animal'))
     page = store.send(:art_page, store.chain, 5)
@@ -143,7 +147,7 @@ class KairomoneGardenStarterTest < Minitest::Test
   # The snapshot gives out a starter only through the check it gives a drawing: text that names a local path is
   # left out and counted, as it is for an accepted drawing.
   def test_the_snapshot_withholds_a_starter_whose_text_is_not_public
-    store = create
+    store = classic_births { create }
     grow_exactly(store, 5)
     leaky = Kairomone::Art.starter('animal').sub(%r{<desc>[^<]*</desc>}, "<desc>drawn in #{@host}/notes</desc>")
     assert Kairomone::Art.valid?(leaky)

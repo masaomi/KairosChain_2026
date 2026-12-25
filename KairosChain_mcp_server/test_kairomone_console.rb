@@ -929,10 +929,13 @@ class KairomoneConsoleChildArgvTest < Minitest::Test
   def test_argv_names_every_required_flag_once_and_nothing_else
     argv = KC::Child.argv(project: @project, flag_settings: @settings, claude: '/opt/fake/claude')
     assert_equal '/opt/fake/claude', argv.first
-    bare = %w[-p --verbose --replay-user-messages --disable-slash-commands --strict-mcp-config]
+    # --include-partial-messages since 2026-12-24: a reply is shown while it is written.
+    bare = %w[-p --verbose --replay-user-messages --include-partial-messages --disable-slash-commands --strict-mcp-config]
     values = { '--input-format' => 'stream-json', '--output-format' => 'stream-json', '--permission-prompts' => 'host',
                '--permission-prompt-tool' => 'stdio', '--permission-mode' => 'manual', '--setting-sources' => '',
-               '--mcp-config' => File.join(@project_dir, '.mcp.json'), '--append-system-prompt-file' => @project.skill_md_path }
+               '--mcp-config' => File.join(@project_dir, '.mcp.json'), '--append-system-prompt-file' => @project.skill_md_path,
+               # Always given, the start values unless named (design 2026-12-20 Inv 2).
+               '--model' => 'opus', '--effort' => 'low' }
     flags = argv.drop(1).select { |a| a.start_with?('-') }
     assert_equal (bare + values.keys + %w[--tools --settings]).sort, flags.sort, 'each flag once, no other flag'
     assert_equal 1 + bare.length + 2 * (values.length + 2), argv.length, 'no other argument'
@@ -1401,7 +1404,7 @@ class KairomoneConsoleServerTest < Minitest::Test
   def test_the_session_header_is_required_everywhere_but_the_page_and_the_exchange
     session = session!
     routes = [[:get, '/events?after=0'], [:get, '/status'], [:post, '/message'], [:post, '/permission/req-x'],
-              [:post, '/mode'], [:post, '/interrupt']]
+              [:post, '/mode'], [:post, '/model'], [:post, '/effort'], [:post, '/interrupt']]
     routes.each do |method, path|
       [nil, '', @bootstrap, '0' * 64, session.upcase].each do |value|
         next if value == session
@@ -1484,6 +1487,32 @@ class KairomoneConsoleServerTest < Minitest::Test
     feed(L.can_use_tool('req-http-2', 'toolu_h2', 'Bash', input, description: 'Print'))
     assert_equal '200', request(:post, '/permission/req-http-2', session: session, body: { 'decision' => 'deny' }).code
     assert_equal ['deny'], answers_for('req-http-2').map { |a| a.dig('response', 'response', 'behavior') }
+  end
+
+  # Design 2026-12-20 Inv 1: the two routes read one word each, and only a listed word reaches Claude Code.
+  def test_model_and_effort_routes
+    session = session!
+    confirm_mode!
+    choices = -> { @writes.select { |w| %w[set_model apply_flag_settings].include?(w.dig('request', 'subtype')) } }
+    res = request(:post, '/model', session: session, body: { 'model' => 'sonnet' })
+    assert_equal '202', res.code
+    assert_kind_of Integer, JSON.parse(res.body)['seq']
+    assert_equal [{ 'subtype' => 'set_model', 'model' => 'sonnet' }], choices.call.map { |w| w['request'] }
+    pending = request(:post, '/effort', session: session, body: { 'effort' => 'high' })
+    assert_equal ['409', 'choice_change_pending'], [pending.code, JSON.parse(pending.body)['reason']]
+    feed(JSON.generate('type' => 'control_response',
+                       'response' => { 'subtype' => 'success', 'request_id' => choices.call.last['request_id'], 'response' => { 'model' => 'claude-sonnet-5-5' } }))
+    assert_equal '202', request(:post, '/effort', session: session, body: { 'effort' => 'high' }).code
+    assert_equal({ 'subtype' => 'apply_flag_settings', 'settings' => { 'effortLevel' => 'high' } }, choices.call.last['request'])
+    count = @writes.length
+    [[{ 'model' => 'gpt-5' }, 'invalid_word'], [{ 'model' => { 'effortLevel' => 'low' } }, 'invalid_word'], [{}, 'invalid_word'],
+     [{ 'effort' => 'ultra' }, 'invalid_word']].each do |body, reason|
+      path = body.key?('effort') ? '/effort' : '/model'
+      res = request(:post, path, session: session, body: body)
+      assert_equal '409', res.code, body.inspect
+      assert_equal reason, JSON.parse(res.body)['reason'], body.inspect
+    end
+    assert_equal count, @writes.length, 'a refused word writes nothing'
   end
 
   def test_mode_interrupt_and_status_routes

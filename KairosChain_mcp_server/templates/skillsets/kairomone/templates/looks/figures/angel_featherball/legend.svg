@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_featherball legend</title>
+<g id="angel_featherball_legend_quills" fill="none" stroke="#efd48f" stroke-width="2.6" stroke-linecap="round">
+  <path d="M163.5 47.6 Q157.5 50.5 153 55.5 M161.5 61.4 Q155 63.5 150 67.5 M154.5 74 Q150.5 75.2 147 77.3"/>
+  <path d="M36.5 47.6 Q42.5 50.5 47 55.5 M38.5 61.4 Q45 63.5 50 67.5 M45.5 74 Q49.5 75.2 53 77.3"/>
+</g>
+<g id="angel_featherball_legend_down" stroke="#9298b2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(34 179) rotate(-66) scale(0.9)">
+    <path d="M0 8 C-6.5 5.5 -7.5 -3 -2.5 -9.5 C4 -8.5 7.5 -3.5 6 1.5 L3 1.8 L4.5 4.6 C3.2 6.5 1.8 7.5 0 8 Z" fill="#f7f7fb"/>
+    <path d="M0 8 L0.8 12.5" fill="none"/>
+    <path d="M-0.2 4 Q-0.4 0 -1.6 -3.5" fill="none" stroke="#efd48f" stroke-width="2"/>
+  </g>
+  <g transform="translate(171 175) rotate(62)">
+    <path d="M0 8 C-6.5 5.5 -7.5 -3 -2.5 -9.5 C4 -8.5 7.5 -3.5 6 1.5 L3 1.8 L4.5 4.6 C3.2 6.5 1.8 7.5 0 8 Z" fill="#f7f7fb"/>
+    <path d="M0 8 L0.8 12.5" fill="none"/>
+    <path d="M-0.2 4 Q-0.4 0 -1.6 -3.5" fill="none" stroke="#efd48f" stroke-width="2"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet legend back</title>
+<defs>
+  <radialGradient id="monster_bigfeet_legend_back_glow" cx="50%" cy="55%" r="62%">
+    <stop offset="0.5" stop-color="#f9e6b8"/>
+    <stop offset="1" stop-color="#c7ae86"/>
+  </radialGradient>
+  <linearGradient id="monster_bigfeet_legend_back_frost" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.15" stop-color="#e2f5ec"/>
+    <stop offset="0.8" stop-color="#b4e0d3"/>
+  </linearGradient>
+</defs>
+<g id="monster_bigfeet_legend_back_den" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M14 166 C9 130 9 96 20 66 C4 56 8 24 34 20 C50 18 60 26 63 36 C62 18 78 10 100 10 C122 10 138 18 137 36 C140 26 150 18 166 20 C192 24 196 56 180 66 C191 96 191 130 186 166 Z" fill="#ddd0b8"/>
+  <g fill="#c7ae86" opacity="0.6">
+    <path d="M14 88 Q22 88 30 95 Q20 96 12.4 98 Z M11.2 117 Q20 118 28 125 Q19 127 11.2 129 Z M12.4 145 Q20 146 28 151 Q20 154 13.4 156 Z"/>
+    <path d="M186 88 Q178 88 170 95 Q180 96 187.6 98 Z M188.8 117 Q180 118 172 125 Q181 127 188.8 129 Z M187.6 145 Q180 146 172 151 Q180 154 186.6 156 Z"/>
+  </g>
+  <path d="M19 47 Q29 40 40 42 M24 54.5 Q30 51 38 51 M181 47 Q171 40 160 42 M176 54.5 Q170 51 162 51" fill="none" stroke="#c7ae86" stroke-width="4" opacity="0.6"/>
+  <path d="M26 166 C20 120 22 78 44 56 C60 42 140 42 156 56 C178 78 180 120 174 166 Z" fill="url(#monster_bigfeet_legend_back_glow)" stroke="#b09c7d" stroke-width="2"/>
+  <path d="M14 166 C9 130 9 96 20 66 C4 56 8 24 34 20 C50 18 60 26 63 36 C62 18 78 10 100 10 C122 10 138 18 137 36 C140 26 150 18 166 20 C192 24 196 56 180 66 C191 96 191 130 186 166" fill="none" stroke="#b09c7d" stroke-width="2.4"/>
+  <g fill="#f6e7cb" stroke="#b09c7d" stroke-width="1.4">
+    <ellipse cx="29" cy="30" rx="8" ry="4.4" transform="rotate(-35 29 30)"/>
+    <ellipse cx="98" cy="15.6" rx="8.5" ry="3"/>
+    <ellipse cx="171" cy="30" rx="8" ry="4.4" transform="rotate(35 171 30)"/>
+  </g>
+  <ellipse cx="100" cy="167" rx="90" ry="6.5" fill="#dbe3dd"/>
+</g>
+<g id="monster_bigfeet_legend_back_mane" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 78 Q48 62 43 47 Q50 47 56 50 Q51 42 50 33 Q58 35 64 41 Q62 31 66 22 Q76 28 82 40 L112 40 Q118 28 127 20 Q132 30 131 40 Q138 33 147 32 Q147 42 142 50 Q149 46 157 47 Q152 62 138 78 Z" fill="url(#monster_bigfeet_legend_back_frost)" stroke="#4f857c" stroke-width="2.8"/>
+  <path d="M71 37 Q69 33 68.5 29 M62 49 Q58 44 55 39 M124 37 Q126 32 126 27 M136 47 Q140 43 142 38" fill="none" stroke="#68a399" stroke-width="2.6"/>
+</g>
+</svg>

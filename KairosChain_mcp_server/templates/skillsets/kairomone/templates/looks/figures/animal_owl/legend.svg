@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_owl legend</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_owl_legend_tuft_left">
+    <path d="M44.7 46.8 C41 38 36 29 34 20 Q33 11.5 40.5 14.5 C50 18.5 59 31 64.1 46.7 Q59 47.5 57.5 52 Q51.5 47 44.7 46.8 Z" fill="#a67f6d"/>
+    <path d="M38.7 33.5 C36.75 29 35 24.5 34 20 Q33 11.5 40.5 14.5 C45.25 16.5 49.9 20.6 53.9 26.2 Q49 26.5 48 31 Q43 29 38.7 33.5 Z" fill="#eceaea"/>
+    <path d="M44.7 46.8 C41 38 36 29 34 20 Q33 11.5 40.5 14.5 C50 18.5 59 31 64.1 46.7" fill="none" stroke="#866557"/>
+  </g>
+  <g id="animal_owl_legend_tuft_right">
+    <path d="M155.3 46.8 C159 38 164 29 166 20 Q167 11.5 159.5 14.5 C150 18.5 141 31 135.9 46.7 Q141 47.5 142.5 52 Q148.5 47 155.3 46.8 Z" fill="#a67f6d"/>
+    <path d="M161.3 33.5 C163.25 29 165 24.5 166 20 Q167 11.5 159.5 14.5 C154.75 16.5 150.1 20.6 146.1 26.2 Q151 26.5 152 31 Q157 29 161.3 33.5 Z" fill="#eceaea"/>
+    <path d="M155.3 46.8 C159 38 164 29 166 20 Q167 11.5 159.5 14.5 C150 18.5 141 31 135.9 46.7" fill="none" stroke="#866557"/>
+  </g>
+  <g id="animal_owl_legend_brows" fill="#eceaea" stroke="#866557">
+    <path d="M91 89.5 C88 82.5 78 78 66 80.5 C53 83 43 88 35 96.5 C42 92.8 48 91.8 54 92 C52 94.5 50.5 96.5 49 99 C55 96.5 60 93.5 66 92.5 C75 91 84 92.5 91 89.5 Z"/>
+    <path d="M109 89.5 C112 82.5 122 78 134 80.5 C147 83 157 88 165 96.5 C158 92.8 152 91.8 146 92 C148 94.5 149.5 96.5 151 99 C145 96.5 140 93.5 134 92.5 C125 91 116 92.5 109 89.5 Z"/>
+    <path d="M82 86.6 C75 84.4 66 85 56 88 M118 86.6 C125 84.4 134 85 144 88" fill="none" stroke="#cbc7cb" stroke-width="2.2"/>
+  </g>
+</g>
+<g id="animal_owl_legend_flecks" fill="#f9eedb">
+  <ellipse cx="50.6" cy="39" rx="1.8" ry="3.2" transform="rotate(-28 50.6 39)"/>
+  <ellipse cx="149.4" cy="39" rx="1.8" ry="3.2" transform="rotate(28 149.4 39)"/>
+</g>
+</svg>

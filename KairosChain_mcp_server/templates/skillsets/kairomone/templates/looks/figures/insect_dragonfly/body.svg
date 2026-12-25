@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_dragonfly body</title>
+<defs>
+  <linearGradient id="insect_dragonfly_body_shell" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#bfe0cd"/>
+    <stop offset="1" stop-color="#82b5a9"/>
+  </linearGradient>
+  <linearGradient id="insect_dragonfly_body_dome" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a9d3c6"/>
+    <stop offset="1" stop-color="#9bcabb"/>
+  </linearGradient>
+  <linearGradient id="insect_dragonfly_body_wing" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0.3" stop-color="#f3faf8" stop-opacity="0.85"/>
+    <stop offset="1" stop-color="#c3dfe2" stop-opacity="0.8"/>
+  </linearGradient>
+</defs>
+<g stroke="#86a9ad" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <g transform="translate(89 102) scale(-1 1) rotate(-11)">
+    <path d="M0 -3 C14 -4.5 32 -8.5 48 -9 C61 -9.2 69 -5 68 1 C67 7.5 55 10 42 9.2 C26 8 12 5 0 3 Z" fill="url(#insect_dragonfly_body_wing)"/>
+    <path d="M28 -2.5 Q44 -5 58 -4 M28 1.5 Q42 1 54 4.5 M43 -4.2 L45 1.8" stroke-width="1.8" opacity="0.65"/>
+    <path d="M37 5.2 Q42 6.2 48 6.2" stroke="#ffffff" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(111 102) rotate(-12)">
+    <path d="M0 -3 C14 -4.5 32 -8.5 48 -9 C61 -9.2 69 -5 68 1 C67 7.5 55 10 42 9.2 C26 8 12 5 0 3 Z" fill="url(#insect_dragonfly_body_wing)"/>
+    <path d="M28 -2.5 Q44 -5 58 -4 M28 1.5 Q42 1 54 4.5 M43 -4.2 L45 1.8" stroke-width="1.8" opacity="0.65"/>
+    <path d="M37 5.2 Q42 6.2 48 6.2" stroke="#ffffff" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(90 99) scale(-1 1) rotate(-48)">
+    <path d="M0 -2.5 C22 -4 46 -9 68 -10.5 C84 -11 93 -6 92 1 C91 8.5 76 11 60 9.5 C40 7.5 18 4.5 0 2.5 Z" fill="url(#insect_dragonfly_body_wing)"/>
+    <path d="M38 -2.5 Q60 -6 80 -4.5 M38 1.5 Q58 0.5 76 4.5 M58 -5 L61 1.2 M69 -5.2 L71 3" stroke-width="1.8" opacity="0.65"/>
+    <path d="M51 5 Q58 6.3 66 6.6" stroke="#ffffff" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(110 99) rotate(-46)">
+    <path d="M0 -2.5 C22 -4 46 -9 68 -10.5 C84 -11 93 -6 92 1 C91 8.5 76 11 60 9.5 C40 7.5 18 4.5 0 2.5 Z" fill="url(#insect_dragonfly_body_wing)"/>
+    <path d="M38 -2.5 Q60 -6 80 -4.5 M38 1.5 Q58 0.5 76 4.5 M58 -5 L61 1.2 M69 -5.2 L71 3" stroke-width="1.8" opacity="0.65"/>
+    <path d="M51 5 Q58 6.3 66 6.6" stroke="#ffffff" stroke-width="2.4"/>
+  </g>
+</g>
+<g stroke="#5f8c8a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 125 C55 124.8 48 126.8 43 129.6 C39 132.6 40 137.2 45 137.6 C51 138 57 136.6 63 134.4 Z" fill="#9bcabb"/>
+  <path d="M138 119 C145 116.8 152.5 117.4 155.4 121.6 C157.6 126.4 154 130.8 148.6 130.8 C144.6 130.8 141 130 137.6 128.8 Z" fill="#9bcabb"/>
+  <ellipse cx="83" cy="157" rx="11" ry="7.5" fill="#74a59c"/>
+  <ellipse cx="117" cy="157" rx="11" ry="7.5" fill="#74a59c"/>
+  <path d="M100 67 C122 67 143 87 144 119 C144.6 143 127 158 100 158 C73 158 55.4 143 56 119 C57 87 78 67 100 67 Z" fill="url(#insect_dragonfly_body_shell)"/>
+  <path d="M60.6 96.4 A21 17.5 -32 0 1 65.7 66.7 A21 17.5 -32 0 1 91 68 C90 80 76 96 60.6 96.4 Z" fill="url(#insect_dragonfly_body_dome)" stroke="none"/>
+  <path d="M139.4 96.4 A21 17.5 32 0 0 134.3 66.7 A21 17.5 32 0 0 109 68 C110 80 124 96 139.4 96.4 Z" fill="url(#insect_dragonfly_body_dome)" stroke="none"/>
+  <path d="M91 68 C90 80 76 96 60.6 96.4 M109 68 C110 80 124 96 139.4 96.4" fill="none" stroke="#74a59c" stroke-width="2" opacity="0.45"/>
+  <path d="M60.6 96.4 A21 17.5 -32 0 1 65.7 66.7 A21 17.5 -32 0 1 91 68 M139.4 96.4 A21 17.5 32 0 0 134.3 66.7 A21 17.5 32 0 0 109 68" fill="none"/>
+</g>
+<path d="M68 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M74.6 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M64.7 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M71.3 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M132 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M125.4 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M135.3 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M128.7 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z" fill="#c0dfe4" opacity="0.4"/>
+<path d="M135 136.5 Q134.5 143.5 128.5 146.5" fill="none" stroke="#74a59c" stroke-width="2.6" stroke-linecap="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="69" cy="126" rx="7" ry="4"/><ellipse cx="131" cy="126" rx="7" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_raincoat wiggle</title>
+<defs>
+  <linearGradient id="human_raincoat_wiggle_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0d078"/>
+    <stop offset="1" stop-color="#d9aa58"/>
+  </linearGradient>
+  <linearGradient id="human_raincoat_wiggle_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fbe2ca"/>
+    <stop offset="1" stop-color="#f0c5a5"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M131 132.5 Q143 127.5 155 125 L160.5 139.5 Q150 144 137 149.5 Q128 146 131 132.5 Z" fill="url(#human_raincoat_wiggle_coat)" stroke="#a27e49"/>
+  <path d="M157.5 127 C158.6 125 158 122.6 158.6 120.6 C159.5 117.7 163.3 117.8 164 120.7 C164.3 122 163.9 123.2 164.3 124.3 C165.6 121.6 168.8 120.2 171.6 121.6 C175 123.4 175.5 128 173.2 131.5 C170.6 135.6 166 138 161 137.8 Z" fill="url(#human_raincoat_wiggle_skin)" stroke="#b58469"/>
+  <rect x="154.3" y="123" width="7" height="18.5" rx="3.5" transform="rotate(-20 157.8 132.2)" fill="#b4cfd0" stroke="#6a8d95"/>
+</g>
+</svg>

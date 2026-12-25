@@ -26,8 +26,8 @@ class Kairomone09SnapshotTest < Minitest::Test
 
   def secret_rich
     store = create
-    store.configure_companion(request_id: 'dir', expected_revision: 0, direction: { 'preset' => 'custom', 'text' => 'SECRET-DIRECTION' })
-    store.configure_companion(request_id: 'mem', expected_revision: 1, memory_enabled: true)
+    # Since 2026-12-24 a new Kairomone starts with its memory switch on, as revision 1.
+    store.configure_companion(request_id: 'dir', expected_revision: 1, direction: { 'preset' => 'custom', 'text' => 'SECRET-DIRECTION' })
     store.remember_companion(request_id: 'chat', conversation_id: 'cc_one', message_ids: ['m1'], consent_revision: 2,
                              summary: 'SECRET-CHAT about the garden', memory_enabled: true)
     one_cycle(store, 'moss', subjects: %w[botany ecology], topic: 'SECRET-TOPIC about my health', title: 'Moss holds water',

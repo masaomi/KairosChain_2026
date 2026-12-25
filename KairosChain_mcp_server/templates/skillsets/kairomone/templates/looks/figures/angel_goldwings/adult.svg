@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_goldwings adult</title>
+<defs>
+  <linearGradient id="angel_goldwings_adult_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#55494e"/>
+    <stop offset="1" stop-color="#3b3237"/>
+  </linearGradient>
+  <linearGradient id="angel_goldwings_adult_gold" x1="80%" y1="0%" x2="20%" y2="100%">
+    <stop offset="0" stop-color="#f7dd98"/>
+    <stop offset="1" stop-color="#dcab52"/>
+  </linearGradient>
+</defs>
+<g id="angel_goldwings_adult_curls_left" fill="none" stroke="#2a2327" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 74 A8.5 8.5 0 0 1 51 60 A8.5 8.5 0 0 1 62 50 A8.5 8.5 0 0 1 76 50 Q78 62 64 67 Q56 71 48 74 Z" fill="url(#angel_goldwings_adult_hair)"/>
+  <path d="M63 62 Q62 56 68 56 Q72 58 69 61" stroke-width="2.4"/>
+  <path d="M54 63 Q56 58 61 55" stroke="#7c6c72" stroke-width="3.2"/>
+</g>
+<g id="angel_goldwings_adult_curls_right" transform="matrix(-1 0 0 1 200 0)" fill="none" stroke="#2a2327" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 74 A8.5 8.5 0 0 1 51 60 A8.5 8.5 0 0 1 62 50 A8.5 8.5 0 0 1 76 50 Q78 62 64 67 Q56 71 48 74 Z" fill="url(#angel_goldwings_adult_hair)"/>
+  <path d="M63 62 Q62 56 68 56 Q72 58 69 61" stroke-width="2.4"/>
+</g>
+<g id="angel_goldwings_adult_laurel" fill="#f7dd98" stroke="#a5783a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(58 93) rotate(-75)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(63 82) rotate(-50)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="translate(71 76) rotate(-25)"/>
+  <path d="M0 0 Q5 -9 13 0 Q5 9 0 0 Z" transform="matrix(-1 0 0 1 200 0) translate(71 76) rotate(-25)"/>
+</g>
+<g id="angel_goldwings_adult_sash" stroke="#a5783a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M111 141.7 L126 140.3 Q114 154 96 160.5 L79 159.4 Q100 153 111 141.7 Z" fill="url(#angel_goldwings_adult_gold)" stroke-width="2.6"/>
+  <circle cx="112" cy="148.5" r="3.8" fill="#fdf0c8" stroke-width="2.2"/>
+</g>
+</svg>

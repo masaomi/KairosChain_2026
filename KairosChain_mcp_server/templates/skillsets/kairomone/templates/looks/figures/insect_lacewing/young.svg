@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_lacewing young</title>
+<g id="insect_lacewing_young_left" stroke="#76967a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M77 53 C73 46 73 37 80 32" fill="none"/>
+  <circle cx="81" cy="31.5" r="3.6" fill="#e6c77c"/>
+  <path d="M74 80 C68 74 61 72 52 75 C53 78 54 80 56 83 C53 84 51 86 49 89 C54 91 58 93 62 93 C67 92 69 89 69 86 C73 86 75 83 74 80 Z" fill="#f7f3d4"/>
+</g>
+<g id="insect_lacewing_young_right" transform="translate(200 0) scale(-1 1)" stroke="#76967a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M77 53 C73 46 73 37 80 32" fill="none"/>
+  <circle cx="81" cy="31.5" r="3.6" fill="#e6c77c"/>
+  <path d="M74 80 C68 74 61 72 52 75 C53 78 54 80 56 83 C53 84 51 86 49 89 C54 91 58 93 62 93 C67 92 69 89 69 86 C73 86 75 83 74 80 Z" fill="#f7f3d4"/>
+</g>
+</svg>

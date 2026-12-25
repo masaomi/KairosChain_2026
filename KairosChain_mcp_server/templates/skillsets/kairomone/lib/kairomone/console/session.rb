@@ -5,7 +5,9 @@ module Kairomone
     # The console's account of one Claude Code child. Every stream line
     # becomes numbered events that every page connection replays in full; the
     # only things written back are the console's own control requests,
-    # permission answers and owner messages. Nothing is allowed by default, by
+    # permission answers, owner messages and the console's own signals
+    # (start_console_turn), which are never shown or recorded as the owner's.
+    # Nothing is allowed by default, by
     # timeout or because an echo said so, and no control request other than a
     # tool permission is ever answered with allow.
     #
@@ -16,13 +18,29 @@ module Kairomone
       ASKING_WORD = 'default'
       # What the owner calls a mode, and the word Claude Code reports for it.
       MODE_TARGETS = { 'auto' => 'auto', 'ask' => ASKING_WORD }.freeze
+      # The model and the effort the child runs on (design 2026-12-20 Inv 1, 2): the owner names each by one of
+      # these words, and the word is what Claude Code is given — at start as --model / --effort, later in a request
+      # the console builds itself. No other word, and nothing the page sends but the word, ever reaches Claude Code.
+      CHOICES = { 'model' => %w[opus fable sonnet haiku].freeze, 'effort' => %w[low medium high xhigh max].freeze }.freeze
+      START_CHOICES = { 'model' => 'opus', 'effort' => 'low' }.freeze
       MESSAGE_LIMIT = 32 * 1024
+      # How much of a reply is shown while it is written: what the page gives its markdown form (console.html, MD_MAX).
+      # A longer reply stops growing there, and its finished text is shown whole.
+      DRAFT_LIMIT = 64 * 1024
+      # The two texts Claude Code writes as a user line of its own when it has been interrupted (2.1.357): the first in
+      # the middle of a reply or a tool call's input, the second when a tool was in use.
+      INTERRUPT_LINES = ['[Request interrupted by user]', '[Request interrupted by user for tool use]'].freeze
       DENY_MESSAGES = {
         'owner' => 'The owner denied this in the Kairomone console.',
         'console_stop' => 'The Kairomone console stopped before this was answered; it was not allowed.',
-        'console' => 'The Kairomone console denied this request without asking the owner.'
+        'console' => 'The Kairomone console denied this request without asking the owner.',
+        'act_limit' => 'The turn the Kairomone console started has ended, was interrupted or reached its time limit, so this request was denied; the owner did not answer it.'
       }.freeze
-      LOG_TOKEN = /\A[\w.:-]{1,128}\z/
+      # The turns the console may start by itself (Scheduler). Their text begins with a marker that names the act and the
+      # individual; a page message begins with its ID line, `[Kairomone: `, so neither can be taken for the other.
+      CONSOLE_ACTS = %w[greet diary walk learn].freeze
+      # The bracketed end is how Claude Code names a variant of a model: claude-opus-5-6[1m].
+      LOG_TOKEN = /\A[\w.:-]{1,128}(?:\[[\w.-]{1,16}\])?\z/
       # How deep a stream line may nest and still be read. The gate reads a
       # call with JSON's default limit of 100 (gate.rb) and refuses what is
       # deeper, and Claude Code nests the same tool input deeper on the stream
@@ -37,7 +55,13 @@ module Kairomone
 
       # server: the one MCP server the child runs, named to the page on
       # child_started so it reads Kairomone tool results of that server only.
-      def initialize(writer:, clock: -> { Time.now.utc }, memory_cap_bytes: 64 * 1024 * 1024, log: ->(_h) {}, server: nil)
+      # model, effort: the words the child was started with (--model, --effort; Child.argv), shown as the start
+      # values from start! until Claude Code names others (design 2026-12-20 Inv 4).
+      def initialize(writer:, clock: -> { Time.now.utc }, memory_cap_bytes: 64 * 1024 * 1024, log: ->(_h) {}, server: nil,
+                     model: START_CHOICES['model'], effort: START_CHOICES['effort'])
+        raise ArgumentError, "model must be one of #{CHOICES['model'].join(', ')}" unless CHOICES['model'].include?(model)
+        raise ArgumentError, "effort must be one of #{CHOICES['effort'].join(', ')}" unless CHOICES['effort'].include?(effort)
+        @start_choices = { 'model' => model, 'effort' => effort }.freeze
         @writer = writer
         @server = server.is_a?(String) && SERVER_NAME.match?(server) ? server : nil
         @clock = clock
@@ -55,14 +79,25 @@ module Kairomone
         @confirmed = nil      # the word the console last confirmed; nil = none
         @mode_request = nil   # the one mode change awaiting the CLI's answer
         @interrupt_ids = {}
+        @interrupted = nil    # why the console interrupted the turn in progress first, until that turn has ended
+        @draft = nil          # {index, text}: the reply being written, until its finished text or its end is known
+        @draft_rev = 0        # moves with every change of the text events_and_draft gives
         @pending = {}         # request_id => {tool_use_id, tool_name, input}
         @answered = {}        # request_id => decision sent
         @answer_for_tool = {} # tool_use_id => decision sent
         @tool_names = {}
         @unreplayed = []      # owner messages sent and not yet echoed back
         @turn_open = @turn_replayed = @turn_foreign = false
+        @turn_act = false     # whether the last message echoed back in this turn was a signal of the console's
         @accepting = false
         @accept_reason = 'mode_unconfirmed'
+        @choices = {}          # 'model' => {'word', 'resolved'}, 'effort' => {'word'}: what Claude Code runs on
+        @choice_request = nil  # the one model or effort change awaiting Claude Code's answer
+        @choosing = false
+        @choose_reason = 'not_started'
+        @act = nil             # the console's own turn: {act, kairomone, text, until, over}; nil when none is under way
+        @turns_ended = 0
+        @last_activity_at = nil # the last thing said, answered, interrupted or finished; nil until there is one
         @log_failed = false
       end
 
@@ -82,6 +117,8 @@ module Kairomone
           @session_id = session_id
           emit('child_started', { 'session_id' => session_id, 'resumed' => resumed ? true : false }.merge(@server ? { 'mcp_server' => @server } : {}))
           record('child_started', 'resumed' => resumed ? true : false, 'session_id' => token(session_id))
+          note_choice('model', @start_choices['model'], nil, 'start')
+          note_choice('effort', @start_choices['effort'], nil, 'start')
           refresh_accepting(force: true)
           request_mode_change(target, by: 'console') unless @mode_request || @stopped || @exited
           true
@@ -108,11 +145,68 @@ module Kairomone
           next [:refused, 'invalid_text'] unless text
           next [:refused, 'empty'] if text.strip.empty?
           next [:refused, 'too_long'] if text.bytesize > MESSAGE_LIMIT
-          @unreplayed << { 'text' => text, 'cancellable' => false }
-          emit('owner_message', 'text' => text)
+          # An act whose turn never came (interrupted before its echo) must not cut the owner's turn at its old limit. Should
+          # that turn still come, its echo says so (@turn_act), and what it asks is denied.
+          @act = nil
+          say(text) { emit('owner_message', 'text' => text) }
+        end
+      end
+
+      def self.act_marker(act, kairomone) = "[Kairomone console: #{act} #{kairomone}]"
+
+      # A turn the console starts (Scheduler), beside the owner's message: refused for the same reasons, and also while a
+      # model or effort change or a permission request is open. text: the marker, an empty line, and the fixed words of
+      # the act. Registered like a sent message, so its echo is no foreign turn; shown and recorded as the console's,
+      # never as the owner's. limit: seconds after which close_overdue_turn! ends it.
+      # => :accepted | [:refused, reason]
+      def start_console_turn(act:, kairomone:, text:, limit:)
+        text = utf8(text)
+        raise ArgumentError, "act must be one of #{CONSOLE_ACTS.join(', ')}" unless CONSOLE_ACTS.include?(act)
+        raise ArgumentError, 'kairomone must be a listing ID' unless kairomone.is_a?(String) && Paths::ID.match?(kairomone)
+        raise ArgumentError, 'the text must begin with the marker of its act' unless text&.start_with?("#{self.class.act_marker(act, kairomone)}\n\n")
+        raise ArgumentError, 'the text is too long' if text.bytesize > MESSAGE_LIMIT
+        raise ArgumentError, 'the limit must be a positive number of seconds' unless limit.is_a?(Numeric) && limit.positive?
+        transaction do
+          reason = refusal || ('choice_change_pending' if @choice_request) || ('permission_pending' unless @pending.empty?)
+          next [:refused, reason] if reason
+          @act = { 'act' => act, 'kairomone' => kairomone, 'text' => text, 'until' => @clock.call + limit, 'over' => false }
+          record('console_turn', 'act' => act, 'kairomone' => token(kairomone))
+          # A signal's words are the same each time. One that an interrupt took before its echo is long settled when the
+          # next comes; left here, it would take the echo of this one, which would then count as unanswered for ever.
+          @unreplayed.reject! { |m| m['cancellable'] && m['text'] == text }
+          say(text, act: true) { emit('console_turn', 'act' => act, 'kairomone' => kairomone, 'text' => text) }
+        end
+      end
+
+      # Ends a console turn that has passed its limit: it is interrupted once, and whatever it asks is denied each time,
+      # so no turn the owner did not start holds the conversation. When nothing is running (the act was interrupted before
+      # Claude Code echoed it) nothing is said or stopped; the limit still holds should its turn begin late, until the
+      # next message or signal takes its place. A foreign turn is stopped by its own rule.
+      def close_overdue_turn!(now = @clock.call)
+        transaction do
+          next false unless @act && !@stopped && !@exited && now >= @act['until']
+          if @turn_foreign || !turn_in_progress?
+            @act['over'] = false
+            next false
+          end
+          unless @act['over']
+            @act['over'] = true
+            emit('console_turn_over', @act.slice('act', 'kairomone'))
+            record('console_turn_over', 'act' => @act['act'], 'kairomone' => token(@act['kairomone']))
+            interrupt_turn('act_limit')
+          end
+          deny_pending('act_limit')
           refresh_accepting
-          deliver('type' => 'user', 'message' => { 'role' => 'user', 'content' => text })
-          :accepted
+          true
+        end
+      end
+
+      # The state of the console's own acts (Scheduler), shown to every page as an event. => its number, or
+      # [:refused, 'stopped'].
+      def announce_acts(state)
+        transaction do
+          next [:refused, 'stopped'] if @stopped
+          emit('acts', state)['seq']
         end
       end
 
@@ -125,6 +219,7 @@ module Kairomone
           next :not_found unless @pending.key?(request_id)
           next :not_allowable if decision == 'allow' && !@pending[request_id]['exact']
           resolve(request_id, decision, by: 'owner')
+          touch
           :ok
         end
       end
@@ -140,6 +235,23 @@ module Kairomone
           next [:refused, 'not_started'] unless @started
           next [:refused, 'mode_change_pending'] if @mode_request
           opened = request_mode_change(target, by: 'owner')
+          yield opened['seq'] if block_given?
+          refresh_accepting
+          :sent
+        end
+      end
+
+      # The owner's change of the model or the effort (design 2026-12-20). what: 'model' or 'effort'; word: one of
+      # CHOICES[what]. Only between turns, and one change at a time (Inv 3). A block is given the number of the
+      # choice_request event this call opened, inside the change that opened it.
+      def request_choice(what, word)
+        transaction do
+          words = CHOICES[what]
+          next [:refused, 'invalid_choice'] unless words
+          next [:refused, 'invalid_word'] unless word.is_a?(String) && words.include?(word)
+          reason = choose_refusal
+          next [:refused, reason] if reason
+          opened = open_choice_request(what, word)
           yield opened['seq'] if block_given?
           refresh_accepting
           :sent
@@ -180,9 +292,12 @@ module Kairomone
         transaction do
           next false if @exited
           @exited = true
+          @act = nil
+          draft!(nil)
           code = exit_code(status)
           emit('child_exited', 'status' => code)
           close_mode_request('child_exited') if @mode_request
+          close_choice_request('child_exited') if @choice_request
           record('child_exited', 'status' => code)
           refresh_accepting
           true
@@ -198,6 +313,12 @@ module Kairomone
         @monitor.synchronize { (@events[[seq, 0].max..] || []).dup }
       end
 
+      # The events after a number and the reply being written, read in one step: read apart, a reply that is finished
+      # between the two would be in neither. => [events, {'rev', 'text'}]; text is nil while no reply is being written.
+      def events_and_draft(seq)
+        @monitor.synchronize { [events_after(seq), { 'rev' => @draft_rev, 'text' => @draft && !@draft['text'].empty? ? @draft['text'].dup : nil }] }
+      end
+
       def last_seq = @monitor.synchronize { @seq }
       def mode_word = @monitor.synchronize { @mode_word }
       def asking? = @monitor.synchronize { @mode_word == ASKING_WORD }
@@ -206,6 +327,16 @@ module Kairomone
       def pending_ids = @monitor.synchronize { @pending.keys }
       def session_id = @monitor.synchronize { @session_id }
       def stopped? = @monitor.synchronize { @stopped }
+      def choice(what) = @monitor.synchronize { @choices[what]&.dup }
+      def choosing? = @monitor.synchronize { @choosing }
+      def choose_reason = @monitor.synchronize { @choose_reason }
+      def exited? = @monitor.synchronize { @exited }
+      # Whether Claude Code runs in the mode that asks nobody, confirmed and with no change under way.
+      def auto? = @monitor.synchronize { @confirmed == MODE_TARGETS['auto'] && @mode_request.nil? }
+      def turn_open? = @monitor.synchronize { turn_in_progress? }
+      def turns_ended = @monitor.synchronize { @turns_ended }
+      def last_activity_at = @monitor.synchronize { @last_activity_at }
+      def console_act = @monitor.synchronize { @act&.fetch('act') }
 
       private
 
@@ -232,6 +363,21 @@ module Kairomone
         @outbox << message
       end
 
+      # A message put to Claude Code, whoever wrote it: registered, shown by the block, then delivered.
+      def say(text, act: false)
+        @unreplayed << { 'text' => text, 'cancellable' => false, 'act' => act }
+        @interrupted = nil
+        touch
+        yield
+        refresh_accepting
+        deliver('type' => 'user', 'message' => { 'role' => 'user', 'content' => text })
+        :accepted
+      end
+
+      def touch
+        @last_activity_at = @clock.call
+      end
+
       def send_to_child(message)
         @writer.call(message)
       rescue StandardError
@@ -247,6 +393,7 @@ module Kairomone
         when 'assistant' then on_assistant(message)
         when 'user' then on_user(message)
         when 'result' then on_result(message)
+        when 'stream_event' then on_stream_event(message)
         end
         # rate_limit_event, command_lifecycle and other bookkeeping lines carry
         # nothing the page shows and change nothing here.
@@ -325,6 +472,8 @@ module Kairomone
           resolve(id, 'deny', by: 'console_stop')
         elsif @turn_foreign
           resolve(id, 'deny', by: 'console', why: 'it belongs to a turn the console did not start')
+        elsif @act ? @act['over'] : @turn_act
+          resolve(id, 'deny', by: 'act_limit')
         elsif !Server.carries?(id)
           resolve(id, 'deny', by: 'console', why: "the console takes no answer from the page under that request's id")
         end
@@ -344,6 +493,10 @@ module Kairomone
         else
           deliver(denial(id, by))
         end
+      end
+
+      def deny_pending(by)
+        @pending.keys.each { |id| resolve(id, 'deny', by: by) }
       end
 
       def denial(id, by)
@@ -371,6 +524,8 @@ module Kairomone
           else
             on_mode_answer(response)
           end
+        elsif @choice_request && id == @choice_request['id']
+          on_choice_answer(response)
         elsif @answered.key?(id)
           # Claude Code writes the console's own permission answers back; they
           # are recorded and change nothing.
@@ -484,6 +639,108 @@ module Kairomone
         request_mode_change(ASKING_WORD, by: 'console') unless @mode_request || @stopped || @exited
       end
 
+      # --- model and effort (design 2026-12-20) --------------------------------
+
+      # What the child runs on as far as the console knows it, and the one event that says so when that changes.
+      # resolved: the full model name Claude Code gave, nil until it has given one.
+      def note_choice(what, word, resolved, source)
+        entry = what == 'model' ? { 'word' => word, 'resolved' => resolved } : { 'word' => word }
+        return if @choices[what] == entry
+        @choices[what] = entry
+        emit('choice', { 'what' => what, 'word' => word, 'source' => source }.merge(what == 'model' ? { 'resolved' => resolved } : {}))
+        record('choice', 'what' => what, 'word' => token(word), 'resolved' => token(resolved), 'source' => source)
+      end
+
+      # The owner's word for a full model name: the family the name is of (claude-sonnet-5-5 is sonnet), or nil for a
+      # family the console does not know. The word shown before never stands beside such a name.
+      def model_word_for(resolved)
+        CHOICES['model'].find { |word| resolved.start_with?("claude-#{word}-") }
+      end
+
+      # The model a turn starts on, as Claude Code's init line names it: the first word from Claude Code on the
+      # start value, and the fact whenever it differs from what the console last knew.
+      def note_init_model(resolved)
+        return unless resolved.is_a?(String) && token(resolved)
+        known = @choices['model']
+        return if known && known['resolved'] == resolved
+        note_choice('model', model_word_for(resolved), resolved, 'init')
+      end
+
+      def open_choice_request(what, word)
+        id = next_id(what == 'model' ? 'km-model' : 'km-effort')
+        @choice_request = { 'id' => id, 'opened' => id, 'what' => what, 'target' => word, 'step' => what == 'model' ? 'set' : 'apply' }
+        opened = emit('choice_request', 'request' => id, 'what' => what, 'target' => word)
+        record('choice_request', 'what' => what, 'target' => word)
+        request = if what == 'model'
+                    { 'subtype' => 'set_model', 'model' => word }
+                  else
+                    # Claude Code has no request for the effort alone. This one merges into the settings the child was
+                    # started with, the tool gate's hook among them (measured on 2.1.353; design 2026-12-20, Facts),
+                    # and could change any of them, so it carries this one key and nothing else (Inv 1).
+                    { 'subtype' => 'apply_flag_settings', 'settings' => { 'effortLevel' => word } }
+                  end
+        deliver('type' => 'control_request', 'request_id' => id, 'request' => request)
+        opened
+      end
+
+      # Claude Code's answer to the open change. A model is taken from the answer itself; an effort, which its
+      # answer does not name, from the settings read after it (Inv 4). Any other answer leaves the earlier value.
+      def on_choice_answer(response)
+        request = @choice_request
+        ok = response['subtype'] == 'success'
+        case request['step']
+        when 'set'
+          resolved = inner(response, 'response', 'model')
+          return close_choice_request(ok ? 'unnamed' : 'refused') unless ok && resolved.is_a?(String) && token(resolved)
+
+          word = model_word_for(resolved)
+          note_choice('model', word, resolved, 'owner')
+          close_choice_request(word == request['target'] ? 'confirmed' : 'other_value', resolved)
+        when 'apply'
+          return close_choice_request('refused') unless ok
+
+          request['step'] = 'read'
+          request['id'] = next_id('km-effort-read')
+          deliver('type' => 'control_request', 'request_id' => request['id'], 'request' => { 'subtype' => 'get_settings' })
+        when 'read'
+          applied = inner(response, 'response', 'applied')
+          effort = applied.is_a?(Hash) ? applied['effort'] : nil
+          return close_choice_request('unnamed') unless ok && CHOICES['effort'].include?(effort)
+
+          note_choice('effort', effort, nil, 'owner')
+          close_choice_request(effort == request['target'] ? 'confirmed' : 'other_value', effort)
+        end
+      end
+
+      # outcome: confirmed, other_value (Claude Code named another value, which is now shown), refused (an error
+      # answer), unnamed (an answer that names no value), child_exited.
+      def close_choice_request(outcome, value = nil)
+        request = @choice_request
+        @choice_request = nil
+        emit('choice_request_closed', { 'request' => request['opened'], 'what' => request['what'], 'target' => request['target'],
+                                        'outcome' => outcome }.merge(value ? { 'value' => value } : {}))
+        record('choice_request_closed', 'what' => request['what'], 'target' => request['target'], 'outcome' => outcome, 'value' => token(value))
+        nil
+      end
+
+      def choose_refusal
+        return 'stopped' if @stopped
+        return 'child_exited' if @exited
+        return 'not_started' unless @started
+        return 'choice_change_pending' if @choice_request
+        return 'turn_in_progress' if turn_in_progress?
+        nil
+      end
+
+      def refresh_choosing(force: false)
+        reason = choose_refusal
+        value = reason.nil?
+        return if !force && value == @choosing && reason == @choose_reason
+        @choosing = value
+        @choose_reason = reason
+        emit('choosing', 'value' => value, 'reason' => reason)
+      end
+
       # --- stream ------------------------------------------------------------
 
       def on_system(message)
@@ -491,9 +748,10 @@ module Kairomone
         case message['subtype']
         when 'init'
           note_session_id(message['session_id'])
+          note_init_model(message['model'])
           unless @turn_open
             @turn_open = true
-            @turn_replayed = @turn_foreign = false
+            @turn_replayed = @turn_foreign = @turn_act = false
           end
           if mode_word?(word)
             report_mode(word, 'init')
@@ -533,6 +791,38 @@ module Kairomone
             notice("Claude Code sent assistant content of type #{block['type'].to_s[0, 64]}, which the console does not show.")
           end
         end
+        draft!(nil) if message['parent_tool_use_id'].nil?
+      end
+
+      # A piece of a reply as it is written (--include-partial-messages). The finished message alone decides what was
+      # said: a piece is never an event, never counted toward the memory cap and never logged. What is known so far of
+      # the one text block being written stands beside the events, replaced as it grows, and is gone in the change that
+      # adds its finished text, or that ends the message without one (a cut stream always gets its message_stop, and a
+      # retried message starts anew). Thinking and a tool call's input arrive in pieces too and are not shown.
+      def on_stream_event(message)
+        event = message['event']
+        # A child that has exited finishes no reply, so a line of it read later begins none.
+        return unless message['parent_tool_use_id'].nil? && event.is_a?(Hash) && !@exited
+        case event['type']
+        when 'message_start', 'message_stop' then draft!(nil)
+        when 'content_block_start'
+          draft!(inner(event, 'content_block', 'type') == 'text' ? { 'index' => event['index'], 'text' => +'' } : nil)
+        when 'content_block_delta'
+          piece = inner(event, 'delta', 'text')
+          return unless @draft && !@draft['full'] && event['index'] == @draft['index']
+          return unless inner(event, 'delta', 'type') == 'text_delta' && piece.is_a?(String) && !piece.empty?
+          piece = scrub(piece)
+          # Nothing is added after a piece that did not fit, so no gap stands in what is shown.
+          return @draft['full'] = true if @draft['text'].bytesize + piece.bytesize > DRAFT_LIMIT
+          @draft['text'] << piece
+          @draft_rev += 1
+        end
+      end
+
+      def draft!(value)
+        shown = @draft && !@draft['text'].empty?
+        @draft = value
+        @draft_rev += 1 if shown
       end
 
       def on_user(message)
@@ -554,9 +844,20 @@ module Kairomone
           @turn_open = @turn_replayed = true
           return
         end
+        if message['isReplay'] != true && !marked && interrupt_line?(message, text)
+          record('interrupt_line')
+          return
+        end
         # A message that is not an object has no content to match as an echo;
         # it is a foreign turn like any other, quoted whole.
         foreign(message, text || as_text(body.nil? || body.is_a?(Hash) ? content : body))
+      end
+
+      # Claude Code's own line for the interrupt this console asked for: no conversation from elsewhere, and nothing to
+      # interrupt again. Only while a turn the console interrupted has not ended, and only for exactly one of the two
+      # texts; the same words at any other time, or anything more than them, are a foreign turn like any other.
+      def interrupt_line?(message, text)
+        @interrupted && message['parent_tool_use_id'].nil? && INTERRUPT_LINES.include?(text)
       end
 
       # hash[outer][key] when hash[outer] is an object, nil for any other
@@ -586,7 +887,7 @@ module Kairomone
       def consume_replay(text)
         index = @unreplayed.index { |m| m['text'] == text }
         return false unless index && @unreplayed.first(index).all? { |m| m['cancellable'] }
-        @unreplayed.shift(index + 1)
+        @turn_act = @unreplayed.shift(index + 1).last['act']
         notice('An earlier message was not echoed back by Claude Code; it was probably cancelled by the interrupt.') if index.positive?
         true
       end
@@ -624,9 +925,22 @@ module Kairomone
           @unreplayed.shift(live ? live + 1 : 1)
           notice('Claude Code ended a turn without echoing the message back; the console counts that message as answered.')
         end
-        # A request still open stays pending: only the owner or a stop answers it.
-        @turn_open = @turn_replayed = @turn_foreign = false
-        emit('turn_end', 'subtype' => message['subtype'], 'is_error' => message['is_error'] == true)
+        # A request still open stays pending: only the owner or a stop answers it. What the console's own turn asked is
+        # denied with that turn, because the owner may not have been there; a late result of an earlier turn, which comes
+        # while the act's own text is still to be echoed, ends no act.
+        ended = @act && @unreplayed.none? { |m| m['text'] == @act['text'] }
+        deny_pending('act_limit') if ended || @turn_act
+        @act = nil if ended
+        @turn_open = @turn_replayed = @turn_foreign = @turn_act = false
+        @turns_ended += 1
+        touch
+        draft!(nil)
+        # Claude Code ends an interrupted turn as an error. The owner's own interrupt and the time limit of a turn the
+        # console started are named here, so that the page can say so: neither is a fault. A turn the console
+        # interrupted for any other reason ends in the words it always had.
+        by = %w[owner act_limit].find { |reason| reason == @interrupted }
+        @interrupted = nil
+        emit('turn_end', { 'subtype' => message['subtype'], 'is_error' => message['is_error'] == true }.merge(by ? { 'interrupted_by' => by } : {}))
       end
 
       def note_session_id(value)
@@ -636,7 +950,10 @@ module Kairomone
       end
 
       def interrupt_turn(reason)
+        # An interrupt that finds nothing in progress is answered with no line, so none is waited for.
+        @interrupted ||= reason if turn_in_progress?
         @unreplayed.each { |m| m['cancellable'] = true }
+        touch
         id = next_id('km-int')
         @interrupt_ids[id] = true
         record('interrupt', 'reason' => reason)
@@ -659,7 +976,9 @@ module Kairomone
         nil
       end
 
+      # Whether a model or effort change is taken rides on the same refreshes as whether a message is.
       def refresh_accepting(force: false)
+        refresh_choosing(force: force)
         reason = refusal
         value = reason.nil?
         return if !force && value == @accepting && reason == @accept_reason
@@ -694,7 +1013,7 @@ module Kairomone
 
       # One console-log line. Values are tokens, booleans and numbers only: no
       # tool input, message text or anything else the stream said at length.
-      def record(event, fields)
+      def record(event, fields = {})
         @log.call({ 'at' => timestamp, 'event' => event }.merge(fields))
       rescue StandardError
         return if @log_failed

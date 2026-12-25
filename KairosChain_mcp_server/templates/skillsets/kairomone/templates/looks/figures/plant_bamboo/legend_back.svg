@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo legend back</title>
+<defs>
+  <linearGradient id="plant_bamboo_legend_back_culm" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0" stop-color="#f3e8c4"/>
+    <stop offset="0.5" stop-color="#ead88b"/>
+    <stop offset="1" stop-color="#d6ba88"/>
+  </linearGradient>
+  <radialGradient id="plant_bamboo_legend_back_hollow">
+    <stop offset="0.2" stop-color="#f9ffc9"/>
+    <stop offset="1" stop-color="#dcee6e"/>
+  </radialGradient>
+  <linearGradient id="plant_bamboo_legend_back_moss" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#c5d39b"/>
+    <stop offset="1" stop-color="#a2b67d"/>
+  </linearGradient>
+</defs>
+<g stroke="#76885c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M158 47 C160 28 175 18 189 20 C190 36 178 48 158 47 Z" fill="#a2b67d"/>
+  <path d="M181 27 Q172 31 167 39" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M42 68 C24 69 11 57 10 40 C27 40 40 50 42 68 Z" fill="#a2b67d"/>
+  <path d="M17 47 Q25 50 30 57" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g stroke="#917c58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-6 28 168)">
+    <path d="M35.5 168 V78.3 L20.5 89.7 V168 Z" fill="url(#plant_bamboo_legend_back_culm)"/>
+    <ellipse cx="28" cy="84" rx="10.3" ry="4.35" transform="rotate(-49 28 84)" fill="#f3e8c4"/>
+    <ellipse cx="28" cy="84" rx="6.6" ry="2.3" transform="rotate(-49 28 84)" fill="url(#plant_bamboo_legend_back_hollow)" stroke="none"/>
+    <path d="M18.5 118 Q28 121 37.5 118 M18.5 151 Q28 154 37.5 151" fill="none" stroke-width="3.4"/>
+  </g>
+  <g transform="rotate(6 170 168)">
+    <path d="M162 168 V55.9 L178 68.1 V168 Z" fill="url(#plant_bamboo_legend_back_culm)"/>
+    <ellipse cx="170" cy="62" rx="10.9" ry="4.6" transform="rotate(49 170 62)" fill="#f3e8c4"/>
+    <ellipse cx="170" cy="62" rx="7.1" ry="2.5" transform="rotate(49 170 62)" fill="url(#plant_bamboo_legend_back_hollow)" stroke="none"/>
+    <path d="M160 97 Q170 100 180 97 M160 136 Q170 139 180 136" fill="none" stroke-width="3.4"/>
+    <path d="M166 103.5 Q170 105 174 103.5" fill="none" stroke="#dcee6e" stroke-width="4.6"/>
+    <path d="M166 103.5 Q170 105 174 103.5" fill="none" stroke="#f9ffc9" stroke-width="2"/>
+    <path d="M166.500 76 V88" fill="none" stroke="#fcf6e0" stroke-width="2.4"/>
+  </g>
+  <g transform="rotate(-3 52 166)">
+    <path d="M60.5 166 V22.5 L43.5 35.5 V166 Z" fill="url(#plant_bamboo_legend_back_culm)"/>
+    <ellipse cx="52" cy="29" rx="11.6" ry="4.9" transform="rotate(-49 52 29)" fill="#f3e8c4"/>
+    <ellipse cx="52" cy="29" rx="7.6" ry="2.7" transform="rotate(-49 52 29)" fill="url(#plant_bamboo_legend_back_hollow)" stroke="none"/>
+    <path d="M41.5 80 Q52 83.5 62.5 80 M41.5 124 Q52 127.5 62.5 124" fill="none" stroke-width="3.4"/>
+    <path d="M47.5 87 Q52 88.5 56.5 87" fill="none" stroke="#dcee6e" stroke-width="4.6"/>
+    <path d="M47.5 87 Q52 88.5 56.5 87" fill="none" stroke="#f9ffc9" stroke-width="2"/>
+  </g>
+  <g transform="rotate(3 146 166)">
+    <path d="M136.5 166 V16.75 L155.5 31.25 V166 Z" fill="url(#plant_bamboo_legend_back_culm)"/>
+    <ellipse cx="146" cy="24" rx="13" ry="5.5" transform="rotate(49 146 24)" fill="#f3e8c4"/>
+    <ellipse cx="146" cy="24" rx="8.6" ry="3" transform="rotate(49 146 24)" fill="url(#plant_bamboo_legend_back_hollow)" stroke="none"/>
+    <path d="M134.5 58 Q146 62 157.5 58 M134.5 102 Q146 106 157.5 102 M134.5 146 Q146 150 157.5 146" fill="none" stroke-width="3.4"/>
+    <path d="M141 65.5 Q146 67.5 151 65.5 M141 109.5 Q146 111.5 151 109.5" fill="none" stroke="#dcee6e" stroke-width="4.6"/>
+    <path d="M141 65.5 Q146 67.5 151 65.5 M141 109.5 Q146 111.5 151 109.5" fill="none" stroke="#f9ffc9" stroke-width="2"/>
+    <path d="M141.500 34 V49" fill="none" stroke="#fcf6e0" stroke-width="2.6"/>
+  </g>
+</g>
+<g stroke="#76885c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11 175 C14 163 38 157 62 156 H138 C162 157 186 163 189 175 C187 188 13 188 11 175 Z" fill="url(#plant_bamboo_legend_back_moss)"/>
+  <path d="M25 173 Q30 169.500 37 168.500 M122 178.500 Q130 178.500 137 177" fill="none" stroke-width="2.2" opacity="0.4"/>
+</g>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#76885c" opacity="0.35"/>
+<g stroke="#917c58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M168 148 C171 157 179 162 178 171 C177 177 159 177 158 171 C157 162 165 157 168 148 Z" fill="#d6ba88"/>
+  <path d="M168 148 C169 151.500 170.800 154.200 172.800 156.800 Q168 159.500 163.200 156.800 C165.200 154.200 167 151.500 168 148 Z" fill="#a2b67d"/>
+  <path d="M159 170 Q169 168 174.500 160" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+</svg>

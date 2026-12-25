@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_cicada legend back</title>
+<defs>
+  <linearGradient id="insect_cicada_legend_back_glass" x1="25%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f5faf4"/>
+    <stop offset="1" stop-color="#b4dccd"/>
+  </linearGradient>
+  <linearGradient id="insect_cicada_legend_back_rim" x1="50%" y1="0%" x2="30%" y2="100%">
+    <stop offset="0" stop-color="#f2cd93"/>
+    <stop offset="1" stop-color="#e6b192"/>
+  </linearGradient>
+</defs>
+<g id="insect_cicada_legend_back_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M90 96 C90 70 90 44 78 28 C68 15 46 8 28 14 C14 19 9 34 10 52 C11 74 14 96 22 108 C30 119 48 118 62 112 C76 108 88 102 90 96 Z" fill="url(#insect_cicada_legend_back_rim)"/>
+  <path d="M90 96 C90 76 90 56 84.500 40.500 C74 24 50 16 35 21 C24 25 20 38 21 54 C22 74 25 92 32 104 C44 112 80 108 90 96 Z" fill="url(#insect_cicada_legend_back_glass)"/>
+  <g fill="none" stroke="#dfbd82" stroke-width="2">
+    <path d="M66 62 C58 48 46 34 35 21"/>
+    <path d="M60 68 C46 62 32 58 21 54"/>
+    <path d="M50 92 C40 90 32 86 24.300 82"/>
+  </g>
+  <g fill="none" stroke="#b08f5a" stroke-width="1.800">
+    <path d="M84.500 40.500 C74 24 50 16 35 21 C24 25 20 38 21 54 C22 74 25 92 32 104"/>
+    <path d="M69.300 26.300 L66.200 18.100 M50.300 20 L47.700 12.200 M35 21 L28 14 M23.500 33 L12.600 30.200 M21 54 L10 52 M24.300 82 L13.400 83.800"/>
+  </g>
+  <path d="M90 96 C90 70 90 44 78 28 C68 15 46 8 28 14 C14 19 9 34 10 52 C11 74 14 96 22 108 C30 119 48 118 62 112 C76 108 88 102 90 96 Z" fill="none" stroke="#b08f5a" stroke-width="2.800"/>
+</g>
+<g id="insect_cicada_legend_back_right" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M90 96 C90 70 90 44 78 28 C68 15 46 8 28 14 C14 19 9 34 10 52 C11 74 14 96 22 108 C30 119 48 118 62 112 C76 108 88 102 90 96 Z" fill="url(#insect_cicada_legend_back_rim)"/>
+  <path d="M90 96 C90 76 90 56 84.500 40.500 C74 24 50 16 35 21 C24 25 20 38 21 54 C22 74 25 92 32 104 C44 112 80 108 90 96 Z" fill="url(#insect_cicada_legend_back_glass)"/>
+  <g fill="none" stroke="#dfbd82" stroke-width="2">
+    <path d="M66 62 C58 48 46 34 35 21"/>
+    <path d="M60 68 C46 62 32 58 21 54"/>
+    <path d="M50 92 C40 90 32 86 24.300 82"/>
+  </g>
+  <g fill="none" stroke="#b08f5a" stroke-width="1.800">
+    <path d="M84.500 40.500 C74 24 50 16 35 21 C24 25 20 38 21 54 C22 74 25 92 32 104"/>
+    <path d="M69.300 26.300 L66.200 18.100 M50.300 20 L47.700 12.200 M35 21 L28 14 M23.500 33 L12.600 30.200 M21 54 L10 52 M24.300 82 L13.400 83.800"/>
+  </g>
+  <path d="M90 96 C90 70 90 44 78 28 C68 15 46 8 28 14 C14 19 9 34 10 52 C11 74 14 96 22 108 C30 119 48 118 62 112 C76 108 88 102 90 96 Z" fill="none" stroke="#b08f5a" stroke-width="2.800"/>
+</g>
+</svg>

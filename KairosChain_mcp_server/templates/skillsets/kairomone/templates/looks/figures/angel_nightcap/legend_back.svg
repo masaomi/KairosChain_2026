@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_nightcap legend back</title>
+<defs>
+  <linearGradient id="angel_nightcap_legend_back_cloth" x1="45%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#98a1cf"/>
+    <stop offset="0.6" stop-color="#868fc4"/>
+  </linearGradient>
+  <radialGradient id="angel_nightcap_legend_back_moon">
+    <stop offset="0.5" stop-color="#fbeec5" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#fbeec5"/>
+  </radialGradient>
+</defs>
+<circle id="angel_nightcap_legend_back_disc" cx="108" cy="94" r="76" fill="url(#angel_nightcap_legend_back_moon)" stroke="#f3d583" stroke-opacity="0.6" stroke-width="2"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path id="angel_nightcap_legend_back_crescent" d="M112 38 C106 20 92 12 76 14.5 C36 20 12 56 12 98 C12 148 50 187 100 187 C134 187 162 179 180 164 L171 157 C152 163 128 154 100 150 C62 146 40 130 38 100 C36 72 52 46 84 36 L100 44 Z" fill="url(#angel_nightcap_legend_back_cloth)" stroke="#5f679c"/>
+  <path d="M21.4 70 Q25 56 34.4 44.6" fill="none" stroke="#d6daf1" stroke-width="3.6" opacity="0.8"/>
+  <ellipse cx="100" cy="165" rx="41" ry="4.4" fill="#5f679c" opacity="0.35"/>
+  <path d="M85 24 L64 31 L42 50 L28 88 M34 124 L52 163 L80 177 L114 177.5 L143 169.5 L160 164" fill="none" stroke="#fbeec5" stroke-width="1.4" opacity="0.65"/>
+  <g fill="#fbeec5" stroke="#fbeec5" stroke-width="1.2">
+    <path d="M85 21 Q85.6 23.4 88 24 Q85.6 24.6 85 27 Q84.4 24.6 82 24 Q84.4 23.4 85 21 Z"/>
+    <path d="M64 25.5 Q65.1 29.9 69.5 31 Q65.1 32.1 64 36.5 Q62.9 32.1 58.5 31 Q62.9 29.9 64 25.5 Z"/>
+    <path d="M42 41 Q43.8 48.2 51 50 Q43.8 51.8 42 59 Q40.2 51.8 33 50 Q40.2 48.2 42 41 Z"/>
+    <path d="M52 158 Q53 162 57 163 Q53 164 52 168 Q51 164 47 163 Q51 162 52 158 Z"/>
+    <path d="M80 171.5 Q81.1 175.9 85.5 177 Q81.1 178.1 80 182.5 Q78.9 178.1 74.5 177 Q78.9 175.9 80 171.5 Z"/>
+    <path d="M114 173.7 Q114.8 176.7 117.8 177.5 Q114.8 178.3 114 181.3 Q113.2 178.3 110.2 177.5 Q113.2 176.7 114 173.7 Z"/>
+    <path d="M143 164.5 Q144 168.5 148 169.5 Q144 170.5 143 174.5 Q142 170.5 138 169.5 Q142 168.5 143 164.5 Z"/>
+  </g>
+  <path d="M176 151.6 Q181.4 147.8 182.7 154.3 Q189.2 155.5 185.4 161 Q189.2 166.4 182.7 167.7 Q181.4 174.2 176 170.4 Q170.6 174.2 169.3 167.7 Q162.8 166.4 166.6 161 Q162.8 155.5 169.3 154.3 Q170.6 147.8 176 151.6 Z" fill="#f3f0fa" stroke="#9b99c1"/>
+  <path d="M171.4 165 Q176 168.2 180.9 164.6" fill="none" stroke="#d5d3ea"/>
+</g>
+</svg>

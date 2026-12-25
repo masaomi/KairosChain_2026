@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_beanie body</title>
+<defs>
+  <linearGradient id="human_beanie_body_skin" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.35" stop-color="#fbe3cf"/>
+    <stop offset="1" stop-color="#f1c6a8"/>
+  </linearGradient>
+  <linearGradient id="human_beanie_body_jacket" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0d297"/>
+    <stop offset="1" stop-color="#dcae6a"/>
+  </linearGradient>
+  <linearGradient id="human_beanie_body_knit" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#a9bdd3"/>
+    <stop offset="1" stop-color="#86a0bd"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#9a8794" stroke="#6f5f6b">
+    <ellipse cx="81" cy="158.500" rx="12" ry="8"/>
+    <ellipse cx="119" cy="158.500" rx="12" ry="8"/>
+  </g>
+  <g stroke="#a67d4a">
+    <path d="M62 130 C53 135 51 144 57 147 C52 151 54 159 66 159 Q100 162 134 159 C146 159 148 151 143 147 C149 144 147 135 138 130 Z" fill="url(#human_beanie_body_jacket)"/>
+    <path d="M76 150.500 Q84 152 92 152 M124 150.500 Q116 152 108 152" fill="none" stroke-width="2.4" opacity="0.5"/>
+    <path d="M100 134 V159" fill="none" stroke-width="2.4"/>
+    <path d="M72 140 C64 135 55 136 52 139 Q49 146 52 153 C59 157 68 156 74 150" fill="url(#human_beanie_body_jacket)"/>
+    <path d="M128 140 C136 135 145 136 148 139 Q151 146 148 153 C141 157 132 156 126 150" fill="url(#human_beanie_body_jacket)"/>
+    <path d="M62 142 Q60 147 63 153 M138 142 Q140 147 137 153" fill="none" stroke-width="2.4" opacity="0.5"/>
+  </g>
+  <path d="M150 141 C154 137 161 137 164 141 C168 146 166 152 159 153 Q153 154 149 151 Z" fill="#fbe3cf" stroke="#b9806a"/>
+  <path d="M152 138.500 Q147 137 146 141 Q144 147 145 151 Q146 154 150 153 Q154 146 152 138.500 Z" fill="#f6e0b4" stroke="#a67d4a"/>
+  <g stroke="#b9806a">
+    <ellipse cx="50" cy="105" rx="7" ry="8" fill="#f1c6a8"/>
+    <ellipse cx="150" cy="105" rx="7" ry="8" fill="#f1c6a8"/>
+    <path d="M50 104 C49 78 68 62 100 62 C132 62 151 78 150 104 C151 124 132 134 100 134 C68 134 49 124 50 104 Z" fill="url(#human_beanie_body_skin)"/>
+  </g>
+  <path d="M60 124 Q100 138 140 124 Q147 126 146 132 Q145 136 140 138 Q100 150 60 138 Q55 136 54 132 Q53 126 60 124 Z" fill="#f6e0b4" stroke="#a67d4a"/>
+  <path d="M77 132.500 Q75.500 136 77 139 M123 132.500 Q124.500 136 123 139" fill="none" stroke="#a67d4a" stroke-width="2.4" opacity="0.4"/>
+  <path d="M100 131.500 V144" fill="none" stroke="#a67d4a" stroke-width="2.4"/>
+  <rect x="98.200" y="145.500" width="3.600" height="6.500" rx="1.800" fill="#f6e0b4" stroke="#a67d4a" stroke-width="1.800"/>
+  <path d="M51 105 C49 94 52 84 58 80 Q100 62 142 80 C148 84 151 94 149 105 Q143 102 140 94 Q131 98 119 96.500 Q123 94 124 90 Q108 98 88 96 Q92 93 93 89 Q79 97 66 96 Q61 103 51 105 Z" fill="#8d6a55" stroke="#68493b"/>
+  <path d="M75 92.500 Q80 91.500 84 89.500 M106 92 Q111 91 115 89" fill="none" stroke="#a98369" stroke-width="2.4"/>
+  <g stroke="#64799a">
+    <path d="M53 82 C51 60 74 49 102 49 C131 49 149 61 147 82 Q100 64 53 82 Z" fill="url(#human_beanie_body_knit)"/>
+    <path d="M88 53 Q81 59 80 67 M102 52 V65 M116 53 Q123 59 124 67" fill="none" stroke-width="2.4" opacity="0.4"/>
+    <path d="M65 67 Q68 61 75 58" fill="none" stroke="#d5e1ec" stroke-width="3.600"/>
+    <path d="M50 78 Q100 58 150 78 Q156 81 155 87 Q154 94 148 92 Q100 74 52 92 Q46 94 45 87 Q44 81 50 78 Z" fill="#b7c9dc"/>
+    <path d="M59 79 L60 86 M73 74.800 L73.600 82 M86.500 72.600 L86.800 80 M100 71.800 V79.300 M113.500 72.600 L113.200 80 M127 74.800 L126.400 82 M141 79 L140 86" fill="none" stroke-width="2.4" opacity="0.4"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="69" cy="117.500" rx="7" ry="4"/><ellipse cx="131" cy="117.500" rx="7" ry="4"/>
+</g>
+</svg>

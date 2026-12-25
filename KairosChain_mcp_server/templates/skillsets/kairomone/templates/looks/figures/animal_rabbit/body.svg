@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_rabbit body</title>
+<defs>
+  <linearGradient id="animal_rabbit_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#ead3be"/>
+    <stop offset="1" stop-color="#c9a38b"/>
+  </linearGradient>
+  <linearGradient id="animal_rabbit_body_bib" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.6" stop-color="#fbf0e1"/>
+    <stop offset="1" stop-color="#eedcc8"/>
+  </linearGradient>
+  <clipPath id="animal_rabbit_body_shape">
+    <path d="M100 58 C124 58 139 74 143.5 94 C146.2 106 151.2 117 151.2 130 C151.2 150 126 158 100 158 C74 158 49 150 49 130 C49 117 54 106 56.5 94 C61 74 76 58 100 58 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#97705f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M90 70 C88 52 81 38.5 67 38.5 C47 38.5 29.5 59 27.2 80 C26.2 90 30.5 97 38.2 96.5 C46 96 50.2 89.5 52 80 C53.8 69 60 60.8 67.8 60.6 C73 60.6 76 67.5 77.5 78 Z" fill="#c09782"/>
+  <path d="M110 70 C112 51.5 119 37.5 133 37.5 C153 37.5 170.5 58.5 172.8 80 C173.8 90.5 169.5 97.8 161.8 97.4 C154 97 149.8 90 148 80.5 C146.2 69 139.8 60.6 131.4 60.4 C126.5 60.4 124 67.5 122.5 78 Z" fill="#c09782"/>
+  <ellipse cx="78" cy="157" rx="14.5" ry="8" fill="#bb917c"/>
+  <ellipse cx="122.5" cy="157" rx="14.5" ry="8" fill="#bb917c"/>
+</g>
+<g fill="#e5b7ab">
+  <path d="M64.5 47.5 C51 48.5 38 61.5 35 78 C33.8 85.5 35.8 89.8 39.3 89.5 C43.2 89.2 44.4 84.5 45.4 78 C47.2 66.5 53.5 55.5 64.5 47.5 Z"/>
+  <path d="M135.5 46.5 C149 47.5 162 61 165 78 C166.2 86 164.2 90.7 160.7 90.4 C156.8 90 155.6 85 154.6 78.5 C152.8 66.5 146.5 55 135.5 46.5 Z"/>
+</g>
+<path d="M100 58 C124 58 139 74 143.5 94 C146.2 106 151.2 117 151.2 130 C151.2 150 126 158 100 158 C74 158 49 150 49 130 C49 117 54 106 56.5 94 C61 74 76 58 100 58 Z" fill="url(#animal_rabbit_body_fur)"/>
+<g clip-path="url(#animal_rabbit_body_shape)">
+  <path d="M96 54 C96 70 95.5 84 93.5 97 C91.8 111 89 122.5 79.5 130 C72.5 137 67.5 146 69 162 H131 C132.5 146 127.5 137 120.5 130 C111 122.5 108.2 111 106.5 97 C104.5 84 104 70 104 54 Z" fill="url(#animal_rabbit_body_bib)"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 91 Q68.5 82 76 75" fill="none" stroke="#f9eadb" stroke-width="4"/>
+  <path d="M150 131.5 C140 131.5 127.5 135.5 126 142 C124.8 149.4 136.4 151.4 143.6 146.8" fill="#dcbca5" stroke="#97705f" stroke-width="2.8"/>
+  <path d="M100 58 C124 58 139 74 143.5 94 C146.2 106 151.2 117 151.2 130 C151.2 150 126 158 100 158 C74 158 49 150 49 130 C49 117 54 106 56.5 94 C61 74 76 58 100 58 Z" fill="none" stroke="#97705f" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="127.5" rx="7" ry="4"/><ellipse cx="133" cy="127.5" rx="7" ry="4"/>
+</g>
+<path d="M97.2 120.6 Q100 119.4 102.8 120.6 Q103.4 122.6 100 124.4 Q96.6 122.6 97.2 120.6 Z" fill="#cc877f"/>
+</svg>

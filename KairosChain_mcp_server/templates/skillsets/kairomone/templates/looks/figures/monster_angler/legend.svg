@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_angler legend</title>
+<defs>
+  <radialGradient id="monster_angler_legend_glow">
+    <stop offset="0" stop-color="#f0cd82" stop-opacity="0.75"/>
+    <stop offset="0.5" stop-color="#fdf3cd" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#fdf3cd" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="monster_angler_legend_bulb" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fdf3cd"/>
+    <stop offset="1" stop-color="#f0cd82"/>
+  </linearGradient>
+</defs>
+<g id="monster_angler_legend_crest_tips" fill="#c3dfd6">
+  <path d="M93.200 49.900 Q98 51.800 100.200 56 Q96 56 91.900 59 Q92 54 93.200 49.900 Z"/>
+  <path d="M109 45.200 Q112.800 49.500 113.600 55 Q109 52.500 103.600 55.500 Q105 49.500 109 45.200 Z"/>
+  <path d="M126.500 53.500 Q121.500 53.600 117.600 56.400 Q122 58 125.300 62.500 Q126.700 58 126.500 53.500 Z"/>
+</g>
+<g id="monster_angler_legend_freckles" fill="#fdf3cd" opacity="0.9">
+  <circle cx="84" cy="92" r="2.600"/>
+  <circle cx="74" cy="97" r="2"/>
+</g>
+<circle cx="22" cy="176" r="14" fill="url(#monster_angler_legend_glow)"/>
+<g id="monster_angler_legend_lamp" transform="translate(22 176) rotate(10) scale(0.7)" stroke-width="3.800" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -12 Q0 -16.500 -4 -17.500" fill="none" stroke="#527e83" stroke-width="7.800"/>
+  <path d="M0 -12 Q0 -16.500 -4 -17.500" fill="none" stroke="#88b7b3" stroke-width="2.600"/>
+  <path d="M-6.500 -7 C-11.500 -1 -10.500 10.500 0 10.500 C10.500 10.500 11.500 -1 6.500 -7 Z" fill="url(#monster_angler_legend_bulb)" stroke="#b3925f"/>
+  <path d="M-4.300 -0.800 Q-5.400 2 -4.300 4.200" fill="none" stroke="#ffffff" stroke-width="2.500" opacity="0.85"/>
+  <path d="M-8 -6.500 Q-7.500 -12.500 0 -12.500 Q7.500 -12.500 8 -6.500 Q0 -4 -8 -6.500 Z" fill="#88b7b3" stroke="#527e83"/>
+</g>
+</svg>

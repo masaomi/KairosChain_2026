@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite body</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d6dbf1"/>
+    <stop offset="1" stop-color="#a5a6d2"/>
+  </linearGradient>
+  <radialGradient id="imaginary_starsprite_body_tips" cx="50%" cy="57%" r="56%">
+    <stop offset="0.66" stop-color="#fdf4d9" stop-opacity="0"/>
+    <stop offset="0.84" stop-color="#fdf4d9" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#fdf4d9"/>
+  </radialGradient>
+</defs>
+<path d="M98 39 C109 38.5 110.5 70 123 78 C132.3 83.9 166.2 77.1 171 87 C175.8 96.9 147.3 120.2 145 132 C143.1 141.8 154.4 154.8 149 162 C143 170 113 150 100 150 C87 150 57 170 51 162 C45.6 154.8 58.9 142.6 56 133 C53.2 123.4 29 115 29 104 C29 93 68 87.4 77 78 C86 68.6 87 39.5 98 39 Z" fill="url(#imaginary_starsprite_body_fill)"/>
+<path d="M98 39 C109 38.5 110.5 70 123 78 C132.3 83.9 166.2 77.1 171 87 C175.8 96.9 147.3 120.2 145 132 C143.1 141.8 154.4 154.8 149 162 C143 170 113 150 100 150 C87 150 57 170 51 162 C45.6 154.8 58.9 142.6 56 133 C53.2 123.4 29 115 29 104 C29 93 68 87.4 77 78 C86 68.6 87 39.5 98 39 Z" fill="url(#imaginary_starsprite_body_tips)" stroke="#7b7dab" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M85.5 79 Q90 70 92.3 60" fill="none" stroke="#f0f2fc" stroke-width="4" stroke-linecap="round"/>
+<path d="M140 139 Q140.5 147 134.5 150.5" fill="none" stroke="#8e90be" stroke-width="2.6" stroke-linecap="round"/>
+<g fill="#fdf4d9" opacity="0.9">
+  <circle cx="121" cy="89" r="1.5"/><circle cx="131" cy="95" r="2"/><circle cx="143" cy="93" r="1.5"/>
+  <circle cx="63" cy="145" r="1.8"/><circle cx="70" cy="150.5" r="1.3"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="124" rx="7" ry="4"/><ellipse cx="133" cy="124" rx="7" ry="4"/>
+</g>
+</svg>

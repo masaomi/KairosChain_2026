@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_otter wiggle</title>
+<defs>
+  <linearGradient id="animal_otter_wiggle_tail" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#c09f86"/>
+    <stop offset="1" stop-color="#a98670"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M132 125.4 C143 135.4 153.4 137 158 130 C161.8 124.2 162.6 117.6 165.4 112 C167.2 108.6 171.2 109 172.4 112.4 C177.4 128 174.8 145 163.8 153.8 C152.4 162.6 136.6 162 121 152.6 Z" fill="url(#animal_otter_wiggle_tail)" stroke="#836656" stroke-width="2.8"/>
+  <path d="M168 117 C167 125.5 164.4 132.6 158.8 138.4" fill="none" stroke="#d3b398" stroke-width="3.2" opacity="0.7"/>
+</g>
+</svg>

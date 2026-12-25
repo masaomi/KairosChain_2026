@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_otter legend</title>
+<defs>
+  <linearGradient id="animal_otter_legend_water" x1="50%" y1="0%" x2="45%" y2="100%">
+    <stop offset="0" stop-color="#a9d2d4"/>
+    <stop offset="1" stop-color="#7db1b8"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_otter_legend_crest_tips">
+    <path d="M77.6 49 C76.3 47.9 74.8 46.9 73 46.2 C75 44.2 77.4 42.9 79.9 42.2 Q77.2 45 77.6 49 Z" fill="#f8ecd9"/>
+    <path d="M91 43.4 C91.4 40 90 36.8 86.8 34.2 C90 34 93.2 34.4 96.2 35.3 Q92 38 91 43.4 Z" fill="#f8ecd9"/>
+    <path d="M100.7 37.4 C100.3 34 99 30.3 96.6 26.2 C101.7 26.9 106.2 29.2 109.3 32.4 Q103.4 33 100.7 37.4 Z" fill="#f8ecd9"/>
+    <path d="M77.6 49 C76.3 47.9 74.8 46.9 73 46.2 C75 44.2 77.4 42.9 79.9 42.2 M91 43.4 C91.4 40 90 36.8 86.8 34.2 C90 34 93.2 34.4 96.2 35.3 M100.7 37.4 C100.3 34 99 30.3 96.6 26.2 C101.7 26.9 106.2 29.2 109.3 32.4" fill="none" stroke="#836656" stroke-width="2.8"/>
+  </g>
+  <g id="animal_otter_legend_lap">
+    <path d="M72 176 C88 175 98 169 112 167 C130 164.5 144 158 160 160 C172 161.5 181 158 186 150 C188 160 184 172 174 176 C150 182 100 181 72 176 Z" fill="url(#animal_otter_legend_water)" stroke="#56858f" stroke-width="2.8"/>
+    <path d="M104 173.4 C124 170.6 142 164.8 160 166 C168 166.6 174.6 165.4 179 162" fill="none" stroke="#d8eeec" stroke-width="3"/>
+  </g>
+  <g id="animal_otter_legend_pebbles" stroke="#836656">
+    <path d="M24 52 C23 45 30 40 38 41 C46 42 49 48 46.5 53 C44 58.5 36 60 30.5 58.5 C27 57.5 24.4 55.5 24 52 Z" fill="#ecdac3" stroke-width="2.8"/>
+    <path d="M38.4 43.8 C40.6 48 40.4 52.4 38 56.6" fill="none" stroke="#cf9c8e" stroke-width="3"/>
+    <path d="M28.4 49.6 Q29.8 46.2 33 45.2" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.8"/>
+    <path d="M175 26 C174.6 21.8 178.6 19.6 182.4 20.4 C186.4 21.2 187.8 24.8 186 27.8 C184.2 30.8 179.2 31.4 176.6 29.6 C175.6 28.8 175.1 27.6 175 26 Z" fill="#c09f86" stroke-width="2.4"/>
+    <path d="M178.4 24.6 Q179.4 23.2 181.2 23.2" fill="none" stroke="#edd9c4" stroke-width="1.8"/>
+  </g>
+  <g id="animal_otter_legend_drops" fill="#a9d2d4" stroke="#56858f">
+    <path d="M62 16 C67 23 68 31 61.5 34.5 C55 37.5 48.5 32.5 50.5 26 C52 21.5 57.5 20 62 16 Z" stroke-width="2.8"/>
+    <path d="M61.8 24.6 C63 28 62 30.4 59.4 31.6" fill="none" stroke="#d8eeec" stroke-width="2.2"/>
+    <circle cx="55.4" cy="26.6" r="1.6" fill="#ffffff" stroke="none"/>
+    <path d="M136 10 C139 14.5 139 19.5 135 21 C131 22.3 127.6 19 129 15.4 C130 13 133.5 12.5 136 10 Z" stroke-width="2.4"/>
+    <circle cx="132" cy="17" r="1.2" fill="#ffffff" stroke="none"/>
+  </g>
+</g>
+</svg>

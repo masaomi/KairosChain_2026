@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_ammonite body</title>
+<defs>
+  <linearGradient id="stone_ammonite_body_rock" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d2d9d9"/>
+    <stop offset="1" stop-color="#a5b1b7"/>
+  </linearGradient>
+</defs>
+<g stroke="#7a878f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#98a5ab"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#98a5ab"/>
+  <path d="M57 111 C47 107.5 37 113 34.5 122 C33.5 128 35 135 40 138 L58 138 Z" fill="#bcc6c9"/>
+  <path d="M101 158 C78 158 60 155 51 142 C45 133 44 119 46 107 L52 80 Q54 70 61 63 L76 48.5 Q82 43 90 43 L108 44.5 Q116 45.5 122 50.5 L136 62.5 Q142 68 145 77 L152 102 C156 115 157 131 151 142 C143 155 123 158 101 158 Z" fill="url(#stone_ammonite_body_rock)"/>
+</g>
+<path d="M55.2 74.5 Q57 69 62 64.4 L77 49.8 Q82.5 44.6 90 44.5 L108 46 Q114.5 46.8 119.5 50.6 L110.5 57.6 Q107 60 103 58.8 L92 56.4 Q88.5 55.8 86 58.4 L73.5 70.6 Q70.5 73.2 66.5 72.6 Z" fill="#f3f6f5" opacity="0.55"/>
+<path d="M61 99 Q62 89 68 81.5" fill="none" stroke="#f3f6f5" stroke-width="4" stroke-linecap="round"/>
+<g fill="#89969d" opacity="0.5">
+  <circle cx="95" cy="71" r="1.5"/><circle cx="102" cy="77" r="1.1"/><circle cx="85" cy="82" r="1.2"/>
+  <circle cx="146" cy="140" r="1.4"/><circle cx="141" cy="146" r="1.1"/>
+</g>
+<ellipse cx="135" cy="77" rx="17.5" ry="19" fill="#89969d" opacity="0.4"/>
+<g fill="none" stroke="#9b8058" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M135 54.7 Q139.7 52.1 143.7 56 Q148.9 55.6 150.9 60.6 Q155.6 62.2 155.5 67.5 Q159 70.8 156.8 75.3 Q158.6 79.6 154.9 82.8 Q154.8 87.3 150.2 88.7 Q148.4 92.6 143.8 92 Q140.6 94.8 136.9 92.4 Q132.9 93.6 130.5 90.1 Q126.6 89.6 125.9 85.5 Q122.6 83.5 123.6 79.6 Q121.4 76.6 123.8 73.5 Q123.1 70 126.5 68.2 Q127.2 64.8 130.9 64.6 Q133 62 136.2 63.1 Z" fill="#e3cda4" stroke-width="2.8"/>
+  <path d="M136.2 63.1 C144.1 62.6 149.9 69.1 149.4 76 C148.9 82.3 143.5 86.5 138 86 C132.5 85.6 128.8 80.9 129.1 76 C129.2 70.5 131 65 136.2 63.1 Z" fill="#c4a677" stroke="none" opacity="0.35"/>
+  <path d="M143 58.4L143.3 62.2M149.3 62.5L148.2 65.8M153.2 68.6L151.1 71M154.3 75.4L151.6 76.7M152.5 81.9L149.8 82M148.5 86.9L146.1 86M143 89.6L141.2 88.1M137 89.9L136.1 88M131.7 87.9L131.6 85.9M127.8 83.9L128.3 82.3M126 79L126.9 77.8M126.3 73.9L127.4 73.2M128.5 69.6L129.7 69.3" stroke="#c4a677" stroke-width="1.9"/>
+  <path d="M145.6 60.2L147.2 61.1M150.7 64.8L151.9 66.3" stroke="#f7eacb" stroke-width="2.2"/>
+  <path d="M136.2 63.1 C144.1 62.6 149.9 69.1 149.4 76 C148.9 82.3 143.5 86.5 138 86 C132.5 85.6 128.8 80.9 129.1 76 C129.5 71.1 133.7 67.8 138 68.2 C142.3 68.6 145 72.4 144.5 76 C144 79.6 140.9 81.7 138 81.2 C135.1 80.7 133.6 78.2 134.1 76 C134.6 73.9 136.5 72.9 138.3 73.6" stroke-width="2.4"/>
+  <ellipse cx="135.6" cy="58.9" rx="2.7" ry="4.5" transform="rotate(-8 135.6 58.9)" fill="#c4a677" stroke-width="2.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

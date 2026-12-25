@@ -95,6 +95,43 @@ class Kairomone08RunsTest < Minitest::Test
     assert_equal @store.effective_l0_baseline[:baseline], run_records.first['baseline']
   end
 
+  # Seen with a small model on 2026-12-24: the hash and source list of an older entry copied into the synthesis. The claim
+  # stays open for the synthesis alone. Mutations: accept the line; refuse it in evidence whose cycle is already recorded.
+  def test_a_synthesis_that_carries_its_own_evidence_line_is_refused_and_can_be_sent_again
+    step = start(cycles: 1)
+    claim = claim_one(step, 'req1')
+    plain = evidence
+    with = ->(tail) { plain.merge('knowledge' => plain['knowledge'].merge('content' => "#{plain['knowledge']['content']}#{tail}")) }
+    before = @store.chain.chain.length
+    ["\n\nEvidence SHA-256: #{'c' * 64}\nSources:\n- https://example.com/a", "\n**Evidence SHA-256:** x", "\n  evidence sha-256 : x"].each do |tail|
+      error = assert_raises(Kairomone::Error, tail) { growth.commit(**step, claim_token: claim, evidence: with.call(tail)) }
+      assert_match(/begins with "Evidence SHA-256:"\. Send the synthesis alone.*the claim is still open, so commit again\z/, error.message)
+    end
+    assert_equal [before, 0], [@store.chain.chain.length, @store.status[:knowledge][:count]]
+    sent = with.call(' Its evidence SHA-256: a word in a sentence is fine.')
+    assert_equal 'completed', growth.commit(**step, claim_token: claim, evidence: sent)['state']
+    assert_equal 1, @store.read_knowledge(id: 'growth_req1')[:content].scan(/^Evidence SHA-256:/).length
+  end
+
+  # A commit an earlier version recorded and could not finish is finished as it was recorded.
+  def test_a_recorded_commit_with_such_a_line_is_still_finished
+    step = start(cycles: 1)
+    claim = claim_one(step, 'req1')
+    old = evidence
+    old['knowledge']['content'] += "\n\nEvidence SHA-256: #{'c' * 64}"
+    rule = Kairomone::Autonomy::EVIDENCE_LINE
+    set = ->(value) { Kairomone::Autonomy.send(:remove_const, :EVIDENCE_LINE); Kairomone::Autonomy.const_set(:EVIDENCE_LINE, value) }
+    set.call(/(?!)/)
+    @store.define_singleton_method(:write_l1_raw) { |*_| raise Kairomone::Error, 'cut' }
+    begin
+      assert_raises(Kairomone::Error) { growth.commit(**step, claim_token: claim, evidence: old) }
+    ensure
+      set.call(rule)
+      @store.singleton_class.remove_method(:write_l1_raw)
+    end
+    assert_equal 'completed', growth.commit(**step, claim_token: claim, evidence: old)['state']
+  end
+
   def test_a_count_of_n_admits_n_lets_the_last_finish_and_then_records_the_end
     step = start(cycles: 3)
     2.times do |i|

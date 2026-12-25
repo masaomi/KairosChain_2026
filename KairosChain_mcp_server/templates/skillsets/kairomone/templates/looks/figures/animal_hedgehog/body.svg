@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog body</title>
+<defs>
+  <linearGradient id="animal_hedgehog_body_coat" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#d8b397"/>
+    <stop offset="0.5" stop-color="#c69d82"/>
+    <stop offset="1" stop-color="#a97e69"/>
+  </linearGradient>
+  <linearGradient id="animal_hedgehog_body_fur" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0.55" stop-color="#faecd9"/>
+    <stop offset="1" stop-color="#eed4b9"/>
+  </linearGradient>
+</defs>
+<g stroke="#8b6656" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#cda189"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#cda189"/>
+  <path d="M56.7 82.5 Q52.9 75.9 52.8 67 Q53.4 63 57.3 64.1 Q62.8 66.7 67.2 70 Q65.7 62.3 68.6 53.5 Q70.5 50 73.8 52.3 Q78.1 56.8 81.3 61.6 Q82.3 54.1 87.7 47 Q90.6 44.2 93.1 47.4 Q95.8 52.8 97.4 58.1 Q101 50.6 108.8 44.8 Q112.4 43 113.8 46.8 Q114.5 53.6 114.2 59.9 Q120 54.5 129 52.1 Q133 51.8 132.9 55.8 Q131.6 61.8 129.5 66.9 Q136.5 63.5 145.7 63.9 Q149.6 64.8 148.3 68.6 Q145.3 73.9 141.9 78.2 Q149.2 77.4 157.2 81 Q160.6 83.2 158 86.3 Q154 90.1 149.8 92.7 Q157 94.5 163.2 100.6 Q165.6 103.8 162.1 105.8 Q157.2 108 152.5 108.9 Q158.5 113 162.1 120.7 Q163.2 124.6 159.2 125.3 Q154 125.7 149.5 125 Q153.8 130.5 154.7 138.8 Q154.6 142.8 150.6 142.3 Q145.6 141.3 141.5 139.5" fill="url(#animal_hedgehog_body_coat)"/>
+  <path d="M85.5 82.5 Q87 77.5 89.8 75.7 Q92 75 92.8 77.2 Q93.6 80 94 82.5 M103.5 82.5 Q105 77.5 107.8 75.7 Q110 75 110.8 77.2 Q111.6 80 112 82.5 M94.5 91.5 Q96 86.5 98.8 84.7 Q101 84 101.8 86.2 Q102.6 89 103 91.5" fill="none" stroke="#a77e6a" stroke-width="2.6"/>
+  <path d="M73.5 79 Q77 72 84.5 69" fill="none" stroke="#ecd5bd" stroke-width="4"/>
+  <circle cx="60" cy="81.5" r="9.5" fill="#dfb79b"/>
+  <circle cx="138.5" cy="82.5" r="9.3" fill="#dfb79b"/>
+  <g fill="#d99f93" stroke="none">
+    <circle cx="60.6" cy="82.3" r="5"/><circle cx="138" cy="83.2" r="5"/>
+  </g>
+  <path d="M54 90 C48.5 99 46.8 117 50 130 C55 149 76 158 101 158 C122 158 135 152.5 141.5 139.5 C145.5 130 145.5 108 142 97 C139.5 87 119 81.5 104.5 96.5 Q100.5 100.5 96.5 96.5 C82 82.5 63 85 54 90 Z" fill="url(#animal_hedgehog_body_fur)" stroke="#a77e6a" stroke-width="2.6"/>
+  <path d="M54 90 C48.5 99 46.8 117 50 130 C55 149 76 158 101 158 C122 158 135 152.5 141.5 139.5" fill="none"/>
+  <path d="M143 132.6 C137 131.6 129.8 134.6 128.4 138.8 C127.4 143 131.6 145 135.4 143.4 C138.2 142.2 140.4 140.6 141.6 138.4" fill="#dfb79b" stroke-width="2.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<ellipse cx="100" cy="121.4" rx="4.7" ry="3.4" fill="#70534a"/>
+<circle cx="98.5" cy="120.2" r="1" fill="#ffffff" opacity="0.7"/>
+</svg>

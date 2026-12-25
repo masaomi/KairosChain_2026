@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_featherball adult</title>
+<defs>
+  <linearGradient id="angel_featherball_adult_wing" x1="10%" y1="95%" x2="75%" y2="15%">
+    <stop offset="0" stop-color="#c6cee1"/>
+    <stop offset="1" stop-color="#f7f7fb"/>
+  </linearGradient>
+</defs>
+<g stroke="#9298b2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_featherball_adult_wing_right">
+    <path d="M133.68 73.29 C139 57 150 38 170 29.5 C173.5 36 171.5 42.5 166.5 46 C171 46.3 175 47.3 177.5 50 C177 54.5 170.5 58.6 164.5 60.5 C168.2 61.6 171 63.3 172.3 66 C170.5 69.2 163.5 71 157.5 73 C160.6 74.2 161.8 75.8 161.8 78 C156.5 82.6 149 85.2 141.44 84.19 C137.8 81.67 133.55 80.23 129.5 80 Q132 77 135.5 76.5 C134.95 75.35 134.34 74.28 133.68 73.29 Z" fill="url(#angel_featherball_adult_wing)"/>
+    <path d="M163.5 47.6 Q157.5 50.5 153 55.5 M161.5 61.4 Q155 63.5 150 67.5 M154.5 74 Q150.5 75.2 147 77.3" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+  <g id="angel_featherball_adult_wing_left" transform="translate(200 0) scale(-1 1)">
+    <path d="M133.68 73.29 C139 57 150 38 170 29.5 C173.5 36 171.5 42.5 166.5 46 C171 46.3 175 47.3 177.5 50 C177 54.5 170.5 58.6 164.5 60.5 C168.2 61.6 171 63.3 172.3 66 C170.5 69.2 163.5 71 157.5 73 C160.6 74.2 161.8 75.8 161.8 78 C156.5 82.6 149 85.2 141.44 84.19 C137.8 81.67 133.55 80.23 129.5 80 Q132 77 135.5 76.5 C134.95 75.35 134.34 74.28 133.68 73.29 Z" fill="url(#angel_featherball_adult_wing)"/>
+    <path d="M163.5 47.6 Q157.5 50.5 153 55.5 M161.5 61.4 Q155 63.5 150 67.5 M154.5 74 Q150.5 75.2 147 77.3" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

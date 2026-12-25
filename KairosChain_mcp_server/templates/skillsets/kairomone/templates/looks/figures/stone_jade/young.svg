@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_jade young</title>
+<defs>
+  <linearGradient id="stone_jade_young_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d3e8da"/>
+    <stop offset="1" stop-color="#90c0aa"/>
+  </linearGradient>
+</defs>
+<g id="stone_jade_young_comma" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M49 97 C56 99 64 94 65 86 C66 73 57 62 44 61 C34 60 27 67 30 74 C32 79 38 79 41 75 C44 72 49 75 49 81 C49 87 46 91 49 97 Z" fill="url(#stone_jade_young_fill)" stroke="#62907f" stroke-width="2.8"/>
+  <path d="M42 66.500 Q51 67.500 56 75" fill="none" stroke="#eff8f0" stroke-width="3"/>
+</g>
+</svg>

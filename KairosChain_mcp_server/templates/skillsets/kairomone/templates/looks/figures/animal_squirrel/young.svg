@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_squirrel young</title>
+<defs>
+  <linearGradient id="animal_squirrel_young_fur" x1="-82.6%" y1="-28.2%" x2="179.5%" y2="61.4%">
+    <stop offset="0" stop-color="#eaa685"/>
+    <stop offset="1" stop-color="#ca7c64"/>
+  </linearGradient>
+</defs>
+<g id="animal_squirrel_young_cheeks">
+  <path d="M45 94.8 C40.2 97.4 36.3 102 34.4 108.6 C36.9 108.5 39 109.2 40.4 110.6 L47 108 C49 103 48.5 98 45 94.8 Z M129 94.8 C133.8 97.4 137.7 102 139.6 108.6 C137.1 108.5 135 109.2 133.6 110.6 L127 108 C125 103 125.5 98 129 94.8 Z" fill="url(#animal_squirrel_young_fur)"/>
+  <path d="M45 94.8 C40.2 97.4 36.3 102 34.4 108.6 C36.9 108.5 39 109.2 40.4 110.6 M129 94.8 C133.8 97.4 137.7 102 139.6 108.6 C137.1 108.5 135 109.2 133.6 110.6" fill="none" stroke="#9a5c4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="animal_squirrel_young_ear_tufts">
+  <path d="M55.6 52.9 C57.5 46 57.5 35 53 24.5 C57 27 60 30.5 61.5 35 Q63 31.5 63.2 27.5 C67.8 34 70.6 43 69.7 52.6 Q66.5 51.5 64.5 54.5 Q62 52 59.8 55 Q57.8 53.2 55.6 52.9 Z M118.4 52.9 C116.5 46 116.5 35 121 24.5 C117 27 114 30.5 112.5 35 Q111 31.5 110.8 27.5 C106.2 34 103.4 43 104.3 52.6 Q107.5 51.5 109.5 54.5 Q112 52 114.2 55 Q116.2 53.2 118.4 52.9 Z" fill="#b06452"/>
+  <g fill="none" stroke="#9a5c4c" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55.6 52.9 C57.5 46 57.5 35 53 24.5 C57 27 60 30.5 61.5 35 Q63 31.5 63.2 27.5 C67.8 34 70.6 43 69.7 52.6 M118.4 52.9 C116.5 46 116.5 35 121 24.5 C117 27 114 30.5 112.5 35 Q111 31.5 110.8 27.5 C106.2 34 103.4 43 104.3 52.6" stroke-width="2.8"/>
+    <path d="M61.5 35 Q62.8 41 61.8 46 M112.5 35 Q111.2 41 112.2 46" stroke-width="2"/>
+  </g>
+</g>
+</svg>

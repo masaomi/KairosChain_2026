@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_curls_overalls body</title>
+<defs>
+  <radialGradient id="human_curls_overalls_body_skin" cx="0.5" cy="0.66" r="0.6">
+    <stop offset="0" stop-color="#a8755a"/>
+    <stop offset="0.55" stop-color="#8f5f49"/>
+    <stop offset="1" stop-color="#784c3b"/>
+  </radialGradient>
+  <linearGradient id="human_curls_overalls_body_denim" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#a8bdd2"/>
+    <stop offset="1" stop-color="#849db9"/>
+  </linearGradient>
+  <linearGradient id="human_curls_overalls_body_hair" gradientUnits="userSpaceOnUse" x1="66" y1="46" x2="132" y2="104">
+    <stop offset="0" stop-color="#6a5f68"/>
+    <stop offset="1" stop-color="#4b434b"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#dc947f" stroke="#a3604f">
+    <ellipse cx="76" cy="160.4" rx="13" ry="6.2"/>
+    <ellipse cx="124" cy="160.4" rx="13" ry="6.2"/>
+  </g>
+  <path d="M147 136.5 C150 134.5 153 133.9 155.2 134.3 C155.4 131.3 159.8 130.9 160.2 134.1 C160.3 135.1 160.1 135.9 159.8 136.5 C164 137.1 167 140.5 166 144.1 C164.6 148.3 155.5 149.5 147.5 146.5 Z" fill="#8f5f49" stroke="#58372b"/>
+  <g stroke="#a87e48">
+    <path d="M77 123 C66 125 56 128.5 49.5 133 Q50 140 53.5 146 C60 147 66 146.5 71 145 L71 152 H129 V145 C134 146.5 140 147 146.5 147 Q150 141 150.5 134 C144 129 134 125 123 123 Z" fill="#edca8c"/>
+    <path d="M56.3 130.4 Q56.6 139 60 146 M143.7 130.6 Q143.4 139 140 146" fill="none" stroke-width="2.2"/>
+  </g>
+  <g stroke="#58708e">
+    <path d="M81.4 140 L75.8 124.5 H83 L88.8 140 Z M118.6 140 L124.2 124.5 H117 L111.2 140 Z" fill="#a8bdd2"/>
+    <path d="M82.5 137 H117.5 Q119.6 137 119.8 139 C120.3 143.5 123 146 129 146.8 C139 148 145 152.5 145 158 H104 Q103.2 155.5 100 154.6 Q96.8 155.5 96 158 H55 C55 152.5 61 148 71 146.8 C77 146 79.7 143.5 80.2 139 Q80.4 137 82.5 137 Z" fill="url(#human_curls_overalls_body_denim)"/>
+    <path d="M100 149.5 V154 M74.5 148 Q73 152.2 66 152 M125.5 148 Q127 152.2 134 152" fill="none" stroke-width="2.2"/>
+    <path d="M56 153.8 Q75 156.6 94.6 154.2 Q97.4 157 95 159.8 Q75 162.4 55.6 159.2 Q52.4 156.4 56 153.8 Z M144 153.8 Q125 156.6 105.4 154.2 Q102.6 157 105 159.8 Q125 162.4 144.4 159.2 Q147.6 156.4 144 153.8 Z" fill="#cdd9e4"/>
+    <g fill="#f7e9c8" stroke-width="1.6">
+      <circle cx="85.8" cy="141.2" r="2.6"/><circle cx="114.2" cy="141.2" r="2.6"/>
+    </g>
+  </g>
+  <g stroke="#58372b">
+    <ellipse cx="51" cy="109" rx="7.6" ry="8.4" fill="#8f5f49"/>
+    <ellipse cx="149" cy="109" rx="7.6" ry="8.4" fill="#8f5f49"/>
+    <g fill="#784c3b" stroke="none">
+      <ellipse cx="48.6" cy="109.6" rx="2.5" ry="3.9"/><ellipse cx="151.4" cy="109.6" rx="2.5" ry="3.9"/>
+    </g>
+    <path d="M100 60 C130 60 147.5 80 147.5 102.5 C147.5 120.5 128 130 100 130 C72 130 52.5 120.5 52.5 102.5 C52.5 80 70 60 100 60 Z" fill="url(#human_curls_overalls_body_skin)"/>
+  </g>
+  <path d="M57 101.5 A7.6 7.6 0 0 1 45.5 94.5 A9 9 0 0 1 40 79.5 A9.4 9.4 0 0 1 47 64.5 A9.2 9.2 0 0 1 61 56 A12 12 0 0 1 83 53 A11.6 11.6 0 0 1 104 52.5 A12.8 12.8 0 0 1 127 56.5 A9.8 9.8 0 0 1 142.5 65 A10.2 10.2 0 0 1 155.5 78 A8 8 0 0 1 156.5 92 A9.2 9.2 0 0 1 143.5 101.5 A10 10 0 0 1 134 88.5 A11.8 11.8 0 0 1 113 86.5 A11.4 11.4 0 0 1 93 86 A12.2 12.2 0 0 1 71 88 A11 11 0 0 1 57 101.5 Z" fill="url(#human_curls_overalls_body_hair)" stroke="#342d35"/>
+  <g fill="none" stroke="#8d818a">
+    <path d="M51 77 Q54 68 63 64" stroke-width="4"/>
+    <path d="M71 78 c-2.5-8.5 11-10.5 12.5-2.5 c1 6.5-8 8-8.2 2.3 M143 81 c2.5-8.5-11-10.5-12.5-2.5 c-1 6.5 8 8 8.2 2.3 M88 61 q6-5 12-1 M102 80 q5-6.5 12-2.5 M50.5 93 q-1.5-6 3-9.5" stroke-width="2.4" opacity="0.75"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.42">
+  <ellipse cx="68" cy="117" rx="7" ry="4"/><ellipse cx="132" cy="117" rx="7" ry="4"/>
+</g>
+</svg>

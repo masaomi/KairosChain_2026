@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_strawberry young</title>
+<defs>
+  <linearGradient id="plant_strawberry_young_leaf" x1="25%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#c0d09f"/>
+    <stop offset="1" stop-color="#93ab7b"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f8760" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_strawberry_young_crown_leaf">
+    <path d="M87 53.2 C89 47 88.5 40 82.9 34.2 L79.8 37.4 C80.4 32.6 78.9 28.9 75.9 25.8 L73.2 28.9 C71.8 25.5 68.4 22.7 64.8 22.1 C62.9 25.2 62.9 29.5 64.6 32.8 L60.6 32.8 C61 37 62.9 40.6 66.8 43.5 L62.7 44 C64 50.5 68.3 53.9 72.5 55.6 Q79.8 52 87 53.2 Z" fill="url(#plant_strawberry_young_leaf)"/>
+    <path d="M78.3 49.5 Q74.5 40 68.5 30.5" fill="none" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <g id="plant_strawberry_young_bud">
+    <path d="M131.6 50 C136.4 53.6 136.8 59 133.4 62.5 L125 62 C122 58 124.6 52.2 131.6 50 Z" fill="#fdf7ea" stroke="#bfa683" stroke-width="2.6"/>
+    <path d="M122.5 57.8 L125.4 60.4 L128.8 57.2 L132 60.8 L135.6 59 C135 63.4 132 65.4 128.4 65 C124.6 64.6 121.8 62 122.5 57.8 Z" fill="#c0d09f" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

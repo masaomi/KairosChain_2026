@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_otter body</title>
+<defs>
+  <linearGradient id="animal_otter_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d3b398"/>
+    <stop offset="1" stop-color="#a98670"/>
+  </linearGradient>
+  <linearGradient id="animal_otter_body_cream" x1="45%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0.35" stop-color="#f8ecd9"/>
+    <stop offset="1" stop-color="#ecdac3"/>
+  </linearGradient>
+</defs>
+<g stroke="#836656" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="57.8" cy="69.2" r="9.5" fill="#c09f86"/>
+  <circle cx="142.2" cy="69.2" r="9.5" fill="#c09f86"/>
+  <circle cx="56.9" cy="68.8" r="4.9" fill="#cf9c8e" stroke="none"/>
+  <circle cx="143.1" cy="68.8" r="4.9" fill="#cf9c8e" stroke="none"/>
+  <ellipse cx="80" cy="158" rx="13" ry="7.5" fill="#a07e69"/>
+  <ellipse cx="120" cy="158" rx="13" ry="7.5" fill="#a07e69"/>
+  <path d="M76 161.8 V164.4 M83.5 161.8 V164.4 M116.5 161.8 V164.4 M124 161.8 V164.4" fill="none" stroke-width="2"/>
+  <path d="M100 50 C123.5 50 137.8 60.5 142.6 83 C145.2 95 150.5 108.5 151 126 C151.5 146.5 134 158 100 158 C66 158 48.5 146.5 49 126 C49.5 108.5 54.8 95 57.4 83 C62.2 60.5 76.5 50 100 50 Z" fill="url(#animal_otter_body_fur)"/>
+  <path d="M100 108.5 C106.5 108.5 110 112 112 117 C114.2 122.4 117.4 126.6 122 126.6 C127.4 126.6 130.6 121.4 137 121.4 C142.8 121.4 145.6 125.2 145 129.8 C144.2 135.6 138 138 136.4 142.6 C133.6 150.6 118 154 100 154 C82 154 66.4 150.6 63.6 142.6 C62 138 55.8 135.6 55 129.8 C54.4 125.2 57.2 121.4 63 121.4 C69.4 121.4 72.6 126.6 78 126.6 C82.6 126.6 85.8 122.4 88 117 C90 112 93.5 108.5 100 108.5 Z" fill="url(#animal_otter_body_cream)" stroke="none"/>
+  <path d="M68.5 79 Q71.5 69.5 81 64.5" fill="none" stroke="#edd9c4" stroke-width="4"/>
+  <path d="M59 121.6 Q51.5 115.8 43.6 114.4 M57.6 126.4 Q50.4 121.8 43.4 121.2 M141 121.6 Q148.5 115.8 156.4 114.4 M142.4 126.4 Q149.6 121.8 156.6 121.2" fill="none" stroke-width="2"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="127" rx="7" ry="4"/><ellipse cx="133" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#836656" opacity="0.5">
+  <circle cx="88.5" cy="125.5" r="0.95"/><circle cx="85.5" cy="129" r="0.95"/><circle cx="90.5" cy="129.8" r="0.95"/>
+  <circle cx="111.5" cy="125.5" r="0.95"/><circle cx="114.5" cy="129" r="0.95"/><circle cx="109.5" cy="129.8" r="0.95"/>
+</g>
+<path d="M100 114.4 C104 114.4 107 115.6 107 118 C107 120.8 102.8 124 100 124 C97.2 124 93 120.8 93 118 C93 115.6 96 114.4 100 114.4 Z" fill="#6b5248"/>
+<ellipse cx="97.2" cy="117" rx="2.2" ry="1.2" fill="#edd9c4" opacity="0.7"/>
+<g stroke="#836656" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M141.6 132.2 C145.6 131.8 147.4 135.6 145.2 138.6 C143.2 141.4 140.6 145.4 135 146.2 C129.8 146.8 126.8 142.4 128.6 138.4 C130.4 134.4 136.4 132.8 141.6 132.2 Z" fill="#a07e69" stroke-width="2.8"/>
+  <path d="M128.5 141.6 L131.6 140.8 M131.4 145 L133.2 142.4" fill="none" stroke-width="2"/>
+</g>
+</svg>

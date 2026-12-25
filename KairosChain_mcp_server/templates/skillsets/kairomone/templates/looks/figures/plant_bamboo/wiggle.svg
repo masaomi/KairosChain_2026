@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo wiggle</title>
+<g stroke="#76885c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M101 48 C93 35 84 31 72 34 C78 44 89 49 101 48 Z" fill="#a2b67d"/>
+  <path d="M80 37.5 Q88 38.5 95 43" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M101 49 C94 36 99 25 114 18 C120 31 115 43 101 49 Z" fill="#c5d39b"/>
+  <path d="M110.5 26 Q105 33 103 41" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_shiba legend back</title>
+<defs>
+  <radialGradient id="animal_shiba_legend_back_mane_fill" gradientUnits="userSpaceOnUse" cx="100" cy="110" r="88">
+    <stop offset="0.55" stop-color="#f0dcbd"/>
+    <stop offset="1" stop-color="#fbefdb"/>
+  </radialGradient>
+  <radialGradient id="animal_shiba_legend_back_fur" gradientUnits="userSpaceOnUse" cx="155" cy="123" r="40">
+    <stop offset="0.5" stop-color="#fbe3bd"/>
+    <stop offset="1" stop-color="#fbefdb"/>
+  </radialGradient>
+</defs>
+<g id="animal_shiba_legend_back_mane" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 64 Q44 59 29 70 Q35 73 35.5 77 Q22 80 14 92 Q22 94 25 98 Q16 110 14 124 Q21 122 26 125 Q23 139 30 151 Q35 147 40 149 Q48 157 74 157 L120 150 L170 108 Q176 97 185 90 Q178 80 164.5 77 Q165 73 171 69 Q156 59 138 64 Z" fill="url(#animal_shiba_legend_back_mane_fill)" stroke="#a87a52" stroke-width="2.8"/>
+  <path d="M48 69 Q42 68.5 37 70.5 M34 88 Q28 89 23.5 92.5 M28 108 Q23 113 21.5 119 M32 131 Q31 138 33.5 144 M152 69 Q158 68.5 163 70.5" fill="none" stroke="#f1cb98" stroke-width="2.4"/>
+</g>
+<g id="animal_shiba_legend_back_great_tail" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M122 148 C138 157 160 158 181 151 Q177.5 148 178 143.5 Q188 139 193 127 Q188 128 184 125.5 Q191 117 191 104 Q186 107.5 181.5 106 Q182 98 176 90 Q172 93.5 166 93 Q160 91 150 95 L122 110 Z" fill="url(#animal_shiba_legend_back_fur)" stroke="#a87a52" stroke-width="2.8"/>
+  <path d="M160 151 Q168 151 174 148.5 M181 137 Q185 134 187 130.5 M184 119 Q186 115 186.5 110.5 M176.5 102.5 Q176.5 98.5 174.5 95.5" fill="none" stroke="#f1cb98" stroke-width="2.4"/>
+</g>
+<g id="animal_shiba_legend_back_drifting_fur" stroke="#a87a52" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(38 43) rotate(-14) scale(1.12)">
+    <path d="M-12 7 Q-7 6 -7 1 C-8 -6 -2 -9 3 -8 C9 -6.5 10 1 6 5 C2 9 -6 10 -12 7 Z" fill="#f1cb98"/>
+    <path d="M-3 3.5 C2 5 5 1 4 -2 C3 -4.5 -1 -4 -1 -1.5" fill="none" stroke-width="2"/>
+  </g>
+  <path transform="translate(69 21) rotate(-16) scale(0.9)" d="M0 9 Q-8 4 -7 -5 Q-4 -3 -3 -1 Q-2 -8 3 -11 Q2 -5 4 -2 Q6 -4 9 -4 Q8 5 0 9 Z" fill="#fbefdb"/>
+  <g transform="translate(141 21) rotate(10) scale(-0.95 0.95)">
+    <path d="M-12 7 Q-7 6 -7 1 C-8 -6 -2 -9 3 -8 C9 -6.5 10 1 6 5 C2 9 -6 10 -12 7 Z" fill="#fbefdb"/>
+    <path d="M-3 3.5 C2 5 5 1 4 -2 C3 -4.5 -1 -4 -1 -1.5" fill="none" stroke-width="2"/>
+  </g>
+  <path transform="translate(167 44) rotate(24) scale(1.05)" d="M0 9 Q-8 4 -7 -5 Q-4 -3 -3 -1 Q-2 -8 3 -11 Q2 -5 4 -2 Q6 -4 9 -4 Q8 5 0 9 Z" fill="#f1cb98"/>
+</g>
+</svg>

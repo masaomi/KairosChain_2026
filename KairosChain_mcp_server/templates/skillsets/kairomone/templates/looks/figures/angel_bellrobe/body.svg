@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bellrobe body</title>
+<defs>
+  <linearGradient id="angel_bellrobe_body_robe" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d5ddee"/>
+    <stop offset="1" stop-color="#abb8d6"/>
+  </linearGradient>
+  <radialGradient id="angel_bellrobe_body_skin" cx="50%" cy="76%" r="62%">
+    <stop offset="0" stop-color="#a26d52"/>
+    <stop offset="0.6" stop-color="#8b5943"/>
+    <stop offset="1" stop-color="#734636"/>
+  </radialGradient>
+  <radialGradient id="angel_bellrobe_body_eye">
+    <stop offset="0.5" stop-color="#b98466"/>
+    <stop offset="1" stop-color="#b98466" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="angel_bellrobe_body_glow">
+    <stop offset="0" stop-color="#fbe6a4" stop-opacity="0.25"/>
+    <stop offset="0.55" stop-color="#fbe6a4" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#fbe6a4" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g fill="none" transform="rotate(-6 100 34.5)">
+  <ellipse cx="100" cy="34.5" rx="32" ry="18" fill="url(#angel_bellrobe_body_glow)"/>
+  <ellipse cx="100" cy="34.5" rx="17.5" ry="6.4" stroke="#c8a45e" stroke-width="6.6"/>
+  <ellipse cx="100" cy="34.5" rx="17.5" ry="6.4" stroke="#fbe6a4" stroke-width="2.8"/>
+  <path d="M85.5 38 Q90 40.6 96.5 40.8" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#8b5943" stroke="#54342a">
+    <ellipse cx="86" cy="158.5" rx="11" ry="7"/><ellipse cx="114" cy="158.5" rx="11" ry="7"/>
+  </g>
+  <g fill="#8f9dc2" stroke="#7784a8">
+    <ellipse cx="51.5" cy="124.5" rx="3.6" ry="8.2" transform="rotate(-29.7 51.5 124.5)"/>
+    <ellipse cx="148.5" cy="124.5" rx="3.6" ry="8.2" transform="rotate(29.7 148.5 124.5)"/>
+  </g>
+  <g fill="#8b5943" stroke="#54342a">
+    <path d="M53.5 118 C50 120.5 45.5 121 41 123.4 C36 126.2 34.8 131.6 37.6 134.6 C40.5 137.4 45.5 136.6 48.5 132.8 C51 130 54.5 128 58 126 Z"/>
+    <path d="M146.5 118 C150 120.5 154.5 121 159 123.4 C164 126.2 165.2 131.6 162.4 134.6 C159.5 137.4 154.5 136.6 151.5 132.8 C149 130 145.5 128 142 126 Z"/>
+    <path d="M152.5 125.5 Q157 126 157.6 130.6" fill="none" stroke-width="2"/>
+  </g>
+  <g fill="#abb8d6" stroke="#7784a8">
+    <path d="M70 105 C62 107.5 54 111.5 47.4 117.4 A3.6 8.2 -29.7 0 1 55.6 131.6 C62 129.5 70 125 77 119.5 Z"/>
+    <path d="M130 105 C138 107.5 146 111.5 152.6 117.4 A3.6 8.2 29.7 0 0 144.4 131.6 C138 129.5 130 125 123 119.5 Z"/>
+  </g>
+  <path d="M52 117.3 Q61.2 119 57.9 127.5 M148 117.3 Q138.8 119 142.1 127.5" fill="none" stroke="#e9cd94"/>
+  <path d="M72 104 C63.5 111 66.5 124 63 132 C60 139.5 55 143.5 50 146 L50 149.5 C80 156 120 156 150 149.5 L150 146 C145 143.5 140 139.5 137 132 C133.5 124 136.5 111 128 104 Z" fill="url(#angel_bellrobe_body_robe)" stroke="#7784a8"/>
+  <path d="M73.5 120.5 Q73 131 67.5 137.5" fill="none" stroke="#edf1f9" stroke-width="4"/>
+  <path d="M127.5 124 Q127 134 132 141.5 M116 134 Q115.6 140.5 118 146 M85 136 Q85 141.5 83.4 146" fill="none" stroke="#8f9dc2" stroke-width="2.4" opacity="0.7"/>
+  <path d="M51 145 C64 150.2 82 151.8 100 151.8 C118 151.8 136 150.2 149 145 C154.6 144.6 157 150.2 152.8 153.2 C138 158 119 159 100 159 C81 159 62 158 47.2 153.2 C43 150.2 45.4 144.6 51 145 Z" fill="#e9cd94" stroke="#ad8d58"/>
+  <path d="M53.5 149.8 Q66 153.8 80 154.9" fill="none" stroke="#f7e7bf" stroke-width="2.4"/>
+  <g stroke="#54342a">
+    <ellipse cx="59.5" cy="97.5" rx="5.6" ry="6.6" fill="#8b5943"/>
+    <ellipse cx="140.5" cy="97.5" rx="5.6" ry="6.6" fill="#8b5943"/>
+    <path d="M60 91 C60 112 76 121.5 100 121.5 C124 121.5 140 112 140 91 C140 67 123 55 100 55 C77 55 60 67 60 91 Z" fill="url(#angel_bellrobe_body_skin)"/>
+  </g>
+  <path d="M66 88 Q78 82 100 82 Q122 82 134 88" fill="none" stroke="#734636" stroke-width="6" opacity="0.4"/>
+  <path d="M62 95 A9 9 0 0 1 55 84 A9 9 0 0 1 56.5 71 A9 9 0 0 1 65 61 A9 9 0 0 1 78 55 A9 9 0 0 1 92.5 52 A9 9 0 0 1 107 52 A9 9 0 0 1 122 55 A9 9 0 0 1 135 61 A9 9 0 0 1 143.5 71 A9 9 0 0 1 145 84 A9 9 0 0 1 138 95 Q136.5 89.5 134 85 A9 9 0 0 1 122 79 A9 9 0 0 1 108 76 A9 9 0 0 1 92 76 A9 9 0 0 1 78 79 A9 9 0 0 1 66 85 Q63.5 89.5 62 95 Z" fill="#573f41" stroke="#3e2b2f"/>
+  <g fill="none" stroke="#826666">
+    <path d="M65.5 73 Q69 64.5 78.5 60.5" stroke-width="4"/>
+    <path d="M93 64 q5 -4.5 9.5 -0.5 q2.5 4 -2.5 5.5 M113 67.5 q5 -3.5 9 0.5 M78 72 q4.5 -4 9 -0.5 M128 75 q4.5 -1.5 7 2.5" stroke-width="2.2"/>
+  </g>
+</g>
+<g fill="url(#angel_bellrobe_body_eye)" opacity="0.85">
+  <ellipse cx="79" cy="98" rx="9" ry="10.5"/><ellipse cx="121" cy="98" rx="9" ry="10.5"/>
+</g>
+<g fill="#f0a9a0" opacity="0.5">
+  <ellipse cx="71.5" cy="106.5" rx="6" ry="3.7"/><ellipse cx="128.5" cy="106.5" rx="6" ry="3.7"/>
+</g>
+</svg>

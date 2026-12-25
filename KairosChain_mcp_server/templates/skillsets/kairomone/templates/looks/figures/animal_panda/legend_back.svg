@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_panda legend back</title>
+<defs>
+  <linearGradient id="animal_panda_legend_back_fur" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#d9ccbe"/>
+    <stop offset="0.8" stop-color="#bdb0a9"/>
+  </linearGradient>
+</defs>
+<g id="animal_panda_legend_back_canes" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74 17 Q92 14 104 22" stroke="#7c9068" stroke-width="3.2"/>
+  <g stroke="#a58a56" stroke-width="12.4">
+    <path d="M50 108 C38 94 26 74 28 50 C29.500 32 46 17 74 16.500"/>
+    <path d="M150 108 C162 94 173 74 173 52 C173 42 171.500 33 168 25"/>
+  </g>
+  <g stroke="#e6cf94" stroke-width="6.8">
+    <path d="M50 108 C38 94 26 74 28 50 C29.500 32 46 17 74 16.500"/>
+    <path d="M150 108 C162 94 173 74 173 52 C173 42 171.500 33 168 25"/>
+  </g>
+  <path d="M26.500 65 Q26 61 26.200 56.500 M27 44.500 Q28.200 38.500 32 33 M45.500 22.200 Q49 19.500 53 18.200 M65 15.500 H72 M171 66 Q171.700 62 171.600 57.500 M171.400 46 Q171.400 42 170.800 38.500" stroke="#f6e9c1" stroke-width="2.4"/>
+  <path d="M23.300 73.900 L36.700 70.100 M21.200 49.500 L34.800 50.500 M37 21.500 L45 32 M57 12.200 L60.200 24.600 M163.300 70.100 L176.700 73.900 M166.200 52 H179.800 M164.400 34 L177 31.200" stroke="#a58a56" stroke-width="2.8"/>
+</g>
+<g id="animal_panda_legend_back_leaves" stroke="#7c9068" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 51 C12 49 9 40 10 30 C20 33 25 42 22 51 Z" fill="#a9bd87"/>
+  <path d="M38 22.500 C28 24 22 18 21 10 C31 9.800 38 14 38 22.500 Z" fill="#c3d29f"/>
+  <path d="M103 21 C107 11 116 9.500 125 12 C121 21 112 25 103 21 Z" fill="#a9bd87"/>
+  <path d="M104 22 C112 25 115 33 111 42 C103 38 100 30 104 22 Z" fill="#c3d29f"/>
+  <path d="M168 24 C158 25 151 19 148 11 C158 10 166 15 168 24 Z" fill="#a9bd87"/>
+  <path d="M168 24 C167 15 173 10 182 10 C183 18 177 24 168 24 Z" fill="#c3d29f"/>
+  <path d="M179 52 C177 43 181 36 189.500 33 C190.500 43 187 50 179 52 Z" fill="#a9bd87"/>
+  <path d="M14 36 Q16 41 18.500 45 M109.500 18.500 Q114 16 118 14.800 M107 28 Q109 32 109.200 36 M154 14.500 Q159 17 162.500 20 M182 46 Q183.500 42 186 38.500" fill="none" stroke-width="2" opacity="0.6"/>
+</g>
+<g id="animal_panda_legend_back_blossom" fill="#e6cf94" stroke="#a58a56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 17 V26" fill="none"/>
+  <path d="M88 20 C86 27 82 29.500 77.500 29.500 C77.500 24 81 20 88 20 Z"/>
+  <path d="M88 20 C94.500 20.500 97.500 25 97 30 C92 30 88.500 26.500 88 20 Z"/>
+  <path d="M88 25 C92.500 30 92 36.500 88 40 C84 36.500 83.500 30 88 25 Z"/>
+  <path d="M88 31 V34.500" fill="none" stroke="#f6e9c1"/>
+</g>
+<g id="animal_panda_legend_back_mane" stroke="#978a80" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56 72 C44 70 30 74 20 84 Q24.500 84 27 87 C19 93 14 101 13 111 Q18 106.500 23 107 C17 116 15 128 17.500 139 Q21 132.500 26 131 C25 141 28 150 36 157 Q37 152 41 150 C47 157 56 161 66 161 L80 150 L120 150 L134 161 C144 161 153 157 159 150 Q163 152 164 157 C172 150 175 141 174 131 Q179 132.500 182.500 139 C185 128 183 116 177 107 Q182 106.500 187 111 C186 101 181 93 173 87 Q175.500 84 180 84 C170 74 156 70 144 72 Z" fill="url(#animal_panda_legend_back_fur)"/>
+  <path d="M23 107 Q28 108 31 113 M26 131 Q30 131.500 33 135 M177 107 Q172 108 169 113" fill="none" stroke-width="2.4" opacity="0.5"/>
+</g>
+</svg>

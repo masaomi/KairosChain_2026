@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_swamp legend back</title>
+<defs>
+  <linearGradient id="monster_swamp_legend_back_weed" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#81935a"/>
+    <stop offset="1" stop-color="#97a86b"/>
+  </linearGradient>
+  <linearGradient id="monster_swamp_legend_back_shell" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fcefec"/>
+    <stop offset="1" stop-color="#eebcc4"/>
+  </linearGradient>
+</defs>
+<g stroke="#6c7e4b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_swamp_legend_back_reeds">
+    <path d="M102 62 C100 42 94 25 82 13 C82 31 86 47 92 62 Z" fill="#97a86b"/>
+    <path d="M98 62 C100 40 106 22 120 11 C118 27 118 44 112 62 Z" fill="#97a86b"/>
+    <path d="M95 48 Q92 36 88 28 M107 46 Q109 34 114 24" fill="none" stroke="#81935a" stroke-width="2.2"/>
+  </g>
+  <g id="monster_swamp_legend_back_stems" fill="none">
+    <path d="M47 50 C54 57 66 60 78 73 M150 41 C151 52 147 60 138 74" stroke-width="7.6"/>
+    <path d="M47 50 C54 57 66 60 78 73 M150 41 C151 52 147 60 138 74" stroke="#97a86b" stroke-width="2.4"/>
+  </g>
+  <g id="monster_swamp_legend_back_frogpad" transform="translate(42 40) rotate(-6)">
+    <path d="M-30 0 C-22 9 -10 12 0 12 C10 12 22 9 30 0 Z" fill="#97a86b"/>
+    <ellipse cx="0" cy="0" rx="30" ry="7.5" fill="#b5cf9c"/>
+    <path d="M17 1 L24 0 M-19 1 L-24 0" fill="none" stroke="#81935a" stroke-width="2"/>
+    <g transform="translate(-1 2) scale(1.1)" fill="#e2e9bb" stroke-width="2.2">
+      <ellipse cx="-10" cy="-3" rx="4" ry="4"/><ellipse cx="10" cy="-3" rx="4" ry="4"/>
+      <path d="M-11 -3 C-12 -8 -11 -11 -9.5 -12.5 C-10.5 -17 -4 -19 -2.6 -14.4 Q0 -14.8 2.6 -14.4 C4 -19 10.5 -17 9.5 -12.5 C11 -11 12 -8 11 -3 C9 1 -9 1 -11 -3 Z"/>
+      <ellipse cx="-5.5" cy="0" rx="3.2" ry="1.8"/><ellipse cx="5.5" cy="0" rx="3.2" ry="1.8"/>
+      <g stroke="none">
+        <ellipse cx="-7.6" cy="-8.4" rx="2" ry="1.3" fill="#f0a9a0" opacity="0.7"/><ellipse cx="7.6" cy="-8.4" rx="2" ry="1.3" fill="#f0a9a0" opacity="0.7"/>
+        <circle cx="-6" cy="-13" r="1.8" fill="#3d3a33"/><circle cx="6" cy="-13" r="1.8" fill="#3d3a33"/>
+        <circle cx="-6.5" cy="-13.7" r="0.6" fill="#ffffff"/><circle cx="5.5" cy="-13.7" r="0.6" fill="#ffffff"/>
+      </g>
+      <path d="M-2.8 -8.8 Q0 -6.2 2.8 -8.8" fill="none" stroke="#3d3a33" stroke-width="1.6"/>
+    </g>
+  </g>
+  <g id="monster_swamp_legend_back_snailpad" transform="translate(152 33) rotate(7)">
+    <path d="M-24 0 C-18 8 -8 10 0 10 C8 10 18 8 24 0 Z" fill="#97a86b"/>
+    <ellipse cx="0" cy="0" rx="24" ry="6.4" fill="#b5cf9c"/>
+    <g transform="translate(1 1.5)" stroke="#8c684e" stroke-width="2.2">
+      <path d="M-14.5 -10 L-16.2 -15.5 M-11.5 -10 L-10.4 -15.5" fill="none" stroke-width="2"/>
+      <path d="M-13 -11 C-17 -11 -18 -6 -16 -3 C-14.5 0 -10 0.5 -6 0.5 L11 0.5 C15 0.5 16 -1.5 13 -3 L-7 -5 C-8.5 -7 -9 -11 -13 -11 Z" fill="#d9b48f"/>
+      <circle cx="2" cy="-9" r="8.4" fill="url(#monster_swamp_legend_back_shell)" stroke="#bf8a94"/>
+      <path d="M4 -8.5 C4.5 -11.5 0 -12.5 -1.5 -9 C-2.5 -4.8 3.5 -3.6 6.5 -6.5" fill="none" stroke="#bf8a94" stroke-width="1.8"/>
+      <circle cx="-13.4" cy="-6.6" r="1.4" fill="#3d3a33" stroke="none"/>
+    </g>
+  </g>
+  <g id="monster_swamp_legend_back_raft">
+    <path d="M85.1 186.8 L86 179 L65 185.9 A86 13 0 1 1 85.1 186.8 Z" fill="#97a86b"/>
+    <path d="M85.1 182.8 L86 175 L65 181.9 A86 13 0 1 1 85.1 182.8 Z" fill="#b5cf9c"/>
+    <path d="M104 175 L116 179 M124 173 L143 177" fill="none" stroke="#81935a" stroke-width="2.2" opacity="0.6"/>
+    <ellipse cx="100" cy="166" rx="60" ry="5.5" fill="#6c7e4b" stroke="none" opacity="0.3"/>
+  </g>
+  <g id="monster_swamp_legend_back_tresses">
+    <path d="M70 80 C44 86 26 102 21 122 C18 136 19 147 12 155 C19 160 28 159 34 154 C33 161 31 166 26 170 C36 174 47 170 52 161 C53 167 52 171 50 175 C60 174 68 168 72 158 L90 120 Z M130 80 C156 86 174 102 179 122 C182 136 181 147 188 155 C181 160 172 159 166 154 C167 161 169 166 174 170 C164 174 153 170 148 161 C147 167 148 171 150 175 C140 174 132 168 128 158 L110 120 Z" fill="url(#monster_swamp_legend_back_weed)"/>
+    <path d="M37 112 C31 126 36 142 34 154 M55 148 Q55 156 52 161 M171 109 Q176 120 175 132" fill="none" stroke-width="2.2" opacity="0.65"/>
+    <path d="M28 119 Q25 129 25 139" fill="none" stroke="#c2cc8f" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bellrobe adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_bellrobe_adult_rays" transform="rotate(-6 100 34.5)" fill="#fbe6a4" stroke="#c8a45e" stroke-width="2">
+    <path transform="translate(80.6 32.6) rotate(-62)" d="M0 -8.2 C-1.2 -5.6 -3 -4 -3 -2 Q-3 0 0 0 Q3 0 3 -2 C3 -4 1.2 -5.6 0 -8.2 Z"/>
+    <path transform="translate(119.4 32.6) rotate(62)" d="M0 -8.2 C-1.2 -5.6 -3 -4 -3 -2 Q-3 0 0 0 Q3 0 3 -2 C3 -4 1.2 -5.6 0 -8.2 Z"/>
+    <path transform="translate(87.6 27.3) rotate(-25)" d="M0 -8.2 C-1.2 -5.6 -3 -4 -3 -2 Q-3 0 0 0 Q3 0 3 -2 C3 -4 1.2 -5.6 0 -8.2 Z"/>
+    <path transform="translate(112.4 27.3) rotate(25)" d="M0 -8.2 C-1.2 -5.6 -3 -4 -3 -2 Q-3 0 0 0 Q3 0 3 -2 C3 -4 1.2 -5.6 0 -8.2 Z"/>
+    <path transform="translate(100 25.5)" d="M0 -8.2 C-1.2 -5.6 -3 -4 -3 -2 Q-3 0 0 0 Q3 0 3 -2 C3 -4 1.2 -5.6 0 -8.2 Z"/>
+  </g>
+  <g id="angel_bellrobe_adult_braids" fill="#573f41" stroke="#3e2b2f" stroke-width="2.8">
+    <path d="M80.4 119.9 Q81.4 123 78.9 125.6 Q82 129.2 78.7 132.4 Q80.8 135.6 78.2 138.6 L73.8 138.6 Q71.2 135.6 73.3 132.4 Q70 129.2 73.1 125.6 Q69.2 121.6 70.6 115.4"/>
+    <path d="M119.6 119.9 Q118.6 123 121.1 125.6 Q118 129.2 121.3 132.4 Q119.2 135.6 121.8 138.6 L126.2 138.6 Q128.8 135.6 126.7 132.4 Q130 129.2 126.9 125.6 Q130.8 121.6 129.4 115.4"/>
+    <path d="M73.1 125.6 Q76 127.6 78.9 125.6 M73.3 132.4 Q76 134.4 78.7 132.4 M121.1 125.6 Q124 127.6 126.9 125.6 M121.3 132.4 Q124 134.4 126.7 132.4" fill="none" stroke-width="2.2"/>
+  </g>
+  <path d="M73.4 121.6 Q74.6 120.2 76.2 120.8 M121.8 121.8 Q123 120.4 124.6 120.8" fill="none" stroke="#826666" stroke-width="2"/>
+  <g id="angel_bellrobe_adult_bells" fill="#e9cd94" stroke="#ad8d58" stroke-width="2.2">
+    <circle cx="76" cy="146.4" r="1"/>
+    <circle cx="124" cy="146.4" r="1"/>
+    <path d="M73.9 138.4 Q76 136.9 78.1 138.4 Q78.4 142 80.6 144.6 Q76 146.4 71.4 144.6 Q73.6 142 73.9 138.4 Z"/>
+    <path d="M121.9 138.4 Q124 136.9 126.1 138.4 Q126.4 142 128.6 144.6 Q124 146.4 119.4 144.6 Q121.6 142 121.9 138.4 Z"/>
+  </g>
+</g>
+</svg>

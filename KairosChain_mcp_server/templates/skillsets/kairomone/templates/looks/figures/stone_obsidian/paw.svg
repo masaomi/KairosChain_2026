@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_obsidian paw</title>
+<path d="M29.6 125.4 Q31.6 121.8 35.6 122.2 L40 123.2 Q44 124.2 44 128.4 L43.4 133.4 Q42.4 137.8 38.4 138.2 L33 138 Q29 137.4 28 133.4 L27.4 130 Q27.4 127.8 29.6 125.4 Z" fill="#a39eb6" stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#4f4a61">
+  <path d="M27.7 131.6 L35.4 130.2 L43.7 131 L43.4 133.4 Q42.4 137.8 38.4 138.2 L33 138 Q29 137.4 28 133.4 Z" opacity="0.3"/>
+  <path d="M35.4 130.2 L39.2 123 L40 123.2 Q44 124.2 44 128.4 L43.7 131 Z" opacity="0.14"/>
+</g>
+<path d="M31.4 127.6 Q32.4 125.4 34.8 125.2" fill="none" stroke="#f4f1f8" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

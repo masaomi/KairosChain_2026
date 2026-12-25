@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite paw</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_paw_fill" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0.2" stop-color="#fdf4d9"/>
+    <stop offset="1" stop-color="#f5e0a8"/>
+  </linearGradient>
+</defs>
+<path d="M32.8 111.8 C30.5 109.3 29 106.8 29 104 C29 101.3 31.4 98.8 35.2 96.6 C40 93.9 49.5 99.5 49.5 106.5 C49.5 113.5 38.5 118 32.8 111.8 Z" fill="url(#imaginary_starsprite_paw_fill)" stroke="#7b7dab" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

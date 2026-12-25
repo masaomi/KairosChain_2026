@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_pumice adult</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="stone_pumice_adult_flowers">
+    <path d="M133 66 Q136 53 143 42 M138 72 Q148 73 156 69.5" fill="none" stroke="#788c6f"/>
+    <path d="M152 35 A4 4 0 0 1 148.5 41.1 A4 4 0 0 1 141.5 41.1 A4 4 0 0 1 138 35 A4 4 0 0 1 141.5 28.9 A4 4 0 0 1 148.5 28.9 A4 4 0 0 1 152 35 Z" fill="#e8b9b4" stroke="#b98580"/>
+    <circle cx="145" cy="35" r="2.8" fill="#f6e3b8"/>
+    <path d="M166 69 A3 3 0 0 1 163.5 73.3 A3 3 0 0 1 158.5 73.3 A3 3 0 0 1 156 69 A3 3 0 0 1 158.5 64.7 A3 3 0 0 1 163.5 64.7 A3 3 0 0 1 166 69 Z" fill="#e8b9b4" stroke="#b98580" stroke-width="2.6"/>
+    <circle cx="161" cy="69" r="2" fill="#f6e3b8"/>
+  </g>
+  <g id="stone_pumice_adult_moss" stroke="#788c6f" fill="#9db38d">
+    <path d="M119 58 Q112 62 117 68 Q118 75 125 74 Q129 80 135 77 Q142 81 145 76 Q151 73 147 68 Q145 62 139 64 Q135 58 129 61 Q124 55 119 58 Z"/>
+    <path d="M144 102 Q140 106 144 110 Q146 115 150 112 Q156 113 155 107 Q157 101 151 101 Q148 97 144 102 Z"/>
+    <path d="M121 64 Q124 61.8 127 64 M133 68 Q136 66 139 68.4 M147.5 105.5 Q149.5 104 151.5 105.4" fill="none" stroke="#b4c6a0" stroke-width="2.2"/>
+  </g>
+  <g id="stone_pumice_adult_vine" stroke="#788c6f" fill="#b4c6a0" stroke-width="2.4">
+    <path d="M74 54 Q73 62 77 68 Q82 75 79 84" fill="none"/>
+    <path d="M78 70 Q83 62 90 66 Q88 75 78 70 Z"/>
+    <path d="M80 77 Q73 72 68 77.5 Q73 84 80 77 Z"/>
+    <path d="M79 83 Q73 88 77 95 Q85 91 79 83 Z"/>
+  </g>
+</g>
+</svg>

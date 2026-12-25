@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_fiddlehead wiggle</title>
+<defs>
+  <linearGradient id="plant_fiddlehead_wiggle_coil" x1="25%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#d4e3b2"/>
+    <stop offset="1" stop-color="#adca8f"/>
+  </linearGradient>
+</defs>
+<g stroke="#718b68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#9abb8b" stroke-width="2.6">
+    <ellipse cx="83.5" cy="62" rx="3.6" ry="6" transform="rotate(-48 83.5 62)"/>
+    <ellipse cx="87.7" cy="43.3" rx="3.6" ry="5" transform="rotate(-42 87.7 43.3)"/>
+    <ellipse cx="94.8" cy="34" rx="3.6" ry="5" transform="rotate(-8 94.8 34)"/>
+    <ellipse cx="106" cy="30.8" rx="3.6" ry="5" transform="rotate(26 106 30.8)"/>
+    <ellipse cx="117.2" cy="34" rx="3.6" ry="5" transform="rotate(60 117.2 34)"/>
+    <ellipse cx="124.3" cy="43.3" rx="3.6" ry="5" transform="rotate(95 124.3 43.3)"/>
+    <ellipse cx="124.6" cy="55" rx="3.4" ry="4.6" transform="rotate(130 124.6 55)"/>
+  </g>
+  <path d="M80 90 C83 78 87.5 64 87.5 50 A18.5 18.5 0 0 1 124.5 50 C124.5 60.5 116.5 68 107 68 C103.5 68 100.5 67 98 65.5 C97.5 73 97.5 82 99 90 Z" fill="url(#plant_fiddlehead_wiggle_coil)"/>
+  <path d="M98 65.5 C97 60 96.5 55 97 50 C97.5 44.5 101.5 41 106.5 41 C112 41 115.5 45 115.5 50 C115.5 55 111.5 58.5 107 58.5 C103.5 58.5 102 55.5 102.3 52.5 C102.6 49 105 47.3 107.3 47.6 C109.6 48 110.3 50 109.6 51.8" fill="none"/>
+  <path d="M92.2 47 C93 41.5 97.5 37 103 36.2" fill="none" stroke="#eef5d3" stroke-width="3"/>
+</g>
+</svg>

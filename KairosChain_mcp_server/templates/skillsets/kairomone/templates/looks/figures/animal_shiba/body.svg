@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_shiba body</title>
+<defs>
+  <linearGradient id="animal_shiba_body_fur" gradientUnits="userSpaceOnUse" x1="82" y1="37" x2="118" y2="158">
+    <stop offset="0" stop-color="#f1cb98"/>
+    <stop offset="1" stop-color="#d99f6a"/>
+  </linearGradient>
+</defs>
+<g stroke="#a87a52" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#f0dcbd"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#f0dcbd"/>
+</g>
+<path d="M57 84 C53 68 54 50 59 41 Q62 36 68 39.5 Q78 48 86 60 Q100 56.5 114 60 Q122 48 132 39.5 Q138 36 141 41 C146 50 147 68 143 84 C149 93 152 105 152 116 Q152 127 147 131 C145 149 127 158 100 158 C73 158 55 149 53 131 Q48 127 48 116 C48 105 51 93 57 84 Z" fill="url(#animal_shiba_body_fur)"/>
+<path d="M62 76 Q58 61 62 51 Q69.5 56 77 67 Q68 70 62 76 Z M138 76 Q142 61 138 51 Q130.5 56 123 67 Q132 70 138 76 Z" fill="#dba692"/>
+<path d="M48 116 Q48 127 53 131 C61 136 70 135 75 139 C70 146 71 152 78.3 155.6 C85 157.4 93 158 100 158 C107 158 115 157.4 121.7 155.6 C129 152 130 146 125 139 C130 135 139 136 147 131 Q152 127 152 116 C148 104 134 100 122 106 C112 111 108 119 100 119 C92 119 88 111 78 106 C66 100 52 104 48 116 Z" fill="#fbefdb"/>
+<ellipse cx="82" cy="96.5" rx="4.6" ry="3" transform="rotate(-14 82 96.5)" fill="#fbefdb"/>
+<ellipse cx="118" cy="96.5" rx="4.6" ry="3" transform="rotate(14 118 96.5)" fill="#fbefdb"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 87 Q71 78 81 74.5" stroke="#fbe3bd" stroke-width="4"/>
+  <path d="M57 84 C53 68 54 50 59 41 Q62 36 68 39.5 Q78 48 86 60 Q100 56.5 114 60 Q122 48 132 39.5 Q138 36 141 41 C146 50 147 68 143 84 C149 93 152 105 152 116 Q152 127 147 131 C145 149 127 158 100 158 C73 158 55 149 53 131 Q48 127 48 116 C48 105 51 93 57 84 Z" stroke="#a87a52" stroke-width="2.8"/>
+  <path d="M145 138 C140 133.5 131 134.5 128 139 Q126 145 132 147 C138 148.5 142.5 146 144 143" fill="#fbefdb" stroke="#a87a52" stroke-width="2.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="127" rx="7" ry="4"/><ellipse cx="133" cy="127" rx="7" ry="4"/>
+</g>
+<g fill="#3d3a33">
+  <ellipse cx="100" cy="121" rx="3.4" ry="2.4"/>
+</g>
+</svg>

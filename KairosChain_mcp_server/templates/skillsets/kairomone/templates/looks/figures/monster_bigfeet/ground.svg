@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet ground</title>
+<defs>
+  <radialGradient id="monster_bigfeet_ground_halo">
+    <stop offset="0" stop-color="#d3ebe3"/>
+    <stop offset="0.72" stop-color="#e2f2ec" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e2f2ec" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#monster_bigfeet_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="70" ry="6" fill="#dbe3dd"/>
+</svg>

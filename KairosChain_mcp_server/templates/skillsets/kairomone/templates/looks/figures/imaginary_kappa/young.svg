@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_kappa young</title>
+<g id="imaginary_kappa_young_locks" stroke="#628a7c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M68 60 C54 64 43 78 40 97 Q53 94 59 84 Q65 74 68 60 Z" fill="#76a38e"/>
+  <path d="M132 60 C146 64 157 78 160 97 Q147 94 141 84 Q135 74 132 60 Z" fill="#76a38e"/>
+  <path d="M51 85 Q53 78 57 74" fill="none" stroke="#a5cbb3" stroke-width="3.6"/>
+  <path d="M150 86 Q148 80 145 76" fill="none" stroke="#a5cbb3" stroke-width="2.4"/>
+</g>
+<g id="imaginary_kappa_young_bud" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="88" cy="55" rx="8.5" ry="3" fill="#a5cbb3" stroke="#628a7c" stroke-width="2"/>
+  <path d="M88 54.5 Q87.500 46 80.500 42" fill="none" stroke="#628a7c" stroke-width="2.8"/>
+  <path d="M80.500 43 C72 41 70 33 75 26 C83 29 87 37 80.500 43 Z" fill="#f4d3d7" stroke="#b38290" stroke-width="2.4"/>
+  <path d="M80 41.500 Q76 37 77 32.500" fill="none" stroke="#e5b3bd" stroke-width="2"/>
+</g>
+</svg>

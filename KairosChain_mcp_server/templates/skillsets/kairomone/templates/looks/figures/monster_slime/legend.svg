@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_slime legend</title>
+<defs>
+  <linearGradient id="monster_slime_legend_goo" x1="20%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#bde0cd"/>
+    <stop offset="1" stop-color="#91c5b0"/>
+  </linearGradient>
+  <radialGradient id="monster_slime_legend_pearl" cx="38%" cy="34%" r="70%">
+    <stop offset="0" stop-color="#fdf0cc"/>
+    <stop offset="1" stop-color="#f0d091"/>
+  </radialGradient>
+</defs>
+<g id="monster_slime_legend_ring">
+  <path d="M92 59.6 C92 55.8 96 55 99 56.2 C102 57.2 106 57.2 109 56.2 C112.6 55 116.4 56 116.4 59.8 C116.4 64 110 66.4 104.2 66.4 C98 66.4 92 64 92 59.6 Z" fill="url(#monster_slime_legend_goo)" stroke="#659786" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M94.8 59.4 Q95.4 58.2 97.4 58.6" fill="none" stroke="#f9fef7" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g id="monster_slime_legend_pearls" fill="url(#monster_slime_legend_pearl)" stroke="#c79d5c" stroke-width="1.9">
+  <circle cx="104.2" cy="65.6" r="6"/>
+  <circle cx="112" cy="95" r="4.5"/>
+  <circle cx="133.5" cy="149.5" r="3.8"/>
+</g>
+<g fill="#f9fef7">
+  <circle cx="102.3" cy="63.5" r="1.7"/>
+  <circle cx="110.6" cy="93.5" r="1.3"/>
+  <circle cx="132.3" cy="148.3" r="1.1"/>
+</g>
+</svg>

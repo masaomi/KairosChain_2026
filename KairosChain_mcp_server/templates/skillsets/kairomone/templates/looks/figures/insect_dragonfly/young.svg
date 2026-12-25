@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_dragonfly young</title>
+<g id="insect_dragonfly_young_wing_spots" fill="#e6bf80">
+  <path transform="translate(90 99) scale(-1 1) rotate(-48)" d="M67.6 -8.9 C72 -9.2 76 -8.9 79.4 -8 C82 -7 81.2 -2.2 78.4 -2.6 C75 -3.2 71.4 -3.4 68 -3.2 C65 -3.2 64.8 -8.7 67.6 -8.9 Z"/>
+  <path transform="translate(110 99) rotate(-46)" d="M67.6 -8.9 C72 -9.2 76 -8.9 79.4 -8 C82 -7 81.2 -2.2 78.4 -2.6 C75 -3.2 71.4 -3.4 68 -3.2 C65 -3.2 64.8 -8.7 67.6 -8.9 Z"/>
+  <path transform="translate(89 102) scale(-1 1) rotate(-11)" d="M47.6 -7.5 C51 -7.7 54.6 -7.3 57.4 -6.4 C59.8 -5.4 59 -1.2 56.6 -1.6 C53.6 -2.2 50.8 -2.4 48 -2.2 C45.4 -2.2 45.2 -7.3 47.6 -7.5 Z"/>
+  <path transform="translate(111 102) rotate(-12)" d="M47.6 -7.5 C51 -7.7 54.6 -7.3 57.4 -6.4 C59.8 -5.4 59 -1.2 56.6 -1.6 C53.6 -2.2 50.8 -2.4 48 -2.2 C45.4 -2.2 45.2 -7.3 47.6 -7.5 Z"/>
+</g>
+<g id="insect_dragonfly_young_side_ruff" fill="#f6ead0" stroke="#5f8c8a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M58.9 73 Q52.6 69.8 47.2 70.8 Q48 74.4 51.4 76.4 Q46 76.6 42.4 80.4 Q45.4 83.6 50.2 84 Q48.2 85.8 47.6 89 Q51.6 91 56.2 90.7 A21 17.5 -32 0 1 58.9 73 Z"/>
+  <path transform="translate(200 0) scale(-1 1)" d="M58.9 73 Q52.6 69.8 47.2 70.8 Q48 74.4 51.4 76.4 Q46 76.6 42.4 80.4 Q45.4 83.6 50.2 84 Q48.2 85.8 47.6 89 Q51.6 91 56.2 90.7 A21 17.5 -32 0 1 58.9 73 Z"/>
+</g>
+</svg>

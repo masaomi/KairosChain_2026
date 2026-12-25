@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_batears young</title>
+<defs>
+  <linearGradient id="monster_batears_young_fade_left" gradientUnits="userSpaceOnUse" x1="67.7" y1="73.2" x2="70.5" y2="79.05">
+    <stop offset="0" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#f7f1e9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_young_fade_right" gradientUnits="userSpaceOnUse" x1="132.3" y1="73.2" x2="129.5" y2="79.05">
+    <stop offset="0" stop-color="#f7f1e9"/>
+    <stop offset="1" stop-color="#f7f1e9" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g id="monster_batears_young_ear_fluff" stroke="#6c74a3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M84 73 Q77.5 57.5 61.5 52.5 Q65 57.5 64 62.5 Q57 57.5 48.5 58 Q54.5 62 55.2 67.8 Q50 67.2 43.5 71 Q52 74.5 57.5 86" fill="url(#monster_batears_young_fade_left)"/>
+  <path d="M116 73 Q122.5 57.5 138.5 52.5 Q135 57.5 136 62.5 Q143 57.5 151.5 58 Q145.5 62 144.8 67.8 Q150 67.2 156.5 71 Q148 74.5 142.5 86" fill="url(#monster_batears_young_fade_right)"/>
+</g>
+</svg>

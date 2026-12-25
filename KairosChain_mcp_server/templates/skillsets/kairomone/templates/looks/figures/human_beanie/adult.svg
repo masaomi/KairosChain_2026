@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_beanie adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_beanie_adult_scarf" fill="#b7c9dc" stroke="#64799a" stroke-width="2.8">
+    <path d="M151 154.500 L158 158 M149 157 L155.500 161.300 M146.800 159.500 L152.800 164.500" fill="none" stroke-width="5"/>
+    <path d="M151 154.500 L158 158 M149 157 L155.500 161.300 M146.800 159.500 L152.800 164.500" fill="none" stroke="#f3e8d2" stroke-width="2.200"/>
+    <path d="M126 138 C137 141 146 146 154 152.500 L146.500 162 C139 156 130 150 120 148 Z"/>
+    <path d="M140.300 155.500 L145.600 148.200" fill="none" stroke="#f3e8d2" stroke-width="3.400" stroke-linecap="butt"/>
+    <path d="M131.500 146 Q135.500 147.500 138.500 149.800" fill="none" stroke-width="2.4" opacity="0.4"/>
+    <path d="M111.800 158 L111.300 165 M116 158.500 L115.800 165.500 M120.200 159 L120.400 165.500" fill="none" stroke-width="5"/>
+    <path d="M111.800 158 L111.300 165 M116 158.500 L115.800 165.500 M120.200 159 L120.400 165.500" fill="none" stroke="#f3e8d2" stroke-width="2.200"/>
+    <path d="M114 142 Q111 151 110 159 L122 160.500 Q123 151 126 143 Z"/>
+    <path d="M112.600 152.700 L121.600 153.500" fill="none" stroke="#f3e8d2" stroke-width="3.400" stroke-linecap="butt"/>
+    <path d="M65 125.600 Q100 136.300 135 125.600 Q131 137 123 143 Q100 149 77 143 Q69 137 65 125.600 Z"/>
+    <path d="M72.500 131.300 Q79 134.300 87 135.300" fill="none" stroke="#d5e1ec" stroke-width="2.600"/>
+    <path d="M80 139.800 Q87 141.500 94 141.800 M127 132.500 Q123.500 134 119.500 134.500" fill="none" stroke-width="2.4" opacity="0.4"/>
+    <ellipse cx="121" cy="141" rx="7.600" ry="6.800" transform="rotate(14 121 141)"/>
+    <path d="M118.300 138.500 Q121 140.500 121 144" fill="none" stroke-width="2.4" opacity="0.4"/>
+  </g>
+  <g id="human_beanie_adult_pompom">
+    <path d="M129.500 45.500 A3 3 0 0 0 127.700 40.700 A3 3 0 0 0 123.300 38.200 A3 3 0 0 0 118.300 39 A3 3 0 0 0 115 43 A3 3 0 0 0 115 48 A3 3 0 0 0 118.300 52 A3 3 0 0 0 123.300 52.800 A3 3 0 0 0 127.700 50.300 A3 3 0 0 0 129.500 45.500 Z" fill="#f3e8d2" stroke="#b39f80" stroke-width="2.8"/>
+    <path d="M118.300 43.800 Q119 41.800 121 41.500 M125.300 43 Q126.500 44.200 126.200 46 M120.500 48.300 Q122 47 123.800 47.800" fill="none" stroke="#e0d0b2" stroke-width="2.200"/>
+  </g>
+  <path id="human_beanie_adult_star" transform="rotate(-12 72 78)" d="M72 71.500 L73.900 75.300 L78.200 76 L75.100 79 L75.800 83.300 L72 81.300 L68.200 83.300 L68.900 79 L65.800 76 L70.100 75.300 Z" fill="#f0d297" stroke="#a67d4a" stroke-width="2.200"/>
+</g>
+</svg>

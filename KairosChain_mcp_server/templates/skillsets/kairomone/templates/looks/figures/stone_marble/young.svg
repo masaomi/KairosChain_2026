@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_marble young</title>
+<ellipse cx="110" cy="68.8" rx="15" ry="2.2" fill="#9a8680" opacity="0.3"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88.5 58 C88 51 97 47.5 109 47.5 C121 47.5 130.5 51.5 130 58.5 C129.5 64.5 120 67 109 67 C97 67 89 64.5 88.5 58 Z" fill="#e0b5a9" stroke="#ab7c72" stroke-width="2.8"/>
+  <g fill="none" stroke="#f3e9e0">
+    <path d="M94 55.5 Q98 52 104.5 51.3" stroke-width="2.8"/>
+    <path d="M116 50 C114.5 55 120.5 57 118 64" stroke-width="1.7" opacity="0.85"/>
+    <path d="M118 57 C121 58.5 123 56.5 126.5 58" stroke-width="1.4" opacity="0.8"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_starsprite young</title>
+<defs>
+  <linearGradient id="imaginary_starsprite_young_glow" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.1" stop-color="#e7c684"/>
+    <stop offset="0.6" stop-color="#f5e0a8"/>
+    <stop offset="1" stop-color="#fdf4d9"/>
+  </linearGradient>
+  <linearGradient id="imaginary_starsprite_young_trail" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.25" stop-color="#e7c684" stop-opacity="0.95"/>
+    <stop offset="0.6" stop-color="#f5e0a8" stop-opacity="0.85"/>
+    <stop offset="0.84" stop-color="#f5e0a8" stop-opacity="0.45"/>
+    <stop offset="1" stop-color="#fdf4d9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="imaginary_starsprite_young_core" x1="0%" y1="100%" x2="100%" y2="0%">
+    <stop offset="0.25" stop-color="#fdf4d9" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#fdf4d9" stop-opacity="0"/>
+  </linearGradient>
+  <clipPath id="imaginary_starsprite_young_behind">
+    <path d="M171.9 86.6 C177.2 97.3 148.6 120.4 146 132.2 C144.1 141.6 155.4 154.2 149.8 162.6 H196 V86.6 Z"/>
+  </clipPath>
+</defs>
+<g id="imaginary_starsprite_young_waist_wisp" clip-path="url(#imaginary_starsprite_young_behind)">
+  <g fill="url(#imaginary_starsprite_young_trail)">
+    <path d="M134 150 C142 130 158 122 182 118 C168 128 156 134 144 152 Z" opacity="0.5"/>
+    <path d="M137 149 C145 133 159 125 177 121 C164 129 154 136 144 149 Z" opacity="0.65"/>
+  </g>
+  <path d="M141 146 C148 135 158 128.5 170 125 C160 131 152 137 146 146 Z" fill="url(#imaginary_starsprite_young_core)"/>
+  <g fill="#e7c684">
+    <path d="M176 129.4 Q176.7 132.3 179.6 133 Q176.7 133.7 176 136.6 Q175.3 133.7 172.4 133 Q175.3 132.3 176 129.4 Z" opacity="0.9"/>
+    <circle cx="165" cy="139" r="1.4" opacity="0.75"/>
+  </g>
+</g>
+<g id="imaginary_starsprite_young_crest" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M88 51 C84 39 92 29.5 106 29 C113.5 28.8 120 30 126 33 C119 34 114 37.5 111.5 42 Q109.4 45.6 109.4 50.5 Q104 55 98.6 51.2 Q93 55.5 88 51 Z" fill="url(#imaginary_starsprite_young_glow)" stroke="#b8955e" stroke-width="2.8"/>
+  <path d="M93.5 44 C94 37.5 100 34.3 108.5 34" fill="none" stroke="#fdf4d9" stroke-width="3.6"/>
+</g>
+</svg>

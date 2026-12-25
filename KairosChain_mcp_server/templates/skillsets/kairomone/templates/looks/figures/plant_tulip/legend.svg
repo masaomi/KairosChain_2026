@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_tulip legend</title>
+<defs>
+  <linearGradient id="plant_tulip_legend_petal" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3bfba"/>
+    <stop offset="1" stop-color="#e39c9e"/>
+  </linearGradient>
+</defs>
+<g id="plant_tulip_legend_moonlit_leaves" fill="none" stroke="#dde7c3" stroke-width="2.6" stroke-linecap="round">
+  <path d="M58 53 C63 57 69 59.500 75 62"/>
+  <path d="M126 64 C132 62 138 59.500 142.500 55"/>
+</g>
+<g id="plant_tulip_legend_bloom" transform="rotate(6 101 63)" stroke="#a9636d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M80 48 C77 35 91 33 101 25.500 C111 33 125 35 122 48 C120 64 82 64 80 48 Z" fill="#cf8088"/>
+  <path d="M101 67 C84 69 73 60 73 49 C73 43 72 39 69 36 C79 29.500 91 35 97 54 Z" fill="#e39c9e"/>
+  <path d="M101 67 C118 69 129 60 129 49 C129 43 129.500 39 131 35.500 C122 29.500 111 35 105 54 Z" fill="#e39c9e"/>
+  <path d="M77.500 40 C78.500 44 78 48 79.500 52" fill="none" stroke="#fce3de" stroke-width="2.6"/>
+  <g id="plant_tulip_legend_heart_star" fill="#fff1c4" stroke="none">
+    <circle cx="101" cy="39.500" r="9.500" opacity="0.3"/>
+    <path transform="translate(101 39.500) scale(0.9)" d="M0 0 C3 -3 1.200 -5.500 0 -9 C-1.200 -5.500 -3 -3 0 0 C4.100 1.100 5.400 -1.700 7.800 -4.500 C4.200 -3.800 1.100 -4.100 0 0 C1.100 4.100 4.200 3.800 7.800 4.500 C5.400 1.700 4.100 -1.100 0 0 C-3 3 -1.200 5.500 0 9 C1.200 5.500 3 3 0 0 C-4.100 -1.100 -5.400 1.700 -7.800 4.500 C-4.200 3.800 -1.100 4.100 0 0 C-1.100 -4.100 -4.200 -3.800 -7.800 -4.500 C-5.400 -1.700 -4.100 1.100 0 0 Z"/>
+    <circle cx="101" cy="39.500" r="2.400"/>
+  </g>
+  <path d="M101 68 C89 67 82 59 84 49 C91 52 97 51 101 48 C105 51 111 52 118 49 C120 59 113 67 101 68 Z" fill="url(#plant_tulip_legend_petal)"/>
+  <path d="M89 55.500 Q89.800 59.800 93 62" fill="none" stroke="#fce3de" stroke-width="2.8"/>
+</g>
+</svg>

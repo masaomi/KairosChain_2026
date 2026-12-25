@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_seadragon legend_back</title>
+<defs>
+  <radialGradient id="imaginary_seadragon_legend_back_sail" gradientUnits="userSpaceOnUse" cx="95" cy="104" r="100">
+    <stop offset="0.5" stop-color="#bfdfe0"/>
+    <stop offset="1" stop-color="#84b4bd"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70 146 Q42 134 15.5 124 C10 122 8.8 117.5 12 112.5 Q18 93 11.5 74 C8.5 68 10.5 64 14.5 62.5 Q25 51 22 36 C20.5 29 24 25.5 30 27 Q43 28 51 18.5 C54 12.5 59 11.5 62 16.5 Q74 26 87 13.5 C91 8 99 8 103 13.5 Q116 26 128 16.5 C131 11.5 136 12.5 139 18.5 Q147 28 160 27 C166 25.5 169.5 29 168 36 Q165 51 175.5 62.5 C179.5 64 181.5 68 178.5 74 Q172 93 178 112.5 C181.2 117.5 180 122 174.5 124 Q148 134 120 146 Z" fill="url(#imaginary_seadragon_legend_back_sail)" stroke="#62908a" stroke-width="2.8"/>
+  <path d="M54 118 Q34 119 19 116.5 M54 100 Q32 82 18.5 70 M60 84 Q42 58 29.5 34 M76 68 Q62 42 57.5 21 M95 64 L95 16.5 M114 68 Q128 42 132.5 21 M130 84 Q148 58 160.5 34 M136 100 Q158 82 171.5 70 M136 118 Q156 119 171 116.5" fill="none" stroke="#62908a" stroke-width="2.4" opacity="0.4"/>
+</g>
+</svg>

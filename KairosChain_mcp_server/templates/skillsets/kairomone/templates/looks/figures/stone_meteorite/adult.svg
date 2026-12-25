@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_meteorite adult</title>
+<g id="stone_meteorite_adult_tall_nugget" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M107 57 L109 37 Q110 33 114 30 Q117 28 119 31 L123 40 L122 62 Q114 66 107 57 Z" fill="#dfe3df"/>
+  <path d="M115.500 30 L116.500 62 Q119 63 122 62 L123 40 L119 31 Q117 28 115.500 30 Z" fill="#b4bcbb"/>
+  <path d="M107 57 L109 37 Q110 33 114 30 Q117 28 119 31 L123 40 L122 62 Q114 66 107 57 Z" fill="none" stroke="#7d8786" stroke-width="2.800"/>
+  <path d="M112.500 38 L111.500 50" fill="none" stroke="#ffffff" stroke-width="2"/>
+</g>
+<g id="stone_meteorite_adult_side_nugget" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 101 L41 98 Q38 96 39 92 L42 87 Q44 84 47 85 L54 89 Q56 96 50 101 Z" fill="#dfe3df"/>
+  <path d="M41 98 L46 93 L54 90 Q55 97 50 101 Z" fill="#b4bcbb"/>
+  <path d="M50 101 L41 98 Q38 96 39 92 L42 87 Q44 84 47 85 L54 89 Q56 96 50 101 Z" fill="none" stroke="#7d8786" stroke-width="2.800"/>
+  <path d="M43 91.500 L45 88.500" fill="none" stroke="#ffffff" stroke-width="1.800"/>
+</g>
+<g id="stone_meteorite_adult_etched_iron" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M113 86 L118 80.500 L127 80.500 L131 86 L126 92 L117 92 Z" fill="#dfe3df"/>
+  <path d="M116.500 83 L124 91.500 M121.500 81 L128.500 88.500 M115.500 89 L122 81 M120.500 91.500 L128.500 83" fill="none" stroke="#b4bcbb" stroke-width="1.500"/>
+  <path d="M113 86 L118 80.500 L127 80.500 L131 86 L126 92 L117 92 Z" fill="none" stroke="#7d8786" stroke-width="2"/>
+</g>
+</svg>

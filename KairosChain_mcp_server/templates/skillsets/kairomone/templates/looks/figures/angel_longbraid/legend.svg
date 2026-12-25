@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_longbraid legend</title>
+<defs>
+  <linearGradient id="angel_longbraid_legend_silver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0.2" stop-color="#fdfaf3"/>
+    <stop offset="1" stop-color="#d3dfe8"/>
+  </linearGradient>
+</defs>
+<g id="angel_longbraid_legend_strands" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#angel_longbraid_legend_silver)" stroke="#98a8b5" stroke-width="1.2">
+    <path d="M99 57.5 C116 57.5 136 68 146 86 C134 71.5 115 61.5 99 57.5 Z"/>
+    <path d="M89 71 C102 75.5 122 77.5 136 91 C121 82 101 80 89 71 Z"/>
+    <path d="M74 71 C65 79 56 90 53.5 110 C58.5 93 67 82 74 71 Z"/>
+  </g>
+  <path d="M90 84.5 C101 92 116 93 126 96.2" fill="none" stroke="#d3dfe8" stroke-width="1.6"/>
+</g>
+<g id="angel_longbraid_legend_hem" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M65 155.1 C77 156.2 88 156.6 100 156.6 C112 156.6 123 156.2 133 155.2" stroke="#98a8b5" stroke-width="3.4"/>
+  <path d="M65 155.1 C77 156.2 88 156.6 100 156.6 C112 156.6 123 156.2 133 155.2" stroke="#fdfaf3" stroke-width="1.7"/>
+  <path d="M67.5 151.8 C78 152.8 89 153.2 100 153.2 C111 153.2 122 152.8 131 152" stroke="#fdfaf3" stroke-width="1" opacity="0.8"/>
+</g>
+<g id="angel_longbraid_legend_flowers" fill="#fdfaf3" stroke="#98a8b5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(154.6 117.6) rotate(10)">
+    <path d="M-1.76 -2.43 A2.3 2.3 0 1 1 1.76 -2.43 A2.3 2.3 0 1 1 2.85 0.93 A2.3 2.3 0 1 1 0 3 A2.3 2.3 0 1 1 -2.85 0.93 A2.3 2.3 0 1 1 -1.76 -2.43 Z"/>
+    <circle r="1.9" fill="#f1d99b" stroke="#b8995a" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(149.8 131.4) rotate(-16) scale(0.9)">
+    <path d="M-1.76 -2.43 A2.3 2.3 0 1 1 1.76 -2.43 A2.3 2.3 0 1 1 2.85 0.93 A2.3 2.3 0 1 1 0 3 A2.3 2.3 0 1 1 -2.85 0.93 A2.3 2.3 0 1 1 -1.76 -2.43 Z"/>
+    <circle r="1.9" fill="#f1d99b" stroke="#b8995a" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(145.4 145.8) rotate(24) scale(0.82)">
+    <path d="M-1.76 -2.43 A2.3 2.3 0 1 1 1.76 -2.43 A2.3 2.3 0 1 1 2.85 0.93 A2.3 2.3 0 1 1 0 3 A2.3 2.3 0 1 1 -2.85 0.93 A2.3 2.3 0 1 1 -1.76 -2.43 Z"/>
+    <circle r="1.9" fill="#f1d99b" stroke="#b8995a" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(177.8 164.8) rotate(-8) scale(0.92)">
+    <path d="M-1.76 -2.43 A2.3 2.3 0 1 1 1.76 -2.43 A2.3 2.3 0 1 1 2.85 0.93 A2.3 2.3 0 1 1 0 3 A2.3 2.3 0 1 1 -2.85 0.93 A2.3 2.3 0 1 1 -1.76 -2.43 Z"/>
+    <circle r="1.9" fill="#f1d99b" stroke="#b8995a" stroke-width="1.2"/>
+  </g>
+  <g transform="translate(157.4 175.4) rotate(18) scale(0.86)">
+    <path d="M-1.76 -2.43 A2.3 2.3 0 1 1 1.76 -2.43 A2.3 2.3 0 1 1 2.85 0.93 A2.3 2.3 0 1 1 0 3 A2.3 2.3 0 1 1 -2.85 0.93 A2.3 2.3 0 1 1 -1.76 -2.43 Z"/>
+    <circle r="1.9" fill="#f1d99b" stroke="#b8995a" stroke-width="1.2"/>
+  </g>
+</g>
+</svg>

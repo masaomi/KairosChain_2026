@@ -83,6 +83,7 @@ module Kairomone
       raise Error, 'No host L0 file is present; there is nothing to accept as a baseline' if current.empty?
       if current == effective[:baseline]
         say.call 'Nothing to re-baseline: host L0 matches the baseline in force. Nothing was recorded.'
+        say.call '受け入れ直すものはありません。ホストの L0 は、いまの基準と同じです。何も記録していません。'
         return { success: true, recorded: false, reason: 'unchanged', baseline: current }
       end
       growth = autonomy.status
@@ -93,17 +94,28 @@ module Kairomone
              end
       say.call "Host:     kairos-chain #{host_version}"
       say.call "Growth:   #{runs}. A re-baseline never revives an ended run."
+      say.call(if growth['live']
+                 "学習 #{growth.dig('run', 'run_id')} が動いています。ホストの L0 が、この学習を始めたときの基準と違います。" \
+                   'そのため、この学習は次に進もうとしたときに終わります。基準を受け入れ直しても、終わった学習は再開しません。'
+               else
+                 '動いている学習はありません。基準を受け入れ直しても、終わった学習は再開しません。'
+               end)
       say.call "Reason:   #{reason}"
       say.call 'This records, on this Kairomone\'s own ledger, that you accept the host L0 above as its reference.'
+      say.call '上のホストの L0 を基準として受け入れたことを、この Kairomone 自身の記録帳に記録します。'
       say.call 'It does not copy, install or change any L0 file.'
+      say.call 'L0 のファイルを写したり、インストールしたり、変えたりはしません。'
+      say.call "この判断を記録するには #{nonce} と入力してください。ほかの入力では取り消しになります。"
       tty_out.print "Type #{nonce} to record this ruling (anything else cancels): "
       tty_out.flush
       unless tty_in.gets.to_s.strip == nonce
         say.call 'Cancelled. Nothing was recorded.'
+        say.call '取り消しました。何も記録していません。'
         return { success: false, recorded: false, reason: 'nonce_mismatch' }
       end
       block = autonomy.send(:record_rebaseline, expected_previous: effective[:baseline], expected_next: current, reason: reason)
       say.call "Recorded as block ##{block.index} on the dedicated Kairomone ledger."
+      say.call "この Kairomone 専用の記録帳に、ブロック ##{block.index} として記録しました。"
       { success: true, recorded: true, block: block.index, previous: effective[:baseline], next: current }
     end
 
@@ -167,6 +179,16 @@ module Kairomone
 
     # Stored text goes to a terminal: control, format (bidi) and line-separator
     # characters would let it redraw or reorder what the owner is accepting.
-    def tty_safe(text) = text.to_s.gsub(/[\p{Cc}\p{Cf}\u2028\u2029]/) { |c| format('\\u%04x', c.ord) }
+    # A long run of characters that show as nothing would push the words after
+    # it to the start of a row of their own, where they could pass for one of
+    # the fixed lines: such a run is written as each character's code and how
+    # often it stands there. The fixed lines pad their columns with seven
+    # spaces at most, so shorter runs stay as they are.
+    BLANK_RUN = /[\p{Zs}\p{Default_Ignorable_Code_Point}\u2800]{9,}/
+
+    def tty_safe(text)
+      visible = text.to_s.gsub(/[\p{Cc}\p{Cf}\u2028\u2029]/) { |c| format('\\u%04x', c.ord) }
+      visible.gsub(BLANK_RUN) { |run| run.each_char.chunk_while { |a, b| a == b }.map { |same| format('\\u%04x{%d}', same.first.ord, same.length) }.join }
+    end
   end
 end

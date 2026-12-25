@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>leaf insect paw</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56 125 C47 120 35 125 27 137 C37 147 52 144 57 133 Q59 127 56 125 Z" fill="#cbd38f"/>
+  <path d="M27 137 Q32 129 38 126.5 Q35 134 38.5 142.5 Q32 141 27 137 Z" fill="#e0b078" opacity="0.75"/>
+  <path d="M52 131 Q42 131 34 136" fill="none" stroke="#9ca766" stroke-width="2.2"/>
+  <path d="M56 125 C47 120 35 125 27 137 C37 147 52 144 57 133 Q59 127 56 125 Z" fill="none" stroke="#848a55" stroke-width="2.8"/>
+</g>
+</svg>

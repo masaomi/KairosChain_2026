@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_seaglass body</title>
+<defs>
+  <linearGradient id="stone_seaglass_body_glass" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d4ebdf"/>
+    <stop offset="1" stop-color="#9cc9bd"/>
+  </linearGradient>
+  <radialGradient id="stone_seaglass_body_glow">
+    <stop offset="0" stop-color="#f0f5e8" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#f0f5e8" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g stroke="#668f86" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#84b2a7"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#84b2a7"/>
+  <path d="M60 110 C50 109 41 115 38 126 C37 134 41 139 50 139 Z" fill="#9cc9bd"/>
+</g>
+<path d="M100 158 C78 158 58 155 50 142 C44 131 45 115 51 101 C56 89 65 78 77 68 C87 60 98 54 107 56.5 C116 59 119 68 128 75 C139 83 148 94 151 109 C154 125 154 140 145 149 C136 157 118 158 100 158 Z" fill="url(#stone_seaglass_body_glass)"/>
+<ellipse cx="98" cy="124" rx="44" ry="31" fill="url(#stone_seaglass_body_glow)"/>
+<path d="M107 56.5 C98 54 87 60 77 68 C65 78 56 89 51 101 C48 108 46.3 115.5 46 122.6 C54 108 66 92 84 83 C96 77 106 70 107 56.5 Z" fill="#f0f5e8" opacity="0.4"/>
+<path d="M107 56.5 C116 59 119 68 128 75 C139 83 148 94 151 109 C154 125 154 140 145 149 C147 136 147 123 143 111 C139 98 130 90 120 83 C112 77 110 67 107 56.5 Z" fill="#84b2a7" opacity="0.45"/>
+<g fill="none" stroke="#f0f5e8" stroke-linecap="round">
+  <path d="M64 92 Q70 82 80 75" stroke-width="4"/>
+  <circle cx="97" cy="91" r="3" stroke-width="1.6" opacity="0.85"/>
+  <circle cx="105" cy="99" r="1.8" stroke-width="1.4" opacity="0.85"/>
+  <circle cx="89" cy="100" r="1.4" stroke-width="1.3" opacity="0.85"/>
+</g>
+<g fill="none" stroke="#84b2a7" stroke-width="1.6" stroke-linecap="round" opacity="0.6">
+  <path d="M96 74 Q98 72.4 100.4 73"/>
+  <path d="M113 90 Q115 88.6 117 89.4"/>
+  <path d="M67 105 Q68.6 103.4 71 103.8"/>
+  <path d="M125 104 Q127 102.8 129 103.6"/>
+</g>
+<path d="M100 158 C78 158 58 155 50 142 C44 131 45 115 51 101 C56 89 65 78 77 68 C87 60 98 54 107 56.5 C116 59 119 68 128 75 C139 83 148 94 151 109 C154 125 154 140 145 149 C136 157 118 158 100 158 Z" fill="none" stroke="#668f86" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M153 132 C147 129 138 132 136.5 137.5 C135.5 144 143 149 149.5 147.5 C156 146 159 136 153 132 Z" fill="#b8dacd" stroke="#668f86" stroke-width="2.6"/>
+  <path d="M142 136.4 Q144.4 134.4 147.6 134.4" fill="none" stroke="#f0f5e8" stroke-width="2"/>
+</g>
+</svg>

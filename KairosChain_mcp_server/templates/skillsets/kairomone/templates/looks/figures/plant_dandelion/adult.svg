@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_dandelion adult</title>
+<g id="plant_dandelion_adult_rosette" stroke="#71835f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M75 151 Q66 151 60 156 L57 154 Q46 155 36 163 Q45 168 55 166 L56 163.5 Q66 167 73 160 Q77 156 75 151 Z" fill="#aebd8d"/>
+  <path d="M125 151 Q134 151 140 156 L143 154 Q154 155 164 163 Q155 168 145 166 L144 163.5 Q134 167 127 160 Q123 156 125 151 Z" fill="#aebd8d"/>
+  <path d="M69 156.5 Q57 158.5 47 161.5 M131 156.5 Q143 158.5 153 161.5" fill="none" stroke-width="2.2" opacity="0.7"/>
+</g>
+<g id="plant_dandelion_adult_bloom" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M149 79 Q162 79 165 90 Q154 93 147 85 Z" fill="#c3cf9f" stroke="#71835f" stroke-width="2.6"/>
+  <path d="M142 58.5 Q147.9 53.9 149.9 61.1 Q157.4 60.8 154.8 67.8 Q161 72 154.8 76.2 Q157.4 83.2 149.9 82.9 Q147.9 90.1 142 85.5 Q136.1 90.1 134.1 82.9 Q126.6 83.2 129.2 76.2 Q123 72 129.2 67.8 Q126.6 60.8 134.1 61.1 Q136.1 53.9 142 58.5 Z" fill="#f0cf7c" stroke="#b18a4b" stroke-width="2.8"/>
+  <path d="M142 65 Q147.5 62.5 148.1 68.5 Q153 72 148.1 75.5 Q147.5 81.5 142 79 Q136.5 81.5 135.9 75.5 Q131 72 135.9 68.5 Q136.5 62.5 142 65 Z" fill="#dfb25e"/>
+  <path d="M142 69 V71 M139.500 73.5 L138.5 75 M144.5 73.5 L145.5 75" fill="none" stroke="#b18a4b" stroke-width="2"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lapis wiggle</title>
+<defs>
+  <linearGradient id="stone_lapis_wiggle_peak" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#9db1e4"/>
+    <stop offset="1" stop-color="#5770b5"/>
+  </linearGradient>
+</defs>
+<path d="M91 80 L90 58 Q90 54 92 51 L103 35 Q107 30 111 35 L119 49 Q121 53 121 57 L120 80 Z" fill="url(#stone_lapis_wiggle_peak)"/>
+<path d="M106 34 L104 56 L91 58 Q90 54 92 51 L103 35 Z" fill="#b9c9f0" opacity="0.75"/>
+<path d="M107 33 L111 35 L119 49 Q121 53 121 57 L120 80 H105 L104 56 Z" fill="#4a61a3" opacity="0.5"/>
+<g fill="#e6bf69" stroke="#e6bf69" stroke-width="1" stroke-linejoin="round">
+  <path d="M111 49 L114 47 L116 51 L112 53 Z"/>
+  <circle cx="98" cy="60" r="1.2"/>
+</g>
+<path d="M91 80 L90 58 Q90 54 92 51 L103 35 Q107 30 111 35 L119 49 Q121 53 121 57 L120 80 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

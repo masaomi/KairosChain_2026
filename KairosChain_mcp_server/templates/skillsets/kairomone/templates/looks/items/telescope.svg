@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>telescope</title>
+<g transform="rotate(45 100 100)" stroke="#8f6a45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M112.5 92.4 L121.2 90.2 Q125.2 97.5 121.2 104.8 L112.5 102.6 Z" fill="#b67a69"/>
+  <path d="M104 92.3 H113.4 Q115.8 97.5 113.4 102.7 H104 Z" fill="#f2dba6"/>
+  <path d="M88 89.9 H105.6 Q109.6 97.5 105.6 105.1 H88 Z" fill="#c5965e"/>
+  <path d="M73.4 86.7 H90.4 Q96 97.5 90.4 108.3 H73.4 Z" fill="#dcb16c"/>
+  <path d="M82 89.6 Q89.6 97.5 82 105.4" fill="none" stroke="#f2dba6" stroke-width="3.2"/>
+  <ellipse cx="73.4" cy="97.5" rx="5.2" ry="10.8" fill="#8dabb8"/>
+</g>
+<path d="M83 75.3 Q83.9 78.5 87.1 79.4 Q83.9 80.3 83 83.5 Q82.1 80.3 78.9 79.4 Q82.1 78.5 83 75.3 Z" fill="#ffffff"/>
+</svg>

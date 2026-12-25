@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster patchwork wiggle</title>
+<g stroke="#648a7e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M131 143 C141 144 149 141.5 153.5 136 C157.5 141 160.5 147.5 160.5 154 C151 160.5 140 157 131 151 Z" fill="#88aea1"/>
+  <path d="M153.5 136 C156.5 133 157.5 128.5 157 124 C161 127.5 167 128 171 125.5 C174.5 137 169.5 149.5 160.5 154 C160.5 147.5 157.5 141 153.5 136 Z" fill="#e4b6aa" stroke="#ad7a6e"/>
+  <path d="M157 124 C155.5 117 158.5 110.5 163 106.5 Q165.8 104.5 168 107.5 C173 113 174.5 120 171 125.5 C167 128 161 127.5 157 124 Z" fill="#e5c88f" stroke="#a98b5a"/>
+  <path d="M154.3 142.3 L159.3 139.5 M157.1 148.9 L162.5 147.5 M161.9 123.7 L160.1 128.9 M166.5 124.1 L167.3 129.7" fill="none" stroke-width="2.2"/>
+  <circle cx="165" cy="138.6" r="3.9" fill="#f7ebd3" stroke="#b9a17c" stroke-width="2"/>
+  <path d="M163.7 137.3 h0.01 M166.3 137.3 h0.01 M163.7 139.9 h0.01 M166.3 139.9 h0.01" fill="none" stroke="#a98b5a" stroke-width="1.5"/>
+</g>
+</svg>

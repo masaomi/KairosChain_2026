@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_headscarf adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_headscarf_adult_long_hem">
+    <path d="M53.6 149.4 C84 154.5 116 154.5 146.4 149.4 C148.3 151.5 150.5 153.5 153 155.5 Q155 158.3 151.5 158.9 C120 163.2 80 163.2 48.5 158.9 Q45 158.3 47 155.5 C49.5 153.5 51.7 151.5 53.6 149.4 Z" fill="#7f9f96" stroke="#698880" stroke-width="2.8"/>
+    <path d="M56.5 149.6 C85 154.4 115 154.4 143.5 149.6" fill="none" stroke="#f4e6ca" stroke-width="3"/>
+    <path d="M64.5 153.6 l1.9 2.2 l-1.9 2.2 l-1.9 -2.2 Z M77 154.7 l1.9 2.2 l-1.9 2.2 l-1.9 -2.2 Z M89.5 155.4 l1.9 2.2 l-1.9 2.2 l-1.9 -2.2 Z M102 155.5 l1.9 2.2 l-1.9 2.2 l-1.9 -2.2 Z M145 152.8 l1.9 2.2 l-1.9 2.2 l-1.9 -2.2 Z" fill="#f4e6ca"/>
+  </g>
+  <g id="human_headscarf_adult_scarf_end">
+    <path d="M116 137.2 C115.6 139.6 115.2 141.9 114.8 144 C114 148 113.2 151 112.4 153.2 Q116.2 158.6 120.1 153.9 Q124 159.4 127.9 153.9 Q131.9 158.6 135.6 152.8 C135.8 149.6 136 146.5 136.3 143.6 C136.6 141.4 136.9 139.1 137.1 136.8" fill="#d3a2ab" stroke="#9a6a79" stroke-width="2.8"/>
+    <path d="M117 148.4 L133 148" fill="none" stroke="#f4e6ca" stroke-width="2.6"/>
+    <g fill="#d6b06f"><circle cx="120" cy="143" r="1.5"/><circle cx="126" cy="142.9" r="1.5"/><circle cx="132" cy="142.7" r="1.5"/></g>
+  </g>
+  <g id="human_headscarf_adult_beaded_edge">
+    <path d="M55.1 88.7 C60.7 73.3 77.8 63.2 100 63.2 C122.2 63.2 139.3 73.3 144.9 88.7" fill="none" stroke="#f4e6ca" stroke-width="1.8"/>
+    <g fill="#f4e6ca">
+      <circle cx="55.2" cy="88.8" r="2.2"/><circle cx="60.7" cy="79.3" r="2.2"/><circle cx="68.7" cy="71.9" r="2.2"/><circle cx="78.4" cy="66.9" r="2.2"/><circle cx="89" cy="64.2" r="2.2"/><circle cx="100" cy="63.2" r="2.2"/><circle cx="111" cy="64.2" r="2.2"/><circle cx="121.6" cy="66.9" r="2.2"/><circle cx="131.3" cy="71.9" r="2.2"/><circle cx="139.3" cy="79.3" r="2.2"/><circle cx="144.8" cy="88.8" r="2.2"/>
+    </g>
+  </g>
+</g>
+</svg>

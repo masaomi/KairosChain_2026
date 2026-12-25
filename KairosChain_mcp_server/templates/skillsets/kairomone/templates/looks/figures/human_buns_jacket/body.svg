@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_buns_jacket body</title>
+<defs>
+  <linearGradient id="human_buns_jacket_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fce5d0"/>
+    <stop offset="1" stop-color="#f0c8a9"/>
+  </linearGradient>
+  <linearGradient id="human_buns_jacket_body_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#927a6c"/>
+    <stop offset="1" stop-color="#75605a"/>
+  </linearGradient>
+  <linearGradient id="human_buns_jacket_body_coat" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b5cfbd"/>
+    <stop offset="1" stop-color="#8fb09d"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#b48f78" stroke="#5f4c45">
+    <ellipse cx="81" cy="158.500" rx="12" ry="7.500"/>
+    <ellipse cx="120" cy="158.500" rx="12" ry="7.500"/>
+  </g>
+  <g fill="url(#human_buns_jacket_body_hair)" stroke="#5f4c45">
+    <circle cx="57" cy="49" r="17"/>
+    <circle cx="143" cy="49" r="17"/>
+  </g>
+  <g fill="none" stroke="#5f4c45" stroke-width="2.2" opacity="0.55">
+    <path d="M49 54 Q46 43 56 41 Q66 41 64 50 Q61 55 56 51"/>
+    <path d="M151 54 Q154 43 144 41 Q134 41 136 50 Q139 55 144 51"/>
+  </g>
+  <path d="M46 44 Q48 39 53 37" fill="none" stroke="#b8a090" stroke-width="3"/>
+  <path d="M132 44 Q134 39 139 37" fill="none" stroke="#b8a090" stroke-width="3"/>
+  <g fill="#e6a98a" stroke="#a96b54">
+    <ellipse cx="65" cy="58.500" rx="12" ry="6.500" transform="rotate(-42 65 58.500)"/>
+    <ellipse cx="135" cy="58.500" rx="12" ry="6.500" transform="rotate(42 135 58.500)"/>
+  </g>
+  <path d="M60 120 C52 134 50 146 54 153 Q77 159 100 159 Q123 159 146 153 C150 146 148 134 140 120 Z" fill="url(#human_buns_jacket_body_coat)" stroke="#668573"/>
+  <path d="M100 132 V158" fill="none" stroke="#668573" stroke-width="2.2"/>
+  <g fill="#f3e3bf" stroke="#b39468" stroke-width="1.7">
+    <ellipse cx="94" cy="142" rx="4.600" ry="2.400"/>
+    <ellipse cx="106" cy="142" rx="4.600" ry="2.400"/>
+    <circle cx="100" cy="142" r="2.800"/>
+    <ellipse cx="94" cy="151" rx="4.600" ry="2.400"/>
+    <ellipse cx="106" cy="151" rx="4.600" ry="2.400"/>
+    <circle cx="100" cy="151" r="2.800"/>
+  </g>
+  <path d="M158 137.500 C164 134.500 170 139 169 145 C168 152 158 155 151 149.500 Q149 148 149.500 146.500 Z" fill="#f0c8a9" stroke="#b98069"/>
+  <g stroke="#668573">
+    <path d="M64 118 Q50 122 41.500 132.500 L54 146 Q64 141 70 126 Z" fill="url(#human_buns_jacket_body_coat)"/>
+    <path d="M136 118 Q150 122 158.500 132.500 L146 146 Q136 141 130 126 Z" fill="url(#human_buns_jacket_body_coat)"/>
+    <path d="M43.500 130 L57 144 Q56.500 148 53 148.500 L39 135 Q39.500 131 43.500 130 Z" fill="#f3e3bf"/>
+    <path d="M156.500 130 L143 144 Q143.500 148 147 148.500 L161 135 Q160.500 131 156.500 130 Z" fill="#f3e3bf"/>
+  </g>
+  <g fill="#f0c8a9" stroke="#b98069">
+    <ellipse cx="48" cy="107" rx="8" ry="9"/>
+    <ellipse cx="152" cy="107" rx="8" ry="9"/>
+    <path d="M100 46 C132 46 152 70 152 98 C152 122 130 134 100 134 C70 134 48 122 48 98 C48 70 68 46 100 46 Z" fill="url(#human_buns_jacket_body_skin)"/>
+  </g>
+  <path d="M43.500 105 Q45 107 44.500 110 M156.500 105 Q155 107 155.500 110" fill="none" stroke="#e0a98a" stroke-width="2.200"/>
+  <path d="M48 104 C44 66 68 44 100 44 C132 44 156 66 152 104 Q144 100 142 89 C126 90 108 84 100 68 C92 84 74 90 58 89 Q56 100 48 104 Z" fill="url(#human_buns_jacket_body_hair)" stroke="#5f4c45"/>
+  <g fill="none" stroke="#5f4c45" stroke-width="2.200" opacity="0.5">
+    <path d="M100 47 V66"/>
+    <path d="M89 77 Q85 67 77 62"/>
+    <path d="M111 77 Q115 67 123 62"/>
+    <path d="M136 83 Q138 75 135 69"/>
+  </g>
+  <path d="M59 80 Q62 71 69 66" fill="none" stroke="#b8a090" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67.500" cy="116" rx="7" ry="4"/><ellipse cx="132.500" cy="116" rx="7" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_sprout_eyes wiggle</title>
+<defs>
+  <linearGradient id="monster_sprout_eyes_wiggle_stalk" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#c8e3d7"/>
+    <stop offset="1" stop-color="#8cbaab"/>
+  </linearGradient>
+  <linearGradient id="monster_sprout_eyes_wiggle_ball" x1="25%" y1="5%" x2="75%" y2="95%">
+    <stop offset="0" stop-color="#f9e0b0"/>
+    <stop offset="1" stop-color="#e9b57f"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke="#679588" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91 86 C89.5 58 73 70 71 49"/>
+  <path d="M108 86 C112 62 117.5 48.5 130 50"/>
+  <path d="M100 86 C93 67 109 60 101.5 46"/>
+</g>
+<g fill="none" stroke="url(#monster_sprout_eyes_wiggle_stalk)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91 86 C89.5 58 73 70 71 49"/>
+  <path d="M108 86 C112 62 117.5 48.5 130 50"/>
+  <path d="M100 86 C93 67 109 60 101.5 46"/>
+</g>
+<g fill="url(#monster_sprout_eyes_wiggle_ball)" stroke="#b98b60" stroke-width="2.8">
+  <circle cx="70.6" cy="45" r="7.8"/>
+  <circle cx="134.5" cy="51" r="7.8"/>
+  <circle cx="99.8" cy="38.4" r="8.4"/>
+</g>
+<g fill="none" stroke="#fdf2d9" stroke-width="2.4" stroke-linecap="round">
+  <path d="M66.4 43.8 Q67.2 41 70 40.3"/>
+  <path d="M130.3 49.8 Q131.1 47 133.9 46.3"/>
+  <path d="M95.2 37.2 Q96.1 34.1 99.1 33.3"/>
+</g>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_weevil wiggle</title>
+<g stroke="#95705a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M127 64.5 Q135 59 143 52.5 Q151 51.5 155 57" fill="none" stroke-width="3.4"/>
+  <ellipse cx="157" cy="59.5" rx="5.6" ry="4" transform="rotate(50 157 59.5)" fill="#cf9f7c"/>
+  <path d="M127 64.5 Q126 50 132 38 Q140 32 147 36" fill="none" stroke-width="3.4"/>
+  <ellipse cx="150.5" cy="37.5" rx="6" ry="4.2" transform="rotate(20 150.5 37.5)" fill="#cf9f7c"/>
+  <circle cx="127" cy="64.5" r="3.8" fill="#b98a6d"/>
+</g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_featherball wiggle</title>
+<defs>
+  <linearGradient id="angel_featherball_wiggle_wing" x1="10%" y1="90%" x2="80%" y2="10%">
+    <stop offset="0" stop-color="#c6cee1"/>
+    <stop offset="1" stop-color="#f7f7fb"/>
+  </linearGradient>
+</defs>
+<g stroke="#9298b2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M137 101 C147 90.5 160.5 84 176 84 C177.4 89.6 174 93.6 168 96.6 C171.8 97.4 174.6 98.8 176 101.2 C174.5 104.8 168 105.4 162 107 C165 108 166.6 109.4 167 111.6 C160.5 114 150 111.8 137 106.5 Z" fill="url(#angel_featherball_wiggle_wing)"/>
+    <path d="M165 97.6 Q159 99 154 101.5 M159 107.2 L155 107.3" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M137 101 C147 90.5 160.5 84 176 84 C177.4 89.6 174 93.6 168 96.6 C171.8 97.4 174.6 98.8 176 101.2 C174.5 104.8 168 105.4 162 107 C165 108 166.6 109.4 167 111.6 C160.5 114 150 111.8 137 106.5 Z" fill="url(#angel_featherball_wiggle_wing)"/>
+    <path d="M165 97.6 Q159 99 154 101.5 M159 107.2 L155 107.3" fill="none" stroke="#bfc5d8" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

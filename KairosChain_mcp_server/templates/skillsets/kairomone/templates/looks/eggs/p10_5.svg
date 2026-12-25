@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+<title>Kairomone egg</title>
+<defs>
+<clipPath id="e1"><path d="M60 24 C85 24 107 56 107 85 C107 112 92 126 60 126 C28 126 13 112 13 85 C13 56 35 24 60 24Z"/></clipPath>
+<radialGradient id="e2" gradientUnits="userSpaceOnUse" cx="39" cy="49" r="88">
+<stop offset="0" stop-color="#f1f7da"/>
+<stop offset=".43" stop-color="#d9e8b3"/>
+<stop offset=".76" stop-color="#b9ce8d"/>
+<stop offset="1" stop-color="#9cb473"/>
+</radialGradient>
+<linearGradient id="e3" gradientUnits="userSpaceOnUse" x1="58" y1="28" x2="60" y2="69">
+<stop offset="0" stop-color="#0d2c2e" stop-opacity=".98"/>
+<stop offset=".5" stop-color="#1f5147" stop-opacity=".95"/>
+<stop offset=".8" stop-color="#4f8562" stop-opacity=".7"/>
+<stop offset="1" stop-color="#b5cd8c" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="e4" gradientUnits="userSpaceOnUse" cx="41" cy="52" r="82">
+<stop offset=".49" stop-color="#7a8f4e" stop-opacity="0"/>
+<stop offset=".86" stop-color="#7a8f4e" stop-opacity=".2"/>
+<stop offset="1" stop-color="#7a8f4e" stop-opacity=".05"/>
+</radialGradient>
+<radialGradient id="e5">
+<stop offset="0" stop-color="#fffefa" stop-opacity=".96"/>
+<stop offset=".48" stop-color="#fffefa" stop-opacity=".76"/>
+<stop offset="1" stop-color="#fffefa" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="e6" gradientUnits="userSpaceOnUse" x1="60" y1="113" x2="62" y2="125">
+<stop offset="0" stop-color="#fffde0" stop-opacity="0"/>
+<stop offset="1" stop-color="#fffde0" stop-opacity=".58"/>
+</linearGradient>
+<radialGradient id="e7">
+<stop offset="0" stop-color="#91858d" stop-opacity=".32"/>
+<stop offset=".48" stop-color="#a4999d" stop-opacity=".19"/>
+<stop offset="1" stop-color="#afa4a4" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="e8" gradientUnits="userSpaceOnUse" x1="60" y1="38" x2="60" y2="59">
+<stop offset="0" stop-color="#c9a6f0" stop-opacity="0"/>
+<stop offset=".45" stop-color="#8fd8cf" stop-opacity=".5"/>
+<stop offset="1" stop-color="#a4f7b4" stop-opacity=".9"/>
+</linearGradient>
+</defs>
+<ellipse cx="60" cy="130" rx="41" ry="6" fill="url(#e7)"/>
+<g clip-path="url(#e1)">
+<rect x="12" y="23" width="96" height="104" fill="url(#e2)"/>
+<rect x="12" y="23" width="96" height="52" fill="url(#e3)"/>
+<path d="M14 59 C26 49 38 63 52 56 C66 49 78 63 106 51 L106 36 C78 46 66 32 52 40 C38 48 26 36 14 44Z" fill="url(#e8)"/>
+<g fill="#fbffe6">
+<path transform="translate(64 35.5) scale(1.8)" d="M0 -4 Q.6 -.6 4 0 Q.6 .6 0 4 Q-.6 .6 -4 0 Q-.6 -.6 0 -4Z"/>
+<path transform="translate(64 35.5) rotate(45)" d="M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z"/>
+<path transform="translate(82 42) scale(.95)" d="M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z"/>
+<path transform="translate(50 47) scale(.85)" d="M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z"/>
+<path transform="translate(28 50) scale(.7)" d="M0 -4 Q.8 -.8 4 0 Q.8 .8 0 4 Q-.8 .8 -4 0 Q-.8 -.8 0 -4Z"/>
+<circle cx="52" cy="30.5" r="1"/>
+<circle cx="75" cy="31.5" r="1"/>
+<circle cx="53" cy="38.5" r=".7"/>
+<circle cx="73" cy="44" r=".9"/>
+<circle cx="61" cy="47" r=".8"/>
+<circle cx="91" cy="48" r=".9"/>
+<circle cx="39" cy="52" r=".8"/>
+</g>
+<rect x="12" y="23" width="96" height="104" fill="url(#e4)"/>
+<path d="M31 112 C46 124 78 125 96 106 C87 124 52 132 31 112Z" fill="url(#e6)"/>
+<ellipse cx="39" cy="41" rx="10" ry="4.5" transform="rotate(-45 39 41)" fill="url(#e5)"/>
+</g>
+<path d="M60 24 C85 24 107 56 107 85 C107 112 92 126 60 126 C28 126 13 112 13 85 C13 56 35 24 60 24Z" fill="none" stroke="#7b935a" stroke-width="2.1"/>
+<g fill="#f0a9a0" opacity=".52">
+<ellipse cx="36.5" cy="82.8" rx="6.7" ry="3.6" transform="rotate(9 36.5 82.8)"/>
+<ellipse cx="83.5" cy="82.8" rx="6.7" ry="3.6" transform="rotate(-9 83.5 82.8)"/>
+</g>
+<g fill="#3d3a33">
+<ellipse cx="48" cy="75.5" rx="4.8" ry="6.2"/>
+<ellipse cx="72" cy="75.5" rx="4.8" ry="6.2"/>
+</g>
+<g fill="#fffefa">
+<circle cx="46.5" cy="73.1" r="1.9"/>
+<circle cx="49.7" cy="78" r=".9"/>
+<circle cx="70.5" cy="73.1" r="1.9"/>
+<circle cx="73.7" cy="78" r=".9"/>
+</g>
+<path d="M56.2 81.8 C57.8 85.1 62.2 85.1 63.8 81.8" fill="none" stroke="#665247" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

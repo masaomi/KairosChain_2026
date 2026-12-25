@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_yeti young</title>
+<defs>
+  <linearGradient id="monster_yeti_young_crest" x1="16%" y1="18%" x2="76%" y2="64%">
+    <stop offset="0" stop-color="#c8dde6"/>
+    <stop offset="0.7" stop-color="#eee6e4"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M75 58 C67 57.5 60 54.5 56.5 48.2 C63 49.5 70.5 48.6 76.5 45.1 C72.5 42 70.5 37.6 71 32.3 C76 35.8 83 37.6 90 37.2 C86.5 35 85 31.9 85.5 27.5 C98 30.6 117 37.5 121.5 56 Q100 63 75 58 Z" fill="url(#monster_yeti_young_crest)"/>
+  <path d="M76.5 45.1 C82 47.5 87 51.5 90 56.5 M90 37.2 C96.5 40 101.5 45.5 103.5 53" fill="none" stroke="#ccbcbc" stroke-width="2.4"/>
+  <path d="M75 58 C67 57.5 60 54.5 56.5 48.2 C63 49.5 70.5 48.6 76.5 45.1 C72.5 42 70.5 37.6 71 32.3 C76 35.8 83 37.6 90 37.2 C86.5 35 85 31.9 85.5 27.5 C98 30.6 117 37.5 121.5 56" fill="none" stroke="#a59296"/>
+</g>
+</svg>

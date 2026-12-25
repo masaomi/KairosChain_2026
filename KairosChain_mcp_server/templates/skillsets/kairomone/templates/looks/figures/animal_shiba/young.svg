@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_shiba young</title>
+<defs>
+  <linearGradient id="animal_shiba_young_fur" gradientUnits="userSpaceOnUse" x1="82" y1="37" x2="118" y2="158">
+    <stop offset="0" stop-color="#f1cb98"/>
+    <stop offset="1" stop-color="#d99f6a"/>
+  </linearGradient>
+</defs>
+<g id="animal_shiba_young_crown_tuft" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M89 59.3 Q90 53 95 50.5 Q95.5 52.5 97 53.5 Q99 47 105.5 45 Q105 48.5 106.5 51.5 Q109 51 111.5 51.5 Q109 55 110 59.2 L110 63 Q100 66 89 63 Z" fill="url(#animal_shiba_young_fur)"/>
+  <path d="M89 59.3 Q90 53 95 50.5 Q95.5 52.5 97 53.5 Q99 47 105.5 45 Q105 48.5 106.5 51.5 Q109 51 111.5 51.5 Q109 55 110 59.2" fill="none" stroke="#a87a52" stroke-width="2.8"/>
+  <path d="M99.5 63 Q99.3 59 101.5 56" fill="none" stroke="#d99f6a" stroke-width="2.4"/>
+</g>
+<g id="animal_shiba_young_cheek_tufts" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M52.4 93 Q46.5 95 42 100 Q46.5 101 49 105 L51 111 L59 107 Q59 97 52.4 93 Z" fill="#fbefdb"/>
+  <path d="M147.6 93 Q153.5 95 158 100 Q153.5 101 151 105 L149 111 L141 107 Q141 97 147.6 93 Z" fill="#fbefdb"/>
+  <path d="M52.4 93 Q46.5 95 42 100 Q46.5 101 49 105 M147.6 93 Q153.5 95 158 100 Q153.5 101 151 105" fill="none" stroke="#a87a52" stroke-width="2.8"/>
+</g>
+</svg>

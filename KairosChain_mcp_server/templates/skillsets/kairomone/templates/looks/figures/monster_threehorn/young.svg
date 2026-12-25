@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_threehorn young</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_threehorn_young_horn">
+    <path d="M91.600 64 C91.600 53 94 40 97 33 Q100 28 103 33 C106 40 108.400 53 108.400 64 Z" fill="#ecd7ab" stroke="#a5875f"/>
+    <path d="M95.800 52 Q100 54.200 104.200 52 M97 43 Q100 44.800 103 43" fill="none" stroke="#cdae7c" stroke-width="2.4"/>
+  </g>
+  <g id="monster_threehorn_young_forelock">
+    <path d="M83 64 Q89 57 96 60 Q102 57 109 62 Q110.500 68 111 76 Q106 75 103.500 72 Q102 79 96 84 Q94 79 94.500 75 Q90 80 82 80 Q85 75 84.500 71 Q81 72 77 71 Q81 69 83 64 Z" fill="#6c9d93" stroke="#57857b"/>
+    <path d="M91 65 Q92 69 90 73 M99.500 65 Q100.500 70 98.500 75" fill="none" stroke="#93c0b4" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

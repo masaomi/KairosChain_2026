@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_lacewing body</title>
+<defs>
+  <linearGradient id="insect_lacewing_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e1eec5"/>
+    <stop offset="1" stop-color="#a8cba5"/>
+  </linearGradient>
+</defs>
+<g stroke="#76967a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85 75 C85 66 83 61 79 57 M115 75 C115 66 117 61 121 57" fill="none"/>
+  <circle cx="79" cy="56" r="3" fill="#e6c77c"/>
+  <circle cx="121" cy="56" r="3" fill="#e6c77c"/>
+  <ellipse cx="57" cy="146" rx="9" ry="6" fill="#98bc97"/>
+  <ellipse cx="143" cy="146" rx="9" ry="6" fill="#98bc97"/>
+  <path d="M62 118 C52 115 40 116 35 122 C30 129 35 137 42 137 C50 137 56 136 62 134 Z" fill="#98bc97"/>
+  <path d="M138 121 C148 116 159 118 162 125 C165 133 158 139 151 138 C146 138 142 137 138 136 Z" fill="#98bc97"/>
+  <ellipse cx="81" cy="157" rx="12" ry="8" fill="#98bc97"/>
+  <ellipse cx="119" cy="157" rx="12" ry="8" fill="#98bc97"/>
+  <path d="M100 68 C124 68 139 84 145 106 C151 130 142 158 100 158 C58 158 49 130 55 106 C61 84 76 68 100 68 Z" fill="url(#insect_lacewing_body_fill)"/>
+  <path d="M77 91 Q81 84 89 81" fill="none" stroke="#f5fadf" stroke-width="4"/>
+  <path d="M140 137 Q139 143 134 147" fill="none" stroke="#8fb391" stroke-width="2.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="66" cy="131" rx="7" ry="4"/><ellipse cx="134" cy="131" rx="7" ry="4"/>
+</g>
+</svg>

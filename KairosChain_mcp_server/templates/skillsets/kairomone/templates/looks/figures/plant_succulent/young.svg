@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_succulent young</title>
+<defs>
+  <linearGradient id="plant_succulent_young_leaf" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#85b19f"/>
+    <stop offset="0.55" stop-color="#b7d8c6"/>
+    <stop offset="0.74" stop-color="#b7d8c6"/>
+    <stop offset="1" stop-color="#e0a19f"/>
+  </linearGradient>
+</defs>
+<g id="plant_succulent_young_ring" transform="translate(100 76)" fill="url(#plant_succulent_young_leaf)" stroke="#6f8f82" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="rotate(-57)" d="M0 -4 C-9 -8 -14 -24 -11 -37 Q-8 -46 0 -53 Q8 -46 11 -37 C14 -24 9 -8 0 -4 Z"/>
+  <path transform="rotate(57)" d="M0 -4 C-9 -8 -14 -24 -11 -37 Q-8 -46 0 -53 Q8 -46 11 -37 C14 -24 9 -8 0 -4 Z"/>
+  <path transform="rotate(19)" d="M0 -4 C-9 -8 -14 -24 -11 -37 Q-8 -46 0 -53 Q8 -46 11 -37 C14 -24 9 -8 0 -4 Z"/>
+  <path transform="rotate(-19)" d="M0 -4 C-9 -8 -14 -24 -11 -37 Q-8 -46 0 -53 Q8 -46 11 -37 C14 -24 9 -8 0 -4 Z"/>
+</g>
+<g transform="translate(100 76)" fill="none" stroke="#f1f7e4" stroke-width="2.6" stroke-linecap="round" opacity="0.75">
+  <path transform="rotate(-57)" d="M6.5 -30 Q7 -35 5 -40"/>
+  <path transform="rotate(-19)" d="M-6.5 -28 Q-7 -34 -5 -39"/>
+  <path transform="rotate(19)" d="M-6.5 -30 Q-7 -35 -5 -40"/>
+</g>
+<g id="plant_succulent_young_heart" transform="translate(100 76)" fill="url(#plant_succulent_young_leaf)" stroke="#6f8f82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="rotate(-144)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path transform="rotate(144)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path transform="rotate(-72)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path transform="rotate(72)" d="M0 1 C-7 -2 -8 -8 0 -14 C8 -8 7 -2 0 1 Z"/>
+  <path d="M0 4 C-7 0 -8 -8 0 -15 C8 -8 7 0 0 4 Z"/>
+</g>
+</svg>

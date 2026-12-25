@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_featherball body</title>
+<defs>
+  <linearGradient id="angel_featherball_body_down" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0.2" stop-color="#f7f7fb"/>
+    <stop offset="1" stop-color="#d6dbe9"/>
+  </linearGradient>
+  <linearGradient id="angel_featherball_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fae3cd"/>
+    <stop offset="1" stop-color="#f5d6bc"/>
+  </linearGradient>
+</defs>
+<g fill="none" transform="rotate(-9 95 36)">
+  <ellipse cx="95" cy="36" rx="18.5" ry="6.4" stroke="#b8985c" stroke-width="6.6"/>
+  <ellipse cx="95" cy="36" rx="18.5" ry="6.4" stroke="#efd48f" stroke-width="2.8"/>
+  <path d="M80.5 32 Q86 29.9 94 29.6" stroke="#fbf0cc" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<g stroke="#b98a72" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="81" cy="158" rx="11.5" ry="7.5" fill="#efc8aa"/>
+  <ellipse cx="119" cy="158" rx="11.5" ry="7.5" fill="#efc8aa"/>
+  <path d="M77.5 164.2 V161 M84.5 164.2 V161 M115.5 164.2 V161 M122.5 164.2 V161" fill="none" stroke-width="2"/>
+</g>
+<g stroke="#9298b2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M89.5 63.5 C86.5 60.5 85 57 86.5 53 C90.5 53.3 94 55 95.5 58.5 C95.5 54.6 98.5 51.4 103.5 50.4 C105.6 53 106.2 55.8 105 59 C108 56.3 112 55.6 115.5 57.5 C114.6 60 113 62 110.5 63.5 C118.5 61.5 130 65 135.5 76.5 Q132 77 129.5 80 C138.5 80.5 148.5 87 150.5 98 Q147 98.2 144.5 100.5 C151.5 102 156.5 108.5 155.5 117 Q151.8 116.4 149 118 C156 125 151.5 141 138 151 Q134.5 149.6 131 151 C124.5 156.5 112 158.8 100 158.8 C88 158.8 75.5 156.5 69 151 Q65.5 149.6 62 151 C48.5 141 44 125 51 118 Q48.2 116.4 44.5 117 C43.5 108.5 48.5 102 55.5 100.5 Q53 98.2 49.5 98 C51.5 87 61.5 80.5 70.5 80 Q68 77 64.5 76.5 C70 65 81.5 61.5 89.5 63.5 Z" fill="url(#angel_featherball_body_down)"/>
+  <g fill="none" stroke="#bfc5d8" stroke-width="2.4">
+    <path d="M95 70.5 C95.4 74 97.4 76.2 100 77 C102.6 76.2 104.6 74 105 70.5"/>
+    <path d="M108.5 77.5 C108.9 81 110.9 83.2 113.5 84 C116.1 83.2 118.1 81 118.5 77.5"/>
+    <path d="M81.5 77.5 C81.9 81 83.9 83.2 86.5 84 C89.1 83.2 91.1 81 91.5 77.5"/>
+    <path d="M121 70 Q127 71.5 130.5 75"/>
+    <path d="M138.5 88 Q144 91.5 146 96"/>
+    <path d="M148.5 106.5 Q151.3 110 151.5 113.5"/>
+    <path d="M61.5 88 Q56 91.5 54 96"/>
+    <path d="M51.5 106.5 Q48.7 110 48.5 113.5"/>
+    <path d="M100 90.5 Q100.6 95 100 99.5 M112.5 92 Q116 98 121.5 101.5 M87.5 92 Q84 98 78.5 101.5"/>
+  </g>
+  <path d="M71.5 74.5 Q76 69.6 83.5 68.4" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <path d="M61 120 C61 112 65.5 104.5 72 99.5 Q71.8 103.5 73.5 106.5 C81 105.6 87.5 101.5 90.5 95.5 C91.5 100 95 103.6 100 105.5 C105 103.6 108.5 100 109.5 95.5 C112.5 101.5 119 105.6 126.5 106.5 Q128.2 103.5 128 99.5 C134.5 104.5 139 112 139 120 C138.5 134.5 121.5 143.5 100 143.5 C78.5 143.5 61.5 134.5 61 120 Z" fill="url(#angel_featherball_body_skin)"/>
+</g>
+<g fill="#f0a9a0" opacity="0.65">
+  <ellipse cx="71" cy="128.3" rx="6" ry="3.7"/><ellipse cx="129" cy="128.3" rx="6" ry="3.7"/>
+</g>
+<g transform="rotate(-18 148 135)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M150 128 C154 126.3 159 126.5 162 128.5 C166 128.1 168.8 130.5 168.6 133.7 C170.8 135.5 170.6 139.1 167.6 140.5 C166.4 143.1 162.6 143.9 160 142.5 C156.4 143.7 152 143.1 149 141.1 Z" fill="#f5d6bc" stroke="#b98a72"/>
+  <path d="M168.6 133.7 L164.5 134.4 M167.6 140.5 Q165 139.9 163.5 138.7" fill="none" stroke="#b98a72" stroke-width="2"/>
+  <path d="M146 125 C151 124 155.2 126.7 156.4 132.1 C153.6 132.1 151.6 133.1 150.6 135.1 C153.4 136.3 155 138.9 154.6 142.5 C150.6 145.3 145 144.7 142.6 140.9 C140 136.1 141.4 127.1 146 125 Z" fill="#f7f7fb" stroke="#9298b2"/>
+</g>
+</svg>

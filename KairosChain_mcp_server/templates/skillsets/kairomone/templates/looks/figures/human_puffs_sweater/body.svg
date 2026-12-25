@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_puffs_sweater body</title>
+<defs>
+  <radialGradient id="human_puffs_sweater_body_skin" gradientUnits="userSpaceOnUse" cx="100" cy="107" r="58">
+    <stop offset="0.35" stop-color="#a06a4f"/>
+    <stop offset="0.75" stop-color="#8b5942"/>
+    <stop offset="1" stop-color="#714534"/>
+  </radialGradient>
+  <radialGradient id="human_puffs_sweater_body_glow">
+    <stop offset="0" stop-color="#c48e70" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#c48e70" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="human_puffs_sweater_body_knit" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e2bd7a"/>
+    <stop offset="1" stop-color="#cfa25c"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#54423f" stroke="#3f3135">
+    <path d="M68.7 58.8 A5.5 5.5 0 0 1 64.7 67.9 A6 6 0 0 1 54.8 72.7 A5.8 5.8 0 0 1 44.7 70 A6 6 0 0 1 38.6 60.9 A5.5 5.5 0 0 1 39.6 51 A6 6 0 0 1 47.5 43.4 A5.5 5.5 0 0 1 57.5 42.7 A5.8 5.8 0 0 1 66 48.7 A5.8 5.8 0 0 1 68.7 58.8 Z"/>
+    <path transform="matrix(-1 0 0 1 200 0)" d="M68.7 58.8 A5.5 5.5 0 0 1 64.7 67.9 A6 6 0 0 1 54.8 72.7 A5.8 5.8 0 0 1 44.7 70 A6 6 0 0 1 38.6 60.9 A5.5 5.5 0 0 1 39.6 51 A6 6 0 0 1 47.5 43.4 A5.5 5.5 0 0 1 57.5 42.7 A5.8 5.8 0 0 1 66 48.7 A5.8 5.8 0 0 1 68.7 58.8 Z"/>
+  </g>
+  <path d="M44.5 55 A4.6 4.6 0 0 1 52.5 51.6 M57 49.6 A4.4 4.4 0 0 1 61.6 56.2 M43.6 63.6 A4.4 4.4 0 0 0 51 65.8 M138 55 A4.6 4.6 0 0 1 146 51.6 M151 52 A4.4 4.4 0 0 1 155.6 58.6 M147.5 66 A4.4 4.4 0 0 0 154.9 64.4" fill="none" stroke="#7d655d" stroke-width="2.2"/>
+  <g fill="#93bab2" stroke="#5f8882"><ellipse cx="81" cy="159" rx="12" ry="7.5"/><ellipse cx="119" cy="159" rx="12" ry="7.5"/></g>
+  <path d="M61 130 C55 136 52 146 53.5 152.5 C55 159 70 160 100 160 C130 160 145 159 146.5 152.5 C148 146 145 136 139 130 Z" fill="url(#human_puffs_sweater_body_knit)" stroke="#98733f"/>
+  <g fill="none" stroke="#b98b4c" stroke-width="2.2">
+    <path d="M80.5 137 C80.5 140.5 87.5 142.5 87.5 145.7 C87.5 149 80.5 151 80.5 153.6 M87.5 137 C87.5 140.5 80.5 142.5 80.5 145.7 C80.5 149 87.5 151 87.5 153.8"/>
+    <path d="M112.5 137 C112.5 140.5 119.5 142.5 119.5 145.7 C119.5 149 112.5 151 112.5 153.8 M119.5 137 C119.5 140.5 112.5 142.5 112.5 145.7 C112.5 149 119.5 151 119.5 153.6"/>
+    <path d="M55 151.5 C67 154.6 84 155.3 100 155.3 C116 155.3 133 154.6 145 151.5"/>
+  </g>
+  <g stroke="#98733f">
+    <path d="M58 132 L52 138 L49 152 C54.5 157.8 66 157 70 150.5 C72.5 146 72 139.5 69 134 Z" fill="#e2bd7a"/>
+    <path d="M59.5 142.4 L62.7 145.4 L65.9 142.4 M59.5 148 L62.7 151 L65.9 148" fill="none" stroke="#b98b4c" stroke-width="2.2"/>
+    <rect x="45.5" y="136" width="9" height="16.6" rx="4.4" transform="rotate(14.6 50 144.3)" fill="#edd094"/>
+  </g>
+  <g stroke="#57362b">
+    <ellipse cx="50.2" cy="108.5" rx="6" ry="7.8" fill="#8b5942"/><ellipse cx="149.8" cy="108.5" rx="6" ry="7.8" fill="#8b5942"/>
+    <path d="M100 56 C131 56 150 77 150 103 C150 125 130 136 100 136 C70 136 50 125 50 103 C50 77 69 56 100 56 Z" fill="url(#human_puffs_sweater_body_skin)"/>
+  </g>
+  <path d="M59 98 C61.5 87 75 83 92 82 Q98 81.5 100 77 Q102 81.5 108 82 C125 83 138.5 87 141 98" fill="none" stroke="#714534" stroke-width="6" opacity="0.45"/>
+  <path d="M49.5 104 C46 76 68 53.5 100 53.5 C132 53.5 154 76 150.5 104 Q144.5 102 142.5 95.5 C139.5 86 126 82 108 81 Q102 80.5 100 75.5 Q98 80.5 92 81 C74 82 60.5 86 57.5 95.5 Q55.5 102 49.5 104 Z" fill="#54423f" stroke="#3f3135"/>
+  <path d="M100 56 V77.5" fill="none" stroke="#8b5942" stroke-width="2.4"/>
+  <path d="M74 66.5 Q82 61.5 92 61 M72.5 73.5 Q81 70.5 91 72 M126 66.5 Q118 61.5 108 61 M127.5 73.5 Q119 70.5 109 72" fill="none" stroke="#7d655d" stroke-width="2.2"/>
+  <g fill="#93bab2" stroke="#5f8882" stroke-width="2.4">
+    <circle cx="59.2" cy="70.4" r="4.8"/><circle cx="65.8" cy="64.2" r="4.8"/><circle cx="140.8" cy="70.4" r="4.8"/><circle cx="134.2" cy="64.2" r="4.8"/>
+  </g>
+  <g fill="#c5ded7"><circle cx="58" cy="69" r="1.3"/><circle cx="64.6" cy="62.8" r="1.3"/><circle cx="139.6" cy="69" r="1.3"/><circle cx="133" cy="62.8" r="1.3"/></g>
+  <path d="M58 122.4 C70 127.2 84 128.6 100 128.6 C116 128.6 130 127.2 142 122.4 C146.8 120.6 150 124.6 149.2 128.9 C148.6 132 146.8 133.5 143.5 134.4 C130 137.6 115 139 100 139 C85 139 70 137.6 56.5 134.4 C53.2 133.5 51.4 132 50.8 128.9 C50 124.6 53.2 120.6 58 122.4 Z" fill="#edd094" stroke="#98733f"/>
+  <path d="M60 127 Q59.4 129.5 60.4 131.8 M68 129.4 Q67.6 131.8 68.4 133.8 M140 127 Q140.6 129.5 139.6 131.8 M132 129.4 Q132.4 131.8 131.6 133.8" fill="none" stroke="#b98b4c" stroke-width="2.2"/>
+</g>
+<g fill="url(#human_puffs_sweater_body_glow)"><ellipse cx="79" cy="110" rx="13" ry="14"/><ellipse cx="121" cy="110" rx="13" ry="14"/></g>
+<g fill="#f0a9a0" opacity="0.45"><ellipse cx="66.5" cy="118" rx="7" ry="4"/><ellipse cx="133.5" cy="118" rx="7" ry="4"/></g>
+</svg>

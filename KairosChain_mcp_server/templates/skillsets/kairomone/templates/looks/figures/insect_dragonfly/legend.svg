@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_dragonfly legend</title>
+<defs>
+  <radialGradient id="insect_dragonfly_legend_glow">
+    <stop offset="0" stop-color="#fff6d2" stop-opacity="0.95"/>
+    <stop offset="0.6" stop-color="#ffdf85" stop-opacity="0.5"/>
+    <stop offset="1" stop-color="#ffdf85" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="insect_dragonfly_legend_lit_spots" fill="none" stroke="#fff6d2" stroke-width="2.4" stroke-linecap="round">
+  <path transform="translate(90 99) scale(-1 1) rotate(-48)" d="M69 -6 Q74 -6.2 78.4 -5.3"/>
+  <path transform="translate(110 99) rotate(-46)" d="M69 -6 Q74 -6.2 78.4 -5.3"/>
+  <path transform="translate(89 102) scale(-1 1) rotate(-11)" d="M49 -4.9 Q53 -5 56.6 -4"/>
+  <path transform="translate(111 102) rotate(-12)" d="M49 -4.9 Q53 -5 56.6 -4"/>
+</g>
+<g id="insect_dragonfly_legend_long_ruff" fill="#f6ead0" stroke="#5f8c8a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56.2 90.7 Q49 90.6 43.8 94.8 Q46.8 98.2 51.6 97.8 Q49.8 101 50.6 105 Q57.4 103.4 60.6 96.4 Q57.6 94 56.2 90.7 Z"/>
+  <path transform="translate(200 0) scale(-1 1)" d="M56.2 90.7 Q49 90.6 43.8 94.8 Q46.8 98.2 51.6 97.8 Q49.8 101 50.6 105 Q57.4 103.4 60.6 96.4 Q57.6 94 56.2 90.7 Z"/>
+</g>
+<g id="insect_dragonfly_legend_gilded_quills" fill="none" stroke="#e6bf80" stroke-width="2.4" stroke-linecap="round">
+  <path d="M81.8 57 L80.9 61 M71 54.6 L72.8 60 M60.4 59.3 L64 63 M53.2 67.9 L57 69.8 M46.2 80.4 L50.8 80.2 M49 95 L54 94.6"/>
+  <path transform="translate(200 0) scale(-1 1)" d="M81.8 57 L80.9 61 M71 54.6 L72.8 60 M60.4 59.3 L64 63 M53.2 67.9 L57 69.8 M46.2 80.4 L50.8 80.2 M49 95 L54 94.6"/>
+</g>
+<g id="insect_dragonfly_legend_lit_facets">
+  <circle cx="71.3" cy="81.2" r="14" fill="url(#insect_dragonfly_legend_glow)"/>
+  <circle cx="128.7" cy="81.2" r="14" fill="url(#insect_dragonfly_legend_glow)"/>
+  <path d="M68 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M74.6 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M64.7 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M77.9 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M68 83.7l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M74.6 83.7l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z" fill="#ffdf85"/>
+  <path d="M132 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M125.4 72.3l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M135.3 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M122.1 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M132 83.7l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M125.4 83.7l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z" fill="#ffdf85"/>
+  <path d="M71.3 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z M128.7 78l2.8 1.6v3.2l-2.8 1.6l-2.8 -1.6v-3.2z" fill="#fff6d2"/>
+</g>
+<g id="insect_dragonfly_legend_ocelli">
+  <circle cx="100" cy="84.5" r="7" fill="url(#insect_dragonfly_legend_glow)"/>
+  <circle cx="93.4" cy="92" r="5.6" fill="url(#insect_dragonfly_legend_glow)"/>
+  <circle cx="106.6" cy="92" r="5.6" fill="url(#insect_dragonfly_legend_glow)"/>
+  <g fill="#ffdf85">
+    <circle cx="100" cy="84.5" r="3.2"/><circle cx="93.4" cy="92" r="2.4"/><circle cx="106.6" cy="92" r="2.4"/>
+  </g>
+  <g fill="#fff6d2">
+    <circle cx="99.4" cy="83.8" r="1.5"/><circle cx="92.9" cy="91.5" r="1.1"/><circle cx="106.1" cy="91.5" r="1.1"/>
+  </g>
+</g>
+</svg>

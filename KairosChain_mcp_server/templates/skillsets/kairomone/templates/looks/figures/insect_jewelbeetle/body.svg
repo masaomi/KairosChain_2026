@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_jewelbeetle body</title>
+<defs>
+  <linearGradient id="insect_jewelbeetle_body_shell" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#dcebb8"/>
+    <stop offset="0.42" stop-color="#a3d2b5"/>
+    <stop offset="1" stop-color="#7fb2b6"/>
+  </linearGradient>
+  <linearGradient id="insect_jewelbeetle_body_stripe" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#ecbd93"/>
+    <stop offset="0.5" stop-color="#d8958c"/>
+    <stop offset="1" stop-color="#ab93be"/>
+  </linearGradient>
+  <linearGradient id="insect_jewelbeetle_body_face" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.55" stop-color="#fbf2df"/>
+    <stop offset="1" stop-color="#f1e1c6"/>
+  </linearGradient>
+</defs>
+<g stroke="#618a82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M113 60 Q116.5 51.5 122.5 46" fill="none" stroke-width="3"/>
+    <path transform="translate(122 46.5) rotate(-50)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z" fill="#d8958c"/>
+    <path transform="translate(127.8 39.6) rotate(-32)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z" fill="#d8958c"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M113 60 Q116.5 51.5 122.5 46" fill="none" stroke-width="3"/>
+    <path transform="translate(122 46.5) rotate(-50)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z" fill="#d8958c"/>
+    <path transform="translate(127.8 39.6) rotate(-32)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z" fill="#d8958c"/>
+  </g>
+</g>
+<g stroke="#618a82" stroke-width="2.8" fill="#80ada2">
+  <ellipse cx="60.5" cy="151" rx="8.6" ry="6.4"/><ellipse cx="139.5" cy="151" rx="8.6" ry="6.4"/>
+  <ellipse cx="80.5" cy="157.5" rx="12" ry="7.8"/><ellipse cx="119.5" cy="157.5" rx="12" ry="7.8"/>
+</g>
+<path d="M100 51 C129.8 51 154 74.7 154 104 C154 130 149 142 134 147 L66 147 C51 142 46 130 46 104 C46 74.7 70.2 51 100 51 Z" fill="url(#insect_jewelbeetle_body_shell)" stroke="#618a82" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M82.6 56.9 C85.6 54.7 92.2 54.1 89.6 56.9 C82.3 65.7 77.3 83.5 77.3 104 L66 118 Q62.2 112 62.2 104 C62.2 83.5 70.5 65.7 82.6 56.9 Z M117.4 56.9 C114.4 54.7 107.8 54.1 110.4 56.9 C117.7 65.7 122.7 83.5 122.7 104 L134 118 Q137.8 112 137.8 104 C137.8 83.5 129.5 65.7 117.4 56.9 Z" fill="url(#insect_jewelbeetle_body_stripe)" stroke="#dcebb8" stroke-width="1.5" stroke-linejoin="round"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M139.5 74 C145.5 82 149.3 93 149.3 105 Q149.3 113 147.6 120" stroke="#ddd5ec" stroke-width="3" opacity="0.45"/>
+  <path d="M102 55 V94" stroke="#dcebb8" stroke-width="1.4" opacity="0.7"/>
+  <path d="M100 51.5 V95" stroke="#618a82" stroke-width="2.2"/>
+  <path d="M57.5 84 Q61 73 69.5 65 M55.4 92 L55.2 92.8" stroke="#f3f9ea" stroke-width="4.4" opacity="0.85"/>
+</g>
+<path d="M57.5 134 C55.5 123 60 111.5 69.5 104 C79 96.5 88 94.6 100 94.6 C112 94.6 121 96.5 130.5 104 C140 111.5 144.5 123 142.5 134" fill="none" stroke="#618a82" stroke-width="9.5" opacity="0.22"/>
+<path d="M64 127.4 C57 126 49 126.2 42 127.4 Q38 131.6 42 136.2 C49 136.8 57 138 64 139.6 Z" fill="#80ada2" stroke="#618a82" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M100 94.6 C112 94.6 121 96.5 130.5 104 C140 111.5 144.5 123 142.5 134 C140 149 123 157 100 157 C77 157 60 149 57.5 134 C55.5 123 60 111.5 69.5 104 C79 96.5 88 94.6 100 94.6 Z" fill="url(#insect_jewelbeetle_body_face)"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M142.4 132.6 C136.6 131.6 130.6 132 127.4 134.2 C124 136.6 124.4 139 126 140 C124.6 142.4 127 145 130.6 144.8 C134.6 144.6 137.8 143 139.6 141 Z" fill="#80ada2" stroke="#618a82" stroke-width="2.6"/>
+  <path d="M126.2 139.9 Q128.6 139.4 130.6 140" fill="none" stroke="#618a82" stroke-width="2"/>
+  <path d="M60.7 142.2 C59.1 139.7 58 137 57.5 134 C55.5 123 60 111.5 69.5 104 C79 96.5 88 94.6 100 94.6 C112 94.6 121 96.5 130.5 104 C140 111.5 144.5 123 142.5 134 C142 137 140.9 139.7 139.3 142.2" fill="none" stroke="#dcb977" stroke-width="3.4"/>
+  <path d="M139.3 142.2 C133 151.9 118.4 157 100 157 C81.6 157 67 151.9 60.7 142.2" fill="none" stroke="#618a82" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="126" rx="7" ry="4"/><ellipse cx="132" cy="126" rx="7" ry="4"/>
+</g>
+</svg>

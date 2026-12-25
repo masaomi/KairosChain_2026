@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_seal young</title>
+<g id="animal_seal_young_spots" fill="#6f879a" opacity="0.5">
+  <ellipse cx="135" cy="71" rx="3.4" ry="4" transform="rotate(-35 135 71)"/>
+  <circle cx="125" cy="75" r="2.4"/>
+  <circle cx="132" cy="80" r="1.8"/>
+</g>
+<g id="animal_seal_young_whiskers" fill="none" stroke="#5d7387" stroke-width="1.9" stroke-linecap="round">
+  <path d="M84 116.5 Q62 115.5 43 98"/>
+  <path d="M116 116.5 Q138 115.5 157 98"/>
+</g>
+<path id="animal_seal_young_crest" d="M86 51 C82 44 82 38 86 34 C90 36 92 39 93 42 C94 35 98 30 104 29 C105 34 105 38 103 43 C106 41 110 40 114 41 C112 45 109 49 106 51" fill="#bccdd8" stroke="#5d7387" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

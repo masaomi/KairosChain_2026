@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_lacewing adult</title>
+<g id="insect_lacewing_adult_left" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74.4 45.6 Q70 44 68 39.5 M75 38.2 Q71 36 70 31.5" fill="none" stroke="#76967a" stroke-width="2.4"/>
+  <path d="M79 73 C75 66 70 63 62 63 C62 67 62 69 63 72 C58 70 52 71 46 74 C48 78 49 81 51 84 C47 85 43 88 41 93 C45 94 50 96 54 99 C60 100 64 98 64 94 C69 95 73 91 72 86 C78 86 81 80 79 73 Z" fill="#f7f3d4" stroke="#76967a" stroke-width="2.8"/>
+  <path d="M67 69 Q71 71 73 75 M56 77 Q61 78 65 82 M50 91 Q54 90.5 58 92.5" fill="none" stroke="#d6d6a0" stroke-width="2.2"/>
+</g>
+<g id="insect_lacewing_adult_right" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M74.4 45.6 Q70 44 68 39.5 M75 38.2 Q71 36 70 31.5" fill="none" stroke="#76967a" stroke-width="2.4"/>
+  <path d="M79 73 C75 66 70 63 62 63 C62 67 62 69 63 72 C58 70 52 71 46 74 C48 78 49 81 51 84 C47 85 43 88 41 93 C45 94 50 96 54 99 C60 100 64 98 64 94 C69 95 73 91 72 86 C78 86 81 80 79 73 Z" fill="#f7f3d4" stroke="#76967a" stroke-width="2.8"/>
+  <path d="M67 69 Q71 71 73 75 M56 77 Q61 78 65 82 M50 91 Q54 90.5 58 92.5" fill="none" stroke="#d6d6a0" stroke-width="2.2"/>
+</g>
+<g id="insect_lacewing_adult_brow_mark" fill="#e6c77c">
+  <ellipse cx="100" cy="92" rx="3" ry="4.5"/>
+  <circle cx="91.5" cy="95" r="2"/>
+  <circle cx="108.5" cy="95" r="2"/>
+</g>
+</svg>

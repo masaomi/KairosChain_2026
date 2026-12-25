@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_bob_haori wiggle</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M128 132 L147 126.6 Q151 125.4 153.9 125.5 L166.1 148.5 Q157 153.8 147 152.6 L128 150.6 Z" fill="#93a2c7" stroke="#62709a"/>
+  <path d="M151.2 127 Q147.6 142 160 148.8" fill="none" stroke="#f7ecd8" stroke-width="3.4" stroke-linecap="butt"/>
+  <ellipse cx="160" cy="137" rx="5.6" ry="13" transform="rotate(-28 160 137)" fill="#7686b0" stroke="#62709a"/>
+  <path d="M159.9 132.7 Q160.1 130.1 161.1 128.3 C158.3 126.3 157.7 122.1 160.1 121.1 C162.3 120.3 163.5 122.1 164.1 123.9 C164.9 119.9 169.1 118.1 171.5 120.3 C174.1 122.7 172.7 129.3 169.3 132.5 Q165.7 135.9 162.1 135.3 Q160.1 134.7 159.9 132.7 Z" fill="#f7d9c4" stroke="#bd9079"/>
+</g>
+</svg>

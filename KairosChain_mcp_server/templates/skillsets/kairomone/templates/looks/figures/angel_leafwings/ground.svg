@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_leafwings ground</title>
+<defs>
+  <radialGradient id="angel_leafwings_ground_glow">
+    <stop offset="0" stop-color="#eef0d0"/>
+    <stop offset="0.72" stop-color="#f3f3de" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f3f3de" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#angel_leafwings_ground_glow)"/>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#e5e2d3"/>
+</svg>

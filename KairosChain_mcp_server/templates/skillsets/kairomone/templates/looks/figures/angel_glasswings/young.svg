@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_glasswings young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_glasswings_young_crown_curls">
+    <path d="M112 60 A9.5 9.5 0 0 1 129 56 A10 10 0 0 1 145 66 A10.5 10.5 0 0 1 156 84 L146 90 L112 72 Z" fill="#7d675d"/>
+    <path d="M112 60 A9.5 9.5 0 0 1 129 56 A10 10 0 0 1 145 66 A10.5 10.5 0 0 1 156 84" fill="none" stroke="#5f4d47" stroke-width="2.8"/>
+    <path d="M121 74 Q130 71 131 80 M137 71 Q145 73 143 81" fill="none" stroke="#5f4d47" stroke-width="2.4" opacity="0.55"/>
+  </g>
+  <g id="angel_glasswings_young_side_curls" fill="#7d675d" stroke="#5f4d47" stroke-width="2.8">
+    <path d="M61.5 104 A5.5 5.5 0 0 1 56 112.5 A6 6 0 0 1 46 111 A6.500 6.500 0 0 1 40.5 101 A6.500 6.500 0 0 1 46 91"/>
+    <path d="M46 102 Q52 101 51.5 107" fill="none" stroke-width="2.4" opacity="0.55"/>
+    <g transform="translate(200 0) scale(-1 1)">
+      <path d="M61.5 104 A5.5 5.5 0 0 1 56 112.5 A6 6 0 0 1 46 111 A6.500 6.500 0 0 1 40.5 101 A6.500 6.500 0 0 1 46 91"/>
+      <path d="M46 102 Q52 101 51.5 107" fill="none" stroke-width="2.4" opacity="0.55"/>
+    </g>
+  </g>
+  <g id="angel_glasswings_young_halo_beads" transform="rotate(-8 101 36)" stroke="#b3925a" stroke-width="2">
+    <circle cx="83.300" cy="41.700" r="3.400" fill="#e8b7b4"/>
+    <circle cx="101" cy="44" r="3.800" fill="#a9cfd8"/>
+    <circle cx="118.700" cy="41.700" r="3.400" fill="#b7d1ab"/>
+  </g>
+</g>
+</svg>

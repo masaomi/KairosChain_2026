@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_woolball body</title>
+<defs>
+  <linearGradient id="monster_woolball_body_wool" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f0d294"/>
+    <stop offset="1" stop-color="#d3a561"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_woolball_body_feet" fill="#c99a58" stroke="#9c7444" stroke-width="2.8">
+    <ellipse cx="80" cy="157" rx="12" ry="8"/>
+    <ellipse cx="121" cy="157" rx="12" ry="8"/>
+  </g>
+  <g id="monster_woolball_body_horns" fill="#f3e6d2" stroke="#a88c70" stroke-width="2.8">
+    <path d="M58 82 C52 70 50 58 55 47 Q57 44 60 47 C64 56 70 62 78 66 Z"/>
+    <path d="M142 82 C148 70 150 58 145 47 Q143 44 140 47 C136 56 130 62 122 66 Z"/>
+  </g>
+  <g id="monster_woolball_body_curl" fill="none">
+    <path d="M110 62 C107 48 111 39 118 39.5 C126 40.5 125 51 117.5 50" stroke="#9c7444" stroke-width="8.4"/>
+    <path d="M110 62 C107 48 111 39 118 39.5 C126 40.5 125 51 117.5 50" stroke="#f0d294" stroke-width="3"/>
+  </g>
+  <g id="monster_woolball_body_arm" fill="none">
+    <path d="M60 118 C48 102 31 106 35 124" stroke="#9c7444" stroke-width="12.4"/>
+    <path d="M60 118 C48 102 31 106 35 124" stroke="#f0d294" stroke-width="6.8"/>
+    <path d="M44.5 106.5 L45.5 111 M38 107.5 L40.5 111.5 M33 113.5 L37.5 115.5" stroke="#9c7444" stroke-width="1.8" opacity="0.7"/>
+  </g>
+  <path id="monster_woolball_body_ball" d="M100 57 Q115.3 54.6 127 64.6 Q140.7 69.8 145 83.5 Q154.2 94.7 151 109 Q153.4 122 144.2 132 Q140 144.9 127 149.4 Q115.3 159.4 100 157 Q85.6 159.6 74.5 150.3 Q61.4 146.2 56.8 133.5 Q46.8 122.9 49 108.7 Q45.8 94.7 55 83.5 Q59.3 69.8 73 64.6 Q84.7 54.6 100 57 Z" fill="url(#monster_woolball_body_wool)" stroke="#9c7444" stroke-width="2.8"/>
+  <g id="monster_woolball_body_shade" fill="#d3a561" opacity="0.35">
+    <path d="M88 83 C112 84 134 94 149.5 115 L150 109 Q152.8 95 144 84 Q141 76 135 72 C118 73.5 102 77 88 83 Z"/>
+    <path d="M112 156 C118 146 130 138 144 131.5 Q139 144 126.5 148.5 Q119 155 112 156 Z"/>
+    <path d="M88 156 C82 147 70 139 57 133.5 Q62 145 75 149.5 Q81 155 88 156 Z"/>
+  </g>
+  <g id="monster_woolball_body_strands" fill="none" stroke="#bb8d4f" stroke-width="2.2">
+    <path d="M50.5 109 C64 90 96 76 135 72"/>
+    <path d="M50 103 C60 82 88 68 126 65"/>
+    <path d="M51.5 93 C59 75 77 62 104 58.5"/>
+    <path d="M88 83 C112 84 134 94 149.5 115"/>
+    <path d="M100 79 C122 82 140 92 150 106"/>
+    <path d="M113 76 C130 78 143 86 149.5 97"/>
+    <path d="M124.5 74 C134 75 141 80 146 87"/>
+    <path d="M112 156 C118 146 130 138 144 131.5"/>
+    <path d="M123 151 C128 146 135 141.5 141 139"/>
+    <path d="M88 156 C82 147 70 139 57 133.5"/>
+    <path d="M76 150.5 C71 146 66 142 60.5 140"/>
+  </g>
+  <path d="M61 83.5 Q66 77.5 73.5 73.5" fill="none" stroke="#fae9bf" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.65">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_jewelbeetle young</title>
+<g stroke="#618a82" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_jewelbeetle_young_antenna_right" fill="#d8958c">
+    <path transform="translate(135.4 34.8) rotate(-14)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z"/>
+    <path transform="translate(144.1 32.6) rotate(6)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z"/>
+    <path transform="translate(153.1 33.5) rotate(28)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z"/>
+  </g>
+  <g id="insect_jewelbeetle_young_antenna_left" fill="#d8958c" transform="translate(200 0) scale(-1 1)">
+    <path transform="translate(135.4 34.8) rotate(-14)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z"/>
+    <path transform="translate(144.1 32.6) rotate(6)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z"/>
+    <path transform="translate(153.1 33.5) rotate(28)" d="M-0.5 0 C1 -2.8 4.8 -3.8 8.2 -3.4 Q10.4 -3 10.2 -0.6 Q9.9 3.6 8 6.2 Q6.8 7.6 5.2 6 Q1.6 3 -0.5 0 Z"/>
+  </g>
+  <path id="insect_jewelbeetle_young_brow_plate" d="M92.8 78.6 Q100 75.2 107.2 78.6 Q107 85.5 100 91 Q93 85.5 92.8 78.6 Z" fill="#dcb977"/>
+  <path d="M96.4 81.2 Q98 80.3 100 80.2" fill="none" stroke="#f3f9ea" stroke-width="1.8"/>
+</g>
+</svg>

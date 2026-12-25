@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>scroll</title>
+<g transform="rotate(-7 100 93)" stroke="#8f6c4b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="76.4" y="71.7" width="48" height="7.4" rx="3.7" fill="#cb8a70"/>
+  <rect x="77.4" y="108.9" width="46" height="6.4" rx="3.2" fill="#cb8a70"/>
+  <path d="M85.1 78 Q86.9 93.5 85.1 110 H115.7 Q113.9 93.5 115.7 78 Z" fill="#f7e8c8"/>
+  <path d="M90.7 87 H110.2 M90.7 91.7 H104" fill="none" stroke="#b8966c" stroke-width="2.4"/>
+  <path d="M87.5 69.4 Q100.4 68.6 113.3 69.4 Q117.4 69.6 117.4 75.4 Q117.4 81.2 113.3 81.6 Q100.4 82.2 87.5 81.6 Q83.4 81.2 83.4 75.4 Q83.4 69.6 87.5 69.4 Z" fill="#e6c893"/>
+  <path d="M87.3 107.3 Q100.4 106.8 113.5 107.3 Q117.2 107.6 117.2 112.1 Q117.2 116.6 113.5 116.9 Q100.4 117.4 87.3 116.9 Q83.6 116.6 83.6 112.1 Q83.6 107.6 87.3 107.3 Z" fill="#e6c893"/>
+  <path d="M88.6 73.6 H97.6" fill="none" stroke="#f7e8c8"/>
+</g>
+</svg>

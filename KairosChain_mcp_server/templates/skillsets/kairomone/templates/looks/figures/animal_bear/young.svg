@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_bear young</title>
+<defs>
+  <linearGradient id="animal_bear_young_fur" x1="30%" y1="25.65%" x2="116.68%" y2="166.29%">
+    <stop offset="0" stop-color="#d6b79f"/>
+    <stop offset="1" stop-color="#b08a76"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_bear_young_tufts" d="M110 59.2 C112.5 56.5 113.8 53 112.5 48.5 C110.8 50.8 108.6 52 106 52.2 C107.3 47.5 105.5 43.8 100.5 41 C100.8 45 98.8 48.3 95.3 50 C94.4 47.8 92.3 46.4 89 46 C91 50 90.5 55.5 88 59.2 M55.8 86.6 C52 86.8 47.6 89 45 93.4 C47.4 92.7 49.2 93.1 50.8 94.2 C48.8 95.5 47.4 97.2 46.6 99.8 C48.6 99 50.4 99.2 52.2 100 M144.2 86.6 C148 86.8 152.4 89 155 93.4 C152.6 92.7 150.8 93.1 149.2 94.2 C151.2 95.5 152.6 97.2 153.4 99.8 C151.4 99 149.6 99.2 147.8 100" fill="url(#animal_bear_young_fur)" stroke="#886553" stroke-width="2.8"/>
+  <path d="M102.6 46.6 Q103.2 49.8 101.6 53" fill="none" stroke="#eedac4" stroke-width="2.6"/>
+  <path id="animal_bear_young_moon" d="M123.7 132.9 A9 9 0 1 0 130.1 146.6 A7.6 7.6 0 1 1 123.7 132.9 Z" fill="#faefd8" stroke="#faefd8" stroke-width="1.6"/>
+</g>
+</svg>

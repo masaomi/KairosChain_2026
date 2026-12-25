@@ -9,12 +9,18 @@ module Kairomone
 
       module_function
 
-      def argv(project:, flag_settings:, resume: nil, claude: 'claude')
+      # model, effort: the words the child starts on, always given (design 2026-12-20 Inv 2): the console reads no
+      # settings file, so without them the child would run on whatever Claude Code defaults to.
+      def argv(project:, flag_settings:, resume: nil, claude: 'claude', model: Session::START_CHOICES['model'], effort: Session::START_CHOICES['effort'])
         raise Refusal, 'The session to resume must be a Claude Code session id' unless resume.nil? || (resume.is_a?(String) && SESSION_ID.match?(resume))
         raise ArgumentError, 'claude must name an executable' unless claude.is_a?(String) && !claude.empty?
+        raise Refusal, "The model must be one of #{Session::CHOICES['model'].join(', ')}" unless Session::CHOICES['model'].include?(model)
+        raise Refusal, "The effort must be one of #{Session::CHOICES['effort'].join(', ')}" unless Session::CHOICES['effort'].include?(effort)
         list = [claude, '-p',
                 '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--replay-user-messages',
+                '--include-partial-messages',
                 '--permission-prompts', 'host', '--permission-prompt-tool', 'stdio', '--permission-mode', 'manual',
+                '--model', model, '--effort', effort,
                 '--setting-sources', '', '--disable-slash-commands', '--tools', Gate::BUILTINS.join(','),
                 '--settings', JSON.generate(flag_settings),
                 '--mcp-config', File.join(project.dir, '.mcp.json'), '--strict-mcp-config',

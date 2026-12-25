@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_grasshopper body</title>
+<defs>
+  <linearGradient id="insect_grasshopper_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#dbe3a6"/>
+    <stop offset="1" stop-color="#aebf7c"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_grasshopper_body_hind_left">
+    <path d="M26 90 C26 108 34 138 40 155 L48 155 C45 144 43 132 38 116 L34 94 Z" fill="#aebf7c" stroke="#7f8f5b"/>
+    <path d="M39 153.500 Q44 151.500 48.500 153.500 C51 158 50.500 164.500 45 164.500 L32 164.500 C25.500 164.500 25 158.500 30.500 157.500 C34.500 156.800 37.500 155.500 39 153.500 Z" fill="#e0b78a" stroke="#a87d5b"/>
+    <path d="M26 92 C22 84 32 79 37 86 C46 100 58 112 68 126 L72 148 C48 154 33 120 26 92 Z" fill="#b7c684" stroke="#7f8f5b"/>
+    <path d="M41 106 Q45 111 47.5 117" fill="none" stroke="#dbe3a6"/>
+  </g>
+  <g id="insect_grasshopper_body_hind_right" transform="translate(200 0) scale(-1 1)">
+    <path d="M26 90 C26 108 34 138 40 155 L48 155 C45 144 43 132 38 116 L34 94 Z" fill="#aebf7c" stroke="#7f8f5b"/>
+    <path d="M39 153.500 Q44 151.500 48.500 153.500 C51 158 50.500 164.500 45 164.500 L32 164.500 C25.500 164.500 25 158.500 30.500 157.500 C34.500 156.800 37.500 155.500 39 153.500 Z" fill="#e0b78a" stroke="#a87d5b"/>
+    <path d="M26 92 C22 84 32 79 37 86 C46 100 58 112 68 126 L72 148 C48 154 33 120 26 92 Z" fill="#b7c684" stroke="#7f8f5b"/>
+    <path d="M41 106 Q45 111 47.5 117" fill="none" stroke="#dbe3a6"/>
+  </g>
+  <g fill="#e0b78a" stroke="#a87d5b">
+    <ellipse cx="81" cy="157" rx="11.5" ry="7.5"/>
+    <ellipse cx="119" cy="157" rx="11.5" ry="7.5"/>
+    <path d="M62 120 C54 118 44 121 39 127 C36 133 41 138 47 137 C53 137 58 137 64 138 Z"/>
+    <path d="M138 120 C146 118 156 121 161 126 C166 131 164 138 158 139 C150 139 142 137 136 138 Z"/>
+  </g>
+  <path d="M100 54 C126 54 140 74 146 100 C152 126 148 158 100 158 C52 158 48 126 54 100 C60 74 74 54 100 54 Z" fill="url(#insect_grasshopper_body_fill)" stroke="#7f8f5b"/>
+  <path d="M58 118 C60 101 78 92 100 92 C122 92 140 101 142 118 C144 142 126 154 100 154 C74 154 56 142 58 118 Z" fill="#f1f0d0" opacity="0.85"/>
+  <path d="M69 87 Q74 76 84 70" fill="none" stroke="#f5f7d6" stroke-width="4"/>
+  <g fill="none" stroke="#94a56c" stroke-width="2.6">
+    <path d="M141 135 Q140 142 134 146"/>
+    <path d="M59 135 Q60 142 66 146"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

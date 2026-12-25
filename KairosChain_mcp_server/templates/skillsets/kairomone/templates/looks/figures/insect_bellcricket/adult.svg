@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bellcricket adult</title>
+<defs>
+  <radialGradient id="insect_bellcricket_adult_cover" gradientUnits="userSpaceOnUse" cx="42.7" cy="123.4" r="56">
+    <stop offset="0.536" stop-color="#f6e8c6" stop-opacity="0"/>
+    <stop offset="0.6" stop-color="#f6e8c6"/>
+    <stop offset="0.86" stop-color="#ecd2a0"/>
+    <stop offset="1" stop-color="#d3ae7e"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_bellcricket_adult_singing_wings">
+    <g>
+      <path d="M61.19 82.25 C57 77 50 74 41 74.5 C24 75.5 13.5 89 19 105 A30 30 0 0 1 55 96 C56.5 91 58.56 86.38 61.19 82.25 Z" fill="url(#insect_bellcricket_adult_cover)"/>
+      <path d="M61.19 82.25 C57 77 50 74 41 74.5 C24 75.5 13.5 89 19 105" fill="none" stroke="#ab8c62" stroke-width="2.8"/>
+      <path d="M51 83 Q41 79.5 31 82.5 Q27 84.5 25.5 88 Q40 84.5 52 89 Z" fill="#fbf3e2" opacity="0.45"/>
+      <g stroke="#ab8c62" stroke-width="1.3" fill="none" opacity="0.8">
+        <path d="M59 87 Q53 80.5 44 79"/>
+        <path d="M57.5 90.5 Q47 83.5 34 83"/>
+        <path d="M56 94 Q40 86.5 25 89.5"/>
+        <path d="M51 81.5 C44.5 82 39.5 85.5 37.5 90.5"/>
+      </g>
+      <path d="M22.3 90 Q24.8 82.5 33 79.8" fill="none" stroke="#fbf3e2" stroke-width="2.4"/>
+    </g>
+    <g transform="translate(200 0) scale(-1 1)">
+      <path d="M61.19 82.25 C57 77 50 74 41 74.5 C24 75.5 13.5 89 19 105 A30 30 0 0 1 55 96 C56.5 91 58.56 86.38 61.19 82.25 Z" fill="url(#insect_bellcricket_adult_cover)"/>
+      <path d="M61.19 82.25 C57 77 50 74 41 74.5 C24 75.5 13.5 89 19 105" fill="none" stroke="#ab8c62" stroke-width="2.8"/>
+      <path d="M51 83 Q41 79.5 31 82.5 Q27 84.5 25.5 88 Q40 84.5 52 89 Z" fill="#fbf3e2" opacity="0.45"/>
+      <g stroke="#ab8c62" stroke-width="1.3" fill="none" opacity="0.8">
+        <path d="M59 87 Q53 80.5 44 79"/>
+        <path d="M57.5 90.5 Q47 83.5 34 83"/>
+        <path d="M56 94 Q40 86.5 25 89.5"/>
+        <path d="M51 81.5 C44.5 82 39.5 85.5 37.5 90.5"/>
+      </g>
+      <path d="M22.3 90 Q24.8 82.5 33 79.8" fill="none" stroke="#fbf3e2" stroke-width="2.4"/>
+    </g>
+  </g>
+  <g stroke="#574a55" stroke-width="2.8" fill="none">
+    <path d="M70.75 71.5 C63.25 77.5 58 86 55 96"/>
+    <path d="M129.25 71.5 C136.75 77.5 142 86 145 96"/>
+  </g>
+  <g id="insect_bellcricket_adult_brow_marks" fill="#c3b4bc" opacity="0.8">
+    <path d="M100 78 C103 82 104 84.5 104 86.5 C104 89 102.3 90.5 100 90.5 C97.7 90.5 96 89 96 86.5 C96 84.5 97 82 100 78 Z"/>
+    <circle cx="89.5" cy="86" r="2.2"/>
+    <circle cx="110.5" cy="86" r="2.2"/>
+  </g>
+</g>
+</svg>

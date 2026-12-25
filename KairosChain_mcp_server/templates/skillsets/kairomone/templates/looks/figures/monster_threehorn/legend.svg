@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_threehorn legend</title>
+<defs>
+  <linearGradient id="monster_threehorn_legend_horn" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.06" stop-color="#e8eeec"/>
+    <stop offset="0.4" stop-color="#ecd7ab"/>
+  </linearGradient>
+  <linearGradient id="monster_threehorn_legend_tuft" x1="10%" y1="10%" x2="95%" y2="90%">
+    <stop offset="0.35" stop-color="#6c9d93"/>
+    <stop offset="1" stop-color="#e8eeec"/>
+  </linearGradient>
+  <linearGradient id="monster_threehorn_legend_lock" x1="55%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0.35" stop-color="#6c9d93"/>
+    <stop offset="1" stop-color="#e8eeec"/>
+  </linearGradient>
+</defs>
+<g id="monster_threehorn_legend_right" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M134.500 73.500 C140 67.500 147 58 153 45 C157.500 33 166 21 181 15 Q183.600 15.300 182.500 18 C172 26 175 44 170 60 C167 74 160 84 150 91 Z" fill="url(#monster_threehorn_legend_horn)" stroke="#a5875f"/>
+  <path d="M149.800 54.800 Q156 63.500 167 65 M154.600 45.500 Q160 53 170 53.500 M158.600 36.800 Q163.500 43 171.600 42.800" fill="none" stroke="#cdae7c" stroke-width="2.4"/>
+  <path d="M137.500 72 Q137 64.500 143 65.500 Q147 62.500 150 67.500 Q155.500 66.500 157 72 Q163.500 71 165 77 Q166.500 82 160 85 L146 82 Z" fill="#a9b878" stroke="#768a52"/>
+  <g fill="#e8eeec"><circle cx="145.500" cy="69.500" r="1.500"/><circle cx="159" cy="77" r="1.500"/></g>
+  <path d="M135 71.200 Q147 72 152.500 80.500 Q159 84.500 166 82.500 Q164.500 89 160 92.500 Q165 97.500 172 98 Q162 104.500 150 103.200 Q146 100.500 145.500 96.500 Q140.500 96.800 136 92.800 Q140.500 89.500 140.500 85.700 Q135 84 132 79 Q135 75.500 135 71.200 Z" fill="url(#monster_threehorn_legend_tuft)" stroke="#57857b"/>
+  <path d="M141 78 Q145.500 80 147 85 M150 90.500 Q152 96 158 98" fill="none" stroke="#93c0b4" stroke-width="2.4"/>
+</g>
+<g id="monster_threehorn_legend_left" transform="translate(200 0) scale(-1 1)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M134.500 73.500 C140 67.500 147 58 153 45 C157.500 33 166 21 181 15 Q183.600 15.300 182.500 18 C172 26 175 44 170 60 C167 74 160 84 150 91 Z" fill="url(#monster_threehorn_legend_horn)" stroke="#a5875f"/>
+  <path d="M149.800 54.800 Q156 63.500 167 65 M154.600 45.500 Q160 53 170 53.500 M158.600 36.800 Q163.500 43 171.600 42.800" fill="none" stroke="#cdae7c" stroke-width="2.4"/>
+  <path d="M137.500 72 Q137 64.500 143 65.500 Q147 62.500 150 67.500 Q155.500 66.500 157 72 Q163.500 71 165 77 Q166.500 82 160 85 L146 82 Z" fill="#a9b878" stroke="#768a52"/>
+  <g fill="#e8eeec"><circle cx="151.500" cy="72.500" r="1.500"/></g>
+  <path d="M135 71.200 Q147 72 152.500 80.500 Q159 84.500 166 82.500 Q164.500 89 160 92.500 Q165 97.500 172 98 Q162 104.500 150 103.200 Q146 100.500 145.500 96.500 Q140.500 96.800 136 92.800 Q140.500 89.500 140.500 85.700 Q135 84 132 79 Q135 75.500 135 71.200 Z" fill="url(#monster_threehorn_legend_tuft)" stroke="#57857b"/>
+  <path d="M141 78 Q145.500 80 147 85 M150 90.500 Q152 96 158 98" fill="none" stroke="#93c0b4" stroke-width="2.4"/>
+</g>
+<g id="monster_threehorn_legend_centre" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91 65 C91 48 94 26 97 14 Q100 8.500 103 14 C106 26 109 48 109 65 Z" fill="url(#monster_threehorn_legend_horn)" stroke="#a5875f"/>
+  <path d="M93.500 50 Q100 54 106.500 50 M94.500 40 Q100 43.600 105.500 40 M96 30 Q100 32.800 104 30" fill="none" stroke="#cdae7c" stroke-width="2.4"/>
+  <path d="M82 63 Q89 55.500 96 59 Q102 56 109 61.500 Q110.500 68 111.500 77 Q106.500 76.500 104.500 74 Q103 83 96 89 Q93 83 93.500 78 Q88 85 78 85.500 Q82 79.500 82.500 74.500 Q78 76 72 74 Q79.500 70.500 82 63 Z" fill="url(#monster_threehorn_legend_lock)" stroke="#57857b"/>
+  <path d="M90.500 65 Q91.500 71 88 76 M99.500 65 Q100.500 72 98 79" fill="none" stroke="#93c0b4" stroke-width="2.4"/>
+</g>
+</svg>

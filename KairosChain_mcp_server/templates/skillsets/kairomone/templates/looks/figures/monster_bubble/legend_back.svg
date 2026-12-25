@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bubble legend_back</title>
+<defs>
+  <radialGradient id="monster_bubble_legend_back_aqua" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#f4fbf8"/>
+    <stop offset="0.5" stop-color="#e0f1ec"/>
+    <stop offset="1" stop-color="#bcdeda"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_legend_back_lilac" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#f4fbf8"/>
+    <stop offset="0.45" stop-color="#e4def0"/>
+    <stop offset="1" stop-color="#b9afd6"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_legend_back_pink" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#f6e1e5"/>
+    <stop offset="1" stop-color="#deb4c4"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_legend_back_gold" cx="38%" cy="32%" r="78%">
+    <stop offset="0" stop-color="#fbf1d3"/>
+    <stop offset="1" stop-color="#e6cd96"/>
+  </radialGradient>
+  <clipPath id="monster_bubble_legend_back_clip">
+    <circle cx="100" cy="56" r="45"/>
+  </clipPath>
+</defs>
+<g stroke="#7fa6aa" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_bubble_legend_back_horns">
+    <circle cx="34" cy="21" r="8.5" fill="url(#monster_bubble_legend_back_gold)"/>
+    <circle cx="166" cy="21" r="8.5" fill="url(#monster_bubble_legend_back_gold)"/>
+    <circle cx="25" cy="40" r="13" fill="url(#monster_bubble_legend_back_lilac)"/>
+    <circle cx="175" cy="40" r="13" fill="url(#monster_bubble_legend_back_lilac)"/>
+  </g>
+  <g id="monster_bubble_legend_back_shoulders">
+    <circle cx="24" cy="106" r="14" fill="url(#monster_bubble_legend_back_pink)"/>
+    <circle cx="177" cy="104" r="13" fill="url(#monster_bubble_legend_back_pink)"/>
+    <circle cx="36" cy="72" r="24" fill="url(#monster_bubble_legend_back_aqua)"/>
+    <circle cx="164" cy="72" r="24" fill="url(#monster_bubble_legend_back_aqua)"/>
+  </g>
+</g>
+<g id="monster_bubble_legend_back_great">
+  <circle cx="100" cy="56" r="46" fill="#f4fbf8"/>
+  <g clip-path="url(#monster_bubble_legend_back_clip)">
+    <path d="M50 8 L150 8 L150 20 C136 12 120 13 106 20 C86 30 66 16 50 36 Z" fill="#e0f1ec"/>
+    <path d="M50 36 C66 16 86 30 106 20 C120 13 136 12 150 20 L150 30 C136 22 122 22 108 29 C88 40 66 28 50 48 Z" fill="#fbf1d3"/>
+    <path d="M50 48 C66 28 88 40 108 29 C122 22 136 22 150 30 L150 42 C138 33 124 32 110 39 C90 50 68 40 50 58 Z" fill="#f6e1e5"/>
+    <path d="M50 58 C68 40 90 50 110 39 C124 32 138 33 150 42 L150 104 L50 104 Z" fill="#e4def0"/>
+    <circle cx="100" cy="56" r="42.5" fill="none" stroke="#e6cd96" stroke-width="4.5" opacity="0.6"/>
+  </g>
+  <circle cx="100" cy="56" r="46" fill="none" stroke="#7fa6aa" stroke-width="2.8"/>
+</g>
+<g fill="none" stroke="#deb4c4" stroke-width="3" stroke-linecap="round" opacity="0.65">
+  <path d="M17.5 77 Q19 83 24 87"/>
+  <path d="M182.5 77 Q181 83 176 87"/>
+</g>
+<g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+  <path d="M71 37 Q76 28.5 86 24" stroke-width="4"/>
+  <path d="M19.5 68 Q21.5 59.5 29 56" stroke-width="3.4"/>
+  <path d="M152 60 Q156.5 55.5 163 55" stroke-width="3.4"/>
+  <path d="M16.5 37 Q18 32 23 31"/>
+  <path d="M166.5 37 Q168 32 173 31"/>
+  <path d="M28.8 19 Q29.8 16 33 15.4"/>
+  <path d="M160.8 19 Q161.8 16 165 15.4"/>
+  <path d="M14.5 103 Q16 98 21.5 96.5"/>
+  <path d="M172 96 Q176 94 181 95.6"/>
+</g>
+<circle cx="93" cy="21.6" r="2" fill="#ffffff"/>
+</svg>

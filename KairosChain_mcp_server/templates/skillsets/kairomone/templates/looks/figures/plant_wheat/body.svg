@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_wheat body</title>
+<defs>
+  <linearGradient id="plant_wheat_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eee3b0"/>
+    <stop offset="1" stop-color="#b9c08a"/>
+  </linearGradient>
+</defs>
+<g stroke="#7b8a5c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M58 108 C48 96 34 94 25 106 C35 105 45 112 53 128 Z" fill="#a9b982"/>
+  <path d="M51 111 C46 105 41 102 35 101.500" fill="none" stroke-width="2.2"/>
+  <path d="M143 109 C152 99 166 99 175 111 C165 110 156 117 148 131 Z" fill="#a9b982"/>
+  <path d="M150 114 C155 108.500 160 106 165 106" fill="none" stroke-width="2.2"/>
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#9aa873"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#9aa873"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 68 C123 68 138 83 145 100 C151 114 154 126 150 138 C144 152 124 158 100 158 C76 158 56 152 50 138 C46 126 49 114 55 100 C62 83 77 68 100 68 Z" fill="url(#plant_wheat_body_fill)" stroke="#8c8f5e" stroke-width="2.8"/>
+  <path d="M91 83 Q88 88 87 94 M109 83 Q112 88 113 94 M136 146 Q132 150 126 152" fill="none" stroke="#8c8f5e" stroke-width="2.4" opacity="0.4"/>
+  <path d="M65 97 Q70 87 79 81" fill="none" stroke="#faf4d6" stroke-width="4"/>
+  <path d="M84 60 C91 58 97 61 100 66 C103 61 109 58 116 60 C115 69 109 75 100 75 C91 75 85 69 84 60 Z" fill="#a9b982" stroke="#7b8a5c" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<g id="plant_wheat_body_side_leaf" stroke="#7b8a5c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M140 136 C144 127 157 121 171 126 C167 137 154 145 144 144 Q138 142 140 136 Z" fill="#a9b982"/>
+  <path d="M147 138 C152 133.500 157 131 163 130" fill="none" stroke-width="2.2"/>
+</g>
+</svg>

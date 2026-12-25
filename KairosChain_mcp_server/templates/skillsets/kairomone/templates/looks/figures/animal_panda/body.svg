@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_panda body</title>
+<defs>
+  <linearGradient id="animal_panda_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f5eddf"/>
+    <stop offset="1" stop-color="#d9ccbe"/>
+  </linearGradient>
+  <radialGradient id="animal_panda_body_patch">
+    <stop offset="0.42" stop-color="#bdb0a9"/>
+    <stop offset="0.95" stop-color="#857b78"/>
+  </radialGradient>
+</defs>
+<g stroke="#655c5a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="79" cy="157" rx="13" ry="8" fill="#776d6b"/>
+  <ellipse cx="121" cy="157" rx="13" ry="8" fill="#776d6b"/>
+  <circle cx="58" cy="57" r="17" fill="#857b78"/>
+  <circle cx="142" cy="57" r="17" fill="#857b78"/>
+</g>
+<g fill="#a8938e">
+  <circle cx="60" cy="59" r="9.5"/>
+  <circle cx="140" cy="59" r="9.5"/>
+</g>
+<path d="M100 52 C122 52 139 63 147 84 C153 96 157 108 157 122 C157 144 134 158 100 158 C66 158 43 144 43 122 C43 108 47 96 53 84 C61 63 78 52 100 52 Z" fill="url(#animal_panda_body_fur)" stroke="#978a80" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M65 83 Q70 73 81 67" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+<path d="M93 75 Q96 78.500 99.500 75 Q103 78 107 74" fill="none" stroke="#978a80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.4"/>
+<g fill="#857b78" stroke="#655c5a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M54 127 C48 124 42 127 40 132 C37 137 38 144 43 146 C48 147 53 143 56 138 C58 134 58 129 54 127 Z"/>
+  <path d="M153 126 C158 130 158 138 154 144 C150 150 143 152 139 149 C135 146 136 141 140 139.500 C145 138 146 134 146.500 130.500 C147.500 126 150 124.500 153 126 Z"/>
+</g>
+<ellipse cx="78" cy="120" rx="11" ry="14" transform="rotate(25 78 120)" fill="url(#animal_panda_body_patch)"/>
+<ellipse cx="122" cy="120" rx="11" ry="14" transform="rotate(-25 122 120)" fill="url(#animal_panda_body_patch)"/>
+<ellipse cx="100" cy="128" rx="13" ry="9" fill="#fffaf0" opacity="0.6"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="64.500" cy="134" rx="6.200" ry="3.800"/>
+  <ellipse cx="135.500" cy="134" rx="6.200" ry="3.800"/>
+</g>
+<ellipse cx="100" cy="123" rx="3.6" ry="2.4" fill="#655c5a"/>
+</svg>

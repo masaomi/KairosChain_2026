@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_headscarf legend_back</title>
+<ellipse cx="100" cy="168" rx="90" ry="10" fill="#e9ded8"/>
+<g stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_headscarf_legend_back_olive_tree">
+    <path d="M163 74 C168 100 166 130 162 160 H180 C175 138 175 105 177 72 Z" fill="#a68873" stroke="#7f6656"/>
+    <g fill="#b3c09a" stroke="#879670" stroke-width="2">
+      <ellipse cx="181" cy="20" rx="6.5" ry="2.8" transform="rotate(-45 181 20)"/>
+      <ellipse cx="126" cy="29" rx="6" ry="2.7" transform="rotate(35 126 29)"/>
+      <ellipse cx="180" cy="78" rx="6.5" ry="2.8" transform="rotate(42 180 78)"/>
+    </g>
+    <path d="M128 60 C116 52 116 34 130 30 C130 17 148 11 158 18 C170 11 185 20 182 33 C190 39 191 55 184 62 C187 75 174 84 163 79 C152 86 138 80 128 60 Z" fill="#b3c09a" stroke="#879670"/>
+    <path d="M182 35 C189 41 190 54 183 61 C185 73 174 82 163 77.5 C156 81 150 80 145 77 C160 76 170 71 172 60 C180 54 183 45 182 35 Z" fill="#879670" opacity="0.28"/>
+    <g fill="#879670" opacity="0.6">
+      <ellipse cx="148" cy="31" rx="5.4" ry="2.2" transform="rotate(-35 148 31)"/>
+      <ellipse cx="167" cy="29" rx="5.4" ry="2.2" transform="rotate(30 167 29)"/>
+      <ellipse cx="160" cy="48" rx="5.4" ry="2.2" transform="rotate(35 160 48)"/>
+      <ellipse cx="176" cy="49" rx="5.4" ry="2.2" transform="rotate(-40 176 49)"/>
+      <ellipse cx="168" cy="67" rx="5.4" ry="2.2" transform="rotate(-30 168 67)"/>
+    </g>
+    <g fill="#9a6a79">
+      <ellipse cx="156" cy="37" rx="2.2" ry="2.8"/>
+      <ellipse cx="172" cy="38" rx="2.2" ry="2.8"/>
+      <ellipse cx="161" cy="60" rx="2.2" ry="2.8"/>
+    </g>
+  </g>
+  <g id="human_headscarf_legend_back_house" stroke="#c4a98a">
+    <rect x="32" y="16" width="38" height="24" fill="#f2e5d3"/>
+    <path d="M61 18 H70 V38 H61 Z" fill="#c4a98a" stroke="none" opacity="0.2"/>
+    <path d="M44.5 37 V28 A6 6 0 0 1 56.5 28 V37 Z" fill="#93b1a7" stroke="#7f9f96" stroke-width="2"/>
+    <rect x="28.5" y="11.5" width="45" height="7" rx="3.5" fill="#f2e5d3"/>
+    <path d="M15.5 167 L17 41 H98 V167 Z" fill="#f2e5d3"/>
+    <path d="M17 45 H98 V50 H17 Z" fill="#c4a98a" stroke="none" opacity="0.22"/>
+    <rect x="11" y="36" width="80" height="8.5" rx="4.2" fill="#f2e5d3"/>
+    <path d="M22.5 87 V67.5 A8.5 8.5 0 0 1 39.5 67.5 V87 Z" fill="#d6b06f" fill-opacity="0.65"/>
+    <path d="M31 60 V84" fill="none" stroke-width="1.8"/>
+    <path d="M21 149 H27 M25 155 H32 M21 107 H25" fill="none" stroke-width="2" opacity="0.55"/>
+  </g>
+  <g id="human_headscarf_legend_back_window_scarf">
+    <path d="M20.5 85 Q31 86.4 41.5 85 L42.2 100 Q31 102.2 19.8 100 Z" fill="#d3a2ab" stroke="#ad7888" stroke-width="2.2"/>
+    <path d="M21.6 96.4 Q31 98.2 40.4 96.4" fill="none" stroke="#f4e6ca" stroke-width="2"/>
+    <path d="M26 88.8 l1.7 2 l-1.7 2 l-1.7 -2 Z M36 88.8 l1.7 2 l-1.7 2 l-1.7 -2 Z" fill="#f4e6ca"/>
+  </g>
+  <g id="human_headscarf_legend_back_long_scarf">
+    <path d="M134 100 C156 92 170 106 173 124 C175.5 139 180.5 149 187 156 Q187 163.4 180.5 161.5 Q179.5 168.5 172.5 166.5 Q171 173 164 170.5 Q162 176.5 155 173 Q150 176.5 146 172 C144 150 138 130 134 118 Z" fill="#ad7888" stroke="#9a6a79" stroke-width="2.8"/>
+    <path d="M168.5 128 C170 139 173 148 177 154 M154 151 C156 156 157 160 157.4 163" fill="none" stroke="#9a6a79" stroke-width="2.4"/>
+    <path d="M181.5 153.5 C174 161 162 166 148 166.8" fill="none" stroke="#f4e6ca" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

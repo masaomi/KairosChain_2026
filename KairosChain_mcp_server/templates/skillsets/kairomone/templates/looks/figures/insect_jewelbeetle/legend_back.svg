@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_jewelbeetle legend_back</title>
+<defs>
+  <linearGradient id="insect_jewelbeetle_legend_back_shell" x1="90%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0" stop-color="#dcebb8"/>
+    <stop offset="0.36" stop-color="#a3d2b5"/>
+    <stop offset="0.7" stop-color="#7fb2b6"/>
+    <stop offset="1" stop-color="#8a9fc4"/>
+  </linearGradient>
+  <linearGradient id="insect_jewelbeetle_legend_back_stripe" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#ecbd93"/>
+    <stop offset="0.5" stop-color="#d8958c"/>
+    <stop offset="1" stop-color="#ab93be"/>
+  </linearGradient>
+</defs>
+<g id="insect_jewelbeetle_legend_back_case_right" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M108 70 C107 46 112 28 126 19 C140 10 162 14.5 182 11.5 C190 26 191.5 50 188 72 C184 94 171 112 150 122 Z" fill="url(#insect_jewelbeetle_legend_back_shell)" stroke="#618a82" stroke-width="2.8"/>
+  <path d="M174.5 23 C180 34 181 51 178 68 C174.5 86 166 99 153 108 L144 98 C156 88 162 76 163.8 62 C165.6 46 167.5 33 174.5 23 Z" fill="url(#insect_jewelbeetle_legend_back_stripe)" stroke="#f6e2ae" stroke-width="1.5"/>
+  <path d="M112 70 C111.5 48 116 32 128.5 23.5 C141.5 15.5 160 19 178.8 16.4 C185.5 29 187 51 183.7 71 C180 91 168 106.5 148 116.5" fill="none" stroke="#dcb977" stroke-width="2.4"/>
+  <path d="M174.2 32 Q171.6 38 170.8 44.5" fill="none" stroke="#f3f9ea" stroke-width="3" opacity="0.7"/>
+  <path d="M113 52.6 A54 53 0 0 1 154 104 L153.6 112" fill="none" stroke="#618a82" stroke-width="10" stroke-linecap="butt" opacity="0.22"/>
+</g>
+<g id="insect_jewelbeetle_legend_back_case_left" transform="translate(200 0) scale(-1 1)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M108 70 C107 46 112 28 126 19 C140 10 162 14.5 182 11.5 C190 26 191.5 50 188 72 C184 94 171 112 150 122 Z" fill="url(#insect_jewelbeetle_legend_back_shell)" stroke="#618a82" stroke-width="2.8"/>
+  <path d="M174.5 23 C180 34 181 51 178 68 C174.5 86 166 99 153 108 L144 98 C156 88 162 76 163.8 62 C165.6 46 167.5 33 174.5 23 Z" fill="url(#insect_jewelbeetle_legend_back_stripe)" stroke="#f6e2ae" stroke-width="1.5"/>
+  <path d="M112 70 C111.5 48 116 32 128.5 23.5 C141.5 15.5 160 19 178.8 16.4 C185.5 29 187 51 183.7 71 C180 91 168 106.5 148 116.5" fill="none" stroke="#dcb977" stroke-width="2.4"/>
+  <path d="M174.2 32 Q171.6 38 170.8 44.5" fill="none" stroke="#f3f9ea" stroke-width="3" opacity="0.7"/>
+  <path d="M113 52.6 A54 53 0 0 1 154 104 L153.6 112" fill="none" stroke="#618a82" stroke-width="10" stroke-linecap="butt" opacity="0.22"/>
+</g>
+</svg>

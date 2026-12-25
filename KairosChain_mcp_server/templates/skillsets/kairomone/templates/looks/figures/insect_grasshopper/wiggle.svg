@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_grasshopper wiggle</title>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#a87d5b" stroke-width="7">
+    <path d="M91 64 C90 46 82 32 70 30 C63 29 59 33 61 38"/>
+    <path d="M109 64 C110 46 118 32 130 30 C137 29 141 33 139 38"/>
+  </g>
+  <g stroke="#e0b78a" stroke-width="2.4">
+    <path d="M91 64 C90 46 82 32 70 30 C63 29 59 33 61 38"/>
+    <path d="M109 64 C110 46 118 32 130 30 C137 29 141 33 139 38"/>
+  </g>
+</g>
+</svg>

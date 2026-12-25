@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_glasswings legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_glasswings_legend_silver_streaks" fill="none" stroke="#d8cdc4" stroke-width="3.4" opacity="0.9">
+    <path d="M106 62 Q113 64 113 72"/>
+    <path d="M135 64 Q144 66 148 75"/>
+  </g>
+  <g id="angel_glasswings_legend_temple_left">
+    <path d="M38.9 91 A6.5 6.5 0 0 0 36.9 103.8 A6 6 0 0 0 45.1 112.6 A5.5 5.5 0 0 0 54.2 113.8 A5.2 5.2 0 1 0 62.6 110.6 A6 6 0 0 0 64.5 102 A6.5 6.5 0 0 0 55 95 A7 7 0 0 0 46 88 A5 5 0 0 0 38.9 91 Z" fill="#d8cdc4" stroke="#5f4d47" stroke-width="2.8"/>
+    <path d="M40 98 Q45 94 47 99 M48 106 Q53.500 104 53 109.500 M58 112 Q62 113 59.500 116" fill="none" stroke="#5f4d47" stroke-width="2.2" opacity="0.45"/>
+  </g>
+  <g id="angel_glasswings_legend_temple_right" transform="translate(200 0) scale(-1 1)">
+    <path d="M38.9 91 A6.5 6.5 0 0 0 36.9 103.8 A6 6 0 0 0 45.1 112.6 A5.5 5.5 0 0 0 54.2 113.8 A5.2 5.2 0 1 0 62.6 110.6 A6 6 0 0 0 64.5 102 A6.5 6.5 0 0 0 55 95 A7 7 0 0 0 46 88 A5 5 0 0 0 38.9 91 Z" fill="#d8cdc4" stroke="#5f4d47" stroke-width="2.8"/>
+    <path d="M40 98 Q45 94 47 99 M48 106 Q53.500 104 53 109.500 M58 112 Q62 113 59.500 116" fill="none" stroke="#5f4d47" stroke-width="2.2" opacity="0.45"/>
+  </g>
+  <g id="angel_glasswings_legend_stole_left" stroke="#b3925a">
+    <path d="M74 139 Q80 140.300 86 140.500 L87 159.500 Q79.500 164 71.500 159.500 Z" fill="#c5b6da" stroke-width="2.4"/>
+    <path d="M79.700 145.500 C82.500 148.500 83.300 151 83.300 155 H76 C76 151 76.900 148.500 79.700 145.500 Z" fill="#f1d793" stroke-width="1.8"/>
+  </g>
+  <g id="angel_glasswings_legend_stole_right" transform="translate(200 0) scale(-1 1)" stroke="#b3925a">
+    <path d="M74 139 Q80 140.300 86 140.500 L87 159.500 Q79.500 164 71.500 159.500 Z" fill="#c5b6da" stroke-width="2.4"/>
+    <path d="M79.700 145.500 C82.500 148.500 83.300 151 83.300 155 H76 C76 151 76.900 148.500 79.700 145.500 Z" fill="#f1d793" stroke-width="1.8"/>
+  </g>
+</g>
+</svg>

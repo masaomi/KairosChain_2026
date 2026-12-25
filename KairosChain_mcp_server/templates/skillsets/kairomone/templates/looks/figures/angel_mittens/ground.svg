@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mittens ground</title>
+<defs>
+  <radialGradient id="angel_mittens_ground_aura">
+    <stop offset="0" stop-color="#d8e5ed"/>
+    <stop offset="0.72" stop-color="#e3edf3" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e3edf3" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#angel_mittens_ground_aura)"/>
+<ellipse cx="100" cy="165" rx="53" ry="6" fill="#dbe2e6"/>
+</svg>

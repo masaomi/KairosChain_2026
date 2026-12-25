@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_rabbit adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_rabbit_adult_ears" fill="#c09782" stroke="#97705f" stroke-width="2.8">
+    <path d="M27.2 80 C25 98 26.8 114 37.6 113.6 C47.6 113.2 48.4 98 52 80"/>
+    <path d="M172.8 80 C175 98.5 173.2 116 162.4 115.6 C152.4 115.2 151.6 98.5 148 80.5"/>
+  </g>
+  <g id="animal_rabbit_adult_inner_ears" fill="#e5b7ab">
+    <path d="M35 78 C32.6 92 33.6 107 38.3 106.6 C43.2 106.2 42.8 94 45.4 78 Z"/>
+    <path d="M165 78 C167.4 92.5 166.4 109 161.7 108.6 C156.8 108.2 157.2 94.5 154.6 78.5 Z"/>
+  </g>
+  <g id="animal_rabbit_adult_crest">
+    <path d="M94.5 72 C88 65 82 58 81 49.4 C86 48.4 90.6 49.6 94 52.6 C92 44 94.6 35.6 102 30 C103 37 104.8 43.6 106.4 50.4 C107.4 48.4 108.4 47 109.8 46.4 C110 54 109 63 105.5 72" fill="#fbf0e1" stroke="#97705f" stroke-width="2.8"/>
+    <path d="M100.4 64 Q97.6 52 100.4 41.5 M94.4 62.5 Q91.6 59.6 89.6 55.8" fill="none" stroke="#dfc5ad" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

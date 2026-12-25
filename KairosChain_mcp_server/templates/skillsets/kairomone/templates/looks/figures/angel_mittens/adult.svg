@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mittens adult</title>
+<defs>
+  <linearGradient id="angel_mittens_adult_snow" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.25" stop-color="#fbfdfe"/>
+    <stop offset="1" stop-color="#d3e2eb"/>
+  </linearGradient>
+</defs>
+<g id="angel_mittens_adult_wing_left" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 70 C54 56 45 40 31 33.5 C23 30 17.5 38 20.5 48 C23 59 38 74 50.6 80.7 C52.2 77 54.4 73.4 57 70 Z" fill="url(#angel_mittens_adult_snow)" stroke="#8fa7b6"/>
+  <path d="M28 43 C36 50 43 59 47.5 69" fill="none" stroke="#b4c8d4" stroke-width="2.4"/>
+  <path d="M50.6 80.7 C52.2 77 54.4 73.4 57 70" fill="none" stroke="#98694c" stroke-width="3"/>
+</g>
+<g id="angel_mittens_adult_wing_right" transform="matrix(-1 0 0 1 200 0)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57 70 C54 56 45 40 31 33.5 C23 30 17.5 38 20.5 48 C23 59 38 74 50.6 80.7 C52.2 77 54.4 73.4 57 70 Z" fill="url(#angel_mittens_adult_snow)" stroke="#8fa7b6"/>
+  <path d="M28 43 C36 50 43 59 47.5 69" fill="none" stroke="#b4c8d4" stroke-width="2.4"/>
+  <path d="M50.6 80.7 C52.2 77 54.4 73.4 57 70" fill="none" stroke="#98694c" stroke-width="3"/>
+</g>
+<g id="angel_mittens_adult_halo_front" transform="rotate(8 104 44)" fill="none">
+  <path d="M89.7 51.4 A25 9 0 0 0 118.3 51.4" stroke="#bd9a57" stroke-width="8"/>
+  <path d="M89.7 51.4 A25 9 0 0 0 118.3 51.4" stroke="#f3dc9b" stroke-width="2.8"/>
+</g>
+</svg>

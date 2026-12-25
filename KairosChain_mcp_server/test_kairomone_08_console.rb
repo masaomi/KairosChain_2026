@@ -33,7 +33,7 @@ class Kairomone08ConsoleTest < Minitest::Test
   PAGE = File.expand_path('templates/skillsets/kairomone/assets/console.html', __dir__)
   PROFILE = { 'name' => 'Momo', 'kind' => 'animal', 'kind_label' => 'Fox', 'appearance' => 'A small round fox',
               'personality' => %w[curious], 'voice' => 'Soft', 'interests' => %w[stories] }.freeze
-  ACCEPTANCE = /受け入れ|受入|承認|承諾|同意|許可|了承|決定|選ぶ|選び|選択|にします|accept|approv|consent|agree|confirm|choose|choice|allow/i
+  ACCEPTANCE = /受け入れ|受入|承認|承諾|同意|許可|了承|決定|選ぶ|選び|選択|にします|残す|残さない|accept|approv|consent|agree|confirm|choose|choice|allow/i
 
   Res = Struct.new(:status, :body, :keep_alive) do
     def []=(_name, _value); end
@@ -123,10 +123,61 @@ class Kairomone08ConsoleTest < Minitest::Test
     # that a read with no known level does not drop one, which does not move the count), and 2 more from the
     # implementation review of 2026-12-18 (a status read that changes nothing replaces no button; a press's note
     # goes at a switch and with a button no longer shown; three earlier cases read more, which does not move the
-    # count): the property kept is that the logic suite runs completely, every case to its end.
-    assert_equal 139, out.scan(/^PASS: /).length, out
+    # count), and 2 more from the model and effort choice of 2026-12-20 (the selects show the start values, a change
+    # posts its word alone and the row and the log show what Claude Code named; a refused call is said and the select
+    # goes back, the selects are off during a turn, another value is said), and 4 more from the memory card of
+    # 2026-12-24 (what it shows of the switch and of what is kept, and that unread is never none; the delete button's
+    # question before its text is sent; what a press said stays with its memory; a read and a switch), and 1 more
+    # from the skills of 2026-12-24 (the skills card shows how many skills are accepted of how many the growth stage
+    # allows, and a skill proposed unasked says so), and 2 more from the points by novelty of 2026-12-24 (the bar
+    # to the next level; a moment's words count the levels gained, which also changes the words earlier cases read), and 4 more
+    # from the walk and the diary of 2026-12-24 (the finds in the wait card, their answers in the 返事 row, もっと学ぶ,
+    # the diary card), and 9 more from the turns the console starts
+    # and 「自分からすること」 of 2026-12-24 (a signal's own header and whose replies follow it, the 返事 row through a
+    # signalled turn, the switches, the request for learning at intervals, why it sends nothing, the line of the signals,
+    # what a poll says of the page, the words over open requests, and a run whose end nothing has recorded yet), and 9 more
+    # from the small corrections of the page of 2026-12-24 (an empty host; the hero's warning written only when it changes; the branch notice at a
+    # switch; the kind おまかせ; a table before a list; a held moment after a fall; a level-up during a transformation;
+    # a change of the model or effort when the page closes; a step with no worker; six earlier cases read what those
+    # corrections changed, which does not move the count), and 10 more from the page improvements of the
+    # night of 2026-12-09 as ported on 2026-12-24 (log/kairomone_update_20261224/understand/read_night-port.md: the
+    # conversation's first sentence; 6 for the log that follows its end, the last for a detail the owner opened; the
+    # first-run screen; the topic being learned; a waiting drawing seen large), and 2 more from its review of 2026-12-24
+    # (a detail opened and closed inside another; the first sentence kept in sight at the start), and 7 more for the
+    # figure's own motion of 2026-12-24 (the size of a stage; the hop at a fresh reply; the rocking at a press; the turn of a
+    # drag; the last two together; where they meet a growth scene, a rebuilt figure and a closed page; the turn said
+    # only where it happens; three earlier cases now also read the class of the egg's size, which does not move the
+    # count), and 8 more from the presses of 2026-12-24
+    # (a read draws only the items that changed; a lost press says so, the space key's too; what goes when the
+    # individual shown changes; no second press before the page has read the first; the view goes to the conversation
+    # in one column; Interrupt and Stop in the held box's head; any edit makes a refused text the owner's), and 9 more from
+    # 2026-12-24, a reply shown while it is written (one entry that grows and is finished in place; a page opened in the middle; what comes
+    # meanwhile; a turn the owner interrupted, in a calm line; the two announced lines written only on change; words that
+    # never got a finished text; a page that closes; the words spread over the time to the next answer; the log
+    # following them; that case and the hop's also read where the pieces of that night meet, which does not move the
+    # count), and 1 more where two pieces of that night meet (a turn the console stopped at its time limit ends in a calm
+    # line), and 4 more for the picture library of 2026-12-24 (a figure is built whole or not at all; one face at a time;
+    # what a growth scene copies and what an ornament covers; the switch between an accepted drawing and the figure),
+    # and 2 more from the fixes of what is laid out where, 2026-12-24 (which figure is shown and whether it is borrowed;
+    # what an empty host shows first), and 1 more from the last polish of 2026-12-24 (a waiting creation draft says what
+    # it would hatch as; sixteen earlier cases read what that polish changed, which does not move the count): the
+    # property kept is that the logic suite runs completely, every case to its end.
+    assert_equal 214, out.scan(/^PASS: /).length, out
   rescue Errno::ENOENT
     skip 'node is not available here'
+  end
+
+  # The page tells a listing that was not read from an empty one by the status beside it (2026-12-24): an empty host
+  # whose drafts cannot be read still comes with its status, and the error says what could not be read.
+  def test_an_empty_host_whose_drafts_cannot_be_read_is_still_read
+    Kairomone::Host.alias_method(:checked_waiting_draft, :waiting_draft)
+    Kairomone::Host.define_method(:waiting_draft) { raise Kairomone::Error, 'unreadable drafts' }
+    payload = view
+    assert_equal [[], nil, nil, false], [payload['kairomones'], payload['shown'], payload['creation_draft'], payload.dig('status', 'initialized')]
+    assert_match(/The creation draft could not be read: unreadable drafts/, payload['error'])
+  ensure
+    Kairomone::Host.alias_method(:waiting_draft, :checked_waiting_draft)
+    Kairomone::Host.remove_method(:checked_waiting_draft)
   end
 
   def test_a_host_without_individuals_shows_none
@@ -198,9 +249,10 @@ class Kairomone08ConsoleTest < Minitest::Test
     table = place_table
     # 14 keys since the design of 2026-11-30: `draw` asks for a drawing proposal when one is due. 16 since the fixes
     # after the owner's local check (design 2026-12-17 §4, §8): `draftShow` asks to see the host's waiting creation
-    # draft, and `offerAsk` asks for a due branch's candidates. The rule below holds for them as for every other.
+    # draft, and `offerAsk` asks for a due branch's candidates. 19 since 2026-12-24: `walkNow` asks for a walk, and
+    # `learnEvery` and `learnEveryTopic` for learning at intervals (console/scheduler.rb reads those two). The rule below holds for them as for every other.
     assert_equal %w[status recent learn backup learnRun learnStop leanClear skillDraft proposal drawing offer create exportPreview draw
-                    draftShow offerAsk].sort, table.keys.sort
+                    draftShow offerAsk walkNow learnEvery learnEveryTopic].sort, table.keys.sort
     table.each do |key, template|
       refute_match ACCEPTANCE, template, "#{key}: #{template}"
       # A creation draft belongs to the host: the text that asks to see it names its ID, not the one shown.
@@ -213,10 +265,12 @@ class Kairomone08ConsoleTest < Minitest::Test
     # The words filled in come from fixed tables with the same rule.
     words = script[/var KIND_WORDS = \{(.*?)\};/m, 1] + script[/var PIECE_WORDS = \{(.*?)\};/m, 1]
     refute_match ACCEPTANCE, words
-    # V1: acceptance and choice are the answer buttons' own four texts. Each is an acceptance or a choice, and names
+    # V1: acceptance and choice are the answer buttons' own texts: four, and since the update of 2026-12-24 two more, to
+    # keep a find of a walk and to let the rest go. Each is an acceptance or a choice, and names
     # the item by identifiers only: never {who}, which carries the stored name.
     answers = answer_table
-    assert_equal %w[choose create drawing proposal], answers.keys.sort
+    assert_equal %w[choose create drawing proposal walkClose walkKeep], answers.keys.sort
+    assert_equal ['Kairomone {kid} の散歩 {proposal} の {n} 番目を残す', 'Kairomone {kid} の散歩 {proposal} はもう残さない'], answers.values_at('walkKeep', 'walkClose')
     answers.each do |key, template|
       assert_match ACCEPTANCE, template, "#{key}: #{template}"
       refute_includes template, '{who}', key

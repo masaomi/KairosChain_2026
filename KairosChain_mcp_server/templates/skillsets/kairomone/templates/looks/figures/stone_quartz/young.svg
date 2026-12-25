@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_quartz young</title>
+<defs>
+  <linearGradient id="stone_quartz_young_point" x1="35%" y1="100%" x2="65%" y2="0%">
+    <stop offset="0" stop-color="#a5bbc6"/>
+    <stop offset="0.75" stop-color="#e3edef"/>
+  </linearGradient>
+</defs>
+<g id="stone_quartz_young_shoulder" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M120.5 72.3 L126.9 56.6 Q128 53.8 130.4 52 L139.7 45.1 Q142.6 42.9 143.2 46.4 L145.1 57.9 Q145.6 60.9 144.5 63.7 L134 89.7 Z" fill="url(#stone_quartz_young_point)"/>
+  <path d="M142 44.8 L128.3 54 L136.9 61.1 Z" fill="#f9e9d3" opacity="0.85"/>
+  <path d="M142 44.8 L145.3 61 L136.9 61.1 Z" fill="#9faac3" opacity="0.18"/>
+  <path d="M136.9 61.1 L145.3 61 L134 89.7 L128.3 82.4 Z" fill="#9faac3" opacity="0.36"/>
+  <path d="M141.8 46.2 L136.9 61.1 L128.3 82.4 M128.4 54.4 L136.9 61.1 L144.8 61" stroke="#a5b1c3" stroke-width="1.8"/>
+  <path d="M130.2 62.6 L127 70.6" stroke="#fdfefe" stroke-width="2.4"/>
+  <path d="M120.5 72.3 L134 89.7" stroke="#a5b1c3" stroke-width="2.2"/>
+  <path d="M120.5 72.3 L126.9 56.6 Q128 53.8 130.4 52 L139.7 45.1 Q142.6 42.9 143.2 46.4 L145.1 57.9 Q145.6 60.9 144.5 63.7 L134 89.7" stroke="#8490a4" stroke-width="2.8"/>
+</g>
+</svg>

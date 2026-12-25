@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>leaf insect body</title>
+<defs>
+  <linearGradient id="insect_leafinsect_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e0e5a6"/>
+    <stop offset="1" stop-color="#b7c17f"/>
+  </linearGradient>
+  <clipPath id="insect_leafinsect_body_clip">
+    <path d="M103 40 C104 52 117 56 129 67 Q132 67 134 65 C143 74 148 85 149 97 Q152 97 154 95 C159 111 157 126 150 136 C141 151 123 158 100 158 C77 158 59 151 50 136 C43 126 41 111 46 95 Q48 97 51 97 C52 85 57 74 66 65 Q68 67 71 67 C83 56 97 53 103 40 Z"/>
+  </clipPath>
+</defs>
+<g stroke="#848a55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85 62 C84 49 78 39 67 34 M114 62 C115 49 121 39 133 33" fill="none" stroke-width="3.2"/>
+  <path d="M68 35 C65 28 58 26 53 28 C55 34 61 38 68 35 Z" fill="#e0b078"/>
+  <path d="M132 34 C135 27 142 24 148 26 C146 33 139 37 132 34 Z" fill="#e0b078"/>
+  <path d="M70 150 C60 148 50 152 46 161 C56 166 68 164 74 156 Z" fill="#aab673"/>
+  <path d="M130 150 C140 148 150 152 154 161 C144 166 132 164 126 156 Z" fill="#aab673"/>
+  <path d="M73 152 C68 157 67 163 70 165 Q81 168 91 164 C94 160 92 154 90 151 Z" fill="#aab673"/>
+  <path d="M127 152 C132 157 133 163 130 165 Q119 168 109 164 C106 160 108 154 110 151 Z" fill="#aab673"/>
+  <path d="M144 119 C150 106 164 101 177 105 C176 117 162 127 144 123 Z" fill="#cbd38f"/>
+  <path d="M177 105 Q171 103 165.5 104 Q172 107 172.5 114.5 Q176 110 177 105 Z" fill="#e0b078" stroke="none" opacity="0.75"/>
+  <path d="M150 118 Q163 115 170 109" fill="none" stroke="#9ca766" stroke-width="2.2"/>
+  <path d="M144 119 C150 106 164 101 177 105 C176 117 162 127 144 123 Z" fill="none"/>
+</g>
+<path d="M103 40 C104 52 117 56 129 67 Q132 67 134 65 C143 74 148 85 149 97 Q152 97 154 95 C159 111 157 126 150 136 C141 151 123 158 100 158 C77 158 59 151 50 136 C43 126 41 111 46 95 Q48 97 51 97 C52 85 57 74 66 65 Q68 67 71 67 C83 56 97 53 103 40 Z" fill="url(#insect_leafinsect_body_fill)"/>
+<g clip-path="url(#insect_leafinsect_body_clip)">
+  <g fill="#e0b078">
+    <ellipse cx="103" cy="42" rx="13" ry="11" opacity="0.7"/>
+    <ellipse cx="135" cy="65" rx="7" ry="6" opacity="0.5"/>
+    <ellipse cx="45" cy="100" rx="6" ry="13" opacity="0.5"/>
+    <ellipse cx="156" cy="103" rx="6" ry="15" opacity="0.5"/>
+  </g>
+  <g fill="none" stroke="#9ca766" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M102 51 Q100 72 100 101" stroke-width="2.8"/>
+    <path d="M100 96 Q85 94 76 84 M100 96 Q115 94 126 82 M100.5 80 Q92 78 86 69 M100.5 80 Q110 78 116 69" stroke-width="2.2"/>
+    <path d="M145 134 Q142 142 135 146" stroke-width="2.4"/>
+  </g>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M59 93 Q61 83 67 77" stroke="#f5f6d6" stroke-width="4"/>
+  <path d="M103 40 C104 52 117 56 129 67 Q132 67 134 65 C143 74 148 85 149 97 Q152 97 154 95 C159 111 157 126 150 136 C141 151 123 158 100 158 C77 158 59 151 50 136 C43 126 41 111 46 95 Q48 97 51 97 C52 85 57 74 66 65 Q68 67 71 67 C83 56 97 53 103 40 Z" stroke="#848a55" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

@@ -12,17 +12,22 @@ module Kairomone
     # and a digest of its drawing history. The history itself, with its
     # images, is a separate read the page makes when the digest it holds
     # differs, so it travels once per load and when it changes, not with
-    # every status. The starter figure's layers are the exception (garden
-    # design 2026-11-25 §5.6, Q10): while the starter is shown they travel
+    # every status. The figure's layers are the exception (garden
+    # design 2026-11-25 §5.6, Q10): while the starter is shown, and for one
+    # born with the picture library beside an accepted drawing too, they travel
     # with every status, each layer within Art::LAYER_MAX, because no route
     # serves them by digest; with the egg, the reason it is shown travels
     # instead. Neither is ever in the snapshot. No branch level and no fixed
     # profession list is ever part of it. With every payload, whoever is
-    # shown, goes the host's creation draft that waits (check fixes V2).
+    # shown, goes the host's creation draft that waits (check fixes V2). The
+    # walk that waits and the newest diary entries come inside the status; the
+    # diary's older entries, for the card's fold, come beside it (diary_older).
     # Reading only: the console still writes nothing (Inv 10).
     module View
       # The newest own growth entries the skills panel names.
       OWN_GROWTH_SHOWN = 50
+      # The newest saved conversation summaries the memory card shows in full.
+      MEMORIES_SHOWN = 50
 
       module_function
 
@@ -62,6 +67,18 @@ module Kairomone
             out.merge!('lean' => nil, 'skills' => nil, 'own_growth' => nil, 'own_growth_total' => nil, 'art_history' => nil)
             errors << "The lean, skills and drawing history could not be read: #{e.message}"
           end
+          begin
+            out['memories'] = memories(store)
+          rescue StandardError => e
+            out['memories'] = nil
+            errors << "The saved conversation memories could not be read: #{e.message}"
+          end
+          begin
+            out['diary_older'] = store.diary(limit: Diary::SHOWN)[:entries].drop(Diary::BRIEF)
+          rescue StandardError => e
+            out['diary_older'] = nil
+            errors << "The diary's older entries could not be read: #{e.message}"
+          end
           out['error'] = errors.join(' ') unless errors.empty?
           out
         end
@@ -83,21 +100,38 @@ module Kairomone
         { 'shown' => kairomone, 'digest' => history_digest(drawings), 'drawings' => drawings }
       end
 
+      # What the Scheduler asks before a diary or a walk of its own: a diary, whether today's entry is written and
+      # whether something was learned since the last one (what diary_material would list for it); a walk, whether finds
+      # wait for the owner and when the last one began. What cannot be read raises.
+      def today(data_dir, kairomone, act)
+        store = Instance.new(host_root: data_dir, kairomone: kairomone)
+        if act == 'diary'
+          material = store.diary_material
+          return { 'written' => material[:written_today], 'learned' => material[:events].any? { |e| e['kind'] == 'learned' } }
+        end
+        walks = store.walks
+        last = walks[:walks].first
+        { 'waits' => !walks[:waiting].nil?, 'last' => last && Time.iso8601(last[:at]) }
+      end
+
       def waiting(store, status)
         level = status.dig(:progression, :level) or return nil
 
         art = store.send(:art_page, store.chain, level)
         pieces = store.proposals[:proposals].select { |p| p['state'] == 'waiting' && %w[profile profession skill].include?(p['kind']) }.map do |p|
           piece = p['piece'].is_a?(Hash) ? p['piece'] : {}
+          # A restored archive is checked for integrity, not for what a proposal holds: words of another shape stay off the page.
           { 'proposal' => p['proposal'], 'kind' => p['kind'], 'name' => piece['name'].to_s,
-            'sha256' => Digest::SHA256.hexdigest(JSON.pretty_generate(piece) + "\n"), 'received' => !p['received_sha256'].nil? }
+            'description' => Skill.shape?(piece) || Profession.shape?(piece) ? piece['description'] : '',
+            'sha256' => Digest::SHA256.hexdigest(JSON.pretty_generate(piece) + "\n"), 'received' => !p['received_sha256'].nil?,
+            'unasked' => Instance.unasked_skill?(p) }
         end
         offer = status.dig(:profession, :branch, :offer)
         { 'art' => { 'shown' => art[:shown], 'sha256' => art[:sha256], 'stage' => art[:stage], 'due' => art[:due], 'data_uri' => art[:data_uri],
                      'form' => art[:form], 'waiting' => art[:waiting].map { |w| w.transform_keys(&:to_s) },
                      # true when more drawings that pass the check wait than the newest ones listed
                      'waiting_more' => art[:waiting_more] == true,
-                     # null unless the starter (layers) or the egg (egg_reason) is shown; layers keep Art's string keys
+                     # null unless the starter (layers, a library figure's beside a drawing too) or the egg (egg_reason) is shown; layers keep Art's string keys
                      'layers' => art[:layers], 'egg_reason' => art[:egg_reason] },
           'proposals' => pieces,
           'offer' => offer && { 'offer' => offer[:offer], 'candidates' => offer[:candidates].map { |c| c.slice('name', 'description') } } }
@@ -133,6 +167,15 @@ module Kairomone
           'art_history' => { 'digest' => history_digest(history), 'count' => history.length } }
       end
 
+      # The saved conversation summaries, newest first, each with the request
+      # ID its deletion names, and how many there are. Read apart from the
+      # status, so that one that makes the status fail can still be deleted.
+      def memories(store)
+        held = store.send(:held_chat_receipts, store.send(:companion_state))
+        { 'count' => held.length,
+          'list' => store.send(:chat_memories, held.first(MEMORIES_SHOWN)).map { |m| m.slice(:request_id, :at, :state, :text).transform_keys(&:to_s) } }
+      end
+
       # Every accepted drawing in the order it was accepted, with its stage's
       # names for display (a drawing accepted before 0.9 is shown by stage).
       def history_items(store, ledger, images:)
@@ -150,13 +193,17 @@ module Kairomone
       # (check fixes V2), read through the one rule the tool reads
       # (Host#waiting_draft), whether or not anyone is listed: [draft, nil],
       # [nil, nil] when none waits, or [nil, why] when the drafts cannot be
-      # read.
+      # read. figure is what it would hatch as, by name, or nil when it would
+      # borrow another figure of its kind; there is no such key where the
+      # picture library has none for it.
       def creation_draft(host)
         waiting = host.waiting_draft or return [nil, nil]
         profile = waiting['profile']
         text = ->(value) { value.is_a?(String) ? value.strip : '' }
-        [{ 'draft' => waiting['draft'], 'listing_id' => waiting['listing_id'], 'name' => text.call(profile['name']),
-           'kind_label' => text.call(profile['kind_label']) }, nil]
+        draft = { 'draft' => waiting['draft'], 'listing_id' => waiting['listing_id'], 'name' => text.call(profile['name']),
+                  'kind_label' => text.call(profile['kind_label']) }
+        draft['figure'] = waiting['figure'] if Looks.names&.key?(profile['kind'])
+        [draft, nil]
       rescue StandardError => e
         [nil, "The creation draft could not be read: #{e.message}"]
       end

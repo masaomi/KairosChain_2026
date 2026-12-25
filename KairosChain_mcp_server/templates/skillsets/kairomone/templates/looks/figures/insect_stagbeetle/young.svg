@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_stagbeetle young</title>
+<defs>
+  <linearGradient id="insect_stagbeetle_young_pincer" x1="20%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#e0b184"/>
+    <stop offset="1" stop-color="#b97c5c"/>
+  </linearGradient>
+</defs>
+<g stroke="#6f5249" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_stagbeetle_young_pincer_left" transform="translate(-2 0)">
+    <path d="M72 73 C58 62 55 39 75 25 Q80 23 79 27 Q73 32 73 37 Q80 36 85 33.5 Q89.5 32 89 36.5 Q86.5 43.5 77 47 Q76 57 87.5 66 Q90 72 85 76 Q77 79.5 72 73 Z" fill="url(#insect_stagbeetle_young_pincer)"/>
+    <path d="M67 56 Q63.5 47 67.5 38" fill="none" stroke="#f3e2c8" stroke-width="2.6" opacity="0.7"/>
+  </g>
+  <g id="insect_stagbeetle_young_pincer_right" transform="translate(202 0) scale(-1 1)">
+    <path d="M72 73 C58 62 55 39 75 25 Q80 23 79 27 Q73 32 73 37 Q80 36 85 33.5 Q89.5 32 89 36.5 Q86.5 43.5 77 47 Q76 57 87.5 66 Q90 72 85 76 Q77 79.5 72 73 Z" fill="url(#insect_stagbeetle_young_pincer)"/>
+    <path d="M67 56 Q63.5 47 67.5 38" fill="none" stroke="#f3e2c8" stroke-width="2.6" opacity="0.5"/>
+  </g>
+</g>
+<path id="insect_stagbeetle_young_brow_mark" d="M100 78 Q105 85 104 89 Q102.8 93 100 93 Q97.2 93 96 89 Q95 85 100 78 Z" fill="#ebc88d"/>
+</svg>

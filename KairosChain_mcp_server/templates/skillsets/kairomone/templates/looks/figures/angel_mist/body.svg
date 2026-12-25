@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mist body</title>
+<defs>
+  <linearGradient id="angel_mist_body_robe" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.2" stop-color="#b7c3e2"/>
+    <stop offset="0.74" stop-color="#f1f4fa"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_body_robeline" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.4" stop-color="#7785ab"/>
+    <stop offset="0.85" stop-color="#b4c0da" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_body_mist" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.45" stop-color="#f1f4fa"/>
+    <stop offset="1" stop-color="#dde4f1"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#b9855f"/>
+    <stop offset="1" stop-color="#a4704f"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_body_hair" x1="30%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#7d5c4e"/>
+    <stop offset="0.85" stop-color="#674a40"/>
+  </linearGradient>
+</defs>
+<g transform="rotate(-8 100 51)" fill="none">
+  <path d="M67 51 A33 9 0 0 1 133 51" stroke="#b8995a" stroke-width="7.6"/>
+  <path d="M67 51 A33 9 0 0 1 133 51" stroke="#efd592" stroke-width="3"/>
+</g>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 122 C56 132 50 146 47 158 C60 166 140 166 153 158 C150 146 144 132 134 122 Z" fill="url(#angel_mist_body_robe)" stroke="url(#angel_mist_body_robeline)"/>
+  <path d="M93 145 Q92 149 92 152 M109 144 Q110.500 149 110.500 153" fill="none" stroke="#98a7cf" stroke-width="2.4" opacity="0.5"/>
+  <g stroke="#7785ab">
+    <path d="M72 124 C62 122 53 122 48 125 C43 130 44 141 49 145 C58 149 70 147 76 139 Z" fill="#b7c3e2"/>
+    <ellipse cx="48.500" cy="135" rx="5.500" ry="9.800" fill="#98a7cf"/>
+    <ellipse cx="156" cy="147" rx="6.500" ry="6" fill="#a4704f" stroke="#6f4737"/>
+    <path d="M130 124 C142 122 152 128 158 138 Q154 146 145 150 C138 149 131 145 127 138 Z" fill="#b7c3e2"/>
+  </g>
+  <path d="M56 103 C55 122 66 137 100 137 C134 137 145 122 144 103 C143 84 122 76 100 76 C78 76 57 84 56 103 Z" fill="url(#angel_mist_body_skin)" stroke="#6f4737"/>
+  <g stroke="#4f3932" fill="url(#angel_mist_body_hair)">
+    <path d="M84 61 C76 56 77 46 85 45 C86 36 99 34 104 40 C113 37 119 45 115 51 C118 55 115 58 112 60 Z"/>
+    <path d="M57 113 C47 112 44 101 50 95 C43 89 45 77 54 75 C52 65 62 57 72 61 C77 53 90 51 98 56 C107 51 121 52 127 60 C138 56 148 65 146 75 C155 78 157 89 150 95 C156 101 153 112 143 113 C143 106 140 100 134 97 C127 100 119 97 116 91 C109 95 99 94 95 89 C89 95 79 96 74 92 C72 100 62 103 57 113 Z"/>
+  </g>
+  <path d="M61 82 Q64 74 72 70" fill="none" stroke="#a58170" stroke-width="4"/>
+  <path d="M88 78 C89 73 97 73 97 78 C97 81 93 81 93 79 M136 88 C137 84 143 84 143 88" fill="none" stroke="#a58170" stroke-width="2.4" opacity="0.6"/>
+</g>
+<g transform="rotate(-8 100 51)" fill="none">
+  <path d="M67 51 A33 9 0 0 0 133 51" stroke="#b8995a" stroke-width="7.6"/>
+  <path d="M67 51 A33 9 0 0 0 133 51" stroke="#efd592" stroke-width="3" stroke-linecap="round"/>
+  <path d="M78 58 Q84 59.500 90 60" stroke="#faecc0" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g fill="#dde4f1" opacity="0.6">
+  <ellipse cx="38" cy="163" rx="11" ry="4"/><ellipse cx="163" cy="163" rx="11" ry="4"/>
+</g>
+<path d="M46 167 C36 167 34 156 43 154 C45 147 56 146 60 152 C66 148 75 150 78 155 C86 151 96 152 101 156 C108 152 120 152 125 156 C129 149 141 148 145 154 C156 151 165 158 160 164 C158 167 154 168 150 168 C120 170 78 170 46 167 Z" fill="url(#angel_mist_body_mist)"/>
+<g fill="none" stroke="#b4c0da" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M60 152 C56 146 45 147 43 154 C34 156 36 167 46 167 C78 170 120 170 150 168 C154 168 158 167 160 164 C165 158 156 151 145 154 C141 148 131 149 127 154"/>
+  <path d="M60 161 C62 156 71 156 71 161 C71 164 66 164 66 161" opacity="0.75"/>
+  <path d="M143 161 C141 157 133 157 133 161 C133 164 138 164 138 162" opacity="0.75"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67.500" cy="117.500" rx="6.500" ry="4"/><ellipse cx="132.500" cy="117.500" rx="6.500" ry="4"/>
+</g>
+</svg>

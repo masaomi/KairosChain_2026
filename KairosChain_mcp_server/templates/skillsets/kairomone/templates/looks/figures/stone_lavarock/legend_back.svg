@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lavarock legend back</title>
+<defs>
+  <linearGradient id="stone_lavarock_legend_back_flame" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#e59560"/>
+    <stop offset="0.4" stop-color="#f3b873"/>
+  </linearGradient>
+</defs>
+<path d="M86 70 Q78 46 84 34 Q88 26 93 21 Q98 16 97 11 Q110 16 114 27 Q118 26 119 21 Q126 32 122 45 Q120 60 114 70 Z" fill="url(#stone_lavarock_legend_back_flame)" stroke="#b96c4b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="stone_lavarock_legend_back_large_columns" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M11 48 L18 39 L31 37 L38 44 L42 73 L39 86 L31 82 L24 89 L15 77 Z M164 40 L171 31 L182 30 L189 37 L185 80 L178 93 L171 85 L165 90 L160 77 Z" fill="#a99791"/>
+  <path d="M19 54 L33 52 L39 86 L31 82 L24 89 Z M170 47 L183 46 L178 93 L171 85 L165 90 Z" fill="#857478"/>
+  <path d="M33 52 L38 44 L42 73 L39 86 Z M183 46 L189 37 L185 80 L178 93 Z" fill="#78686b"/>
+  <path d="M11 48 L18 39 L31 37 L38 44 L33 52 L19 54 Z M164 40 L171 31 L182 30 L189 37 L183 46 L170 47 Z" fill="#cdbdb4"/>
+  <path d="M24 89 L31 82 L39 86 L37.5 77 L30 73 L22.5 80 Z M165 90 L171 85 L178 93 L179 83 L172 76 L166 81 Z" fill="#f3b873" opacity="0.45"/>
+  <path d="M16 57 L18 68 M166.500 51 L165 63" fill="none" stroke="#cdbdb4" stroke-width="2.2"/>
+  <path d="M26 53 L29 60 L26 66 L31 73 M177 47 L174 55 L178 62 L173 70 L175 76" fill="none" stroke="#e59560" stroke-width="7" opacity="0.3"/>
+  <path d="M26 53 L29 60 L26 66 L31 73 M177 47 L174 55 L178 62 L173 70 L175 76" fill="none" stroke="#e59560" stroke-width="3.2"/>
+  <path d="M26 53 L29 60 L26 66 L31 73 M177 47 L174 55 L178 62 L173 70 L175 76" fill="none" stroke="#fce3a9" stroke-width="1.3"/>
+  <path d="M11 48 L18 39 L31 37 L38 44 L42 73 L39 86 L31 82 L24 89 L15 77 Z M164 40 L171 31 L182 30 L189 37 L185 80 L178 93 L171 85 L165 90 L160 77 Z" fill="none" stroke="#594b50" stroke-width="2.8"/>
+</g>
+<g id="stone_lavarock_legend_back_small_columns" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M43 27 L49 20 L59 19 L64 25 L67 37 L62 46 L57 41 L52 44 L46 38 Z M141 20 L146 13 L156 12 L162 18 L159 32 L153 39 L148 34 L143 37 L139 31 Z M163 153 L170 146 L181 147 L187 154 L185 165 L178 171 L172 167 L167 169 L164 163 Z M13 162 L18 156 L26 156 L31 161 L29 170 L24 175 L20 171 L15 170 Z" fill="#a99791"/>
+  <path d="M48 32 L58 31 L62 46 L57 41 L52 44 Z M146 25 L157 24 L153 39 L148 34 L143 37 Z M169 159 L180 159 L178 171 L172 167 L167 169 Z" fill="#857478"/>
+  <path d="M58 31 L64 25 L67 37 L62 46 Z M157 24 L162 18 L159 32 L153 39 Z M180 159 L187 154 L185 165 L178 171 Z M25 165 L31 161 L29 170 L24 175 Z" fill="#78686b"/>
+  <path d="M43 27 L49 20 L59 19 L64 25 L58 31 L48 32 Z M141 20 L146 13 L156 12 L162 18 L157 24 L146 25 Z M163 153 L170 146 L181 147 L187 154 L180 159 L169 159 Z M13 162 L18 156 L26 156 L31 161 L25 165 L17 165 Z" fill="#cdbdb4"/>
+  <path d="M52 44 L57 41 L62 46 L60.5 40 L56 37 L50.5 39 Z M143 37 L148 34 L153 39 L154 33 L149 30 L144 32 Z M167 169 L172 167 L178 171 L178.600 166 L173 163 L167.700 165 Z" fill="#f3b873" opacity="0.45"/>
+  <path d="M43 27 L49 20 L59 19 L64 25 L67 37 L62 46 L57 41 L52 44 L46 38 Z M141 20 L146 13 L156 12 L162 18 L159 32 L153 39 L148 34 L143 37 L139 31 Z M163 153 L170 146 L181 147 L187 154 L185 165 L178 171 L172 167 L167 169 L164 163 Z M13 162 L18 156 L26 156 L31 161 L29 170 L24 175 L20 171 L15 170 Z" fill="none" stroke="#594b50" stroke-width="2.8"/>
+</g>
+</svg>

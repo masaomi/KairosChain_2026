@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_tulip young</title>
+<defs>
+  <linearGradient id="plant_tulip_young_leaf" x1="60%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0" stop-color="#bfd09d"/>
+    <stop offset="1" stop-color="#94ab79"/>
+  </linearGradient>
+  <linearGradient id="plant_tulip_young_petal" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3bfba"/>
+    <stop offset="1" stop-color="#e39c9e"/>
+  </linearGradient>
+</defs>
+<g id="plant_tulip_young_first_leaf" stroke="#6f865f" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M104.400 78.200 C106 69.500 116 62 126 59.500 C136 57 144.500 51 150 42 C150.500 56 142.500 69 131.500 75.500 C126.500 78.500 121 81 115.600 82.600 Q108.500 84.500 104.400 78.200 Z" fill="url(#plant_tulip_young_leaf)" stroke-width="2.8"/>
+  <path d="M111 77.500 C118 72 127 69.500 134 65 C140 61 144.500 56 147 50" fill="none" stroke-width="2.2" opacity="0.7"/>
+</g>
+<g id="plant_tulip_young_flower" transform="rotate(6 101 63)" stroke="#a9636d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M101 63.500 C89 65 81.500 56.500 82.600 46.500 C83.200 42 85 39 87.500 36.300 C93.500 38.800 98.500 44 101 52 Z" fill="#e39c9e"/>
+  <path d="M101 63.500 C113 65 120.500 56.500 119.400 46.500 C118.800 42 117 39 114.500 36.300 C108.500 38.800 103.500 44 101 52 Z" fill="#e39c9e"/>
+  <path d="M101 63.500 C92 61.500 89 51.500 92 42.500 C93.800 37.500 97.200 33.600 101 29.800 C104.800 33.600 108.200 37.500 110 42.500 C113 51.500 110 61.500 101 63.500 Z" fill="url(#plant_tulip_young_petal)"/>
+  <path d="M96 47.500 Q96.300 42.500 99 39" fill="none" stroke="#fce3de" stroke-width="2.6"/>
+</g>
+</svg>

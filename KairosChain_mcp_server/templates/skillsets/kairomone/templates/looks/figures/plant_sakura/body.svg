@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sakura body</title>
+<defs>
+  <linearGradient id="plant_sakura_body_bud" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fae5e3"/>
+    <stop offset="1" stop-color="#e3b1b7"/>
+  </linearGradient>
+  <linearGradient id="plant_sakura_body_petal" x1="0%" y1="50%" x2="100%" y2="50%">
+    <stop offset="0.2" stop-color="#e3b1b7"/>
+    <stop offset="1" stop-color="#fae5e3"/>
+  </linearGradient>
+</defs>
+<g stroke="#ad747e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(62 127) scale(-1 1) rotate(-4)">
+    <path d="M0 -6 C8 -18 26 -20 35 -11 Q38 -7 32.5 0 Q39 5 36 11 C28 20 9 18 0 7 Z" fill="url(#plant_sakura_body_petal)"/>
+    <path d="M18 -7 Q22 -9 27 -9" fill="none" stroke="#d0949d" stroke-width="2"/>
+  </g>
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#d0949d"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#d0949d"/>
+  <path d="M100 62 C122 62 140 82 147 106 C152 126 147 158 100 158 C53 158 48 126 53 106 C60 82 78 62 100 62 Z" fill="url(#plant_sakura_body_bud)"/>
+  <path d="M120 72 C135 85 142 102 142 122 C142 136 138 145 130 151 C141 148 147 136 146.5 122 C145.5 102 137 82 120 72 Z" fill="#d0949d" stroke="none" opacity="0.35"/>
+  <path d="M120 74 C134 86 141 100 142 117" fill="none" stroke="#d0949d" stroke-width="2.4"/>
+  <path d="M61 99 Q65 89 73 82" fill="none" stroke="#fff3f0" stroke-width="4"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 61 Q98 50 104 43 Q108 38 115 36 M101 49 Q96 46 91 42" stroke="#80685a" stroke-width="8.8"/>
+  <path d="M100 61 Q98 50 104 43 Q108 38 115 36 M101 49 Q96 46 91 42" stroke="#b3937c" stroke-width="3.6"/>
+  <path d="M116 36 Q125 34 127 42" stroke="#76846a" stroke-width="2.8"/>
+</g>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M127 42 C135 44 136 54 127 59.5 C118 54 119 44 127 42 Z" fill="#f3d3d4" stroke="#ad747e"/>
+  <path d="M127 58 Q123.5 54.5 125.5 50.5" fill="none" stroke="#d0949d" stroke-width="2"/>
+  <path d="M120.5 45.5 Q122.5 40 127 40 Q131.5 40 133.5 45.5 Q130 48.5 127 46 Q124 48.5 120.5 45.5 Z" fill="#a3b088" stroke="#76846a" stroke-width="2.2"/>
+  <path d="M100 56 C107 56 111 58 114 62 Q119 64 125 67 Q120 72 114 71 Q114 76 113 81 Q107 79 105 75 Q103 80 100 84 Q97 80 95 75 Q93 79 87 81 Q86 76 86 71 Q80 72 75 67 Q81 64 86 62 C89 58 93 56 100 56 Z" fill="#a3b088" stroke="#76846a" stroke-width="2.8"/>
+  <path d="M91 64 Q94 61 99 61" fill="none" stroke="#b9c49a" stroke-width="3"/>
+</g>
+<g fill="#f0a9a0" opacity="0.8">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

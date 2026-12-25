@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_woolball legend</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_woolball_legend_horns" stroke="#a88c70" stroke-width="2.8">
+    <path d="M56.5 80 C44 69 37 44 43.5 28 C46 21 49 16 53 11.6 Q56.5 10.5 56.3 14 C54.5 26 59 47 75.3 63.3 Q60.5 69 56.5 80 Z" fill="#f3e6d2"/>
+    <path d="M143.5 80 C156 69 163 44 156.5 28 C154 21 151 16 147 11.6 Q143.5 10.5 143.7 14 C145.5 26 141 47 124.7 63.3 Q139.5 69 143.5 80 Z" fill="#f3e6d2"/>
+    <path d="M43 43 Q51 43.5 57 37.5 M44.5 32.5 Q50 32.5 54.5 28 M157 43 Q149 43.5 143 37.5 M155.5 32.5 Q150 32.5 145.5 28" fill="none" stroke-width="2" opacity="0.7"/>
+    <path d="M73 64.6 Q59.3 69.8 55 83.5 M127 64.6 Q140.7 69.8 145 83.5" fill="none" stroke="#9c7444"/>
+  </g>
+  <g id="monster_woolball_legend_horn_yarn" fill="none">
+    <path d="M44.5 59 Q57 60.5 66 52 M155.5 59 Q143 60.5 134 52" stroke="#86688c" stroke-width="7.6"/>
+    <path d="M44.5 59 Q57 60.5 66 52 M155.5 59 Q143 60.5 134 52" stroke="#c3a6c4" stroke-width="3"/>
+  </g>
+  <g id="monster_woolball_legend_winding" fill="none">
+    <path d="M106 156 C113 147 125 138.5 147 130.2" stroke="#86688c" stroke-width="7"/>
+    <path d="M106 156 C113 147 125 138.5 147 130.2" stroke="#c3a6c4" stroke-width="2.8"/>
+  </g>
+</g>
+</svg>

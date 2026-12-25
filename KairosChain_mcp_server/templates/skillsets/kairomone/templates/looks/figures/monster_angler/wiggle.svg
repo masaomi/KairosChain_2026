@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_angler wiggle</title>
+<defs>
+  <radialGradient id="monster_angler_wiggle_glow">
+    <stop offset="0" stop-color="#f0cd82" stop-opacity="0.75"/>
+    <stop offset="0.5" stop-color="#fdf3cd" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#fdf3cd" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="monster_angler_wiggle_bulb" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#fdf3cd"/>
+    <stop offset="1" stop-color="#f0cd82"/>
+  </linearGradient>
+</defs>
+<circle cx="146" cy="51" r="23" fill="url(#monster_angler_wiggle_glow)"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 78 C98 50 106 27 128 26.5 C142 26 149 32 148.5 40 L143.5 40 C144 35 139 32 129 32.5 C114 33 108 52 111 78 Z" fill="#88b7b3" stroke="#527e83"/>
+  <path d="M139.5 43 C134.5 49 135.5 60.500 146 60.500 C156.500 60.500 157.500 49 152.500 43 Z" fill="url(#monster_angler_wiggle_bulb)" stroke="#b3925f"/>
+  <path d="M141.500 49 Q140.300 52 141.500 54.500" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.85"/>
+  <path d="M138 43.500 Q138.500 37.500 146 37.500 Q153.500 37.500 154 43.500 Q146 46 138 43.500 Z" fill="#88b7b3" stroke="#527e83"/>
+</g>
+</svg>

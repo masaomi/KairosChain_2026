@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_squirrel legend back</title>
+<defs>
+  <linearGradient id="animal_squirrel_legend_back_aura" x1="40%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#fbe2ad"/>
+    <stop offset="1" stop-color="#f3c98c"/>
+  </linearGradient>
+  <linearGradient id="animal_squirrel_legend_back_silver" x1="60%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0" stop-color="#3d3a33" stop-opacity="0.08"/>
+    <stop offset="1" stop-color="#3d3a33" stop-opacity="0.3"/>
+  </linearGradient>
+</defs>
+<g id="animal_squirrel_legend_back_tails" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M28.5 26.1 C22.5 30.5 16 37.5 10 46 Q14.5 48.5 19 47 C10.5 58 7 74 15 90 C17 82 20.5 75 26 70.5 Q29 75 35 76.5 C34 70 37 64.5 43 61 L50 42 L38 24 Z" fill="#ffffff"/>
+  <path d="M28.5 26.1 C22.5 30.5 16 37.5 10 46 Q14.5 48.5 19 47 C10.5 58 7 74 15 90 C17 82 20.5 75 26 70.5 Q29 75 35 76.5 C34 70 37 64.5 43 61 L50 42 L38 24 Z" fill="url(#animal_squirrel_legend_back_silver)" stroke="#3d3a33" stroke-opacity="0.5" stroke-width="2.4"/>
+  <path d="M24 55 Q18.5 64 19.5 75 M32.5 59 Q28.5 63.5 27.5 68" fill="none" stroke="#3d3a33" stroke-width="2" opacity="0.3"/>
+  <path d="M14.5 60 Q12.3 68 14 76" fill="none" stroke="#ffffff" stroke-width="3"/>
+  <path d="M43 61 C50 50 64 43 80 43 Q79 48 74 51.5 C90 52 103 49 113 47 C126 47.5 135 57 137 72 C141 97 124 120 100 134 L110 150 C130 156 150 160 166 157 C180 154 190 144 193 130 Q188 133 183 131 C189 120 193.5 108 194 95 Q189 99 184 97.5 C189 85 191.5 72 190 58 Q185 62.5 179.5 61.5 C183.5 49 184.5 34 180 19 Q177.5 24.5 171.5 25 C164 15 152 9 138 5.5 Q138.5 10.5 135 14 C122 8 108 5.5 93 6 Q95.5 10 94 14 C79 8 62 7 45 11 Q48.5 14 48 18 C41 19 34.5 21.7 28.5 26.1 Q26.5 35 21 41.5 Q29 40 34 35 Q34 46 28.5 54 Q37 51 41 45 Q43.5 53 43 61 Z" fill="url(#animal_squirrel_legend_back_aura)" stroke="#dba163" stroke-width="2.4"/>
+  <path d="M183 131 Q180.5 138.5 175.5 144 M184 97.5 Q182.5 105 179.5 112 M179.5 61.5 Q180 69 179 76 M171.5 25 Q175.5 31 177 38 M135 14 Q143 16.5 150 21 M94 14 Q102 15 109 18 M74 32 Q86 26.5 99 28 M80 43 Q89 41 98 40.5" fill="none" stroke="#dba163" stroke-width="2.2" opacity="0.7"/>
+  <path d="M106 11.5 Q115 11.5 123 14 M184.8 88 Q187 79 186 70" fill="none" stroke="#fbead6" stroke-width="3.4" opacity="0.9"/>
+</g>
+<g id="animal_squirrel_legend_back_acorns" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="28" cy="169.5" rx="14" ry="3" fill="#e9dcd2"/>
+  <ellipse cx="178" cy="169.5" rx="14" ry="3" fill="#e9dcd2"/>
+  <g stroke="#9a5c4c" stroke-width="2.4">
+    <path d="M29.9 155.4 C35.3 157.9 37.5 162.6 38.3 166.8 C34.5 168.9 29.5 170.1 24.1 167.6 Z M176.1 155.4 C170.7 157.9 168.5 162.6 167.7 166.8 C171.5 168.9 176.5 170.1 181.9 167.6 Z" fill="#d88f74"/>
+    <path d="M30.4 154.3 C25 151.8 21.5 154.5 19.8 158.1 C18.1 161.7 18.2 166.2 23.6 168.7 Q28.8 162.3 30.4 154.3 Z M175.6 154.3 C181 151.8 184.5 154.5 186.2 158.1 C187.9 161.7 187.8 166.2 182.4 168.7 Q177.2 162.3 175.6 154.3 Z" fill="#b06452"/>
+    <path d="M19.8 158.1 Q17.6 157.1 16.8 155.1 M186.2 158.1 Q188.4 157.1 189.2 155.1" fill="none"/>
+  </g>
+  <path d="M32.2 160.2 Q34 161.8 34.8 163.8 M173.8 160.2 Q172 161.8 171.2 163.8" fill="none" stroke="#f8d1b5" stroke-width="2"/>
+  <path d="M25.3 156.2 Q24.6 160.6 21.6 163.8 M180.7 156.2 Q181.4 160.6 184.4 163.8" fill="none" stroke="#d88f74" stroke-width="1.6" opacity="0.7"/>
+</g>
+</svg>

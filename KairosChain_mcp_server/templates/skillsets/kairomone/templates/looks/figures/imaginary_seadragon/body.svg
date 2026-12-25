@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_seadragon body</title>
+<defs>
+  <linearGradient id="imaginary_seadragon_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c5e1d5"/>
+    <stop offset="1" stop-color="#8ab8ad"/>
+  </linearGradient>
+  <radialGradient id="imaginary_seadragon_body_fin_left" cx="90%" cy="80%" r="108%">
+    <stop offset="0.35" stop-color="#f7dcc8"/>
+    <stop offset="1" stop-color="#e0a695"/>
+  </radialGradient>
+  <radialGradient id="imaginary_seadragon_body_fin_right" cx="10%" cy="80%" r="108%">
+    <stop offset="0.35" stop-color="#f7dcc8"/>
+    <stop offset="1" stop-color="#e0a695"/>
+  </radialGradient>
+  <radialGradient id="imaginary_seadragon_body_nub" cx="50%" cy="100%" r="100%">
+    <stop offset="0.35" stop-color="#f7dcc8"/>
+    <stop offset="1" stop-color="#e0a695"/>
+  </radialGradient>
+</defs>
+<g stroke="#b27d70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M57.25 85.2 Q47.5 74 39.4 61 C37 57.2 33.2 56.4 34.4 61.2 Q37.6 72 29.4 75.4 C26.1 76.8 25.4 79.3 28.4 81.2 Q37.2 86.8 33 94 C31.3 97 32.7 98.5 36 99.2 Q43.5 100.8 50.06 106.2 Z" fill="url(#imaginary_seadragon_body_fin_left)"/>
+  <path d="M132.75 85.2 Q142.5 74 150.6 61 C153 57.2 156.8 56.4 155.6 61.2 Q152.4 72 160.6 75.4 C163.9 76.8 164.6 79.3 161.6 81.2 Q152.8 86.8 157 94 C158.7 97 157.3 98.5 154 99.2 Q146.5 100.8 139.94 106.2 Z" fill="url(#imaginary_seadragon_body_fin_right)"/>
+  <path d="M83.5 68 Q87.5 62.5 90.6 50.4 Q92.8 46 96 49.8 Q101.6 56.5 106.5 68 Z" fill="url(#imaginary_seadragon_body_nub)"/>
+  <path d="M58 91 Q47 79.5 38.6 66 M56 94 Q45 84 33.4 79.4 M54 99.5 Q46.5 96.4 38.4 95.8 M132 91 Q143 79.5 151.4 66 M134 94 Q145 84 156.6 79.4 M136 99.5 Q143.5 96.4 151.6 95.8 M96.2 60.5 Q95.4 56 93.8 53" fill="none" stroke-width="2.4" opacity="0.45"/>
+</g>
+<g stroke="#62908a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62.5 158 C62.5 152 68 149 74.5 149 C81 149 86.5 152 86.5 158 C86.5 162.4 84.4 165 81.4 164.6 Q79.6 164.4 78.4 163 Q77 165.6 74.5 165.6 Q72 165.6 70.6 163 Q69.4 164.4 67.6 164.6 C64.6 165 62.5 162.4 62.5 158 Z" fill="#93c0b5"/>
+  <path d="M103.5 158 C103.5 152 109 149 115.5 149 C122 149 127.5 152 127.5 158 C127.5 162.4 125.4 165 122.4 164.6 Q120.6 164.4 119.4 163 Q118 165.6 115.5 165.6 Q113 165.6 111.6 163 Q110.4 164.4 108.6 164.6 C105.6 165 103.5 162.4 103.5 158 Z" fill="#93c0b5"/>
+  <path d="M79 65.3 Q95 59 111 65.3 C130 72.8 140 94 141 116 C142 142 124.5 158 95 158 C65.5 158 48 142 49 116 C50 94 60 72.8 79 65.3 Z" fill="url(#imaginary_seadragon_body_skin)"/>
+</g>
+<path d="M95 113.5 C102.5 113.5 106.5 118 109 123.5 C112.5 131 121 135 121.5 143 C121.8 150 108 154.8 95 154.8 C82 154.8 68.2 150 68.5 143 C69 135 77.5 131 81 123.5 C83.5 118 87.5 113.5 95 113.5 Z" fill="#e9f3e4" opacity="0.9"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62.5 91 Q66.5 81 75.5 75.8" stroke="#e6f4ec" stroke-width="4"/>
+  <path d="M87.5 83 Q91.2 87.2 95 83 Q98.8 87.2 102.5 83 M91.2 89.4 Q95 93.6 98.8 89.4" stroke="#7aaba2" stroke-width="2.4"/>
+  <path d="M129.8 135 Q131 142.5 125.6 146.4" stroke="#7aaba2" stroke-width="2.6"/>
+</g>
+<path d="M136.9 135.1 C140.3 137.9 143.5 141.1 145.8 144.5 Q148.6 148.9 147.2 150.8 Q145.7 152.1 144 150.8 Q146.8 154.1 144.7 156.2 Q142.9 157.7 141.1 155.6 Q139.5 158.7 136.3 156.3 C132.4 153.5 129.2 150.3 126.1 146.9 C118.3 139.9 129 128 136.9 135.1 Z" fill="#a9d0c4" stroke="#62908a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="63" cy="127" rx="7" ry="4"/><ellipse cx="127" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

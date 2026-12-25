@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bumblebee wiggle</title>
+<defs>
+  <clipPath id="insect_bumblebee_wiggle_clip">
+    <path d="M132 137 C138 131.8 150 130.2 161 131.4 Q160.8 133.9 158.8 135 C166 135.6 170 139 170 143.4 C170 148.2 166 152.3 160 154 Q162 155 162.6 157.2 C158 157.2 155 158 151.5 158.2 Q153.2 159 153.8 160.6 C147 160.8 139 158 131 146 Z"/>
+  </clipPath>
+</defs>
+<path d="M167.5 140.5 Q172 141 175 143.4 Q171.8 146 167.5 146.4 Z" fill="#9a7b61" stroke="#785d49" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<g clip-path="url(#insect_bumblebee_wiggle_clip)">
+  <rect x="126" y="126" width="52" height="40" fill="#9a7b61"/>
+  <path d="M150 126 V132 Q151.5 136 155 138.5 Q154 142 156 145.5 Q154 149 154.5 152 Q151.5 154.5 151.5 158.2 V165 H178 V126 Z" fill="#deb069"/>
+  <path d="M158.8 126 V135 Q159.5 138 162 139.5 Q161 143 162.5 146 Q160.5 149 160 154 V165 H178 V126 Z" fill="#fdf3de"/>
+</g>
+<g fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M132 137 C138 131.8 150 130.2 161 131.4 Q160.8 133.9 158.8 135 C166 135.6 170 139 170 143.4 C170 148.2 166 152.3 160 154 Q162 155 162.6 157.2 C158 157.2 155 158 151.5 158.2" stroke="#a87e50"/>
+  <path d="M151.5 158.2 Q153.2 159 153.8 160.6 C147 160.8 139 158 131 146" stroke="#785d49"/>
+</g>
+</svg>

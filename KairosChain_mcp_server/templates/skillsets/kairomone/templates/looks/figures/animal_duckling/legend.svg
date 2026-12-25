@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling legend</title>
+<defs>
+  <linearGradient id="animal_duckling_legend_straw" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#d6b487"/>
+    <stop offset="0.45" stop-color="#d6b487"/>
+    <stop offset="1" stop-color="#cda25c"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_duckling_legend_eggs">
+    <g fill="#c3dbd3" stroke="#6d958f">
+      <path d="M171 153 C176 154 181 161 180 168 C179 174 163 176 162 168 C161 160 166 152 171 153 Z"/>
+      <path d="M154 150 C160 150 165 159 165 166 C165 173 160 177 154 177 C148 177 143 173 143 166 C143 159 148 150 154 150 Z"/>
+      <path d="M37 172 C37 166 43 162.4 50 162.4 C57 162.4 61.5 167 61.5 172 C61.5 178 37 180 37 172 Z"/>
+    </g>
+    <g fill="#93bab2">
+      <ellipse cx="158.6" cy="161.5" rx="1.6" ry="1.9"/>
+      <ellipse cx="154.6" cy="167.4" rx="1.4" ry="1.6"/>
+      <ellipse cx="174.4" cy="161" rx="1.5" ry="1.8"/>
+      <ellipse cx="55.4" cy="168" rx="1.7" ry="1.4"/>
+    </g>
+    <path d="M148 163.5 Q149 158 152.2 155.2 M43 168.3 Q45.5 166.2 49 165.8" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.8"/>
+  </g>
+  <g id="animal_duckling_legend_nest">
+    <path d="M20 162 L12.5 154 M179 162 L187.5 152.5" fill="none" stroke="#94704a"/>
+    <path d="M14 161 C17 158 23 159.5 26 164 C38 171 68 175 100 175 C132 175 162 171 174 164 C177 159.5 183 158 186 161 C186 176 166 187 134 187 L66 187 C34 187 14 176 14 161 Z" fill="url(#animal_duckling_legend_straw)" stroke="#94704a"/>
+    <path d="M24 171 Q40 181 66 182 M88 180.5 Q108 182.5 126 180.5 M142 182 Q164 179 176 170" fill="none" stroke="#94704a" stroke-width="2.4" opacity="0.5"/>
+  </g>
+  <g id="animal_duckling_legend_down" fill="#fff5d4" stroke="#cda25c" stroke-width="2.4">
+    <path d="M65 175 C65 170.5 70 169.5 73 171.5 C76 168.5 82 170 82.5 174 C86.5 175 86 180 82 180.5 C79 183.5 74 183 72.5 180.5 C68 182 64 179 65 175 Z"/>
+    <path d="M127 175.5 C127.5 171.5 132 170.5 134.5 172.5 C138 170 143 172.5 142.5 176 C143.5 180 138.5 182 136 180 C132.5 182.5 127 180 127 175.5 Z"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_cotton legend back</title>
+<defs>
+  <linearGradient id="plant_cotton_legend_back_husk" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#c79d76"/>
+    <stop offset="1" stop-color="#a97c5a"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_cotton_legend_back_aura">
+    <path d="M28 98 A21.5 21.5 0 0 1 26 61 A30 30 0 0 1 68 23.5 A44.7 44.7 0 0 1 132 23.5 A30 30 0 0 1 174 61 A21.5 21.5 0 0 1 172 98 L150 150 H50 Z" fill="#f9ecc8" stroke="#cda65c" stroke-width="2.6"/>
+    <path d="M28 98 A21.5 21.5 0 0 1 26 61 A30 30 0 0 1 68 23.5 A44.7 44.7 0 0 1 132 23.5 A30 30 0 0 1 174 61 A21.5 21.5 0 0 1 172 98 L150 150 H50 Z" transform="translate(13 12) scale(0.87)" fill="#f1d898"/>
+    <path d="M26 61 Q32 60 36 64 M68 23.5 Q72 25 73 30 M132 23.5 Q128 25 127 30 M174 61 Q168 60 164 64" fill="none" stroke="#cda65c" stroke-width="2.4"/>
+  </g>
+  <g id="plant_cotton_legend_back_cup" stroke="#87624a">
+    <path d="M10 90 C8 122 26 152 64 158 H136 C174 152 192 122 190 90 C172 93 154 106 142 130 H58 C46 106 28 93 10 90 Z" fill="url(#plant_cotton_legend_back_husk)" stroke-width="2.8"/>
+    <path d="M18 99 Q21 122 37 141 M182 99 Q179 122 163 141" fill="none" stroke-width="2.2" opacity="0.5"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_weevil legend back</title>
+<desc>Large patterned wings, with two hazelnuts and three green leaves resting on the ground.</desc>
+<defs>
+  <linearGradient id="insect_weevil_legend_back_shell" x1="40%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#b4d6ca"/>
+    <stop offset="0.4" stop-color="#b4d6ca"/>
+    <stop offset="1" stop-color="#7cada3"/>
+  </linearGradient>
+</defs>
+<g fill="url(#insect_weevil_legend_back_shell)" stroke="#587f7a" stroke-width="2.8" stroke-linejoin="round">
+  <path d="M82 66 C78 44 68 18 52 13 C30 9 10 36 11 66 C12 88 28 102 52 104 Z"/>
+  <path d="M108 66 C112 44 122 18 138 13 C160 9 180 36 179 66 C178 88 162 102 138 104 Z"/>
+</g>
+<g fill="none" stroke="#587f7a" stroke-width="14" opacity="0.18">
+  <path d="M48 98 C52 82 60 64 72 55"/>
+  <path d="M142 98 C138 82 130 64 118 55"/>
+</g>
+<g fill="none" stroke="#dfb873" stroke-width="2.6" stroke-linecap="round">
+  <path d="M75.5 56 C71.5 40 65 28 57 21.5"/>
+  <path d="M114.5 56 C118.5 40 125 28 133 21.5"/>
+</g>
+<g fill="none" stroke="#d9eee4" stroke-width="4" stroke-linecap="round">
+  <path d="M24.5 36 Q29 26.5 36 21.5"/>
+  <path d="M165.5 36 Q161 26.5 154 21.5" opacity="0.7"/>
+</g>
+<g fill="#f3e4b9">
+  <circle cx="46" cy="24" r="5.2"/>
+  <circle cx="22" cy="52" r="5.5"/>
+  <circle cx="22" cy="78" r="4.5"/>
+  <circle cx="60.5" cy="34" r="3.2"/>
+  <circle cx="144" cy="23" r="5.2"/>
+  <circle cx="168" cy="48" r="5.5"/>
+</g>
+<g fill="#dfb873">
+  <circle cx="46" cy="24" r="2.6"/>
+  <circle cx="22" cy="52" r="2.8"/>
+  <circle cx="22" cy="78" r="2.3"/>
+  <circle cx="144" cy="23" r="2.6"/>
+  <circle cx="168" cy="48" r="2.8"/>
+  <circle cx="19.5" cy="65.5" r="2.3"/>
+  <circle cx="171" cy="61.5" r="2.3"/>
+</g>
+<g stroke="#587f7a" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M140 98 C156 96 178 102 184 114 C184 122 164 124 143 114 Z" fill="#e3efe6" stroke-width="2.8"/>
+  <path d="M149 106 Q163 108 176 113 M160 108 Q163 112 167 113.5" fill="none" stroke-width="2" opacity="0.5"/>
+  <path d="M134 84 C146 70 172 66 186 76 C190 84 172 98 142 100 Z" fill="#e3efe6" stroke-width="2.8"/>
+  <path d="M146 90 Q162 85 177 79 M156 86.5 Q160 89 164 89.5 M162 84.3 Q164 80 167 78" fill="none" stroke-width="2" opacity="0.5"/>
+</g>
+<g fill="#dde0d6">
+  <ellipse cx="49" cy="174" rx="30" ry="5"/>
+  <ellipse cx="158" cy="173" rx="31" ry="5.5"/>
+</g>
+<g stroke="#587f7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(75 172) rotate(-4) scale(-1 1)">
+    <path d="M0 0 Q-3 0.5 -5.5 2.5" fill="none"/>
+    <path d="M0 0 C6 -9 20 -9.5 30 -1 C21 7 7 8 0 0 Z" fill="#b4d6ca"/>
+    <path d="M2 0 Q14 -1.5 24 -1.2 M9 -0.7 Q11 -3.6 14 -4.6 M12 -0.9 Q14.5 1.8 17.5 2.2 M17 -1.2 Q18.8 -3.5 21 -4" fill="none" stroke-width="1.8" opacity="0.5"/>
+  </g>
+  <g transform="translate(152 167) rotate(-20)">
+    <path d="M0 0 Q-2.5 0.8 -4 3" fill="none"/>
+    <path d="M0 0 C6 -9 20 -9.5 30 -1 C21 7 7 8 0 0 Z" fill="#7cada3"/>
+    <path d="M2 0 Q14 -1.5 24 -1.2 M9 -0.7 Q11 -3.6 14 -4.6 M17 -1.2 Q18.8 -3.5 21 -4" fill="none" stroke-width="1.8" opacity="0.6"/>
+  </g>
+  <g transform="translate(156 172) rotate(-2)">
+    <path d="M0 0 Q-3 0.5 -5.5 2.5" fill="none"/>
+    <path d="M0 0 C6 -9 20 -9.5 30 -1 C21 7 7 8 0 0 Z" fill="#b4d6ca"/>
+    <path d="M2 0 Q14 -1.5 24 -1.2 M9 -0.7 Q11 -3.6 14 -4.6 M12 -0.9 Q14.5 1.8 17.5 2.2 M17 -1.2 Q18.8 -3.5 21 -4" fill="none" stroke-width="1.8" opacity="0.5"/>
+  </g>
+</g>
+<g stroke="#95705a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="translate(29 166.5) rotate(-14)">
+    <path d="M0 -9 C2 -7.5 8.5 -5.5 8.5 1 C8.5 6 5 8.5 0 8.5 C-5 8.5 -8.5 6 -8.5 1 C-8.5 -5.5 -2 -7.5 0 -9 Z" fill="#b98a6d"/>
+    <path d="M-7.9 3.8 Q0 1 7.9 3.8 C6.6 7 3.8 8.5 0 8.5 C-3.8 8.5 -6.6 7 -7.9 3.8 Z" fill="#d9ae8a" stroke-width="2"/>
+    <path d="M-4.8 -1.4 Q-4 -4 -1.8 -5.2" fill="none" stroke="#f1e0c4" stroke-width="2.2" opacity="0.7"/>
+  </g>
+  <g transform="translate(138 163.5) rotate(12) scale(0.92)">
+    <path d="M0 -9 C2 -7.5 8.5 -5.5 8.5 1 C8.5 6 5 8.5 0 8.5 C-5 8.5 -8.5 6 -8.5 1 C-8.5 -5.5 -2 -7.5 0 -9 Z" fill="#b98a6d"/>
+    <path d="M-7.9 3.8 Q0 1 7.9 3.8 C6.6 7 3.8 8.5 0 8.5 C-3.8 8.5 -6.6 7 -7.9 3.8 Z" fill="#d9ae8a" stroke-width="2"/>
+    <path d="M-4.8 -1.4 Q-4 -4 -1.8 -5.2" fill="none" stroke="#f1e0c4" stroke-width="2.2" opacity="0.7"/>
+  </g>
+</g>
+</svg>

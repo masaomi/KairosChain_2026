@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog legend back</title>
+<defs>
+  <linearGradient id="animal_hedgehog_legend_back_coat" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#b98f78"/>
+    <stop offset="1" stop-color="#a07663"/>
+  </linearGradient>
+  <radialGradient id="animal_hedgehog_legend_back_petal">
+    <stop offset="0.2" stop-color="#e8afa0"/>
+    <stop offset="0.75" stop-color="#f9dcd3"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_hedgehog_legend_back_fan" d="M60 100 Q43 86 32.1 73.2 Q27.2 67.2 34.9 67 Q46 67 57.2 69.2 Q49 57 44.1 44 Q41.6 36.6 48.9 39.2 Q61 45 71.3 52.6 Q68 40 68 26 Q68.2 18.2 74.2 23.2 Q83 33 90 44.1 Q91 35 94.1 26.4 Q96.8 19 100.9 25.6 Q106 34 109.1 44 Q114.5 30 123.5 18.1 Q128.5 12.1 130.1 19.7 Q132.5 34 131.4 49.6 Q142 40 155.3 33 Q162.2 29.4 160.7 37 Q156.5 52 149.1 65.2 Q161.5 59 176 55.8 Q183.7 54.9 179.6 61.6 Q170 73.5 157.9 83 Q165 87 172.6 92.2 Q180 94.8 173.4 99 Q166 106 157.4 112 Q170 116.5 182.2 123.3 Q187.9 128.6 180.2 129.9 Q167 131 153.7 129.3 Q164 137 172.9 147.3 Q176.6 154.2 168.9 152.9 Q155 153 140 150" fill="url(#animal_hedgehog_legend_back_coat)" stroke="#8b6656" stroke-width="2.8"/>
+  <path id="animal_hedgehog_legend_back_tips" d="M35.4 70.8 L43.2 74.2 M71.6 26.6 L75 35 M126.3 21.6 L124 31.2 M175.4 60.2 L167.4 65.2 M178.4 126.2 L170 123.6" fill="none" stroke="#f3e4cf" stroke-width="3.6"/>
+  <g id="animal_hedgehog_legend_back_blossoms" fill="url(#animal_hedgehog_legend_back_petal)" stroke="#8b6656" stroke-width="2.6">
+    <path d="M39.36 32.98 a4.3 4.3 0 1 1 7.28 0 a4.3 4.3 0 1 1 2.26 6.94 a4.3 4.3 0 1 1 -5.9 4.28 a4.3 4.3 0 1 1 -5.9 -4.28 a4.3 4.3 0 1 1 2.26 -6.94 Z"/>
+    <path d="M100.64 26.02 a4.3 4.3 0 1 1 -7.28 0 a4.3 4.3 0 1 1 -2.26 -6.94 a4.3 4.3 0 1 1 5.9 -4.28 a4.3 4.3 0 1 1 5.9 4.28 a4.3 4.3 0 1 1 -2.26 6.94 Z"/>
+    <path d="M157.36 25.98 a4.3 4.3 0 1 1 7.28 0 a4.3 4.3 0 1 1 2.26 6.94 a4.3 4.3 0 1 1 -5.9 4.28 a4.3 4.3 0 1 1 -5.9 -4.28 a4.3 4.3 0 1 1 2.26 -6.94 Z"/>
+    <path d="M181.64 100.02 a4.3 4.3 0 1 1 -7.28 0 a4.3 4.3 0 1 1 -2.26 -6.94 a4.3 4.3 0 1 1 5.9 -4.28 a4.3 4.3 0 1 1 5.9 4.28 a4.3 4.3 0 1 1 -2.26 6.94 Z"/>
+    <path d="M171.36 147.98 a4.3 4.3 0 1 1 7.28 0 a4.3 4.3 0 1 1 2.26 6.94 a4.3 4.3 0 1 1 -5.9 4.28 a4.3 4.3 0 1 1 -5.9 -4.28 a4.3 4.3 0 1 1 2.26 -6.94 Z"/>
+  </g>
+  <g id="animal_hedgehog_legend_back_hearts" fill="#eebf6c" stroke="#a77e6a" stroke-width="1.6">
+    <circle cx="43" cy="38" r="3.3"/>
+    <circle cx="97" cy="21" r="3.3"/>
+    <circle cx="161" cy="31" r="3.3"/>
+    <circle cx="178" cy="95" r="3.3"/>
+    <circle cx="175" cy="153" r="3.3"/>
+  </g>
+</g>
+</svg>

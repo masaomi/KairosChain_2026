@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sunflower body</title>
+<defs>
+  <linearGradient id="plant_sunflower_body_petal" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f7de9b"/>
+    <stop offset="1" stop-color="#e8bb69"/>
+  </linearGradient>
+  <linearGradient id="plant_sunflower_body_belly" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cbd7a3"/>
+    <stop offset="1" stop-color="#a8ba84"/>
+  </linearGradient>
+  <linearGradient id="plant_sunflower_body_disc" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f9ecd3"/>
+    <stop offset="1" stop-color="#f0dbb7"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g stroke="#75885f">
+    <path d="M59 141 C50 150.5 32.5 146 29.5 120 C37 119 48 124.5 57 135 Z" fill="#a8ba84"/>
+    <path d="M43.5 134.5 Q45 130.5 43.5 127" fill="none" stroke-width="2.2"/>
+    <ellipse cx="80" cy="157.5" rx="12" ry="8" fill="#91a670"/>
+    <ellipse cx="121" cy="157.5" rx="12" ry="8" fill="#91a670"/>
+  </g>
+  <g transform="translate(100 100)" fill="url(#plant_sunflower_body_petal)" stroke="#b1854b">
+    <path transform="rotate(-105)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(105)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(-84)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(84)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(-63)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(63)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(-42)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(42)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(-21)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path transform="rotate(21)" d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+    <path d="M-8 -33 C-12 -43.5 -8.2 -51.2 0 -59 C8.2 -51.2 12 -43.5 8 -33 Z"/>
+  </g>
+  <path d="M100 53 V47 M116.8 56.1 L119 50.5 M83.2 56.1 L81 50.5 M131.4 65.1 L135.5 60.6 M68.6 65.1 L64.5 60.6 M141.9 78.7 L147.2 75.9 M58.1 78.7 L52.8 75.9 M146.7 95.1 L152.7 94.5 M53.3 95.1 L47.3 94.5" fill="none" stroke="#dba656" stroke-width="2.4"/>
+  <path d="M64 104 C50 118 44 160.5 100 160.5 C156 160.5 150 118 136 104 Z" fill="url(#plant_sunflower_body_belly)" stroke="#75885f"/>
+  <path d="M138.5 138 Q137 145 130.5 149.500" fill="none" stroke="#91a670" stroke-width="2.6"/>
+  <path d="M100 63 C125.5 63 144 78 144 100 C144 122.5 125 137 100 137 C75 137 56 122.5 56 100 C56 78 74.5 63 100 63 Z" fill="url(#plant_sunflower_body_disc)"/>
+  <path d="M56 100 C56 78 74.5 63 100 63 C125.5 63 144 78 144 100 L143 100.5 a9 9 0 0 1 -4.2 -7 a9 9 0 0 1 -7.7 -6.4 a9 9 0 0 1 -11.1 -5 a9 9 0 0 1 -13.1 -2.6 a9 9 0 0 1 -13.8 0 a9 9 0 0 1 -13.1 2.6 a9 9 0 0 1 -11.1 5 a9 9 0 0 1 -7.7 6.4 a9 9 0 0 1 -4.2 7 Z" fill="#b98f6b"/>
+  <path d="M100 78.700 v-2.4 M112.8 80.1 l1 -2.2 M87.2 80.1 l-1 -2.2 M124.4 84.100 l1.7 -1.6 M77.1 85.300 l-1.7 -1.6 M133.300 90 l2.2 -1.1 M66.700 90 l-2.2 -1.1 M106.2 71.2 l0.4 -2.400 M93.8 71.2 l-0.4 -2.4 M118 73.7 l1.2 -2.1 M128.4 78.9 l1.7 -1.700" fill="none" stroke="#8f6b4f" stroke-width="3.2"/>
+  <path d="M68 83 Q73 76.500 82 72.8" fill="none" stroke="#dab894" stroke-width="4"/>
+  <path d="M100 63 C125.5 63 144 78 144 100 C144 122.5 125 137 100 137 C75 137 56 122.5 56 100 C56 78 74.5 63 100 63 Z" fill="none" stroke="#8f6b4f"/>
+</g>
+<g fill="#f0a9a0" opacity="0.65">
+  <ellipse cx="71" cy="120.5" rx="6.3" ry="3.8"/><ellipse cx="129" cy="120.5" rx="6.3" ry="3.8"/>
+</g>
+</svg>

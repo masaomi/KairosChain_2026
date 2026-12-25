@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_thundercloud young</title>
+<defs>
+  <linearGradient id="imaginary_thundercloud_young_fill" x1="35%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e6ecf6"/>
+    <stop offset="1" stop-color="#b1bcd5"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_thundercloud_young_crest" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M78 54 A7.5 7.5 0 0 1 80 40 A10.5 10.5 0 0 1 98 33 A9 9 0 0 1 111 43 A6.5 6.5 0 0 1 110 55 A7 7 0 0 1 99 57 A7 7 0 0 1 88 57 A7 7 0 0 1 78 54 Z" fill="url(#imaginary_thundercloud_young_fill)" stroke="#69748f" stroke-width="2.8"/>
+  <path d="M92 49.5 Q91 42.5 97 42.5 Q102.5 43.5 100.5 47.5 Q98.5 50 96.5 47.5" fill="none" stroke="#7d88a8" stroke-width="2.4"/>
+</g>
+</svg>

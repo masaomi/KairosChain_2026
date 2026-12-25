@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_turtle young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_turtle_young_knobs" fill="#edcd9c" stroke="#8f6651" stroke-width="2.8">
+    <path d="M91 40 Q82 30 71 37 Q60 45 60 64 Q76 59 92 57 Z"/>
+    <path d="M131 43 Q144 37 152 50 Q159 62 153 75 L141 82 L130 71 L130 58 Z"/>
+    <path d="M98 41 Q104 22 112 22 Q120 22 126 41 L127 56 L113 63 L98 56 Z"/>
+  </g>
+  <g id="animal_turtle_young_rings" fill="#f9e6c2" stroke="#b0805f" stroke-width="2">
+    <path d="M84 44 Q78 40 73 44 Q68 49 68 56 Q76 52 85 51 Z"/>
+    <path d="M137 50 Q143 48 147 55 Q150 62 148 70 L142 74 L136 68 Z"/>
+    <path d="M105 41 Q108 31 112 31 Q116 31 119 41 L120 52 L113 56 L105 52 Z"/>
+    <path d="M150 91 L152 100 L152.500 108 L149.500 111 L149 100 Z"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary moonjelly wiggle</title>
+<defs>
+  <linearGradient id="imaginary_moonjelly_wiggle_ribbon" x1="70%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#ecdcec"/>
+    <stop offset="1" stop-color="#cdb4d6"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M132 124 C146 134 158 132 159 124 C160 116 160 108 166 106 C172 105 175 110 171 113 C175 117 175 123 171 126 C175 132 171 139 165 140 C164 147 155 150 149 147 C143 150 134 148 130 142 Z" fill="url(#imaginary_moonjelly_wiggle_ribbon)" stroke="#9483ae" stroke-width="2.8"/>
+  <path d="M153 141 C161 138 166 130 165.500 117" fill="none" stroke="#b79dc6" stroke-width="2.4"/>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>ball</title>
+<defs>
+  <linearGradient id="items_8_ball_body" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eab07c"/>
+    <stop offset="1" stop-color="#d08656"/>
+  </linearGradient>
+</defs>
+<circle cx="100" cy="93" r="26" fill="url(#items_8_ball_body)"/>
+<path d="M125.5 98 A26 26 0 0 1 80 109.6 Q106 120 125.5 98 Z" fill="#c0764b"/>
+<g fill="none" stroke="#a5644a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M104 67.5 Q78 90 96 118.5"/>
+  <path d="M74.5 97 Q100 74 125.5 91"/>
+  <path d="M119.5 76 Q106 93 117 112"/>
+</g>
+<path d="M80.5 85 Q83 78.5 88.5 75" fill="none" stroke="#f8dbb5" stroke-width="3.6" stroke-linecap="round"/>
+<circle cx="100" cy="93" r="26" fill="none" stroke="#96583c" stroke-width="2.6"/>
+</svg>

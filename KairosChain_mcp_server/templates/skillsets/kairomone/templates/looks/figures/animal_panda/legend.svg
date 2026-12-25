@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_panda legend</title>
+<g id="animal_panda_legend_silver" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round" opacity="0.85">
+  <path d="M43.500 90.500 Q47.500 88.800 51.500 89"/>
+  <path d="M39.500 100 Q43.500 96.500 48.500 96"/>
+  <path d="M160.500 101 Q156.500 98.500 152 98"/>
+</g>
+<g id="animal_panda_legend_blossom" stroke="#a58a56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M124 66 Q141 62 152 70 Q158 75 159 83" fill="none" stroke="#7c9068" stroke-width="3.2"/>
+  <g fill="#e6cf94">
+    <path d="M138 66 C142.500 71 142 77 138 81 C134 77 133.500 71 138 66 Z"/>
+    <path d="M149 69 C153.500 74 153 81 149 85 C145 81 144.500 74 149 69 Z"/>
+    <path d="M159 81 C163 86 162.500 93 158.500 97 C154.500 92.500 154.500 86 159 81 Z"/>
+  </g>
+  <path d="M138 72 V75.500 M149 75.500 V79 M158.800 87.500 V91" fill="none" stroke="#f6e9c1"/>
+</g>
+</svg>

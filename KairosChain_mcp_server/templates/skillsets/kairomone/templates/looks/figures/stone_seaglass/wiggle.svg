@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_seaglass wiggle</title>
+<defs>
+  <linearGradient id="stone_seaglass_wiggle_wave" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b8dacd"/>
+    <stop offset="1" stop-color="#84b2a7"/>
+  </linearGradient>
+</defs>
+<g stroke="#668f86" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M132 140 C144 138 145 122 149 111 C153 100 166 98 172 107 C177 116 173 126 165 126 C167 120 163 116 160 119 C158 124 163 131 166 139 C170 150 160 159 145 157 L132 149 Z" fill="url(#stone_seaglass_wiggle_wave)"/>
+  <path d="M159.8 101.5 C164.2 100.8 169 102.5 172 107 C177 116 173 126 165 126 C167 120 163 116 160 119 Q157.5 116 160.5 112.5 Q156.5 108 159.8 101.5 Z" fill="#f0f5e8"/>
+  <path d="M160 137 Q163 145 159 150" fill="none" stroke="#d4ebdf" stroke-width="2.4"/>
+</g>
+</svg>

@@ -284,10 +284,13 @@ module Kairomone
       left = eligible.reject { |b, _| taken.include?(b['id']) }.map do |b, kind, _|
         { 'id' => b['id'], 'kind' => kind, 'title' => provider.get(b['id']).description.to_s }.merge(reasons[b['id']] ? { 'reason' => reasons[b['id']] } : {})
       end
-      left_out = { 'entries' => left, 'pieces' => pieces_left, 'observations' => observation_entries.length - entries.count { |e| e['evidence'] },
+      diaries = diary_entries(ledger).length
+      left_out = { 'entries' => left, 'pieces' => pieces_left, 'diary_entries' => diaries,
+                   'observations' => observation_entries.length - diaries - entries.count { |e| e['evidence'] },
                    'chat_memories' => verified_chat_entries.length,
-                   'never' => 'Chat memories, growth state, backups, the ledger (and so the lean), skills, the companion\'s direction ' \
-                              'and personality settings, composition material and host references never go in.' }
+                   'never' => 'Chat memories, diary entries, walks and their finds, growth state, backups, the ledger (and so the ' \
+                              'lean), skills, the companion\'s direction and personality settings, composition material and host ' \
+                              'references never go in.' }
       [doc, left_out]
     end
 

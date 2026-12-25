@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_lapis young</title>
+<g id="stone_lapis_young_shard">
+  <path d="M117 68 L128 44 Q131 39 135 43 L144 55 Q146 58 145 62 L141 77 Q128 78 117 68 Z" fill="#8198d3"/>
+  <path d="M117 68 L128 44 Q130 41 132 41 L131 75 Q123 73 117 68 Z" fill="#b9c9f0" opacity="0.6"/>
+  <path d="M132 41 L135 43 L144 55 Q146 58 145 62 L141 77 Q136 77 131 75 Z" fill="#4a61a3" opacity="0.5"/>
+  <path d="M136 57 L139 56 L140 60 L137 61 Z" fill="#e6bf69" stroke="#e6bf69" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M117 68 L128 44 Q131 39 135 43 L144 55 Q146 58 145 62 L141 77 Q128 78 117 68 Z" fill="none" stroke="#3f5290" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="stone_lapis_young_cubes" stroke-linecap="round" stroke-linejoin="round">
+  <g transform="rotate(-10 107 70)">
+    <path d="M107 60 L116 65 V75 L107 80 L98 75 V65 Z" fill="#e6bf69"/>
+    <path d="M107 60 L116 65 L107 70 L98 65 Z" fill="#f8e3a8"/>
+    <path d="M116 65 V75 L107 80 V70 Z" fill="#c99d4f"/>
+    <path d="M107 60 L116 65 V75 L107 80 L98 75 V65 Z" fill="none" stroke="#96733a" stroke-width="2.6"/>
+  </g>
+  <g transform="rotate(12 97 79)">
+    <path d="M97 74 L101.500 76.500 V81.500 L97 84 L92.500 81.500 V76.500 Z" fill="#e6bf69"/>
+    <path d="M97 74 L101.500 76.500 L97 79 L92.500 76.500 Z" fill="#f8e3a8"/>
+    <path d="M101.500 76.500 V81.500 L97 84 V79 Z" fill="#c99d4f"/>
+    <path d="M97 74 L101.500 76.500 V81.500 L97 84 L92.500 81.500 V76.500 Z" fill="none" stroke="#96733a" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

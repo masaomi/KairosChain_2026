@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_puffs_sweater legend</title>
+<defs>
+  <radialGradient id="human_puffs_sweater_legend_light">
+    <stop offset="0" stop-color="#ffd982" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#ffd982" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path id="human_puffs_sweater_legend_silver" d="M33.4 48 A5 5 0 0 1 41 42 M48 37.4 A5 5 0 0 1 57 39.6 M34 60 A4.8 4.8 0 0 0 41.6 65 M43.4 54 A4.8 4.8 0 0 1 52 51 M60.4 47.4 A4.6 4.6 0 0 1 65 54 M143 39.6 A5 5 0 0 1 152 37.4 M159 42 A5 5 0 0 1 166.6 48 M158.4 65 A4.8 4.8 0 0 0 166 60 M148 51 A4.8 4.8 0 0 1 156.6 54 M135 54 A4.6 4.6 0 0 1 139.6 47.4" stroke="#b8a79e" stroke-width="2.2"/>
+  <g id="human_puffs_sweater_legend_partings">
+    <path d="M74 66.5 Q79.5 63.2 85 62.2 M72.5 73.5 Q80 70.8 88 71.7 M126 66.5 Q120.5 63.2 115 62.2 M127.5 73.5 Q120 70.8 112 71.7" stroke="#ffd982" stroke-width="5.6" opacity="0.3"/>
+    <path d="M74 66.5 Q79.5 63.2 85 62.2 M72.5 73.5 Q80 70.8 88 71.7 M126 66.5 Q120.5 63.2 115 62.2 M127.5 73.5 Q120 70.8 112 71.7" stroke="#fff3cc" stroke-width="2.2"/>
+  </g>
+  <g id="human_puffs_sweater_legend_cables">
+    <path d="M84 143.6 V152 M116 143.6 V152" stroke="#ffd982" stroke-width="13" opacity="0.5"/>
+    <path d="M84 141.8 Q87.5 143.3 87.5 145.7 C87.5 149 80.5 151 80.5 153.6 M84 141.8 Q80.5 143.3 80.5 145.7 C80.5 149 87.5 151 87.5 153.8 M116 141.8 Q119.5 143.3 119.5 145.7 C119.5 149 112.5 151 112.5 153.8 M116 141.8 Q112.5 143.3 112.5 145.7 C112.5 149 119.5 151 119.5 153.6" stroke="#98733f" stroke-width="4.4" opacity="0.55"/>
+    <path d="M84 141.8 Q87.5 143.3 87.5 145.7 C87.5 149 80.5 151 80.5 153.6 M84 141.8 Q80.5 143.3 80.5 145.7 C80.5 149 87.5 151 87.5 153.8 M116 141.8 Q119.5 143.3 119.5 145.7 C119.5 149 112.5 151 112.5 153.8 M116 141.8 Q112.5 143.3 112.5 145.7 C112.5 149 119.5 151 119.5 153.6" stroke="#fff3cc" stroke-width="2.5"/>
+  </g>
+</g>
+<g fill="url(#human_puffs_sweater_legend_light)">
+  <circle cx="62.5" cy="67.3" r="11"/><circle cx="137.5" cy="67.3" r="11"/><circle cx="133" cy="146" r="11"/>
+</g>
+<g fill="#fff3cc">
+  <circle cx="59.2" cy="70.4" r="2.2"/><circle cx="65.8" cy="64.2" r="2.2"/>
+  <circle cx="140.8" cy="70.4" r="2.2"/><circle cx="134.2" cy="64.2" r="2.2"/>
+  <path id="human_puffs_sweater_legend_heart" d="M133 150.4 C129.2 147.9 127.4 145.8 127.4 143.7 C127.4 141.9 128.8 141 130.2 141 C131.5 141 132.5 141.7 133 142.7 C133.5 141.7 134.5 141 135.8 141 C137.2 141 138.6 141.9 138.6 143.7 C138.6 145.8 136.8 147.9 133 150.4 Z" stroke="#5f8882" stroke-width="2.2" stroke-linejoin="round"/>
+</g>
+</svg>

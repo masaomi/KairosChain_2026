@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_glasswings body</title>
+<defs>
+  <linearGradient id="angel_glasswings_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0.3" stop-color="#e0b18f"/>
+    <stop offset="1" stop-color="#c7936e"/>
+  </linearGradient>
+  <linearGradient id="angel_glasswings_body_robe" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f4f0e2"/>
+    <stop offset="1" stop-color="#dcd9c6"/>
+  </linearGradient>
+</defs>
+<g stroke="#8b6346" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="82" cy="158" rx="12" ry="7.5" fill="#b8825b"/>
+  <ellipse cx="118" cy="158" rx="12" ry="7.5" fill="#b8825b"/>
+  <ellipse cx="50" cy="114" rx="7" ry="8" fill="#c7936e"/>
+  <ellipse cx="150" cy="114" rx="7" ry="8" fill="#c7936e"/>
+  <path d="M100 62 C128 62 148 82 150 110 C152 136 134 155 100 155 C66 155 48 136 50 110 C52 82 72 62 100 62 Z" fill="url(#angel_glasswings_body_skin)"/>
+</g>
+<g stroke="#a09c84" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M53.5 133 C68 143 132 143 146.5 133 C151 140 150 148 146 152 C134 160 66 160 54 152 C50 148 49 140 53.5 133 Z" fill="url(#angel_glasswings_body_robe)"/>
+  <path d="M75 150 Q76 153 75 156 M125 150 Q124 153 125 156" fill="none" stroke-width="2.4" opacity="0.5"/>
+</g>
+<g transform="translate(200 0) scale(-1 1)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48.5 138 C42 134 33 137 32.5 143.5 C32 150 41 154 48.5 151 C51 147 51 142 48.5 138 Z" fill="#c7936e" stroke="#8b6346"/>
+  <path d="M47 136 C54 133 62 136 66 142 C63 149 56 154 48 153 C51 147 50 141 47 136 Z" fill="#f4f0e2" stroke="#a09c84"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 108 A9 9 0 0 1 46 93 A9 9 0 0 1 52 79 A10.5 10.5 0 0 1 65 67 A10.5 10.5 0 0 1 82 60 A11 11 0 0 1 101 57 A10.5 10.5 0 0 1 119 60 A10.5 10.5 0 0 1 135 68 A10.5 10.5 0 0 1 148 80 A9 9 0 0 1 154 94 A9 9 0 0 1 152 108 A5.5 5.5 0 0 1 143 105 A8.5 8.5 0 0 1 136 92 A10 10 0 0 1 119 89 A10.5 10.5 0 0 1 101 87 A10.5 10.5 0 0 1 83 89 A10.5 10.5 0 0 1 65 92 A8.5 8.5 0 0 1 57 105 A5.5 5.5 0 0 1 48 108 Z" fill="#7d675d" stroke="#5f4d47" stroke-width="2.8"/>
+  <path d="M90 73 Q97 66 102 73 Q103 80 96 79 M121 74 Q130 71 131 80 M142 89 Q147 93 144 98" fill="none" stroke="#5f4d47" stroke-width="2.4" opacity="0.55"/>
+  <path d="M56 87 Q60 77 70 71" fill="none" stroke="#a58c7d" stroke-width="4"/>
+</g>
+<g transform="rotate(-8 101 36)" fill="none">
+  <ellipse cx="101" cy="36" rx="25" ry="8" stroke="#b3925a" stroke-width="7.4"/>
+  <ellipse cx="101" cy="36" rx="25" ry="8" stroke="#ecd08c" stroke-width="2.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.6">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

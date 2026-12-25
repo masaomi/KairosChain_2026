@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_swamp ground</title>
+<defs>
+  <radialGradient id="monster_swamp_ground_halo">
+    <stop offset="0" stop-color="#d3e5da"/>
+    <stop offset="0.72" stop-color="#dfece3" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#dfece3" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#monster_swamp_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="55" ry="6" fill="#cddcd3"/>
+<ellipse cx="101" cy="165" rx="47" ry="3.8" fill="none" stroke="#dfece3" stroke-width="1.6"/>
+</svg>

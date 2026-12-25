@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_leafwings legend_back</title>
+<defs>
+  <linearGradient id="angel_leafwings_legend_back_leaf" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#a9c08a"/>
+    <stop offset="1" stop-color="#7fa077"/>
+  </linearGradient>
+  <radialGradient id="angel_leafwings_legend_back_aura">
+    <stop offset="0" stop-color="#fff6c4" stop-opacity="0.9"/>
+    <stop offset="0.6" stop-color="#f0cb62" stop-opacity="0.26"/>
+    <stop offset="1" stop-color="#f0cb62" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="99" r="90" fill="url(#angel_leafwings_legend_back_aura)"/>
+<ellipse cx="100" cy="166" rx="80" ry="7" fill="#e5e2d3"/>
+<path d="M66 72 C48 66 44 46 56 32 C68 18 88 17 102 17 C122 17 143 22 150 37 C157 52 147 67 134 73 Z" fill="#fff6c4" opacity="0.8"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <g fill="url(#angel_leafwings_legend_back_leaf)" stroke="#5d7a56" stroke-width="2.8">
+      <path d="M72 126 C44 122 16 134 11 164 C40 172 68 158 72 126 Z"/>
+      <path d="M68 120 C34 116 10 88 11 44 C38 52 66 84 68 120 Z"/>
+    </g>
+    <g fill="none" stroke="#f0cb62">
+      <path d="M17 160 Q38 150 64 136 M34 151.500 Q31 147 26 145 M42 148 Q40 155 35 159 M14.500 53 Q16.500 68 25 82" stroke-width="7" opacity="0.28"/>
+      <path d="M17 160 Q38 150 64 136 M34 151.500 Q31 147 26 145 M42 148 Q40 155 35 159 M14.500 53 Q16.500 68 25 82" stroke-width="3.800" opacity="0.7"/>
+      <path d="M17 160 Q38 150 64 136 M34 151.500 Q31 147 26 145 M42 148 Q40 155 35 159 M14.500 53 Q16.500 68 25 82" stroke="#fff6c4" stroke-width="1.900"/>
+    </g>
+    <path d="M72 112 C34 100 10 52 27 11 C58 24 78 66 72 112 Z" fill="url(#angel_leafwings_legend_back_leaf)" stroke="#5d7a56" stroke-width="2.8"/>
+    <g fill="none" stroke="#f0cb62">
+      <path d="M31 20 Q45 46 62 88 M35.400 28.500 Q39.500 27 41.500 23 M40.600 39 Q45 37.500 47 33 M39.100 36 Q32 35 27 30 M43.600 45 Q34 44 26 38" stroke-width="7" opacity="0.28"/>
+      <path d="M31 20 Q45 46 62 88 M35.400 28.500 Q39.500 27 41.500 23 M40.600 39 Q45 37.500 47 33 M39.100 36 Q32 35 27 30 M43.600 45 Q34 44 26 38" stroke-width="3.800" opacity="0.7"/>
+      <path d="M31 20 Q45 46 62 88 M35.400 28.500 Q39.500 27 41.500 23 M40.600 39 Q45 37.500 47 33 M39.100 36 Q32 35 27 30 M43.600 45 Q34 44 26 38" stroke="#fff6c4" stroke-width="1.900"/>
+    </g>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <g fill="url(#angel_leafwings_legend_back_leaf)" stroke="#5d7a56" stroke-width="2.8">
+      <path d="M72 126 C44 122 16 134 11 164 C40 172 68 158 72 126 Z"/>
+      <path d="M68 120 C34 116 10 88 11 44 C38 52 66 84 68 120 Z"/>
+    </g>
+    <g fill="none" stroke="#f0cb62">
+      <path d="M17 160 Q38 150 64 136 M34 151.500 Q31 147 26 145 M42 148 Q40 155 35 159 M14.500 53 Q16.500 68 25 82" stroke-width="5" opacity="0.6"/>
+      <path d="M17 160 Q38 150 64 136 M34 151.500 Q31 147 26 145 M42 148 Q40 155 35 159 M14.500 53 Q16.500 68 25 82" stroke="#fff6c4" stroke-width="1.900"/>
+    </g>
+    <path d="M72 112 C34 100 10 52 27 11 C58 24 78 66 72 112 Z" fill="url(#angel_leafwings_legend_back_leaf)" stroke="#5d7a56" stroke-width="2.8"/>
+    <g fill="none" stroke="#f0cb62">
+      <path d="M31 20 Q45 46 62 88 M35.400 28.500 Q39.500 27 41.500 23 M39.100 36 Q32 35 27 30 M43.600 45 Q34 44 26 38" stroke-width="5" opacity="0.6"/>
+      <path d="M31 20 Q45 46 62 88 M35.400 28.500 Q39.500 27 41.500 23 M39.100 36 Q32 35 27 30 M43.600 45 Q34 44 26 38" stroke="#fff6c4" stroke-width="1.900"/>
+    </g>
+  </g>
+  <g fill="none">
+    <path d="M136 23.500 C140 20 144 18 146 13" stroke="#8d7058" stroke-width="6.500"/>
+    <path d="M66 72 C48 66 44 46 56 32 C68 18 88 17 102 17 C122 17 143 22 150 37 C157 52 147 67 134 73" stroke="#8d7058" stroke-width="9"/>
+    <path d="M136 23.500 C140 20 144 18 146 13" stroke="#c4a27e" stroke-width="2.400"/>
+    <path d="M66 72 C48 66 44 46 56 32 C68 18 88 17 102 17 C122 17 143 22 150 37 C157 52 147 67 134 73" stroke="#c4a27e" stroke-width="4.200"/>
+    <path d="M89 16.900 Q96 16.200 104 16.300" stroke="#dfc6a2" stroke-width="1.800"/>
+    <path d="M48.500 45 L53 48 M150 52 L154.500 49 M85 15.500 L87.500 20" stroke="#8d7058" stroke-width="1.800"/>
+  </g>
+  <g transform="translate(119 20) scale(1.2)" fill="#f2cfca">
+    <g stroke="#b98480" stroke-width="3.600">
+      <circle cx="0" cy="-4.300" r="2.600"/><circle cx="4" cy="-1.300" r="2.600"/><circle cx="2.500" cy="3.200" r="2.600"/><circle cx="-2.500" cy="3.200" r="2.600"/><circle cx="-4" cy="-1.300" r="2.600"/>
+    </g>
+    <circle cx="0" cy="-4.300" r="2.800"/><circle cx="4" cy="-1.300" r="2.800"/><circle cx="2.500" cy="3.200" r="2.800"/><circle cx="-2.500" cy="3.200" r="2.800"/><circle cx="-4" cy="-1.300" r="2.800"/>
+    <circle cx="0" cy="0" r="2.300" fill="#f0cb62"/>
+  </g>
+</g>
+</svg>

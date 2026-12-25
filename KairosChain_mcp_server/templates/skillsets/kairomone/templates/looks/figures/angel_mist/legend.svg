@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mist legend</title>
+<defs>
+  <linearGradient id="angel_mist_legend_mist" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.3" stop-color="#f1f4fa"/>
+    <stop offset="1" stop-color="#dde4f1"/>
+  </linearGradient>
+  <linearGradient id="angel_mist_legend_silver" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.3" stop-color="#dcd6d3"/>
+    <stop offset="1" stop-color="#b3a7a3"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_mist_legend_hair">
+    <path d="M94.500 12 Q98 10.600 101.500 11 C99.500 20 102.500 30 99.500 41 C94 33 92.500 21 94.500 12 Z" fill="url(#angel_mist_legend_silver)"/>
+    <path d="M98 16 Q96.800 25 99 33" fill="none" stroke="#a58170" stroke-width="1.600" opacity="0.6"/>
+    <path d="M84.500 67.500 C77.500 73 74.500 82 75.800 90.800 Q81 93.200 86.500 91.800 C83.500 84 84.500 74 90 67 Z" fill="url(#angel_mist_legend_silver)"/>
+    <path d="M84 72 Q79.500 80 80.500 88" fill="none" stroke="#a58170" stroke-width="1.600" opacity="0.6"/>
+    <path d="M51 98.500 C49 101.500 49.800 105 52.800 106.800 M149 98.500 C151 101.500 150.200 105 147.200 106.800" fill="none" stroke="#dcd6d3" stroke-width="3"/>
+  </g>
+  <path id="angel_mist_legend_clasp" d="M100 40.300 Q101.700 45.100 106.500 46.800 Q101.700 48.500 100 53.300 Q98.300 48.500 93.500 46.800 Q98.300 45.100 100 40.300 Z" fill="#faecc0" stroke="#b8995a" stroke-width="2"/>
+  <g id="angel_mist_legend_stole" stroke="#b8995a" stroke-width="2.4">
+    <g>
+      <path d="M76.200 147.500 C74.500 154 73 162 72.500 169.500 Q79 173.500 85 170.500 C85.300 163 85.700 156 86.400 148.500" fill="#efd592"/>
+      <path d="M76.500 160.500 C77 156.500 82.500 157 82.500 160.500 C82.500 163 79.300 163 79.300 161" fill="none" stroke-width="1.800"/>
+      <path d="M76 167 Q79 168.600 82 167.500" fill="none" stroke="#faecc0"/>
+    </g>
+    <g transform="matrix(-1 0 0 1 200 0)">
+      <path d="M76.200 147.500 C74.500 154 73 162 72.500 169.500 Q79 173.500 85 170.500 C85.300 163 85.700 156 86.400 148.500" fill="#efd592"/>
+      <path d="M76.500 160.500 C77 156.500 82.500 157 82.500 160.500 C82.500 163 79.300 163 79.300 161" fill="none" stroke-width="1.800"/>
+      <path d="M76 167 Q79 168.600 82 167.500" fill="none" stroke="#faecc0"/>
+    </g>
+  </g>
+  <g id="angel_mist_legend_rolls" stroke="#b4c0da" stroke-width="2.6">
+    <g>
+      <path d="M22 187 C10 187 8 175 18 172.500 C20 164.500 32 162.500 37 168 C44 163.500 54 166 56 172.500 C64 171.500 69 178 65 183 C63 186 60 187 56 187 Z" fill="url(#angel_mist_legend_mist)"/>
+      <path d="M27 180 C29 174 39 174 39 180 C39 183.500 33.500 183.500 33.500 180" fill="none" opacity="0.75"/>
+    </g>
+    <g transform="matrix(-1 0 0 1 200 0)">
+      <path d="M22 187 C10 187 8 175 18 172.500 C20 164.500 32 162.500 37 168 C44 163.500 54 166 56 172.500 C64 171.500 69 178 65 183 C63 186 60 187 56 187 Z" fill="url(#angel_mist_legend_mist)"/>
+      <path d="M27 180 C29 174 39 174 39 180 C39 183.500 33.500 183.500 33.500 180" fill="none" opacity="0.75"/>
+    </g>
+  </g>
+</g>
+</svg>

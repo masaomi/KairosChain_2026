@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_pegasus legend back</title>
+<defs>
+  <radialGradient id="imaginary_pegasus_legend_back_dawn" gradientUnits="userSpaceOnUse" cx="56" cy="94" r="86">
+    <stop offset="0.4" stop-color="#fbf6ec"/>
+    <stop offset="0.68" stop-color="#f8dfb0"/>
+    <stop offset="1" stop-color="#efb6b0"/>
+  </radialGradient>
+  <linearGradient id="imaginary_pegasus_legend_back_tail" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#f3cfb4"/>
+    <stop offset="1" stop-color="#fbe6d2"/>
+  </linearGradient>
+</defs>
+<g stroke="#7c87ad" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="imaginary_pegasus_legend_back_wing_left">
+    <g fill="url(#imaginary_pegasus_legend_back_dawn)">
+      <path d="M56 96 C42 88 28 85 11 87 C13 101 26 112 46 112 Z"/>
+      <path d="M54 92 C46 70 32 56 10 51 C9.5 69 20 88 44 100 Z"/>
+      <path d="M56 92 C50 62 38 36 13 28 C10 46 22 72 46 96 Z"/>
+      <path d="M58 92 C58 64 52 26 27 14 C22 34 30 64 48 94 Z"/>
+      <path d="M62 92 C66 66 76 22 46 10 C38 24 38 54 50 92 Z"/>
+    </g>
+    <path d="M48 21 Q54 38 53 57 M29 24 Q32 37 37 46 M16 34 Q18 39 22 42" fill="none" stroke-width="2.2" opacity="0.4"/>
+  </g>
+  <g id="imaginary_pegasus_legend_back_wing_right" transform="translate(200 0) scale(-1 1)">
+    <g fill="url(#imaginary_pegasus_legend_back_dawn)">
+      <path d="M56 96 C42 88 28 85 11 87 C13 101 26 112 46 112 Z"/>
+      <path d="M54 92 C46 70 32 56 10 51 C9.5 69 20 88 44 100 Z"/>
+      <path d="M56 92 C50 62 38 36 13 28 C10 46 22 72 46 96 Z"/>
+      <path d="M58 92 C58 64 52 26 27 14 C22 34 30 64 48 94 Z"/>
+      <path d="M62 92 C66 66 76 22 46 10 C38 24 38 54 50 92 Z"/>
+    </g>
+    <path d="M48 21 Q54 38 53 57 M29 24 Q32 37 37 46 M16 34 Q18 39 22 42" fill="none" stroke-width="2.2" opacity="0.4"/>
+  </g>
+</g>
+<path id="imaginary_pegasus_legend_back_tail_plume" d="M128 146 C134 126 150 113 168 116 C186 119 191 135 187 150 C184 159 185 165 190 168 C181 175 169 172 163 165 C162 170 156 173 147 172 C151 167 151 162 148 157 C141 157 132 154 128 146 Z" fill="url(#imaginary_pegasus_legend_back_tail)" stroke="#b57c6d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

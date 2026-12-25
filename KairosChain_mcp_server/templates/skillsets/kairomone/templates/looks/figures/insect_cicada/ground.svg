@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_cicada ground</title>
+<defs>
+  <radialGradient id="insect_cicada_ground_halo">
+    <stop offset="0" stop-color="#d8eada"/>
+    <stop offset="0.72" stop-color="#e6f1e4" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#e6f1e4" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#insect_cicada_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="55" ry="6" fill="#dde2d5"/>
+</svg>

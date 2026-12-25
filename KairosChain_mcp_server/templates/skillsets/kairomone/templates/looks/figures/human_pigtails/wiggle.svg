@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_pigtails wiggle</title>
+<defs>
+  <linearGradient id="human_pigtails_wiggle_hair" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#e6a27e"/>
+    <stop offset="1" stop-color="#cb7a5c"/>
+  </linearGradient>
+</defs>
+<g stroke="#9f5d49" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="url(#human_pigtails_wiggle_hair)">
+  <path d="M60 71 C49 65 35 67 30 79 C24 94 31 106 24 118 C29 119 33 118 36 116 C36 119 35 122 33 125 C42 122 48 112 47 102 C46 96 51 91 60 90 Z"/>
+  <path d="M140 71 C151 65 165 67 170 79 C176 94 169 106 176 118 C171 119 167 118 164 116 C164 119 165 122 167 125 C158 122 152 112 153 102 C154 96 149 91 140 90 Z"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M41 91 C38 98 41 105 38 112" stroke="#9f5d49" stroke-width="2.2" opacity="0.5"/>
+  <path d="M159 91 C162 98 159 105 162 112" stroke="#9f5d49" stroke-width="2.2" opacity="0.5"/>
+  <path d="M34 85 Q35 77 41 74" stroke="#f4c6a6" stroke-width="3.4"/>
+  <path d="M160 74 Q165 77 166 84" stroke="#f4c6a6" stroke-width="3" opacity="0.6"/>
+</g>
+</svg>

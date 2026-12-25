@@ -132,7 +132,8 @@ class Kairomone09FirstrunTest < Minitest::Test
   # passed over, and recover_companion_memory settles it as before.
   def test_a_chat_summarys_directory_is_still_settled_only_by_its_own_call
     store = create
-    consent = store.configure_companion(request_id: 'on', expected_revision: 0, memory_enabled: true)[:applied_revision]
+    # Since 2026-12-24 a new Kairomone starts with its memory switch on, as revision 1.
+    consent = store.companion_status[:companion]['revision']
     assert_raises(StandardError) do
       with_failing_writes do
         store.remember_companion(request_id: 'mem', conversation_id: 'conv', message_ids: %w[m1], consent_revision: consent,

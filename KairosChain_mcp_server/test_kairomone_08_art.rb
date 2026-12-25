@@ -221,9 +221,10 @@ class Kairomone08ArtTest < Minitest::Test
   # Changed for the egg lottery (step one): the draw is fixed through its
   # seam, and the page carries the egg of that birth where an egg is shown;
   # an individual made as 0.9.1 made it (birthless) still carries the
-  # built-in egg.
+  # built-in egg. The first is made as 0.10.0 made it (classic_births), so its
+  # egg is its pattern's own.
   def test_a_drawing_that_fails_the_check_now_is_shown_as_the_egg_and_not_given_out
-    [[with_draws(roll: 0) { create }, egg_of('p01')], [birthless { create('plain') }, Kairomone::Art::EGG]].each do |store, egg|
+    [[classic_births { with_draws(roll: 0) { create } }, egg_of('p01')], [birthless { create('plain') }, Kairomone::Art::EGG]].each do |store, egg|
       good = store.accept_art(proposal: store.propose_art(svg: FOX, form: FORM)[:proposal])[:sha256]
       crafted = svg('<path d="M0 0"/><script>alert(1)</script>')
       sha = Digest::SHA256.hexdigest(crafted)

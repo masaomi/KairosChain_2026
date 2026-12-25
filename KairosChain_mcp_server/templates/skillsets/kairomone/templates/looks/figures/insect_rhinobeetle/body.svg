@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_rhinobeetle body</title>
+<defs>
+  <linearGradient id="insect_rhinobeetle_body_shell" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d3a892"/>
+    <stop offset="1" stop-color="#a3766a"/>
+  </linearGradient>
+  <linearGradient id="insect_rhinobeetle_body_case" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#b5877a"/>
+    <stop offset="1" stop-color="#a3766a"/>
+  </linearGradient>
+</defs>
+<g stroke="#7f584e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 96 C58 88 44.5 91 39 102 C33.5 113.5 34 131 40 140 C45.4 148 56 150.5 66 144 Z M134 96 C142 88 155.5 91 161 102 C166.5 113.5 166 131 160 140 C154.6 148 144 150.5 134 144 Z" fill="url(#insect_rhinobeetle_body_case)"/>
+  <path d="M41.2 116.4 Q42 108.8 45.8 103.6 M158.8 116.4 Q158 108.8 154.2 103.6" fill="none" stroke="#f1d8c7" stroke-width="3.4"/>
+  <ellipse cx="56" cy="151" rx="11.5" ry="6.2" transform="rotate(-10 56 151)" fill="#a3766a"/>
+  <ellipse cx="144" cy="151" rx="11.5" ry="6.2" transform="rotate(10 144 151)" fill="#a3766a"/>
+  <ellipse cx="80" cy="157.5" rx="12" ry="8" fill="#a3766a"/>
+  <ellipse cx="121" cy="157.5" rx="12" ry="8" fill="#a3766a"/>
+  <path d="M85.1 73.8 C90.6 72.3 93.5 69.6 93.5 64 C93.5 60.5 91 58.8 88 57.1 C86.5 56.3 85.1 55.5 83.7 54.7 C80.2 52.6 76.8 50.4 76.6 46.5 C76.4 42.5 81.6 41.3 83.8 44.5 C85.2 46.5 87.2 47.7 89.4 48.9 C95 51.4 96.8 55.2 100.8 55.2 C104.4 55.2 105.4 49.4 111.2 46.9 C113.4 45.7 115.4 44.5 116.8 42.5 C119 39.3 124.2 40.5 124 44.5 C123.8 48.4 120.4 50.6 116.9 52.7 C115.5 53.5 114.1 54.3 112.6 55.1 C109.6 56.8 107.1 58.5 107.1 62 C107.1 68.4 109.6 72.4 114.9 73.8 C133 78.7 144.2 92.6 149 111 C155 135 141 158 100 158 C59 158 45 135 51 111 C55.8 92.6 67 78.7 85.1 73.8 Z" fill="url(#insect_rhinobeetle_body_shell)"/>
+  <path d="M83.7 54.7 C80.2 52.6 76.8 50.4 76.6 46.5 C76.4 42.5 81.6 41.3 83.8 44.5 C85.2 46.5 87.2 47.7 89.4 48.9 Q85.4 50.6 83.7 54.7 Z M116.9 52.7 C120.4 50.6 123.8 48.4 124 44.5 C124.2 40.5 119 39.3 116.8 42.5 C115.4 44.5 113.4 45.7 111.2 46.9 Q115.2 48.6 116.9 52.7 Z" fill="#efd4a2"/>
+  <path d="M92.6 79 C95 87.5 96.8 96.5 97.8 104 M108 79 C105.6 87.5 103.4 96.5 102.3 104" fill="none" stroke="#a3766a" stroke-width="2.2" opacity="0.7"/>
+  <path d="M63.5 96.5 Q67.5 87.6 77 83.2 M60.4 103.6 V103.8" fill="none" stroke="#f1d8c7" stroke-width="4.2"/>
+  <path d="M97 71 Q97.8 66 97.4 61.5" fill="none" stroke="#f1d8c7" stroke-width="3"/>
+  <path d="M100 157.6 C72 157.6 56 141 56.2 123 C56.4 111 65.5 101.5 79 101.5 C88.6 101.5 94.6 105.6 97.6 110.4 Q100 114 102.4 110.4 C105.4 105.6 111.4 101.5 121 101.5 C134.5 101.5 143.6 111 143.8 123 C144 141 128 157.6 100 157.6 Z" fill="#f9ecd7" stroke="#a3766a" stroke-width="2.4"/>
+  <path d="M149 111 C155 135 141 158 100 158 C59 158 45 135 51 111" fill="none"/>
+  <g transform="rotate(8 150 130)">
+    <path d="M149 124.6 C153.6 120.8 162 120.6 166 124.8 C168.6 127.6 168.2 130.6 165.6 131.8 C168 133.6 167.2 137.6 163 138.8 C157 140.4 150 138.4 147.4 133.4 C145.8 130.2 146.4 126.8 149 124.6 Z" fill="#d3a892"/>
+    <path d="M165.6 131.8 Q162.4 132.6 159 131.4" fill="none" stroke-width="2.2"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="130" rx="7" ry="4"/><ellipse cx="133" cy="130" rx="7" ry="4"/>
+</g>
+</svg>

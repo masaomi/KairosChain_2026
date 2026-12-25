@@ -47,7 +47,7 @@ module Kairomone
     # The built-in egg: shown in the egg stage, after it where no starter
     # figure is (see starter), and in place of an accepted drawing that
     # cannot be shown. It passes the check itself. An individual with a birth
-    # shows the shipped egg of its pattern in its place (Birth, egg_text).
+    # shows a shipped egg of its pattern in its place (Birth, egg_text).
     EGG = <<~SVG.strip.freeze
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140"><title>Kairomone egg</title><ellipse cx="60" cy="130" rx="34" ry="6" fill="#d9d3c3"/><path d="M60 8C32 8 16 52 16 82c0 27 19 44 44 44s44-17 44-44C104 52 88 8 60 8Z" fill="#f6f0df" stroke="#8a7f68" stroke-width="3"/><path d="M28 66l10-8 11 8 11-8 11 8 11-8 10 8" fill="none" stroke="#9cad7e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="46" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><ellipse cx="74" cy="88" rx="3.5" ry="4.5" fill="#3d3a33"/><path d="M54 98q6 5 12 0" fill="none" stroke="#3d3a33" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="38" cy="98" rx="6" ry="3" fill="#f0b9a8"/><ellipse cx="82" cy="98" rx="6" ry="3" fill="#f0b9a8"/></svg>
     SVG
@@ -154,7 +154,9 @@ module Kairomone
 
     # The starter figure of a shipped kind (templates/starters/<kind>.svg):
     # what a hatched Kairomone shows until its owner accepts a drawing of its
-    # own. It is package content, drawn once for the kind. Like any drawing it
+    # own. It is package content, drawn once for the kind; an individual whose
+    # birth holds a look shows a figure of the picture library instead (Looks),
+    # and this one where that cannot be given out. Like any drawing it
     # is read and checked each time it is given out, so what leaves passed the
     # check then. nil for a kind that ships none and for a file that is
     # absent, too large, unreadable or fails the check; the egg is shown then.
@@ -246,17 +248,19 @@ module Kairomone
       valid ? doc : nil
     end
 
-    # One layer's text as it is given out, or nil.
-    def layer_text(path)
+    # One layer's text as it is given out, or nil (it raises where the check
+    # does). The picture library reads its files through it too, its eggs with
+    # an egg's viewBox.
+    def layer_text(path, viewbox = LAYER_VIEWBOX)
       return nil unless File.file?(path) && File.size(path) <= LAYER_MAX
 
       bytes = File.open(path, 'rb') { |f| f.read(LAYER_MAX + 1) } || +''
       return nil if bytes.bytesize > LAYER_MAX # grew since it was measured
 
       text = check!(bytes.force_encoding(Encoding::UTF_8))
-      REXML::Document.new(text).root.attributes['viewBox'] == LAYER_VIEWBOX ? text : nil
+      REXML::Document.new(text).root.attributes['viewBox'] == viewbox ? text : nil
     end
-    private_class_method :starter_manifest, :layer_text
+    private_class_method :starter_manifest
   end
 
   class Instance
@@ -422,6 +426,10 @@ module Kairomone
     # milestone. An individual past the egg stage that has never had a drawing
     # accepted shows the starter figure of its kind where the package ships
     # one (shown: 'starter'): no record names it and it answers no milestone.
+    # For one born with the picture library that figure is its library figure at
+    # its stage, and the parts it was joined from come fourth, so that the page
+    # draws its layers from the same reading; the kind's one starter stands in
+    # where the library has none to give.
     def art_shown(ledger, level = nil)
       level ||= progression_status(ledger)[:level]
       stage = Vocabulary.stage(level)['id']
@@ -441,8 +449,11 @@ module Kairomone
       end
       # Only an individual with no accepted drawing at all: one whose drawing
       # is absent or fails the check shows the egg, as it always did.
-      starter = stage == 'egg' || !Records.of_type(ledger, 'kairomone_art').empty? ? nil : Art.starter(starter_kind(ledger))
-      return [view.merge(shown: 'starter'), starter, -1] if starter
+      if stage != 'egg' && Records.of_type(ledger, 'kairomone_art').empty?
+        parts = library_parts(ledger, stage)
+        starter = parts ? parts[:flat] : Art.starter(starter_kind(ledger))
+        return [view.merge(shown: 'starter'), starter, -1, parts] if starter
+      end
 
       [view, egg_text(ledger), -1]
     end
@@ -483,10 +494,13 @@ module Kairomone
     # limit (so a count of the list is never read as the total). Only while
     # the starter is shown, its layers (Art.starter_layers, nil when they
     # cannot be given out; the flat image stays the fallback); only while the
-    # egg is shown, the reason it is (art_egg_reason). The snapshot never
+    # egg is shown, the reason it is (art_egg_reason). One born with the
+    # picture library keeps its figure's layers beside an accepted drawing, so
+    # that the page can offer both; for everyone else a drawing ends the
+    # starter, as the page told them when they accepted it. The snapshot never
     # reads this.
     def art_page(ledger, level, limit: 3)
-      view, text, shown_milestone = art_shown(ledger, level)
+      view, text, shown_milestone, parts = art_shown(ledger, level)
       answered = Set.new(Records.of_type(ledger, 'kairomone_art').filter_map { |r| r['proposal_sha256'] })
       waiting = piece_files('proposals').filter_map do |sha|
         next if answered.include?(sha)
@@ -504,7 +518,8 @@ module Kairomone
                      end
       page = view.merge(data_uri: Art.data_uri(text), waiting: shown, waiting_more: passing.length > limit)
       case view[:shown]
-      when 'starter' then page[:layers] = Art.starter_layers(starter_kind(ledger), view[:stage])
+      when 'starter' then page[:layers] = parts ? Looks.block(parts) : Art.starter_layers(starter_kind(ledger), view[:stage])
+      when 'drawing' then (parts = library_parts(ledger, view[:stage])) && page[:layers] = Looks.block(parts)
       when 'egg' then page[:egg_reason] = art_egg_reason(ledger, view[:stage])
       end
       page

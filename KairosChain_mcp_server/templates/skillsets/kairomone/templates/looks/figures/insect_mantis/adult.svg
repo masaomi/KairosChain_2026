@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_mantis adult</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_mantis_adult_wings">
+    <path d="M150.5 99 C151 88 152 78 156.5 69 C161 72 164.5 77 166 84 L158 99 Z" fill="#e9f0cb" stroke="#6c8f66" stroke-width="2.8"/>
+    <path d="M150.3 139.3 C150.5 138 150.5 137 150.5 135 C151.5 127.5 144.5 124 138 126.5 L137.2 126.5 L139.6 119 A17.5 20.5 28 0 0 149.5 102 C151.5 92 157 82 166 76 C176 92 174 120 150.3 139.3 Z" fill="#c4dda0" stroke="#6c8f66" stroke-width="2.8"/>
+    <path d="M148 122 C153 110 158 97 164.5 85 M151 115.5 Q157.5 116.5 163 113.5 M155 106 Q162 105.5 167 101" fill="none" stroke="#93b37f" stroke-width="2.2"/>
+  </g>
+  <g id="insect_mantis_adult_plumes_left" fill="#efd39b" stroke="#6c8f66" stroke-width="2.8">
+    <path d="M78.6 43.5 C73.5 39 74 33 80 28.5 C85 33.5 84 39.5 78.6 43.5 Z"/>
+    <path d="M83.8 51.6 C80 57 73.5 56 69 50.5 C74 46 80.5 46.5 83.8 51.6 Z"/>
+  </g>
+  <g id="insect_mantis_adult_plumes_right" transform="matrix(-1 0 0 1 200 0)" fill="#efd39b" stroke="#6c8f66" stroke-width="2.8">
+    <path d="M78.6 43.5 C73.5 39 74 33 80 28.5 C85 33.5 84 39.5 78.6 43.5 Z"/>
+    <path d="M83.8 51.6 C80 57 73.5 56 69 50.5 C74 46 80.5 46.5 83.8 51.6 Z"/>
+  </g>
+</g>
+</svg>

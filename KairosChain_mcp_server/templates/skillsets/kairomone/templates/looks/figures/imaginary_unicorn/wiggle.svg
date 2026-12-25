@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_unicorn wiggle</title>
+<defs>
+  <linearGradient id="imaginary_unicorn_wiggle_tail" x1="0%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0.35" stop-color="#c5b2da"/>
+    <stop offset="1" stop-color="#b3d8cf"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M135 141 C144 135 156 130.5 164 135 C171.5 139.5 171.5 146.5 167.5 150.5 C165.5 153.5 168 157.5 175 157 C169 164.5 156 165.5 153 157 C151 151 157 149 154.5 145.5 C151 142.5 143 144.5 133 148 Z" fill="url(#imaginary_unicorn_wiggle_tail)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M150 139 C158 137 164 141 161.5 147 C159.5 152 160.5 157.5 165.5 159.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M163 138.5 Q167 141 165.8 145.5" fill="none" stroke="#e0d4ec" stroke-width="2.6"/>
+</g>
+</svg>

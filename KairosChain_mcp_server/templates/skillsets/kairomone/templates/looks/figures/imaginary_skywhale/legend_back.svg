@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_skywhale legend back</title>
+<defs>
+  <linearGradient id="imaginary_skywhale_legend_back_dusk" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#a5a4d4"/>
+    <stop offset="1" stop-color="#c6c6e6"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="168" rx="84" ry="6" fill="#dcdfe6"/>
+<g id="imaginary_skywhale_legend_back_fountain" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 36 C94 17 78 10 60 12 C36 15 17 33 13 59 C11 68 9 74 11 81 C12 92 24 95 30 87 C35 94 47 93 49 84 C55 89 63 88 68 82 L100 90 L138 79 C147 84 156 81 157 74 C162 80 173 78 174 70 C181 75 191 71 189 61 C190 52 186 44 183 38 C174 20 158 11 140 12 C122 10 106 17 100 36 Z" fill="#eaf2f8" stroke="#7084a8" stroke-width="2.8"/>
+  <path d="M100 44 C92 26 78 19 61 20 C41 22 25 38 21 60 C20 66 19 70 20 73 C24 80 31 79 34 73 C39 80 48 78 51 71 C56 76 62 75 68 72 L134 72 C142 76 150 74 152 69 C157 74 167 72 169 66 C174 69 182 64 182.5 56 C182 50 178 45 175 40 C167 26 155 19 140 20 C122 19 108 27 100 44 Z" fill="url(#imaginary_skywhale_legend_back_dusk)"/>
+  <path d="M84 47 C66 45 52 54 47 70 M114 46 C120 40 130 39 144 44" fill="none" stroke="#eaf2f8" stroke-width="2.6" opacity="0.8"/>
+  <path d="M17 83 Q21 88 26 84 M37 84 Q41 88 45 83 M180 67 Q184 67 186 63" fill="none" stroke="#b9c9e3" stroke-width="2.4"/>
+</g>
+<g id="imaginary_skywhale_legend_back_constellation" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M30.5 57 L36 49 M47.500 38 L55 33.500 M65 32.200 L92 38 M108 37 L122.500 31.500 M132 30.800 L158 35" fill="none" stroke="#f9e8b2" stroke-width="1.6"/>
+  <g fill="#f9e8b2" stroke="#f9e8b2" stroke-width="1.4">
+    <path transform="translate(28 62) rotate(-12) scale(0.85)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+    <path transform="translate(40 42) rotate(-8) scale(1.4)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+    <path transform="translate(60 31) rotate(10) scale(0.85)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+    <path transform="translate(127 30) rotate(-10) scale(0.8)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+    <path transform="translate(164 36) rotate(12) scale(1.05)" d="M0 -5 L1.5 -2 L4.8 -1.5 L2.4 0.8 L2.9 4 L0 2.5 L-2.9 4 L-2.4 0.8 L-4.8 -1.5 L-1.5 -2 Z"/>
+  </g>
+</g>
+</svg>

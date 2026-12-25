@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_radish adult</title>
+<g id="plant_radish_adult_stalks" fill="none" stroke="#7a9068" stroke-width="3" stroke-linecap="round">
+  <path d="M98 60 C96 50 91 41 86 31"/>
+  <path d="M102 60 C104 48 110 38 115 27"/>
+</g>
+<g id="plant_radish_adult_blossoms" fill="#f0e6f4" stroke="#a893b3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path transform="rotate(-16 86 31)" d="M83.7 28.7 C80.2 24.8 82.5 21.8 86 22.6 C89.5 21.8 91.8 24.8 88.3 28.7 C92.2 25.2 95.2 27.5 94.4 31 C95.2 34.5 92.2 36.8 88.3 33.3 C91.8 37.2 89.5 40.2 86 39.4 C82.5 40.2 80.2 37.2 83.7 33.3 C79.8 36.8 76.8 34.5 77.6 31 C76.8 27.5 79.8 25.2 83.7 28.7 Z"/>
+  <path transform="rotate(18 115 27)" d="M112.4 24.4 C108.4 20 111 16.6 115 17.4 C119 16.6 121.6 20 117.6 24.4 C122 20.4 125.4 23 124.6 27 C125.4 31 122 33.6 117.6 29.6 C121.6 34 119 37.4 115 36.6 C111 37.4 108.4 34 112.4 29.6 C108 33.6 104.6 31 105.4 27 C104.6 23 108 20.4 112.4 24.4 Z"/>
+  <path transform="rotate(6 100 60)" d="M97.4 57.4 C93.4 53 96 49.6 100 50.4 C104 49.6 106.6 53 102.6 57.4 C107 53.4 110.4 56 109.6 60 C110.4 64 107 66.6 102.6 62.6 C106.6 67 104 70.4 100 69.6 C96 70.4 93.4 67 97.4 62.6 C93 66.6 89.6 64 90.4 60 C89.6 56 93 53.4 97.4 57.4 Z"/>
+</g>
+<g fill="#d9c5e3">
+  <circle cx="86" cy="31" r="4.2"/><circle cx="115" cy="27" r="4.6"/><circle cx="100" cy="60" r="4.6"/>
+</g>
+<g fill="#e9cb82">
+  <circle cx="86" cy="31" r="2.6"/><circle cx="115" cy="27" r="2.9"/><circle cx="100" cy="60" r="2.9"/>
+</g>
+</svg>

@@ -46,7 +46,7 @@ assert.equal((template.match(/<button\b/g) || []).length, 2, 'only the two langu
 for (const needle of ['width=device-width, initial-scale=1', 'min-height:44px', '@media(max-width:480px)', 'grid-template-columns:1fr', 'overflow-wrap:anywhere', 'focus-visible']) {
   assert(template.includes(needle), needle);
 }
-for (const words of ['まだ職業はない', 'No profession yet', '能力や気持ちをはかるものではありません', 'not ability, and not feeling', '同期されません', 'it is not synced', '学習の依頼や題目は載せていません']) {
+for (const words of ['まだ職業はない', 'No profession yet', '能力や気持ちをはかるものではありません', 'not ability, and not feeling', '書き出した時点の写し · あとから変わりません', 'it is not synced', '学習の依頼や話題は載せていません']) {
   assert(template.includes(words), words);
 }
 new vm.Script(executable, { filename: 'kairomone-status-ui.js' });
@@ -190,20 +190,20 @@ assert.equal(view.n('lineage').children[0].textContent, '系譜はありませ�
 assert.equal(en(view).n('profession-name').textContent, 'No profession yet');
 data = clone(); data.profession = { chosen: true, name: null, lineage: [42, '', 'Parent'] };
 view = en(execute(data));
-assert.equal(view.n('profession-name').textContent, 'The profession’s name was left out by the public check');
+assert.equal(view.n('profession-name').textContent, 'The profession’s name was left out by the privacy check');
 assert.deepEqual(view.n('lineage').children.map(c => c.textContent), ['Parent']);
 
 // --- The hero: egg, withheld drawing, unusable images -----------------------
 data = clone(); data.drawing = { shown: 'egg', data_uri: egg };
 view = en(execute(data));
-assert.equal(view.n('hero-image').getAttribute('alt'), 'An egg, not yet drawn');
-assert.equal(view.n('hero-caption').textContent, 'Not drawn yet; shown as an egg');
+assert.equal(view.n('hero-image').getAttribute('alt'), 'An egg; no drawing yet');
+assert.equal(view.n('hero-caption').textContent, 'No drawing yet, so it is shown as an egg');
 data = clone(); data.drawing = { shown: 'drawing', form: 'Synthetic' };
 view = en(execute(data));
 assert.equal(view.n('hero-image').hidden, true);
 assert.equal(view.n('hero-image').getAttribute('src'), undefined);
 assert.equal(view.n('hero-placeholder').hidden, false);
-assert.equal(view.n('hero-caption').textContent, 'This drawing was left out by the public check');
+assert.equal(view.n('hero-caption').textContent, 'This drawing was left out by the privacy check');
 for (const uri of ['javascript:alert(1)', 'data:text/html;base64,PHN2Zy8+', 'data:image/svg+xml,<svg onload=alert(1)>', 'data:image/svg+xml;base64,PHN2Zy8+"><script>', 'https://example.org/a.svg', 42, null]) {
   data = clone(); data.drawing = { shown: 'drawing', data_uri: uri }; data.drawings = [{ data_uri: uri, missing: false, level: 10 }];
   view = execute(data);
@@ -235,7 +235,7 @@ for (const bad of [-1, 1.5, '3', null, 9007199254740992, undefined]) {
   data = clone(); data.counts = { lifetime_cycles: bad, learned_sources: bad, own_growth_l1: bad, own_growth_l2: bad };
   view = en(execute(data));
   for (const id of ['count-lifetime', 'count-sources', 'count-l1', 'count-l2']) assert.equal(view.n(id).textContent, '—', id + ' ' + String(bad));
-  assert.equal(view.n('lifetime-note').textContent, 'Could not be counted at this moment');
+  assert.equal(view.n('lifetime-note').textContent, 'Could not be counted when this was written');
 }
 data = clone(); data.counts.lifetime_cycles = 0;
 assert.equal(en(execute(data)).n('lifetime-note').textContent, 'Counts only cycles whose knowledge is still here');

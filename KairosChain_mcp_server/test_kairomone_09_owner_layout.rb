@@ -52,7 +52,9 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
           depth -= 1 if rest[i] == '}'
           depth.zero?
         end
-        media[rest[at + 6...open].strip] = rest[open + 1...close]
+        # One condition may head several blocks (2026-12-24): a new rule stands in a block of its own beside the long one,
+        # as the diary card's order does, and adds to the first.
+        (media[rest[at + 6...open].strip] ||= +'') << rest[open + 1...close]
         rest = rest[close + 1..]
       end
       [top, media]
@@ -165,6 +167,33 @@ class Kairomone09OwnerLayoutTest < Minitest::Test
       rule = declarations(top, selector)
       assert rule['max-height'], "#{selector} has a height limit"
       assert_equal 'contain', rule['object-fit'], selector
+    end
+  end
+
+  # A waiting drawing seen large (night candidate drawing-zoom, ported on 2026-12-24): a layer over the page that takes
+  # no room in it, over everything but the box of waiting requests; it changes no size over time and in no pointed-at
+  # state, and it asks, places, scrolls and stores nothing.
+  def test_a_waiting_drawing_seen_large_takes_no_room_and_stays_under_the_waiting_requests
+    top, media = split_css
+    layer = declarations(top, '.zoom')
+    assert_equal %w[fixed 0], layer.values_at('position', 'inset'), 'over the whole window, out of the flow'
+    three = media.keys.find { |k| k == '(min-width:1280px) and (min-height:721px)' }
+    one = media.keys.find { |k| k == 'not all and (min-width:1280px) and (min-height:721px)' }
+    held = declarations(media[one], '.pending')
+    assert_operator layer.fetch('z-index').to_i, :<, held.fetch('z-index').to_i, 'one column: under the held box'
+    assert_operator layer.fetch('z-index').to_i, :>, css.scan(/position:sticky;top:0;z-index:(\d+)/).flatten.map(&:to_i).max, 'and over the hero that stays at the top'
+    lifted = declarations(media[three], '.asking .pending')
+    assert_equal ['relative', held.fetch('z-index')], lifted.values_at('position', 'z-index'), 'three columns: the box in its place is lifted over the layer'
+    assert_includes declarations(media[one], '.asking .zoom').fetch('padding-bottom'), held.fetch('max-height'), 'the picture keeps out of the held box\'s room'
+    assert_match(%r{</aside>\s*</div>\s*<div id="zoom" class="zoom"[^>]* hidden>}, html, 'beside the columns, not in a card')
+    css.scan(/([^{}]*(?:\.zoom|\.cell)[^{}]*)\{([^{}]*)\}/).each do |selector, body|
+      refute_match(/:hover|:active/, selector, 'no pointed-at state changes the pictures')
+      refute_match(/(?:\A|;)\s*(?:transition|animation|transform)/, body, "#{selector.strip}: no size changes over time")
+    end
+    %w[compareCell openZoom closeZoom keepZoom zoomKey].each do |name|
+      body = script[/  function #{name}\([^)]*\) \{(.*?)\n  \}/m, 1] or flunk "no #{name}"
+      refute_match(/askKey|\bask\(|\bplace\(|\bsend\(|\bapi\(|fetch|scrollInto|scrollTo|Storage|\.style\b|\.src\s*=[^=]/, body,
+                   "#{name}: asks, places, sends, scrolls and stores nothing")
     end
   end
 

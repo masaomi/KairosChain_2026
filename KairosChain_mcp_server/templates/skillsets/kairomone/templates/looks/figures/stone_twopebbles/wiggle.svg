@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone two pebbles wiggle</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M164 130 C170 129 176 134 176 141 C169 142 163 138 161 133 Z" fill="#cbd6b0" stroke="#7f8d69" stroke-width="2.8"/>
+  <path d="M136 130 C156 137 173 131 174 112 C174.500 100 158 98 159 109 C159.500 117 168 116 167 110" fill="none" stroke="#7f8d69" stroke-width="10.6"/>
+  <path d="M136 130 C156 137 173 131 174 112 C174.500 100 158 98 159 109 C159.500 117 168 116 167 110" fill="none" stroke="#aab98f" stroke-width="5.2"/>
+  <path d="M168 125 Q173 119 173.500 111" fill="none" stroke="#cbd6b0" stroke-width="1.8"/>
+</g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_firefly legend back</title>
+<defs>
+  <radialGradient id="insect_firefly_legend_back_dusk">
+    <stop offset="0" stop-color="#f6ea92" stop-opacity="0.6"/>
+    <stop offset="0.6" stop-color="#f6ea92" stop-opacity="0.45"/>
+    <stop offset="1" stop-color="#f6ea92" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="insect_firefly_legend_back_reed" gradientUnits="userSpaceOnUse" cx="100" cy="100" r="105">
+    <stop offset="0.35" stop-color="#a9c2ac"/>
+    <stop offset="0.9" stop-color="#d5e2d0"/>
+  </radialGradient>
+  <radialGradient id="insect_firefly_legend_back_glow">
+    <stop offset="0" stop-color="#f6ea92" stop-opacity="0.95"/>
+    <stop offset="0.5" stop-color="#f6ea92" stop-opacity="0.6"/>
+    <stop offset="1" stop-color="#f6ea92" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="insect_firefly_legend_back_lamp" cx="46%" cy="48%" r="62%">
+    <stop offset="0" stop-color="#fffbdc"/>
+    <stop offset="0.55" stop-color="#f6ea92"/>
+    <stop offset="1" stop-color="#e2cc68"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="92" r="84" fill="url(#insect_firefly_legend_back_dusk)"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="url(#insect_firefly_legend_back_reed)" stroke="#7f9b86" stroke-width="2.8">
+    <path d="M68 162 C50 146 30 146 13 157 C30 167 50 168 68 165 Z"/>
+    <path d="M132 162 C150 147 171 147 187 158 C171 168 150 168 132 165 Z"/>
+    <path d="M54 102 C46 90 32 76 18 84 C28 92 36 106 50 124 Z"/>
+    <path d="M146 102 C154 89 168 73 182 81 C172 90 164 105 150 123 Z"/>
+    <path d="M60 80 C58 48 44 16 20 24 C44 2 78 26 84 72 Z"/>
+    <path d="M140 80 C142 46 156 14 180 20 C156 -1 122 24 116 72 Z"/>
+  </g>
+  <path d="M71 74 C67 40 47 11 26 20.5 M129 74 C133 38 153 9 174 17 M50 110 C43 98 34 87 25 85 M150 110 C157 98 166 86 175 82.5 M58 160 Q40 153 24 156.5 M142 160 Q160 154 176 157.5" fill="none" stroke="#7f9b86" stroke-width="2" opacity="0.6"/>
+  <g fill="url(#insect_firefly_legend_back_glow)">
+    <circle cx="21" cy="42" r="20"/>
+    <circle cx="179" cy="38" r="20"/>
+    <circle cx="18" cy="98" r="16"/>
+    <circle cx="182" cy="95" r="16"/>
+  </g>
+  <g transform="translate(20 24)" stroke-width="2.8">
+    <path d="M-8.5 11 C-11.5 19 -8 30 0 30 C8 30 11.5 19 8.5 11 Z" fill="url(#insect_firefly_legend_back_lamp)" stroke="#b09a58"/>
+    <path d="M-7.6 21.5 Q0 25 7.6 21.5" fill="none" stroke="#b09a58" stroke-width="2" opacity="0.5"/>
+    <path d="M-5 15.5 Q-6 18 -5 20" fill="none" stroke="#ffffff" opacity="0.9"/>
+    <path d="M0 0 C4 0 7 3 9 11.5 C4 14.5 -4 14.5 -9 11.5 C-7 3 -4 0 0 0 Z" fill="#858cb4" stroke="#696f96"/>
+    <path d="M-7 6.6 Q0 9 7 6.6" fill="none" stroke="#696f96" stroke-width="2"/>
+  </g>
+  <g transform="translate(180 20)" stroke-width="2.8">
+    <path d="M-8.5 11 C-11.5 19 -8 30 0 30 C8 30 11.5 19 8.5 11 Z" fill="url(#insect_firefly_legend_back_lamp)" stroke="#b09a58"/>
+    <path d="M-7.6 21.5 Q0 25 7.6 21.5" fill="none" stroke="#b09a58" stroke-width="2" opacity="0.5"/>
+    <path d="M-5 15.5 Q-6 18 -5 20" fill="none" stroke="#ffffff" opacity="0.9"/>
+    <path d="M0 0 C4 0 7 3 9 11.5 C4 14.5 -4 14.5 -9 11.5 C-7 3 -4 0 0 0 Z" fill="#858cb4" stroke="#696f96"/>
+    <path d="M-7 6.6 Q0 9 7 6.6" fill="none" stroke="#696f96" stroke-width="2"/>
+  </g>
+  <g transform="translate(18 84) scale(0.72)" stroke-width="3.6">
+    <path d="M-8.5 11 C-11.5 19 -8 30 0 30 C8 30 11.5 19 8.5 11 Z" fill="url(#insect_firefly_legend_back_lamp)" stroke="#b09a58"/>
+    <path d="M-4.5 17 Q-5 19 -4.2 21" fill="none" stroke="#ffffff" opacity="0.9"/>
+    <path d="M0 0 C4 0 7 3 9 11.5 C4 14.5 -4 14.5 -9 11.5 C-7 3 -4 0 0 0 Z" fill="#858cb4" stroke="#696f96"/>
+  </g>
+  <g transform="translate(182 81) scale(0.72)" stroke-width="3.6">
+    <path d="M-8.5 11 C-11.5 19 -8 30 0 30 C8 30 11.5 19 8.5 11 Z" fill="url(#insect_firefly_legend_back_lamp)" stroke="#b09a58"/>
+    <path d="M-4.5 17 Q-5 19 -4.2 21" fill="none" stroke="#ffffff" opacity="0.9"/>
+    <path d="M0 0 C4 0 7 3 9 11.5 C4 14.5 -4 14.5 -9 11.5 C-7 3 -4 0 0 0 Z" fill="#858cb4" stroke="#696f96"/>
+  </g>
+</g>
+</svg>

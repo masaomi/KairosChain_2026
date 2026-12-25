@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_batears body</title>
+<defs>
+  <linearGradient id="monster_batears_body_fur" gradientUnits="userSpaceOnUse" x1="70" y1="29" x2="122" y2="158">
+    <stop offset="0" stop-color="#c4cbe8"/>
+    <stop offset="1" stop-color="#959dca"/>
+  </linearGradient>
+  <linearGradient id="monster_batears_body_ear" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#efc8b6"/>
+    <stop offset="1" stop-color="#d3a0a2"/>
+  </linearGradient>
+</defs>
+<g stroke="#6c74a3" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#868ebe"/>
+  <ellipse cx="120" cy="157" rx="12" ry="8" fill="#868ebe"/>
+  <path d="M59 89 C43 86.5 27 77 25.5 62 C24 48 35.5 41 34 29 C47 34.5 79 38.5 87 66 Q91.5 63.8 96 63.2 Q97.5 56.8 105 53.6 Q103.2 58.6 105.6 63 Q109.6 63.9 113 66 C121 38.5 153 34.5 166 29 C164.5 41 176 48 174.5 62 C173 77 157 86.5 141 89 C148 99 151 112 150.8 125 C150.4 147.5 127 158 100 158 C73 158 49.6 147.5 49.2 125 C49 112 52 99 59 89 Z" fill="url(#monster_batears_body_fur)"/>
+  <path d="M41.5 39 C52 42.5 72 47.5 78.5 67 Q64.5 71 56.5 81 C43.5 78 33 70.5 33 59 C33 50 40 48.5 41.5 39 Z M158.5 39 C148 42.5 128 47.5 121.5 67 Q135.5 71 143.5 81 C156.5 78 167 70.5 167 59 C167 50 160 48.5 158.5 39 Z" fill="url(#monster_batears_body_ear)" stroke="none"/>
+  <path d="M38.3 50.8 Q42.5 50.2 46.5 52.2 M35.6 60 Q40 58.4 44.6 59.3 M38.6 69.4 Q41.2 66 45.4 65 M161.7 50.8 Q157.5 50.2 153.5 52.2 M164.4 60 Q160 58.4 155.4 59.3 M161.4 69.4 Q158.8 66 154.6 65" fill="none" stroke="#bc868f" stroke-width="2.4"/>
+  <path d="M66 100 Q68.5 89.5 79 84.5" fill="none" stroke="#e5e9f8" stroke-width="4"/>
+  <path d="M93.5 82.5 Q96.6 86.3 100 83 Q103.4 86.3 106.5 82.5" fill="none" stroke="#7e86b4" stroke-width="2.6"/>
+  <path d="M136.5 135.5 C142.5 131.5 153 133 156.7 138.3 C160 143.3 156.4 149.4 149.8 149.8 C142.8 150.2 135 147 133.7 141.8 Q133 137.8 136.5 135.5 Z" fill="#b1b9de"/>
+  <path d="M156.4 141 Q153.2 140 150.2 141 M155.2 146 Q152.2 144.4 149 145.2" fill="none" stroke-width="2"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

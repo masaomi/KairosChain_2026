@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_goldwings wiggle</title>
+<defs>
+  <linearGradient id="angel_goldwings_wiggle_gold" x1="20%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#f7dd98"/>
+    <stop offset="1" stop-color="#dcab52"/>
+  </linearGradient>
+</defs>
+<g id="angel_goldwings_wiggle_left" fill="none" stroke="#a5783a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M78 104 C62 96 44 80 33 60 C30 54 24 55 22 62 C18 76 20 88 28 96 C23 95 20 99 22 104 C25 112 32 116 39 117 C35 118 35 123 38 126 C48 133 62 132 78 130 Z" fill="url(#angel_goldwings_wiggle_gold)"/>
+  <path d="M28 96 Q38 103 54 105" stroke-width="2.4"/>
+  <path d="M39 117 Q47 119 58 118" stroke-width="2.4"/>
+  <path d="M27 66 Q25 76 28 84" stroke="#fdf0c8" stroke-width="3"/>
+</g>
+<g id="angel_goldwings_wiggle_right" transform="matrix(-1 0 0 1 200 0)" fill="none" stroke="#a5783a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M78 104 C62 96 44 80 33 60 C30 54 24 55 22 62 C18 76 20 88 28 96 C23 95 20 99 22 104 C25 112 32 116 39 117 C35 118 35 123 38 126 C48 133 62 132 78 130 Z" fill="url(#angel_goldwings_wiggle_gold)"/>
+  <path d="M28 96 Q38 103 54 105" stroke-width="2.4"/>
+  <path d="M39 117 Q47 119 58 118" stroke-width="2.4"/>
+  <path d="M27 66 Q25 76 28 84" stroke="#fdf0c8" stroke-width="3"/>
+</g>
+</svg>

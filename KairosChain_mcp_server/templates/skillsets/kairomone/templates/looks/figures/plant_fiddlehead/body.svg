@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_fiddlehead body</title>
+<defs>
+  <linearGradient id="plant_fiddlehead_body_fill" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d4e3b2"/>
+    <stop offset="1" stop-color="#9abb8b"/>
+  </linearGradient>
+</defs>
+<g stroke="#718b68" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#adca8f">
+    <path d="M57 122 C53 119 52 114 47 113 C44 112.5 42.5 114.5 42 116.5 C40 111 35 107 28 107 C27 114 30 119 34 122 C31 123 30.5 126 32.5 128 C35 131 39 130 42 131 C41 134 43 137 47 137 C51 138 54 136 57 134 Z"/>
+    <path d="M143 122 C147 119 148 114 153 113 C156 112.5 157.5 114.5 158 116.5 C160 111 165 107 172 107 C173 114 170 119 166 122 C169 123 169.5 126 167.5 128 C165 131 161 130 158 131 C159 134 157 137 153 137 C149 138 146 136 143 134 Z"/>
+  </g>
+  <path d="M50 127 Q41 122 34 113 M150 127 Q159 122 166 113" fill="none" stroke-width="2.2"/>
+  <g fill="#d0a57f" stroke="#a07a5e">
+    <ellipse cx="80" cy="157" rx="12" ry="8"/>
+    <ellipse cx="120" cy="157" rx="12" ry="8"/>
+  </g>
+  <path d="M100 73 C125 73 143 88 150 110 C156 130 148 148 132 154 C122 158 111 158.5 100 158.5 C89 158.5 78 158 68 154 C52 148 44 130 50 110 C57 88 75 73 100 73 Z" fill="url(#plant_fiddlehead_body_fill)"/>
+  <path d="M60 106 Q64 95 72 89" fill="none" stroke="#eef5d3" stroke-width="4"/>
+  <path d="M142 134 Q141 143 133 147" fill="none" stroke-width="2.6" opacity="0.6"/>
+  <path d="M75 78 C77 71 86 67 94 68 C103 66 113 70 116 77 C117 81 116 85 113 88 C110 86 108 84 107 82 C106 87 103 91 99 93 C95 91 92 87 91 83 C89 87 87 89 83 90 C80 88 79 85 79 82 C77 83 75 83 73 83 C73 81 74 80 75 78 Z" fill="#d0a57f" stroke="#a07a5e"/>
+  <path d="M85 74 Q83 78 83.5 82 M96 74 Q96 79 98.5 84 M106 73.5 Q109.5 76 111 80" fill="none" stroke="#a07a5e" stroke-width="2" opacity="0.6"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

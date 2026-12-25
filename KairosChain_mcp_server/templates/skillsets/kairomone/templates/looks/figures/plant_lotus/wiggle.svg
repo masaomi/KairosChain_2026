@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_lotus wiggle</title>
+<defs>
+  <linearGradient id="plant_lotus_wiggle_outer" gradientUnits="userSpaceOnUse" x1="171" y1="107" x2="142" y2="138">
+    <stop offset="0" stop-color="#e2a2b0"/>
+    <stop offset="0.85" stop-color="#ecbac1"/>
+  </linearGradient>
+  <linearGradient id="plant_lotus_wiggle_inner" gradientUnits="userSpaceOnUse" x1="164" y1="117" x2="142" y2="136">
+    <stop offset="0" stop-color="#ecbac1"/>
+    <stop offset="0.7" stop-color="#f3cdce"/>
+  </linearGradient>
+</defs>
+<g stroke="#ae7383" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M171.5 107 C170 113 171 119 169 125 C166 137 152 145.5 128 146 L124 134 C134 120 154 110 171.5 107 Z" fill="url(#plant_lotus_wiggle_outer)"/>
+  <path d="M164 117.5 C157.5 119 151.5 119.3 146.7 122.9 C142 126.5 138 132 140.7 135.3 C143.5 138.5 150 136.5 154.5 132.9 C159 129.3 161 124 164 117.5 Z" fill="url(#plant_lotus_wiggle_inner)"/>
+</g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_puffs_sweater ground</title>
+<defs>
+  <radialGradient id="human_puffs_sweater_ground_halo">
+    <stop offset="0" stop-color="#f6e7c8"/>
+    <stop offset="0.72" stop-color="#f9f0dd" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#f9f0dd" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#human_puffs_sweater_ground_halo)"/>
+<ellipse cx="101" cy="165" rx="53" ry="6" fill="#e9e0d0"/>
+</svg>

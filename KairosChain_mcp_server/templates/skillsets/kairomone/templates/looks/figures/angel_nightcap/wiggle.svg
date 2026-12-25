@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_nightcap wiggle</title>
+<defs>
+  <linearGradient id="angel_nightcap_wiggle_cap" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0.45" stop-color="#b5bbdf"/>
+    <stop offset="1" stop-color="#98a1cf"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M104 31.2 C117 25.8 136 26 149 33.4 C161.5 40.4 170.2 48.6 170.2 58 L161 58.6 C160.6 53.4 153 49.6 143 49 C134.5 48.5 128 51.8 122 58 C112 64 98 60 95 50 C93 41 97 34 104 31.2 Z" fill="url(#angel_nightcap_wiggle_cap)" stroke="#757daf"/>
+  <path d="M133 33.4 Q142 34 149.5 38.6" fill="none" stroke="#d6daf1" stroke-width="3.4"/>
+  <path d="M143 39.4 Q143 43 146.6 43 Q143 43 143 46.6 Q143 43 139.4 43 Q143 43 143 39.4 Z" fill="#fbeec5" stroke="#fbeec5" stroke-width="1"/>
+  <path d="M165.6 55.8 Q170.3 52.5 171.4 58.2 Q177.1 59.2 173.8 64 Q177.1 68.7 171.4 69.8 Q170.3 75.5 165.6 72.2 Q160.9 75.5 159.8 69.8 Q154.1 68.7 157.4 64 Q154.1 59.2 159.8 58.2 Q160.9 52.5 165.6 55.8 Z" fill="#f3f0fa" stroke="#9b99c1"/>
+  <path d="M161.6 67.4 Q165.6 70.2 169.8 67" fill="none" stroke="#d5d3ea"/>
+</g>
+</svg>

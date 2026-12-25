@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_slime young</title>
+<defs>
+  <linearGradient id="monster_slime_young_goo" x1="35%" y1="55%" x2="100%" y2="25%">
+    <stop offset="0" stop-color="#bde0cd"/>
+    <stop offset="0.75" stop-color="#a3d2be"/>
+  </linearGradient>
+</defs>
+<g id="monster_slime_young_second_drip">
+  <path d="M117.4 64.7 C119.6 66.2 121.7 65 122 61 C122.6 52.6 127 46 134 46 C141.6 46 146.7 49.4 146.7 54 C146.7 56.6 149.7 56.8 149.7 60.2 C149.7 63.4 147.2 65.7 144 65.7 C140.8 65.7 138.3 63.4 138.3 60.2 C138.3 57.2 140.7 57 140.7 55 C140.7 53 138.4 52.6 136 52.8 C131.8 53.2 131.2 58 131.4 62 C131.7 68 133.6 73.8 137.5 77.6 L135.3 79.8 Q126 73.6 115.8 67 Z" fill="url(#monster_slime_young_goo)"/>
+  <path d="M117.4 64.7 C119.6 66.2 121.7 65 122 61 C122.6 52.6 127 46 134 46 C141.6 46 146.7 49.4 146.7 54 C146.7 56.6 149.7 56.8 149.7 60.2 C149.7 63.4 147.2 65.7 144 65.7 C140.8 65.7 138.3 63.4 138.3 60.2 C138.3 57.2 140.7 57 140.7 55 C140.7 53 138.4 52.6 136 52.8 C131.8 53.2 131.2 58 131.4 62 C131.7 68 133.6 73.8 137.5 77.6" fill="none" stroke="#659786" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M126.2 57 Q127.8 51.4 132.6 49.7" fill="none" stroke="#f9fef7" stroke-width="2.2" stroke-linecap="round"/>
+  <ellipse cx="141.8" cy="60" rx="1.2" ry="1.8" fill="#f9fef7"/>
+</g>
+<g id="monster_slime_young_bubbles">
+  <circle cx="88" cy="94" r="3" fill="#e3f5e4" fill-opacity="0.6" stroke="#7cb19d" stroke-width="1.9"/>
+  <circle cx="87.1" cy="93.1" r="0.9" fill="#f9fef7"/>
+  <circle cx="94.5" cy="73.5" r="1.8" fill="#f9fef7"/>
+</g>
+</svg>

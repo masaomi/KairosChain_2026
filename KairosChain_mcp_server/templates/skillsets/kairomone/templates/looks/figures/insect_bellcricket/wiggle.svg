@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_bellcricket wiggle</title>
+<defs>
+  <linearGradient id="insect_bellcricket_wiggle_wing" gradientUnits="userSpaceOnUse" x1="32" y1="90" x2="48" y2="142">
+    <stop offset="0" stop-color="#f6e8c6"/>
+    <stop offset="1" stop-color="#e4cc9c"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M80 104 C72 96 64 88 50 87.5 C32 87 19 93 19 106 C19 124 27 141 45 142 C58 142.5 70 136 80 126 Z" fill="url(#insect_bellcricket_wiggle_wing)" stroke="#ab8c62" stroke-width="2.8"/>
+    <path d="M52 100 Q39 95.5 29 101 Q26 104.5 26 110 Q38 104 53 107 Z" fill="#fbf3e2" opacity="0.45"/>
+    <g stroke="#c9aa76" stroke-width="1.3" fill="none">
+      <path d="M58 102 Q42 94 28 98.5"/>
+      <path d="M57 107 Q40 101 25 107.5"/>
+      <path d="M57 113 Q39 109 27 117"/>
+      <path d="M56 120 Q40 120 30 127"/>
+      <path d="M58 131 Q44 135 34 135"/>
+    </g>
+    <path d="M23.3 111 Q24 120 28 127.5" fill="none" stroke="#fbf3e2" stroke-width="2.2"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M80 104 C72 96 64 88 50 87.5 C32 87 19 93 19 106 C19 124 27 141 45 142 C58 142.5 70 136 80 126 Z" fill="url(#insect_bellcricket_wiggle_wing)" stroke="#ab8c62" stroke-width="2.8"/>
+    <path d="M52 100 Q39 95.5 29 101 Q26 104.5 26 110 Q38 104 53 107 Z" fill="#fbf3e2" opacity="0.45"/>
+    <g stroke="#c9aa76" stroke-width="1.3" fill="none">
+      <path d="M58 102 Q42 94 28 98.5"/>
+      <path d="M57 107 Q40 101 25 107.5"/>
+      <path d="M57 113 Q39 109 27 117"/>
+      <path d="M56 120 Q40 120 30 127"/>
+      <path d="M58 131 Q44 135 34 135"/>
+    </g>
+    <path d="M23.3 111 Q24 120 28 127.5" fill="none" stroke="#fbf3e2" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

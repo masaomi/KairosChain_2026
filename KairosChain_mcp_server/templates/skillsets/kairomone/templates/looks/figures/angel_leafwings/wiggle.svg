@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_leafwings wiggle</title>
+<defs>
+  <linearGradient id="angel_leafwings_wiggle_leaf" x1="15%" y1="0%" x2="85%" y2="100%">
+    <stop offset="0" stop-color="#dfe8b4"/>
+    <stop offset="1" stop-color="#a9c08a"/>
+  </linearGradient>
+</defs>
+<g stroke="#7f9468" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M68 128 C54 139 35 138 24 125 C37 114 57 115 68 128 Z" fill="url(#angel_leafwings_wiggle_leaf)"/>
+    <path d="M32 125.5 Q46 127 60 127" fill="none" stroke-width="2" opacity="0.7"/>
+    <path d="M67 122 C46 127 22 118 15 98 C36 91 58 101 67 122 Z" fill="url(#angel_leafwings_wiggle_leaf)"/>
+    <path d="M23 102 Q40 109 58 118 M34 107 L35 101 M41 110.5 L36 114" fill="none" stroke-width="2" opacity="0.7"/>
+    <path d="M66 116 C40 113 20 94 21 68 C44 72 62 89 66 116 Z" fill="url(#angel_leafwings_wiggle_leaf)"/>
+    <path d="M27 75 Q41 91 60 110 M36 86 L38 79 M42 92.5 L35 94" fill="none" stroke-width="2" opacity="0.7"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M68 128 C54 139 35 138 24 125 C37 114 57 115 68 128 Z" fill="url(#angel_leafwings_wiggle_leaf)"/>
+    <path d="M32 125.5 Q46 127 60 127" fill="none" stroke-width="2" opacity="0.7"/>
+    <path d="M67 122 C46 127 22 118 15 98 C36 91 58 101 67 122 Z" fill="url(#angel_leafwings_wiggle_leaf)"/>
+    <path d="M23 102 Q40 109 58 118 M34 107 L35 101 M41 110.5 L36 114" fill="none" stroke-width="2" opacity="0.7"/>
+    <path d="M66 116 C40 113 20 94 21 68 C44 72 62 89 66 116 Z" fill="url(#angel_leafwings_wiggle_leaf)"/>
+    <path d="M27 75 Q41 91 60 110 M36 86 L38 79 M42 92.5 L35 94" fill="none" stroke-width="2" opacity="0.7"/>
+  </g>
+</g>
+</svg>

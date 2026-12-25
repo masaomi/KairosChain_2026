@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>abacus</title>
+<g transform="rotate(-6 100 93)" stroke="#7d5a41" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M82.7 69.2 Q100 68 117.3 69.2 Q123.8 69.4 123.9 75.7 Q124.9 93 123.9 110.3 Q123.8 116.6 117.3 116.8 Q100 118 82.7 116.8 Q76.2 116.6 76.1 110.3 Q75.1 93 76.1 75.7 Q76.2 69.4 82.7 69.2 Z" fill="#b0815b"/>
+  <path d="M79.2 83 V77 Q79.2 72.2 84 72.2 H92" fill="none" stroke="#d8b08a" stroke-width="2"/>
+  <rect x="82.4" y="75.4" width="35.2" height="35.2" rx="2.6" fill="#f7ead1"/>
+  <path d="M83 82.5 H117 M83 93 H117 M83 103.5 H117" fill="none"/>
+  <g fill="#e0a08a" stroke="#b36454" stroke-width="2.4">
+    <ellipse cx="88.8" cy="82.5" rx="3.3" ry="3.7"/>
+    <ellipse cx="97.2" cy="82.5" rx="3.3" ry="3.7"/>
+    <ellipse cx="111.2" cy="82.5" rx="3.3" ry="3.7"/>
+    <ellipse cx="88.8" cy="103.5" rx="3.3" ry="3.7"/>
+    <ellipse cx="111.2" cy="103.5" rx="3.3" ry="3.7"/>
+  </g>
+  <g fill="#a6c7bc" stroke="#5f8c82" stroke-width="2.4">
+    <ellipse cx="88.8" cy="93" rx="3.3" ry="3.7"/>
+    <ellipse cx="111.2" cy="93" rx="3.3" ry="3.7"/>
+  </g>
+</g>
+</svg>

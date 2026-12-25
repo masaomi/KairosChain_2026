@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_buns_jacket young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_buns_jacket_young_locks" fill="#75605a" stroke="#5f4c45" stroke-width="2.800">
+    <path d="M48 90 Q43 104 49 114 Q58 106 58.500 89"/>
+    <path d="M152 90 Q157 104 151 114 Q142 106 141.500 89"/>
+  </g>
+  <path d="M53 90 Q50 96 50.500 101 M147 90 Q150 96 149.500 101" fill="none" stroke="#b8a090" stroke-width="2" opacity="0.7"/>
+  <path d="M47.500 106 Q50.500 108 54 106 M152.500 106 Q149.500 108 146 106" fill="none" stroke="#e6a98a" stroke-width="3"/>
+  <g id="human_buns_jacket_young_blossom">
+    <path d="M72.180 62.120 a3.500 3.500 0 1 1 5.640 0 a3.500 3.500 0 1 1 1.750 5.360 a3.500 3.500 0 1 1 -4.570 3.320 a3.500 3.500 0 1 1 -4.570 -3.320 a3.500 3.500 0 1 1 1.750 -5.360 Z" fill="#fbe6dc" stroke="#a96b54" stroke-width="2.200"/>
+    <circle cx="75" cy="66" r="2.600" fill="#e6a98a"/>
+  </g>
+</g>
+</svg>

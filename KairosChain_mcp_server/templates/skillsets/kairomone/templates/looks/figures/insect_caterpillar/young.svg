@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_caterpillar young</title>
+<g id="insect_caterpillar_young_antennae" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M70.3 39.4 Q67 34 61 33" fill="none" stroke="#71875f"/>
+  <path d="M129.7 39.4 Q133 34 139 33" fill="none" stroke="#71875f"/>
+  <circle cx="57" cy="32" r="6" fill="#ecca8a" stroke="#b08e5b"/>
+  <circle cx="143" cy="32" r="6" fill="#ecca8a" stroke="#b08e5b"/>
+  <path d="M54.5 31 Q55 29.3 56.8 29" fill="none" stroke="#f1f5d3" stroke-width="1.8"/>
+  <path d="M140.5 31 Q141 29.3 142.8 29" fill="none" stroke="#f1f5d3" stroke-width="1.8"/>
+</g>
+<g id="insect_caterpillar_young_marks" fill="#ecca8a">
+  <ellipse cx="100" cy="81" rx="4" ry="5"/>
+  <circle cx="88" cy="84" r="2.8"/>
+  <circle cx="112" cy="84" r="2.8"/>
+</g>
+</svg>

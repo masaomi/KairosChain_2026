@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_mittens wiggle</title>
+<defs>
+  <linearGradient id="angel_mittens_wiggle_snow" x1="20%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0.2" stop-color="#fbfdfe"/>
+    <stop offset="1" stop-color="#d3e2eb"/>
+  </linearGradient>
+</defs>
+<g id="angel_mittens_wiggle_left" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M68 104 C60 92 48 79 37 79 C26 79 20.5 92 30 101 C21.5 104 24 115.5 35.5 116 C33 123 41 130 50.5 126 C56 128 62 127 68 123 Z" fill="url(#angel_mittens_wiggle_snow)" stroke="#8fa7b6"/>
+  <path d="M30 101 Q37 105 43.5 102.5 M35.5 116 Q41 117.5 46 114" fill="none" stroke="#b4c8d4" stroke-width="2.4"/>
+</g>
+<g id="angel_mittens_wiggle_right" transform="matrix(-1 0 0 1 200 0)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M68 104 C60 92 48 79 37 79 C26 79 20.5 92 30 101 C21.5 104 24 115.5 35.5 116 C33 123 41 130 50.5 126 C56 128 62 127 68 123 Z" fill="url(#angel_mittens_wiggle_snow)" stroke="#8fa7b6"/>
+  <path d="M30 101 Q37 105 43.5 102.5 M35.5 116 Q41 117.5 46 114" fill="none" stroke="#b4c8d4" stroke-width="2.4"/>
+</g>
+</svg>

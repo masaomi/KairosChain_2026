@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bubble young</title>
+<defs>
+  <radialGradient id="monster_bubble_young_aqua" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e0f1ec"/>
+    <stop offset="0.55" stop-color="#bcdeda"/>
+    <stop offset="1" stop-color="#94c3c3"/>
+  </radialGradient>
+  <radialGradient id="monster_bubble_young_lilac" cx="38%" cy="32%" r="75%">
+    <stop offset="0" stop-color="#e4def0"/>
+    <stop offset="1" stop-color="#b9afd6"/>
+  </radialGradient>
+</defs>
+<g stroke="#5f8b90" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_bubble_young_horn_tips" fill="url(#monster_bubble_young_lilac)">
+    <circle cx="56" cy="38.5" r="6"/>
+    <circle cx="144" cy="38.5" r="6"/>
+  </g>
+  <g id="monster_bubble_young_crest" fill="url(#monster_bubble_young_aqua)">
+    <circle cx="78" cy="51" r="7"/>
+    <circle cx="122" cy="51" r="6.5"/>
+  </g>
+</g>
+<g fill="none" stroke="#f4fbf8" stroke-width="2.2" stroke-linecap="round">
+  <path d="M52.8 37.6 Q53.4 35.8 55.2 35.2"/>
+  <path d="M140.8 37.6 Q141.4 35.8 143.2 35.2"/>
+  <path d="M74 50 Q74.8 47.6 77.2 46.8"/>
+  <path d="M118.4 50 Q119.2 47.8 121.4 47.2"/>
+</g>
+</svg>

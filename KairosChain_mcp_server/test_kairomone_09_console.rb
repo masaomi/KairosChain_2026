@@ -41,7 +41,7 @@ class Kairomone09ConsoleTest < Minitest::Test
   include Kairomone09Support
 
   PAGE = File.expand_path('templates/skillsets/kairomone/assets/console.html', __dir__)
-  ACCEPTANCE = /受け入れ|受入|承認|承諾|同意|許可|了承|決定|決め|選ぶ|選び|選ん|選択|にします|それで|お願いします|accept|approv|consent|agree|confirm|choose|choice|chose|allow|pick/i
+  ACCEPTANCE = /受け入れ|受入|承認|承諾|同意|許可|了承|決定|決め|選ぶ|選び|選ん|選択|にします|それで|お願いします|残す|残さない|accept|approv|consent|agree|confirm|choose|choice|chose|allow|pick/i
   # A level a branch opens at, as a number standing alone, or words for one.
   BRANCH_LEVEL = /(?<![\d{])(?:#{Kairomone::Vocabulary::BRANCH_LEVELS.join('|')})(?![\d}])|レベル|分岐|\blevel\b|\blv\b/i
 
@@ -197,12 +197,14 @@ class Kairomone09ConsoleTest < Minitest::Test
     # identifiers, hashes, numbers, words of the page's own tables, and what the owner chose or wrote in that
     # control's own fields: never a title, a candidate's name or other stored text.
     # `draft` since design 2026-12-17 §4: the waiting creation draft, asked for by its ID.
-    allowed = %w[who n topic entry hash proposal what offer kind traits id free kinds draft]
+    # `minutes` and `end` since 2026-12-24: the interval and the end time the owner set for learning through the day.
+    allowed = %w[who n topic entry hash proposal what offer kind traits id free kinds draft minutes end]
     table.each { |key, template| assert_empty template.scan(/\{(\w+)\}/).flatten - allowed, "#{key} would send stored text: #{template}" }
     # Design 2026-12-17 V1: an answer text holds fixed words and identifiers only, its own list: never {who} (it carries
     # the stored name), never a level. Which pattern each must match before a button is made is the page's answerValue.
     answers = script[/var ANSWER = \{(.*?)\n  \};/m, 1].to_s.scan(/^\s+(\w+): '([^']*)'/).to_h
-    assert_equal %w[choose create drawing proposal], answers.keys.sort
+    # Six since the update of 2026-12-24: a find of a walk is kept, or the rest let go, by the item's ID and a number.
+    assert_equal %w[choose create drawing proposal walkClose walkKeep], answers.keys.sort
     answer_allowed = %w[draft id kid proposal what offer n]
     answers.each do |key, template|
       assert_empty template.scan(/\{(\w+)\}/).flatten - answer_allowed, "#{key} would send stored text: #{template}"
@@ -249,7 +251,7 @@ class Kairomone09ConsoleTest < Minitest::Test
     left = markup[%r{<aside class="left".*?</aside>}m] or flunk 'no left column'
     side = markup[%r{<aside class="side".*?</aside>}m] or flunk 'no right column'
     %w[art st-name st-stage st-level st-profession lean-subjects lean-words lean-clear skill-list].each { |id| assert_includes left, "id=\"#{id}\"", id }
-    %w[learn-cycles learn-start learn-stop st-used st-max st-lifetime st-policy history-list wait-list skill-source skill-place export-place tool-list]
+    %w[learn-cycles learn-start learn-stop st-used st-max st-lifetime st-policy history-list wait-list skill-source skill-place export-place memory-list tool-list]
       .each { |id| assert_includes side, "id=\"#{id}\"", id }
     assert_includes markup[%r{<section class="convo".*?</section>\s*<aside}m], 'id="log"'
     assert_includes script, "'まだ職業はない'"

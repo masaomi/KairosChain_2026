@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_weevil legend</title>
+<path d="M95.7 64 Q96 80 95.3 95" fill="none" stroke="#dfb873" stroke-width="2.8" stroke-linecap="round"/>
+<g fill="none" stroke="#dfb873" stroke-width="1.6">
+  <circle cx="80" cy="73" r="6.2"/>
+  <circle cx="64" cy="85" r="5.5"/>
+  <circle cx="111" cy="62" r="6.2"/>
+  <circle cx="84" cy="88" r="3.9"/>
+  <circle cx="105" cy="78" r="3.9"/>
+</g>
+</svg>

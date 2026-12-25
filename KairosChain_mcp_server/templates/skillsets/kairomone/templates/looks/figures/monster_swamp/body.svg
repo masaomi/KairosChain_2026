@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_swamp body</title>
+<defs>
+  <linearGradient id="monster_swamp_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#cbe1d3"/>
+    <stop offset="1" stop-color="#90b6a5"/>
+  </linearGradient>
+  <linearGradient id="monster_swamp_body_weed" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#c2cc8f"/>
+    <stop offset="1" stop-color="#97a86b"/>
+  </linearGradient>
+  <linearGradient id="monster_swamp_body_petal" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0" stop-color="#fcefec"/>
+    <stop offset="1" stop-color="#eebcc4"/>
+  </linearGradient>
+</defs>
+<g stroke="#678d7d" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 73 C52 64 43 60 33 61 Q38 70 27 78 Q38 84 34 94 Q45 98 56 91 Z" fill="#bedacb"/>
+  <path d="M138 73 C148 64 157 60 167 61 Q162 70 173 78 Q162 84 166 94 Q155 98 144 91 Z" fill="#bedacb"/>
+  <path d="M58 75 Q47 66 39 65 M54 82 Q42 78 34 78 M50 88 Q44 89 39 91 M142 75 Q153 66 161 65 M146 82 Q158 78 166 78 M150 88 Q156 89 161 91" fill="none" stroke="#7ea594" stroke-width="2.2"/>
+  <path d="M73 151 C67 154 62 158 63.5 162 Q66 167.5 72 163 Q77 170 82 163.5 Q88 168 91 162 Q93 156 88 151 Z" fill="#88ae9d"/>
+  <path d="M127 151 C133 154 138 158 136.5 162 Q134 167.5 128 163 Q123 170 118 163.5 Q112 168 109 162 Q107 156 112 151 Z" fill="#88ae9d"/>
+  <path d="M100 62 C132 62 149 92 153 122 C155 147 132 158 100 158 C68 158 45 147 47 122 C51 92 68 62 100 62 Z" fill="url(#monster_swamp_body_skin)"/>
+  <path d="M141 134 Q142 142 134 145" fill="none" stroke="#7ea594" stroke-width="2.6"/>
+</g>
+<g fill="#7ea594" opacity="0.5">
+  <ellipse cx="64" cy="145" rx="2.8" ry="2.1"/><ellipse cx="70" cy="149" rx="2" ry="1.5"/>
+  <ellipse cx="129" cy="148" rx="2.8" ry="2.1"/><ellipse cx="123" cy="151" rx="2" ry="1.5"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M97 54 C114 51 131 57 141 70 C148 79 153 90 158 100 C163 107 162 116 155 122 C150 117 148.5 108 148 100 C147 104 145 108.5 142 112 C138 109 135 102 134 93 C133 96.5 131 100 129 103 C121 101 116 93 115 84 C114 93 107 101 97 102 C95 98 93 95 92 91 C90 98 85 104 76 104 C75 100 73 97 72 93 C70 101 65 109 57 111 C56 107 55 103 54 99 C52 107 49 114 44 119 C38 114 38 106 42 99 C47 89 52 79 59 70 C69 58 83 55 97 54 Z" fill="url(#monster_swamp_body_weed)" stroke="#6c7e4b" stroke-width="2.8"/>
+  <path d="M99 97 Q104 88 108 77 M79 99 Q83 90 92 80 M60 106 Q63 96 73 86 M46 112 Q47 101 55 90 M127 98 Q123 89 121 79 M141 107 Q140 96 133 85 M154 115 Q154 101 146 88" fill="none" stroke="#81935a" stroke-width="2.2"/>
+  <path d="M62 81 Q68 71 78 66" fill="none" stroke="#e2e9bb" stroke-width="4"/>
+</g>
+<g fill="#e2e9bb">
+  <ellipse cx="94" cy="70" rx="3.4" ry="2.6"/><ellipse cx="99.5" cy="72.5" rx="2.4" ry="1.9"/>
+  <ellipse cx="139" cy="78" rx="2.8" ry="2.2"/><ellipse cx="143" cy="81.5" rx="2" ry="1.6"/>
+</g>
+<g transform="translate(127 62) rotate(24)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-18 2 C-18 -3 -9 -5.5 0 -5.5 C10 -5.5 18 -3 18 2 C18 6.5 10 9.5 1 9.5 L-2.5 3.5 L-9 8.4 C-14.5 7.2 -18 5 -18 2 Z" fill="#b5cf9c" stroke="#6c7e4b"/>
+  <g fill="url(#monster_swamp_body_petal)" stroke="#bf8a94">
+    <path d="M0 1 C-6 -4 -5.5 -12 0 -17 C5.5 -12 6 -4 0 1 Z"/>
+    <path d="M0 1 C-8 0 -13 -5 -11.5 -12.5 C-5 -11.5 -1 -6 0 1 Z"/>
+    <path d="M0 1 C8 0 13 -5 11.5 -12.5 C5 -11.5 1 -6 0 1 Z"/>
+    <path d="M0 1 C-5 4.5 -13 3.5 -15.5 -3.5 C-9.5 -6 -3.5 -4.5 0 1 Z"/>
+    <path d="M0 1 C5 4.5 13 3.5 15.5 -3.5 C9.5 -6 3.5 -4.5 0 1 Z"/>
+    <ellipse cx="0" cy="-1" rx="3.6" ry="3" fill="#f2d48c"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/><ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+</svg>

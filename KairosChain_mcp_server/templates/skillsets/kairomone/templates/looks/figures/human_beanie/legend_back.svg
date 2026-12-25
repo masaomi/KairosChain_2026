@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_beanie legend back</title>
+<defs>
+  <radialGradient id="human_beanie_legend_back_glow">
+    <stop offset="0" stop-color="#ffdf8c" stop-opacity="0.95"/>
+    <stop offset="0.5" stop-color="#ffdf8c" stop-opacity="0.5"/>
+    <stop offset="1" stop-color="#ffdf8c" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="human_beanie_legend_back_snow" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0.3" stop-color="#f6f9fc"/>
+    <stop offset="1" stop-color="#dbe5ee"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="174" rx="95" ry="7" fill="#dfdcd8"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_beanie_legend_back_snowman_left">
+    <g fill="url(#human_beanie_legend_back_snow)" stroke="#9fb2c6">
+      <circle cx="23" cy="123" r="15"/>
+      <circle cx="23.500" cy="101" r="11.500"/>
+    </g>
+    <g fill="#f0a9a0" opacity="0.55"><ellipse cx="16.500" cy="105.500" rx="2.200" ry="1.400"/><ellipse cx="30.800" cy="105.500" rx="2.200" ry="1.400"/></g>
+    <g fill="#3d3a33"><circle cx="19.300" cy="102" r="1.500"/><circle cx="27.700" cy="102" r="1.500"/><circle cx="23.500" cy="118.500" r="1.500"/><circle cx="23.500" cy="125.500" r="1.500"/></g>
+    <path d="M22.500 103.500 L27.800 105.200 L22.700 106.500 Z" fill="#e0935a" stroke="#e0935a" stroke-width="1"/>
+    <path d="M21.500 108.800 Q23.500 110.600 25.500 108.800" fill="none" stroke="#3d3a33" stroke-width="1.400"/>
+    <g transform="rotate(-8 23.500 94)" stroke="#64799a" stroke-width="2.4">
+      <circle cx="23.500" cy="81" r="4.200" fill="#f3e8d2" stroke="#b39f80"/>
+      <path d="M13 94 C13 80.500 34 80.500 34 94 Z" fill="#86a0bd"/>
+      <rect x="11" y="90.500" width="25" height="6.500" rx="3.200" fill="#b7c9dc"/>
+      <path d="M16.500 92.500 V95 M30.500 92.500 V95" fill="none" stroke-width="1.600" opacity="0.4"/>
+      <path d="M23.500 91.300 L25.200 93.700 L23.500 96.100 L21.800 93.700 Z" fill="#fff8dc" stroke="#d99a3e" stroke-width="1.200"/>
+    </g>
+  </g>
+  <g id="human_beanie_legend_back_snowman_right">
+    <g fill="url(#human_beanie_legend_back_snow)" stroke="#9fb2c6">
+      <circle cx="177" cy="124" r="14"/>
+      <circle cx="176.500" cy="103.500" r="10.800"/>
+    </g>
+    <g fill="#f0a9a0" opacity="0.55"><ellipse cx="169.800" cy="107.700" rx="2" ry="1.300"/><ellipse cx="183.200" cy="107.700" rx="2" ry="1.300"/></g>
+    <g fill="#3d3a33"><circle cx="172.500" cy="104.500" r="1.400"/><circle cx="180.500" cy="104.500" r="1.400"/><circle cx="176.500" cy="120" r="1.400"/><circle cx="176.500" cy="126.500" r="1.400"/></g>
+    <path d="M177.500 105.900 L172.400 107.500 L177.300 108.700 Z" fill="#e0935a" stroke="#e0935a" stroke-width="1"/>
+    <path d="M174.600 110.800 Q176.500 112.500 178.400 110.800" fill="none" stroke="#3d3a33" stroke-width="1.400"/>
+    <g transform="rotate(8 176.500 97)" stroke="#a67d4a" stroke-width="2.4">
+      <circle cx="176.500" cy="84.500" r="4" fill="#f3e8d2" stroke="#b39f80"/>
+      <path d="M166.700 97 C166.700 84 186.300 84 186.300 97 Z" fill="#dcae6a"/>
+      <rect x="164.800" y="93.700" width="23.400" height="6.200" rx="3.100" fill="#f6e0b4"/>
+      <path d="M170 95.600 V98 M183 95.600 V98" fill="none" stroke-width="1.600" opacity="0.4"/>
+      <path d="M176.500 94.500 L178.100 96.800 L176.500 99.100 L174.900 96.800 Z" fill="#fff8dc" stroke="#d99a3e" stroke-width="1.200"/>
+    </g>
+  </g>
+  <g id="human_beanie_legend_back_drift">
+    <path d="M12 176 C4 175 3.500 165 5 156 C7 142 13 132 27 131 C42 131 52 138 64 139 L136 139 C148 138 158 131 173 131 C187 132 193 142 195 156 C196.500 165 196 175 188 176 Q100 181 12 176 Z" fill="url(#human_beanie_legend_back_snow)" stroke="#9fb2c6"/>
+    <path d="M12 159 Q19 151.500 29 154.500 M24 168 Q32 163 42 165.500 M187 150 Q181 145 173 147" fill="none" stroke="#9fb2c6" stroke-width="2.4" opacity="0.45"/>
+    <g fill="#9fb2c6" opacity="0.4">
+      <ellipse cx="100" cy="167" rx="56" ry="5.500"/>
+      <ellipse cx="164" cy="171.500" rx="29" ry="3.600"/>
+    </g>
+  </g>
+  <g fill="url(#human_beanie_legend_back_glow)">
+    <circle cx="17" cy="146" r="7"/>
+    <circle cx="16" cy="167" r="6"/>
+    <circle cx="183" cy="140" r="6"/>
+  </g>
+  <g id="human_beanie_legend_back_stitches" fill="#fff8dc" stroke="#d99a3e" stroke-width="1.500">
+    <path d="M17 143.300 L19.200 146 L17 148.700 L14.800 146 Z M16 164.800 L17.800 167 L16 169.200 L14.200 167 Z M183 137.800 L184.800 140 L183 142.200 L181.200 140 Z"/>
+  </g>
+  <g id="human_beanie_legend_back_pompom">
+    <path d="M117 34 A6 6 0 0 0 113.750 24 A6 6 0 0 0 105.250 17.800 A6 6 0 0 0 94.750 17.800 A6 6 0 0 0 86.250 24 A6 6 0 0 0 83 34 A6 6 0 0 0 86.250 44 A6 6 0 0 0 94.750 50.200 A6 6 0 0 0 105.250 50.200 A6 6 0 0 0 113.750 44 A6 6 0 0 0 117 34 Z" fill="#f3e8d2" stroke="#b39f80"/>
+    <path d="M87 29.500 Q88.500 25 93 23 M98.500 20.500 Q102 19.500 105 21.500 M110.500 25.500 Q113.500 28 113.500 32" fill="none" stroke="#e0d0b2" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

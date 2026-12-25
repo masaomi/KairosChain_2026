@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_obsidian legend</title>
+<defs>
+  <linearGradient id="stone_obsidian_legend_peak" gradientUnits="userSpaceOnUse" x1="110" y1="17" x2="110" y2="68">
+    <stop offset="0" stop-color="#f4d8ae"/>
+    <stop offset="0.3" stop-color="#dcaa84"/>
+    <stop offset="0.68" stop-color="#a39eb6"/>
+    <stop offset="0.8" stop-color="#a39eb6"/>
+    <stop offset="1" stop-color="#a39eb6" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stone_obsidian_legend_shade" gradientUnits="userSpaceOnUse" x1="110" y1="17" x2="110" y2="66">
+    <stop offset="0" stop-color="#4f4a61" stop-opacity="0.16"/>
+    <stop offset="0.7" stop-color="#4f4a61" stop-opacity="0.5"/>
+    <stop offset="0.82" stop-color="#4f4a61" stop-opacity="0.46"/>
+    <stop offset="1" stop-color="#4f4a61" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<g id="stone_obsidian_legend_spire">
+  <path d="M89.3 58 Q100 52 103.5 39 L111 22 Q113.8 15.5 116.6 20.6 Q114.6 52 119.3 62.6 L119 69 H92 Z" fill="url(#stone_obsidian_legend_peak)"/>
+  <path d="M114.4 18.2 Q115.8 18.8 116.6 20.6 Q114.6 52 119.3 62.6 L119 66 H101.6 Q103.5 55 108 44 Q112.6 32 114.4 18.2 Z" fill="url(#stone_obsidian_legend_shade)"/>
+  <path d="M89.3 58 Q100 52 103.5 39 L111 22 Q113.8 15.5 116.6 20.6 Q114.6 52 119.3 62.6" fill="none" stroke="#4f4a61" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="stone_obsidian_legend_seams" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M98.5 88 Q100.5 62 108 44 Q111.6 35 113.2 26 M73 95 L67.6 77.1 M130 94 L136.8 73.4 M144 117.5 L149.6 109.4" stroke="#dcaa84" stroke-width="2.6"/>
+  <path d="M98.5 88 Q100.5 62 108 44 Q111.6 35 113.2 26 M73 95 L67.6 77.1 M130 94 L136.8 73.4 M144 117.5 L149.6 109.4" stroke="#f4d8ae" stroke-width="1.2"/>
+  <path d="M147 120.6 L143.6 135.6 Q142.6 140.6 139.4 144.6" stroke="#f4d8ae" stroke-width="2.4" opacity="0.8"/>
+  <path d="M106.4 40.6 L109.8 32.8" stroke="#f4f1f8" stroke-width="2.2" opacity="0.8"/>
+</g>
+</svg>

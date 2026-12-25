@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_batears legend</title>
+<g fill="none" stroke="#f7f1e9" stroke-linecap="round" stroke-linejoin="round">
+  <g id="monster_batears_legend_silvered_ears" stroke-width="2.3">
+    <path d="M34.5 43 C32.5 48 28.6 53 29.2 61.5 C30 72.5 40 79.5 50 83"/>
+    <path d="M48 37.5 C60 41.5 75 46.5 81 61"/>
+    <path d="M165.5 43 C167.5 48 171.4 53 170.8 61.5 C170 72.5 160 79.5 150 83"/>
+    <path d="M152 37.5 C140 41.5 125 46.5 119 61"/>
+  </g>
+  <g id="monster_batears_legend_grizzled_temples" stroke-width="2.2">
+    <path d="M60.5 94.5 Q56.5 102 55.4 111 M61.2 103.5 Q59.8 107.5 59.6 112"/>
+    <path d="M139.5 94.5 Q143.5 102 144.6 111 M138.8 103.5 Q140.2 107.5 140.4 112"/>
+  </g>
+  <g id="monster_batears_legend_silver_brow" stroke-width="2">
+    <path d="M91.6 74 Q90 76.6 89.8 79.6 M86.4 74.6 Q84.4 78 84.2 82"/>
+    <path d="M108.4 74 Q110 76.6 110.2 79.6 M113.6 74.6 Q115.6 78 115.8 82"/>
+  </g>
+</g>
+</svg>

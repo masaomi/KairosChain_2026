@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_pinecone adult</title>
+<defs>
+  <linearGradient id="plant_pinecone_adult_scale" x1="45%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0.1" stop-color="#b78b6d"/>
+    <stop offset="1" stop-color="#e5c29b"/>
+  </linearGradient>
+  <linearGradient id="plant_pinecone_adult_cone" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e5c29b"/>
+    <stop offset="1" stop-color="#b78b6d"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_pinecone_adult_open_scales" fill="url(#plant_pinecone_adult_scale)" stroke="#93705a" stroke-width="2.8">
+    <path d="M66.5 91 C58 90 42 91 37 99 Q34 106 43 108.5 C52 110.5 61 109 64 102.5 C61.5 99 62 95 66.5 91 Z"/>
+    <path d="M133.5 91 C142 90 158 91 163 99 Q166 106 157 108.5 C148 110.5 139 109 136 102.5 C138.5 99 138 95 133.5 91 Z"/>
+  </g>
+  <g id="plant_pinecone_adult_baby_cone">
+    <path d="M99 40.5 C104.5 42.5 108.5 49 108 55.5 C107.5 61 104 64.5 99 64.5 C94 64.5 90.5 61 90 55.5 C89.5 49 93.5 42.5 99 40.5 Z" fill="url(#plant_pinecone_adult_cone)" stroke="#93705a" stroke-width="2.8"/>
+    <path d="M93 49.5 Q96 53.5 99 49.5 Q102 53.5 105 49.5 M91.5 56 Q95 60.5 99 56 Q103 60.5 106.5 56" fill="none" stroke="#a37b62" stroke-width="2.2"/>
+    <path d="M96.5 46 Q97.3 44.8 98.5 44.3" fill="none" stroke="#f6e0bf" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

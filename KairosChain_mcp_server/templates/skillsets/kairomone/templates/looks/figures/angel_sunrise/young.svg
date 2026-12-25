@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_sunrise young</title>
+<defs>
+  <linearGradient id="angel_sunrise_young_hair" x1="25%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#97735f"/>
+    <stop offset="1" stop-color="#7b5a4b"/>
+  </linearGradient>
+  <clipPath id="angel_sunrise_young_behind_left">
+    <path d="M96 58 C68.4 58.2 48.4 80 48.2 99 C48.1 102 48.6 104.6 49.6 106.5 L49.6 110 L10 110 L10 50 L96 50 Z"/>
+  </clipPath>
+  <clipPath id="angel_sunrise_young_behind_right">
+    <path d="M107 58.4 C133.4 59.7 151.6 79.4 151.8 99 C151.9 102 151.6 104.6 150.7 106.6 C150.9 114 150.9 122 149.2 128.7 C150 128.6 150.8 128.7 151.4 128.9 C157.2 131.2 162 139.4 163.1 146.7 C162.6 147.6 161.9 148.3 161.1 148.9 C161.5 150.4 161.6 152.4 161.1 154 L161 160 L190 160 L190 50 L107 50 Z"/>
+  </clipPath>
+</defs>
+<g stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f3bf9b" stroke="#bb9150">
+    <path transform="rotate(-49.5 100 80)" d="M96.3 38.1 L98.9 31.4 Q100 29.6 101.1 31.4 L103.7 38.1 Z"/>
+    <path transform="rotate(-16.5 100 80)" d="M96.3 38.1 L98.9 31.4 Q100 29.6 101.1 31.4 L103.7 38.1 Z"/>
+    <path transform="rotate(16.5 100 80)" d="M96.3 38.1 L98.9 31.4 Q100 29.6 101.1 31.4 L103.7 38.1 Z"/>
+    <path transform="rotate(49.5 100 80)" d="M96.3 38.1 L98.9 31.4 Q100 29.6 101.1 31.4 L103.7 38.1 Z"/>
+  </g>
+  <g clip-path="url(#angel_sunrise_young_behind_left)">
+    <path d="M60 83 C48 81 42 86.5 40 92 C38.8 95 36.8 97 33.5 98 C37 101.3 43 101.4 47 100.2 L56 97 Z" fill="url(#angel_sunrise_young_hair)" stroke="#664a3e"/>
+    <path d="M52 90 C47.5 90.5 45 93.5 42 96.3" fill="none" stroke="#664a3e" stroke-width="2.2" opacity="0.45"/>
+  </g>
+  <g clip-path="url(#angel_sunrise_young_behind_right)">
+    <path d="M140 83 C152 81 158 87 159.5 94 C161 101 158.8 106 160 111.5 C160.8 115 162.6 117.2 165.5 118 C161.5 123.5 155 124.5 146 121 L142 100 Z" fill="url(#angel_sunrise_young_hair)" stroke="#664a3e"/>
+    <path d="M151 90 C155.5 97 153.8 106 155 112.5 C155.5 115 156.6 117 158 118.3" fill="none" stroke="#664a3e" stroke-width="2.2" opacity="0.45"/>
+  </g>
+</g>
+</svg>

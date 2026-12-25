@@ -63,9 +63,15 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
       File.open(report(name), 'a') { |f| f.puts(JSON.generate(value)) }
     end
 
+    # The full names Claude Code 2.1.353 gave for the four words (design 2026-12-20, Facts).
+    MODELS = { 'opus' => 'claude-opus-5-5', 'fable' => 'claude-fable-5-2', 'sonnet' => 'claude-sonnet-5-5', 'haiku' => 'claude-haiku-5-5' }.freeze
+
     class Fake
       def initialize
         @mode = 'default'
+        start = ->(flag) { (i = ARGV.index(flag)) && ARGV[i + 1] }
+        @model = MODELS.fetch(start.call('--model').to_s, 'claude-opus-5-5')
+        @effort = start.call('--effort')
         @in_turn = false
         @foreign = false
         @first_mode = true
@@ -146,8 +152,20 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
         when 'interrupt'
           append('interrupts.jsonl', { 'in_turn' => @in_turn, 'foreign_active' => @foreign })
           success(message['request_id'])
-          finish('error_during_execution', true) if @in_turn
+          cut_off if @in_turn
           @foreign = false
+        # Shaped as Claude Code 2.1.353 answered them (design 2026-12-20, Facts).
+        when 'set_model'
+          append('choices.jsonl', { 'model' => request['model'] })
+          @model = MODELS.fetch(request['model'].to_s, request['model'])
+          success(message['request_id'], { 'model' => @model })
+        when 'apply_flag_settings'
+          append('choices.jsonl', { 'settings' => request['settings'] })
+          effort = request['settings'].is_a?(Hash) ? request['settings']['effortLevel'] : nil
+          @effort = effort if effort
+          success(message['request_id'])
+        when 'get_settings'
+          success(message['request_id'], { 'applied' => { 'model' => @model, 'effort' => @effort } })
         else
           success(message['request_id'])
         end
@@ -199,6 +217,8 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
           ask('mcp__kairos-chain__kairomone_growth', 'Kairomone Growth', { 'command' => 'claim', 'worker_id' => "console-#{@n}" })
         when 'HOLD'
           say("ASSISTANT-MARKER-holding-#{@n}")
+        when 'WRITE'
+          write("ASSISTANT-MARKER-half-", @n.to_s)
         when 'FOREIGN'
           say("ASSISTANT-MARKER-before-foreign-#{@n}")
           finish
@@ -291,7 +311,7 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
         { 'type' => 'system', 'subtype' => 'init', 'cwd' => Dir.pwd, 'session_id' => SESSION,
           'tools' => %w[Bash Glob Grep Read ToolSearch],
           'mcp_servers' => [{ 'name' => 'kairos-chain', 'status' => 'connected', 'source' => 'dynamic' }],
-          'model' => 'claude-haiku-5-5', 'permissionMode' => @mode, 'slash_commands' => [], 'apiKeySource' => 'none',
+          'model' => @model, 'permissionMode' => @mode, 'slash_commands' => [], 'apiKeySource' => 'none',
           'claude_code_version' => '2.1.303', 'output_style' => 'default', 'uuid' => uuid }
       end
 
@@ -308,6 +328,32 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
       end
 
       def say(text) = emit(assistant([{ 'type' => 'text', 'text' => text }]))
+
+      # A reply being written, in pieces, and not finished: what --include-partial-messages adds (2.1.357, 2026-12-24).
+      def write(*pieces)
+        @written = +''
+        piece({ 'type' => 'message_start', 'message' => { 'id' => 'msg_fake', 'role' => 'assistant', 'content' => [] } })
+        piece({ 'type' => 'content_block_start', 'index' => 0, 'content_block' => { 'type' => 'text', 'text' => '' } })
+        pieces.each do |text|
+          @written << text
+          piece({ 'type' => 'content_block_delta', 'index' => 0, 'delta' => { 'type' => 'text_delta', 'text' => text } })
+        end
+      end
+
+      def piece(event) = emit({ 'type' => 'stream_event', 'event' => event, 'session_id' => SESSION, 'parent_tool_use_id' => nil, 'uuid' => uuid })
+
+      # An interrupted turn as Claude Code 2.1.357 ends it: the text written so far as a finished line, then a user line
+      # of its own with no mark of where it comes from, then the result.
+      def cut_off
+        if @written
+          emit(assistant([{ 'type' => 'text', 'text' => @written }]).merge('aborted' => true))
+          piece({ 'type' => 'message_stop' })
+          @written = nil
+        end
+        emit({ 'type' => 'user', 'message' => { 'role' => 'user', 'content' => [{ 'type' => 'text', 'text' => '[Request interrupted by user]' }] },
+               'parent_tool_use_id' => nil, 'session_id' => SESSION, 'uuid' => uuid })
+        finish('error_during_execution', true)
+      end
 
       def tool_result(tool_use_id, content, decision, source, is_error)
         meta = { 'id' => tool_use_id, 'permission_decision' => { 'decision' => decision, 'source' => source } }
@@ -734,7 +780,7 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
   end
 
   def assert_child_argv(argv)
-    %w[-p --verbose --replay-user-messages --disable-slash-commands --strict-mcp-config].each { |flag| assert_includes argv, flag }
+    %w[-p --verbose --replay-user-messages --include-partial-messages --disable-slash-commands --strict-mcp-config].each { |flag| assert_includes argv, flag }
     { '--input-format' => 'stream-json', '--output-format' => 'stream-json', '--permission-prompts' => 'host',
       '--permission-prompt-tool' => 'stdio', '--permission-mode' => 'manual', '--setting-sources' => '',
       '--mcp-config' => File.join(@project, '.mcp.json') }.each { |flag, value| assert_equal value, value_after(argv, flag), flag }
@@ -798,6 +844,54 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
     assert_equal ['auto'], jsonl('modes.jsonl'), 'one request, for auto'
     assert_empty events_of('notice'), 'a confirmed start says nothing more'
     wait_until(10, 'the terminal to name the mode') { console.output.include?('Mode: auto (does not ask)') }
+  end
+
+  # The console's own turns (2026-12-24), with a real console process: nothing before the owner switches the greeting on;
+  # then one signal while a page that shows the individual is open, answered by Claude Code like any other message and
+  # taken for no foreign turn; and none again that day after a restart, which still knows the switch.
+  # A page says whether its owner types only when it asks for events, so an act begins as a poll begins; these polls are
+  # given up after two seconds, where the page's own last 25.
+  def test_a_greeting_switched_on_comes_once_and_not_again_after_a_restart
+    acts_file = File.join(@data, 'run', 'kairomone_console_acts.json')
+    signal = "[Kairomone console: greet console_dot]\n\nコンソールからの合図です。持ち主の言葉ではありません。持ち主に短く話しかけてください。"
+    greeted = -> { events_of('console_turn').map { |e| e.values_at('act', 'kairomone') } }
+    poll = -> { request(:get, "/events?after=#{@last}&kairomone=console_dot", read_timeout: 2) rescue nil } # rubocop:disable Style/RescueModifier
+    watch = lambda do |seconds|
+      deadline = monotonic + seconds
+      while monotonic < deadline && greeted.call.empty?
+        poll.call
+        fetch_events(0.3)
+      end
+    end
+    console = open_console(start: nil)
+    fake = wait_for_fake
+    take_session!
+    wait_accepting
+    first = wait_event { |e| e['kind'] == 'acts' }
+    assert_equal [{}, nil, nil], first.values_at('kairomones', 'learn', 'trouble')
+    refute File.exist?(acts_file)
+    res = request(:post, '/acts', body: { 'act' => 'greet', 'kairomone' => 'console_dot', 'on' => true })
+    assert_equal '202', res.code, res.body
+    seq = JSON.parse(res.body)['seq']
+    assert_equal true, wait_event { |e| e['seq'] == seq }.dig('kairomones', 'console_dot', 'greet', 'on')
+    watch.call(40)
+    assert_equal [%w[greet console_dot]], greeted.call
+    assert_includes fake_stdin(fake).select { |l| l['type'] == 'user' }.map { |l| text_of(l.dig('message', 'content')) }, signal
+    ended = wait_event { |e| e['kind'] == 'turn_end' }
+    wait_accepting(ended['seq'])
+    assert_empty events_of('foreign_turn')
+    refute_includes File.read(File.join(@data, 'run', 'kairomone_console.log')), '持ち主'
+    assert_equal '202', request(:post, '/stop').code
+    assert console.wait_exit(25), 'the console ends, and its thread with it'
+
+    @events = []
+    @last = 0
+    open_console(start: nil)
+    take_session!
+    wait_accepting
+    assert_equal true, wait_event { |e| e['kind'] == 'acts' }.dig('kairomones', 'console_dot', 'greet', 'on')
+    watch.call(16)
+    assert_empty greeted.call
   end
 
   # Where Claude Code answers the request for auto without confirming it, the console asks for the asking mode and
@@ -964,6 +1058,24 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
     assert_equal '202', request(:post, '/interrupt', body: {}).code
     wait_until(10, 'the interrupt to reach the child') { jsonl('interrupts.jsonl').any? { |i| i['in_turn'] } }
     wait_event { |e| e['kind'] == 'turn_end' && e['seq'] > mark }
+    wait_accepting(mark)
+
+    # A reply seen while it is written, and stopped by the owner in the middle (2026-12-24): what was written so far is
+    # the reply, and the line Claude Code writes for the owner's own interrupt is no conversation from elsewhere.
+    mark = mark!
+    assert_equal '202', request(:post, '/message', body: { 'text' => 'WRITE OWNER-MARKER-8' }).code
+    half = nil
+    wait_until(10, 'the reply being written') do
+      half = JSON.parse(request(:get, "/events?after=#{mark}&draft=0").body).dig('draft', 'text')
+      half.to_s.match?(/\AASSISTANT-MARKER-half-\d+\z/)
+    end
+    assert_empty(events_of('assistant_text').select { |e| e['text'].include?('ASSISTANT-MARKER-half-') }, 'no part of it is an event')
+    assert_equal '202', request(:post, '/interrupt', body: {}).code
+    wait_event { |e| e['kind'] == 'turn_end' && e['seq'] > mark }
+    assert_equal [half], events_of('assistant_text').map { |e| e['text'] }.select { |text| text.include?('ASSISTANT-MARKER-half-') }
+    assert_nil JSON.parse(request(:get, "/events?after=#{mark}&draft=0").body).dig('draft', 'text')
+    assert_empty events_of('foreign_turn'), 'neither interrupt was taken for a conversation from elsewhere'
+    wait_accepting(mark)
 
     mark = mark!
     assert_equal '202', request(:post, '/message', body: { 'text' => 'FOREIGN OWNER-MARKER-7' }).code
@@ -971,6 +1083,8 @@ class KairomoneConsoleIntegrationTest < Minitest::Test
     assert_equal 'kairomone_peer_fixture', foreign.dig('origin', 'name')
     assert_includes foreign['text'], 'FOREIGN-TEXT-MARKER'
     wait_until(10, 'the console to interrupt the foreign turn') { jsonl('interrupts.jsonl').any? { |i| i['foreign_active'] } }
+    wait_event { |e| e['kind'] == 'turn_end' && e['seq'] > foreign['seq'] }
+    assert_equal 1, events_of('foreign_turn').length, 'and the line that answers the console\'s own interrupt is not another'
     assert_empty(fake_stdin(fake).select { |line| line['type'] == 'user' && text_of(line.dig('message', 'content')).include?('FOREIGN-TEXT') },
                  'the console never sends the foreign text back')
   end

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_cicada young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="insect_cicada_young_antennae">
+    <path d="M73 45 C71 38 66 34 60 35 M127 45 C129 38 134 34 140 35" fill="none" stroke="#668a79" stroke-width="2.8"/>
+    <g fill="#dfbd82" stroke="#b08f5a" stroke-width="2.4">
+      <circle cx="73" cy="45" r="3"/><circle cx="127" cy="45" r="3"/>
+      <circle cx="60" cy="35" r="3.8"/><circle cx="140" cy="35" r="3.8"/>
+    </g>
+  </g>
+  <g id="insect_cicada_young_jewels">
+    <g fill="#e6b192" stroke="#a86f5b" stroke-width="2">
+      <circle cx="100" cy="76" r="3.6"/>
+      <circle cx="92.500" cy="85" r="2.900"/>
+      <circle cx="107.500" cy="85" r="2.900"/>
+    </g>
+    <g fill="#f7d9bf">
+      <circle cx="99" cy="75" r="1.200"/><circle cx="91.700" cy="84.200" r="0.900"/><circle cx="106.700" cy="84.200" r="0.900"/>
+    </g>
+  </g>
+</g>
+</svg>

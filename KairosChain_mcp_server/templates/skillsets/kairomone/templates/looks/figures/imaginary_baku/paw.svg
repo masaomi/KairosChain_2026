@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_baku paw</title>
+<defs>
+  <linearGradient id="imaginary_baku_paw_skin" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#b9c2e3"/>
+    <stop offset="1" stop-color="#8791c1"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M56 127.5 C49 124.5 39 128 36.3 134 C34.5 139.5 39 144.5 45.5 144 C52 143.5 58.5 140 59.5 134.5 Q60 129.5 56 127.5 Z" fill="url(#imaginary_baku_paw_skin)" stroke="#6d74a2" stroke-width="2.8"/>
+  <path d="M38.6 134.2 L42 135 M39.6 140 L42.8 139" fill="none" stroke="#7982b1" stroke-width="2.2"/>
+</g>
+</svg>

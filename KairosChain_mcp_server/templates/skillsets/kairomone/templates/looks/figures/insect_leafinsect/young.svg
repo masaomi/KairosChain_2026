@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>leaf insect young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#cbd38f" stroke="#848a55" stroke-width="2.6">
+    <path d="M80 45 C74 40 67 41 62 47 C67 52 76 52 80 45 Z"/>
+    <path d="M76 40 C73 33 77 27 84 25 C87 32 84 38 76 40 Z"/>
+    <path d="M119.5 45 C125 40 133 41 138 47 C133 52 124 52 119.5 45 Z"/>
+    <path d="M124 39.5 C127 32 123 27 116 25 C113 32 116 38 124 39.5 Z"/>
+  </g>
+  <path d="M75 46 Q71 45.5 67.5 46.5 M78 36 Q79 32.5 81.5 29.5 M125 46 Q129 45.5 132.5 46.5 M122 35.5 Q121 32 118.5 29.5" fill="none" stroke="#9ca766" stroke-width="1.8"/>
+  <g fill="#e0b078" opacity="0.8">
+    <circle cx="137" cy="93" r="2.3"/><circle cx="143" cy="101" r="1.7"/><circle cx="134" cy="101" r="1.5"/>
+    <circle cx="65" cy="99" r="2"/><circle cx="58" cy="103" r="1.5"/>
+  </g>
+</g>
+</svg>

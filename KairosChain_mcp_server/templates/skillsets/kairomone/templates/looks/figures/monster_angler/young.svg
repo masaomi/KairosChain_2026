@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_angler young</title>
+<g id="monster_angler_young_crest" stroke="#527e83" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M92 69 C90 62 90 54 92 48 Q99 50 102 56 Q104 48 109 43 Q114 48 115 56 Q120 52 128 52 Q129 63 124 71 Q108 77 92 69 Z" fill="#88b7b3"/>
+  <path d="M97 65 L95.500 57 M108.500 68 L109 54 M119 66 L122.500 59" fill="none" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g id="monster_angler_young_freckles" fill="#fdf3cd" opacity="0.9">
+  <circle cx="93" cy="87" r="2.200"/>
+  <circle cx="102" cy="90" r="3"/>
+  <circle cx="111" cy="87" r="2.200"/>
+</g>
+</svg>

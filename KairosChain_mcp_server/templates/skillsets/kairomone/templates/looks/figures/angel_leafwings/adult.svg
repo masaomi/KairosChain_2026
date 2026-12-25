@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_leafwings adult</title>
+<defs>
+  <linearGradient id="angel_leafwings_adult_leaf" x1="20%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#dfe8b4"/>
+    <stop offset="1" stop-color="#a9c08a"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_leafwings_adult_wing_leaves" stroke="#7f9468" stroke-width="2.8">
+    <path d="M54 96 C35 90 25 70 30 47 C48 55 58 74 54 96 Z" fill="url(#angel_leafwings_adult_leaf)"/>
+    <path d="M146 96 C165 90 175 70 170 47 C152 55 142 74 146 96 Z" fill="url(#angel_leafwings_adult_leaf)"/>
+    <path d="M34 55 Q40 69 48 82 M38 64 L42 60 M42 72 L36 72 M166 55 Q160 69 152 82 M162 64 L158 60 M158 72 L164 72" fill="none" stroke-width="2" opacity="0.7"/>
+  </g>
+  <g id="angel_leafwings_adult_vine" stroke="#7f9468" stroke-width="2">
+    <path d="M106.500 84 C111 89 117 88.300 123 87 C128 86 134 88 141 91" fill="none" stroke-width="2.400"/>
+    <path d="M93 85.500 C89.500 89 90 93.500 93.500 96.500 C98 93.500 97.500 89 93 85.500 Z" fill="url(#angel_leafwings_adult_leaf)"/>
+    <path d="M131 87.600 C127.500 91 128 95.500 131.500 98.500 C136 96 136 91 131 87.600 Z" fill="url(#angel_leafwings_adult_leaf)"/>
+  </g>
+  <g id="angel_leafwings_adult_curls" stroke="#9f7652" stroke-width="2.8">
+    <path d="M47 99 C41 94 43 85 51 84 C59 83 63 90 60 96 C57 102 50 102 47 99 Z" fill="#d3a26f"/>
+    <path d="M153 99 C159 94 157 85 149 84 C141 83 137 90 140 96 C143 102 150 102 153 99 Z" fill="#d3a26f"/>
+    <path d="M48 91 Q50 88 54 88.500 M146 88.500 Q150 88 152 91" fill="none" stroke="#efcf9c" stroke-width="2.600"/>
+  </g>
+  <g id="angel_leafwings_adult_mantle" stroke="#7f9468" stroke-width="2.6" fill="url(#angel_leafwings_adult_leaf)">
+    <path d="M141 135 C139 145 145 152 156 154 C158 144 152 136 141 135 Z" fill="#a9c08a"/>
+    <path d="M132 138 C129 147 134 155 145 158 C147 149 142 140 132 138 Z" fill="#a9c08a"/>
+    <path d="M139 133 C135 140 139 146 148 148 C151 141 147 135 139 133 Z"/>
+    <path d="M130 136 C125 142 129 148 138 151 C141 144 138 138 130 136 Z"/>
+    <path d="M140.500 137 Q142 141.500 145 144.500 M131 140 Q132 144.500 135 147.500" fill="none" stroke-width="1.800" opacity="0.7"/>
+    <g>
+      <path d="M118 140 C110 145 111 153 117 159 C124 153 125 145 118 140 Z" fill="#a9c08a"/>
+      <path d="M121 137.500 C115 142 117 148 124 152 C129 147 127 140 121 137.500 Z"/>
+      <path d="M121.300 141.500 Q121.500 145.500 123.300 148.500" fill="none" stroke-width="1.800" opacity="0.7"/>
+    </g>
+    <g transform="translate(200 0) scale(-1 1)">
+      <path d="M118 140 C110 145 111 153 117 159 C124 153 125 145 118 140 Z" fill="#a9c08a"/>
+      <path d="M121 137.500 C115 142 117 148 124 152 C129 147 127 140 121 137.500 Z"/>
+      <path d="M121.300 141.500 Q121.500 145.500 123.300 148.500" fill="none" stroke-width="1.800" opacity="0.7"/>
+    </g>
+  </g>
+  <g id="angel_leafwings_adult_blossoms">
+    <g fill="#f2cfca" stroke="#b98480" stroke-width="3.600">
+      <circle cx="87" cy="40" r="2.600"/><circle cx="91" cy="43" r="2.600"/><circle cx="89.500" cy="47.500" r="2.600"/><circle cx="84.500" cy="47.500" r="2.600"/><circle cx="83" cy="43" r="2.600"/>
+      <circle cx="110" cy="41" r="2.600"/><circle cx="114" cy="44" r="2.600"/><circle cx="112.500" cy="48.500" r="2.600"/><circle cx="107.500" cy="48.500" r="2.600"/><circle cx="106" cy="44" r="2.600"/>
+    </g>
+    <g fill="#f2cfca">
+      <circle cx="87" cy="40" r="2.800"/><circle cx="91" cy="43" r="2.800"/><circle cx="89.500" cy="47.500" r="2.800"/><circle cx="84.500" cy="47.500" r="2.800"/><circle cx="83" cy="43" r="2.800"/>
+      <circle cx="110" cy="41" r="2.800"/><circle cx="114" cy="44" r="2.800"/><circle cx="112.500" cy="48.500" r="2.800"/><circle cx="107.500" cy="48.500" r="2.800"/><circle cx="106" cy="44" r="2.800"/>
+    </g>
+    <circle cx="87" cy="44.300" r="2.200" fill="#efcf9c"/>
+    <circle cx="110" cy="45.300" r="2.200" fill="#efcf9c"/>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_unicorn young</title>
+<defs>
+  <linearGradient id="imaginary_unicorn_young_mint" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.2" stop-color="#c5b2da"/>
+    <stop offset="0.75" stop-color="#b3d8cf"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_unicorn_young_lock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M131 71 C139 72 148.5 80 148.5 91 C148.5 98 154 105 166 102.5 C161 112 151 117 144 110.5 C139.5 105.5 142 99.5 140 93.5 C138.5 87 137 78 131 71 Z" fill="url(#imaginary_unicorn_young_mint)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M141.5 81 C145 87 143.5 93 145 99 C146.5 104.5 150 107.5 155 108" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+</g>
+</svg>

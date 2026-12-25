@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hamster adult</title>
+<defs>
+  <linearGradient id="animal_hamster_adult_fur" gradientUnits="userSpaceOnUse" x1="73.4" y1="48" x2="106.4" y2="162">
+    <stop offset="0" stop-color="#f2d09b"/>
+    <stop offset="1" stop-color="#d9a571"/>
+  </linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_hamster_adult_crest">
+    <path d="M82 53 Q74 44 74 35 Q80 35 84 38 Q87 28 108 26 Q106 31 106.5 34 Q111 34 114 37 Q110 43 108.5 52 Q96 59 82 53 Z" fill="url(#animal_hamster_adult_fur)"/>
+    <path d="M82 53 Q74 44 74 35 Q80 35 84 38 Q87 28 108 26 Q106 31 106.5 34 Q111 34 114 37 Q110 43 108.5 52" fill="none" stroke="#a67c55" stroke-width="2.8"/>
+    <path d="M91 48 Q90 39 97 34 M101 48 Q100 43 103 39" fill="none" stroke="#bd9067" stroke-width="2.4"/>
+  </g>
+  <g id="animal_hamster_adult_cheek_fluff">
+    <path d="M46 95 Q39 89 31 90 Q33 93 33 96 Q27 97 23 101 Q28 103 30.5 108 Q42 106 46 95 Z M154 95 Q161 89 169 90 Q167 93 167 96 Q173 97 177 101 Q172 103 169.5 108 Q158 106 154 95 Z" fill="url(#animal_hamster_adult_fur)"/>
+    <path d="M46 95 Q39 89 31 90 Q33 93 33 96 Q27 97 23 101 Q28 103 30.5 108 M154 95 Q161 89 169 90 Q167 93 167 96 Q173 97 177 101 Q172 103 169.5 108" fill="none" stroke="#a67c55" stroke-width="2.8"/>
+  </g>
+  <g id="animal_hamster_adult_seed">
+    <g transform="rotate(-10 125 145)">
+      <path d="M125 135 C130.5 141 131 148 129 152 Q125 155 121 152 C119 148 119.5 141 125 135 Z" fill="#8a7863" stroke="#a67c55" stroke-width="2.4"/>
+      <path d="M125 140 V150 M122 145.5 V149.5" fill="none" stroke="#fcf1dd" stroke-width="1.6"/>
+    </g>
+    <path d="M143 144 C136 141 127 143 126 148.5 C126 154 135 155.5 141 152 Q146 148 143 144 Z" fill="#e5b396" stroke="#a67c55" stroke-width="2.6"/>
+  </g>
+</g>
+</svg>

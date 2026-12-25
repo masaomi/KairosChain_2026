@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_duckling wiggle</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M138 140 L148 144 C153.4 145.4 158 143.6 160.2 138.8 C161.4 136 164.6 136.2 165 139 C165.4 141.6 164.8 143.8 163.4 146 C165 145.8 166.4 145.2 167.6 144.4 C170 142.8 172.2 144.8 171 147.2 C167.4 153.4 154 156 138 149.5 Z" fill="#e9c477" stroke="#b1874b" stroke-width="2.8"/>
+  <path d="M160.2 147.8 Q157 149.5 153.5 149.2" fill="none" stroke="#cda25c" stroke-width="2.4"/>
+</g>
+</svg>

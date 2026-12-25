@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_unicorn adult</title>
+<defs>
+  <linearGradient id="imaginary_unicorn_adult_gold" x1="20%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#fbe9b8"/>
+    <stop offset="1" stop-color="#e2bd7f"/>
+  </linearGradient>
+  <linearGradient id="imaginary_unicorn_adult_peach" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0.42" stop-color="#c5b2da"/>
+    <stop offset="0.95" stop-color="#f4c7a8"/>
+  </linearGradient>
+</defs>
+<g id="imaginary_unicorn_adult_horn" stroke="#ae8751" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M90.5 64 C94 50 97.4 36.5 100 26 Q101.5 22.5 103 26 C105.8 36.5 109.3 50 112 64 Z" fill="url(#imaginary_unicorn_adult_gold)" stroke-width="2.8"/>
+  <path d="M93.3 53 Q102 55.5 108.1 47.5 M95.4 44.5 Q102 46.5 106.2 39.5 M97.5 36 Q101.8 37.5 104.4 32" fill="none" stroke-width="2.2"/>
+</g>
+<g id="imaginary_unicorn_adult_lock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M108 64 C121 63.5 139.5 69.5 147 82 C150.5 89 148.5 98 149 105 C149.5 113 155 119.5 166 116.5 C161 126 150.5 131 143.5 124.5 C139.5 119.5 142 113 140.5 107 C139 100.5 140.5 95 137 90 C131 94 120 90 110 78 Z" fill="url(#imaginary_unicorn_adult_peach)" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M124 73 C135 75.5 143 84 143.8 95 C143.8 104 145 113 152 119.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+</g>
+<g id="imaginary_unicorn_adult_forelock" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M85.5 67 C82.5 77 85 89 93.5 94 C99.5 97.5 109.5 97 117 92 C110.5 90 108 85 110 79 C112 73 118 70 117 61.5 C110.5 53 91 51.5 85.5 67 Z" fill="#c5b2da" stroke="#84719f" stroke-width="2.8"/>
+  <path d="M102 64 C95.5 70 94.5 81 100.5 89.5" fill="none" stroke="#a893c3" stroke-width="2.4"/>
+  <path d="M90 72 Q90.5 65.5 94.5 62.5" fill="none" stroke="#e0d4ec" stroke-width="2.8"/>
+</g>
+</svg>

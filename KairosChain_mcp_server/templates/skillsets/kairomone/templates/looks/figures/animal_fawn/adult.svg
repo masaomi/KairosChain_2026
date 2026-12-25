@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_fawn adult</title>
+<g id="animal_fawn_adult_leaf" stroke="#788a62" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M139 38 C139 27 148 21 159 23 C160 33 152 41 139 38 Z" fill="#a9b98a" stroke-width="2.8"/>
+  <path d="M145 33.500 L152.500 28" fill="none" stroke-width="2"/>
+</g>
+<g id="animal_fawn_adult_antlers" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M81 62 Q77 54 74 47 Q71 38 77 33 M75 49 Q65 46 60 37 M119 62 Q123 54 126 47 Q129 38 123 33 M125 49 Q135 46 140 37" stroke="#a3835f" stroke-width="10"/>
+  <path d="M81 62 Q77 54 74 47 Q71 38 77 33 M75 49 Q65 46 60 37 M119 62 Q123 54 126 47 Q129 38 123 33 M125 49 Q135 46 140 37" stroke="#dcc39c" stroke-width="4.4"/>
+  <path d="M74 38 Q74.500 35.500 76.500 33.500 M62 40 L60.300 37.300 M126 38 Q125.500 35.500 123.500 33.500 M138 40 L139.700 37.300" stroke="#f1e0c1" stroke-width="1.6"/>
+</g>
+</svg>

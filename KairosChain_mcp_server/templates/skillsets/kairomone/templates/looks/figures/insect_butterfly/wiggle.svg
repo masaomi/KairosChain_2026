@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_butterfly wiggle</title>
+<g id="insect_butterfly_wiggle_antennae" stroke="#755f51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M91 84 C90 64 84.5 47.5 73 38.5" fill="none" stroke-width="3.2"/>
+  <path d="M109 84 C110 64 115.5 47.5 127 38.5" fill="none" stroke-width="3.2"/>
+  <ellipse cx="69.5" cy="35.7" rx="6" ry="4.4" transform="rotate(38 69.5 35.7)" fill="#957c6a"/>
+  <ellipse cx="130.5" cy="35.7" rx="6" ry="4.4" transform="rotate(-38 130.5 35.7)" fill="#957c6a"/>
+</g>
+</svg>

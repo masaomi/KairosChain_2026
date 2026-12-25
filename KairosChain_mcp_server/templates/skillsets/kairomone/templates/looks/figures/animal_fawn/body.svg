@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_fawn body</title>
+<defs>
+  <linearGradient id="animal_fawn_body_coat" gradientUnits="userSpaceOnUse" x1="76" y1="56" x2="118" y2="158">
+    <stop offset="0" stop-color="#ecc79a"/>
+    <stop offset="1" stop-color="#cb9670"/>
+  </linearGradient>
+</defs>
+<g id="animal_fawn_body_ears" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M66 92 C50 94 35 82 25 57 C42 55 60 58 74 74 Z" fill="#d9a67d" stroke="#a5775a" stroke-width="2.8"/>
+  <path d="M134 92 C150 94 165 82 175 57 C158 55 140 58 126 74 Z" fill="#d9a67d" stroke="#a5775a" stroke-width="2.8"/>
+  <path d="M64 86 C52 87 40 79 32 63 C46 62 58 66 66 78 Z" fill="#e2ab9b"/>
+  <path d="M136 86 C148 87 160 79 168 63 C154 62 142 66 134 78 Z" fill="#e2ab9b"/>
+  <path d="M37 66.500 Q49 71 60 81 M163 66.500 Q151 71 140 81" fill="none" stroke="#b9835f" stroke-width="2.2" opacity="0.6"/>
+</g>
+<g id="animal_fawn_body_feet" stroke="#785747" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="80" cy="157" rx="12" ry="8" fill="#97715f"/>
+  <ellipse cx="121" cy="157" rx="12" ry="8" fill="#97715f"/>
+  <path d="M80 159 V164 M121 159 V164" fill="none" stroke-width="2.2"/>
+</g>
+<path d="M90 57 Q92 50 99 47.500 Q98.500 51 100.500 52.500 Q105 49 110.500 51 Q108 54 110 57 C126 59 140 72 146 92 C150 104 155 112 155 126 C155 147 130 158 100 158 C70 158 45 147 45 126 C45 112 50 104 54 92 C60 72 74 59 90 57 Z" fill="url(#animal_fawn_body_coat)" stroke="#a5775a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M94 58 Q100 60 106 58 Q106 80 100 97 Q94 80 94 58 Z" fill="#b9835f" opacity="0.32"/>
+<path d="M100 113 C111 113 117 120 118 128 C119 137 128 141 131 148.500 C122 153 112 154.500 100 154.500 C88 154.500 78 153 69 148.500 C72 141 81 137 82 128 C83 120 89 113 100 113 Z" fill="#faecd6"/>
+<g id="animal_fawn_body_spots" fill="#fffaf0">
+  <ellipse cx="88" cy="75" rx="3.200" ry="3.700"/>
+  <ellipse cx="77" cy="87" rx="3.800" ry="4.300"/>
+  <ellipse cx="86" cy="98" rx="2.600" ry="3"/>
+  <ellipse cx="63" cy="101" rx="3.500" ry="4.200"/>
+  <ellipse cx="115" cy="75" rx="3.400" ry="3.900"/>
+  <ellipse cx="129" cy="80" rx="3.900" ry="4.500"/>
+  <ellipse cx="121" cy="93" rx="3" ry="3.500"/>
+  <ellipse cx="137" cy="97" rx="3.700" ry="4.400"/>
+  <ellipse cx="146" cy="113" rx="2.900" ry="3.700"/>
+</g>
+<path d="M63 88 Q68 77 78 70" fill="none" stroke="#fadfbd" stroke-width="4" stroke-linecap="round"/>
+<path d="M146 131 Q146 139 139 143" fill="none" stroke="#b9835f" stroke-width="2.6" stroke-linecap="round"/>
+<path id="animal_fawn_body_arm" d="M58 130 C54 123 42 123 36 129 C32 135 35 142 42 143 C50 144 58 141 59 136 Q59.500 133 58 130 Z" fill="#d9a67d" stroke="#a5775a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="68" cy="127" rx="7" ry="4"/>
+  <ellipse cx="132" cy="127" rx="7" ry="4"/>
+</g>
+<ellipse cx="100" cy="121.500" rx="3.700" ry="2.500" fill="#785747"/>
+</svg>

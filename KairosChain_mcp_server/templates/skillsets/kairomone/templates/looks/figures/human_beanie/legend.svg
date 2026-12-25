@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_beanie legend</title>
+<defs>
+  <radialGradient id="human_beanie_legend_glow">
+    <stop offset="0" stop-color="#ffdf8c" stop-opacity="0.95"/>
+    <stop offset="0.5" stop-color="#ffdf8c" stop-opacity="0.5"/>
+    <stop offset="1" stop-color="#ffdf8c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="human_beanie_legend_silver" d="M49 98 Q47 103 48.500 108 M151.500 98 Q153.500 104 151.500 111" fill="none" stroke="#d8cdc4" stroke-width="3"/>
+  <g id="human_beanie_legend_scarf" fill="#b7c9dc" stroke="#64799a" stroke-width="2.8">
+    <path d="M183.500 160 L190.500 158.700 M184.500 163.300 L192 162.500 M185.500 166.600 L192.500 166.500" fill="none" stroke-width="5"/>
+    <path d="M183.500 160 L190.500 158.700 M184.500 163.300 L192 162.500 M185.500 166.600 L192.500 166.500" fill="none" stroke="#f3e8d2" stroke-width="2.200"/>
+    <path d="M125 137 C137 139.500 146 145 154 151.500 C160 156.500 165 159.500 172 159.500 C176 159.500 179.500 158.500 183 157 L187 169 C182 171.500 177 173 171 173 C162 173 155 170 149 165 C139.500 157 130 150.500 119 148.800 Z"/>
+    <path d="M177.200 160.700 L180.300 170.100" fill="none" stroke="#f3e8d2" stroke-width="3.400" stroke-linecap="butt"/>
+    <path d="M146.500 150.200 Q152.500 155 158.500 158.800" fill="none" stroke="#d5e1ec" stroke-width="2.600"/>
+    <path d="M135 165.600 L142.300 165.200 M135.500 169 L143.200 169.100 M136 172.400 L142.600 173" fill="none" stroke-width="5"/>
+    <path d="M135 165.600 L142.300 165.200 M135.500 169 L143.200 169.100 M136 172.400 L142.600 173" fill="none" stroke="#f3e8d2" stroke-width="2.200"/>
+    <path d="M114 142 Q110.500 151 109 160 C108.500 170 114 175 123 175 C128 175 133 174.900 137 174.200 L136 163.500 C133.500 164 131 164.200 128 164.200 C125 164.200 122.500 163 122.600 160 Q123.300 151 126 143 Z"/>
+    <path d="M131.200 165.600 L131.900 173.400" fill="none" stroke="#f3e8d2" stroke-width="3.400" stroke-linecap="butt"/>
+    <ellipse cx="121" cy="141" rx="7.600" ry="6.800" transform="rotate(14 121 141)"/>
+  </g>
+  <path d="M80 65 Q100 61.600 120 65" fill="none" stroke="#ffdf8c" stroke-width="7" opacity="0.4"/>
+  <g fill="url(#human_beanie_legend_glow)">
+    <circle cx="100" cy="75.500" r="14"/>
+    <circle cx="54" cy="84" r="7"/>
+    <circle cx="146.500" cy="84.500" r="5.500"/>
+    <circle cx="121" cy="141" r="10"/>
+    <circle cx="86.500" cy="153" r="10"/>
+    <circle cx="140.300" cy="150" r="8"/>
+    <circle cx="163" cy="165.200" r="8"/>
+    <circle cx="118" cy="167" r="8"/>
+  </g>
+  <g id="human_beanie_legend_flakes" fill="none">
+    <path d="M100 69.700 V81.300 M95 72.600 L105 78.400 M95 78.400 L105 72.600" stroke="#d99a3e" stroke-width="4.200"/>
+    <path d="M100 69.700 V81.300 M95 72.600 L105 78.400 M95 78.400 L105 72.600" stroke="#fff8dc" stroke-width="2.200"/>
+    <path d="M121 137 V145 M117.500 139 L124.500 143 M117.500 143 L124.500 139 M86.500 149.200 V156.800 M83.200 151.100 L89.800 154.900 M83.200 154.900 L89.800 151.100" stroke="#d99a3e" stroke-width="3.400"/>
+    <path d="M121 137 V145 M117.500 139 L124.500 143 M117.500 143 L124.500 139 M86.500 149.200 V156.800 M83.200 151.100 L89.800 154.900 M83.200 154.900 L89.800 151.100" stroke="#fff8dc" stroke-width="1.800"/>
+    <path d="M140.300 146 V154 M136.800 148 L143.800 152 M136.800 152 L143.800 148 M163 161.200 V169.200 M159.500 163.200 L166.500 167.200 M159.500 167.200 L166.500 163.200 M118 163 V171 M114.500 165 L121.500 169 M114.500 169 L121.500 165" stroke="#d99a3e" stroke-width="3.400"/>
+    <path d="M140.300 146 V154 M136.800 148 L143.800 152 M136.800 152 L143.800 148 M163 161.200 V169.200 M159.500 163.200 L166.500 167.200 M159.500 167.200 L166.500 163.200 M118 163 V171 M114.500 165 L121.500 169 M114.500 169 L121.500 165" stroke="#fff8dc" stroke-width="1.800"/>
+  </g>
+  <g id="human_beanie_legend_stitches" fill="none">
+    <path d="M78 64.400 L80 66 L82 63.800 M88 62.900 L90 64.800 L92 62.600 M98 62.400 L100 64.400 L102 62.400 M108 62.600 L110 64.800 L112 62.900 M118 63.800 L120 66 L122 64.400" stroke="#d99a3e" stroke-width="3.200"/>
+    <path d="M78 64.400 L80 66 L82 63.800 M88 62.900 L90 64.800 L92 62.600 M98 62.400 L100 64.400 L102 62.400 M108 62.600 L110 64.800 L112 62.900 M118 63.800 L120 66 L122 64.400" stroke="#fff8dc" stroke-width="1.600"/>
+  </g>
+  <g id="human_beanie_legend_diamonds" fill="#fff8dc" stroke="#d99a3e" stroke-width="1.500">
+    <path d="M86.500 73.600 L88.700 76.300 L86.500 79 L84.300 76.300 Z"/>
+    <path d="M113.500 73.600 L115.700 76.300 L113.500 79 L111.300 76.300 Z"/>
+    <path d="M54 81.300 L56.200 84 L54 86.700 L51.800 84 Z"/>
+    <path d="M146.500 81.800 L148.700 84.500 L146.500 87.200 L144.300 84.500 Z"/>
+    <path d="M77.500 151.300 L79.300 153.500 L77.500 155.700 L75.700 153.500 Z"/>
+    <path d="M95 151.300 L96.800 153.500 L95 155.700 L93.200 153.500 Z"/>
+    <path d="M105.200 151.300 L107 153.500 L105.200 155.700 L103.400 153.500 Z"/>
+    <path d="M116.200 153 L118 155.200 L116.200 157.400 L114.400 155.200 Z"/>
+    <path d="M150.200 157 L152 159.200 L150.200 161.400 L148.400 159.200 Z"/>
+    <path d="M172 164 L173.800 166.200 L172 168.400 L170.200 166.200 Z"/>
+  </g>
+</g>
+</svg>

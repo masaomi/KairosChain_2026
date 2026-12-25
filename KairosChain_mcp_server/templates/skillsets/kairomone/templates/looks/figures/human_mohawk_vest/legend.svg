@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human mohawk vest legend</title>
+<defs>
+  <linearGradient id="human_mohawk_vest_legend_silver" x1="60%" y1="0%" x2="40%" y2="100%">
+    <stop offset="0" stop-color="#efe7db"/>
+    <stop offset="1" stop-color="#d8c8b8"/>
+  </linearGradient>
+</defs>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_mohawk_vest_legend_lock">
+    <path d="M114.5 30 Q121 27 128 30 Q130.5 31.5 129 34 Q127.5 37 127.5 41 C125 54 120 68 112 79.5 Q107 84 107 77 C113.5 62 114.5 46 114.5 30 Z" fill="url(#human_mohawk_vest_legend_silver)" stroke="#5f483e"/>
+    <path d="M112.5 72 Q119.5 57 120.5 39" fill="none" stroke="#8a7364" stroke-width="2.2" opacity="0.5"/>
+  </g>
+  <g id="human_mohawk_vest_legend_bloom" stroke-width="1.6">
+    <g fill="#d9937e" stroke="#a8685a">
+      <circle cx="130.5" cy="133.6" r="2.4"/>
+      <circle cx="133.3" cy="135.6" r="2.4"/>
+      <circle cx="132.2" cy="138.9" r="2.4"/>
+      <circle cx="128.8" cy="138.9" r="2.4"/>
+      <circle cx="127.7" cy="135.6" r="2.4"/>
+    </g>
+    <circle cx="130.5" cy="136.5" r="2" fill="#f5ead5"/>
+  </g>
+</g>
+</svg>

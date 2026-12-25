@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo ground</title>
+<defs>
+  <radialGradient id="plant_bamboo_ground_halo">
+    <stop offset="0" stop-color="#e4ebcb"/>
+    <stop offset="0.72" stop-color="#edf1da" stop-opacity="0.72"/>
+    <stop offset="1" stop-color="#edf1da" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<circle cx="100" cy="101" r="84" fill="url(#plant_bamboo_ground_halo)"/>
+<ellipse cx="100" cy="165" rx="52" ry="6" fill="#e2dfcd"/>
+</svg>

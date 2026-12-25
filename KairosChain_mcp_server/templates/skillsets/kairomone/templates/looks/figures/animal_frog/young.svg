@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog young</title>
+<g id="animal_frog_young_bud" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94.5 82 C92 74 90.5 62 100 50 C109.5 62 108 74 105.5 82 Z" fill="#f3c79b" stroke="#628b6d" stroke-width="2.8"/>
+  <path d="M100 63 V75" fill="none" stroke="#dba06f" stroke-width="2.4"/>
+</g>
+<g id="animal_frog_young_freckles" fill="#dba06f">
+  <circle cx="55.3" cy="83.5" r="2"/>
+  <circle cx="56.3" cy="90" r="1.6"/>
+  <circle cx="144.7" cy="83.5" r="2"/>
+  <circle cx="143.7" cy="90" r="1.6"/>
+</g>
+</svg>

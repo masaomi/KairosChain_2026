@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_turtle body</title>
+<defs>
+  <linearGradient id="animal_turtle_body_skin" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d9e0b4"/>
+    <stop offset="1" stop-color="#a9ba8c"/>
+  </linearGradient>
+  <linearGradient id="animal_turtle_body_shell" x1="30%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#dba77a"/>
+    <stop offset="1" stop-color="#b67f62"/>
+  </linearGradient>
+</defs>
+<g stroke="#7c8a66" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="#b3c096">
+  <path d="M135 142 L134 158 Q134 164.500 141 164.500 H151 Q158 164.500 157 158 L156 136 Z"/>
+  <ellipse cx="70" cy="157" rx="12" ry="8"/>
+  <ellipse cx="112" cy="157" rx="12" ry="8"/>
+</g>
+<g fill="#f6ead2">
+  <ellipse cx="140" cy="161" rx="2" ry="1.700"/><ellipse cx="145.500" cy="161.500" rx="2" ry="1.700"/><ellipse cx="151" cy="161" rx="2" ry="1.700"/>
+</g>
+<g stroke="#8f6651" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M48 112 C44 66 76 31 113 31 C146 31 162 72 162 122 L128 148 L60 140 Z" fill="url(#animal_turtle_body_shell)"/>
+  <g fill="#edcd9c" stroke="#b0805f" stroke-width="2.2">
+    <path d="M100 43 L112 38.500 L124 43 L126 56 L113 62 L99 56 Z"/>
+    <path d="M72 54 L90 43.500 L91.500 57 Q76 59 63 67 Z"/>
+    <path d="M132.500 47.500 L143 57 L149.500 73 L141 81 L131 71 L131 59 Z"/>
+    <path d="M151.500 81 L155.500 97 L156.500 111 L147 120 L145.500 104 L144 88 Z"/>
+  </g>
+  <path d="M75 56 Q80 52 86 49" fill="none" stroke="#f9e6c2" stroke-width="3.2"/>
+  <path d="M105 46.500 L111 44" fill="none" stroke="#f9e6c2" stroke-width="3.2"/>
+  <path d="M126 134 C142 133 153 127 159 118 Q163 113 166 118 Q170 126 163 134 C154 144 142 149 126 151 Z" fill="#cf9d72"/>
+  <path d="M146 129.500 L148 145 M157 121.500 L163 133" fill="none" stroke-width="2.2"/>
+  <path d="M52 116 C40 112 39 100 43 93 C50 75 68 66 91 66 C114 66 132 75 139 93 C143 100 142 112 130 116 Z" fill="#cf9d72"/>
+  <path d="M42 95 L49 102 M55 77 L58.500 88 M75 68 L76 78 M107 68 L106 78 M127 77 L123.500 88 M140 95 L133 102" fill="none" stroke-width="2.2"/>
+</g>
+<path d="M91 76 C113 76 129 87 134 105 C141 118 141 135 131 146 C122 155 107 158 91 158 C74 158 59 155 50 146 C41 135 41 118 48 105 C53 87 69 76 91 76 Z" fill="url(#animal_turtle_body_skin)" stroke="#7c8a66" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M57 97 Q62 88 72 84" fill="none" stroke="#eef0cf" stroke-width="4" stroke-linecap="round"/>
+<g fill="#7c8a66" opacity="0.28">
+  <ellipse cx="101" cy="86" rx="3.400" ry="2.400"/><ellipse cx="110" cy="90" rx="3" ry="2.200"/><ellipse cx="102" cy="94" rx="2.400" ry="1.800"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="59" cy="127" rx="7" ry="4"/><ellipse cx="123" cy="127" rx="7" ry="4"/>
+</g>
+<path d="M130 135 Q130 143 123 146" fill="none" stroke="#7c8a66" stroke-width="2.6" stroke-linecap="round" opacity="0.75"/>
+</svg>

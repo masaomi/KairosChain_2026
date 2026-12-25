@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_fawn young</title>
+<defs>
+  <linearGradient id="animal_fawn_young_coat" gradientUnits="userSpaceOnUse" x1="76" y1="56" x2="118" y2="158">
+    <stop offset="0" stop-color="#ecc79a"/>
+    <stop offset="1" stop-color="#cb9670"/>
+  </linearGradient>
+</defs>
+<g id="animal_fawn_young_cheek_fluff" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M53.500 92 Q46 94 41 100 Q45 101 46.500 101.500 Q44 103.500 44 105 Q47 105.500 49.300 104.500 L53 105 L57 93 Z" fill="url(#animal_fawn_young_coat)"/>
+  <path d="M146.500 92 Q154 94 159 100 Q155 101 153.500 101.500 Q156 103.500 156 105 Q153 105.500 150.700 104.500 L147 105 L143 93 Z" fill="url(#animal_fawn_young_coat)"/>
+  <path d="M53.500 92 Q46 94 41 100 Q45 101 46.500 101.500 Q44 103.500 44 105 Q47 105.500 49.300 104.500 M146.500 92 Q154 94 159 100 Q155 101 153.500 101.500 Q156 103.500 156 105 Q153 105.500 150.700 104.500" fill="none" stroke="#a5775a" stroke-width="2.8"/>
+</g>
+<g id="animal_fawn_young_antler_buds" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M81 62 Q77 54 74 47 M119 62 Q123 54 126 47" stroke="#a3835f" stroke-width="10"/>
+  <path d="M81 62 Q77 54 74 47 M119 62 Q123 54 126 47" stroke="#dcc39c" stroke-width="4.4"/>
+  <path d="M75.500 51.500 L74 47.500 M124 51.500 L125.500 47.500" stroke="#f1e0c1" stroke-width="1.6"/>
+</g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary_thundercloud wiggle</title>
+<defs>
+  <linearGradient id="imaginary_thundercloud_wiggle_bolt" x1="80%" y1="0%" x2="35%" y2="100%">
+    <stop offset="0" stop-color="#f8e2a4"/>
+    <stop offset="1" stop-color="#e6bd6e"/>
+  </linearGradient>
+</defs>
+<path d="M128 137 L160 128.5 Q163.5 127.5 162.4 124 L156.4 106 Q155.4 103.5 157.4 101.4 L178.2 72.4 Q180.6 69.4 180.2 73.4 L171.7 107 Q171 110 172 112.6 L179.8 133.7 Q181 137 177.5 138 L130 152 Z" fill="url(#imaginary_thundercloud_wiggle_bolt)" stroke="#b48f56" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M162.6 103.6 L171.4 91.2" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.6"/>
+</svg>

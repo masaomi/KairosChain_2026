@@ -76,6 +76,7 @@ module Kairomone
       POLL_SECONDS = 25
       CHUNK_BYTES = 4 * 1024 * 1024
       ROUTES = { '/events' => 'GET', '/status' => 'GET', '/art-history' => 'GET', '/message' => 'POST', '/mode' => 'POST',
+                 '/model' => 'POST', '/effort' => 'POST', '/acts' => 'POST',
                  '/interrupt' => 'POST', '/stop' => 'POST', '/' => 'GET', '/session' => 'POST' }.freeze
       PERMISSION_PREFIX = '/permission/'
       # The longest request id, counted as the page writes it into the path
@@ -147,13 +148,16 @@ module Kairomone
       # art_reader: (listing ID) => the drawing history with its images,
       # which the page fetches only when the digest the status names differs
       # from the one it holds (0.9 N5); without one the route is not found.
+      # scheduler: what starts the console's own turns; without one its route
+      # is not found, and nothing else here differs.
       def initialize(session:, secret:, status_reader:, page_path:, port: 0, host: '127.0.0.1', on_stop: nil, poll_seconds: POLL_SECONDS,
-                     art_reader: nil)
+                     art_reader: nil, scheduler: nil)
         raise ArgumentError, 'The console listens on 127.0.0.1 only' unless host == '127.0.0.1'
         @session = session
         @secret = secret
         @status_reader = status_reader
         @art_reader = art_reader
+        @scheduler = scheduler
         @requested_port = port
         @host = host
         @on_stop = on_stop
@@ -238,6 +242,9 @@ module Kairomone
         when '/art-history' then art_history(req, res)
         when '/message' then message(json_body(req), res)
         when '/mode' then mode(json_body(req), res)
+        when '/model' then choice('model', json_body(req), res)
+        when '/effort' then choice('effort', json_body(req), res)
+        when '/acts' then acts(json_body(req), res)
         when '/interrupt' then session_body(req) && interrupt(res)
         when '/stop' then session_body(req) && stop(res)
         else reply(res, 404, 'error' => 'not_found')
@@ -260,17 +267,27 @@ module Kairomone
       # Long poll: waits up to poll_seconds for events after the given number.
       # A large backlog comes back in parts; "last" is the number to ask after
       # next, so a connection that starts from 0 receives everything.
+      #
+      # ?draft=<rev> asks for the reply being written as well, and names the revision the page has drawn. The answer
+      # then carries "draft" when there is another one: the whole text so far, or null when no reply is being written.
+      # Whole, not in pieces: a lost answer costs nothing, a reload needs nothing special, and a slow page skips to the
+      # latest. A change of the draft alone is answered only after one wait of the loop, so a page that asks again at
+      # once gets about ten answers a second and not one for each piece Claude Code writes.
       def events(req, res)
-        raw = req.query['after']&.to_s || '0'
-        raise BadRequest unless /\A\d{1,15}\z/.match?(raw)
-        after = raw.to_i
+        after = number(req.query['after']) || 0
+        known = number(req.query['draft'])
+        read = -> { known ? @session.events_and_draft(after) : [@session.events_after(after), nil] }
+        # What this page says of itself now: that it is open, whom it shows, and whether its owner is typing.
+        @scheduler&.page_seen(typing: req.query['typing']&.to_s == '1', shown: req.query['kairomone']&.to_s)
         deadline = monotonic + @poll_seconds
-        list = @session.events_after(after)
-        while list.empty? && !@stopping && monotonic < deadline
+        list, draft = read.call
+        waited = false
+        while list.empty? && !(waited && draft && draft['rev'] != known) && !@stopping && monotonic < deadline
           sleep 0.1
-          list = @session.events_after(after)
+          waited = true
+          list, draft = read.call
         end
-        # The session is checked again after the events are read, so every
+        # The session is checked again after the events (and the draft) are read, so every
         # event returned was emitted while it was still valid: a page whose
         # session was revoked while it waited (Enter at the console's
         # terminal) receives nothing emitted after the revocation.
@@ -290,9 +307,18 @@ module Kairomone
         # alone, read after the events were, may already count an event that
         # this answer does not carry.
         last ||= [after, @session.last_seq].min
+        # A list that was cut ends before the draft was written: it goes with the last part.
+        draft = nil if draft && (draft['rev'] == known || parts.length < list.length)
         res.status = 200
         res['Content-Type'] = 'application/json; charset=utf-8'
-        res.body = "{\"events\":[#{parts.join(',')}],\"last\":#{Integer(last)}}"
+        res.body = "{\"events\":[#{parts.join(',')}],\"last\":#{Integer(last)}#{",\"draft\":#{JSON.generate(draft)}" if draft}}"
+      end
+
+      # A number in the query: nil when it is not there, a 400 when it is no number.
+      def number(value)
+        return nil if value.nil?
+        raise BadRequest unless /\A\d{1,15}\z/.match?(value.to_s)
+        value.to_s.to_i
       end
 
       # ?kairomone=<listing ID> names the individual the page shows; switching
@@ -327,6 +353,7 @@ module Kairomone
       # (409) cover them, so the page sees one vocabulary.
       def message(data, res)
         result = @session.send_message(data['text'])
+        @scheduler&.owner_sent(data['text']) if result == :accepted
         return reply(res, 202, 'accepted' => true) if result == :accepted
         reply(res, 409, 'error' => 'not_accepting', 'reason' => Array(result)[1])
       end
@@ -359,6 +386,25 @@ module Kairomone
         seq = nil
         result = @session.request_mode(data['mode']) { |opened| seq = opened }
         return reply(res, 202, 'sent' => true, 'seq' => seq) if result == :sent
+        reply(res, 409, 'error' => 'refused', 'reason' => Array(result)[1])
+      end
+
+      # POST /model {"model": word}, POST /effort {"effort": word}: only the word is read, and the Session takes it
+      # only from its own list (design 2026-12-20 Inv 1).
+      def choice(what, data, res)
+        seq = nil
+        result = @session.request_choice(what, data[what]) { |opened| seq = opened }
+        return reply(res, 202, 'sent' => true, 'seq' => seq) if result == :sent
+        reply(res, 409, 'error' => 'refused', 'reason' => Array(result)[1])
+      end
+
+      # POST /acts {"act", "kairomone", "on"}: the owner's switch for one act of one Kairomone. 202 carries the number of
+      # the acts event that shows it.
+      def acts(data, res)
+        return reply(res, 404, 'error' => 'not_found') unless @scheduler
+
+        result = @scheduler.set(act: data['act'], kairomone: data['kairomone'], on: data['on'])
+        return reply(res, 202, 'sent' => true, 'seq' => result) if result.is_a?(Integer)
         reply(res, 409, 'error' => 'refused', 'reason' => Array(result)[1])
       end
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_penguin adult</title>
+<g id="animal_penguin_adult_plumes" stroke-linecap="round" stroke-linejoin="round">
+  <g fill="#f0d38a" stroke="#c39b57" stroke-width="2.6">
+    <path d="M76 80 C68 67.5 48.5 62 30 73 C37 73.8 43.8 76 48.5 80 C40 81.3 33 85.3 28.5 92 C37 88.8 45.5 87.8 53.5 88 C62.5 88.2 71 86.5 76 80 Z"/>
+    <path d="M127 80 C135 67.5 154 62 171 73 C164.5 73.8 158.5 76 154 80 C162 81.3 168 85.3 172 92 C164 88.8 157 87.8 149.5 88 C140.5 88.2 132 86.5 127 80 Z"/>
+  </g>
+  <path d="M68 78 Q60 72.5 50 72.3 M135 78 Q143 72.5 152.5 72.3" fill="none" stroke="#f9e8b9" stroke-width="2.4"/>
+</g>
+</svg>

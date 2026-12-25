@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_frog legend</title>
+<defs>
+  <radialGradient id="animal_frog_legend_glow">
+    <stop offset="0.25" stop-color="#ffd56b" stop-opacity="0.75"/>
+    <stop offset="1" stop-color="#ffd56b" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="animal_frog_legend_vein" fill="none" stroke-linecap="round">
+  <path d="M100 52 V74" stroke="#ffd56b" stroke-width="6" opacity="0.45"/>
+  <path d="M100 52 V74" stroke="#ffd56b" stroke-width="3.4"/>
+  <path d="M100 52 V74" stroke="#fff7cf" stroke-width="1.6"/>
+</g>
+<g id="animal_frog_legend_freckles">
+  <g fill="#ffd56b" opacity="0.4">
+    <circle cx="55.3" cy="83.5" r="3.5"/>
+    <circle cx="56.3" cy="90" r="3"/>
+    <circle cx="57.4" cy="95.4" r="3"/>
+    <circle cx="144.7" cy="83.5" r="3.5"/>
+    <circle cx="143.7" cy="90" r="3"/>
+    <circle cx="142.6" cy="95.4" r="3"/>
+    <circle cx="144.2" cy="76.6" r="3.7"/>
+    <circle cx="139.6" cy="70.6" r="3.2"/>
+  </g>
+  <g fill="#fff7cf" stroke="#ffd56b" stroke-width="1">
+    <circle cx="55.3" cy="83.5" r="1.7"/>
+    <circle cx="56.3" cy="90" r="1.4"/>
+    <circle cx="57.4" cy="95.4" r="1.4"/>
+    <circle cx="144.7" cy="83.5" r="1.7"/>
+    <circle cx="143.7" cy="90" r="1.4"/>
+    <circle cx="142.6" cy="95.4" r="1.4"/>
+    <circle cx="144.2" cy="76.6" r="1.9"/>
+    <circle cx="139.6" cy="70.6" r="1.5"/>
+  </g>
+</g>
+<g id="animal_frog_legend_print" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="100" cy="142.5" rx="21" ry="11" fill="url(#animal_frog_legend_glow)" opacity="0.7"/>
+  <path d="M100 148.5 Q92 147.5 87 142.5 M100 148.5 Q96 142 94.5 136 M100 148.5 Q104 142 105.5 136 M100 148.5 Q108 147.5 113 142.5" fill="none" stroke="#efb54a" stroke-width="2.4"/>
+  <g fill="#fff7cf" stroke="#efb54a" stroke-width="1.6">
+    <circle cx="87" cy="142.5" r="2.5"/>
+    <circle cx="94.5" cy="136" r="2.5"/>
+    <circle cx="105.5" cy="136" r="2.5"/>
+    <circle cx="113" cy="142.5" r="2.5"/>
+    <ellipse cx="100" cy="148.5" rx="3.8" ry="3"/>
+  </g>
+</g>
+<g id="animal_frog_legend_thigh">
+  <g fill="url(#animal_frog_legend_glow)">
+    <circle cx="160" cy="136" r="7.5"/>
+    <circle cx="161.5" cy="145.6" r="5"/>
+    <circle cx="152.5" cy="148.5" r="5.5"/>
+  </g>
+  <g fill="#fff7cf" stroke="#ffd56b" stroke-width="1.4">
+    <circle cx="160" cy="136" r="3.2"/>
+    <circle cx="161.5" cy="145.6" r="1.8"/>
+    <circle cx="152.5" cy="148.5" r="2.2"/>
+  </g>
+</g>
+<g id="animal_frog_legend_toes">
+  <g fill="url(#animal_frog_legend_glow)">
+    <circle cx="63" cy="160.6" r="7"/>
+    <circle cx="73" cy="162" r="7"/>
+    <circle cx="83" cy="161" r="7"/>
+    <circle cx="117" cy="161" r="7"/>
+    <circle cx="127" cy="162" r="7"/>
+    <circle cx="137" cy="160.6" r="7"/>
+  </g>
+  <g fill="#fff7cf" stroke="#ffd56b" stroke-width="1.2">
+    <circle cx="63" cy="160.6" r="2.1"/>
+    <circle cx="73" cy="162" r="2.1"/>
+    <circle cx="83" cy="161" r="2.1"/>
+    <circle cx="117" cy="161" r="2.1"/>
+    <circle cx="127" cy="162" r="2.1"/>
+    <circle cx="137" cy="160.6" r="2.1"/>
+  </g>
+</g>
+</svg>

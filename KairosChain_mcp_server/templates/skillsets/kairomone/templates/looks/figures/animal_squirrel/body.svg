@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_squirrel body</title>
+<defs>
+  <linearGradient id="animal_squirrel_body_fur" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eaa685"/>
+    <stop offset="1" stop-color="#ca7c64"/>
+  </linearGradient>
+  <linearGradient id="animal_squirrel_body_bib" x1="50%" y1="20%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#fbead6"/>
+    <stop offset="1" stop-color="#f2d6bd"/>
+  </linearGradient>
+</defs>
+<g stroke="#9a5c4c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="67" cy="157" rx="12.5" ry="8" fill="#bc6f5a"/>
+  <ellipse cx="107" cy="157" rx="12.5" ry="8" fill="#bc6f5a"/>
+  <path d="M57.5 78 C53 67 53 55.5 58 48 Q59.8 44 58.5 37.5 Q64 41 65.5 48 C70.5 52.5 74.5 59 74 66.2 Q87 61.3 100 66.2 C99.5 59 103.5 52.5 108.5 48 Q110 41 115.5 37.5 Q114.2 44 116 48 C121 55.5 121 67 116.5 78 C127.8 87 135 105 135 122.5 C135 144 116 158 87 158 C58 158 39 144 39 122.5 C39 105 46.2 87 57.5 78 Z" fill="url(#animal_squirrel_body_fur)"/>
+</g>
+<path d="M61 71.5 C58 64.5 58 56.5 61.3 51 C66 54.5 69.5 60 69.7 66.2 Q65 67.8 61 71.5 Z M113 71.5 C116 64.5 116 56.5 112.7 51 C108 54.5 104.5 60 104.3 66.2 Q109 67.8 113 71.5 Z" fill="#c98b7e"/>
+<path d="M56.9 53.2 C57.4 51.3 58.1 50 59.1 48.5 Q60.9 45 60.1 40.8 Q63.5 44 64.5 48.7 C66.3 50.2 67.6 51.6 68.6 53.2 Q66 52 64.3 54.6 Q62 52.3 59.9 55 Q58.3 53.3 56.9 53.2 Z M117.1 53.2 C116.6 51.3 115.9 50 114.9 48.5 Q113.1 45 113.9 40.8 Q110.5 44 109.5 48.7 C107.7 50.2 106.4 51.6 105.4 53.2 Q108 52 109.7 54.6 Q112 52.3 114.1 55 Q115.7 53.3 117.1 53.2 Z" fill="#b06452" opacity="0.75"/>
+<path d="M87 115.5 C96.5 115.5 102 122 106.5 130.5 Q108.2 133.6 109.6 136.2 C107.4 137 105.5 138.3 104 139.8 C100.4 144 103.4 148.8 108.7 148.4 L112.5 147.8 Q112 149.6 108.5 150.6 Q87 158.6 65.5 150.5 C58 147 61.5 140.5 67.5 130.5 C72 122 77.5 115.5 87 115.5 Z" fill="url(#animal_squirrel_body_bib)"/>
+<path d="M52.5 98.5 Q55.5 88 64.5 82" fill="none" stroke="#f8d1b5" stroke-width="4" stroke-linecap="round"/>
+<g fill="#f0a9a0" opacity="0.8">
+  <ellipse cx="55" cy="126" rx="7" ry="4"/><ellipse cx="119" cy="126" rx="7" ry="4"/>
+</g>
+<g fill="none" stroke="#9a5c4c" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M123 135.4 C117 133.2 108.3 135.6 104 139.8 C100.4 144 103.4 148.8 108.7 148.4 C113 148 117 146.9 120 144.8" stroke-width="2.8"/>
+  <path d="M103.4 142.6 Q106 141.9 108.3 142.7 M104.8 146.6 Q107 145.5 109.4 146" stroke-width="2"/>
+  <path d="M48 137.2 Q53 134.8 57.5 136.4 M49.5 146.4 Q55 146.6 58 143.8" stroke-width="2.6"/>
+</g>
+</svg>

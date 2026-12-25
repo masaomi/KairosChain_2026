@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bigwings body</title>
+<defs>
+  <linearGradient id="angel_bigwings_body_skin" x1="35%" y1="20%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#fbe6d4"/>
+    <stop offset="1" stop-color="#f1cdb3"/>
+  </linearGradient>
+  <linearGradient id="angel_bigwings_body_hair" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#eed7a2"/>
+    <stop offset="1" stop-color="#dcbb80"/>
+  </linearGradient>
+  <linearGradient id="angel_bigwings_body_gown" x1="40%" y1="25%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#c9d3e6"/>
+    <stop offset="1" stop-color="#aebbd4"/>
+  </linearGradient>
+</defs>
+<g id="angel_bigwings_body_halo" transform="rotate(-8 100 42)" fill="none">
+  <ellipse cx="100" cy="42" rx="24" ry="8" stroke="#b9985c" stroke-width="9"/>
+  <ellipse cx="100" cy="42" rx="24" ry="8" stroke="#f2d990" stroke-width="3.8"/>
+</g>
+<g stroke="#b98d77" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="85" cy="159" rx="10.500" ry="7" fill="#f1cdb3"/>
+  <ellipse cx="115" cy="159" rx="10.500" ry="7" fill="#f1cdb3"/>
+  <ellipse cx="60" cy="114" rx="5.500" ry="6.500" fill="#f1cdb3"/>
+  <ellipse cx="140" cy="114" rx="5.500" ry="6.500" fill="#f1cdb3"/>
+  <path d="M100 70 C124 70 139 88 140 112 C141 138 127 158 100 158 C73 158 59 138 60 112 C61 88 76 70 100 70 Z" fill="url(#angel_bigwings_body_skin)"/>
+</g>
+<g stroke="#7f8caa" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 129 Q100 141 138 129 C144 138 147 148 141 154 Q121 160 100 160 Q79 160 59 154 C53 148 56 138 62 129 Z" fill="url(#angel_bigwings_body_gown)"/>
+  <path d="M68 132 C62 129 55 129 52 132 Q50 137 53 142 C58 144 65 143 69 142" fill="#c9d3e6"/>
+  <path d="M132 132 C138 129 145 129 148 132 Q150 137 147 142 C142 144 135 143 131 142" fill="#c9d3e6"/>
+  <path d="M68 153 Q67 150 68 147.500 M132 153 Q133 150 132 147.500" fill="none" stroke-width="2.4" opacity="0.6"/>
+</g>
+<path d="M142 131 C146 127 155 127 159 131 C162 136 160 142 154 143 C148 144 142 142 141 138 Q140 134 142 131 Z" fill="#fbe6d4" stroke="#b98d77" stroke-width="2.8" stroke-linejoin="round"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M61 106 C54 92 60 74 78 68 C84 65 92 64 98 66 C95 62 99 59 106 60 C103.500 62 105 64.500 109 66 C128 68 145 84 139 106 C137 98 133 92 127 89 C122 94 114 95 108 91 C100 97 88 98 80 92 C73 95 66 99 61 106 Z" fill="url(#angel_bigwings_body_hair)" stroke="#a98b5c" stroke-width="2.8"/>
+  <path d="M108 91 Q113 87 114 82 M80 92 Q84 89 86 85" fill="none" stroke="#a98b5c" stroke-width="2.4" opacity="0.6"/>
+  <path d="M67 84 Q71 76 80 73" fill="none" stroke="#fbefcf" stroke-width="4"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="70.500" cy="119" rx="6.500" ry="3.800"/>
+  <ellipse cx="129.500" cy="119" rx="6.500" ry="3.800"/>
+</g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_radish young</title>
+<defs>
+  <linearGradient id="plant_radish_young_leaf" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0" stop-color="#a6bd87"/>
+    <stop offset="0.5" stop-color="#c3d59d"/>
+    <stop offset="1" stop-color="#a6bd87"/>
+  </linearGradient>
+</defs>
+<path id="plant_radish_young_long_leaves" d="M100 61.5 C95 57.5 89.5 52.8 83.3 50.3 C84 42.5 75 39.5 70.3 44.5 C62 37.5 45 43 41 63 C49 65 64 60 69.5 52.5 C69 60 79 61 80.9 54.5 C87 57 93 64.5 100 69.5 C107 64.5 113 57 119.1 54.5 C121 61 131 60 130.5 52.5 C136 60 151 64 160 61 C155.5 42 138 36.5 129.7 44.5 C125 39.5 116 42.5 116.7 50.3 C110.5 52.8 105 57.5 100 61.5 Z" fill="url(#plant_radish_young_leaf)" stroke="#7a9068" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="#7a9068" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+  <path d="M77 50.4 C68 46.8 58 48 50 55"/>
+  <path d="M123 50.4 C132 46.8 142 47.4 151 53.6"/>
+</g>
+</svg>

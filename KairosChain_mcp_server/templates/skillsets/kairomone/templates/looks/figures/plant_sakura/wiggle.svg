@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_sakura wiggle</title>
+<defs>
+  <linearGradient id="plant_sakura_wiggle_petal" x1="0%" y1="50%" x2="100%" y2="50%">
+    <stop offset="0.2" stop-color="#e3b1b7"/>
+    <stop offset="1" stop-color="#fae5e3"/>
+  </linearGradient>
+</defs>
+<g transform="translate(138 128) rotate(-28)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M0 -6 C8 -18 26 -20 35 -11 Q38 -7 32.5 0 Q39 5 36 11 C28 20 9 18 0 7 Z" fill="url(#plant_sakura_wiggle_petal)" stroke="#ad747e" stroke-width="2.8"/>
+  <path d="M18 -5 Q22 -8 27 -8.5 M19 0.5 H25 M18 6 Q22 8.5 27 9" fill="none" stroke="#d0949d" stroke-width="2"/>
+</g>
+</svg>

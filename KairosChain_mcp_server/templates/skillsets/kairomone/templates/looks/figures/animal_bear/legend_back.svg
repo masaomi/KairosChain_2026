@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_bear legend back</title>
+<defs>
+  <linearGradient id="animal_bear_legend_back_moonfur" x1="15%" y1="0%" x2="70%" y2="100%">
+    <stop offset="0" stop-color="#faefd8"/>
+    <stop offset="0.45" stop-color="#faefd8"/>
+    <stop offset="1" stop-color="#ead2a9"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="165" rx="70" ry="7" fill="#e4d9d0"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="animal_bear_legend_back_crescent" d="M98 163 C60 163 28 148 16 116 C11 102 9.6 86 12 70 C14 74 17 76.6 21 77.4 C21 62 25 47 33 34 C34 37.6 36.4 40.4 40 41.6 C45 28 56 17 73 11 C62 24 59 40 60 60 C62 88 74 112 100 112 C140 112 172 84 177 42 C183 56 184.4 72 181 88 C184.4 87 187 85 188.6 81 C190.4 96 187.6 110 182 121 C168 148 136 163 98 163 Z" fill="url(#animal_bear_legend_back_moonfur)" stroke="#886553" stroke-width="2.8"/>
+  <path d="M22.5 116 C28 133 41 146 59 152.6 M30.5 66 C31 58 33.4 51.4 37.5 46 M47.5 45 C49 36 53 28.6 59.5 22.6 M181.6 104 C177.6 120 168 134 153 144.5 M177.4 58 Q179.4 69 176.6 80" fill="none" stroke="#d3b283" stroke-width="2.4"/>
+</g>
+</svg>

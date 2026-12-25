@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_mantis body</title>
+<defs>
+  <linearGradient id="insect_mantis_body_mass" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e0edb8"/>
+    <stop offset="1" stop-color="#9cc08c"/>
+  </linearGradient>
+  <radialGradient id="insect_mantis_body_eye" cx="50%" cy="68%" r="72%">
+    <stop offset="0" stop-color="#f5f6dc"/>
+    <stop offset="0.45" stop-color="#f5f6dc"/>
+    <stop offset="1" stop-color="#cfe2a9"/>
+  </radialGradient>
+</defs>
+<g stroke="#6c8f66" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M87.5 72 C86 49 76 33 56 34.5 M112.5 72 C114 49 124 33 144 34.5" fill="none"/>
+  <ellipse cx="72.5" cy="157.5" rx="7.5" ry="5.4" fill="#90b483"/>
+  <ellipse cx="127.5" cy="157.5" rx="7.5" ry="5.4" fill="#90b483"/>
+  <ellipse cx="84" cy="158.5" rx="10.5" ry="6.8" fill="#aecd97"/>
+  <ellipse cx="116" cy="158.5" rx="10.5" ry="6.8" fill="#aecd97"/>
+  <path d="M68 143.5 C59.5 146 51 144.5 48.3 137.5 C46.7 132 45.8 128 43.5 125 C40 120.5 33 121.5 32 127.5 C30.5 137 33.5 147.5 41.5 152 C49 156 59 155 68 150.5 Z" fill="#aecd97"/>
+  <path d="M128 145 C132 145.5 135 143.5 135.5 139.5 C136 134 138 130 141 129 C146 127.5 150.5 130.5 150.5 136 C150.5 143.5 148 150 141 153 C137 154.7 132 154 128 152 Z" fill="#aecd97"/>
+  <path d="M100 64 C121 64 139 71.5 142.5 86 C145 98 143.5 110 139.5 120 C136.5 128 133 133 134 138.5 C135 143 139 145 139 149.5 C139 157 122 160.5 100 160.5 C78 160.5 61 157 61 149.5 C61 145 65 143 66 138.5 C67 133 63.5 128 60.5 120 C56.5 110 55 98 57.5 86 C61 71.5 79 64 100 64 Z" fill="url(#insect_mantis_body_mass)"/>
+</g>
+<ellipse cx="68.5" cy="102.5" rx="17.5" ry="20.5" transform="rotate(-28 68.5 102.5)" fill="url(#insect_mantis_body_eye)"/>
+<ellipse cx="131.5" cy="102.5" rx="17.5" ry="20.5" transform="rotate(28 131.5 102.5)" fill="url(#insect_mantis_body_eye)"/>
+<g fill="none" stroke-linecap="round">
+  <path d="M57.1 85.5 A17.5 20.5 -28 1 1 60.4 119 M142.9 85.5 A17.5 20.5 28 1 0 139.6 119" stroke="#a9c58c" stroke-width="2.4"/>
+  <path d="M57.1 85.5 A17.5 20.5 -28 0 0 60.4 119 M142.9 85.5 A17.5 20.5 28 0 1 139.6 119" stroke="#6c8f66" stroke-width="2.8"/>
+  <path d="M71 77.8 Q75.5 73.7 82.5 72.5" stroke="#f4f9df" stroke-width="4"/>
+  <path d="M56.5 97 Q57.5 91 62.5 88.3 M120.5 97 Q122 91.5 127 88.6" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67.5" cy="120.5" rx="6.8" ry="3.9"/><ellipse cx="132.5" cy="120.5" rx="6.8" ry="3.9"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M150.5 135 C151.5 127.5 144.5 124 138 126.5 C130 129.5 124 137 124.5 144.5 C125 150 131 151 133.5 146 C135.5 141.5 138 140 142 140.7 C146.5 141.5 150 139 150.5 135 Z" fill="#d8e8b2" stroke="#6c8f66" stroke-width="2.8"/>
+  <path d="M143 133.5 Q137.5 133.5 134 138" fill="none" stroke="#93b37f" stroke-width="2.2"/>
+</g>
+</svg>

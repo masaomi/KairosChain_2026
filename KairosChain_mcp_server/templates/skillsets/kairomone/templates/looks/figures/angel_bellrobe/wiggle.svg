@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>angel_bellrobe wiggle</title>
+<defs>
+  <linearGradient id="angel_bellrobe_wiggle_left_fill" x1="10%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#fbf7ee"/>
+    <stop offset="1" stop-color="#d9deec"/>
+  </linearGradient>
+  <linearGradient id="angel_bellrobe_wiggle_right_fill" x1="90%" y1="0%" x2="20%" y2="100%">
+    <stop offset="0" stop-color="#fbf7ee"/>
+    <stop offset="1" stop-color="#d9deec"/>
+  </linearGradient>
+</defs>
+<g stroke="#98a2bf" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="angel_bellrobe_wiggle_wing_left">
+    <path d="M88 124 C78 106 63 90 47 80 C40 75.5 31.5 72.5 29 78.5 C27 84.5 30.5 91.5 36 95.2 C31.4 94.6 29 98.8 31 103 C33.2 107.4 37.6 109.6 42.4 109.4 C39 111.2 39 115.4 42.4 117.6 C52 122.6 70 125 88 124 Z" fill="url(#angel_bellrobe_wiggle_left_fill)"/>
+    <path d="M36 95.2 Q43 100 53 101 M42.4 109.4 Q48 111 55 110" fill="none" stroke-width="2.4"/>
+  </g>
+  <g id="angel_bellrobe_wiggle_wing_right">
+    <path d="M112 124 C122 106 137 90 153 80 C160 75.5 168.5 72.5 171 78.5 C173 84.5 169.5 91.5 164 95.2 C168.6 94.6 171 98.8 169 103 C166.8 107.4 162.4 109.6 157.6 109.4 C161 111.2 161 115.4 157.6 117.6 C148 122.6 130 125 112 124 Z" fill="url(#angel_bellrobe_wiggle_right_fill)"/>
+    <path d="M164 95.2 Q157 100 147 101 M157.6 109.4 Q152 111 145 110" fill="none" stroke-width="2.4"/>
+  </g>
+</g>
+</svg>

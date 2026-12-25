@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_ant legend back</title>
+<defs>
+  <linearGradient id="insect_ant_legend_back_sand" x1="45%" y1="0%" x2="55%" y2="100%">
+    <stop offset="0" stop-color="#f4e7dd"/>
+    <stop offset="0.5" stop-color="#e6dacf"/>
+    <stop offset="1" stop-color="#c3baac"/>
+  </linearGradient>
+  <radialGradient id="insect_ant_legend_back_glow">
+    <stop offset="0" stop-color="#fff3cc"/>
+    <stop offset="1" stop-color="#fff3cc" stop-opacity="0"/>
+  </radialGradient>
+  <clipPath id="insect_ant_legend_back_clip">
+    <path d="M100 9.5 C124 9.5 140 22 150 40 C162 61 173 77 182 100 C188 117 190 146 189.5 164 C189 176 150 181 100 181 C50 181 11 176 10.5 164 C10 146 12 117 18 100 C27 77 38 61 50 40 C60 22 76 9.5 100 9.5 Z"/>
+  </clipPath>
+</defs>
+<ellipse cx="100" cy="178" rx="90" ry="8" fill="#e6dacf"/>
+<g id="insect_ant_legend_back_hill">
+  <path d="M100 9.5 C124 9.5 140 22 150 40 C162 61 173 77 182 100 C188 117 190 146 189.5 164 C189 176 150 181 100 181 C50 181 11 176 10.5 164 C10 146 12 117 18 100 C27 77 38 61 50 40 C60 22 76 9.5 100 9.5 Z" fill="url(#insect_ant_legend_back_sand)" stroke="#a08c7e" stroke-width="2.8" stroke-linejoin="round"/>
+  <g clip-path="url(#insect_ant_legend_back_clip)">
+    <circle cx="100" cy="28" r="52" fill="url(#insect_ant_legend_back_glow)" opacity="0.85"/>
+  </g>
+  <ellipse cx="104" cy="165" rx="57" ry="6" fill="#a08c7e" opacity="0.4"/>
+</g>
+<g id="insect_ant_legend_back_gallery_edge" fill="none" stroke="#a08c7e" stroke-linecap="round">
+  <path d="M88 35 C76 39 66 45 56 57 C46 70 36 90 31 113 C20 128 19 146 31 159 M112 35 C124 39 136 45 146 55 C156 70 167 90 169 113 C180 128 185 146 174 166" stroke-width="10.4"/>
+  <g stroke-width="3">
+    <ellipse cx="100" cy="29" rx="18" ry="15"/>
+    <circle cx="56" cy="57" r="8.5"/>
+    <circle cx="146" cy="55" r="9"/>
+    <circle cx="31" cy="113" r="8"/>
+    <circle cx="169" cy="113" r="8.5"/>
+    <circle cx="31" cy="159" r="8"/>
+    <circle cx="174" cy="166" r="7"/>
+  </g>
+</g>
+<g id="insect_ant_legend_back_gallery_night" fill="#5a5582">
+  <path d="M88 35 C76 39 66 45 56 57 C46 70 36 90 31 113 C20 128 19 146 31 159 M112 35 C124 39 136 45 146 55 C156 70 167 90 169 113 C180 128 185 146 174 166" fill="none" stroke="#5a5582" stroke-width="7.4" stroke-linecap="round"/>
+  <ellipse cx="100" cy="29" rx="18" ry="15"/>
+  <circle cx="56" cy="57" r="8.5"/>
+  <circle cx="146" cy="55" r="9"/>
+  <circle cx="31" cy="113" r="8"/>
+  <circle cx="169" cy="113" r="8.5"/>
+  <circle cx="31" cy="159" r="8"/>
+  <circle cx="174" cy="166" r="7"/>
+</g>
+<g id="insect_ant_legend_back_moon">
+  <ellipse cx="100" cy="28.5" rx="15" ry="13" fill="#7f79ab"/>
+  <circle cx="100" cy="28" r="10.8" fill="#fff3cc"/>
+  <g fill="#f0d79c">
+    <circle cx="104.5" cy="24" r="2.2"/>
+    <circle cx="96" cy="30.5" r="2.8"/>
+    <circle cx="104" cy="32.5" r="1.4"/>
+  </g>
+</g>
+<g id="insect_ant_legend_back_stars" fill="#fff3cc" stroke="#fff3cc" stroke-width="1.2" stroke-linejoin="round">
+  <path transform="translate(56 57.2) rotate(-10)" d="M0 -4.8 L1.35 -1.86 L4.57 -1.48 L2.19 0.71 L2.82 3.88 L0 2.3 L-2.82 3.88 L-2.19 0.71 L-4.57 -1.48 L-1.35 -1.86 Z"/>
+  <path transform="translate(146 55.2) rotate(10)" d="M0 -4.8 L1.35 -1.86 L4.57 -1.48 L2.19 0.71 L2.82 3.88 L0 2.3 L-2.82 3.88 L-2.19 0.71 L-4.57 -1.48 L-1.35 -1.86 Z"/>
+  <path transform="translate(31 113.2) rotate(8) scale(0.92)" d="M0 -4.8 L1.35 -1.86 L4.57 -1.48 L2.19 0.71 L2.82 3.88 L0 2.3 L-2.82 3.88 L-2.19 0.71 L-4.57 -1.48 L-1.35 -1.86 Z"/>
+  <path transform="translate(169 113.2) rotate(-8)" d="M0 -4.8 L1.35 -1.86 L4.57 -1.48 L2.19 0.71 L2.82 3.88 L0 2.3 L-2.82 3.88 L-2.19 0.71 L-4.57 -1.48 L-1.35 -1.86 Z"/>
+  <path transform="translate(31 159.2) rotate(-12) scale(0.92)" d="M0 -4.8 L1.35 -1.86 L4.57 -1.48 L2.19 0.71 L2.82 3.88 L0 2.3 L-2.82 3.88 L-2.19 0.71 L-4.57 -1.48 L-1.35 -1.86 Z"/>
+  <path transform="translate(174 166.2) rotate(12) scale(0.8)" d="M0 -4.8 L1.35 -1.86 L4.57 -1.48 L2.19 0.71 L2.82 3.88 L0 2.3 L-2.82 3.88 L-2.19 0.71 L-4.57 -1.48 L-1.35 -1.86 Z"/>
+</g>
+<g id="insect_ant_legend_back_trail" fill="#fff3cc">
+  <circle cx="66.2" cy="46.8" r="1.3"/>
+  <circle cx="49.2" cy="67.3" r="1.3"/>
+  <circle cx="23.9" cy="127.1" r="1.4"/>
+  <circle cx="22.4" cy="136.8" r="1.4"/>
+  <circle cx="23.6" cy="146.2" r="1.4"/>
+  <circle cx="133.2" cy="44.8" r="1.3"/>
+  <circle cx="153" cy="66.4" r="1.3"/>
+  <circle cx="177" cy="127.3" r="1.4"/>
+  <circle cx="179.8" cy="137.6" r="1.4"/>
+  <circle cx="179.9" cy="148.6" r="1.4"/>
+</g>
+</svg>

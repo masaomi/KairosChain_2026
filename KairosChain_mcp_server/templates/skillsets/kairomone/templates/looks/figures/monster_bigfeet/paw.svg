@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>monster_bigfeet paw</title>
+<defs>
+  <linearGradient id="monster_bigfeet_paw_limb" x1="40%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#b4e0d3"/>
+    <stop offset="1" stop-color="#8cc6b9"/>
+  </linearGradient>
+</defs>
+<g stroke="#4f857c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M50 112 C43 108 34 109 31 114 C28 117 30 121 33 121 C30 124 32 129 37 128 C40 132 49 130 52 125 C55 120 54 115 50 112 Z" fill="url(#monster_bigfeet_paw_limb)"/>
+  <path d="M33 121 Q36 121.5 38.5 120.5 M37 128 Q39.5 127.5 41 126" fill="none" stroke-width="2.4"/>
+</g>
+</svg>

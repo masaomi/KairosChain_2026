@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>imaginary moonjelly body</title>
+<defs>
+  <linearGradient id="imaginary_moonjelly_body_bell" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#e3e9f8"/>
+    <stop offset="1" stop-color="#a9b4da"/>
+  </linearGradient>
+  <linearGradient id="imaginary_moonjelly_body_ribbon" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#ecdcec"/>
+    <stop offset="1" stop-color="#cdb4d6"/>
+  </linearGradient>
+  <radialGradient id="imaginary_moonjelly_body_glow">
+    <stop offset="0" stop-color="#fbf1cf"/>
+    <stop offset="0.45" stop-color="#fbf1cf" stop-opacity="0.8"/>
+    <stop offset="1" stop-color="#fbf1cf" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g stroke="#9483ae" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M62 145 C52 152 36 151 30 141 C27 136 27 130 30 124 L41 126 C38 132 41 139 47 140 C53 140 58 138 62 135 Z" fill="url(#imaginary_moonjelly_body_ribbon)"/>
+  <path d="M95 144 C94 151 97 154 95 159 Q100 163 105 159 C103 154 106 151 105 144 Z" fill="#b79dc6"/>
+  <path d="M74 138 C74 148 70 152 66 156 C62 162 68 166 77 165 C88 165 92 160 91 152 L92 138 Z" fill="#cdb4d6"/>
+  <path d="M126 138 C126 148 130 152 134 156 C138 162 132 166 123 165 C112 165 108 160 109 152 L108 138 Z" fill="#cdb4d6"/>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 41 C132 41 151 68 153 104 C154 114 157 121 157 128 C158 140 144 146 136 140 C134 148 120 150 116 143 C112 152 88 152 84 143 C80 150 66 148 64 140 C56 146 42 140 43 128 C43 121 46 114 47 104 C49 68 68 41 100 41 Z" fill="url(#imaginary_moonjelly_body_bell)" stroke="#7c85ad" stroke-width="2.8"/>
+  <ellipse cx="100" cy="76" rx="38" ry="32" fill="url(#imaginary_moonjelly_body_glow)"/>
+  <g fill="none" stroke="#b79dc6" stroke-width="2.6">
+    <path d="M91.5 74.9 A6 6 0 1 1 96.4 70"/>
+    <path d="M108.5 74.9 A6 6 0 1 0 103.6 70"/>
+    <path d="M91.5 78.1 A6 6 0 1 0 96.4 83"/>
+    <path d="M108.5 78.1 A6 6 0 1 1 103.6 83"/>
+  </g>
+  <path d="M61 92 Q63 78 72 69" fill="none" stroke="#f6f9ff" stroke-width="4"/>
+  <g fill="none" stroke="#939fca" stroke-width="2.6">
+    <path d="M136 139 Q136.500 136 135 133.500"/>
+    <path d="M64 139 Q63.500 136 65 133.500"/>
+    <path d="M149 112 Q152 122 147 130"/>
+  </g>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="123" rx="7" ry="4"/><ellipse cx="133" cy="123" rx="7" ry="4"/>
+</g>
+</svg>

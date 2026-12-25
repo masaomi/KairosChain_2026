@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_bamboo adult</title>
+<g transform="translate(6 3) rotate(-20 67 92)" stroke="#76885c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M67 44 C60 34 52 31 41 34 C46 44 56 48 67 44 Z" fill="#a2b67d"/>
+  <path d="M49 37 Q55 38 60 41" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M63 60 C55 52 46 52 37 59 C45 67 55 67 63 60 Z" fill="#a2b67d"/>
+  <path d="M45 59 Q51 58 56 59.500" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <path d="M67 44 C62 32 66 25 76 20 C81 30 78 39 67 44 Z" fill="#c5d39b"/>
+  <path d="M74 27 Q70 32 69.500 37" fill="none" stroke-width="2.2" opacity="0.6"/>
+  <rect x="62.500" y="41" width="9" height="19" rx="3" fill="#c5d39b"/>
+  <rect x="61.500" y="59" width="11" height="33" rx="3" fill="#c5d39b"/>
+  <path d="M60.500 59 H73.500" fill="none" stroke-width="3.4"/>
+  <path d="M65.500 46 V53 M65 65 V72" fill="none" stroke="#fcf6e0" stroke-width="2.2"/>
+</g>
+<g stroke="#917c58" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M53 75 C67 76 83 83 88 96 C82 102 71 103.500 62.500 102 C62 93 59 84 53 75 Z" fill="#d6ba88"/>
+  <path d="M53 75 C58 75.300 63 76.400 68 78.200 Q65 84 59 86 Q56.800 80.500 53 75 Z" fill="#a2b67d"/>
+  <path d="M68 88 Q75 90 79 95.500" fill="none" stroke-width="2.2" opacity="0.4"/>
+</g>
+</svg>

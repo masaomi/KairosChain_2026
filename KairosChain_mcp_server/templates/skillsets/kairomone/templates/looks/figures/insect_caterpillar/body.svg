@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>insect_caterpillar body</title>
+<defs>
+  <linearGradient id="insect_caterpillar_body_head" x1="30%" y1="0%" x2="65%" y2="100%">
+    <stop offset="0" stop-color="#d8e4a9"/>
+    <stop offset="1" stop-color="#a6c088"/>
+  </linearGradient>
+  <linearGradient id="insect_caterpillar_body_belly" x1="25%" y1="0%" x2="75%" y2="100%">
+    <stop offset="0" stop-color="#dce5b0"/>
+    <stop offset="1" stop-color="#bdcf95"/>
+  </linearGradient>
+</defs>
+<g stroke="#71875f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <ellipse cx="89" cy="161.5" rx="8.5" ry="6.5" fill="#94ac79"/>
+  <ellipse cx="111" cy="161.5" rx="8.5" ry="6.5" fill="#94ac79"/>
+  <ellipse cx="68" cy="160" rx="9.5" ry="6.5" fill="#94ac79"/>
+  <ellipse cx="132" cy="160" rx="9.5" ry="6.5" fill="#94ac79"/>
+  <ellipse cx="100" cy="149" rx="47" ry="13" fill="#bdcf95"/>
+  <path d="M64 130 C58 130 52 131 46 134 L47 142 C53 143 59 142 64 141 Z" fill="#b0c589"/>
+  <ellipse cx="145" cy="135" rx="9" ry="6.8" transform="rotate(-20 145 135)" fill="#b0c589"/>
+  <ellipse cx="100" cy="138" rx="43" ry="14" fill="url(#insect_caterpillar_body_belly)"/>
+  <path d="M85 60 Q82 50 76 46" fill="none"/>
+  <path d="M115 60 Q118 50 124 46" fill="none"/>
+  <circle cx="73" cy="43" r="4.5" fill="#ecca8a" stroke="#b08e5b"/>
+  <circle cx="127" cy="43" r="4.5" fill="#ecca8a" stroke="#b08e5b"/>
+  <path d="M48 99 A52 45 0 0 1 152 99 A52 35 0 0 1 48 99 Z" fill="url(#insect_caterpillar_body_head)"/>
+  <path d="M61 86 Q66 73 78 67" fill="none" stroke="#f1f5d3" stroke-width="4"/>
+  <path d="M136 140 Q134 144.5 129 146" fill="none" stroke="#8fa673" stroke-width="2.6" opacity="0.7"/>
+</g>
+<g fill="#f0a9a0" opacity="0.55">
+  <ellipse cx="67" cy="117" rx="7" ry="4"/><ellipse cx="133" cy="117" rx="7" ry="4"/>
+</g>
+</svg>

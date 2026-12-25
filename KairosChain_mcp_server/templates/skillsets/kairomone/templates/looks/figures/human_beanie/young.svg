@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human_beanie young</title>
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path id="human_beanie_young_stripe" d="M60.600 63.200 Q100 47.500 140.800 63.600 L143.200 67.200 Q100 53 57.400 67.400 Z" fill="#f3e8d2"/>
+  <g id="human_beanie_young_locks" fill="#8d6a55" stroke="#68493b" stroke-width="2.8">
+    <path d="M58 92 Q54 101 55 108 Q55 113 51 116 Q41 113 41.500 104 Q42 97 48 92.500"/>
+    <path d="M142 92 Q146 101 145 109 Q145 118 150 120 Q159 114 158.500 104 Q158 97 152 92.500"/>
+  </g>
+  <path d="M49 98 Q47 103 48.500 108 M151.500 98 Q153.500 104 151.500 111" fill="none" stroke="#a98369" stroke-width="2.4"/>
+</g>
+</svg>

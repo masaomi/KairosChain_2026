@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_seaglass legend</title>
+<g id="stone_seaglass_legend_strand" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M94.4 54 Q104 72 121.4 60" fill="none" stroke="#a98545" stroke-width="4.6"/>
+  <path d="M94.4 54 Q104 72 121.4 60" fill="none" stroke="#e9c46f" stroke-width="2.2"/>
+  <path d="M97.4 56.6 C100.4 55.8 103.2 58.6 102.8 61.4 C102.4 64.2 98.6 65 96.4 63 C94.4 61.2 94.8 57.4 97.4 56.6 Z" fill="#e5c08e" stroke="#ad8a5f" stroke-width="2.2"/>
+  <path d="M97.6 59.6 Q98.4 58.8 99.4 59" fill="none" stroke="#f0f5e8" stroke-width="1.5"/>
+  <path d="M114.6 59.6 C117.6 59 119.8 61.6 119.2 64.2 C118.6 67 115 68 112.8 66.2 C110.6 64.4 111.6 60.2 114.6 59.6 Z" fill="#c9bbd6" stroke="#8f82a3" stroke-width="2.2"/>
+  <path d="M114 62.8 Q114.8 62 115.8 62.2" fill="none" stroke="#f0f5e8" stroke-width="1.5"/>
+  <path d="M105.4 64.6 C109.4 64.2 111.4 68.6 110.8 73 C110.2 77.6 107 80 104 79.2 C100.6 78.2 99.4 73.6 100.4 69.8 C101.2 66.8 103 64.8 105.4 64.6 Z" fill="#8fb4d6" stroke="#5f83a8" stroke-width="2.4"/>
+  <path d="M103.2 71.6 Q103.4 69 105.6 68" fill="none" stroke="#f0f5e8" stroke-width="1.8"/>
+</g>
+</svg>

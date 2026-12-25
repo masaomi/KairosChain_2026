@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>plant_wheat young</title>
+<g stroke="#7b8a5c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="plant_wheat_young_flag_leaf">
+    <path d="M99 69 C94 47 64 38 37 67 C58 55 82 57 93 70 Z" fill="#a9b982"/>
+    <path d="M92 61 C83 52 67 50 52 58" fill="none" stroke-width="2.2"/>
+  </g>
+  <path id="plant_wheat_young_collar" d="M84 60 C91 58 97 61 100 66 C103 61 109 58 116 60 C115 69 109 75 100 75 C91 75 85 69 84 60 Z" fill="#a9b982"/>
+</g>
+</svg>

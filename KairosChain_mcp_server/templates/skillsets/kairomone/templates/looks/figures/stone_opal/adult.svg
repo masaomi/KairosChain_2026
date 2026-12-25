@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>stone_opal adult</title>
+<defs>
+  <linearGradient id="stone_opal_adult_gem" x1="10%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#abcde4"/>
+    <stop offset="0.6" stop-color="#fbf8f1"/>
+    <stop offset="1" stop-color="#c7b6e0"/>
+  </linearGradient>
+  <linearGradient id="stone_opal_adult_pebble" x1="10%" y1="0%" x2="80%" y2="100%">
+    <stop offset="0" stop-color="#b0d9c5"/>
+    <stop offset="1" stop-color="#fbf8f1"/>
+  </linearGradient>
+</defs>
+<g stroke="#8f8ca9" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M67.6 67.4 Q68 63 73 61.8 Q79.4 60.8 82.4 63.6 Q85 67 82.6 70.2 Q79.4 73 73.6 72.8 Q67.4 72.4 67.6 67.4 Z" fill="url(#stone_opal_adult_pebble)"/>
+  <path d="M96.5 44 L95.4 40.7 Q94.5 38 96 35.7 L99 31.2 Q100.3 29.2 102.7 28.8 L103.9 28.6 Q106.3 28.2 107.7 30.2 L110.4 34.1 Q112 36.4 111.3 39.1 L110.3 43 Q109.5 45.9 106.5 46.1 L100.5 46.6 Q97.5 46.8 96.5 44 Z" fill="url(#stone_opal_adult_gem)"/>
+</g>
+<path d="M105.4 30.2 L103 37.4 L105.4 44.6 L108 43.8 L110 37.6 L106.6 31 Z" fill="#8f8ca9" opacity="0.18"/>
+<g opacity="0.8" stroke-width="2" stroke-linejoin="round">
+  <path d="M99.4 41.2 L101.4 40.6 L102 42.8 L100 43.6 Z" fill="#edb8c1" stroke="#edb8c1"/>
+  <path d="M147 113 L151 112 L152 117.6 L148.2 119.6 L146 116.4 Z" fill="#f3dba9" stroke="#f3dba9"/>
+  <path d="M109 91 L114 90 L115.5 94 L111.5 96.5 L108 94.5 Z" fill="#b0d9c5" stroke="#b0d9c5"/>
+</g>
+<g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round">
+  <path d="M98.6 37.4 L101 33.6"/>
+  <path d="M71.8 66.6 Q73.2 65.2 76 65"/>
+</g>
+</svg>

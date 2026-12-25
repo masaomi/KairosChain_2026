@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_koala adult</title>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="animal_koala_adult_second_leaf">
+    <path d="M60 75 C47 69 40 54 44 37 C58 43 66 58 60 75 Z" fill="#a9bd9c" stroke="#73866c"/>
+    <path d="M57 66 Q54 55 48.5 47" fill="none" stroke="#cddabb" stroke-width="2.4"/>
+  </g>
+  <g id="animal_koala_adult_ear_fluff" fill="#f5ede4" stroke="#7f7176">
+    <path d="M65 71 Q56 62 45 63 Q47 67 50 69 Q42 70 37 76 Q43 79 48 79 Q44 84 44 91 Q51 92 55 89 Q62 82 65 71 Z"/>
+    <path d="M135 71 Q144 62 155 63 Q153 67 150 69 Q158 70 163 76 Q157 79 152 79 Q156 84 156 91 Q149 92 145 89 Q138 82 135 71 Z"/>
+  </g>
+  <path d="M58 73 Q54 72 51 73.5 M56 82 Q53 82 51 84 M142 73 Q146 72 149 73.5 M144 82 Q147 82 149 84" fill="none" stroke="#e9c9c3" stroke-width="2.4"/>
+</g>
+</svg>

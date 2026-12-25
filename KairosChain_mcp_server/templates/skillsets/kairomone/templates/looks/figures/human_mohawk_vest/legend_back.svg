@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human mohawk vest legend back</title>
+<defs>
+  <linearGradient id="human_mohawk_vest_legend_back_far" gradientUnits="userSpaceOnUse" x1="100" y1="42" x2="100" y2="128">
+    <stop offset="0" stop-color="#a9c5b8"/>
+    <stop offset="1" stop-color="#edf1e4"/>
+  </linearGradient>
+  <linearGradient id="human_mohawk_vest_legend_back_near" gradientUnits="userSpaceOnUse" x1="100" y1="104" x2="100" y2="166">
+    <stop offset="0" stop-color="#a9c5b8"/>
+    <stop offset="1" stop-color="#e6ecdc"/>
+  </linearGradient>
+  <linearGradient id="human_mohawk_vest_legend_back_pine" x1="30%" y1="0%" x2="60%" y2="100%">
+    <stop offset="0" stop-color="#a9c5b8"/>
+    <stop offset="0.6" stop-color="#86aa9c"/>
+  </linearGradient>
+</defs>
+<ellipse cx="100" cy="166" rx="92" ry="5.5" fill="#e4ddd0"/>
+<g stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g id="human_mohawk_vest_legend_back_ridge" stroke="#86aa9c">
+    <path d="M14 161 C14 138 22 108 39 69 Q44 58 50 67 C56 76 62 82 70 88 L120 88 C128 78 138 62 145 46 Q151 35 157 45 C168 68 187 118 187 161 Z" fill="url(#human_mohawk_vest_legend_back_far)"/>
+    <path d="M34.2 80.4 C35.7 76.7 37.3 72.9 39 69 Q44 58 50 67 C51.5 69.3 53 71.3 54.5 73.2 Q52 78 48.5 75.5 Q45 82 41 78.5 Q37.5 83 34.2 80.4 Z" fill="#f5ead5"/>
+    <path d="M140.5 55.6 C142.1 52.4 143.6 49.2 145 46 Q151 35 157 45 C158.1 47.3 159.3 49.9 160.5 52.7 Q157.5 58 154 55 Q150.5 61 146.5 57 Q143 60 140.5 55.6 Z" fill="#f5ead5"/>
+    <path d="M33 92 Q35.5 98 33 104 M46 87 Q44 92 46 97 M148 66 Q146 72 148 78" fill="none" stroke-width="2.2" opacity="0.6"/>
+  </g>
+  <g id="human_mohawk_vest_legend_back_flag">
+    <path d="M44.5 68 V34" fill="none" stroke="#7f6350"/>
+    <path d="M44 35 Q37 32 31 35.5 Q27 37.5 22.5 35.5 L26 42 L22.5 48.5 Q27 50.5 31 48.5 Q37 45.5 44 48 Z" fill="#f5ead5" stroke="#b39c7e" stroke-width="2.4"/>
+    <path d="M31.5 44 L35.3 38 L39 43.5 Z" fill="#86aa9c" stroke="#5f8277" stroke-width="1.6"/>
+    <circle cx="44.5" cy="32.5" r="1.8" fill="#b08a6c" stroke="#7f6350" stroke-width="1.6"/>
+  </g>
+  <g id="human_mohawk_vest_legend_back_hill">
+    <path d="M10 159 C10 134 24 116 42 115 L60 113 L142 104 C166 101 190 117 190 159 Q190 165 183 165.5 C150 168 50 168 17 165.5 Q10 165 10 159 Z" fill="url(#human_mohawk_vest_legend_back_near)" stroke="#5f8277"/>
+    <path d="M18 150 q2.5 2.5 5 0 M29 157 q2.5 2.5 5 0 M178 143 q2.5 2.5 5 0 M168 155 q2.5 2.5 5 0" fill="none" stroke="#86aa9c" stroke-width="2.2"/>
+  </g>
+  <g id="human_mohawk_vest_legend_back_pines">
+    <path d="M159.2 94 V108.5 Q161 110 162.8 108.5 V94 Z" fill="#b08a6c" stroke="#7f6350" stroke-width="2.2"/>
+    <path d="M159.7 64 Q161 61.5 162.3 64 Q164.2 69.5 166.6 72.3 Q167.4 74.4 164.2 74.4 Q165.8 79 168.2 81.8 Q169 84.2 165.4 84.2 Q167 89.4 169.4 92.6 Q169.8 95.4 166.6 95.4 H155.4 Q152.2 95.4 152.6 92.6 Q155 89.4 156.6 84.2 Q153 84.2 153.8 81.8 Q156.2 79 157.8 74.4 Q154.6 74.4 155.4 72.3 Q157.8 69.5 159.7 64 Z" fill="url(#human_mohawk_vest_legend_back_pine)" stroke="#5f8277" stroke-width="2.6"/>
+    <path d="M176.8 116 V126 Q179 128 181.2 126 V116 Z" fill="#b08a6c" stroke="#7f6350" stroke-width="2.4"/>
+    <path d="M177.5 78 Q179 75 180.5 78 Q183 85 186 88.5 Q187 91 183 91 Q185 97 188 100.5 Q189 103.5 184.5 103.5 Q186.5 110 189.5 114 Q190 117.5 186 117.5 H172 Q168 117.5 168.5 114 Q171.5 110 173.5 103.5 Q169 103.5 170 100.5 Q173 97 175 91 Q171 91 172 88.5 Q175 85 177.5 78 Z" fill="url(#human_mohawk_vest_legend_back_pine)" stroke="#5f8277"/>
+    <path d="M177 98 q2.5 2.5 5 0 M174.5 111 q2.5 2.5 5 0 M159 89.5 q2 2 4 0" fill="none" stroke="#5f8277" stroke-width="2" opacity="0.6"/>
+  </g>
+  <g id="human_mohawk_vest_legend_back_hem">
+    <path d="M58 146 Q44 148 46 155 Q44 162 52 164 Q58 169 66 166 Q74 171 83 167 Q91 171 100 167.5 Q109 171 117 167 Q126 171 134 166 Q142 169 148 164 Q156 162 154 155 Q156 148 142 146 Z" fill="#f5ead5" stroke="#b39c7e"/>
+    <path d="M52 158.5 q2.5 2.5 5 0.5 M61 162 q2.5 2.5 5 0 M134 162 q2.5 2.5 5 0 M143 159 q2.5 2 5 -0.5" fill="none" stroke="#dccab0" stroke-width="2.2"/>
+  </g>
+</g>
+</svg>

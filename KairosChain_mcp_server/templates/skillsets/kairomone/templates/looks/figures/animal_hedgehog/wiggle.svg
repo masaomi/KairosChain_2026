@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>animal_hedgehog wiggle</title>
+<defs>
+  <linearGradient id="animal_hedgehog_wiggle_back" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#b98f78"/>
+    <stop offset="1" stop-color="#a07663"/>
+  </linearGradient>
+</defs>
+<path d="M126 98 Q146 81 163.8 88.5 Q167.2 90.6 164.7 93.8 Q161 98.9 157 102.5 Q163.6 106.2 170.4 111.5 Q173 114.6 169.7 116.9 Q163 120.5 156.5 122.5 Q162.6 125.9 167.4 133.5 Q169.4 137 165.7 138.7 Q158.1 140.8 151 141.5 Q156 144.2 159.6 151 Q161.5 154.5 157.8 156 Q146 158.5 132 156 L118 148" fill="url(#animal_hedgehog_wiggle_back)" stroke="#8b6656" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

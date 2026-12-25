@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<title>human longhair band legend back</title>
+<defs>
+  <linearGradient id="human_longhair_band_legend_back_aura_fill" x1="50%" y1="0%" x2="50%" y2="100%">
+    <stop offset="0" stop-color="#f9ecd0"/>
+    <stop offset="1" stop-color="#f8ecdf"/>
+  </linearGradient>
+  <linearGradient id="human_longhair_band_legend_back_hair" gradientUnits="userSpaceOnUse" x1="60" y1="125" x2="18" y2="165">
+    <stop offset="0.1" stop-color="#5e4d4e"/>
+    <stop offset="0.45" stop-color="#7c6661"/>
+    <stop offset="0.7" stop-color="#a8908a"/>
+    <stop offset="1" stop-color="#d9cfca"/>
+  </linearGradient>
+</defs>
+<g id="human_longhair_band_legend_back_aura" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M13 141 C17 126 16 108 14.5 94 C10 44 48 12 100 12 C152 12 190 44 185.5 94 C184 108 183 126 187 141 Q180.5 145.5 174 146 L171 139 L167.5 147 Q160 147.5 152 145 H48 Q40 147.5 32.5 147 L29 139 L26 146 Q19.5 145.5 13 141 Z" fill="none" stroke="#f9ecd0" stroke-width="8" opacity="0.55"/>
+  <path d="M13 141 C17 126 16 108 14.5 94 C10 44 48 12 100 12 C152 12 190 44 185.5 94 C184 108 183 126 187 141 Q180.5 145.5 174 146 L171 139 L167.5 147 Q160 147.5 152 145 H48 Q40 147.5 32.5 147 L29 139 L26 146 Q19.5 145.5 13 141 Z" fill="url(#human_longhair_band_legend_back_aura_fill)" stroke="#ecca88" stroke-width="2.6"/>
+  <path d="M24 98 Q26 116 23.5 131 M32.5 104 Q33 120 32 133 M176 98 Q174 116 176.5 131" fill="none" stroke="#f3dcae" stroke-width="2.4"/>
+  <path d="M45 32.5 Q55 25.5 67 21.5" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.8"/>
+  <path d="M14.5 75 C25 43 58 22 100 22 C142 22 175 43 185.5 75 L186.4 90 C172 56 140 35 100 35 C60 35 28 56 13.6 90 Z" fill="#f3dcae" stroke="#dcb067" stroke-width="2.2"/>
+  <g fill="#f9ecd0" stroke="#dcb067" stroke-width="1.9">
+    <path transform="translate(22 67) rotate(-30)" d="M2.6 -3.6 A3 3 0 1 1 4.2 1.4 A3 3 0 1 1 0 4.4 A3 3 0 1 1 -4.2 1.4 A3 3 0 1 1 -2.6 -3.6 A3 3 0 1 1 2.6 -3.6 Z"/>
+    <path transform="translate(38.5 49.5) rotate(10)" d="M2.6 -3.6 A3 3 0 1 1 4.2 1.4 A3 3 0 1 1 0 4.4 A3 3 0 1 1 -4.2 1.4 A3 3 0 1 1 -2.6 -3.6 A3 3 0 1 1 2.6 -3.6 Z"/>
+    <path transform="translate(60 36) rotate(-14)" d="M2.6 -3.6 A3 3 0 1 1 4.2 1.4 A3 3 0 1 1 0 4.4 A3 3 0 1 1 -4.2 1.4 A3 3 0 1 1 -2.6 -3.6 A3 3 0 1 1 2.6 -3.6 Z"/>
+  </g>
+  <g fill="#ecca88">
+    <circle cx="22" cy="67" r="2.1"/>
+    <circle cx="38.5" cy="49.5" r="2.1"/>
+    <circle cx="60" cy="36" r="2.1"/>
+  </g>
+  <g transform="translate(164 41) rotate(40) scale(1.1)" fill="#f3dcae" stroke="#dcb067" stroke-width="2.1">
+    <path d="M-3 0 C-7 -10 -16 -15 -20 -10 C-23 -6 -21 4 -17 6.5 C-12 9 -6 5 -3 0 Z M3 0 C7 -10 16 -15 20 -10 C23 -6 21 4 17 6.5 C12 9 6 5 3 0 Z"/>
+    <path d="M-8 -1.5 Q-11 -3.5 -14 -3.5 M8 -1.5 Q11 -3.5 14 -3.5" fill="none" stroke-width="1.8"/>
+    <path d="M-4.5 -4.5 Q0 -6.5 4.5 -4.5 Q6 0 4.5 4.5 Q0 6.5 -4.5 4.5 Q-6 0 -4.5 -4.5 Z" fill="#ecca88"/>
+  </g>
+</g>
+<ellipse cx="100" cy="171" rx="80" ry="7.5" fill="#e6dccf"/>
+<g id="human_longhair_band_legend_back_long_hair" stroke="#483b3e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+  <g>
+    <path d="M56 74 C43 88 40.5 106 40 122 C39.6 138 35 154 26.5 156.5 C22.5 157.4 20 155 20.5 151.5 C13.5 155.5 13 165 19.5 169.8 C28 176 44 175 56 168 L70 140 L66 84 Z" fill="url(#human_longhair_band_legend_back_hair)"/>
+    <path d="M50 138 C49 153 43 163 35 166 C31 167.3 28 166 28 163.5 C24.5 168 26 175 33 177.5 C42 180.3 56 178 66 171 L68 150 Z" fill="url(#human_longhair_band_legend_back_hair)"/>
+    <path d="M43.8 134 C43 147 38 157.5 30 161" fill="none" stroke-width="2" opacity="0.5"/>
+  </g>
+  <g transform="translate(200 0) scale(-1 1)">
+    <path d="M56 74 C43 88 40.5 106 40 122 C39.6 138 35 154 26.5 156.5 C22.5 157.4 20 155 20.5 151.5 C13.5 155.5 13 165 19.5 169.8 C28 176 44 175 56 168 L70 140 L66 84 Z" fill="url(#human_longhair_band_legend_back_hair)"/>
+    <path d="M50 138 C49 153 43 163 35 166 C31 167.3 28 166 28 163.5 C24.5 168 26 175 33 177.5 C42 180.3 56 178 66 171 L68 150 Z" fill="url(#human_longhair_band_legend_back_hair)"/>
+    <path d="M43.8 134 C43 147 38 157.5 30 161" fill="none" stroke-width="2" opacity="0.5"/>
+  </g>
+</g>
+<g id="human_longhair_band_legend_back_ribbon" stroke="#ab854e" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M148 62 C164 68 171 80 168.5 94 C166.8 104 171 111 178 115.5 L171.5 118.5 L170.5 125.5 C161.5 119 157.5 109 159 97 C160.5 85 155 77 144 73 Z" fill="#ecca88" stroke-width="2.6"/>
+  <path d="M164.6 86 Q165 91 163.8 96 Q163 103 165.6 108.5" fill="none" stroke="#f9ecd0" stroke-width="2.2"/>
+</g>
+</svg>
