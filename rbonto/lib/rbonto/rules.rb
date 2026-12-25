@@ -124,7 +124,8 @@ module Rbonto
     DOMAINS = %i[graph_literals rl_datatypes rl_builtin_annotation_properties].freeze
     INDEXED = /\A([a-z][a-z0-9]*)_(k1|k|i|j|1|n1)\z/
     INSTANCE_VAR = /\A([a-z][a-z0-9]*)__[1-9][0-9]*\z/
-    # What looks like an index of W3C's rule texts, u_2 and u_n among them, which no variable of a rule can have.
+    # What looks like an index of W3C's rule texts, u_2 and u_n among them. Beside a List(...), a name that ends so is
+    # an INDEXED one, or has the form of INSTANCE_VAR, for which there is a check of its own, or is refused.
     ENDS_LIKE_INDEXED = /_(k1|k|i|j|n1|n|[0-9]+)\z/
 
     def compile(node, resolver, set:)
@@ -170,7 +171,7 @@ module Rbonto
         m = INDEXED.match(value.name.to_s)
         if has_list && !m && value.name.to_s.match?(ENDS_LIKE_INDEXED) && !value.name.to_s.match?(INSTANCE_VAR)
           raise FormError.new("#{value.name} ends like an indexed variable; one is a stem of small letters and digits, a letter " \
-                              "first, with _1, _i, _j, _k, _k1 or _n1", span)
+                              "first, with _1, _i, _j, _k, _k1 or _n1, and any other variable needs a name that ends otherwise", span)
         end
         return value unless has_list && m
 

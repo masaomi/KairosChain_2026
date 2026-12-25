@@ -73,7 +73,8 @@ class TestBounds < Minitest::Test
     (%w[k k1 i j 1 n1 n 2 10].map { |index| "key_value_#{index}" } + %w[keyValue_k _k k_1_k v_2 v_10 v_n]).each do |name|
       out = rules_load(rule[name])
       assert_equal :refused, out.record[:outcome], name
-      assert_includes out.record[:why], "#{name} ends like an indexed variable; one is a stem of small letters and digits, a letter first, with _1, _i, _j, _k, _k1 or _n1"
+      assert_includes out.record[:why], "#{name} ends like an indexed variable; one is a stem of small letters and digits, a letter first, " \
+                                        "with _1, _i, _j, _k, _k1 or _n1, and any other variable needs a name that ends otherwise"
     end
     assert rules_load(rule["v__2"]).effective, "no instance makes that name"
     assert rules_load('Rule("r", If(T(x, EX.p, key_value_k)), Then(T(key_value_k, EX.q, x)))').effective, "without a list no name is indexed"
@@ -219,9 +220,9 @@ class TestBounds < Minitest::Test
     assert_equal [ex("A"), ex("B"), ex("D")].sort, (members & [ex("A"), ex("B"), ex("D")]).sort, "scm-uni over the four readings"
   end
 
-  # A cell of a reading that also leads back to itself makes a list of every length: the rule has an instance for
-  # each, and no closure holds them all. A way that goes round and never comes to the end makes no list: nothing is
-  # missing for it, neither alone nor beside a way that ends.
+  # Where a cell of a reading also leads back to itself there is no longest reading: the rule has an instance for each,
+  # and no closure holds them all. A way that goes round and never comes to the end makes no list: nothing is missing
+  # for it, neither alone nor beside a way that ends.
   def test_a_list_that_can_be_read_round_and_round_leaves_the_closure_incomplete
     without_rounds = ["a list that leads back into itself was read without its rounds"]
     [["the head leads back to itself", { "l" => %w[EX.l RDF.nil] }, without_rounds, %w[b]],
@@ -242,14 +243,39 @@ class TestBounds < Minitest::Test
   # What a reading, and a conflict, is known by: no two lists of texts are one for where they are cut.
   def test_a_digest_of_several_texts_tells_where_one_ends
     digest = ->(*texts) { Rbonto::Engine.allocate.send(:digest_of, texts) }
-    assert_equal 4, [digest["ab", "c"], digest["a", "bc"], digest["abc"], digest["ab\u0000c"]].uniq.size
+    assert_equal 6, [digest["ab", "c"], digest["a", "bc"], digest["abc"], digest["ab\u0000c"], digest["a:", "b"], digest["a", ":b"]].uniq.size
   end
 
-  # A walk a cap ends says of a round what it has seen: a higher cap would not bring the readings that are missing.
-  def test_a_list_with_a_round_says_so_also_where_its_readings_are_capped
-    lines = ["T(EX.C, OWL.unionOf, EX.l)", "T(EX.l, RDF.first, EX.A)", "T(EX.l, RDF.first, EX.B)", "T(EX.l, RDF.rest, EX.l)", "T(EX.l, RDF.rest, RDF.nil)"]
-    assert_equal ["a list that leads back into itself was read without its rounds", "list readings capped at 1"],
-                 reason_with(lines, budget(max_list_readings: 1)).incomplete.sort
+  # What the closure leaves out where it reads a list without its rounds: here B stands on the round alone.
+  def test_a_member_that_stands_on_a_round_only_is_missing_and_the_closure_is_not_complete
+    closure = reason(["T(EX.C, OWL.oneOf, EX.l)", "T(EX.l, RDF.first, EX.a)", "T(EX.l, RDF.rest, RDF.nil)", "T(EX.l, RDF.rest, EX.m)",
+                      "T(EX.m, RDF.first, EX.b)", "T(EX.m, RDF.rest, EX.l)"])
+    assert_equal [true, false], %w[a b].map { |x| closure.holds?(triple("EX.#{x}, RDF.type, EX.C")) }
+    assert_equal [false, ["a list that leads back into itself was read without its rounds"]], [closure.complete?, closure.incomplete]
+  end
+
+  # A walk that a cap ends says of a round what it has seen: a higher cap may bring more readings, and never the rounds.
+  def test_a_list_with_a_round_says_so_also_where_its_walk_is_capped
+    cells = ->(rests) { rests.flat_map { |cell, to| ["T(EX.#{cell}, RDF.first, EX.#{cell.upcase})"] + to.map { |rest| "T(EX.#{cell}, RDF.rest, #{rest})" } } }
+    round = "a list that leads back into itself was read without its rounds"
+    capped = "list readings capped at 1"
+    [["a round, a reading, and a second reading the cap drops", cells["l" => %w[EX.l RDF.nil]] + ["T(EX.l, RDF.first, EX.B)"], { max_list_readings: 1 }, [round, capped]],
+     ["the round lies on the reading the cap drops", cells["l" => %w[RDF.nil EX.m], "m" => %w[EX.m RDF.nil]], { max_list_readings: 1 }, [round, capped]],
+     ["the round comes back where the list is as long as the budget lets it be", cells["l" => %w[RDF.nil EX.l]], { max_list_length: 1 }, [round]],
+     ["it comes back at the step that is one too many", cells["l" => %w[RDF.nil EX.l]], { max_list_length: 1, max_list_readings: 1 },
+      [round, "a list was not read to its end (length 1 or 1 steps)"]]].each do |what, lines, over, why|
+      assert_equal why, reason_with(["T(EX.C, OWL.unionOf, EX.l)"] + lines, budget(**over)).incomplete.sort, what
+    end
+  end
+
+  # Each cell of a reading is a step when the reading is put together, and not only when the walk comes to the cell: a
+  # head whose last cell can be read in many ways has as many readings of all its cells.
+  def test_the_cells_of_each_reading_are_work
+    n = 50
+    lines = ["T(EX.C, EX.of, Blank(:l1))", *L.call("l", (1..n).map { |i| "EX.m#{i}" })]
+    out = rules_load('Rule("r", If(T(c, EX.of, x), List(x, m_k)), Then(T(c, EX.has, m_1)))')
+    work = [0, 1, 2].map { |more| reason_with(lines + (1..more).map { |i| "T(Blank(:l#{n}), RDF.first, EX.o#{i})" }, Rbonto::Engine::DEFAULT_BUDGET, rules: "r", kb: out.kb).spent[:work] }
+    assert_equal [8 * n + 6] * 2, [work[1] - work[0], work[2] - work[1]], "one of the eight steps for each cell is for putting it into the reading"
   end
 
   # --- finding 4: rule instances are built once and counted ------------------
@@ -391,7 +417,7 @@ class TestBounds < Minitest::Test
   end
 
   # In a later round every premise is tried against what the round before added: here each of eight in turn is the
-  # one that comes late, and no pinned rule has more.
+  # one that comes late, and no pinned rule has more written out.
   def test_each_premise_of_a_rule_can_be_the_one_that_a_later_round_adds
     n = 8
     assert_equal n, RbontoTest.standard.set("owl2_rl").compiled[:rules].map { |r| r.body.count { |a| a[0] == :t } }.max
@@ -665,9 +691,11 @@ class TestBounds < Minitest::Test
            "T(EX.other, EX.mark, EX.yes)"].freeze
 
   def test_a_variable_with_the_name_an_instance_gives_an_indexed_one_is_refused
-    out = rules_load('Rule("r", If(T(p, EX.chain, x), List(x, p_k), T(u_k, p_k, u_k1), T(u__2, EX.mark, EX.yes)), Then(T(u_1, p, u_n1)))')
-    assert_equal :refused, out.record[:outcome]
-    assert_includes out.record[:why], "rule r: u__2 is a name the instances of the rule give its indexed variables"
+    %w[u__1 u__2 u__10].each do |name|
+      out = rules_load(%(Rule("r", If(T(p, EX.chain, x), List(x, p_k), T(u_k, p_k, u_k1), T(#{name}, EX.mark, EX.yes)), Then(T(u_1, p, u_n1)))))
+      assert_equal :refused, out.record[:outcome]
+      assert_includes out.record[:why], "rule r: #{name} is a name the instances of the rule give its indexed variables"
+    end
   end
 
   # The same rule with the variable named otherwise; and with the name kept but bound before the list, where it

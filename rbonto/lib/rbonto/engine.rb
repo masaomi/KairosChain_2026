@@ -37,8 +37,8 @@ module Rbonto
     # and each premise of a conflict recorded is one. Done: rounds, and steps
     # of work. One step of work is one fact tried against a premise, one
     # premise or conclusion handled for a rule or one of its instances, one
-    # list cell read, or one combination tried by an axiom schema; the time
-    # between two steps does not grow with the input.
+    # list cell read or put into a reading, or one combination tried by an axiom
+    # schema; the time between two steps does not grow with the input.
     Budget = Data.define(:max_facts, :max_iterations, :max_list_length, :max_list_readings, :max_conflicts,
                          :max_instances, :max_work, :max_premises) do
       def initialize(max_facts:, max_iterations:, max_list_length:, max_list_readings:, max_conflicts: 100_000,
@@ -382,9 +382,9 @@ module Rbonto
     # most one list's length of cells however the graph branches. A way that
     # never reaches rdf:nil gives no reading. Where a cell of a reading also
     # leads back to itself there is no longest reading: the list is read without
-    # its rounds, and the closure does not count as complete, also where the
-    # rounds would add nothing, as under a rule that asks only which members a
-    # list has. Nor does it when a walk goes beyond the budget's length or step
+    # its rounds, so a member that stands on a round only is missing. The closure
+    # then does not count as complete, whether or not the rounds would have given
+    # it more. Nor does it when a walk goes beyond the budget's length or step
     # bound and stops.
     def list_readings(head)
       out = []
@@ -402,27 +402,30 @@ module Rbonto
         frame = frames.last
         node = frame[0]
         if frame[1].nil?
+          # What is seen of a round is noted before a bound can end the walk.
+          above = on_path[node] # the frame of this cell, when a way led back to it
+          see_round(above, 7) if above
           if node == V::NIL
+            frames.each { |cell| see_round(cell, 6) }
+            charge(path.size)
             if out.size >= @budget.max_list_readings
               @incomplete["list readings capped at #{@budget.max_list_readings}"] = true
               return out
             end
             out << [path.map { |f, _| f[2] }, path.flat_map { |f, r| [f, r] }]
             leave(frames, path)
-            frames.each { |cell| see_round(cell, 6) }
             next
           end
           steps += 1
           charge
-          if path.size >= @budget.max_list_length || steps > max_steps
+          if steps > max_steps || (above.nil? && path.size >= @budget.max_list_length)
             @incomplete["a list was not read to its end (length #{@budget.max_list_length} or #{max_steps} steps)"] = true
             return out
           end
           firsts = @graph.match(node, V::FIRST, nil)
           rests = @graph.match(node, V::REST, nil)
-          if on_path.key?(node) || firsts.empty? || rests.empty?
+          if above || firsts.empty? || rests.empty?
             @diagnostics[:ill_formed_lists][head] = true
-            see_round(on_path[node], 7) if on_path.key?(node)
             leave(frames, path)
             next
           end

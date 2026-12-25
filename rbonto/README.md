@@ -42,10 +42,11 @@ out.record[:bound]         # for :bound, the bound that was met
   load refused before or after its reader has a ground only when it is refused for its size (`:bound`): for want of a
   change rule, or for another digest than expected, it has none. A relative reference resolves against `xml:base` or
   the `base:` the load names.
-- Some refusals for a fault are the XML parser's fault and not the document's. The parser beneath the reader takes two
-  attributes with one local name, one of which may have no prefix, for one when a prefix of theirs is declared after
-  them in the tag or was bound otherwise by an element that has ended. Inside a document type declaration it stops at
-  a processing instruction, and in some places at a name outside ASCII.
+- Some refusals for a fault are the XML parser's fault and not the document's. These are the ones known. The parser
+  beneath the reader takes two attributes with one local name, one of which may have no prefix, for one when a prefix of
+  theirs is declared after them in the tag or was bound otherwise by an element that has ended. It refuses an `xmlns:xml`
+  whose value is written with a reference. Inside a document type declaration it stops at a processing instruction, at a
+  `#FIXED` value in single quotes, and in some places at a name outside ASCII.
 - The record of a refused load gives back what was offered: `:text`, or `:text_base64` when the bytes are not UTF-8.
   Of a file past the bound on its size, which is not read to its end, it gives back neither.
 - The reader works within four bounds (`Rbonto::RDFXML::Limits`, named in the load with `limits:`): the bytes of
@@ -64,8 +65,8 @@ out.record[:bound]         # for :bound, the bound that was met
   work. A closure that reached a count says which (`closure.incomplete`) and is never complete; `closure.spent`
   gives what it used. The counts bound what the engine holds and does for the shapes that were tried; a derived
   fact's witness is counted as work only, and `closure.why` calls itself once for each step of a derivation.
-- A closure is not complete either, whatever its budget, when a list it read also leads back into itself: such a list
-  can be read round and round, and the closure read it without its rounds. `closure.incomplete` says so.
+- A closure is not complete either, whatever its budget, when a cell of a list it read also leads back to itself: such a
+  list can be read round and round, and the closure read it without its rounds. `closure.incomplete` says so.
 - `closure.consistency` answers `:inconsistent` (a rule concluded false), `:conflict_free` (complete, no
   conflict) or `:unknown` (not complete, no conflict). `:conflict_free` does not claim consistency under OWL.
   `closure.consistent?` is kept and never answers true: false when a conflict was found, nil otherwise.

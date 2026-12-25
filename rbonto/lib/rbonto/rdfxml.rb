@@ -76,11 +76,13 @@ module Rbonto
     #   :fault    the document is at fault: it is not well-formed XML, or not RDF/XML as the Recommendation
     #             defines it. A failure of the XML parser, of any kind, arrives as this, but for the one that
     #             NOT_CARRIED names: the markup it stopped at holds a name XML allows and it does not read. Some
-    #             failures of it are not the document's. It takes two attributes with one local name, one of
-    #             which may have no prefix, for one when a prefix of theirs is declared after them in the tag, or
-    #             was bound otherwise by an element that has ended. And inside a document type declaration it
-    #             stops at a processing instruction, and at a name outside ASCII in a notation, after NDATA, as
-    #             an attribute or a value of an ATTLIST declaration, or in a reference inside an entity's value
+    #             failures of it are not the document's; these are the ones known. It takes two attributes with one
+    #             local name, one of which may have no prefix, for one when a prefix of theirs is declared after
+    #             them in the tag, or was bound otherwise by an element that has ended. It refuses an xmlns:xml
+    #             whose value is written with a reference. And inside a document type declaration it stops at a
+    #             processing instruction, at a #FIXED value in single quotes, and at a name outside ASCII in a
+    #             notation, after NDATA, as an attribute or a value of an ATTLIST declaration, or in a reference
+    #             inside an entity's value
     #   :bound    a bound was met; `bound` names it, a member of Limits
     #   :base     a relative reference or an rdf:ID with no absolute base in scope
     # The message is in the reader's own fixed words. What it quotes, of the document or of what the XML parser
@@ -427,8 +429,8 @@ module Rbonto
       # The bound on what the reader gives: the bytes of the canonical text of the nodes made, one node to a
       # line, as the library writes a set. The name of an open property element and a member of a list wait for an
       # end tag to become part of a node, and count from the moment they wait (hold). The text of an open property
-      # element counts from its end tag on; until then max_expanded_bytes bounds it. A text is refused exactly when
-      # what it gives passes the bound.
+      # element counts from its end tag on; until then the bounds on the text as it arrived and as it is expanded
+      # hold it. A text is refused exactly when what it gives passes the bound.
       def tally(bytes, span)
         @canonical += bytes
         return unless @canonical + @held > @limits.max_canonical_bytes

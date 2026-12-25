@@ -330,7 +330,8 @@ class TestRdfxml < Minitest::Test
         print e.span, " ", GC.stat(:total_allocated_pages) - before
       end
     RUBY
-    out, status = Open3.capture2e(RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-e", script)
+    own = ENV.keys.grep(/\ARUBY(OPT\z|_GC_)/).to_h { |name| [name, nil] }
+    out, status = Open3.capture2e(own, RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-e", script)
     assert status.success?, out
     place, pages = out.split
     assert_equal "t:2000001:1", place
@@ -624,32 +625,35 @@ class TestRdfxml < Minitest::Test
     assert(X::NOT_CARRIED.values.all? { |words| words.is_a?(String) && words.frozen? })
   end
 
-  # For each entry of the declared set, by the words it begins with, a document of what it names and what is read of it.
-  # Nothing here says that no other construct is read: outside_cases has the ones that are not.
+  # For each entry of the declared set, by the words it begins with, a document of each thing it names and what is read
+  # of it. Nothing here says that no other construct is read: outside_cases has the ones that are not.
   def test_every_entry_of_the_declared_set_names_something_that_is_read
     a = "http://example.org/a"
     b = "http://example.org/b"
-    text = ->(value) { [[a, ex("p"), lit(value)]] }
     said = ->(body) { doc("<rdf:Description #{A}>#{body}</rdf:Description>") }
-    xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n#{said['<e:p>&#65;&#x42;&amp;&lt;<![CDATA[<c>]]><!-- no --><?no pi?></e:p>']}"
-    { "rdf:RDF as the root" => [doc(""), []],
-      "node elements, typed" => [doc("<e:C #{A}/>"), [[a, RDF + "type", ex("C")]]],
-      "rdf:about, rdf:ID and rdf:nodeID on a node" => [doc('<rdf:Description xml:base="http://example.org/d" rdf:ID="i"><e:p rdf:nodeID="n"/></rdf:Description>'),
-                                                       [["http://example.org/d#i", ex("p"), blank("n")]]],
-      "a property element holding one node" => [said["<e:p><rdf:Description rdf:about=\"#{b}\"/></e:p>"], [[a, ex("p"), b]]],
-      "a property element holding text" => [said['<e:p rdf:datatype="http://example.org/t">v</e:p>'], [[a, ex("p"), lit("v", datatype: "http://example.org/t")]]],
-      'rdf:parseType="Collection"' => [said['<e:p rdf:parseType="Collection"/>'], [[a, ex("p"), RDF + "nil"]]],
-      "an empty property element" => [said["<e:p rdf:resource=\"#{b}\"/>"], [[a, ex("p"), b]]],
-      "xml:base and xml:lang" => [said['<e:p xml:lang="en" xml:space="preserve" xml:id="i">v</e:p>'], [[a, ex("p"), lit("v", lang: "en")]]],
-      "relative IRI references" => [said['<e:p xml:base="http://example.org/x/y" rdf:resource="../b"/>'], [[a, ex("p"), b]]],
-      "of XML 1.0: an XML declaration that names version 1.0 and UTF-8" => [xml, text["AB&<<c>"]],
-      "of Namespaces in XML 1.0" => [said['<p xmlns="http://example.org/v#">v</p>'], text["v"]],
-      "a document type declaration" => ["<!DOCTYPE rdf:RDF [<!ENTITY v \"v\">]>#{said['<e:p>&v;</e:p>']}", text["v"]]
+    v = ->(value = "v", **kw) { [[a, ex("p"), lit(value, **kw)]] }
+    { "rdf:RDF as the root" => { doc("") => [] },
+      "node elements, typed or rdf:Description" => { doc("<e:C #{A}/>") => [[a, RDF + "type", ex("C")]], said["<e:p>v</e:p>"] => v.call },
+      "rdf:about, rdf:ID and rdf:nodeID on a node" => { doc("<e:C #{A}/>") => [[a, RDF + "type", ex("C")]], doc('<e:C rdf:nodeID="n"/>') => [[blank("n"), RDF + "type", ex("C")]],
+                                                        doc('<e:C xml:base="http://example.org/d" rdf:ID="i"/>') => [["http://example.org/d#i", RDF + "type", ex("C")]] },
+      "a property element holding one node" => { said["<e:p><rdf:Description rdf:about=\"#{b}\"/></e:p>"] => [[a, ex("p"), b]] },
+      "a property element holding text, with or without rdf:datatype" => { said["<e:p>v</e:p>"] => v.call,
+                                                                           said['<e:p rdf:datatype="http://example.org/t">v</e:p>'] => v.call(datatype: "http://example.org/t") },
+      'rdf:parseType="Collection"' => { said['<e:p rdf:parseType="Collection"/>'] => [[a, ex("p"), RDF + "nil"]] },
+      "an empty property element with rdf:resource, with rdf:nodeID, or with neither" => { said["<e:p rdf:resource=\"#{b}\"/>"] => [[a, ex("p"), b]],
+                                                                                           said['<e:p rdf:nodeID="n"/>'] => [[a, ex("p"), blank("n")]], said["<e:p/>"] => v.call("") },
+      "xml:base and xml:lang (5.3, 6.1.2), any other attribute whose name XML reserves being passed over" => { said['<e:p xml:lang="en" xml:space="preserve" xml:id="i">v</e:p>'] => v.call(lang: "en") },
+      "relative IRI references" => { said['<e:p xml:base="http://example.org/x/y" rdf:resource="../b"/>'] => [[a, ex("p"), b]] },
+      "of XML 1.0: an XML declaration that names version 1.0 and UTF-8 or no encoding, character references, " =>
+        { "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n#{said['<e:p>&#65;&#x42;&amp;&lt;<![CDATA[<c>]]><!-- no --><?no pi?></e:p>']}" => v.call("AB&<<c>"),
+          "<?xml version=\"1.0\"?>#{said['<e:p>v</e:p>']}" => v.call },
+      "of Namespaces in XML 1.0" => { said['<p xmlns="http://example.org/v#">v</p>'] => v.call, said['<f:p xmlns:f="http://example.org/v#">v</f:p>'] => v.call },
+      "a document type declaration" => { "<!DOCTYPE rdf:RDF [<!ENTITY v \"v\">]>#{said['<e:p>&v;</e:p>']}" => v.call }
     }.then do |entries|
       assert_equal entries.size, X::CARRIES.size
-      entries.zip(X::CARRIES).each do |(begins, (document, given)), entry|
+      entries.zip(X::CARRIES).each do |(begins, documents), entry|
         assert entry.start_with?(begins), "#{entry} begins with #{begins}"
-        assert_equal given, triples(document), entry
+        documents.each { |document, given| assert_equal given, triples(document), "#{entry}: #{document}" }
       end
     end
   end
@@ -738,6 +742,27 @@ class TestRdfxml < Minitest::Test
       e = refusal(text)
       assert_equal [:fault, said], [e.ground, words(e)]
     end
+  end
+
+  # The README names the documents that the XML parser stops at though they are well-formed. Each is one.
+  def test_the_failures_of_the_xml_parser_that_are_not_the_document_s_are_as_the_readme_names_them
+    two = ->(tag, scope = "") { doc("<e:C #{A}#{scope}>#{tag}</e:C>") }
+    dtd = ->(declaration) { "<!DOCTYPE rdf:RDF [#{declaration}]>#{doc('')}" }
+    { "two attributes whose prefixes are declared after them" => two['<e:p q:x="1" r:x="2" xmlns:q="http://example.org/q" xmlns:r="http://example.org/r">v</e:p>'],
+      "one bound otherwise by an element that has ended" =>
+        two['<e:p xmlns:q="http://example.org/r">v</e:p><e:p q:x="1" r:x="2">v</e:p>', ' xmlns:q="http://example.org/q" xmlns:r="http://example.org/r"'],
+      "xmlns:xml with a character reference" => doc("").sub("<rdf:RDF ", '<rdf:RDF xmlns:xml="http&#58;//www.w3.org/XML/1998/namespace" '),
+      "a processing instruction in a document type declaration" => dtd["<?pi x?>"],
+      "a #FIXED value in single quotes" => dtd["<!ATTLIST e:C a CDATA #FIXED 'v'>"],
+      "a notation named outside ASCII" => dtd["<!NOTATION caf\u00E9 SYSTEM \"x\">"] }.each do |what, text|
+      e = refusal(text)
+      assert_equal :fault, e.ground, what
+      assert_match(/\Anot well-formed XML, as the XML parser reads it: /, words(e), what)
+    end
+    # Beside each, the like of it that the parser reads: the refusal is the reader's, or there is none.
+    assert_equal :property_attribute, refusal(two['<e:p xmlns:q="http://example.org/q" xmlns:r="http://example.org/r" q:x="1" r:x="2">v</e:p>']).not_carried
+    assert_empty triples(doc("").sub("<rdf:RDF ", '<rdf:RDF xmlns:xml="http://www.w3.org/XML/1998/namespace" '))
+    assert_equal :doctype, refusal(dtd['<!ATTLIST e:C a CDATA #FIXED "v">']).not_carried
   end
 
   # The XML parser beneath the reader is not the reader's: whatever it raises arrives as a refusal, and for a
