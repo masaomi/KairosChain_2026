@@ -52,9 +52,9 @@ module Rbonto
       def read(path = LIST)
         raise RunError, "the list of sides #{File.basename(path)} is absent" unless File.file?(path)
 
-        lines = File.readlines(path, chomp: true)
+        lines = Harness.lines_of(path)
         entries = lines.each_with_index.to_h do |line, i|
-          document, side, construct, *rest = line.split("\t", -1)
+          document, side, construct, *rest = line.valid_encoding? ? line.split("\t", -1) : []
           well = rest.empty? && !document.to_s.empty? && SIDES.include?(side) && !construct.to_s.empty? &&
                  (side == "outside") == (construct != "-")
           raise RunError, "the list of sides, line #{i + 1}: not a path, a side and a construct" unless well

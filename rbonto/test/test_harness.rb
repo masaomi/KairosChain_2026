@@ -158,8 +158,12 @@ class TestHarness < Minitest::Test
     assert_equal [["Error", :not_shown]] * 2, [POS, NEG].map { |t| said(early, t) }, "a closure that stopped shows nothing by what it lacks, with a conflict too"
     assert_equal [1, "stopped after 1 rounds"], [early.conflicts.size, early.stopped]
     many = run_cases(owl_case("many", [CON], premise(CLASH + (1..11).map { |i| %(<e:C rdf:ID="x#{i}"/><e:D rdf:about="#x#{i}"/>) }.join)))["many"]
-    assert_equal [11, "and 2 more, not listed"], [many.conflicts.size, many.conflicts.last], "ten of the twelve are named"
-    both = run_cases(owl_case("both", [POS], concluding('<e:D rdf:about="#a"/>', CLASH)))["both"]
+    assert_equal [11, "and 2 more, not listed"], [many.conflicts.size, many.conflicts.last]
+    assert_equal 10, many.conflicts.first(10).grep(/\Acax-dw, from T\(/).uniq.size, "ten of the twelve are named"
+    docs = concluding('<e:D rdf:about="#a"/>', CLASH)
+    early = run_cases(owl_case("early", [POS], docs), budget: budget(max_iterations: 1))["early"]
+    assert_equal [["True", :reached], "stopped after 1 rounds", 1], [said(early, POS), early.stopped, early.conflicts.size], "what was derived is derived, whatever else holds"
+    both = run_cases(owl_case("both", [POS], docs))["both"]
     assert_equal ["True", :reached], said(both, POS)
     assert_equal ["the conclusion is derived: triples without a blank node: 1, all in the closure; triples that hold one: none; the closure holds " \
                   "1 conflict, by cax-dw", run.conflicts], [outcome(both, POS).observed, both.conflicts]
@@ -673,7 +677,7 @@ class TestHarness < Minitest::Test
       File.write(paths[:owl], "#{File.read(paths[:owl])}\n")
       status, err = stopped_run(argv, sources)
       assert_equal 1, status
-      assert_match(/\AThe harness run stopped, and no report was written: the input owl-manifest\.rdf has sha256 \h{64}, not #{sources[:owl_manifest][:sha256]}\n\z/, err)
+      assert_match(/\AThe harness run stopped, and wrote no whole report: the input owl-manifest\.rdf has sha256 \h{64}, not #{sources[:owl_manifest][:sha256]}\n\z/, err)
       File.write(paths[:owl], File.binread("#{paths[:owl]}.kept"))
 
       File.write(absent[:suite], "<http://example.org/a> <http://example.org/p> \"w\" .\n")
@@ -686,35 +690,64 @@ class TestHarness < Minitest::Test
 
       File.delete(absent[:real])
       status, err = stopped_run(argv, sources)
-      assert_equal [1, "The harness run stopped, and no report was written: the input plain.rdf is absent: there is no file at the path given for it\n"], [status, err]
+      assert_equal [1, "The harness run stopped, and wrote no whole report: the input plain.rdf is absent: there is no file at the path given for it\n"], [status, err]
       refute File.exist?(out), "a run that stops writes no report"
 
       status, err = stopped_run(argv.each_slice(2).reject { |flag, _| flag == "--rdfxml" }.flatten, sources)
-      assert_equal [1, "The harness run stopped, and no report was written: the RDF/XML test cases are absent: no directory was given for them (--rdfxml)\n"], [status, err]
+      assert_equal [1, "The harness run stopped, and wrote no whole report: the RDF/XML test cases are absent: no directory was given for them (--rdfxml)\n"], [status, err]
       status, err = stopped_run(argv.each_slice(2).reject { |_, value| value == paths[:real].first }.flatten, sources)
       assert_equal 1, status
       assert_includes err, "the input tiny.rdf is absent: no path was given for it (--real)"
       File.write(paths[:real].last, File.binread("#{paths[:real].last}.kept"))
       { ["--real", paths[:real].first] => "the input tiny.rdf was given 2 times",
         ["--real", paths[:owl]] => "no digest is named for owl-manifest.rdf" }.each do |more, said|
-        assert_equal [1, "The harness run stopped, and no report was written: #{said}\n"], stopped_run(argv + more, sources)
+        assert_equal [1, "The harness run stopped, and wrote no whole report: #{said}\n"], stopped_run(argv + more, sources)
       end
       refute File.exist?(out)
-      status, err = stopped_run(HarnessWorld.argv(paths, out: dir), sources)
-      assert_equal 1, status, "a place no report can be written to is an error that is named too"
-      assert_match(/\AThe harness run stopped: Is a directory /, err)
     end
   end
 
-  def test_a_run_that_cannot_write_its_report_to_the_end_says_how_to_tell
+  # What stands at --out is never lost, whatever it is and whoever wrote it, and no two runs write into one file.
+  def test_a_report_is_a_new_file_and_is_written_over_nothing
+    whole_run do |dir, paths, sources|
+      older, link, astray = %w[older.md link.md astray.md].map { |name| File.join(dir, name) }
+      File.write(older, "an older report")
+      File.symlink(older, link)
+      File.symlink(File.join(dir, "nowhere.md"), astray)
+      [older, link, astray, dir].each do |out|
+        assert_equal [1, "The harness run stopped, and wrote no whole report: something stands at #{out} already, and a report is a new file\n"],
+                     stopped_run(["--out", out], sources), "said before an input is looked for"
+      end
+      assert_equal ["an older report", false], [File.read(older), File.exist?(File.join(dir, "nowhere.md"))]
+
+      out = File.join(dir, "report.md")
+      run = H.method(:run)
+      meanwhile = ->(*args, **opts) { run.call(*args, **opts).tap { File.write(out, "the report of another run") } }
+      status, err = H.stub(:run, meanwhile) { stopped_run(HarnessWorld.argv(paths, out: out), sources) }
+      assert_equal 1, status
+      assert_includes err, "The harness run stopped, and wrote no whole report: #{Errno::EEXIST.new.message}"
+      assert_equal "the report of another run", File.read(out)
+    end
+  end
+
+  def test_a_report_is_utf8_whatever_encodings_the_host_has
+    Dir.mktmpdir do |dir|
+      under_each_host_encoding do |host|
+        out = File.join(dir, "#{host}.md")
+        H.stub(:run, nil) { H::Report.stub(:render, "\u00A78 \u2014 \u00E9\n") { assert_equal 0, H.main(["--out", out]), host } }
+        assert_equal "\u00A78 \u2014 \u00E9\n".b, File.binread(out), host
+      end
+    end
+  end
+
+  def test_a_report_whose_writing_was_cut_off_lacks_its_last_line_and_the_run_is_an_error
     whole_run do |dir, paths, sources|
       out = File.join(dir, "report.md")
       write = File.method(:write)
-      full = ->(path, text) { write.call(path, text[0, 100]).then { raise Errno::ENOSPC, "the disk" } }
+      full = ->(path, text, **opts) { write.call(path, text[0, 100], **opts).then { raise Errno::ENOSPC, "the disk" } }
       status, err = File.stub(:write, full) { stopped_run(HarnessWorld.argv(paths, out: out), sources) }
-      assert_equal [1, "The harness run stopped: No space left on device - the disk. Where a report was being written, what stands there is not whole: " \
-                       "a whole one ends with \"#{H::Report::LAST_LINE}\"\n"], [status, err]
-      refute_includes File.read(out), H::Report::LAST_LINE
+      assert_equal [1, "The harness run stopped, and wrote no whole report: #{Errno::ENOSPC.new('the disk').message}\n"], [status, err]
+      assert_equal [100, false], [File.size(out), File.read(out).include?(H::Report::LAST_LINE)]
     end
   end
 

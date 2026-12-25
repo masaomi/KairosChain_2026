@@ -20,6 +20,17 @@ module HarnessWorld
   def esc(text) = text.gsub("&", "&amp;").gsub("<", "&lt;").gsub(">", "&gt;")
   def sha(path) = Digest::SHA256.hexdigest(File.binread(path))
 
+  # The encodings a host can have set for files: the one their bytes are in, and the one text is turned into.
+  def under_each_host_encoding
+    was = [Encoding.default_external, Encoding.default_internal]
+    [[Encoding::UTF_8, nil], [Encoding::BINARY, nil], [Encoding::UTF_8, Encoding::ISO_8859_1], [Encoding::ISO_8859_1, Encoding::UTF_8]].each do |host|
+      Encoding.default_external, Encoding.default_internal = host
+      yield host.join(" to ")
+    end
+  ensure
+    Encoding.default_external, Encoding.default_internal = was
+  end
+
   # --- an OWL manifest ----------------------------------------------------------
 
   def ontology(body, base: "http://example.org/h")

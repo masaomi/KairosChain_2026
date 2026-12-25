@@ -53,7 +53,7 @@ module Rbonto
         name = File.basename(list_path)
         raise SourceError, "the list of digests #{name} is absent" unless File.file?(list_path)
 
-        lines = File.readlines(list_path, chomp: true, encoding: "UTF-8").reject { |l| l.empty? || l.start_with?("#") }
+        lines = Harness.lines_of(list_path).reject { |l| l.empty? || l.start_with?("#") }
         list = lines.to_h do |line|
           well = line.valid_encoding? && line.match(/\A(\h{64})\s+(\S.*)\z/)
           raise SourceError, "the list of digests #{name} has a line that is no digest and path" unless well
@@ -160,7 +160,7 @@ module Rbonto
       # The outcome of a document that was refused, by the side the list gives it.
       def when_refused(kind, side, refused)
         ground = refused.ground
-        return [:disagrees, "refused by the load for a reason that is not its reader's"] if ground.nil?
+        return [:disagrees, "refused, and the refusal names no ground"] if ground.nil?
 
         case side
         when :outside then [:listed_outside, "refused, as the list has it outside the declared set"]
@@ -203,7 +203,7 @@ module Rbonto
       # The triples without a blank node that one of two graphs lacks: two of them, and how many more there are.
       def one_sided(label, triples)
         lines = triples.first(2).map { |t| "#{label}: #{Harness.bounded(Terms.show_triple(t), 240)}" }
-        triples.size > 2 ? lines << "#{label}: #{triples.size - 2} more" : lines
+        triples.size > 2 ? lines << "#{label}: #{triples.size - 2} more without a blank node" : lines
       end
     end
   end

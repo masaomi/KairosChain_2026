@@ -108,12 +108,12 @@ class TestHarnessSides < Minitest::Test
     refute runs["out-fault"].other_construct?, "a refusal that names no construct is another ground, not another construct"
   end
 
-  # A load can refuse a text for a reason of its own, before its reader has read it or after. That says nothing of
-  # the reader, on whatever side the document is listed.
-  def test_a_refusal_that_is_not_the_reader_s_disagrees_on_every_side
+  # A refusal that names no ground is for a reason of the load's own, a change rule that is wanting for one, or for an error
+  # that the load caught. It says nothing of the document, on whatever side that is listed.
+  def test_a_refusal_that_names_no_ground_disagrees_on_every_side
     refused = H::Refused.new(ground: nil, not_carried: nil, bound: nil, position: nil, message: "")
     %i[must_read must_refuse].product(%i[inside outside unreadable]).each do |kind, side|
-      assert_equal [:disagrees, "refused by the load for a reason that is not its reader's"],
+      assert_equal [:disagrees, "refused, and the refusal names no ground"],
                    H::RdfxmlCases.when_refused(kind, side, refused), "#{kind} #{side}"
     end
   end
@@ -164,14 +164,16 @@ class TestHarnessSides < Minitest::Test
                     "### Comparisons left undecided\n\n- in-blank (must be read; listed inside): the comparison of the two graphs stopped after 1 step"
   end
 
-  # The load refuses for reasons of its own too, and for a size on the ground its reader has for one. What is known of a
-  # refusal is its ground, and not who refused.
+  # What a run knows of a refusal is its ground, and not who refused: the load refuses for a size on the ground its reader
+  # has for one, and names no ground for a reason of its own nor for an error its reader fell over.
   def test_the_report_gives_the_refusal_behind_a_disagreement_and_lays_it_to_no_one
-    run = outcomes["in-refused"]
-    by_load = H::Refused.new(ground: nil, not_carried: nil, bound: nil, position: nil, message: "no change rule")
-    said = [run, run.with(refused: by_load)].map { |r| H::Report.rdfxml_section([r]).join("\n")[/^### Disagreements\n\n- .*$/] }
-    assert_match(/it must be read\. The refusal: ground :outside \(property_attribute\) at line 1, /, said.first)
-    assert_match(/it must be read\. The refusal: no ground of a reader: no change rule\z/, said.last)
+    said = ->(runs) { H::Report.rdfxml_section([runs["in-refused"]]).join("\n")[/^### Disagreements\n\n- in-refused \(must be read; listed inside\): (.*)$/, 1] }
+    assert_match(/\Arefused, and the list has it inside .* must be read\. The refusal: ground :outside \(property_attribute\) at line 1, /, said[outcomes])
+    fell = Rbonto::RDFXML.stub(:read, ->(*, **) { raise ArgumentError, "the reader fell over" }) { said[outcomes] }
+    assert_equal "refused, and the refusal names no ground. The refusal: no ground of a reader: the reader fell over", fell
+    no_rule = Module.new { def load(*args, evolve:, **rest) = super(*args, evolve: nil, **rest) }
+    kb = Rbonto::KnowledgeBase.new(sink: Rbonto::MemorySink.new).extend(no_rule)
+    assert_match(/\Arefused, and the refusal names no ground\. The refusal: no ground of a reader: .*change rule/, said[outcomes(kb: kb)])
   end
 
   def test_of_the_triples_that_one_graph_lacks_two_are_shown_and_the_rest_counted
@@ -179,7 +181,7 @@ class TestHarnessSides < Minitest::Test
     entry = H::Sides::Entry.new(side: :inside, construct: nil)
     said = ->(got, want) { H::RdfxmlCases.when_read(:must_read, entry, got, want, 10).last }
     line = ->(label, i, p) { "#{label}: T(<http://example.org/#{i}>, <http://example.org/#{p}>, <http://example.org/o>)" }
-    assert_equal "read 5 triples, W3C gives 2; #{line['only read', 1, 'x']}; #{line['only read', 2, 'x']}; only read: 3 more; " \
+    assert_equal "read 5 triples, W3C gives 2; #{line['only read', 1, 'x']}; #{line['only read', 2, 'x']}; only read: 3 more without a blank node; " \
                  "#{line['only expected', 1, 'y']}; #{line['only expected', 2, 'y']}", said[graph[5, "x"], graph[2, "y"]]
     b = ->(*ids) { ids.map { |i| [Rbonto::Blank.new(id: i), "http://example.org/p", "http://example.org/o"] } }
     assert_equal "read 1 triple, W3C gives 2", said[b["x"], b["y", "z"]], "with blank nodes there may be none to show"
@@ -273,12 +275,7 @@ class TestHarnessSides < Minitest::Test
       { "a line cut inside its digest" => "#{'a' * 40}\n", "a line with no path" => "#{'a' * 64}\n", "a file named twice" => good,
         "a line that is no text" => "#{'a' * 64}  ok/\xFF.rdf\n" }.each do |what, line|
         File.write(suite[:digests], good + line)
-        [Encoding::UTF_8, Encoding::BINARY].each do |host|
-          was, Encoding.default_external = Encoding.default_external, host
-          assert_raises(H::RdfxmlCases::SourceError, "#{what}, #{host}") { H::RdfxmlCases.digests(suite[:digests]) }
-        ensure
-          Encoding.default_external = was
-        end
+        under_each_host_encoding { |host| assert_raises(H::RdfxmlCases::SourceError, "#{what}, #{host}") { H::RdfxmlCases.digests(suite[:digests]) } }
       end
     end
   end
@@ -306,10 +303,13 @@ class TestHarnessSides < Minitest::Test
       File.write(list, "a/one.rdf\tinside\t-\nb/two.rdf\toutside\tli\nc/three.rdf\tunreadable\t-\n")
       assert_equal({ "a/one.rdf" => H::Sides::Entry.new(side: :inside, construct: nil), "b/two.rdf" => H::Sides::Entry.new(side: :outside, construct: "li"),
                      "c/three.rdf" => H::Sides::Entry.new(side: :unreadable, construct: nil) }, H::Sides.read(list))
-      ["a/one.rdf\tbeside\t-\n", "a/one.rdf\tinside\tli\n", "a/one.rdf\toutside\t-\n", "a/one.rdf\tinside\n", "a/one.rdf\tinside\t-\tmore\n", "\tinside\t-\n"].each do |line|
+      ["a/one.rdf\tbeside\t-\n", "a/one.rdf\tinside\tli\n", "a/one.rdf\toutside\t-\n", "a/one.rdf\tinside\n", "a/one.rdf\tinside\t-\tmore\n", "\tinside\t-\n",
+       "a/\xFF.rdf\tinside\t-\n"].each do |line|
         File.write(list, "b/two.rdf\toutside\tli\n#{line}")
-        e = assert_raises(H::RunError, line.inspect) { H::Sides.read(list) }
-        assert_equal "the list of sides, line 2: not a path, a side and a construct", e.message
+        under_each_host_encoding do |host|
+          e = assert_raises(H::RunError, "#{line.inspect}, #{host}") { H::Sides.read(list) }
+          assert_equal "the list of sides, line 2: not a path, a side and a construct", e.message
+        end
       end
       File.write(list, "a/one.rdf\tinside\t-\na/one.rdf\toutside\tli\n")
       assert_equal "the list of sides names a document twice", assert_raises(H::RunError) { H::Sides.read(list) }.message

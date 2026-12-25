@@ -41,9 +41,9 @@ ruby -Ilib harness/run.rb --owl <2009_11_owl-test_profile-RL.rdf> --rdfxml <dir 
 
 Every input is needed. The harness does not call git and does not read the clock for a date: the report says
 the commit and the date the command line gave, or "not given". The report is written once, after every part
-ran to its end, and its last line says so: "End of the report: every part above ran to its end." It is written over
-what stands at `--out`. Where the writing itself is cut off, by a full disk for one, a part of the new report stands
-there, without that line, and the older one is gone.
+ran to its end, and its last line says so: "End of the report: every part above ran to its end." It is a new file: where
+something stands at `--out` already, the run stops before its first case and leaves it as it is. Where the writing itself
+is cut off, by a full disk for one, a part of the report stands there, without that line.
 
 The harness names no bounds in its loads, so the reader's defaults are in force, and it names no base for the
 manifest, for a document embedded in it or for a real file. For a document of the RDF/XML cases it names the
@@ -131,7 +131,7 @@ read, a wrong ground), and a refusal that names another construct than the walke
   one-to-one renaming of blank nodes. Their triples never enter a knowledge base. They are made of the library's own
   terms. Each text value is held against the line it was read from, so that a class of text values that loses something
   when a value is made does not lose it unseen on both sides. That two blank nodes stay two, and what the class of text
-  values calls equal, is held by the tests of the instruments and by no run.
+  values calls equal, is held by the tests of the instruments.
 - `round_trip.rb`: for every set read from RDF/XML, its canonical text is loaded again as DSL text under the
   set's digest and must give the same digest.
 - `real_files.rb`: a real file read end to end, and what reasoning over it gave, as measured.

@@ -11,8 +11,9 @@
 #        --out harness/reports/<name>.md --date <date> --commit <commit>
 #
 # Every input is needed. One that is absent or has another digest is an error of the run: the run names it, ends
-# with a non-zero exit and writes no report. The harness does not call git and does not read the clock for a
-# date: the commit and the date in the report are what the command line gives.
+# with a non-zero exit and writes no report. A report is one new file: where something stands at --out already, that is
+# an error of the run too. The harness does not call git and does not read the clock for a date: the commit and the date
+# in the report are what the command line gives.
 
 require "fileutils"
 require "optparse"
@@ -75,22 +76,21 @@ module Rbonto
         o.on("--commit COMMIT") { |v| opts[:commit] = v }
       end.parse(argv)
 
+      out = opts[:out]
+      raise RunError, "something stands at #{out} already, and a report is a new file" if out && (File.exist?(out) || File.symlink?(out))
+
       text = Report.render(run(opts, sources: sources))
-      # The report is written once, when every part has run to its end: a run that stops before that writes none.
-      if opts[:out]
-        FileUtils.mkdir_p(File.dirname(opts[:out]))
-        File.write(opts[:out], text)
+      # The report is written once, when every part has run to its end, and over nothing: what has come to stand at its
+      # place since the run began is left as it is. It is UTF-8, whatever encodings the host writes files in.
+      if out
+        FileUtils.mkdir_p(File.dirname(out))
+        File.write(out, text, mode: "wbx")
       else
         puts text
       end
       0
-    rescue RunError, OptionParser::ParseError => e
-      warn "The harness run stopped, and no report was written: #{e.message}"
-      1
-    rescue SystemCallError => e
-      # It may have come from the writing, which begins by emptying the file.
-      warn "The harness run stopped: #{e.message}. Where a report was being written, what stands there is not whole: " \
-           "a whole one ends with \"#{Report::LAST_LINE}\""
+    rescue RunError, OptionParser::ParseError, SystemCallError => e
+      warn "The harness run stopped, and wrote no whole report: #{e.message}"
       1
     end
 

@@ -17,8 +17,9 @@ module Rbonto
     end
 
     # A load that was refused, as its record keeps it. ground, not_carried and bound are those of the reader
-    # (RDFXML::GROUNDS), and the load gives them for a size it refuses itself too, so a report says that something was
-    # refused and on which ground, and not by whom. ground is nil when the load refused for any other reason of its own.
+    # (RDFXML::GROUNDS), and the load gives them for a size it refuses itself too. ground is nil for every other refusal:
+    # one for a reason of the load's own, and one for an error the load caught, which its reader may have raised. So a
+    # report says that something was refused and on which ground, and not by whom.
     # position: the line and column the refusal names, nil when it names none.
     Refused = Data.define(:ground, :not_carried, :bound, :position, :message) do
       def to_s
@@ -50,6 +51,10 @@ module Rbonto
 
       bytes
     end
+
+    # The lines of a list the harness keeps: UTF-8, whatever encodings the host reads files in. A line that is not UTF-8
+    # comes as it is, for the reader of the list to refuse.
+    def lines_of(path) = File.binread(path).force_encoding(Encoding::UTF_8).lines(chomp: true)
 
     # What a host would run, run so that one failure does not end the run: whatever is raised inside comes
     # back as a LibraryFailure. An error of the run itself and a request to stop are passed on. The harness's
