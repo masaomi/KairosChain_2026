@@ -65,8 +65,10 @@ out.record[:bound]         # for :bound, the bound that was met
   work. A closure that reached a count says which (`closure.incomplete`) and is never complete; `closure.spent`
   gives what it used. The counts bound what the engine holds and does for the shapes that were tried; a derived
   fact's witness is counted as work only, and `closure.why` calls itself once for each step of a derivation.
-- A closure is not complete either, whatever its budget, when a cell of a list it read also leads back to itself: such a
-  list can be read round and round, and the closure read it without its rounds. `closure.incomplete` says so.
+- A closure is not complete either, whatever its budget, when a reading of a list goes through a cell that it could also
+  come back to: then there is no longest reading. The closure reads such a list without its rounds, so a member that
+  stands on a round only is missing. `closure.incomplete` says so, unless a bound ended the reading of the list before it
+  came to the round: then it names the bound.
 - `closure.consistency` answers `:inconsistent` (a rule concluded false), `:conflict_free` (complete, no
   conflict) or `:unknown` (not complete, no conflict). `:conflict_free` does not claim consistency under OWL.
   `closure.consistent?` is kept and never answers true: false when a conflict was found, nil otherwise.

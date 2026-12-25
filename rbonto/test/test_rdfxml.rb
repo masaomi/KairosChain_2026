@@ -330,7 +330,7 @@ class TestRdfxml < Minitest::Test
         print e.span, " ", GC.stat(:total_allocated_pages) - before
       end
     RUBY
-    own = ENV.keys.grep(/\ARUBY(OPT\z|_GC_)/).to_h { |name| [name, nil] }
+    own = ENV.keys.grep(/\ARUBY_GC_/).to_h { |name| [name, nil] }
     out, status = Open3.capture2e(own, RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-e", script)
     assert status.success?, out
     place, pages = out.split
@@ -639,16 +639,21 @@ class TestRdfxml < Minitest::Test
       "a property element holding one node" => { said["<e:p><rdf:Description rdf:about=\"#{b}\"/></e:p>"] => [[a, ex("p"), b]] },
       "a property element holding text, with or without rdf:datatype" => { said["<e:p>v</e:p>"] => v.call,
                                                                            said['<e:p rdf:datatype="http://example.org/t">v</e:p>'] => v.call(datatype: "http://example.org/t") },
-      'rdf:parseType="Collection"' => { said['<e:p rdf:parseType="Collection"/>'] => [[a, ex("p"), RDF + "nil"]] },
+      'rdf:parseType="Collection"' => { said['<e:p rdf:parseType="Collection"/>'] => [[a, ex("p"), RDF + "nil"]],
+                                         said["<e:p rdf:parseType=\"Collection\"><rdf:Description rdf:about=\"#{b}\"/></e:p>"] =>
+                                           [[a, ex("p"), blank("g:1")], [blank("g:1"), RDF + "first", b], [blank("g:1"), RDF + "rest", RDF + "nil"]] },
       "an empty property element with rdf:resource, with rdf:nodeID, or with neither" => { said["<e:p rdf:resource=\"#{b}\"/>"] => [[a, ex("p"), b]],
                                                                                            said['<e:p rdf:nodeID="n"/>'] => [[a, ex("p"), blank("n")]], said["<e:p/>"] => v.call("") },
-      "xml:base and xml:lang (5.3, 6.1.2), any other attribute whose name XML reserves being passed over" => { said['<e:p xml:lang="en" xml:space="preserve" xml:id="i">v</e:p>'] => v.call(lang: "en") },
+      "xml:base and xml:lang (5.3, 6.1.2), any other attribute whose name XML reserves being passed over" =>
+        { said['<e:p xml:base="http://example.org/" rdf:resource="b"/>'] => [[a, ex("p"), b]], said['<e:p xml:lang="en">v</e:p>'] => v.call(lang: "en"),
+          said['<e:p xml:space="preserve" xml:id="i" xmlfoo="1">v</e:p>'] => v.call },
       "relative IRI references" => { said['<e:p xml:base="http://example.org/x/y" rdf:resource="../b"/>'] => [[a, ex("p"), b]] },
       "of XML 1.0: an XML declaration that names version 1.0 and UTF-8 or no encoding, character references, " =>
-        { "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n#{said['<e:p>&#65;&#x42;&amp;&lt;<![CDATA[<c>]]><!-- no --><?no pi?></e:p>']}" => v.call("AB&<<c>"),
-          "<?xml version=\"1.0\"?>#{said['<e:p>v</e:p>']}" => v.call },
-      "of Namespaces in XML 1.0" => { said['<p xmlns="http://example.org/v#">v</p>'] => v.call, said['<f:p xmlns:f="http://example.org/v#">v</f:p>'] => v.call },
-      "a document type declaration" => { "<!DOCTYPE rdf:RDF [<!ENTITY v \"v\">]>#{said['<e:p>&v;</e:p>']}" => v.call }
+        { "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n#{said['<e:p>&#65;&#x42;<![CDATA[<c>]]><!-- no --><?no pi?></e:p>']}" => v.call("AB<c>"),
+          "<?xml version=\"1.0\"?>#{said['<e:p>&amp;&lt;&gt;&quot;&apos;</e:p>']}" => v.call("&<>\"'") },
+      "of Namespaces in XML 1.0" => { said['<p xmlns="http://example.org/v#">v</p>'] => v.call, said['<f:p xmlns:f="http://example.org/v#">v</f:p>'] => v.call,
+                                       doc("<f:C xmlns:f=\"http://example.org/v#\" #{A}/>") => [[a, RDF + "type", ex("C")]] },
+      "a document type declaration" => { "<!DOCTYPE rdf:RDF [<!ENTITY v \"v\"><!ENTITY w \"w\">]>#{said['<e:p>&v;&w;</e:p>']}" => v.call("vw") }
     }.then do |entries|
       assert_equal entries.size, X::CARRIES.size
       entries.zip(X::CARRIES).each do |(begins, documents), entry|
@@ -744,25 +749,26 @@ class TestRdfxml < Minitest::Test
     end
   end
 
-  # The README names the documents that the XML parser stops at though they are well-formed. Each is one.
+  # The README names the documents that the XML parser stops at though they are well-formed. Each is one; beside it
+  # stands the like of it that the parser reads, which the reader then refuses for a construct outside its set, or reads.
   def test_the_failures_of_the_xml_parser_that_are_not_the_document_s_are_as_the_readme_names_them
+    q, r = %w[q r].map { |prefix| %( xmlns:#{prefix}="http://example.org/#{prefix}") }
     two = ->(tag, scope = "") { doc("<e:C #{A}#{scope}>#{tag}</e:C>") }
     dtd = ->(declaration) { "<!DOCTYPE rdf:RDF [#{declaration}]>#{doc('')}" }
-    { "two attributes whose prefixes are declared after them" => two['<e:p q:x="1" r:x="2" xmlns:q="http://example.org/q" xmlns:r="http://example.org/r">v</e:p>'],
+    xml = ->(name) { doc("").sub("<rdf:RDF ", %(<rdf:RDF xmlns:xml="#{name}" )) }
+    { "two attributes whose prefixes are declared after them" =>
+        [two[%(<e:p q:x="1" r:x="2"#{q}#{r}>v</e:p>)], two[%(<e:p#{q}#{r} q:x="1" r:x="2">v</e:p>)], :property_attribute],
       "one bound otherwise by an element that has ended" =>
-        two['<e:p xmlns:q="http://example.org/r">v</e:p><e:p q:x="1" r:x="2">v</e:p>', ' xmlns:q="http://example.org/q" xmlns:r="http://example.org/r"'],
-      "xmlns:xml with a character reference" => doc("").sub("<rdf:RDF ", '<rdf:RDF xmlns:xml="http&#58;//www.w3.org/XML/1998/namespace" '),
-      "a processing instruction in a document type declaration" => dtd["<?pi x?>"],
-      "a #FIXED value in single quotes" => dtd["<!ATTLIST e:C a CDATA #FIXED 'v'>"],
-      "a notation named outside ASCII" => dtd["<!NOTATION caf\u00E9 SYSTEM \"x\">"] }.each do |what, text|
+        [two['<e:p xmlns:q="http://example.org/r">v</e:p><e:p q:x="1" r:x="2">v</e:p>', q + r], two['<e:p>v</e:p><e:p q:x="1" r:x="2">v</e:p>', q + r], :property_attribute],
+      "xmlns:xml with a character reference" => [xml["http&#58;//www.w3.org/XML/1998/namespace"], xml["http://www.w3.org/XML/1998/namespace"], nil],
+      "a processing instruction in a document type declaration" => [dtd["<?pi x?>"], dtd["<!-- pi x -->"], nil],
+      "a #FIXED value in single quotes" => [dtd["<!ATTLIST e:C a CDATA #FIXED 'v'>"], dtd['<!ATTLIST e:C a CDATA #FIXED "v">'], :doctype],
+      "a notation named outside ASCII" => [dtd["<!NOTATION caf\u00E9 SYSTEM \"x\">"], dtd['<!NOTATION cafe SYSTEM "x">'], :doctype] }.each do |what, (text, like, outside)|
       e = refusal(text)
       assert_equal :fault, e.ground, what
       assert_match(/\Anot well-formed XML, as the XML parser reads it: /, words(e), what)
+      outside ? assert_equal(outside, refusal(like).not_carried, what) : assert_kind_of(Array, triples(like), what)
     end
-    # Beside each, the like of it that the parser reads: the refusal is the reader's, or there is none.
-    assert_equal :property_attribute, refusal(two['<e:p xmlns:q="http://example.org/q" xmlns:r="http://example.org/r" q:x="1" r:x="2">v</e:p>']).not_carried
-    assert_empty triples(doc("").sub("<rdf:RDF ", '<rdf:RDF xmlns:xml="http://www.w3.org/XML/1998/namespace" '))
-    assert_equal :doctype, refusal(dtd['<!ATTLIST e:C a CDATA #FIXED "v">']).not_carried
   end
 
   # The XML parser beneath the reader is not the reader's: whatever it raises arrives as a refusal, and for a

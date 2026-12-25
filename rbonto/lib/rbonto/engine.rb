@@ -407,11 +407,11 @@ module Rbonto
           see_round(above, 7) if above
           if node == V::NIL
             frames.each { |cell| see_round(cell, 6) }
-            charge(path.size)
             if out.size >= @budget.max_list_readings
               @incomplete["list readings capped at #{@budget.max_list_readings}"] = true
               return out
             end
+            charge(path.size)
             out << [path.map { |f, _| f[2] }, path.flat_map { |f, r| [f, r] }]
             leave(frames, path)
             next

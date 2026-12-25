@@ -171,7 +171,7 @@ module Rbonto
         m = INDEXED.match(value.name.to_s)
         if has_list && !m && value.name.to_s.match?(ENDS_LIKE_INDEXED) && !value.name.to_s.match?(INSTANCE_VAR)
           raise FormError.new("#{value.name} ends like an indexed variable; one is a stem of small letters and digits, a letter " \
-                              "first, with _1, _i, _j, _k, _k1 or _n1, and any other variable needs a name that ends otherwise", span)
+                              "first, with _1, _i, _j, _k, _k1 or _n1; for any other variable, a name that ends otherwise will do", span)
         end
         return value unless has_list && m
 

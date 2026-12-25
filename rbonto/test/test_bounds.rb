@@ -74,7 +74,7 @@ class TestBounds < Minitest::Test
       out = rules_load(rule[name])
       assert_equal :refused, out.record[:outcome], name
       assert_includes out.record[:why], "#{name} ends like an indexed variable; one is a stem of small letters and digits, a letter first, " \
-                                        "with _1, _i, _j, _k, _k1 or _n1, and any other variable needs a name that ends otherwise"
+                                        "with _1, _i, _j, _k, _k1 or _n1; for any other variable, a name that ends otherwise will do"
     end
     assert rules_load(rule["v__2"]).effective, "no instance makes that name"
     assert rules_load('Rule("r", If(T(x, EX.p, key_value_k)), Then(T(key_value_k, EX.q, x)))').effective, "without a list no name is indexed"
@@ -266,6 +266,11 @@ class TestBounds < Minitest::Test
       [round, "a list was not read to its end (length 1 or 1 steps)"]]].each do |what, lines, over, why|
       assert_equal why, reason_with(["T(EX.C, OWL.unionOf, EX.l)"] + lines, budget(**over)).incomplete.sort, what
     end
+    kb = rules_load('Rule("r", If(T(c, EX.of, x), List(x, m_k)), Then(T(c, EX.has, m_1)))').kb
+    [%w[RDF.nil EX.l], %w[EX.l RDF.nil]].each do |rests|
+      closure = reason_with(["T(EX.C, EX.of, EX.l)"] + cells["l" => rests], budget(max_work: 4), rules: "r", kb: kb)
+      assert_equal [round, "stopped after 4 steps of work"], closure.incomplete.sort, "the work is spent at the step that shows the round: #{rests.join(', ')}"
+    end
   end
 
   # Each cell of a reading is a step when the reading is put together, and not only when the walk comes to the cell: a
@@ -276,6 +281,8 @@ class TestBounds < Minitest::Test
     out = rules_load('Rule("r", If(T(c, EX.of, x), List(x, m_k)), Then(T(c, EX.has, m_1)))')
     work = [0, 1, 2].map { |more| reason_with(lines + (1..more).map { |i| "T(Blank(:l#{n}), RDF.first, EX.o#{i})" }, Rbonto::Engine::DEFAULT_BUDGET, rules: "r", kb: out.kb).spent[:work] }
     assert_equal [8 * n + 6] * 2, [work[1] - work[0], work[2] - work[1]], "one of the eight steps for each cell is for putting it into the reading"
+    capped = reason_with(lines + ["T(Blank(:l#{n}), RDF.first, EX.o1)"], budget(max_list_readings: 1), rules: "r", kb: out.kb).spent[:work]
+    assert_operator capped - work[0], :<, n, "a reading that the cap drops is not put together"
   end
 
   # --- finding 4: rule instances are built once and counted ------------------
