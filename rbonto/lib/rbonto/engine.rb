@@ -44,6 +44,7 @@ module Rbonto
       def initialize(max_facts:, max_iterations:, max_list_length:, max_list_readings:, max_conflicts: 100_000,
                      max_instances: 100_000, max_work: 1_000_000_000, max_premises: 1_000_000)
         super
+        to_h.each { |name, n| raise ArgumentError, "#{name} is a positive Integer, got #{n.inspect}" unless n.is_a?(Integer) && n.positive? }
       end
     end
     DEFAULT_BUDGET = Budget.new(max_facts: 1_000_000, max_iterations: 10_000, max_list_length: 10_000,
@@ -110,12 +111,12 @@ module Rbonto
           @fresh = []
           break if delta.empty? && !first
 
-          iteration += 1
-          if iteration > @budget.max_iterations
+          if iteration == @budget.max_iterations
             @incomplete["stopped after #{@budget.max_iterations} rounds"] = true
             break
           end
 
+          iteration += 1
           round(delta, first)
           first = false
         end
@@ -202,7 +203,7 @@ module Rbonto
     # One firing: the rule matched. Counted per rule, new conclusion or not.
     def fire(rule, head, binding, premises, via)
       @fired[rule.id] += 1
-      charge(1 + premises.size)
+      charge(1 + premises.size + head.size)
       # The premises once each, in the order they were found, and as a table:
       # an instance of a list rule has a premise for every member of its list,
       # so a conclusion is looked up among them, not searched for.
@@ -222,7 +223,8 @@ module Rbonto
       end
     end
 
-    # The count of facts is checked at every new fact, so no rule overshoots it.
+    # The count of facts is checked at every new fact: a closure it stops holds
+    # one more than the count, the fact that passed it.
     def add(triple, rank, origin)
       status = @graph.add(triple, rank: rank, origin: origin)
       @fresh << triple unless status == :kept
@@ -237,9 +239,7 @@ module Rbonto
     # count of premises is recorded before the closure stops: rule instances
     # may have used the count up, and a conflict found is not lost to it.
     def record_conflict(rule, premises, rank, via)
-      digest = Digest::SHA256.new
-      premises.map { |t| Terms.triple_key(t) }.sort.each { |k| digest << "#{k.bytesize}:" << k }
-      key = [rule.id, via, digest.digest]
+      key = [rule.id, via, digest_of(premises.map { |t| Terms.triple_key(t) }.sort)]
       old = @conflicts[key]
       return if old && old.rank <= rank
       if old.nil? && @conflicts.size >= @budget.max_conflicts
@@ -252,6 +252,10 @@ module Rbonto
       @held += premises.size
       throw :rbonto_budget, "stopped at #{@budget.max_premises} premises" if @held > @budget.max_premises
     end
+
+    # The SHA-256 of several texts, each with its length before it, so that no
+    # two lists of texts are one.
+    def digest_of(keys) = keys.each_with_object(Digest::SHA256.new) { |k, d| d << "#{k.bytesize}:" << k }.hexdigest
 
     # --- axiom schemas over domains (prp-ap, Table 8) -----------------------
 
@@ -282,6 +286,9 @@ module Rbonto
                  else lit_positions
                  end
       variants.each do |pivot|
+        # Over an empty domain there is no combination, and the others are not walked to find that out.
+        next if eaches.each_index.any? { |i| domain.call(eaches[i], pivot == i).empty? }
+
         enumerate(eaches, 0, {}, pivot, domain) do |b|
           charge
           next unless filters.all? { |f| builtin(f, b) }
@@ -372,11 +379,14 @@ module Rbonto
     # Every way of reading an RDF list from its head: [members, triples], in the
     # order of the graph's index. A depth-first walk that keeps one path: no
     # path is copied and no product of branches is built, so the walk holds at
-    # most one list's length of cells however the graph branches. A cycle or a
-    # list that never reaches rdf:nil gives no reading; a walk beyond the
-    # budget's length or step bound stops and leaves the closure incomplete.
+    # most one list's length of cells however the graph branches. A list that
+    # never reaches rdf:nil gives no reading. One that reaches it and also leads
+    # back into itself can be read at every length: it is read without its
+    # rounds, and the closure is not complete. Nor is it when a walk goes beyond
+    # the budget's length or step bound and stops.
     def list_readings(head)
       out = []
+      leads_back = false
       steps = 0
       max_steps = @budget.max_list_length * @budget.max_list_readings
       path = []    # [rdf:first triple, rdf:rest triple] of each cell above the current one
@@ -407,6 +417,7 @@ module Rbonto
           rests = @graph.match(node, V::REST, nil)
           if on_path.key?(node) || firsts.empty? || rests.empty?
             @diagnostics[:ill_formed_lists][head] = true
+            leads_back ||= on_path.key?(node)
             leave(frames, path)
             next
           end
@@ -428,6 +439,7 @@ module Rbonto
         path << [f, r]
         frames << [r[2], nil, nil, 0, 0, 0]
       end
+      @incomplete["a list that leads back into itself was read without its rounds"] = true if leads_back && !out.empty?
       out
     end
 
@@ -438,13 +450,13 @@ module Rbonto
     end
 
     # What identifies one reading of a list under one binding of the atoms
-    # before it. Hashed once per reading; the key of an instance adds its choice
-    # of members to it.
+    # before it: a whole digest, for two readings that went by one name would
+    # be one reading, and nothing would say that the other was dropped. Hashed
+    # once per reading; the key of an instance adds its choice of members to it.
     def reading_id(binding, members, list_triples)
       charge(members.size + list_triples.size)
-      text = (binding.sort_by { |k, _| k.name }.map { |k, v| "#{k.name}=#{Terms.key(v)}" } +
-              members.map { |m| Terms.key(m) } + list_triples.map { |t| Terms.triple_key(t) }).join("\u0000")
-      Digest::SHA256.hexdigest(text)[0, 16]
+      digest_of(binding.sort_by { |k, _| k.name }.map { |k, v| "#{k.name}=#{Terms.key(v)}" } +
+                members.map { |m| Terms.key(m) } + list_triples.map { |t| Terms.triple_key(t) })
     end
 
     # How many instance rules one reading of n members gives: one for each pair
@@ -511,8 +523,8 @@ module Rbonto
         head = expand.call(rule.head)
         charge(1 + body.size + head.size)
         terms = (body + head).flat_map { |a| a.drop(1).flatten }
-        bound = body.select { |a| a[0] == :t }.flat_map { |a| a.drop(1) }.grep(Var)
-        if terms.include?(nil) || head.flat_map { |a| a.drop(1) }.grep(Var).any? { |v| !bound.include?(v) }
+        bound = body.select { |a| a[0] == :t }.flat_map { |a| a.drop(1) }.grep(Var).to_h { |v| [v, true] }
+        if terms.include?(nil) || head.flat_map { |a| a.drop(1) }.grep(Var).any? { |v| !bound.key?(v) }
           # Rules that could come here are refused when their set is built
           # (Rules.check_safety); a closure that still meets one is not complete.
           @incomplete["an instance of #{rule.id} could not be built"] = true

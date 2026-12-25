@@ -123,6 +123,7 @@ module Rbonto
     BUILTINS = %i[in_value_space not_in_value_space same_value different_value literal supported_datatype].freeze
     DOMAINS = %i[graph_literals rl_datatypes rl_builtin_annotation_properties].freeze
     INDEXED = /\A([a-z][a-z0-9]*)_(k1|k|i|j|1|n1)\z/
+    ENDS_LIKE_INDEXED = /_(k1|k|i|j|1|n1)\z/
     INSTANCE_VAR = /\A([a-z][a-z0-9]*)__[1-9][0-9]*\z/
 
     def compile(node, resolver, set:)
@@ -166,6 +167,9 @@ module Rbonto
     def var_or_term(value, span, resolver, has_list)
       if value.is_a?(Var)
         m = INDEXED.match(value.name.to_s)
+        if has_list && !m && value.name.to_s.match?(ENDS_LIKE_INDEXED)
+          raise FormError.new("#{value.name} ends like an indexed variable, whose stem is small letters and digits, a letter first", span)
+        end
         return value unless has_list && m
 
         index = { "k" => :k, "k1" => :k1, "i" => :i, "j" => :j, "1" => 1, "n1" => :n1 }.fetch(m[2])
@@ -320,8 +324,8 @@ module Rbonto
       when :k1 then have.include?(:k1) || (have.include?(:k) && have.include?(:n1))
       when 1 then have.include?(1) || have.include?(:k)
       when :n1 then have.include?(:n1) || have.include?(:k1)
-      when :i then have.include?(:i) || have.include?(:k)
-      when :j then have.include?(:j) || have.include?(:k) || have.include?(:k1)
+      when :i then have.include?(:i) || covers?(have, :k)
+      when :j then have.include?(:j) || covers?(have, :k) || have.include?(:k1)
       else false
       end
     end

@@ -65,6 +65,19 @@ class TestBounds < Minitest::Test
 
   # --- finding 2: indexed variables an instance cannot bind -----------------
 
+  # In a rule with a list, a name that ends like an indexed variable is one, or the rule is refused: taken for a
+  # plain variable it would be one thing for all members, and the rule would say less than its text.
+  def test_a_name_that_only_ends_like_an_indexed_variable_is_refused_beside_a_list
+    rule = ->(v) { %(Rule("r", If(T(c, EX.keys, l), List(l, p_k), T(x, p_k, #{v}), T(y, p_k, #{v})), Then(T(x, EX.same, y)))) }
+    assert rules_load(rule["v_k"]).effective
+    %w[key_value_k keyValue_k _k k_1_k].each do |name|
+      out = rules_load(rule[name])
+      assert_equal :refused, out.record[:outcome], name
+      assert_includes out.record[:why], "#{name} ends like an indexed variable, whose stem is small letters and digits"
+    end
+    assert rules_load('Rule("r", If(T(x, EX.p, key_value_k)), Then(T(key_value_k, EX.q, x)))').effective, "without a list no name is indexed"
+  end
+
   def test_a_conclusion_no_premise_binds_in_every_instance_is_refused
     out = rules_load('Rule("r", If(T(c, EX.chain, x), List(x, p_k), T(u_k, p_k, v)), Then(T(u_1, EX.reaches, u_n1)))')
     assert_equal :refused, out.record[:outcome]
@@ -86,6 +99,18 @@ class TestBounds < Minitest::Test
     closure = out.kb.load("t", text: facts_text(lines), grant: :confirmed).kb.reason(facts: ["t"], rules: "r")
     assert closure.holds?(triple("EX.x, EX.q, EX.z"))
     assert closure.complete?
+  end
+
+  # u_1 is bound by itself and u_2 to u_n+1 by u_k1, so u_i is bound for every member: the rule is sound.
+  def test_a_variable_bound_at_the_first_index_and_at_every_next_one_is_bound_for_each_member
+    out = rules_load('Rule("r", If(T(c, EX.all, x), List(x, m_k), T(u_1, EX.first, c), T(m_k, EX.next, u_k1)), ' \
+                     'Then(T(c, EX.hit, u_i)), for_each: "for each 1 ≤ i ≤ n")')
+    assert out.effective, out.record[:why]
+    lines = ["T(EX.C, EX.all, Blank(:l1))", *L.call("l", %w[EX.A EX.B]), "T(EX.v1, EX.first, EX.C)", "T(EX.A, EX.next, EX.v2)",
+             "T(EX.B, EX.next, EX.v3)"]
+    closure = out.kb.load("t", text: facts_text(lines), grant: :confirmed).kb.reason(facts: ["t"], rules: "r")
+    assert closure.complete?
+    assert_equal [true, true, false], %w[v1 v2 v3].map { |v| closure.holds?(triple("EX.C, EX.hit, EX.#{v}")) }, "i goes to n, u_k1 to n + 1"
   end
 
   def test_the_pinned_rules_pass_the_stricter_check
@@ -126,6 +151,22 @@ class TestBounds < Minitest::Test
     assert_includes stopped.incomplete, "stopped after #{n * n} steps of work"
   end
 
+  # A schema over a domain of the host's that holds nothing has no combination to try, and walks none.
+  def test_a_schema_with_an_empty_domain_does_no_uncounted_work
+    out = rules_load("Domain(:rl_builtin_annotation_properties)",
+                     'Rule("r", Then(T(EX.a, EX.p, EX.b)), generate: [Each(x, :graph_literals), Each(y, :graph_literals), ' \
+                     "Each(z, :rl_builtin_annotation_properties)])")
+    assert out.effective, out.record[:why]
+    few, many = [50, 500].map do |n|
+      lines = (1..n).map { |i| %(T(EX.a, EX.p, "v#{i}")) }
+      kb = out.kb.load("t", text: facts_text(lines), source: "t.rb", grant: :confirmed).kb
+      closure, objects = allocated { kb.reason(facts: ["t"], rules: "r") }
+      assert closure.complete?
+      objects
+    end
+    assert_operator many, :<, few * 50, "ten times the literals, and not a hundred times the objects"
+  end
+
   # --- finding 3: reading lists stays within the budget ----------------------
 
   # cls-uni as the pinned set writes it, alone, and the reasoning without the load: what is allocated is then the
@@ -143,7 +184,22 @@ class TestBounds < Minitest::Test
     assert_operator objects, :<, fan * fan / 10, "the walk allocates with the cells it visits, not with firsts x rests"
   end
 
-  def test_branching_lists_give_the_same_readings_in_the_same_order
+  # The readings of a branching list come in the order the facts were written, rdf:rest within rdf:first: that is
+  # what decides which of them a cap keeps.
+  def test_the_readings_of_a_branching_list_come_in_the_order_of_the_facts
+    lines = ["T(EX.C, EX.of, Blank(:n1))", "T(Blank(:n1), RDF.first, EX.A)", "T(Blank(:n1), RDF.first, EX.B)",
+             "T(Blank(:n1), RDF.rest, Blank(:n2))", "T(Blank(:n1), RDF.rest, RDF.nil)", "T(Blank(:n2), RDF.first, EX.D)",
+             "T(Blank(:n2), RDF.rest, RDF.nil)"]
+    out = rules_load('Rule("r", If(T(c, EX.of, x), List(x, m_k)), Then(T(c, EX.has, m_k)))')
+    assert out.effective, out.record[:why]
+    kept = (1..4).map do |cap|
+      closure = reason_with(lines, budget(max_list_readings: cap), rules: "r", kb: out.kb)
+      closure.graph.triples.select { |t| t[1] == ex("has") }.map { |t| t[2].delete_prefix(EX) }
+    end
+    assert_equal [%w[A D], %w[A D], %w[A D B], %w[A D B]], kept, "(A, D), (A), (B, D), (B)"
+  end
+
+  def test_branching_lists_give_every_reading
     lines = ["T(EX.C, OWL.unionOf, Blank(:n1))", "T(Blank(:n1), RDF.first, EX.A)", "T(Blank(:n1), RDF.first, EX.B)",
              "T(Blank(:n1), RDF.rest, Blank(:n2))", "T(Blank(:n1), RDF.rest, RDF.nil)", "T(Blank(:n2), RDF.first, EX.D)",
              "T(Blank(:n2), RDF.rest, RDF.nil)", "T(EX.a, RDF.type, EX.A)", "T(EX.b, RDF.type, EX.B)", "T(EX.d, RDF.type, EX.D)"]
@@ -152,6 +208,18 @@ class TestBounds < Minitest::Test
     %w[a b d].each { |x| assert closure.holds?(triple("EX.#{x}, RDF.type, EX.C")), x }
     members = closure.graph.triples.select { |t| t[1] == Rbonto::NS::RDFS + "subClassOf" && t[2] == ex("C") }.map(&:first)
     assert_equal [ex("A"), ex("B"), ex("D")].sort, (members & [ex("A"), ex("B"), ex("D")]).sort, "scm-uni over the four readings"
+  end
+
+  # A cell that leads both to the end of its list and back to itself makes a list of every length: the rule has an
+  # instance for each, and no closure holds them all. One that leads only back to itself makes no list.
+  def test_a_list_that_can_be_read_round_and_round_leaves_the_closure_incomplete
+    chain = ["T(EX.P, OWL.propertyChainAxiom, EX.l)", "T(EX.l, RDF.first, EX.p)", "T(EX.l, RDF.rest, EX.l)", "T(EX.a, EX.p, EX.b)", "T(EX.b, EX.p, EX.c)"]
+    round = reason(chain + ["T(EX.l, RDF.rest, RDF.nil)"])
+    refute round.complete?
+    assert_equal :unknown, round.consistency
+    assert_includes round.incomplete, "a list that leads back into itself was read without its rounds"
+    assert round.holds?(triple("EX.a, EX.P, EX.b")), "the reading that ends at once"
+    assert reason(chain).complete?, "no way to the end: no list"
   end
 
   # --- finding 4: rule instances are built once and counted ------------------
@@ -166,13 +234,15 @@ class TestBounds < Minitest::Test
     assert closure.complete?
     assert_operator objects, :<, 20_000_000, "instances are built once, and a round visits only those its facts can fire"
     assert_equal n * (n - 1) / 2, closure.spent[:instances]
+    # eq-diff2 has one atom left beside its list and concludes false: one premise held for each pair.
+    assert_equal closure.spent[:instances], closure.spent[:premises], "and held once"
   end
 
   def test_a_pair_rule_still_finds_its_conflict
     closure = reason(all_different(12) + ["T(EX.i3, OWL.sameAs, EX.i9)"])
     conflict = closure.conflicts.find { |c| c.rule == "eq-diff2" }
     assert conflict
-    assert_match(/\Aeq-diff2 \h{16} \(12 members, i=3, j=9\)\z/, conflict.via)
+    assert_match(/\Aeq-diff2 \h{64} \(12 members, i=3, j=9\)\z/, conflict.via, "a reading goes by its whole digest: two that shared a part of it would be one")
   end
 
   def test_more_instances_than_the_budget_holds_leave_the_closure_incomplete
@@ -184,6 +254,40 @@ class TestBounds < Minitest::Test
   end
 
   # --- the budget is counts --------------------------------------------------
+
+  def test_a_count_of_the_budget_is_a_positive_integer
+    [nil, 0, -1, 1.5, "20", Float::INFINITY].each do |odd|
+      Rbonto::Engine::Budget.members.each do |name|
+        e = assert_raises(ArgumentError, "#{name}: #{odd.inspect}") { budget(name => odd) }
+        assert_equal "#{name} is a positive Integer, got #{odd.inspect}", e.message
+      end
+    end
+  end
+
+  # Three rounds give this closure its last fact, and a fourth finds nothing more.
+  def test_a_closure_stopped_by_rounds_says_so_and_counts_the_rounds_it_ran
+    lines = (1..8).map { |i| "T(EX.a#{i}, EX.p, EX.a#{i + 1})" }
+    out = rules_load('Rule("r", If(T(x, EX.p, y), T(y, EX.p, z)), Then(T(x, EX.p, z)))')
+    whole = reason_with(lines, Rbonto::Engine::DEFAULT_BUDGET, rules: "r", kb: out.kb)
+    assert_equal [true, 36, :conflict_free], [whole.complete?, whole.graph.size, whole.consistency], "a chain of eight steps, every fact of it"
+    last = whole.spent[:rounds]
+    assert_operator last, :>, 2
+    (1...last).each do |rounds|
+      stopped = reason_with(lines, budget(max_iterations: rounds), rules: "r", kb: out.kb)
+      assert_equal [false, :unknown, ["stopped after #{rounds} rounds"], rounds],
+                   [stopped.complete?, stopped.consistency, stopped.incomplete, stopped.spent[:rounds]]
+    end
+    assert reason_with(lines, budget(max_iterations: last), rules: "r", kb: out.kb).complete?
+  end
+
+  # One premise and one conclusion each: every one handled is a step.
+  def test_the_conclusions_of_a_firing_are_work
+    work = [1, 20].map do |n|
+      out = rules_load(%(Rule("r", Then(#{(1..n).map { |i| "T(EX.a, EX.p, EX.b#{i})" }.join(', ')}))))
+      reason_with([], Rbonto::Engine::DEFAULT_BUDGET, rules: "r", kb: out.kb).spent[:work]
+    end
+    assert_equal 19, work[1] - work[0]
+  end
 
   def test_the_four_counts_of_slice_1_still_make_a_budget
     b = Rbonto::Engine::Budget.new(max_facts: 20, max_iterations: 100, max_list_length: 100, max_list_readings: 4)
@@ -242,6 +346,61 @@ class TestBounds < Minitest::Test
       (max...work).each { |count| assert_equal work, stops.fetch(count, work), "one charge passes #{max} and #{count}" }
     end
     assert_operator stops.map { |max, work| work - max }.max, :>, 1, "some charge is of more than one step"
+  end
+
+  # --- what the matcher and the rounds, written anew, must keep --------------
+
+  def test_a_variable_that_stands_twice_in_a_premise_stands_for_one_term
+    lines = ["T(EX.p, RDF.type, OWL.IrreflexiveProperty)", "T(EX.a, EX.p, EX.b)"]
+    assert_empty reason(lines).conflicts
+    found = reason(lines + ["T(EX.c, EX.p, EX.c)", "T(EX.d, EX.p, EX.e)"]).conflicts
+    assert_equal [["prp-irp", [ex("c"), ex("p"), ex("c")]]], found.map { |c| [c.rule, c.premises.last] }
+  end
+
+  # Every premise is tried against what the last round added, not the first alone: here the first never changes.
+  def test_a_chain_longer_than_two_steps_is_closed_whole
+    n = 7
+    closure = reason((1...n).map { |i| "T(EX.a#{i}, EX.p, EX.a#{i + 1})" } + ["T(EX.p, RDF.type, OWL.TransitiveProperty)"])
+    assert closure.complete?
+    pairs = (1..n).to_a.combination(2).to_a
+    assert_equal pairs.size, closure.graph.triples.count { |t| t[1] == ex("p") && t[0] != t[2] }
+    pairs.each { |a, b| assert closure.holds?([ex("a#{a}"), ex("p"), ex("a#{b}")]), "a#{a} p a#{b}" }
+  end
+
+  # Names each a step below the next, the last step written first: what is said with the first name climbs one step
+  # in a round, and reaches the last some rounds later.
+  def steps(relation, *names) = names.each_cons(2).map { |low, high| "T(#{low}, RDFS.#{relation}, #{high})" }.reverse
+
+  # A closure over facts of two sets: what the host grants the weaker one, and what it grants the stronger.
+  def reason_over(provisional, confirmed)
+    kb = RbontoTest.standard.load("weak", text: facts_text(provisional), grant: :provisional).kb
+    kb.load("strong", text: facts_text(confirmed), grant: :confirmed).kb.reason(facts: %w[weak strong])
+  end
+
+  # The facts of a list are premises of what its rule derives, also of what a later round finds: EX.x becomes an
+  # EX.A only in the first round. And when they become stronger later, so does what was derived from them.
+  def test_the_facts_of_a_list_bound_the_status_of_what_its_rule_derives_in_every_round
+    cells = ["T(EX.l1, RDF.first, EX.A)", "T(EX.l1, RDF.rest, EX.l2)", "T(EX.l2, RDF.first, EX.B)", "T(EX.l2, RDF.rest, RDF.nil)"]
+    others = ["T(EX.C, OWL.intersectionOf, EX.l1)", "T(EX.A0, RDFS.subClassOf, EX.A)", "T(EX.x, RDF.type, EX.A0)", "T(EX.x, RDF.type, EX.B)"]
+    member = triple("EX.x, RDF.type, EX.C")
+    weak = reason_over(cells, others)
+    assert_equal :provisional, weak.status(member)
+    assert_empty cells.map { |c| triple(c[2..-2]) } - weak.graph.origin(member).premises, "the cells are among its premises"
+    again = steps("subPropertyOf", "EX.f", "EX.f1", "EX.f2", "EX.f3", "RDF.first") + steps("subPropertyOf", "EX.r", "EX.r1", "EX.r2", "EX.r3", "RDF.rest") +
+            cells.map { |c| c.sub("RDF.first", "EX.f").sub("RDF.rest", "EX.r") }
+    declared = others.map { |o| o.sub("EX.x, RDF.type, EX.A0", "EX.x, RDF.type, EX.A") } # so that in later rounds the cells alone are new
+    assert_equal [:provisional, :confirmed], [declared, declared + again].map { |confirmed| reason_over(cells, confirmed).status(member) },
+                 "each cell is derived again, some rounds later, from confirmed facts"
+  end
+
+  def test_a_conflict_becomes_as_strong_as_its_premises_become
+    weak = ["T(EX.x, RDF.type, EX.C)"]
+    others = ["T(EX.C, OWL.disjointWith, EX.D)", "T(EX.x, RDF.type, EX.D)"]
+    statuses = [others, others + steps("subClassOf", "EX.C0", "EX.C1", "EX.C2", "EX.C3", "EX.C") + ["T(EX.x, RDF.type, EX.C0)"]].map do |confirmed|
+      closure = reason_over(weak, confirmed)
+      closure.conflicts.select { |c| c.rule == "cax-dw" }.map { |c| closure.conflict_status(c) }
+    end
+    assert_equal [[:provisional], [:confirmed]], statuses, "one conflict, and stronger where its premise is"
   end
 
   # --- after the first attack: an instance with thousands of premises --------
