@@ -2,6 +2,7 @@
 
 require 'json'
 require 'digest'
+require_relative 'path_containment'
 
 module KairosMcp
   # Represents a single SkillSet plugin installed in .kairos/skillsets/{name}/
@@ -14,7 +15,21 @@ module KairosMcp
     VALID_LAYERS = %i[L0 L1 L2].freeze
     EXECUTABLE_EXTENSIONS = %w[.rb .py .sh .js .ts .pl .lua .exe .so .dylib .dll .class .jar .wasm].freeze
 
+    # The manifest that makes a folder a Claude Code plugin. It lies in a
+    # dot-folder, which '**/*' does not enter.
+    PLUGIN_MANIFEST = File.join('.claude-plugin', 'plugin.json').freeze
+
     attr_reader :name, :path, :metadata
+
+    # Every file that makes up the SkillSet stored at +root+ (absolute paths,
+    # sorted). One list for the content hash, the upgrade's comparison and the
+    # exchange archive, so that none of them leaves out a file another counts.
+    # Dot-files stay out (.DS_Store and the like), except a mod's manifest,
+    # without which the rest of the mod is not loaded.
+    def self.content_files(root)
+      (Dir[File.join(root, '**', '*')] + Dir[File.join(root, '**', PLUGIN_MANIFEST)])
+        .select { |f| File.file?(f) }.sort
+    end
 
     def initialize(path)
       @path = File.expand_path(path)
@@ -172,15 +187,62 @@ module KairosMcp
       !knowledge_dirs.empty?
     end
 
-    # Plugin projection support: Claude Code plugin artifacts in plugin/ directory
+    # Plugin projection support: Claude Code plugin artifacts in plugin/
+    # directory, and a mod in the folder the declaration names
     def plugin_config
       @metadata['plugin']
     end
 
     def has_plugin?
       return false unless plugin_config
-      plugin_dir = File.join(@path, 'plugin')
-      Dir.exist?(plugin_dir)
+      Dir.exist?(File.join(@path, 'plugin')) || !mod_dir.nil?
+    end
+
+    # True when skillset.json names a mod: `"plugin": { "mod": "<folder>" }`.
+    # A mod is code a host runs in every session of the project.
+    def declares_mod?
+      plugin_config.is_a?(Hash) && plugin_config.key?('mod')
+    end
+
+    # The declared mod's folder, or nil when it lies outside the SkillSet or
+    # holds no plugin manifest.
+    def mod_dir
+      rel = declares_mod? ? plugin_config['mod'] : nil
+      return nil unless rel.is_a?(String) && !rel.empty?
+
+      dir = File.join(@path, rel)
+      dir if File.file?(File.join(dir, PLUGIN_MANIFEST)) && PathContainment.contained?(@path, dir)
+    end
+
+    # Settings of the host this SkillSet's function needs, from
+    # plugin/settings.json: `{ "settings": { "<key>": <value> } }`. A command of
+    # the operator's places them (HostSettings), never the projection.
+    SETTINGS_FILE = File.join('plugin', 'settings.json').freeze
+
+    def declares_settings?
+      File.exist?(File.join(@path, SETTINGS_FILE))
+    end
+
+    def declared_settings
+      return {} unless declares_settings?
+
+      found = JSON.parse(File.read(File.join(@path, SETTINGS_FILE)))['settings']
+      found.is_a?(Hash) ? found : {}
+    rescue JSON::ParserError, SystemCallError, NoMethodError, TypeError
+      {}
+    end
+
+    # What projecting this SkillSet can place, in the operator's terms.
+    def plugin_parts
+      return [] unless has_plugin?
+
+      dir = File.join(@path, 'plugin')
+      parts = []
+      parts << 'skill' if File.exist?(File.join(dir, 'SKILL.md'))
+      parts << 'agents' if Dir[File.join(dir, 'agents', '*.md')].any?
+      parts << 'hooks' if File.exist?(File.join(dir, 'hooks.json'))
+      parts << 'mod' if mod_dir
+      parts
     end
 
     # Compute content hash of all files in the SkillSet
@@ -191,15 +253,16 @@ module KairosMcp
     # Hash of each file for full blockchain recording (L0)
     def all_file_hashes
       hashes = {}
-      Dir[File.join(@path, '**', '*')].select { |f| File.file?(f) }.sort.each do |file|
+      self.class.content_files(@path).each do |file|
         relative = file.sub("#{@path}/", '')
         hashes[relative] = Digest::SHA256.hexdigest(File.read(file))
       end
       hashes
     end
 
-    # True if the SkillSet contains no executable code (tools/ or lib/)
-    # Checks for executable extensions (.rb, .py, .sh, etc.) and shebang lines
+    # True if the SkillSet contains no executable code (tools/ or lib/) and
+    # declares neither a mod nor a host setting. Checks for executable
+    # extensions (.rb, .py, .sh, etc.) and shebang lines
     def knowledge_only?
       tools_dir = File.join(@path, 'tools')
       lib_dir = File.join(@path, 'lib')
@@ -211,7 +274,7 @@ module KairosMcp
         Dir[File.join(lib_dir, '**', '*')].none? { |f|
           File.file?(f) && (executable_extension?(f) || has_shebang?(f))
         }
-      no_tools && no_lib
+      no_tools && no_lib && !declares_mod? && !declares_settings?
     end
 
     # Only knowledge-only SkillSets are safe to exchange over the network
@@ -221,10 +284,7 @@ module KairosMcp
 
     # Sorted list of relative file paths within the SkillSet
     def file_list
-      Dir[File.join(@path, '**', '*')]
-        .select { |f| File.file?(f) }
-        .map { |f| f.sub("#{@path}/", '') }
-        .sort
+      self.class.content_files(@path).map { |f| f.sub("#{@path}/", '') }.sort
     end
 
     def to_h

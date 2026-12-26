@@ -47,6 +47,14 @@ when 'skillset'
   action = ARGV.shift
   manager = KairosMcp::SkillSetManager.new
 
+  # install / enable / disable / remove change which SkillSets are in force;
+  # their Claude Code parts follow at once (SkillSetPlacement).
+  place = lambda do |skillset_name, parts, in_force, settings = {}|
+    require 'kairos_mcp/skillset_placement'
+    line = KairosMcp::SkillSetPlacement.apply(manager, name: skillset_name, parts: parts, in_force: in_force, settings: settings)
+    puts line if line
+  end
+
   case action
   when 'list'
     skillsets = manager.all_skillsets
@@ -102,7 +110,9 @@ when 'skillset'
     result = manager.install(source, layer_override: layer_override, force: force)
     puts "Installed SkillSet '#{result[:name]}' v#{result[:version]} [#{result[:layer]}]"
     puts "Path: #{result[:path]}"
-    manager.user_level_conflicts(KairosMcp::Skillset.new(result[:path])).each { |w| puts "  [WARNING] #{w}" }
+    installed = KairosMcp::Skillset.new(result[:path])
+    manager.user_level_conflicts(installed).each { |w| puts "  [WARNING] #{w}" }
+    place.call(result[:name], installed.plugin_parts, true, manager.enabled?(result[:name]) ? installed.declared_settings : {})
 
   when 'enable'
     name = ARGV.shift
@@ -113,6 +123,8 @@ when 'skillset'
     result = manager.enable(name)
     if result[:success]
       puts "Enabled SkillSet '#{name}'"
+      enabled = manager.find_skillset(name)
+      place.call(name, enabled.plugin_parts, true, enabled.declared_settings)
     else
       $stderr.puts "Error: #{result[:error]}"
       exit 1
@@ -127,6 +139,7 @@ when 'skillset'
     result = manager.disable(name)
     if result[:success]
       puts "Disabled SkillSet '#{name}'"
+      place.call(name, manager.find_skillset(name).plugin_parts, false)
     else
       $stderr.puts "Error: #{result[:error]}"
       exit 1
@@ -201,6 +214,8 @@ when 'skillset'
           # Non-fatal: projection is optional
           $stderr.puts "Plugin projection skipped: #{e.message}"
         end
+        require 'kairos_mcp/skillset_placement'
+        KairosMcp::SkillSetPlacement.settings_after_upgrade(manager).each { |line| puts line }
       end
     else
       upgrade_by_name = applicable.reject { |u| u[:new_skillset] }.each_with_object({}) { |u, h| h[u[:name]] = u }
@@ -245,9 +260,11 @@ when 'skillset'
       $stderr.puts "Usage: kairos-chain skillset remove <name>"
       exit 1
     end
+    parts = manager.find_skillset(name)&.plugin_parts || []
     result = manager.remove(name)
     if result[:success]
       puts "Removed SkillSet '#{name}'"
+      place.call(name, parts, false)
     else
       $stderr.puts "Error: #{result[:error]}"
       exit 1
@@ -511,6 +528,7 @@ when 'upgrade'
 
   # Create a minimal tool instance for CLI use
   tool = KairosMcp::Tools::SystemUpgrade.new
+  tool.typed_by_operator = true
   command = upgrade_options[:apply] ? 'apply' : 'preview'
   result = tool.call({ 'command' => command, 'approved' => upgrade_options[:apply] || false })
 

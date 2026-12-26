@@ -1,7 +1,7 @@
 ---
 name: compaction_handoff_guide
-description: What a compaction handoff holds, what it must not hold, and how the compaction_handoff hooks and mod recognise it, for a long-lived Claude Code session that is asked to save its work to L2 before compaction; how to check it against the transcript after the compaction, and how the operator loads the mod that compacts right after the handoff.
-version: 0.3.0
+description: What a compaction handoff holds, what it must not hold, and how the compaction_handoff hooks and mod recognise it, for a long-lived Claude Code session that is asked to save its work to L2 before compaction; how to check it against the transcript after the compaction, and how the operator switches the whole or only the compaction on and off.
+version: 0.4.0
 tags: [compaction_handoff, handoff, l2, long_session]
 ---
 
@@ -12,7 +12,9 @@ tags: [compaction_handoff, handoff, l2, long_session]
 長く開いておくセッションが圧縮の目安（既定は文脈の 70%）を超えると、「L2 に引き継ぎを書いて」と頼まれる。
 この文書はその引き継ぎの書き方。書いた引き継ぎは、名前の頭と frontmatter のセッション番号で見分けられる。
 mod を読み込んだセッションでは、引き継ぎを書いた手番が終わるとすぐに圧縮され、次の手番で「この L2 を
-読んで続けて」と指示される。mod が無いセッションでも、圧縮の直後にはどの L2 を読めばよいかが知らされる。
+読んで続けて」と指示される。手番が終わらない長い作業では、Claude Code の自動圧縮が受け皿になる。mod がそれを
+短い間だけ待たせ、作業中の Claude に引き継ぎを頼む。保存すると圧縮され、同じ作業が続く。
+mod が無いセッションでも、圧縮の直後にはどの L2 を読めばよいかが知らされる。
 読んだ後は、台本（`hooks/crosscheck.rb`）で引き継ぎと要約を元の会話記録と突き合わせ、漏れや誤りを別の L2 に
 書き足す。引き継ぎ本体は書き換えない。
 
@@ -24,13 +26,16 @@ The request names your session id. Write one L2 entry with `context_save`:
 - **frontmatter**: `compaction_handoff_session: <full session id>`. Without it the entry is not counted, and
   the request repeats with a line saying why.
 
-Write it as soon as you can in the turn. After a held-off compaction the request is marked URGENT: the next
-compaction will proceed whether or not you have written it.
+Write it as soon as you can. The request reaches you in one of three ways:
 
-When the request comes as a prompt of its own, headed `[compaction_handoff request <id>]`, the mod sent it:
-write only the handoff in that turn and end the turn. The session is compacted right after it, and the next
-turn names the entry to read back. If that turn ends without a counted handoff, the mod asks once more, then
-compacts anyway.
+| How it comes | What to do |
+|---|---|
+| a prompt of its own, headed `[compaction_handoff request <id>]` | Write only the handoff in that turn and end the turn. The session is compacted right after it, and the next turn names the entry to read back. Without a counted handoff the mod asks once more, then compacts anyway |
+| a note inside the work you are doing, which says that the compaction is held off | Save the handoff as your next step, before any other tool call, and go on with the work. Do not end the turn for it. The compaction runs once the save is there, or after a few more steps without it |
+| a line added to a prompt someone else sent | Save the handoff first, then answer the prompt |
+
+Every request says when it was made. A compaction after that time makes it void: leave it. Where you are asked for a
+summary of the conversation, write that summary and leave a request that stands beside it aside.
 
 ## What it holds
 
@@ -110,26 +115,46 @@ full (a path with a space or other unusual character as the notice prints it). T
 
 ## For the operator: the mod (since 0.2.0)
 
-The mod in `mod/` drives the whole cycle in a session where it is loaded: past the threshold it asks for the
-handoff as a turn of its own, compacts as soon as that turn has ended, and asks for the read-back. It never
-compacts while a turn runs or for a subagent, and it is not needed for the hooks above to work.
+The mod in `mod/` drives the whole cycle: past the threshold, once a turn has ended, it asks for the handoff as a turn
+of its own, compacts as soon as that turn has ended, and asks for the read-back. It never compacts while a turn runs or
+for a subagent, and it is not needed for the hooks above to work.
 
-- **Threshold**: the smaller of `request_ratio × compact_at_tokens` (config) and `request_ratio` of the window
-  the session reports. With auto-compaction off, set `compact_at_tokens` to the model window.
-- **Loading**: start the long-lived session with
-  `claude --plugin-dir <data dir>/skillsets/compaction_handoff/mod`. It acts only in sessions started that way;
-  pass the flag again on `claude --resume`, or the resumed session runs with the hooks alone, and with
-  auto-compaction off nothing then compacts it. The folder must hold `mod/.claude-plugin/plugin.json`.
+**Inside a long turn** (since 0.4.0) Claude Code's own automatic compaction is the way. Where no handoff of this cycle
+is there yet, the mod holds that compaction off, for at most four model requests, and asks the running work for the
+handoff. It then lets the compaction pass, and the same turn goes on. It holds none that rescues a session whose request
+was refused as too long, and none near the model's limit.
+
+- **Settings**: `autoCompactEnabled: true`, `autoCompactWindow: 800000` (Claude Code then compacts from 767,000 tokens)
+  and `idleCompaction: false`. `kairos-chain skillset install` / `enable` places them in this project's
+  `.claude/settings.local.json`, which outranks your own `~/.claude/settings.json`, and `disable` takes them back. A
+  value that stands there already is left as it is, in both directions. A server's start never places them. A session
+  that is already open needs a restart to take the window up. Nothing is placed in a git worktree, in a subfolder of a
+  repository, or where git carries that file; the command says so.
+- **Subagents** are compacted by Claude Code too. That is not the session's compaction: no handoff is asked for, and
+  the session's cycle goes on.
+
+- **Threshold**: the smaller of `request_ratio × compact_at_tokens` (config) and `request_ratio` of the model's
+  window. It must lie below the point from which Claude Code compacts by itself; the status line says where it does not.
+- **On and off** (since 0.4.0): `kairos-chain skillset install compaction_handoff` puts the hooks into
+  `.claude/settings.json` and a link to the mod at `.claude/skills/compaction-handoff`; no start option is needed.
+  `kairos-chain skillset disable compaction_handoff` takes both out, `enable` puts them back. To stop only
+  the mod's own cycle, set `compact_after_handoff: false` in `config/compaction_handoff.yml`: the mod reads it each time
+  it is about to act, so no restart is needed. Claude Code's automatic compaction goes on, and the mod still holds it for
+  the handoff.
+- **Where it acts**: every session started in the project's own folder, `claude -p` runs included, once Claude Code
+  trusts that folder; not in a worktree, whose `.claude/` is another. An open session takes a change up with
+  `/reload-plugins`. For a session elsewhere, `claude --plugin-dir <data dir>/skillsets/compaction_handoff/mod`
+  loads the mod for that session alone.
 - **Status line**: `compaction-handoff: …` (Claude Code puts the mod's name in front) says what the mod is
   waiting for, or why it skipped a step; a skipped step is taken up again at the next turn end.
 - **Re-arming**: after a compaction the mod waits for a usage figure below the threshold before it can start
   again; if a compaction leaves the session above it, the status line keeps saying so.
-- **Interrupting** the request turn cancels that cycle; the mod asks again after three more turns. A
-  `/compact` you type ends the cycle when it starts, without the mod's read-back (the SessionStart notice
-  still names the handoff). A request turn that ends in an error is asked again after the next turn.
-- **Hooks and the mod together**: the PreCompact hook sees the mod's compaction as `manual` (with the mod's
-  instructions), so the block-once rule never holds it off, and the SessionStart notice follows it as after
-  any compaction. A background task started before a compaction still reports its end after it. A compaction
+- **Interrupting** a turn while the mod's cycle is under way hands that cycle to you: no compaction and no
+  read-back of the mod follows, and it asks again after three more turns. A `/compact` you type ends the cycle
+  once it stands, without the mod's read-back (the SessionStart notice still names the handoff). A request turn that
+  ends in an error is asked again after the next turn.
+- **Hooks and the mod together**: the PreCompact hook records every compaction and blocks none, and the SessionStart
+  notice follows each. A background task started before a compaction still reports its end after it. A compaction
   keeps the instructions, memory, summary and re-attached files, often tens of thousands of tokens: a
   threshold below what a fresh compaction leaves keeps the mod off after one cycle.
 - **Editing the mod** while a session has it loaded reloads it there and starts it over, armed; above the

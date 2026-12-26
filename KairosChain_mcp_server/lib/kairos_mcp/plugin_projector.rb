@@ -8,12 +8,14 @@ require 'time'
 require 'pathname'
 require 'shellwords'
 require_relative 'path_containment'
+require_relative 'skillset'
 
 module KairosMcp
   # Projects SkillSet plugin artifacts to Claude Code plugin/project structure.
   #
   # Dual-mode:
-  #   :project (default) — writes to .claude/skills/, .claude/agents/, .claude/settings.json
+  #   :project (default) — writes to .claude/skills/, .claude/agents/, .claude/settings.json;
+  #                        links a SkillSet's mod into .claude/skills/
   #   :plugin            — writes to plugin root skills/, agents/, hooks/hooks.json
   #
   # Design: log/skillset_plugin_projection_design_v2.2_20260404.md
@@ -22,6 +24,11 @@ module KairosMcp
     PROJECTED_BY = 'kairos-chain'
     SAFE_NAME_PATTERN = /\A[a-zA-Z0-9][a-zA-Z0-9_-]*\z/
     ALLOWED_HOOK_COMMANDS = /\Akairos-/
+    # Outputs the projector writes whole, and may therefore delete. Every other
+    # recorded output is a file it merges its entries into and shares with the
+    # user (settings.json and its like): when such a file cannot be read, a run
+    # does not record it, and that must not read as "no longer projected".
+    OWN_OUTPUT_TYPES = %w[skill agent mod knowledge_meta_skill hooks_merged].freeze
 
     INSTRUCTION_MODE_MARKER_BEGIN = '<!-- BEGIN kairos-chain:instruction-mode _projected_by=kairos-chain -->'
     INSTRUCTION_MODE_MARKER_END   = '<!-- END kairos-chain:instruction-mode -->'
@@ -51,7 +58,8 @@ module KairosMcp
     class HostProfile
       attr_reader :key, :output_subdir, :context_file, :instruction_mode_delivery, :manifest_suffix,
                   :skill_projection, :agents_subdir, :aliases, :requires_host,
-                  :hooks_writer, :agent_converter, :reload_hint, :mcp_config_writer
+                  :hooks_writer, :agent_converter, :reload_hint, :mcp_config_writer, :mods_subdir,
+                  :local_settings
 
       # Raised when a second registration claims an already-registered host
       # identity from a different source (INV-H13).
@@ -84,12 +92,23 @@ module KairosMcp
       #   projects this host's MCP-server connection config (so the host can call
       #   kairos-chain tools). nil → the host manages MCP registration itself.
       #   Travels with the profile (INV-H4).
+      # @param mods_subdir [String, nil] subdir under output_root whose plugin
+      #   folders this host loads by itself. nil → the host takes no mods; a
+      #   SkillSet's mod is skipped with a warning.
+      # @param local_settings [Hash, nil] the settings file that is the operator's
+      #   alone in one project, and what a SkillSet may declare there (HostSettings):
+      #   :file, its name under output_subdir; :keys, the keys that may be declared —
+      #   never one that grants a right (permissions, hooks, env, commands), since a
+      #   SkillSet could widen its own with it; :outranked_by_env { variable => keys };
+      #   :outranked_by_files and :outranks_files, other settings files of the host.
+      #   nil → the host takes no settings; a SkillSet's are said, not placed.
       # @raise [InvalidProfile] when output_subdir or context_file would escape the
       #   project root (INV-H11): the containment boundary is checked at
       #   registration time, not discovered at projection time.
       def initialize(key:, output_subdir:, context_file:, instruction_mode_delivery:, manifest_suffix:,
                      skill_projection:, agents_subdir:, aliases: [], requires_host: nil,
-                     hooks_writer: nil, agent_converter: nil, reload_hint: nil, mcp_config_writer: nil)
+                     hooks_writer: nil, agent_converter: nil, reload_hint: nil, mcp_config_writer: nil,
+                     mods_subdir: nil, local_settings: nil)
         unless output_subdir.is_a?(String) && output_subdir.match?(SAFE_OUTPUT_SUBDIR)
           raise InvalidProfile,
                 "host #{key.inspect}: output_subdir #{output_subdir.inspect} is not a single safe relative segment (INV-H11)"
@@ -111,6 +130,11 @@ module KairosMcp
         @agent_converter = agent_converter
         @reload_hint = reload_hint
         @mcp_config_writer = mcp_config_writer
+        @mods_subdir = mods_subdir
+        if local_settings && !local_settings[:file].to_s.match?(SAFE_CONTEXT_FILE)
+          raise InvalidProfile, "host #{key.inspect}: local_settings names no safe bare filename (INV-H11)"
+        end
+        @local_settings = local_settings
       end
 
       # Legacy manifest names carry no suffix so existing .kairos/ manifests keep working.
@@ -271,6 +295,18 @@ module KairosMcp
               skill_projection: :own, agents_subdir: 'agents',
               aliases: %w[claude_code claude-code],
               reload_hint: ' Run /reload-plugins to activate.',
+              mods_subdir: 'skills',
+              local_settings: {
+                file: 'settings.local.json',
+                keys: %w[autoCompactEnabled autoCompactWindow idleCompaction],
+                outranked_by_env: { 'DISABLE_AUTO_COMPACT' => %w[autoCompactEnabled idleCompaction],
+                                    'DISABLE_COMPACT' => %w[autoCompactEnabled idleCompaction],
+                                    'CLAUDE_CODE_AUTO_COMPACT_WINDOW' => %w[autoCompactWindow],
+                                    'CLAUDE_AUTOCOMPACT_PCT_OVERRIDE' => %w[autoCompactWindow] },
+                outranked_by_files: ['/Library/Application Support/ClaudeCode/managed-settings.json',
+                                     '/etc/claude-code/managed-settings.json'],
+                outranks_files: ['~/.claude/settings.json']
+              },
               hooks_writer: ->(projector, merged_hooks, outputs) { projector.write_hooks_to_settings!(merged_hooks, outputs) }),
           source: 'core:bundled_default'
         )
@@ -316,6 +352,8 @@ module KairosMcp
     class DependencyUnsatisfied < StandardError; end
 
     # Main entry: project all SkillSet plugin artifacts + L1 knowledge meta skill
+    #
+    # @return [Hash] what stands now: { path => { 'type' =>, 'skillset' => ... } }
     def project!(enabled_skillsets, knowledge_entries: [])
       enforce_host_dependency!(enabled_skillsets, knowledge_entries)
       previous_manifest = load_manifest
@@ -334,6 +372,7 @@ module KairosMcp
         project_agents!(ss, plugin_dir, current_outputs)
         collect_hooks!(ss, plugin_dir, merged_hooks)
       end
+      project_mods!(enabled_skillsets, previous_manifest, current_outputs)
 
       project_knowledge_meta_skill!(knowledge_entries, current_outputs) unless reuse_skills
       pin_data_dir_in_hook_commands!(merged_hooks)
@@ -341,6 +380,7 @@ module KairosMcp
       write_host_mcp_config!(current_outputs)
       cleanup_stale!(previous_manifest, current_outputs)
       save_manifest(current_outputs, enabled_skillsets, knowledge_entries)
+      current_outputs
     end
 
     # Digest-based no-op: skip projection if nothing changed
@@ -367,7 +407,7 @@ module KairosMcp
     def verify
       manifest = load_manifest
       outputs = manifest.fetch('outputs', {})
-      missing = outputs.keys.reject { |f| File.exist?(f) }
+      missing = outputs.reject { |f, o| File.exist?(f) && (output_type(o) != 'mod' || recorded_link?(o, f)) }.keys
       orphaned = find_orphaned_files(outputs)
       { valid: missing.empty? && orphaned.empty?, missing: missing, orphaned: orphaned }
     end
@@ -571,6 +611,10 @@ module KairosMcp
 
       target = File.join(@output_root, 'skills', ss.name, 'SKILL.md')
       return unless safe_path?(target)
+      if mod_link?(File.dirname(target))
+        warn "[PluginProjector] WARNING: a mod is linked at '#{File.dirname(target)}'; the skill of #{ss.name} is not placed"
+        return
+      end
       FileUtils.mkdir_p(File.dirname(target))
       atomic_write(target, content)
       outputs[target] = { 'source' => src, 'type' => 'skill', 'skillset' => ss.name }
@@ -625,6 +669,103 @@ module KairosMcp
         atomic_write(target, content)
         outputs[target] = { 'source' => f, 'type' => 'agent', 'skillset' => ss.name }
       end
+    end
+
+    # =========================================================================
+    # Mod projection
+    # =========================================================================
+
+    # A mod is a plugin folder the host loads by itself in every session of the
+    # project. It is linked, never copied: a mod runs its own SkillSet's
+    # scripts by the path from its folder, and a copy would be a second text
+    # of it. Runs after every skill is placed, so a skill that already stands
+    # under the same name keeps its place.
+    def project_mods!(enabled_skillsets, previous_manifest, outputs)
+      carriers = enabled_skillsets.select(&:declares_mod?)
+      return if carriers.empty?
+
+      # In plugin mode the output root is one plugin already, and no host
+      # looks for another inside it.
+      if @mode == :plugin || !@host.mods_subdir
+        where = @mode == :plugin ? 'a plugin root' : "host '#{@host.key}'"
+        warn "[PluginProjector] WARNING: #{where} takes no mods; not placed: the mod of #{carriers.map(&:name).join(', ')}"
+        return
+      end
+
+      previous = previous_manifest.fetch('outputs', {})
+      carriers.each { |ss| project_mod!(ss, previous, outputs) }
+    end
+
+    def project_mod!(ss, previous, outputs)
+      source = ss.mod_dir
+      name = source && mod_name(source)
+      return warn_mod(ss, 'its folder holds no usable .claude-plugin/plugin.json') unless name
+
+      path = File.join(@output_root, @host.mods_subdir, name)
+      return unless safe_path?(path)
+      return warn_mod(ss, "another SkillSet's mod is named '#{name}' too") if outputs.key?(path)
+
+      FileUtils.mkdir_p(File.dirname(path))
+      unless leads_to?(path, source)
+        occupied = File.symlink?(path) || File.exist?(path)
+        return warn_mod(ss, "something else stands at '#{path}'") if occupied && !recorded_link?(previous[path], path)
+
+        place_link(link_text(path, source), path)
+      end
+      outputs[path] = { 'source' => source, 'type' => 'mod', 'skillset' => ss.name, 'link' => File.readlink(path) }
+    rescue SystemCallError, NotImplementedError => e
+      warn_mod(ss, "the link could not be made (#{e.class})")
+    end
+
+    def warn_mod(ss, why)
+      warn "[PluginProjector] WARNING: the mod of #{ss.name} is not placed: #{why}"
+      nil
+    end
+
+    # The name the host knows the mod by, and the name of its link.
+    def mod_name(source)
+      name = JSON.parse(File.read(File.join(source, Skillset::PLUGIN_MANIFEST)))['name']
+      name if name.is_a?(String) && name.match?(SAFE_NAME_PATTERN)
+    rescue JSON::ParserError, TypeError, NoMethodError
+      nil
+    end
+
+    # True if +path+ is a link that leads to the folder +source+, whoever made it.
+    def leads_to?(path, source)
+      File.symlink?(path) && File.realpath(path) == File.realpath(source)
+    rescue SystemCallError
+      false
+    end
+
+    # True if +path+ is still the link this projector recorded there.
+    def recorded_link?(entry, path)
+      output_type(entry) == 'mod' && File.symlink?(path) && File.readlink(path) == entry['link']
+    end
+
+    # True if the folder at +path+ is a mod reached through a link: its files
+    # are the SkillSet's own, so nothing is written or deleted inside it.
+    def mod_link?(path)
+      File.symlink?(path) && File.exist?(File.join(path, Skillset::PLUGIN_MANIFEST))
+    end
+
+    # Relative where that leads to the folder, so the link survives moving the
+    # project; absolute where a folder on the way is itself a link.
+    def link_text(path, source)
+      from = File.expand_path(File.dirname(path))
+      relative = Pathname.new(File.expand_path(source)).relative_path_from(Pathname.new(from)).to_s
+      File.realpath(File.join(from, relative)) == File.realpath(source) ? relative : File.realpath(source)
+    rescue SystemCallError, ArgumentError
+      File.realpath(source)
+    end
+
+    # By rename, so a session that watches the folder never sees it missing;
+    # from a dot-name, which Claude Code does not take for a plugin.
+    def place_link(text, path)
+      tmp = File.join(File.dirname(path), ".#{File.basename(path)}.#{Process.pid}.tmp")
+      File.symlink(text, tmp)
+      File.rename(tmp, path)
+    ensure
+      File.unlink(tmp) if tmp && File.symlink?(tmp)
     end
 
     # =========================================================================
@@ -897,9 +1038,8 @@ module KairosMcp
     # =========================================================================
 
     def cleanup_stale!(previous_manifest, current_outputs)
-      previous_files = previous_manifest.fetch('outputs', {}).keys
-      current_files = current_outputs.keys
-      stale = previous_files - current_files
+      previous = previous_manifest.fetch('outputs', {})
+      stale = previous.keys - current_outputs.keys
       stale.each do |f|
         # Path safety: only delete files under output_root (separator-boundary check)
         unless within_output_root?(f)
@@ -907,12 +1047,23 @@ module KairosMcp
           next
         end
         canonical = File.expand_path(f)
-        FileUtils.rm_f(canonical)
         dir = File.dirname(canonical)
+        type = output_type(previous[f])
+        next unless OWN_OUTPUT_TYPES.include?(type)
+        # A link someone re-pointed, or replaced by a folder, is theirs; and a
+        # file under a mod's link is the mod's own.
+        next if type == 'mod' && !recorded_link?(previous[f], canonical)
+        next if mod_link?(dir)
+
+        FileUtils.rm_f(canonical)
         FileUtils.rmdir(dir) if Dir.exist?(dir) && Dir.empty?(dir)
       rescue Errno::ENOTEMPTY, Errno::ENOENT
         # Directory not empty or already removed
       end
+    end
+
+    def output_type(entry)
+      entry.is_a?(Hash) ? entry['type'] : nil
     end
 
     def compute_source_digest(enabled_skillsets, knowledge_entries = [])

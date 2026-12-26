@@ -414,9 +414,12 @@ module KairosMcp
     # Determine projection mode for PluginProjector
     # :project (default) — writes to .claude/skills/, .claude/agents/, settings.json
     # :plugin — writes to plugin root skills/, agents/, hooks/hooks.json
-    def projection_mode
+    #
+    # @param root [String, nil] the project projected into; by default the one
+    #   the current folder resolves to
+    def projection_mode(root = nil)
       return :plugin if ENV['KAIROS_PROJECTION_MODE'] == 'plugin'
-      root = consumer_project_root || File.dirname(data_dir)
+      root ||= consumer_project_root || File.dirname(data_dir)
       plugin_json = File.join(root, '.claude-plugin', 'plugin.json')
       claude_dir = File.join(root, '.claude')
       return :plugin if File.exist?(plugin_json) && !File.exist?(claude_dir)

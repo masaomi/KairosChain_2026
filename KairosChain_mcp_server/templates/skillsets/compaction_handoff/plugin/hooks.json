@@ -1,13 +1,12 @@
 {
   "_comment": [
-    "compaction_handoff (design log/compaction_handoff_design_v0.5.md in the KairosChain repository; the mod in mod/ drives the cycle, these hooks are its insurance).",
+    "compaction_handoff (design log/compaction_handoff_design_v0.8.md in the KairosChain repository; the mod in mod/ drives the cycle and holds Claude Code's own compaction for the handoff, these hooks are its insurance).",
     "UserPromptSubmit asks the agent for an L2 handoff from the request point on; PreCompact writes a",
-    "fallback record (no conversation text) and holds off one auto-compaction per cycle when no fresh",
-    "handoff exists; SessionStart (matcher compact) always tells the compacted session what to read, and how to check it.",
+    "fallback record (no conversation text) of the compaction that is about to run;",
+    "SessionStart (matcher compact) always tells the compacted session what to read, and how to check it.",
     "The projector merges this into the host settings under a _projected_by tag; nobody edits",
     "settings.json by hand. Projection makes these hooks act on every Claude Code session of the project.",
-    "Only PreCompact ever exits 2, and only for trigger auto, once per cycle; every other failure is",
-    "non-blocking (exit 1, cause on stderr). after_compact.rb always exits 0 with its notice."
+    "None of them ever blocks: a failure of turn_start.rb exits 1 with the cause on stderr, the other two exit 0."
   ],
   "hooks": {
     "UserPromptSubmit": [

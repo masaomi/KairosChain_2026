@@ -347,7 +347,7 @@ module KairosMcp
         end
 
         unless temp_skillset.knowledge_only?
-          raise SecurityError, "Refusing to install SkillSet with executable code (tools/ or lib/) from archive"
+          raise SecurityError, 'Refusing to install SkillSet with executable code (tools/, lib/ or a mod) or host settings from archive'
         end
 
         if archive_data[:content_hash]
@@ -495,8 +495,7 @@ module KairosMcp
     # Compare files between template and installed SkillSet
     def diff_files(template_path, installed_path)
       changed = []
-      Dir.glob(File.join(template_path, '**', '*')).each do |src|
-        next if File.directory?(src)
+      Skillset.content_files(template_path).each do |src|
         rel = src.sub("#{template_path}/", '')
         dst = File.join(installed_path, rel)
 
@@ -640,7 +639,7 @@ module KairosMcp
       io = StringIO.new
       Zlib::GzipWriter.wrap(io) do |gz|
         Gem::Package::TarWriter.new(gz) do |tar|
-          Dir[File.join(source_dir, '**', '*')].sort.each do |full_path|
+          (Dir[File.join(source_dir, '**', '*')] | Skillset.content_files(source_dir)).sort.each do |full_path|
             relative = full_path.sub("#{source_dir}/", '')
             stat = File.stat(full_path)
 

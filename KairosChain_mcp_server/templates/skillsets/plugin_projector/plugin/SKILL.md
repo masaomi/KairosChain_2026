@@ -22,8 +22,22 @@ Projects KairosChain SkillSet artifacts to Claude Code plugin structure.
 
 ## Automatic Projection
 
+What a SkillSet can have projected, each named under `plugin` in its skillset.json:
+
+| Key | In the SkillSet | In the project |
+|---|---|---|
+| `skill_md` | `plugin/SKILL.md` | `.claude/skills/<skillset>/SKILL.md` |
+| `agents_dir` | `plugin/agents/*.md` | `.claude/agents/<skillset>-<file>` |
+| `hooks` | `plugin/hooks.json` | merged into `.claude/settings.json` |
+| `mod` | a folder with `.claude-plugin/plugin.json` | a link at `.claude/skills/<the plugin's name>` |
+| settings of the host | `plugin/settings.json` | the operator's own `.claude/settings.local.json`; placed and taken back by `kairos-chain skillset install` / `enable` / `disable` alone, never by a projection |
+
+A mod is code Claude Code runs in every session of the project, so a SkillSet that has one is never exchanged with
+peers. Claude Code loads it only in a folder the user has trusted.
+
 Projection runs automatically:
 - On MCP server initialization (handle_initialize)
+- On `kairos-chain skillset install | enable | disable | remove`, in the project the data directory belongs to
 - After skill changes (skills_promote, skills_evolve, etc.) via hooks
 - After SkillSet exchange (skillset_acquire, skillset_withdraw) via hooks
 

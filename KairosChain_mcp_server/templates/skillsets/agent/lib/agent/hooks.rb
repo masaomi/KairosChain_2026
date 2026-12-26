@@ -499,6 +499,11 @@ module KairosMcp
         def session_start(input)
           sid = input['session_id']
           touch_guard_seen(sid)
+          # Claude Code compacts a subagent by itself too, and raises this with the
+          # session's own id and the agent_id beside it. The run's next step is the
+          # session's to take: a subagent that read it would take it instead.
+          return nil unless input['agent_id'].to_s.empty?
+
           run = Run.bound_to(@paths, sid)
           return context('SessionStart', Guidance.summary(run)) if run
 

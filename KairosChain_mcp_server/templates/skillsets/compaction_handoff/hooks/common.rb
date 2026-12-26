@@ -6,7 +6,7 @@ require 'time'
 require 'fileutils'
 require 'shellwords'
 
-# Shared parts of the hooks and scripts (design log/compaction_handoff_design_v0.5.md).
+# Shared parts of the hooks and scripts (design log/compaction_handoff_design_v0.8.md).
 # Claude Code layer: this file knows the hook input; it lives in hooks/, outside
 # lib/, so nothing on the KairosChain side reaches it by name (INV-9).
 module CompactionHandoffHook
@@ -36,10 +36,12 @@ module CompactionHandoffHook
     sid
   end
 
-  # A subagent's transcript lives under <session>/subagents/; its compaction
-  # neither spends nor ends the main thread's cycle.
+  # A subagent's compaction is its own: it neither spends nor ends the main
+  # conversation's cycle (INV-7). When the host compacts a subagent by itself,
+  # the hooks get the session's own id and transcript path, and only the
+  # agent_id beside them tells the two apart.
   def subagent?(input)
-    input['transcript_path'].to_s.include?('/subagents/')
+    !input['agent_id'].to_s.empty? || input['transcript_path'].to_s.include?('/subagents/')
   end
 
   def data_dir
@@ -58,11 +60,14 @@ module CompactionHandoffHook
     at = c['compact_at_tokens']
     ratio = c['request_ratio']
     tag = c['l2_tag'].to_s
+    # Absent in a config written before 0.4.0: an upgrade leaves the operator's file as it is.
+    compact = c.fetch('compact_after_handoff', true)
     raise Unreadable, 'compact_at_tokens must be an integer of at least 10000' unless at.is_a?(Integer) && at >= 10_000
     raise Unreadable, 'request_ratio must be above 0 and below 1' unless ratio.is_a?(Numeric) && ratio.positive? && ratio < 1
     raise Unreadable, 'l2_tag must be lower-case letters, digits and underscores' unless TAG_FORMAT.match?(tag)
+    raise Unreadable, 'compact_after_handoff must be true or false' unless [true, false].include?(compact)
 
-    { compact_at_tokens: at, request_ratio: ratio.to_f, tag: tag,
+    { compact_at_tokens: at, request_ratio: ratio.to_f, tag: tag, compact_after_handoff: compact,
       request_point: (at * ratio.to_f).floor }
   rescue SystemCallError, Psych::Exception => e
     raise Unreadable, "config unreadable (#{e.class})"
@@ -76,7 +81,7 @@ module CompactionHandoffHook
 
   def fresh_state
     { 'cycle' => 1, 'cycle_started_at' => now, 'cycle_offset' => 0, 'first_request_at' => nil,
-      'blocked' => false, 'urgent' => false, 'last_usage' => nil, 'saved_at' => nil }
+      'last_usage' => nil, 'saved_at' => nil }
   end
 
   def load_state(dir, sid)
@@ -92,7 +97,7 @@ module CompactionHandoffHook
   end
 
   # Written by rename, so a reader never sees half a file. Returns true only
-  # once the state is on disk (INV-2 blocks only after that).
+  # once the state is on disk.
   def save_state(dir, sid, state)
     path = state_path(dir, sid)
     FileUtils.mkdir_p(File.dirname(path))
@@ -114,8 +119,6 @@ module CompactionHandoffHook
     state['cycle_started_at'] = now
     state['cycle_offset'] = offset.to_i
     state['first_request_at'] = nil
-    state['blocked'] = false
-    state['urgent'] = false
     state['last_usage'] = nil
     state['saved_at'] = nil
     state['cycle_reason'] = reason
@@ -241,6 +244,14 @@ module CompactionHandoffHook
         "`#{FRONTMATTER_KEY}: #{sid}` in its frontmatter; that is how the save is recognised " \
         "(knowledge #{guide_name})."
     ]
+  end
+
+  # Said in every request (INV-31): one on its way outlives the compaction it
+  # was meant to precede, and can stand in front of the host's own request for
+  # a summary.
+  def request_bounds
+    "This request was made at #{now}. A compaction after that time makes it void: then leave it. It is not meant " \
+      'where you are asked for a summary of the conversation: write that summary and leave this request aside.'
   end
 
   # Only plain names go into a text the session acts on; an L2 writer chooses

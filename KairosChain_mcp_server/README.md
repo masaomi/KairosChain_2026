@@ -59,7 +59,7 @@ kairos-chain --http --port 8080
 kairos-chain init [DIR]            # Initialize data directory
 kairos-chain upgrade [--apply]     # Check/apply template migrations
 kairos-chain skillset list         # List installed SkillSets
-kairos-chain skillset install PATH # Install a SkillSet from path
+kairos-chain skillset install PATH # Install a SkillSet and put its Claude Code parts in place
 kairos-chain skillset enable NAME  # Enable a SkillSet
 kairos-chain skillset info NAME    # Show SkillSet details
 kairos-chain mode project          # Project active instruction mode to CLAUDE.md

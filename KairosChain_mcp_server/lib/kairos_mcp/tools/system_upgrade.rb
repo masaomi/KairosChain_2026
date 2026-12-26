@@ -394,6 +394,8 @@ module KairosMcp
           end
         end
 
+        output += host_settings_section
+
         # Update .kairos_meta.yml
         update_meta(analyzer.gem_version)
         output += "\n  [UPDATED] .kairos_meta.yml → v#{analyzer.gem_version}\n"
@@ -471,6 +473,25 @@ module KairosMcp
       # =====================================================================
       # skillsets — List all available SkillSets with install status
       # =====================================================================
+      # Settings of the host that a SkillSet declares are placed by a command the
+      # operator typed (HostSettings). Called as a tool, this one names it.
+      attr_writer :typed_by_operator
+
+      def host_settings_section
+        require_relative '../skillset_placement'
+        manager = KairosMcp::SkillSetManager.new
+        lines = if @typed_by_operator
+                  KairosMcp::SkillSetPlacement.settings_after_upgrade(manager)
+                else
+                  KairosMcp::SkillSetPlacement.settings_missing(manager).map do |name|
+                    "Settings #{name} needs are not placed by this tool. The operator places them with: kairos-chain skillset enable #{name}"
+                  end
+                end
+        lines.empty? ? '' : "\n## Host settings\n\n#{lines.map { |l| "  #{l}\n" }.join}"
+      rescue StandardError => e
+        "\n## Host settings\n\n  [WARN] not looked at: #{e.message}\n"
+      end
+
       # Install/upgrade specific SkillSets without requiring a full L0 upgrade.
       # Called when names are specified but L0 templates are already up to date.
       def handle_skillset_only_install(names)
@@ -490,6 +511,7 @@ module KairosMcp
           end
           Array(r[:warnings]).each { |w| output += "    [WARNING] #{w}\n" }
         end
+        output += host_settings_section
         output += "\nNo L0 template changes needed.\n"
         output += "Restart the MCP server to load new SkillSet tools.\n"
 

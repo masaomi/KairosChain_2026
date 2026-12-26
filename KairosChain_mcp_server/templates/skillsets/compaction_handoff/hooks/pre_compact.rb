@@ -1,18 +1,19 @@
 # frozen_string_literal: true
 
-# PreCompact hook (design INV-1, INV-2, INV-3). Decides first, records a block
-# durably before giving it, writes the fallback record stating the answer,
-# then answers. Only trigger exactly "auto" can be blocked, at most once per
-# cycle, and only when the cycle has no fresh save. A subagent's compaction is
-# left alone. Any failure to read leads to no block (INV-8): exit 0 to let the
-# compaction proceed, the cause on stderr.
+# PreCompact hook (design INV-2, INV-3). Writes the fallback record of the
+# compaction that is about to run, and never blocks one: nothing it is handed
+# tells a compaction that can wait from the one that rescues a session whose
+# request was refused as too long, and a hold on that one ends the turn. What
+# can wait is held by the mod, before this hook runs. A subagent's compaction
+# is left alone. Whatever fails, the compaction proceeds: exit 0, the cause on
+# stderr (INV-8).
 
 require_relative 'common'
 require_relative 'usage_reader'
 
 H = CompactionHandoffHook
 
-def fallback_content(name, sid, input, usage, answer, handoff)
+def fallback_content(name, sid, input, usage, handoff)
   size = File.size?(input['transcript_path'].to_s)
   fm = {
     'name' => name,
@@ -24,7 +25,6 @@ def fallback_content(name, sid, input, usage, answer, handoff)
     'written_at' => H.now,
     'usage_tokens' => usage && usage[:tokens],
     'usage_source' => usage ? usage[:source] : 'unavailable',
-    'answer' => answer,
     'transcript_bytes' => size,
     'latest_handoff' => handoff && handoff[:name],
     'latest_handoff_written_at' => handoff && handoff[:written_at].iso8601
@@ -40,7 +40,6 @@ def fallback_content(name, sid, input, usage, answer, handoff)
   MD
 end
 
-answer = 'proceed'
 begin
   input = H.read_input
   sid = H.session_id(input)
@@ -52,32 +51,18 @@ begin
   cfg = H.config
   state = H.load_state(dir, sid)
   usage = H::UsageReader.read(input['transcript_path'], from: state['cycle_offset'])
-  H.observe_usage!(state, usage)
   manager = H.l2(dir)
   found, = H.handoffs(manager, dir, cfg[:tag], sid)
   latest = found.first
 
-  if input['trigger'] == 'auto' && !state['blocked'] && !H.fresh?(latest, state)
-    state['blocked'] = true
-    state['urgent'] = true
-    state['first_request_at'] ||= H.now
-    answer = 'block' if H.save_state(dir, sid, state)
-  end
-
   t = Time.now.utc
   name = "#{H.fallback_prefix(cfg[:tag], sid)}#{t.strftime('%Y%m%d%H%M%S')}_#{format('%06d', t.usec)}_#{Process.pid}"
   session = "compaction_handoff_#{Time.now.utc.strftime('%Y%m%d')}"
-  result = manager.save_context(session, name, fallback_content(name, sid, input, usage, answer, latest))
+  result = manager.save_context(session, name, fallback_content(name, sid, input, usage, latest))
   warn "compaction_handoff: fallback record not written (#{result[:error]})" unless result[:success]
 rescue H::Unreadable => e
-  warn "compaction_handoff: #{e.message}; not blocking"
+  warn "compaction_handoff: #{e.message}; no fallback record"
 rescue StandardError, LoadError => e
-  warn "compaction_handoff: #{e.class}: #{e.message[0, 200]}#{answer == 'block' ? '' : '; not blocking'}"
-end
-
-if answer == 'block'
-  warn 'compaction_handoff: auto-compaction held off once so this session can write its handoff to L2; ' \
-       'the next attempt will proceed.'
-  exit 2
+  warn "compaction_handoff: #{e.class}: #{e.message[0, 200]}; no fallback record"
 end
 exit 0

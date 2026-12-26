@@ -1,11 +1,17 @@
 # compaction_handoff — per-instance values (operator-owned).
 compaction_handoff:
-  # Where this instance expects compaction, in tokens. With auto-compaction off
-  # (the long-lived receiver's setting; the mod compacts instead), the model
-  # window. With it on, Claude Code's autoCompactWindow (1M-window models compact
-  # at about 967K by default; 200K-window models at 200K). One value per project.
+  # The model's window in tokens, from which the request point is taken. Not
+  # Claude Code's autoCompactWindow (800000, placed by the install), which only
+  # says when Claude Code compacts by itself: the request point must lie below
+  # that (767000), and the mod says so where it does not. One value per project.
   compact_at_tokens: 1000000
   # The agent is asked to write its handoff from this share of compact_at_tokens.
   request_ratio: 0.7
+  # false: the mod's own cycle stops (it neither asks for a turn of its own nor
+  # compacts). The hooks go on, and so does Claude Code's automatic compaction,
+  # which the mod still holds for the handoff. Read each time the mod is
+  # about to act, so a change needs no restart. To switch everything off:
+  # kairos-chain skillset disable compaction_handoff
+  compact_after_handoff: true
   # Prefix of handoff and fallback names in L2: <tag>_<session8>_..., <tag>_fallback_<session8>_...
   l2_tag: compaction_handoff
