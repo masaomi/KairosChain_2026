@@ -6,6 +6,41 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.112.0] - 2026-12-26
+
+### Changed — compaction_handoff 0.4.0: a handoff also inside a long turn, and an install that is in force at once
+
+compaction_handoff (opt-in SkillSet) moves from 0.3.0 to 0.4.0. Until now a session was compacted by the SkillSet only between two
+turns. A long turn that never ended ran into the context limit and stood still until somebody typed `/compact`.
+
+- **Claude Code's automatic compaction is the net.** Inside a turn the mod holds it off for at most four model requests, asks the
+  running work for the handoff, and lets it pass once the handoff is saved. The same turn goes on after it. A compaction that rescues a
+  session whose request was refused as too long is never held.
+- **The PreCompact hook no longer blocks.** It records every compaction, and that is all it does.
+- **Subagents are told apart.** Claude Code compacts a subagent by itself too, and its hooks then get the session's own id. 0.3.0 took
+  that for the session's compaction, ended its cycle and told the subagent to read the session's handoff as its own notes.
+- **Three settings come with the install**: `autoCompactEnabled: true`, `autoCompactWindow: 800000`, `idleCompaction: false`, in the
+  project's `.claude/settings.local.json`. That file outranks your own `~/.claude/settings.json`.
+- An interrupt now hands the whole cycle to you, its read-back included. Every request for a handoff says when it was made and what
+  makes it void.
+
+### Added — a SkillSet's Claude Code parts are placed by the command, and it can ship a mod and declare host settings
+
+- `kairos-chain skillset install`, `enable`, `disable` and `remove` put a SkillSet's hooks, agents, skill and mod in place, or take them
+  out, right away. Before, that was left to the next start of the server.
+- `"plugin": { "mod": "<folder>" }` in skillset.json names a Claude Code mod. It is linked into `.claude/skills/`, never copied.
+- `plugin/settings.json` declares settings of the host. Only a command you type places them, only in the settings file that is yours
+  alone, and only the keys the host profile names. What stood there before is neither replaced nor removed. Nothing is placed in a git
+  worktree, in a subfolder of a repository, or where git carries the file. A server's start and the `system_upgrade` tool place none.
+- A SkillSet with a mod or with declared settings is not exchanged over a Meeting Place.
+
+### Fixed
+
+- agent 1.0.3: a subagent that Claude Code compacted was handed the run's next step at its restart. It is now told nothing.
+
+**After the upgrade.** Open sessions need a restart: a running one takes up neither the new mod nor the window. After an upgrade through
+the `system_upgrade` tool, `kairos-chain skillset enable compaction_handoff` places the settings.
+
 ## [3.111.0] - 2026-12-25
 
 ### Changed — compaction_handoff 0.3.0: after a compaction, the handoff is checked against the transcript
