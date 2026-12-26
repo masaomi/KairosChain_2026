@@ -1,7 +1,7 @@
 ---
 name: multi_llm_review_workflow
 description: "Multi-LLM review methodology and execution — workflow pattern, CLI tooling, consensus analysis, Persona Assembly. Applicable to design, implementation, documentation, or any artifact."
-version: "3.17.2"
+version: "3.17.4"
 tags:
   - workflow
   - review
@@ -167,7 +167,8 @@ new occupant: the seat's identity here is the model, not the slot. Until a
 comparable corpus accumulates for the current codex seat, read the codex row as
 history and treat the new seat as uncalibrated. (The seat changed again on
 2026-11-18: `codex_gpt6.2-astra` replaced `codex_gpt6-astra`, and the same rule
-applies — runs under the 6 label do not profile 6.2.) The same caution applies to
+applies — runs under the 6 label do not profile 6.2. And again on 2026-12-26:
+`codex_gpt6.3-astra` replaced `codex_gpt6.2-astra`.) The same caution applies to
 every row from 2026-09-05 onward for a second reason — the corpus was gathered
 with reviewers at medium effort, and reviewers now run at high (see § Thinking
 Effort Configuration), so post-swap rounds are not directly comparable to it.
@@ -530,12 +531,12 @@ they disagree, the config is right and this section is stale.
 - [ ] Agent Team Personas model: = orchestrator model (NOT a different model),
       unless you are running personas on a different model on purpose — then
       it is whatever you declare as persona_model (see § Persona execution model)
-- [ ] Subprocess CLI model: Sonnet 5.5 (`claude-sonnet-5-5`; Opus 4.6 held this
-      slot until its retirement on 2026-09-30). The other Claude roster slot is
-      Opus 5.5, which under the default "delegate" strategy is taken by your
-      persona team rather than spawned — so when you are Opus 5.5, Sonnet 5.5 is
+- [ ] Subprocess CLI model: Sonnet 5.6 (`claude-sonnet-5-6`; Sonnet 5.5 held this
+      slot until 2026-12-26, Opus 4.6 until 2026-09-30). The other Claude roster slot is
+      Opus 5.6, which under the default "delegate" strategy is taken by your
+      persona team rather than spawned — so when you are Opus 5.6, Sonnet 5.6 is
       the only Claude CLI subprocess
-- [ ] Codex model: gpt-6.2-astra, with -m. One codex slot since gpt-5.5 was
+- [ ] Codex model: gpt-6.3-astra, with -m. One codex slot since gpt-5.5 was
       retired 2026-09-05 — do not add a second codex entry expecting the old
       cross-generation pairing
 - [ ] Cursor model: composer-2.5, passed explicitly as --model composer-2.5
@@ -955,11 +956,11 @@ outside this repository — see the incident recorded in § Pre-flight checklist
 
 | Tool | Command | Prompt Input | Output Collection | Model |
 |------|---------|-------------|-------------------|-------|
-| **Codex** | `codex exec -m <model> -c model_reasoning_effort=high` | stdin pipe: `cat prompt.md \| codex exec -m <model> -` | `-o /path/output.md` | gpt-6.2-astra (since 2026-11-18, replacing gpt-6-astra) — one slot since gpt-5.5 was retired 2026-09-05 |
+| **Codex** | `codex exec -m <model> -c model_reasoning_effort=high` | stdin pipe: `cat prompt.md \| codex exec -m <model> -` | `-o /path/output.md` | gpt-6.3-astra (since 2026-12-26, replacing gpt-6.2-astra) — one slot since gpt-5.5 was retired 2026-09-05 |
 | **Cursor Agent** | `agent -p --model composer-2.5` | File reference (stdin NOT supported) | stdout redirect: `> output.md` | composer-2.5, passed explicitly — never relying on the CLI default |
 | **Claude Code** | Agent tool (internal) | Direct prompt string | Write to workspace file | Orchestrator model, or the declared `persona_model` when personas run elsewhere |
-| **Claude CLI (Sonnet 5.5)** | `claude -p --model claude-sonnet-5-5 --effort high` | stdin pipe: `cat prompt.md \| claude -p --model claude-sonnet-5-5 --effort high` | stdout redirect: `> output.md` | Sonnet 5.5 — took Opus 4.6's slot on 2026-09-30 by operator decision; uncalibrated |
-| **Claude CLI (frontier)** | `claude -p --model claude-opus-5-5 --effort high` | stdin pipe: `cat prompt.md \| claude -p --model claude-opus-5-5 --effort high` | stdout redirect: `> output.md` | Runs only when Opus 5.5 is *not* the orchestrator; when it is, that slot is taken by the persona team |
+| **Claude CLI (Sonnet 5.6)** | `claude -p --model claude-sonnet-5-6 --effort high` | stdin pipe: `cat prompt.md \| claude -p --model claude-sonnet-5-6 --effort high` | stdout redirect: `> output.md` | Sonnet 5.6 (since 2026-12-26, replacing Sonnet 5.5, which took Opus 4.6's slot on 2026-09-30); uncalibrated |
+| **Claude CLI (frontier)** | `claude -p --model claude-opus-5-6 --effort high` | stdin pipe: `cat prompt.md \| claude -p --model claude-opus-5-6 --effort high` | stdout redirect: `> output.md` | Runs only when Opus 5.6 is *not* the orchestrator; when it is, that slot is taken by the persona team |
 
 `--bare` must NOT be passed (established 2026-07-23): it skips credential
 loading and the subprocess fails with "Not logged in". The project-instruction
@@ -979,7 +980,7 @@ Based on cross-evaluation experiment (7 models × 4 tasks + Nomic, 518 CLI calls
 |------|-------|-------------|-----------|
 | **Primary (orchestrator)** | session default | Claude Code's own setting | Not set by this config — record the level actually in effect (see the 2026-09-24 note) |
 | **Reviewer: Agent Team** | = orchestrator, or the declared `persona_model` | the session's level, unless the persona's agent file sets `effort:` | Personas inherit whichever model — and effort — actually runs them |
-| **Reviewer: Claude CLI** | Sonnet 5.5, plus any frontier roster slot the orchestrator is not | `--effort high` (config `effort: high`) | Operator instruction 2026-09-05; supersedes the 2026-04-29 default-effort policy — see the note below the table |
+| **Reviewer: Claude CLI** | Sonnet 5.6, plus any frontier roster slot the orchestrator is not | `--effort high` (config `effort: high`) | Operator instruction 2026-09-05; supersedes the 2026-04-29 default-effort policy — see the note below the table |
 | **Coding sub-agent** | Opus 5.5 | `--effort high` | Operator default for KairosChain (2026-09-24); not measured here (see note) |
 | **Design sub-agent** | Opus 5.5 | `--effort high` | Operator default for KairosChain (2026-09-24); not measured here (see note) |
 | **Codex** | GPT-6-astra / GPT-5.5 | `-c model_reasoning_effort=high` | Same operator instruction. The earlier "(no flag) / fixed effort" entry was wrong: codex_adapter has always emitted this flag when the roster set `effort` |
@@ -1037,6 +1038,11 @@ level (the Agent tool has no effort parameter; an agent file's `effort:` line
 overrides it), so a session at xhigh puts the persona seat at xhigh while the
 CLI seats run at high. Record both levels in the round.
 
+Note (2026-12-26): the reviewer rows moved to Opus 5.6 and Sonnet 5.6 (operator
+instruction). Both run at **medium** when effort is omitted — Sonnet 5.5 defaulted
+to high — so neither Claude seat may drop its explicit `--effort high`. The two
+sub-agent rows were not part of that instruction and stay at Opus 5.5.
+
 Key findings:
 - **Opus 4.6** high effort improves Evaluator/Strategy (+0.43/+0.200 Nomic), not Response
 - **Opus 4.7** high effort improves Response/Thinking (+0.81 code, +0.53 philosophy), not Evaluator
@@ -1074,13 +1080,14 @@ record no longer claims a model that did not answer.
 **Rule**: When invoking `multi_llm_review` (or running this workflow manually), the
 orchestrating LLM MUST pass its own model identifier as `orchestrator_model`.
 
-**Rationale**: The reviewer roster contains more than one Claude entry (Opus 5.5
-and Sonnet 5.5 as of 2026-09-30; Opus 4.6 held the second entry until then, and
-Opus 5 held the frontier entry from 2026-07-26). A frontier slot sits in the roster on purpose:
+**Rationale**: The reviewer roster contains more than one Claude entry (Opus 5.6
+and Sonnet 5.6 as of 2026-12-26. The second entry was Opus 4.6 until 2026-09-30,
+then Sonnet 5.5; the frontier entry was Opus 5 from 2026-07-26, then Opus 5.5 from
+2026-09-24). A frontier slot sits in the roster on purpose:
 when it is the current session model it matches `orchestrator_model` and becomes
 the persona-team slot; when it is not, it is dispatched as a `claude -p`
-subprocess. With the current two-entry Claude side, an Opus 5.5 orchestrator leaves
-Sonnet 5.5 as the only Claude CLI subprocess. No per-orchestrator config branch is
+subprocess. With the current two-entry Claude side, an Opus 5.6 orchestrator leaves
+Sonnet 5.6 as the only Claude CLI subprocess. No per-orchestrator config branch is
 needed either way.
 To avoid the orchestrator reviewing its
 own output (no independent signal), the dispatcher excludes or delegates the
@@ -1103,8 +1110,8 @@ composition adapts automatically.
 **How orchestrator obtains its model ID**:
 - Claude Code sessions: read the system prompt line "You are powered by the
   model named ... The exact model ID is ...". Use the exact ID as stated,
-  whatever its form (e.g. `claude-opus-5-5`, `claude-fable-5-1`). Strip any context
-  suffix — `claude-opus-5-5[1m]` is passed as `claude-opus-5-5`, since the roster
+  whatever its form (e.g. `claude-opus-5-6`, `claude-fable-5-1`). Strip any context
+  suffix — `claude-opus-5-6[1m]` is passed as `claude-opus-5-6`, since the roster
   matches on the bare model ID.
 - Other hosts: use whatever introspection the host provides; if none, pass
   `null` and accept that no exclusion happens.
@@ -1114,7 +1121,7 @@ composition adapts automatically.
 multi_llm_review(
   artifact_path: "log/design.md",
   review_type: "design",
-  orchestrator_model: "claude-opus-5-5"  # MUST be set by caller; bare ID, no [1m] suffix
+  orchestrator_model: "claude-opus-5-6"  # MUST be set by caller; bare ID, no [1m] suffix
 )
 ```
 
@@ -1133,7 +1140,7 @@ multi_llm_review(
   model: the first is taken over by the persona team, the second leaves as the
   caller's own, and any beyond that run — as fresh external processes on that
   model, which is what the "subprocess" strategy buys deliberately. On the
-  current roster (one Opus 5.5 entry) the question does not arise. Settled
+  current roster (one Opus 5.6 entry) the question does not arise. Settled
   2026-07-27: the invariant fixes a count for the persona clause and states none
   for this one, and the shipped behaviour follows the text rather than widening
   it. A caller who wants a same-model slot to run anyway asks for it with
@@ -1141,7 +1148,7 @@ multi_llm_review(
 - If `orchestrator_model` is `null` or unmatched, full roster runs (back-compat).
 
 **Path A equivalent**: When orchestrating by hand, do not assign yourself
-as a subprocess reviewer. Run the Claude CLI subprocess reviewers (Sonnet 5.5, plus
+as a subprocess reviewer. Run the Claude CLI subprocess reviewers (Sonnet 5.6, plus
 any frontier roster slot you are not); if your own model matches one of them,
 skip that entry and use the after-exclusion convergence rule.
 
@@ -1156,7 +1163,7 @@ artifact, use `escalate: true` — see § Reserve observers below.
 The `delegate` strategy lets the orchestrator perform persona-based "Agent Team"
 review in its own context — preserving inherited project context that a fresh
 `claude -p` subprocess loses. Subprocess reviewers (codex, cursor, Claude CLI
-Sonnet 5.5 and the non-orchestrator frontier model) remain single-LLM.
+Sonnet 5.6 and the non-orchestrator frontier model) remain single-LLM.
 
 **Why**: The orchestrator already holds the artifact in context with full project
 awareness. Re-shipping it to a sandboxed subprocess discards that context. Same-
@@ -1229,7 +1236,7 @@ the caller.
 ```
 multi_llm_review(
   orchestrator_model: "claude-fable-5-1", # who is calling
-  persona_model:      "claude-opus-5-5",  # who the personas actually run on
+  persona_model:      "claude-opus-5-6",  # who the personas actually run on
   ...
 )
 ```
@@ -1471,8 +1478,8 @@ readable until GC. Read them directly and synthesize manually, then re-run
   before, silently swapping the model behind an unchanged role label
 - **Codex workspace**: `-C /path/to/workspace` to set working directory
 - **Claude Agent paths**: Write within workspace (e.g., `log/`), not `/tmp`
-- **Claude CLI (Sonnet 5.5 / any non-orchestrator frontier slot)**: `claude -p --model claude-sonnet-5-5` (likewise `claude-opus-5-5`) runs as external process. Uses stdin pipe (like Codex). Do NOT pass `--bare` — it skips credential loading and the subprocess dies with "Not logged in" (established 2026-07-23). Project-instruction bias is suppressed via `review_context: independent`, not via `--bare`
-- **Claude CLI parallelism**: Agent tool (internal, orchestrator model) + Bash `claude -p` (external, Sonnet 5.5 and any other Claude roster slot the orchestrator is not) run truly in parallel as separate processes
+- **Claude CLI (Sonnet 5.6 / any non-orchestrator frontier slot)**: `claude -p --model claude-sonnet-5-6` (likewise `claude-opus-5-6`) runs as external process. Uses stdin pipe (like Codex). Do NOT pass `--bare` — it skips credential loading and the subprocess dies with "Not logged in" (established 2026-07-23). Project-instruction bias is suppressed via `review_context: independent`, not via `--bare`
+- **Claude CLI parallelism**: Agent tool (internal, orchestrator model) + Bash `claude -p` (external, Sonnet 5.6 and any other Claude roster slot the orchestrator is not) run truly in parallel as separate processes
 - **Claude CLI file access**: a plain `claude -p` review subprocess should not need file access. Ensure the review prompt includes all artifact content inline (rule #6). Use `--add-dir` + `--allowedTools "Read,Glob,Grep"` if file access is genuinely needed, and accept that CLAUDE.md is loaded (the old `--bare` workaround is unusable — see above)
 
 ## Prompt Generation Rules
@@ -1615,18 +1622,18 @@ Step 2: Detect environment, and check the roster against config
   - Read the roster from config/multi_llm_review.yml — do NOT read CLI defaults
     and treat them as the roster. Detection only tells you whether a default has
     drifted; the model each slot runs is named on the command line.
-  - Report: "Auto mode: Codex (gpt-6.2-astra), Cursor (composer-2.5),
-    Claude Team (orchestrator model), Claude CLI (sonnet-5.5)"
+  - Report: "Auto mode: Codex (gpt-6.3-astra), Cursor (composer-2.5),
+    Claude Team (orchestrator model), Claude CLI (sonnet-5.6)"
 
 Step 3: Execute the configured roster in parallel (currently 4 slots, one of
         which is your own persona team)
-  - Bash(background): cat prompt.md | codex exec -m gpt-6.2-astra -c model_reasoning_effort=high -C workspace -o log/review_codex_gpt6.2-astra.md -
+  - Bash(background): cat prompt.md | codex exec -m gpt-6.3-astra -c model_reasoning_effort=high -C workspace -o log/review_codex_gpt6.3-astra.md -
   - Bash(background): agent -p --trust --model composer-2.5 "Read prompt and review..." > log/review_cursor.md
     (no effort flag — Cursor has no effort control)
-  - Agent(background): Claude Team (orchestrator model, e.g. Opus 5.5) → write to log/review_claude_team_opus5.5.md
-  - Bash(background): cat prompt.md | claude -p --model claude-sonnet-5-5 --effort high > log/review_claude_sonnet5.5.md 2>log/review_claude_sonnet5.5.stderr.log
+  - Agent(background): Claude Team (orchestrator model, e.g. Opus 5.6) → write to log/review_claude_team_opus5.6.md
+  - Bash(background): cat prompt.md | claude -p --model claude-sonnet-5-6 --effort high > log/review_claude_sonnet5.6.md 2>log/review_claude_sonnet5.6.stderr.log
     (add a line per further Claude roster slot you are not; with the 2026-09-30
-     roster an Opus 5.5 orchestrator has none, so sonnet-5.5 is the only one)
+     roster an Opus 5.6 orchestrator has none, so sonnet-5.6 is the only one)
 
 Step 4: Collect and validate
   - Wait for all to complete (background task notifications)
@@ -1665,10 +1672,10 @@ log/{artifact}_review{N}_{llm_id}_{date}.md       # Individual reviews
 log/{artifact}_review{N}_consensus_{date}.md       # Consensus analysis
 ```
 
-LLM identifiers: `claude_cli_opus5.5`, `claude_cli_sonnet5.5`,
-`codex_gpt6.2-astra`, `cursor_composer2.5`, `cursor_gpt5.4`,
+LLM identifiers: `claude_cli_opus5.6`, `claude_cli_sonnet5.6`,
+`codex_gpt6.3-astra`, `cursor_composer2.5`, `cursor_gpt5.4`,
 `cursor_premium`. The delegated slot is reported as `claude_team_<model>`
-(e.g. `claude_team_claude-opus-5-5`), assembled at collect time — the roster's
+(e.g. `claude_team_claude-opus-5-6`), assembled at collect time — the roster's
 own labels stay CLI-neutral because either frontier entry can take either path.
 (legacy, pre-2026-06-10: `claude_opus4.6`, `claude_team_opus4.6`, `claude_team_opus4.7`,
 `claude_cli_opus4.7`, `cursor_composer2`; retired 2026-07-23: `codex_gpt5.4`;
@@ -1679,7 +1686,10 @@ retired 2026-09-05: `codex_gpt5.6-sol`, replaced by `codex_gpt6-astra`, and
 `codex_gpt5.5`, not replaced; retired 2026-09-24: `claude_cli_opus5`, succeeded in
 the same slot by `claude_cli_opus5.5`; retired 2026-09-30: `claude_cli_opus4.6`,
 succeeded in the same slot by `claude_cli_sonnet5.5`; retired 2026-11-18:
-`codex_gpt6-astra`, succeeded in the same slot by `codex_gpt6.2-astra`. Runs recorded under a retired identifier keep it —
+`codex_gpt6-astra`, succeeded in the same slot by `codex_gpt6.2-astra`; retired
+2026-12-26: `claude_cli_opus5.5`, `claude_cli_sonnet5.5` and `codex_gpt6.2-astra`,
+succeeded in the same slots by `claude_cli_opus5.6`, `claude_cli_sonnet5.6` and
+`codex_gpt6.3-astra`. Runs recorded under a retired identifier keep it —
 the label names the model that answered, so renaming old records would attribute
 one model's findings to another)
 
@@ -2140,6 +2150,19 @@ Compression ratio: parallel agent raw → Assembly ≈ 2:1
   ran 14–17 s against 18–22 s, and used about 4% more total tokens. Two trials on
   one artifact say nothing about a real round; the seat is uncalibrated. Record
   `log/mlr_gpt62_astra_swap_20261118/`.
+
+- Three seats one version up (v3.17.4, 2026-12-26, operator instructions:
+  「opus5.6とsonnet5.6が出たので、MLRのdefaultのreviewerをopus5.5から5.6に、sonnet5.5から5.6に
+  して下さい。」 and 「codexのdefault reviewerはgpt-6.3-astraに変更して下さい。」): Opus 5.5 → 5.6,
+  Sonnet 5.5 → 5.6, gpt-6.2-astra → gpt-6.3-astra. Same slots, same effort (high),
+  labels `claude_cli_opus5.6`, `claude_cli_sonnet5.6`, `codex_gpt6.3-astra`; roster
+  size and reference ratios unchanged. The agent SkillSet declares the orchestrator
+  model by name, so agent 1.0.4 moves with it: a stale name there would convene the
+  persona team and also spawn the Opus seat. Tested before the swap through the
+  shipping adapters, prompt builder and verdict parser, two trials per model on the
+  artifact of the 2026-11-18 swap: all three models found all three planted defects
+  in both trials and put the verdict on line one. That says nothing about a real
+  round; the seats are uncalibrated. Record `log/mlr_56_swap_20261226/`.
 
 **Key insight**: Design reviews and implementation reviews find
 **categorically different bugs**. Both phases are necessary. The corollary that

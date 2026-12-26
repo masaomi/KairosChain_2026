@@ -133,7 +133,7 @@ module KairosMcp
           request = {
             'artifact_name' => artifact_name, 'review_type' => review_type,
             'artifact_content' => bundle, 'review_round' => round,
-            'orchestrator_strategy' => 'delegate', 'orchestrator_model' => 'claude-opus-5-5',
+            'orchestrator_strategy' => 'delegate', 'orchestrator_model' => 'claude-opus-5-6',
             'persona_count_declared' => seats.size, 'escalate' => true, 'complexity' => 'high',
             'prior_findings' => prior
           }

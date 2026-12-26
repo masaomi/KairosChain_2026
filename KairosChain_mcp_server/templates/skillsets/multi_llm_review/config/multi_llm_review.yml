@@ -13,8 +13,8 @@
 # 2026-08 review threads closed that way without ever reaching their ratio. See
 # L1 multi_llm_review_workflow § Convergence Rules.
 #
-# Roster has 4 reviewers (claude_cli_opus5.5, claude_cli_sonnet5.5,
-# codex_gpt6-astra, cursor_composer2.5).
+# Roster has 4 reviewers (claude_cli_opus5.6, claude_cli_sonnet5.6,
+# codex_gpt6.3-astra, cursor_composer2.5).
 # Rules are ratio-based (parser interprets "N/M" as N/M fraction applied
 # to successful count), so the literal numerator/denominator is
 # informational; what matters is the ratio.
@@ -22,7 +22,7 @@ convergence_rule: "3/4 APPROVE"  # ceil(4 * 0.6) = 3 of the 4-reviewer roster
 min_quorum: 2                    # minimum successful reviews for any verdict
 
 # Self-referential orchestrator exclusion.
-# When the caller passes orchestrator_model (e.g. "claude-opus-5-5"), any
+# When the caller passes orchestrator_model (e.g. "claude-opus-5-6"), any
 # roster entry with that exact model is dropped before dispatch — the
 # orchestrator should not review its own output.
 # Under the "exclude" strategy, when at least one entry is excluded,
@@ -120,19 +120,28 @@ reviewers:
   # 2026-09-24, operator instruction: the Opus slot moves from Opus 5 to
   # Opus 5.5, which is now Claude Code's default orchestrator. Nothing else
   # about the slot changes — 5.5 takes the seat Opus 5 held, on the same path.
+  # 2026-12-26, operator instruction: both Claude seats move one version up,
+  # Opus 5.5 -> Opus 5.6 here and Sonnet 5.5 -> Sonnet 5.6 below. Same slots,
+  # same effort. Checked before the swap through claude_code_adapter (sandboxed),
+  # PromptBuilder and Consensus.extract_verdict, 2 trials per model on the
+  # artifact of the 2026-11-18 codex swap: both found 3 of 3 planted defects in
+  # both trials, with the verdict on line one. Not a calibration. Record:
+  # log/mlr_56_swap_20261226/. The agent SkillSet names this model in
+  # lib/agent/review.rb (orchestrator_model); the two must match exactly, or a
+  # run review convenes its persona team AND spawns this seat.
   # Both frontier Claude models sit in the roster. Whichever one is the
   # session orchestrator matches orchestrator_model and, under the default
   # "delegate" strategy, is replaced by that orchestrator's own persona
   # Agent Team review; the other is dispatched as a `claude -p` subprocess.
   # So the Claude side is always {orchestrator persona} + {other frontier
-  # model via CLI} + {Sonnet 5.5 via CLI} — no config branching needed.
+  # model via CLI} + {Sonnet 5.6 via CLI} — no config branching needed.
   # role_labels are provider-neutral because either entry can end up on
   # either path; the delegated slot is relabelled claude_team_<model> by
   # PersonaAssembly at collect time.
   - provider: claude_code
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     effort: high
-    role_label: claude_cli_opus5.5
+    role_label: claude_cli_opus5.6
 
   # Fable 5 retired from the roster 2026-07-26 after five consecutive
   # non-substantive returns (85-128 characters in 5-7 seconds, each an
@@ -141,8 +150,8 @@ reviewers:
   # contributing signal. To restore, re-add an entry with model
   # claude-fable-5-1 (Fable 5's successor; Fable 5 itself is not the one to
   # bring back) and widen convergence_rule back to a 6-reviewer basis.
-  # Consequence of the removal: the Claude CLI side is sonnet5.5 only when the
-  # orchestrator is opus5.5, since the orchestrator's own slot is delegated to
+  # Consequence of the removal: the Claude CLI side is sonnet5.6 only when the
+  # orchestrator is opus5.6, since the orchestrator's own slot is delegated to
   # the persona team rather than spawned as a subprocess.
 
   # Opus 4.6 retired 2026-09-30 (operator instruction); Sonnet 5.5 at effort
@@ -150,21 +159,30 @@ reviewers:
   # non-frontier anchor on the Claude side. Sonnet 5.5 had held the seat for
   # two rounds when it was chosen and is otherwise uncalibrated. To restore, set
   # this entry back to model claude-opus-4-6 and role_label claude_cli_opus4.6.
+  # Sonnet 5.6 took the seat on 2026-12-26 (see the note at the head of the roster).
   - provider: claude_code
-    model: claude-sonnet-5-5
+    model: claude-sonnet-5-6
     effort: high
-    role_label: claude_cli_sonnet5.5
+    role_label: claude_cli_sonnet5.6
 
   # Opus 4.8 retired 2026-07-25 when Opus 5 entered the roster (same
   # succession logic that retired 4.7 on 2026-06-10: the strictness /
   # systematizing register passes to the direct successor). To restore,
   # re-add an entry with model claude-opus-4-8 and widen the convergence
   # rules to 4/7 (3/5 -> 4/6 after exclusion).
-  # Opus 5.5's reviewer bias profile is not yet calibrated — record
+  # The bias profiles of Opus 5.6 and Sonnet 5.6 are not yet calibrated — record
   # (a)/(b)/(c) breakdowns per round (see multi_llm_reviewer_evaluation)
   # until a profile accumulates. The persona-seat figures recorded before
-  # 2026-09-24 were produced by Opus 5 and are its history, not a 5.5 profile.
+  # 2026-09-24 were produced by Opus 5 and are its history, not a 5.5 profile;
+  # runs recorded under the 5.5 labels are likewise not a 5.6 profile.
 
+  # GPT-6.3-astra replaced gpt-6.2-astra 2026-12-26 at the operator's instruction.
+  # Tested first through the same path as below, 2 trials per model on the same
+  # artifact: both found 3/3 planted defects in both trials with the verdict on
+  # line one. 6.3 graded all three P0, 6.2 all three P1; 65-67 s vs 61 s;
+  # 32.8k-33.7k vs 35.2k total tokens. The session logs name the model that ran.
+  # Record: log/mlr_56_swap_20261226/. What follows is the previous swap.
+  #
   # GPT-6.2-astra replaced gpt-6-astra 2026-11-18 at the operator's instruction
   # ("test, then replace"). gpt-6-astra held this slot from 2026-09-05, itself
   # replacing gpt-5.6-sol (2026-07-23), which replaced gpt-5.4. To restore any of
@@ -180,15 +198,15 @@ reviewers:
   #     took 14-17 s vs 18-22 s, and used about 4% more total tokens (36.1k vs
   #     34.8k). Record: log/mlr_gpt62_astra_swap_20261118/.
   #
-  # gpt-6.2-astra's reviewer bias profile is not calibrated — record (a)/(b)/(c)
+  # gpt-6.3-astra's reviewer bias profile is not calibrated — record (a)/(b)/(c)
   # breakdowns per round (see multi_llm_reviewer_evaluation) until one
-  # accumulates. Runs recorded as codex_gpt6-astra belong to the retired model and
-  # do NOT carry over to this slot, as codex_gpt5.6-sol's 138-run profile did not
+  # accumulates. Runs recorded as codex_gpt6.2-astra or codex_gpt6-astra belong to
+  # retired models and do NOT carry over to this slot, as codex_gpt5.6-sol's 138-run profile did not
   # carry over to gpt-6-astra. codex holds ONE slot and it is uncalibrated.
   - provider: codex
-    model: gpt-6.2-astra
+    model: gpt-6.3-astra
     effort: high
-    role_label: codex_gpt6.2-astra
+    role_label: codex_gpt6.3-astra
 
   # GPT-5.5 (added 2026-04-24) RETIRED 2026-09-05 at the operator's
   # instruction. It had held the second codex slot as the calibrated
@@ -323,6 +341,10 @@ escalation_reviewers:
 # same amount of thinking across models — Anthropic reports 5.5 at medium
 # matching Opus 5 at high — so "every seat at high" is equal settings, not
 # equal thinking.
+#
+# 5.6 note (2026-12-26): Opus 5.6 and Sonnet 5.6 both run at medium when effort
+# is omitted (Sonnet 5.5 defaulted to high), so the explicit high now holds up
+# both Claude seats, not only the Opus one.
 #
 # `cursor` deliberately has no key at any level. cursor_adapter builds no effort
 # flag, so a value here would be recorded and never sent.
