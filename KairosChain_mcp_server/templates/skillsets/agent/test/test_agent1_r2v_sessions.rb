@@ -365,6 +365,22 @@ module KairosMcp
           assert Run.taken_over?(@paths, 's1')
         end
 
+        # --- a compacted subagent --------------------------------------------------------
+
+        # The host compacts a subagent by itself and starts it again under the
+        # session's own id, with the subagent's agent_id beside it.
+        def test_a_compacted_subagent_is_not_handed_the_runs_next_step
+          run = start_design_run
+          start = { 'session_id' => 's1', 'source' => 'compact' }
+          assert_includes context_of(hooks.handle('SessionStart', start)), run.id, 'the session itself is told where its run stands'
+          assert_empty context_of(hooks.handle('SessionStart', start.merge('agent_id' => 'a5c4f7d1a4c12c2d4')))
+          # Nor is a run without a live session offered to it.
+          age_guard('s1', 11 * 60)
+          offer = { 'session_id' => 's9', 'source' => 'compact' }
+          assert_includes context_of(hooks.handle('SessionStart', offer)), run.id
+          assert_empty context_of(hooks.handle('SessionStart', offer.merge('agent_id' => 'a5c4f7d1a4c12c2d4')))
+        end
+
         # --- SessionStart's offer -------------------------------------------------------
 
         def test_session_start_offers_only_unreported_runs_of_this_resolved_project_whose_session_is_not_live
