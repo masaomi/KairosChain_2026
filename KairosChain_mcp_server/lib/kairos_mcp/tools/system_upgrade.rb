@@ -10,6 +10,11 @@ require_relative '../skillset_manager'
 module KairosMcp
   module Tools
     class SystemUpgrade < BaseTool
+      # Set by the command line. Settings of the host that a SkillSet declares are
+      # placed by a command the operator typed (HostSettings); called as a tool,
+      # this one names that command.
+      attr_writer :typed_by_operator
+
       def name
         'system_upgrade'
       end
@@ -473,10 +478,6 @@ module KairosMcp
       # =====================================================================
       # skillsets — List all available SkillSets with install status
       # =====================================================================
-      # Settings of the host that a SkillSet declares are placed by a command the
-      # operator typed (HostSettings). Called as a tool, this one names it.
-      attr_writer :typed_by_operator
-
       def host_settings_section
         require_relative '../skillset_placement'
         manager = KairosMcp::SkillSetManager.new

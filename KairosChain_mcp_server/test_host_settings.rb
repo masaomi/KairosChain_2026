@@ -8,6 +8,7 @@ require 'open3'
 require 'rbconfig'
 require 'tmpdir'
 require 'fileutils'
+require_relative 'lib/kairos_mcp/version'
 require_relative 'lib/kairos_mcp/skillset'
 require_relative 'lib/kairos_mcp/plugin_projector'
 
@@ -226,5 +227,23 @@ class TestHostSettings < Minitest::Test
     said = cli('upgrade', '--apply')
     assert_equal WANTED, local, said
     assert_includes said, 'Settings placed in'
+  end
+
+  # The command an operator types after a gem update, which goes through the same
+  # tool: here it does place them.
+  def test_the_operators_whole_upgrade_places_them
+    run_cli('init')
+    old = File.join(@tmp, 'old', 'compaction_handoff')
+    FileUtils.mkdir_p(File.dirname(old))
+    FileUtils.cp_r(File.expand_path('templates/skillsets/compaction_handoff', __dir__), old)
+    FileUtils.rm_f(File.join(old, 'plugin', 'settings.json'))
+    cli('install', old)
+    assert_nil local
+    meta = Dir[File.join(@project, '.kairos', '.kairos_meta.yml')].first
+    File.write(meta, File.read(meta).gsub(KairosMcp::VERSION, '3.0.0'))
+    said = run_cli('upgrade', '--apply')
+    assert_includes said, 'Settings placed in'
+    refute_includes said, 'not placed by this tool'
+    assert_equal WANTED, local
   end
 end
