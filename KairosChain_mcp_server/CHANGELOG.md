@@ -6,6 +6,21 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.113.0] - 2026-12-26
+
+### Changed — multi_llm_review's default reviewers move to Opus 5.6, Sonnet 5.6 and gpt-6.3-astra
+
+- Three of the four default seats go one version up: `claude-opus-5-6` (`claude_cli_opus5.6`), `claude-sonnet-5-6`
+  (`claude_cli_sonnet5.6`) and `gpt-6.3-astra` (`codex_gpt6.3-astra`). The cursor seat stays at `composer-2.5`. Same slots, effort high,
+  reference ratios unchanged. Both Claude models run at medium when effort is omitted, so keep the explicit `effort: high`.
+- agent 1.0.4 declares `claude-opus-5-6` as the orchestrator of a run's reviews. A seat is matched by exact model name.
+- **An existing instance**: an upgrade does not rewrite its `config/multi_llm_review.yml`. With agent 1.0.4 and a roster still on
+  `claude-opus-5-5`, a run's review convenes the persona team and also starts the Opus 5.5 seat, one reviewer more than intended.
+  Change the entries by hand.
+- llm_client's price table gains Opus 5.6 and Sonnet 5.6. L1 `multi_llm_review_workflow` 3.17.4 records the change.
+- Tested before the change on one artifact with three planted defects, two trials per model: each model found all three in both trials.
+  That is a check that the seats answer, not a calibration. No multi-LLM review was run on this change.
+
 ## [3.112.0] - 2026-12-26
 
 ### Changed — compaction_handoff 0.4.0: a handoff also inside a long turn, and an install that is in force at once
