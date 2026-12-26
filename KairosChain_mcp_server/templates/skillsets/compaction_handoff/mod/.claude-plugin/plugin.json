@@ -1,7 +1,7 @@
 {
   "name": "compaction-handoff",
-  "version": "0.2.0",
-  "description": "Past the compaction request point, asks the session for an L2 handoff, compacts right after that turn, then asks it to read the handoff back (KairosChain SkillSet compaction_handoff).",
+  "version": "0.4.0",
+  "description": "Past the compaction request point, asks the session for an L2 handoff, compacts right after that turn, then asks it to read the handoff back; inside a long turn, holds Claude Code's own compaction for a few requests until the handoff is saved (KairosChain SkillSet compaction_handoff).",
   "author": {
     "name": "Masaomi Hatakeyama"
   }

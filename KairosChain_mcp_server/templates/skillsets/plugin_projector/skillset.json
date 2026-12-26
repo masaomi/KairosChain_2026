@@ -1,6 +1,6 @@
 {
   "name": "plugin_projector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Self-referential SkillSet that projects SkillSet plugin artifacts to Claude Code structure. Projects itself.",
   "author": "Masaomi Hatakeyama",
   "layer": "L1",

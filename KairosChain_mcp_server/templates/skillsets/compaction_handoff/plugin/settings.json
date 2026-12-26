@@ -1,0 +1,13 @@
+{
+  "_comment": [
+    "Settings of Claude Code this SkillSet needs (design v0.8, INV-32): automatic compaction as the net below the",
+    "mod's own cycle, a start that leaves room for a handoff, and no compaction while the session is idle.",
+    "kairos-chain skillset install / enable places them in the project's .claude/settings.local.json, disable takes them",
+    "back; a value that stands there already is left as it is. A server's start never touches them."
+  ],
+  "settings": {
+    "autoCompactEnabled": true,
+    "autoCompactWindow": 800000,
+    "idleCompaction": false
+  }
+}

@@ -69,7 +69,7 @@ begin
     manager = H.l2(dir)
     found, = H.handoffs(manager, dir, cfg[:tag], sid)
     fallback = H.fallbacks(manager, dir, cfg[:tag], sid).first
-    lines = ["[compaction_handoff] This session (#{sid}) was just compacted."]
+    lines = ["[compaction_handoff] This session (#{sid}) was just compacted (#{H.now})."]
     lines << if found.first
                "Read your handoff first: #{describe(found.first, ended_start)}.#{corrections(manager, dir, cfg, sid, found.first)} #{FRAME}"
              else

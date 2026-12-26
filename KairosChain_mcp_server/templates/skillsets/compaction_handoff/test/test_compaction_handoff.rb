@@ -37,19 +37,19 @@ class TestCompactionHandoff < Minitest::Test
 
   # --- helpers ---------------------------------------------------------------
 
-  def write_config(at, ratio, tag)
+  def write_config(at, ratio, tag, more = {})
     File.write(@config, YAML.dump({ 'compaction_handoff' => { 'compact_at_tokens' => at, 'request_ratio' => ratio,
-                                                               'l2_tag' => tag } }))
+                                                               'l2_tag' => tag }.merge(more) }))
   end
 
-  def assistant(tokens, sidechain: false, model: 'claude-opus-5-5')
+  def assistant(tokens, sidechain: false, model: 'claude-opus-5-5', at: Time.now)
     usage = if tokens.zero?
               { 'input_tokens' => 0, 'cache_creation_input_tokens' => 0, 'cache_read_input_tokens' => 0 }
             else
               { 'input_tokens' => 2, 'cache_creation_input_tokens' => 100, 'cache_read_input_tokens' => tokens - 102 }
             end
     File.open(@transcript, 'a') do |f|
-      f.puts(JSON.generate({ 'type' => 'assistant', 'isSidechain' => sidechain,
+      f.puts(JSON.generate({ 'type' => 'assistant', 'isSidechain' => sidechain, 'timestamp' => at.utc.iso8601(3),
                              'message' => { 'model' => model, 'usage' => usage } }))
     end
   end
@@ -151,7 +151,7 @@ class TestCompactionHandoff < Minitest::Test
     save_handoff(at: Time.now - 3600)
     assistant(80_000)
     ctx = context_of(turn[0])
-    assert_includes ctx, 'nearing auto-compaction'
+    assert_includes ctx, 'has passed the point from which a handoff is asked for'
   end
 
   def test_sidechain_usage_is_ignored
@@ -186,7 +186,7 @@ class TestCompactionHandoff < Minitest::Test
     turn
     File.write(@transcript, '')
     ctx = context_of(turn[0])
-    assert_includes ctx, 'nearing auto-compaction'
+    assert_includes ctx, 'has passed the point from which a handoff is asked for'
   end
 
   def test_malformed_session_id_and_config_never_block_a_prompt
@@ -199,14 +199,14 @@ class TestCompactionHandoff < Minitest::Test
     assert_equal [1, ''], [code, out]
   end
 
-  # --- pre compact (INV-1, INV-2, INV-3, INV-4) ------------------------------
+  # --- pre compact (INV-2, INV-3, INV-4): it records and never blocks ---------
 
   def test_manual_is_never_blocked_and_still_leaves_a_fallback
     assistant(90_000)
     _, _, code = pre('manual')
     assert_equal 0, code
     assert_equal 1, fallback_files.size
-    assert_includes File.read(fallback_files.first), 'answer: proceed'
+    assert_includes File.read(fallback_files.first), 'trigger: manual'
   end
 
   def test_missing_or_unknown_trigger_is_never_blocked
@@ -215,26 +215,41 @@ class TestCompactionHandoff < Minitest::Test
     assert_equal 0, pre('overflow')[2]
   end
 
-  def test_auto_without_fresh_save_is_blocked_once_per_cycle
+  def test_auto_without_a_handoff_proceeds_and_the_record_holds_no_conversation
     user_text("peer wrote #{SENTINEL}")
     assistant(90_000)
-    _, err, code = pre('auto')
-    assert_equal 2, code
-    assert_includes err, 'held off once'
-    assert state['blocked']
-    blocked = fallback_files.find { |f| File.read(f).include?('answer: block') }
-    refute_nil blocked
-    refute_includes File.read(blocked), SENTINEL
-    sleep 1.1
-    _, _, code = pre('auto')
-    assert_equal 0, code, 'the second attempt in a cycle proceeds'
+    2.times do
+      _, err, code = pre('auto')
+      assert_equal [0, ''], [code, err]
+    end
+    assert_equal 2, fallback_files.size, 'one record for each compaction that is about to run'
+    fallback_files.each do |f|
+      text = File.read(f)
+      refute_includes text, SENTINEL
+      assert_includes text, 'usage_tokens: 90000'
+      assert_match(/^latest_handoff:\s*$/, text)
+    end
   end
 
-  def test_after_a_block_the_next_turn_is_urgent_whatever_the_usage
+  # What 0.3.0 kept of a block it had given means nothing now.
+  def test_a_state_left_by_an_earlier_version_changes_nothing
+    path = File.join(@data, 'storage', 'compaction_handoff', 'sessions', "#{@sid}.json")
+    FileUtils.mkdir_p(File.dirname(path))
+    File.write(path, JSON.generate({ 'cycle' => 3, 'cycle_offset' => 0, 'blocked' => true, 'urgent' => true }))
     assistant(20_000)
-    pre('auto')
-    ctx = context_of(turn[0])
-    assert_includes ctx, 'URGENT'
+    assert_empty turn.first
+    assert_equal 0, pre('auto').last
+  end
+
+  def test_every_request_is_dated_and_says_when_it_is_void
+    assistant(80_000)
+    j, = probe
+    [context_of(turn.first), j['request_text'], j['note_text']].each do |text|
+      at = Time.iso8601(text[/This request was made at (\S+)\. /, 1])
+      assert_in_delta Time.now.to_f, at.to_f, 60
+      assert_includes text, 'A compaction after that time makes it void'
+      assert_includes text, 'not meant where you are asked for a summary'
+    end
   end
 
   def test_auto_with_fresh_save_proceeds
@@ -257,13 +272,22 @@ class TestCompactionHandoff < Minitest::Test
     refute File.exist?(File.join(@data, 'storage', 'compaction_handoff', 'sessions', "#{@sid}.json"))
   end
 
-  def test_block_is_not_given_when_it_cannot_be_recorded
-    assistant(90_000)
-    FileUtils.mkdir_p(File.join(@data, 'storage'))
-    File.write(File.join(@data, 'storage', 'compaction_handoff'), 'not a directory')
-    _, _, code = pre('auto')
+  # Claude Code compacts a subagent by itself too. The hooks then get the
+  # session's own id and transcript path, with the agent_id beside them.
+  def test_a_subagent_compacted_by_the_host_is_told_apart_by_its_agent_id
+    assistant(80_000)
+    turn
+    save_handoff
+    input = { 'session_id' => @sid, 'transcript_path' => @transcript, 'agent_id' => 'a5c4f7d1a4c12c2d4', 'agent_type' => 'general-purpose' }
+    _, _, code = run_hook('pre_compact.rb', input.merge('hook_event_name' => 'PreCompact', 'trigger' => 'auto'))
     assert_equal 0, code
-    assert_includes File.read(fallback_files.first), 'answer: proceed'
+    assert_empty fallback_files
+    before = state
+    out, _, code = run_hook('after_compact.rb', input.merge('hook_event_name' => 'SessionStart', 'source' => 'compact'))
+    assert_equal 0, code
+    assert_includes context_of(out), 'keeps no handoff for subagents'
+    refute_includes context_of(out), "compaction_handoff_#{@sid[0, 8]}_"
+    assert_equal before, state
   end
 
   def test_unreadable_transcript_does_not_block
@@ -277,15 +301,13 @@ class TestCompactionHandoff < Minitest::Test
     pre('auto')
     pre('auto')
     assert_equal 2, fallback_files.size
-    answers = fallback_files.map { |f| File.read(f)[/answer: (\w+)/, 1] }.sort
-    assert_equal %w[block proceed], answers
   end
 
   def test_unreadable_config_does_not_block
     File.write(@config, 'compaction_handoff: {compact_at_tokens: 5}')
     _, err, code = pre('auto')
     assert_equal 0, code
-    assert_includes err, 'not blocking'
+    assert_includes err, 'no fallback record'
   end
 
   # --- after compact (INV-6, INV-7) ------------------------------------------
@@ -419,6 +441,42 @@ class TestCompactionHandoff < Minitest::Test
     assert_includes j['compact_instructions'], name
   end
 
+  # Inside a turn a handoff counts from the first answer of the cycle at the
+  # threshold or at the start of the host's own compaction, whichever is lower.
+  def test_probe_counts_from_the_first_answer_that_reached_the_point
+    t = Time.now.utc - 3600
+    boundary = ->(at) { File.open(@transcript, 'a') { |f| f.puts(JSON.generate({ 'type' => 'system', 'subtype' => 'compact_boundary', 'timestamp' => at.iso8601(3) })) } }
+    assistant(90_000, at: t)
+    boundary.call(t + 10)
+    assistant(30_000, at: t + 20)
+    user_text('a message that only speaks of "compact_boundary" and "usage"')
+    assistant(65_000, at: t + 100)
+    assistant(72_000, at: t + 200)
+    look = lambda do |window, start|
+      j, _, code = probe('--transcript', @transcript, '--window', window.to_s, '--start', start.to_s)
+      assert_equal 0, code
+      j['fresh']
+    end
+    name = save_handoff(at: t + 5)
+    refute look.call(100_000, 90_000), 'a handoff of the cycle before does not count'
+    save_handoff(name: name, at: t + 150)
+    refute look.call(100_000, 90_000), 'the threshold, 70000, was reached at 200'
+    assert look.call(100_000, 60_000), 'the start lies lower: 60000 was reached at 100'
+    assert look.call(80_000, 90_000), 'the share of a smaller window lies lower: 56000'
+    save_handoff(name: name, at: t + 201)
+    assert look.call(100_000, 90_000)
+    assert_equal 1, probe('--transcript', @transcript).last, 'without the figures it cannot tell'
+    assert_equal 1, probe('--transcript', File.join(@tmp, 'missing'), '--window', '100000', '--start', '90000').last
+  end
+
+  def test_the_request_to_running_work_says_that_the_work_goes_on
+    note = probe.first['note_text']
+    assert_includes note, "compaction_handoff_#{@sid[0, 8]}_<YYYYMMDDHHMM>"
+    assert_includes note, 'do not end the turn for it'
+    refute_includes note, 'then end the turn'
+    assert_includes probe.first['request_text'], 'then end the turn'
+  end
+
   def test_probe_does_not_count_a_name_without_the_session_frontmatter
     save_handoff(sid: nil)
     j, = probe('--since', '2000-01-01T00:00:00Z')
@@ -448,7 +506,38 @@ class TestCompactionHandoff < Minitest::Test
     refute File.exist?(File.join(@data, 'storage', 'compaction_handoff')), 'the probe must not write state'
   end
 
+  def test_the_switch_reaches_the_mod_and_a_config_without_it_means_on
+    assert_equal true, probe.first['compact_after_handoff']
+    { true => true, false => false }.each do |set, told|
+      write_config(100_000, 0.7, 'compaction_handoff', 'compact_after_handoff' => set)
+      assert_equal told, probe.first['compact_after_handoff']
+    end
+    ['no', nil, 0].each do |odd|
+      write_config(100_000, 0.7, 'compaction_handoff', 'compact_after_handoff' => odd)
+      j, _, code = probe
+      assert_equal [1, false], [code, j['ok']], odd.inspect
+      assert_includes j['error'], 'compact_after_handoff must be true or false'
+    end
+  end
+
+  def test_the_hooks_go_on_while_the_mod_is_switched_off
+    write_config(100_000, 0.7, 'compaction_handoff', 'compact_after_handoff' => false)
+    assistant(80_000)
+    assert_includes context_of(turn.first), 'write a handoff to L2'
+    assert_equal 0, pre('auto').last
+    assert_includes context_of(after.first), 'compacted'
+  end
+
   # --- projection -------------------------------------------------------------
+
+  def test_the_skillset_declares_its_mod_and_both_carry_one_version
+    skillset = JSON.parse(File.read(File.join(ROOT, 'skillset.json')))
+    mod = JSON.parse(File.read(File.join(ROOT, skillset.dig('plugin', 'mod'), '.claude-plugin', 'plugin.json')))
+    guide = File.read(File.join(ROOT, 'knowledge', 'compaction_handoff_guide', 'compaction_handoff_guide.md'))
+    assert_equal [skillset['version']], [mod['version'], guide[/^version: (.+)$/, 1]].uniq
+    assert YAML.safe_load(File.read(File.join(ROOT, 'config', 'compaction_handoff.yml')))
+               .dig('compaction_handoff', 'compact_after_handoff')
+  end
 
   def test_hooks_json_names_existing_scripts_and_the_compact_matcher
     hooks = JSON.parse(File.read(File.join(ROOT, 'plugin', 'hooks.json')))['hooks']

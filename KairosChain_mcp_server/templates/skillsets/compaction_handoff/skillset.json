@@ -1,7 +1,7 @@
 {
   "name": "compaction_handoff",
-  "version": "0.3.0",
-  "description": "Keeps a long-lived Claude Code session's work across context compaction. From a configured share of the expected compaction point the agent is asked to write a handoff to L2 with context_save (in progress, next step, open items), recognised by a name prefix and the session id in its frontmatter. A Claude Code mod (mod/, loaded with claude --plugin-dir) drives the cycle: it asks for the handoff as a turn of its own, compacts right after that turn, then asks the session to read the handoff back. After a compaction the session is also told to check its handoff: hooks/crosscheck.rb compares the handoff and the summary with the transcript, without a model, and what is missing goes into a separate L2 entry. Three hooks stay as insurance: each turn start repeats the request, every compaction leaves a fallback record with figures only (no conversation text) and holds off one auto-compaction per cycle without a fresh handoff, and after every compaction the session is told which handoff to read. Claude Code formats live in hooks/ and mod/; L2 is read and written through KairosChain's own context interface (hooks/probe.rb for the mod). Design: log/compaction_handoff_design_v0.5.md (KairosChain repository).",
+  "version": "0.4.0",
+  "description": "Keeps a long-lived Claude Code session's work across context compaction. From a configured share of the model's window the agent is asked to write a handoff to L2 with context_save (in progress, next step, open items), recognised by a name prefix and the session id in its frontmatter. A Claude Code mod (mod/, linked into the project by the install) leads to the compaction in two ways. Between turns it drives a cycle: it asks for the handoff as a turn of its own, compacts right after that turn, then asks the session to read the handoff back. Inside a long turn Claude Code's automatic compaction is the net: the mod holds it off for a few model requests, asks the running work for the handoff, and lets it pass; the same turn goes on. After a compaction the session is also told to check its handoff: hooks/crosscheck.rb compares the handoff and the summary with the transcript, without a model, and what is missing goes into a separate L2 entry. Three hooks stay as insurance and block nothing: each turn start repeats the request, every compaction leaves a fallback record with figures only (no conversation text), and after every compaction the session is told which handoff to read. Installing the SkillSet puts the hooks and the mod in place, and three settings of Claude Code (plugin/settings.json) into the operator's own .claude/settings.local.json; disabling it takes out again what was placed, and compact_after_handoff in its config stops the mod's own cycle alone. For Claude Code only: the formats of its transcript, hooks and mods live in hooks/ and mod/; L2 is read and written through KairosChain's own context interface (hooks/probe.rb for the mod). Design: log/compaction_handoff_design_v0.8.md (KairosChain repository).",
   "author": "Masaomi Hatakeyama",
   "layer": "L2",
   "depends_on": [],
@@ -16,6 +16,7 @@
     "knowledge/compaction_handoff_guide"
   ],
   "plugin": {
-    "hooks": "plugin/hooks.json"
+    "hooks": "plugin/hooks.json",
+    "mod": "mod"
   }
 }
